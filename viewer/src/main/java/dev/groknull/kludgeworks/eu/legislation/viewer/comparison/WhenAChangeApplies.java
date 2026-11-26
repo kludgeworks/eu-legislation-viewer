@@ -10,7 +10,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Applies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Corrects;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed.NotApplying;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -111,22 +110,5 @@ public final class WhenAChangeApplies {
         (applying.isEmpty() ? dated : applying)
             .stream().map(ActDate::date).filter(Objects::nonNull).min(Comparator.naturalOrder());
     return new Corrects(corrigendum, corrected, start.orElse(null), firstIn);
-  }
-
-  /**
-   * A text can include the change of an act before the change applies. On a day before the change
-   * applies, a difference says so if its occurrence has such a change. The change is at the
-   * occurrence of the difference, at an occurrence that it is in, or at an occurrence in it. The
-   * difference names the act and the day.
-   *
-   * @param act the act of a change at the occurrence that does not apply on the day yet. Null if
-   *     each change there applies.
-   * @param day the day
-   * @return the change that does not apply yet, or empty if each change applies
-   */
-  @BusinessRule(group = RuleGroup.WHEN_A_CHANGE_APPLIES, name = "change-that-does-not-apply-yet")
-  public static Optional<NotApplying> changeThatDoesNotApplyYet(
-      @Nullable ActIdentifier act, LocalDate day) {
-    return Optional.ofNullable(act).map(each -> new NotApplying(each, day));
   }
 }

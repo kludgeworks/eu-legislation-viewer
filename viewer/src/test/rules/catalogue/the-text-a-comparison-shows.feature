@@ -35,6 +35,7 @@ Feature: The text a comparison shows
       Given the act 2015/1998 as Cellar has it
       Then for 1 January 2015, a comparison shows no text
 
+  @revision-2
   Rule: changes-that-do-not-apply-yet · Changes in a text that do not apply on the day
     A comparison can show a text with a change that does not apply on the day yet. That change
     comes from a prospective amendment of the day. An occurrence has such a change if a
@@ -44,7 +45,13 @@ Feature: The text a comparison shows
     - an occurrence in it
 
     The eIds tell which occurrence is in which. If no condition is true, the occurrence has no such
-    change. A change at another occurrence beside it does not count.
+    change. These changes do not count:
+    - a change at another occurrence beside it
+    - a change of the same act that applies on the day already
+    - a change by another act or by a corrigendum
+
+    A difference of a comparison says that its occurrence has such a change. It names the act of
+    the change and the day.
 
     Example: A text that includes the changes of an act years before they apply
       Given the act 2018/1862 as Cellar has it
@@ -77,3 +84,8 @@ Feature: The text a comparison shows
       Then on 1 January 2018, the text of 29 December 2017 has a change that does not apply yet at 14 occurrences
       And on 1 January 2018, in the text of 29 December 2017, article 10 paragraph 1 point (da) has a change of 2017/2226 that does not apply yet
       And on 12 October 2025, the text of 29 December 2017 has no change that does not apply yet
+
+    Example: A correction by a corrigendum
+      Given the act 767/2008 as Cellar has it
+      And the viewer builds its texts where the converter has a sample
+      Then on 1 January 2018, in the text of 29 December 2017, article 5 paragraph 1 point (a) has no change that does not apply yet

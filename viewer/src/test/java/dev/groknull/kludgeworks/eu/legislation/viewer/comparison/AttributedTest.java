@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -477,6 +478,23 @@ class AttributedTest {
     // It names no act as the one that made it.
     assertThat(attributed.attribution()).isEqualTo(Attribution.NONE);
     assertThat(attributed.applies()).isEmpty();
+  }
+
+  @Test
+  void saysThatAChangeAtItsOccurrenceDoesNotApplyYetWithItsActAndTheDay() {
+    var act = new ActIdentifier("32017R2226");
+    var day = LocalDate.of(2018, 1, 1);
+    var prospective = new Prospective(day, Map.of("art_10/par_1/pnt_da", act));
+
+    var at = new Attributed(untagged("art_10/par_1/pnt_da", Kind.INSERTED), Attribution.NONE);
+    var in = new Attributed(untagged("art_10/par_1/pnt_da/sub_1", Kind.CHANGED), Attribution.NONE);
+    var beside = new Attributed(untagged("art_10/par_1/pnt_db", Kind.CHANGED), Attribution.NONE);
+
+    assertThat(at.notApplying(prospective).notApplying())
+        .isEqualTo(new Attributed.NotApplying(act, day));
+    assertThat(in.notApplying(prospective).notApplying())
+        .isEqualTo(new Attributed.NotApplying(act, day));
+    assertThat(beside.notApplying(prospective).notApplying()).isNull();
   }
 
   private static Attributed of(

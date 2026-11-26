@@ -5,7 +5,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import java.time.LocalDate;
@@ -121,15 +120,14 @@ public record Attributed(
 
   /**
    * Returns this difference with the change at its occurrence that does not apply on the day of
-   * {@code prospective} yet, if there is one ({@link
-   * WhenAChangeApplies#changeThatDoesNotApplyYet}): a change that the later text includes before
-   * its act applies ({@link LawOverTime#changesThatDoNotApplyYet}). Returns this difference if each
+   * {@code prospective} yet, if there is one ({@link Prospective#at}): a change that the later text
+   * includes before its act applies. It names the act and the day. Returns this difference if each
    * change there applies.
    */
   public Attributed notApplying(Prospective prospective) {
-    return WhenAChangeApplies.changeThatDoesNotApplyYet(
-            prospective.at(difference.eId()).orElse(null), prospective.day())
-        .map(change -> new Attributed(difference, attribution, applies, appeared, change))
+    return prospective
+        .at(difference.eId())
+        .map(act -> notApplyingYet(act, prospective.day()))
         .orElse(this);
   }
 
