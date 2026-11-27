@@ -3,6 +3,16 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { history, link, number, said, toggle, occurrenceOf } from "../../main/resources/static/js/tags.js";
 
+// The words that the head of a page lists for the scripts (layout/page.jte)
+document.head.innerHTML = `
+  <meta name="words:tag.replaced" content="Replaced by {act}">
+  <meta name="words:tag.inserted" content="Inserted by {act}">
+  <meta name="words:tag.amended" content="Amended by {act}">
+  <meta name="words:act.corrigendum" content="Corrigendum {number} to {act}">
+  <meta name="words:history.label" content="History of this provision">
+  <meta name="words:history.loading" content="Loading the history…">
+  <meta name="words:history.failed" content="The history of this provision did not load. Try again.">`;
+
 afterEach(() => {
   document.body.innerHTML = "";
   vi.restoreAllMocks();
@@ -223,13 +233,19 @@ describe("TextTag", () => {
     expect(tag().title).toBe("Replaced by 2024/1356");
   });
 
-  test("leaves hover text empty outside the text of Read", () => {
+  test("sets its hover text outside the text of Read, where the page does not list the act", () => {
     document.body.innerHTML = `
       <div>
         <text-tag class="tag" data-act="32017R0815" data-modification="inserted">▼</text-tag>
       </div>`;
 
-    expect(tag().title).toBe("");
+    expect(tag().title).toBe("Inserted by 2017/815");
+  });
+
+  test("says amended for a modification that has no message", () => {
+    document.body.innerHTML = `<text-tag class="tag" data-act="32017R0815" data-modification="moved">▼</text-tag>`;
+
+    expect(tag().title).toBe("Amended by 2017/815");
   });
 
   test("opens the history of its provision on click", async () => {

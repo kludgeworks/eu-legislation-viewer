@@ -1,0 +1,346 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.site;
+
+import com.ibm.icu.text.DateFormat;
+import com.ibm.icu.text.ListFormatter;
+import com.ibm.icu.text.MessageFormat;
+import com.ibm.icu.text.MessagePattern;
+import com.ibm.icu.util.TimeZone;
+import com.ibm.icu.util.ULocale;
+import gg.jte.Content;
+import gg.jte.html.HtmlTemplateOutput;
+import gg.jte.html.OwaspHtmlTemplateOutput;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Properties;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The words of the viewer in one language. It puts a {@link Message} into words. A template calls
+ * {@link #say} where HTML goes, and {@link #text} where the value of an attribute goes.
+ *
+ * <p>The words are in the bundles {@code words_{language}.properties}, in the syntax of ICU
+ * MessageFormat. English is the source: a message that a language does not have shows in English.
+ *
+ * <p>ICU gets each number, and thus chooses the plural form. Each other argument goes in as a slot.
+ * The words between the slots are written with the escaping of jte, and each slot writes its own
+ * content. Thus a string of data cannot add markup, and a link stays a link.
+ */
+public final class Words {
+
+  /** The language of the words where the reader has no other: British English. */
+  public static final Locale SOURCE = Locale.UK;
+
+  /**
+   * The tag of the language that does not exist: English with a mark on each letter. On a page in
+   * this language, a word without marks is a word that no bundle holds.
+   */
+  public static final String PSEUDO = "en-XA";
+
+  /**
+   * Where the key of a message that a script says starts. The stored HTML of a legal text is the
+   * same for every reader, so it has no words of the viewer: it has data, and a script of the page
+   * says the words ({@link #scripts}).
+   */
+  static final String SCRIPTS = "script.";
+
+  /** The languages that the frame of a page can have. */
+  private static final List<Locale> LANGUAGES = List.of(SOURCE);
+
+  private static final char OPEN = '';
+  private static final char CLOSE = '';
+  private static final char MARK = '́';
+  private static final Map<String, Properties> BUNDLES = new ConcurrentHashMap<>();
+
+  private final Locale language;
+  private final boolean pseudo;
+
+  /** Gives the bundle of a language: its messages by their keys. */
+  private final Function<String, Properties> bundles;
+
+  private Words(Locale language, boolean pseudo, Function<String, Properties> bundles) {
+    this.language = language;
+    this.pseudo = pseudo;
+    this.bundles = bundles;
+  }
+
+  /** Returns the words in {@code language}. */
+  public static Words in(Locale language) {
+    return new Words(language, false, Words::bundle);
+  }
+
+  /** Returns the words in {@code language}, from the bundles that {@code bundles} gives. */
+  static Words in(Locale language, Function<String, Properties> bundles) {
+    return new Words(language, false, bundles);
+  }
+
+  /** Returns the words in the language that does not exist ({@link #PSEUDO}). */
+  public static Words pseudo() {
+    return new Words(SOURCE, true, Words::bundle);
+  }
+
+  /**
+   * Returns the words for a reader.
+   *
+   * @param chosen the tag of the language that the reader chose, or null
+   * @param accepted the languages that the browser of the reader asks for, the first one first
+   * @return the words in the language that the reader chose, if the frame has it. If not, in the
+   *     first language of the browser that the frame has. If it has none of them, in {@link
+   *     #SOURCE}.
+   */
+  public static Words of(@Nullable String chosen, List<Locale> accepted) {
+    if (PSEUDO.equals(chosen)) {
+      return pseudo();
+    }
+    var asked = new ArrayList<Locale.LanguageRange>();
+    if (chosen != null && !chosen.isBlank()) {
+      asked.add(new Locale.LanguageRange(Locale.forLanguageTag(chosen).toLanguageTag()));
+    }
+    accepted.stream()
+        .map(Locale::toLanguageTag)
+        .filter(tag -> !tag.equals("und"))
+        .forEach(tag -> asked.add(new Locale.LanguageRange(tag)));
+    var found = asked.isEmpty() ? null : Locale.lookup(asked, LANGUAGES);
+    return in(found == null ? SOURCE : found);
+  }
+
+  /** Returns the tag of the language of these words, for the {@code lang} attribute. */
+  public String language() {
+    return pseudo ? PSEUDO : language.toLanguageTag();
+  }
+
+  /** Returns the message {@code key} in words, as HTML. */
+  public Content say(String key) {
+    return say(Message.of(key));
+  }
+
+  /** Returns {@code message} in words, as HTML. */
+  public Content say(Message message) {
+    return out -> {
+      var slots = new ArrayList<Slot>();
+      write(
+          format(message, language, slots),
+          slots,
+          out instanceof HtmlTemplateOutput html ? html : new OwaspHtmlTemplateOutput(out));
+    };
+  }
+
+  /** Returns the message {@code key} in words, as text for an attribute. */
+  public String text(String key) {
+    return text(Message.of(key));
+  }
+
+  /**
+   * Returns {@code message} in words, as text for an attribute. The template escapes it.
+   *
+   * @throws IllegalArgumentException if the message has a link
+   */
+  public String text(Message message) {
+    var slots = new ArrayList<Slot>();
+    var said = format(message, language, slots);
+    var out = new StringBuilder();
+    var at = 0;
+    while (at < said.length()) {
+      var open = said.indexOf(OPEN, at);
+      if (open < 0) {
+        break;
+      }
+      out.append(mark(said.substring(at, open)));
+      var close = said.indexOf(CLOSE, open);
+      switch (slots.get(Integer.parseInt(said.substring(open + 1, close)))) {
+        case Slot.Data(String value) -> out.append(value);
+        case Slot.Made(String words) -> out.append(mark(words));
+        case Slot.Linked _ ->
+            throw new IllegalArgumentException(
+                "A message for an attribute has a link: " + message.key());
+      }
+      at = close + 1;
+    }
+    return out.append(mark(said.substring(at))).toString();
+  }
+
+  /**
+   * Returns the messages that the scripts of a page say, each by its key without {@link #SCRIPTS}.
+   * A script has no ICU: it puts a value in the place of each {@code {name}}. Thus each message is
+   * given without the quotes of the ICU syntax.
+   *
+   * @throws IllegalArgumentException if a message has an argument that is not of the form {@code
+   *     {name}}, for example a plural
+   */
+  public SortedMap<String, String> scripts() {
+    var said = new TreeMap<String, String>();
+    for (var key : bundles.apply(SOURCE.getLanguage()).stringPropertyNames()) {
+      if (key.startsWith(SCRIPTS)) {
+        said.put(key.substring(SCRIPTS.length()), simple(key, pattern(key, language)));
+      }
+    }
+    return said;
+  }
+
+  /** Returns {@code pattern} as a script reads it: its text, and {@code {name}} for each slot. */
+  private String simple(String key, String pattern) {
+    var parsed = new MessagePattern(pattern);
+    var out = new StringBuilder();
+    var at = 0;
+    for (var i = 0; i < parsed.countParts(); i++) {
+      var part = parsed.getPart(i);
+      out.append(mark(pattern.substring(at, part.getIndex())));
+      switch (part.getType()) {
+        case ARG_START -> {
+          if (part.getArgType() != MessagePattern.ArgType.NONE) {
+            throw new IllegalArgumentException(
+                "A message for a script has an argument that is not {name}: " + key);
+          }
+        }
+        case ARG_NAME, ARG_NUMBER -> out.append('{').append(parsed.getSubstring(part)).append('}');
+        default -> {}
+      }
+      at = part.getLimit();
+    }
+    return out.toString();
+  }
+
+  /** What goes in the place of an argument that ICU does not format. */
+  private sealed interface Slot {
+    /** A string of data. It gets no mark of the pseudo-language. */
+    record Data(String value) implements Slot {}
+
+    /** Words that ICU made, for example a day with the name of its month. */
+    record Made(String words) implements Slot {}
+
+    /** A link, and the language of what it says. */
+    record Linked(Link link, Locale language) implements Slot {}
+  }
+
+  private String format(Message message, Locale inherited, List<Slot> slots) {
+    var language = message.language() == null ? inherited : message.language();
+    var arguments = new HashMap<String, Object>();
+    message
+        .arguments()
+        .forEach((name, value) -> arguments.put(name, argument(value, language, slots)));
+    return new MessageFormat(pattern(message.key(), language), ULocale.forLocale(language))
+        .format(arguments);
+  }
+
+  private Object argument(Object value, Locale language, List<Slot> slots) {
+    return switch (value) {
+      case Number number -> number;
+      case LocalDate date -> slot(slots, new Slot.Made(day(date, language)));
+      case String data -> slot(slots, new Slot.Data(data));
+      case Message nested -> format(nested, language, slots);
+      case Link link -> slot(slots, new Slot.Linked(link, language));
+      case List<?> items ->
+          ListFormatter.getInstance(ULocale.forLocale(language))
+              .format(items.stream().map(item -> argument(item, language, slots)).toList());
+      default ->
+          throw new IllegalArgumentException(
+              "A message cannot show a " + value.getClass().getName());
+    };
+  }
+
+  private static String slot(List<Slot> slots, Slot slot) {
+    slots.add(slot);
+    return String.valueOf(OPEN) + (slots.size() - 1) + CLOSE;
+  }
+
+  private void write(String said, List<Slot> slots, HtmlTemplateOutput out) {
+    var at = 0;
+    while (at < said.length()) {
+      var open = said.indexOf(OPEN, at);
+      if (open < 0) {
+        break;
+      }
+      out.writeUserContent(mark(said.substring(at, open)));
+      var close = said.indexOf(CLOSE, open);
+      switch (slots.get(Integer.parseInt(said.substring(open + 1, close)))) {
+        case Slot.Data(String value) -> out.writeUserContent(value);
+        case Slot.Made(String words) -> out.writeUserContent(mark(words));
+        case Slot.Linked(Link link, Locale inLanguage) -> write(link, inLanguage, out);
+      }
+      at = close + 1;
+    }
+    out.writeUserContent(mark(said.substring(at)));
+  }
+
+  private void write(Link link, Locale inLanguage, HtmlTemplateOutput out) {
+    out.writeContent("<a href=\"");
+    out.setContext("a", "href");
+    out.writeUserContent(link.href());
+    out.setContext("a", null);
+    out.writeContent("\">");
+    var says = link.says();
+    if (says == null) {
+      out.writeUserContent(link.data());
+    } else {
+      var slots = new ArrayList<Slot>();
+      write(format(says, inLanguage, slots), slots, out);
+    }
+    out.writeContent("</a>");
+  }
+
+  private String mark(String words) {
+    if (!pseudo) {
+      return words;
+    }
+    var out = new StringBuilder(words.length() * 2);
+    words
+        .codePoints()
+        .forEach(letter -> {
+          out.appendCodePoint(letter);
+          if (Character.isLetter(letter)) {
+            out.append(MARK);
+          }
+        });
+    return out.toString();
+  }
+
+  private static String day(LocalDate date, Locale language) {
+    var format = DateFormat.getInstanceForSkeleton("dMMMMy", ULocale.forLocale(language));
+    format.setTimeZone(TimeZone.GMT_ZONE);
+    return format.format(Date.from(date.atStartOfDay(ZoneOffset.UTC).toInstant()));
+  }
+
+  /** Returns the pattern of {@code key} in {@code language}, or in English if it has none. */
+  private String pattern(String key, Locale language) {
+    var own = bundles.apply(language.getLanguage()).getProperty(key);
+    if (own != null) {
+      return own;
+    }
+    var source = bundles.apply(SOURCE.getLanguage()).getProperty(key);
+    if (source == null) {
+      throw new IllegalArgumentException("No message " + key);
+    }
+    return source;
+  }
+
+  /** Returns the bundle of {@code language}: its messages by their keys. Empty if it has none. */
+  static Properties bundle(String language) {
+    return BUNDLES.computeIfAbsent(
+        language,
+        name -> {
+          var bundle = new Properties();
+          try (var in = Words.class.getResourceAsStream("/words_" + name + ".properties")) {
+            if (in != null) {
+              bundle.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+            }
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+          return bundle;
+        });
+  }
+}

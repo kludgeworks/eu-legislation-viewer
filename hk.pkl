@@ -137,10 +137,10 @@ local linters = new Mapping<String, Step> {
   ["jactionlint"] = Builtins.jactionlint
   ["pinact"] = Builtins.pinact
   ["pinact_update"] = Builtins.pinact_update
-  // the business rules' words, in ASD-STE100 English (.vale.ini): any alert fails, a warning too,
-  // which vale alone does not fail on
+  // the business rules' words and the words of the viewer in English, in ASD-STE100 English
+  // (.vale.ini): any alert fails, a warning too, which vale alone does not fail on
   ["vale"] = new Step {
-    glob = List("**/*.feature")
+    glob = List("**/*.feature", "**/words_en.properties")
     batch = true
     check =
       "alerts=$(vale --output=line {{files}}) || exit; [ -z \"$alerts\" ] || { echo \"$alerts\"; exit 1; }"

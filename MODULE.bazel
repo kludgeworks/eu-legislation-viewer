@@ -121,6 +121,9 @@ maven.install(
         "gg.jte:jte-models:3.2.5",
         "gg.jte:jte-jspecify-nullmarked:3.2.5",
         "gg.jte:jte-spring-boot-starter-4:3.2.5",
+        # the words of the viewer (site.Words): messages with the plural rules and the dates of each
+        # language, which java.text does not have
+        "com.ibm.icu:icu4j:79.1",
         "org.webjars.npm:htmx.org:4.0.1",
         # the API documentation's examples, tokenised for colour in the browser (catalogue/api.jte)
         "org.webjars.npm:highlightjs__cdn-assets:11.11.1",

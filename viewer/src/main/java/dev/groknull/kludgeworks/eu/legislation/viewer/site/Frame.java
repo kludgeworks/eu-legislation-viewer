@@ -5,13 +5,17 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.servlet.resource.ResourceUrlProvider;
 import org.springframework.web.servlet.resource.ResourceUrlProviderExposingInterceptor;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.WebUtils;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The frame of a page: what is around the content of every page:
@@ -32,10 +36,19 @@ import org.springframework.web.util.WebUtils;
  * @param assets the locations of the stylesheet and scripts of the page
  * @param results the last search of the reader, from the {@link #SEARCH} cookie. It is none if
  *     there is no cookie.
+ * @param words the words of the viewer in the language of the reader: the language of the {@link
+ *     #LANGUAGE} cookie, or else the first language of the browser that the frame has
  */
-public record Frame(Theme theme, String here, Assets assets, @Nullable Results results) {
+public record Frame(
+    Theme theme, String here, Assets assets, @Nullable Results results, Words words) {
   /** The cookie that keeps the theme of the reader. */
   public static final String THEME = "theme";
+
+  /**
+   * The cookie that keeps the language that the reader chose for the frame. It holds the tag of the
+   * language, for example {@code en-GB}. The legal text has its own language, in its address.
+   */
+  public static final String LANGUAGE = "language";
 
   /**
    * The cookie that keeps the last search of the reader for a while. It holds the query of the home
@@ -47,12 +60,15 @@ public record Frame(Theme theme, String here, Assets assets, @Nullable Results r
   /** Returns the frame of the page that {@code request} asks for. */
   static Frame of(HttpServletRequest request) {
     var cookie = WebUtils.getCookie(request, THEME);
+    var language = WebUtils.getCookie(request, LANGUAGE);
     var query = request.getQueryString();
     return new Frame(
         Theme.ofCode(cookie == null ? null : cookie.getValue()).orElse(Theme.SYSTEM),
         request.getRequestURI() + (query == null ? "" : "?" + query),
         Assets.of(request),
-        Results.of(WebUtils.getCookie(request, SEARCH)));
+        Results.of(WebUtils.getCookie(request, SEARCH)),
+        Words.of(
+            language == null ? null : language.getValue(), Collections.list(request.getLocales())));
   }
 
   /**
@@ -95,11 +111,13 @@ public record Frame(Theme theme, String here, Assets assets, @Nullable Results r
    */
   public record Assets(
       List<String> css,
+      String imports,
       String htmx,
       String sse,
       String theme,
       String clock,
       String outline,
+      String words,
       String tags,
       String divergenceNotes,
       String sidenotes,
@@ -110,6 +128,11 @@ public record Frame(Theme theme, String here, Assets assets, @Nullable Results r
       String highlightHttp,
       String examples,
       Icons icons) {
+    /** The page scripts that another page script can import, by their paths without a hash. */
+    private static final List<String> MODULES = List.of("/js/words.js");
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+
     static Assets of(HttpServletRequest request) {
       // Spring MVC sets this attribute on every request that its handlers serve.
       var urls =
@@ -122,11 +145,13 @@ public record Frame(Theme theme, String here, Assets assets, @Nullable Results r
               url(urls, request, "/css/catalogue.css"),
               url(urls, request, "/css/comparison.css"),
               url(urls, request, "/css/legaltext.css")),
+          imports(urls, request),
           url(urls, request, "/webjars/htmx.org/dist/htmx.min.js"),
           url(urls, request, "/webjars/htmx.org/dist/ext/hx-sse.min.js"),
           url(urls, request, "/js/theme.js"),
           url(urls, request, "/js/clock.js"),
           url(urls, request, "/js/outline.js"),
+          url(urls, request, "/js/words.js"),
           url(urls, request, "/js/tags.js"),
           url(urls, request, "/js/divergence-notes.js"),
           url(urls, request, "/js/sidenotes.js"),
@@ -151,6 +176,18 @@ public record Frame(Theme theme, String here, Assets assets, @Nullable Results r
      * @param touch the icon of a page saved to a phone's home screen, 180px square
      */
     public record Icons(String svg, String ico, String touch) {}
+
+    /**
+     * Returns the import map of the page, as JSON. A page script imports another one by its path
+     * without a hash, for example {@code ./words.js}. The import map gives the browser the URL with
+     * the hash for that path. Thus the browser loads each script one time, from the URL that the
+     * page links.
+     */
+    private static String imports(@Nullable ResourceUrlProvider urls, HttpServletRequest request) {
+      var imports = new LinkedHashMap<String, String>();
+      MODULES.forEach(path -> imports.put(path, url(urls, request, path)));
+      return JSON.writeValueAsString(Map.of("imports", imports));
+    }
 
     /**
      * Returns {@code path} with the hash of its content. Returns {@code path} unchanged if Spring

@@ -521,9 +521,11 @@ img.img {
   border-radius: 2px;
 }
 
+/* An image that the viewer does not have shows as the text [image], in grey italic. The page gives
+ * the word in the language of the reader (--word-image, js/words.js). */
 .figure:not(:has(img))::before,
 span.img::before {
-  content: "[image]";
+  content: var(--word-image, "");
   color: var(--muted);
   font-style: italic;
 }

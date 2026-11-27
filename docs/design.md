@@ -411,7 +411,52 @@ bar has words.
 
 - Blue is also the colour of the "arriving" loading state. Red is also the colour of a failure.
   Decide if these loading states get their own colour variables.
-- `--target`, `--cor-ink` and `--cor-line` have no use in the stylesheets. Delete them or use them.
+- `--target`, `--cor-ink`, `--cor-line` and `--line-dot` have no use in the stylesheets. Delete them
+  or use them.
+
+## Words
+
+**Convention.** A word of the viewer is in a bundle, not in a template, a view class, a script or
+a stylesheet. The English bundle is
+[words_en.properties](../viewer/src/main/resources/words_en.properties). It is the source of each
+other language. Its words are in Simplified Technical English, and Vale checks them.
+
+- A view gives a message: a key and its arguments (`Message`). It does not build a sentence. The
+  bundle has the whole sentence, with a plural form for each number that the language needs.
+- A template gets the words of the reader from the frame of the page: `frame.words().say(…)` for
+  HTML and `frame.words().text(…)` for the value of an attribute.
+- The frame has one language. It is the language that the reader chose (the `language` cookie), or
+  else the first language of the browser that the frame has. The frame has English only (`en-GB`).
+- The legal text has its own language, in its address. The two languages can be different.
+- The name of a provision is in the language of the frame. If the reader chose a language for the
+  act, the name is in that language.
+- The API gives data, not words. Its answer does not change with the language.
+- The stored legal text has data, not words. Its HTML is stored one time for each text, for all
+  readers, so a word of the viewer in it cannot follow the language of the reader. The HTML has
+  the data as attributes. A script of the page says the words.
+  - The head of each page lists the messages that the scripts say. The key of each starts with
+    `script.` in the bundle. Such a message has only arguments of the form `{name}`. A script
+    cannot choose a plural form, so write the sentence with the number at its end: "Rows that are
+    the same in the two texts: 12".
+  - `<viewer-says data-key="…">` shows a message in the text. Each other `data-` attribute is a
+    value ([words.js](../viewer/src/main/resources/static/js/words.js)).
+  - A script imports `say` from that script. For example, the hover text of a tag.
+- A page script imports another page script by its path, for example `./words.js`. The import map
+  of the page gives the URL with the hash (`Frame.Assets`). Add each script that is imported to
+  its list.
+  - The stylesheet gets the word for an image from the variable `--word-image`.
+- The pseudo-language `en-XA` is English with a mark on each letter. On a page in this language, a
+  word without marks is a word that no bundle holds. Set the cookie `language` to `en-XA` to see
+  it.
+
+**Open.**
+
+- Only the layout and the theme switch take their words from the bundle. The other pages change
+  with the redesign of the pages.
+- Some scripts have their words in the script: `copy.js`, `examples.js`, `loading.js` and
+  `outline.js`. Move them to the bundle when the redesign changes their pages.
+- A name that goes into a sentence can need a different form for that position. For example, a
+  Dutch sentence needs "artikel 10", not "Artikel 10".
 
 ## Layout and width
 
@@ -525,6 +570,7 @@ in the viewer while it runs.
 | Subject | File |
 | --- | --- |
 | Colour variables, the site bar, the theme | [site.css](../viewer/src/main/resources/static/css/site.css) |
+| The words of the viewer in English | [words_en.properties](../viewer/src/main/resources/words_en.properties) |
 | Home, Read, the cards | [catalogue.css](../viewer/src/main/resources/static/css/catalogue.css) |
 | Compare | [comparison.css](../viewer/src/main/resources/static/css/comparison.css) |
 | The legal text | [legaltext.css](../viewer/src/main/resources/static/css/legaltext.css) |

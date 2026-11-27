@@ -1,0 +1,199 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.site;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.ibm.icu.text.MessageFormat;
+import gg.jte.output.StringOutput;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Properties;
+import java.util.TreeMap;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+
+/**
+ * Tests the words of the viewer: the bundles, and how {@link Words} puts a {@link Message} into
+ * words. The tests have their own English messages. Each other language of the tests has none, and
+ * thus shows them in English, with its own days and lists.
+ */
+class WordsTest {
+  private static final Properties MESSAGES = new Properties();
+
+  static {
+    MESSAGES.setProperty("acts", "{count, plural, one {# act} other {# acts}}");
+    MESSAGES.setProperty("day", "On {on}");
+    MESSAGES.setProperty("changed", "{act} changed. {see}");
+    MESSAGES.setProperty("see", "See it");
+    MESSAGES.setProperty("by", "By {acts}");
+  }
+
+  private static final Locale DUTCH = Locale.forLanguageTag("nl");
+  private static final Words WORDS = words(Locale.UK);
+
+  @Test
+  void everyBundleHasTheKeysOfTheEnglishBundle() throws IOException {
+    var english = Words.bundle("en").stringPropertyNames();
+
+    assertThat(english).isNotEmpty();
+    assertThat(bundles())
+        .allSatisfy((language, bundle) ->
+            assertThat(bundle.stringPropertyNames())
+                .as("the keys of words_%s.properties", language)
+                .containsExactlyInAnyOrderElementsOf(english));
+  }
+
+  @Test
+  void everyMessageOfEveryBundleIsAPatternOfIcu() throws IOException {
+    bundles()
+        .forEach((language, bundle) ->
+            bundle.forEach((key, pattern) ->
+                assertThat(new MessageFormat((String) pattern).toPattern())
+                    .as("%s in words_%s.properties", key, language)
+                    .isNotNull()));
+  }
+
+  @Test
+  void choosesThePluralFormFromTheNumber() {
+    assertThat(said(Message.of("acts").with("count", 1))).isEqualTo("1 act");
+    assertThat(said(Message.of("acts").with("count", 3))).isEqualTo("3 acts");
+  }
+
+  @Test
+  void showsADayInTheWordsOfTheLanguage() {
+    var day = Message.of("day").with("on", LocalDate.of(2021, 3, 12));
+
+    assertThat(said(WORDS, day)).isEqualTo("On 12 March 2021");
+    assertThat(said(words(DUTCH), day)).isEqualTo("On 12 maart 2021");
+  }
+
+  @Test
+  void escapesDataAndKeepsALinkALink() {
+    var message =
+        Message.of("changed")
+            .with("act", "A & <b>")
+            .with("see", Link.saying("/compare?from=1&to=2", Message.of("see")));
+
+    assertThat(said(message))
+        .isEqualTo("A &amp; &lt;b&gt; changed. <a href=\"/compare?from=1&amp;to=2\">See it</a>");
+  }
+
+  @Test
+  void showsAListAsTheLanguageJoinsIt() {
+    var acts =
+        List.of(
+            Link.naming("/a", "2017/815"),
+            Link.naming("/b", "2019/103"),
+            Link.naming("/c", "2021/255"));
+
+    assertThat(said(WORDS, Message.of("by").with("acts", acts)))
+        .isEqualTo(
+            "By <a href=\"/a\">2017/815</a>, <a href=\"/b\">2019/103</a> and"
+                + " <a href=\"/c\">2021/255</a>");
+  }
+
+  @Test
+  void saysAMessageInItsOwnLanguage() {
+    var article = Message.of("day").with("on", LocalDate.of(2021, 3, 12));
+
+    assertThat(said(WORDS, article.in(DUTCH))).isEqualTo("On 12 maart 2021");
+  }
+
+  @Test
+  void aMessageForAnAttributeIsTextAndHasNoLink() {
+    assertThat(WORDS.text(Message.of("changed").with("act", "A & B").with("see", "there")))
+        .isEqualTo("A & B changed. there");
+    assertThatThrownBy(() ->
+            WORDS.text(
+                Message.of("changed").with("act", "A").with("see", Link.naming("/a", "there"))))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void thePseudoLanguageMarksTheWordsAndNotTheData() {
+    var pseudo = Words.pseudo();
+
+    assertThat(pseudo.language()).isEqualTo("en-XA");
+    assertThat(pseudo.text(Message.of("site.results").with("words", "air")))
+        .isEqualTo("‹ Ŕéśúĺt́ś f́óŕ “air”");
+  }
+
+  @Test
+  void givesTheScriptsTheirMessagesWithoutTheSyntaxOfIcu() {
+    var messages = new Properties();
+    messages.setProperty("script.tag", "It''s {act}");
+    messages.setProperty("script.show", "show");
+    messages.setProperty("site.name", "Not for a script");
+
+    assertThat(Words.in(Locale.UK, name -> messages).scripts())
+        .containsExactly(Map.entry("show", "show"), Map.entry("tag", "It's {act}"));
+  }
+
+  @Test
+  void aMessageForAScriptHasNoPlural() {
+    var messages = new Properties();
+    messages.setProperty("script.rows", "{rows, plural, one {# row} other {# rows}}");
+
+    assertThatThrownBy(() -> Words.in(Locale.UK, name -> messages).scripts())
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("script.rows");
+  }
+
+  @Test
+  void theScriptsOfThePagesGetTheirWordsFromTheBundle() {
+    assertThat(Words.in(Locale.UK).scripts())
+        .containsEntry("tag.replaced", "Replaced by {act}")
+        .containsEntry("image", "[image]");
+    assertThat(Words.pseudo().scripts().get("tag.replaced"))
+        .isNotEqualTo("Replaced by {act}")
+        .endsWith(" {act}")
+        .matches(marked -> marked.replace("\u0301", "").equals("Replaced by {act}"));
+  }
+
+  @Test
+  void aMessageWithNoWordsInAnyBundleFails() {
+    assertThatThrownBy(() -> WORDS.text("no.such.message"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("no.such.message");
+  }
+
+  @Test
+  void theReaderGetsTheLanguageChosenThenThatOfTheBrowserThenEnglish() {
+    assertThat(Words.of(null, List.of()).language()).isEqualTo("en-GB");
+    assertThat(Words.of(null, List.of(Locale.FRENCH, Locale.US)).language()).isEqualTo("en-GB");
+    assertThat(Words.of("nl", List.of(Locale.GERMAN)).language()).isEqualTo("en-GB");
+    assertThat(Words.of("en-XA", List.of()).language()).isEqualTo("en-XA");
+    assertThat(Words.of("not a tag", List.of()).language()).isEqualTo("en-GB");
+  }
+
+  private static Words words(Locale language) {
+    return Words.in(language, name -> name.equals("en") ? MESSAGES : new Properties());
+  }
+
+  private static String said(Message message) {
+    return said(WORDS, message);
+  }
+
+  private static String said(Words words, Message message) {
+    var out = new StringOutput();
+    words.say(message).writeTo(out);
+    return out.toString();
+  }
+
+  /** The bundles of the viewer, by their language. */
+  private static Map<String, Properties> bundles() throws IOException {
+    var bundles = new TreeMap<String, Properties>();
+    Arrays.stream(
+            new PathMatchingResourcePatternResolver().getResources("classpath*:words_*.properties"))
+        .map(Resource::getFilename)
+        .map(name -> name.substring("words_".length(), name.length() - ".properties".length()))
+        .forEach(language -> bundles.put(language, Words.bundle(language)));
+    return bundles;
+  }
+}

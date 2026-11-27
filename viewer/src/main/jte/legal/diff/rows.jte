@@ -3,5 +3,6 @@
 @param Element node
 @param LegalRenderer html
 <%-- rows of a changed table that are the same in both texts, folded (RowFolds). It spans the table's
-     columns. When the reader opens it, htmx loads the rows from its address and puts them in its
-     place. --%><tr class="rows-fold"><td colspan="${node.attribute("columns")}"><button type="button" hx-get="${node.attribute("href")}" hx-target="closest tr" hx-swap="outerHTML">${node.attribute("rows")} rows the same in both texts<span class="show"> · <u>show</u></span></button></td></tr>
+     columns. It has no words: <viewer-says> says them in the language of the reader (js/words.js).
+     When the reader opens it, htmx loads the rows from its address and puts them in its
+     place. --%><tr class="rows-fold"><td colspan="${node.attribute("columns")}"><button type="button" hx-get="${node.attribute("href")}" hx-target="closest tr" hx-swap="outerHTML"><viewer-says data-key="fold.rows" data-rows="${node.attribute("rows")}"></viewer-says><span class="show"> · <u><viewer-says data-key="fold.show"></viewer-says></u></span></button></td></tr>

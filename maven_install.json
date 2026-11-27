@@ -10,6 +10,7 @@
     "com.google.guava:guava": 1943808618,
     "com.google.j2objc:j2objc-annotations": 2003271689,
     "com.h3xstream.findsecbugs:findsecbugs-plugin": -947761330,
+    "com.ibm.icu:icu4j": -791647820,
     "com.mebigfatguy.sb-contrib:sb-contrib": -1065052473,
     "com.networknt:json-schema-validator": -704756318,
     "com.uber.nullaway:nullaway": -1216571949,
@@ -129,6 +130,7 @@
     "com.google.j2objc:j2objc-annotations": -1008747351,
     "com.google.protobuf:protobuf-java": 911577887,
     "com.h3xstream.findsecbugs:findsecbugs-plugin": 1411965311,
+    "com.ibm.icu:icu4j": 1185608975,
     "com.jayway.jsonpath:json-path": -1608107467,
     "com.mebigfatguy.sb-contrib:sb-contrib": 203577479,
     "com.networknt:json-schema-validator": 1368335725,
@@ -617,6 +619,12 @@
         "jar": "6fa340344fa433ff46c2985dab1010e8bc739f9395c983594a5240095e92abc8"
       },
       "version": "1.14.0"
+    },
+    "com.ibm.icu:icu4j": {
+      "shasums": {
+        "jar": "28b292e60d0d00c496bae88a15b2615f89f781be13670aeac9dc90f189570e07"
+      },
+      "version": "79.1"
     },
     "com.jayway.jsonpath:json-path": {
       "shasums": {
@@ -3714,6 +3722,29 @@
       "com.h3xstream.findsecbugs.xml",
       "com.h3xstream.findsecbugs.xpath",
       "com.h3xstream.findsecbugs.xss"
+    ],
+    "com.ibm.icu:icu4j": [
+      "com.ibm.icu.impl",
+      "com.ibm.icu.impl.breakiter",
+      "com.ibm.icu.impl.coll",
+      "com.ibm.icu.impl.data",
+      "com.ibm.icu.impl.duration",
+      "com.ibm.icu.impl.duration.impl",
+      "com.ibm.icu.impl.links",
+      "com.ibm.icu.impl.locale",
+      "com.ibm.icu.impl.number",
+      "com.ibm.icu.impl.number.parse",
+      "com.ibm.icu.impl.number.range",
+      "com.ibm.icu.impl.personname",
+      "com.ibm.icu.impl.text",
+      "com.ibm.icu.impl.units",
+      "com.ibm.icu.lang",
+      "com.ibm.icu.math",
+      "com.ibm.icu.message2",
+      "com.ibm.icu.number",
+      "com.ibm.icu.segmenter",
+      "com.ibm.icu.text",
+      "com.ibm.icu.util"
     ],
     "com.jayway.jsonpath:json-path": [
       "com.jayway.jsonpath",
@@ -7384,6 +7415,7 @@
       "com.google.j2objc:j2objc-annotations",
       "com.google.protobuf:protobuf-java",
       "com.h3xstream.findsecbugs:findsecbugs-plugin",
+      "com.ibm.icu:icu4j",
       "com.jayway.jsonpath:json-path",
       "com.mebigfatguy.sb-contrib:sb-contrib",
       "com.networknt:json-schema-validator",

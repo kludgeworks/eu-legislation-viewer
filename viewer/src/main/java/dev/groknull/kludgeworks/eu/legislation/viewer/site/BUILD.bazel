@@ -11,6 +11,8 @@ java_library(
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:com_ibm_icu_icu4j",
+        "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",
         "@maven//:org_jspecify_jspecify",
@@ -23,5 +25,6 @@ java_library(
         "@maven//:org_springframework_spring_core",
         "@maven//:org_springframework_spring_web",
         "@maven//:org_springframework_spring_webmvc",
+        "@maven//:tools_jackson_core_jackson_databind",
     ],
 )

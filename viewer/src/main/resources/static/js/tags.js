@@ -13,7 +13,14 @@
  * the histories (`data-href`), and lists the provisions that have a history (`data-occurrence`). A
  * listed provision that has no tag of its own gets a hollow sign, ▽, in the place of the tag. It
  * opens the history as a tag does.
+ *
+ * The words are those of the reader's language (js/words.js).
  */
+
+import { say } from "./words.js";
+
+/** What an act can do to a provision, as a tag says it. Each has a message `tag.<name>`. */
+const MODIFICATIONS = new Set(["replaced", "inserted", "deleted", "renumbered"]);
 
 /**
  * Returns the number of an act from its CELEX number. For example, 32017R0815 gives "2017/815",
@@ -29,7 +36,7 @@ export const number = (celex) => {
     return celex ?? "";
   }
   const name = `${act[1]}/${Number(act[2])}`;
-  return act[3] ? `Corrigendum ${Number(act[3])} to ${name}` : name;
+  return act[3] ? say("act.corrigendum", { number: `${Number(act[3])}`, act: name }) : name;
 };
 
 /**
@@ -53,16 +60,19 @@ const listed = (tag) => {
 
 /**
  * Returns the hover text of a tag. For example, "Replaced by 2026/449 · applies from 1 October
- * 2026 · Article 2 of 2026/449". A tag with no `data-modification` says "Amended". Without the date, it
- * says only what happened and which act did it.
+ * 2026 · Article 2 of 2026/449". A tag with no `data-modification`, or with one that has no
+ * message, says "Amended". Without the date, it says only what happened and which act did it.
  *
  * @param {HTMLElement} tag
  * @returns {string}
  */
 export const said = (tag) => {
-  const modification = tag.dataset.modification || "amended";
+  const modification = tag.dataset.modification ?? "";
   const applies = listed(tag)?.dataset.applies;
-  return `${modification.charAt(0).toUpperCase()}${modification.slice(1)} by ${number(tag.dataset.act)}${applies ? ` · ${applies}` : ""}`;
+  const change = say(`tag.${MODIFICATIONS.has(modification) ? modification : "amended"}`, {
+    act: number(tag.dataset.act),
+  });
+  return applies ? `${change} · ${applies}` : change;
 };
 
 /**
@@ -146,7 +156,7 @@ export const toggle = async (occurrence, from) => {
   box.className = "provision-history";
   box.dataset.occurrence = occurrence.id;
   box.setAttribute("role", "status");
-  box.textContent = "Loading the history…";
+  box.textContent = say("history.loading");
   place(occurrence, box);
   from.setAttribute("aria-expanded", "true");
   try {
@@ -163,19 +173,19 @@ export const toggle = async (occurrence, from) => {
     box.replaceWith(loaded);
     loaded.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   } catch {
-    box.textContent = "The history of this provision did not load. Try again.";
+    box.textContent = say("history.failed");
   }
 };
 
 /**
  * Custom element for a tag in the margin of a legal text.
  *
- * When connected, it sets its hover text if it has an amending act. Clicking the tag or pressing
+ * When connected, it sets its hover text if it has an amending act: the stored text has no words. Clicking the tag or pressing
  * Enter opens the history of its provision.
  */
 export class TextTag extends HTMLElement {
   connectedCallback() {
-    if (this.dataset.act && this.closest(".content")) {
+    if (this.dataset.act) {
       this.title = said(this);
     }
     this.addEventListener("click", this.#handleClick);
@@ -241,8 +251,8 @@ export const link = (links, content) => {
     made.type = "button";
     made.className = "provision-link";
     made.textContent = "▽";
-    made.title = "History of this provision";
-    made.setAttribute("aria-label", "History of this provision");
+    made.title = say("history.label");
+    made.setAttribute("aria-label", say("history.label"));
     made.setAttribute("aria-expanded", "false");
     made.addEventListener("click", () => {
       void toggle(occurrence, made);
