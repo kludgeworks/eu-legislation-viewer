@@ -174,7 +174,7 @@ public record SidenoteView(
    */
   private static SidenoteView appeared(
       Act act, Attributed.Appeared appeared, Difference difference) {
-    var did = verb(WhoMadeAChange.modificationWithoutAnAct(difference.kind()));
+    var did = verb(difference.modificationWithoutAnAct());
     var consolidates = appeared.consolidates();
     return new SidenoteView(
         did
@@ -193,7 +193,7 @@ public record SidenoteView(
    */
   private static String unsaid(Difference difference) {
     return "The data does not say which act "
-        + WhoMadeAChange.modificationWithoutAnAct(difference.kind()).word()
+        + difference.modificationWithoutAnAct().word()
         + " this.";
   }
 

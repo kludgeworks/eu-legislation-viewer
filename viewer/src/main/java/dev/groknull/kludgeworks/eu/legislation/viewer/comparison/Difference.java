@@ -115,6 +115,14 @@ public record Difference(
   }
 
   /**
+   * Returns what happened to its occurrence, where the data names no act for it ({@link
+   * WhoMadeAChange#modificationWithoutAnAct}).
+   */
+  public Modification modificationWithoutAnAct() {
+    return WhoMadeAChange.modificationWithoutAnAct(kind);
+  }
+
+  /**
    * Returns this difference as the store keeps it in the comparison. Its shown occurrence is cut
    * down, and the store keeps the whole one apart:
    *
