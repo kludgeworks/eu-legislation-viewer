@@ -9,14 +9,14 @@ import static org.springframework.restdocs.operation.preprocess.Preprocessors.pr
 import static org.springframework.restdocs.operation.preprocess.Preprocessors.replacePattern;
 
 import com.networknt.schema.Error;
-import com.samskivert.mustache.Mustache;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.NullMarked;
@@ -37,25 +37,21 @@ import org.springframework.restdocs.mockmvc.MockMvcRestDocumentation;
 import org.springframework.restdocs.mockmvc.RestDocumentationResultHandler;
 import org.springframework.restdocs.operation.Operation;
 import org.springframework.restdocs.snippet.Snippet;
-import org.springframework.restdocs.snippet.TemplatedSnippet;
-import org.springframework.restdocs.templates.StandardTemplateResourceResolver;
-import org.springframework.restdocs.templates.TemplateFormat;
-import org.springframework.restdocs.templates.mustache.MustacheTemplateEngine;
+import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Writes the examples of the API's documentation from a module's tests, with Spring REST Docs, and
  * checks them against the examples the page shows. A test documents an exchange with {@code
  * ApiSnippets.document("act/lookup").handle(result.getMvcResult())}, and REST Docs writes the
- * exchange as a fragment of HTML, {@code act/lookup/example.html}: the request's method and path,
- * the response's status, headers and body, and the request as a curl command. The format is the
- * viewer's own, {@code html}: its templates are in {@code src/test/resources/restdocs}.
+ * exchange as data, {@code act/lookup/example.json}: the request's method and path, the response's
+ * status, headers and body, and the request as a curl command. The page shows it with one template,
+ * {@code catalogue/api/example.jte}.
  *
- * <p>The page's examples are golden files: the resources {@code api/snippets/<name>/example.html},
- * which {@code ApiDocsController} puts into its steps. After each test, every fragment it wrote
- * must be the same as the golden one. Under Bazel, REST Docs writes into the test's undeclared
- * outputs, and {@code mise run api-snippets} copies them over the golden ones after a deliberate
- * change.
+ * <p>The page's examples are golden files: the resources {@code api/snippets/<name>/example.json},
+ * which {@code ApiDocs} reads. After each test, every fragment it wrote must be the same as the
+ * golden one. Under Bazel, REST Docs writes into the test's undeclared outputs, and {@code mise run
+ * api-snippets} copies them over the golden ones after a deliberate change.
  *
  * <p>The examples are at the viewer's public address, and their answers have no header that changes
  * from run to run.
@@ -67,20 +63,6 @@ import tools.jackson.databind.json.JsonMapper;
 public final class ApiSnippets implements BeforeEachCallback, AfterEachCallback {
   /** The address of the examples: the viewer's public one. */
   private static final String HOST = "eu-law.groknull.dev";
-
-  /** Fragments of HTML, for the page to put together. */
-  private static final TemplateFormat HTML =
-      new TemplateFormat() {
-        @Override
-        public String getId() {
-          return "html";
-        }
-
-        @Override
-        public String getFileExtension() {
-          return "html";
-        }
-      };
 
   private static final Path OUTPUT = outputDirectory();
 
@@ -168,7 +150,7 @@ public final class ApiSnippets implements BeforeEachCallback, AfterEachCallback 
         : Path.of(outputs, "api", "snippets");
   }
 
-  /** Has MockMvc record each exchange for REST Docs, in the {@code html} format. */
+  /** Has MockMvc record each exchange for REST Docs. */
   @TestConfiguration(proxyBeanMethods = false)
   public static class Configuration {
     @Bean
@@ -176,47 +158,49 @@ public final class ApiSnippets implements BeforeEachCallback, AfterEachCallback 
       return builder ->
           builder.apply(
               documentationConfiguration(DOCUMENTATION)
-                  .templateEngine(
-                      new MustacheTemplateEngine(
-                          new StandardTemplateResourceResolver(HTML),
-                          Mustache.compiler().escapeHTML(true).emptyStringIsFalse(true)))
                   .uris()
                   .withScheme("https")
                   .withHost(HOST)
                   .withPort(443)
                   .and()
                   .snippets()
-                  .withDefaults(new Example(), new Described())
-                  .withTemplateFormat(HTML));
+                  .withDefaults(new Example(), new Described()));
     }
   }
 
   /**
-   * An exchange, as the page shows it: the model of REST Docs' curl request and of its HTTP
-   * response, and the request's method and path, with its query. The response's body starts on the
-   * first line of its block, without the line that REST Docs puts before it.
+   * Writes an exchange as data, {@code <name>/example.json}: the request's method and path, with
+   * its query, the response's status, headers and body, and the request as a curl command. The
+   * values are those of REST Docs' curl request and HTTP response. The body is the text of the
+   * response, without the line that REST Docs puts before it, or null if the response has none.
    */
-  private static final class Example extends TemplatedSnippet {
+  private static final class Example implements Snippet {
+    private static final JsonMapper JSON =
+        JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
     private final Curl curl = new Curl();
     private final Response response = new Response();
 
-    Example() {
-      super("example", null);
-    }
-
     @Override
-    protected Map<String, Object> createModel(Operation operation) {
-      var model = new HashMap<String, Object>(curl.createModel(operation));
-      model.putAll(response.createModel(operation));
-      model.computeIfPresent("responseBody", (name, body) -> body.toString().strip());
+    public void document(Operation operation) throws IOException {
+      var request = curl.createModel(operation);
+      var answer = response.createModel(operation);
       var uri = operation.getRequest().getUri();
-      model.put("method", operation.getRequest().getMethod().name());
-      model.put(
+      var body = String.valueOf(answer.getOrDefault("responseBody", "")).strip();
+      var example = new LinkedHashMap<String, @Nullable Object>();
+      example.put("method", operation.getRequest().getMethod().name());
+      example.put(
           "path",
           uri.getRawQuery() == null
               ? uri.getRawPath()
               : uri.getRawPath() + "?" + uri.getRawQuery());
-      return model;
+      example.put("status", answer.get("statusCode"));
+      example.put("reason", answer.get("statusReason"));
+      example.put("headers", answer.getOrDefault("headers", List.of()));
+      example.put("body", body.isEmpty() ? null : body);
+      example.put("curl", "curl " + request.get("url") + " " + request.get("options"));
+      var file = OUTPUT.resolve(operation.getName()).resolve("example.json");
+      Files.createDirectories(file.getParent());
+      Files.writeString(file, JSON.writeValueAsString(example) + "\n", StandardCharsets.UTF_8);
     }
   }
 

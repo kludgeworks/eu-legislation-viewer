@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.code;
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
@@ -25,12 +24,13 @@ class OverTimeModelAssembler
   /**
    * Returns the representation of what the rules tell of an act for each day: the periods of each
    * state of the act itself, and how each amending act stands over time, linked with {@code self},
-   * {@code up} and {@code av:on}, the history of a day.
+   * {@code up}, {@code av:on}, the history of a day, and {@code av:between}, the history of two
+   * days.
    */
   @Override
   public EntityModel<OverTimeModel> toModel(ActOverTime overTime) {
     var celex = overTime.act().id();
-    var language = code(overTime.language().code());
+    var address = new ApiActAddress(celex, overTime.language());
     var model =
         new OverTimeModel(
             overTime.state().periods().stream()
@@ -49,11 +49,13 @@ class OverTimeModelAssembler
                                     code(period.value().state().name())))
                             .toList()))
                 .toList());
-    var self = linkTo(methodOn(ApiHistoryController.class).overTime(celex, language)).withSelfRel();
+    var self =
+        AddressLinks.linkTo(methodOn(ApiHistoryController.class).overTime(address)).withSelfRel();
     return EntityModel.of(
         model,
         self,
         ApiLinks.template(self, "/on/{day}", Relation.ON.rel()),
+        ApiLinks.template(self, "/from/{from}/to/{to}", Relation.BETWEEN.rel()),
         ApiActResources.up(celex));
   }
 }

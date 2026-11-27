@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiTextController.OutlineModel;
@@ -22,12 +21,14 @@ class OutlineModelAssembler {
   public EntityModel<OutlineModel> toModel(Asked asked, Outline outline) {
     var celex = asked.act().id();
     var key = ApiActResources.key(asked.version());
-    var languageCode = ApiActResources.code(asked.language().code());
     var text =
         TextModelAssembler.to(celex, asked.version(), asked.language(), IanaLinkRelations.UP);
     return EntityModel.of(
         OutlineModel.of(outline),
-        linkTo(methodOn(ApiTextController.class).outline(celex, key, languageCode)).withSelfRel(),
+        AddressLinks.linkTo(
+                methodOn(ApiTextController.class)
+                    .outline(new ApiTextAddress(celex, key, asked.language())))
+            .withSelfRel(),
         text,
         TextModelAssembler.occurrenceTemplate(text));
   }

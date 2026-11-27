@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import gg.jte.Content;
+
 /**
- * A term of the API, as its documentation shows it: a link relation or a problem type.
+ * A problem type of the API, as its documentation shows it.
  *
- * @param name the name, as it is in the address of its page. For example, {@code act}.
- * @param description what the term means, a fragment of HTML
+ * @param name its name, which is its anchor on the page. For example, {@code text-failed}.
+ * @param description what its template writes: when the API answers with it, and an example
  */
-public record ApiTermView(String name, String description) {}
+public record ApiTermView(String name, Content description) {}

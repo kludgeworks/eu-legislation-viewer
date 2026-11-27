@@ -3,145 +3,106 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiResourceView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiTermView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExample;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExamples;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiSection;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiSections;
+import gg.jte.Content;
+import gg.jte.TemplateEngine;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TreeMap;
-import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
-import org.springframework.util.PropertyPlaceholderHelper;
-import org.springframework.util.StringUtils;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The sections of the API's documentation, as each module gives them. The documentation page shows
  * them ({@link ApiDocsController}), and the contents beside it and beside the About page list them.
  *
  * <ul>
- *   <li>{@code api/resources/<order>-<name>.html}: a resource, an HTML fragment that starts with
- *       its title, {@code <h3>Act</h3>}. The resources are in the order of their names. For
- *       example, the catalogue's {@code api/resources/02-act.html} and the comparison's {@code
- *       api/resources/11-comparison.html}. A resource shows an example by its name: {@code
- *       ${act/lookup}}.
- *   <li>{@code api/snippets/<name>/example.html}: an example, an exchange, as the module's
- *       documenting tests write it with Spring REST Docs. For example, {@code
- *       api/snippets/act/lookup/example.html}.
- *   <li>{@code api/problems/<name>.html}: a problem type, an HTML fragment. It shows its example as
- *       a resource does: {@code ${act/text-failed}}.
+ *   <li>A module gives its sections as an {@link ApiSections} bean: each one is a resource or a
+ *       problem type, with its template. For example, the catalogue's {@code api/resources/act.jte}
+ *       and the comparison's {@code api/resources/comparison.jte}.
+ *   <li>{@code api/snippets/<name>/example.json}: an example, one real exchange, as the module's
+ *       documenting tests record it. A template shows an example by its name, with {@code
+ *       layout/apiExample.jte}.
  * </ul>
  *
- * Thus a module documents its section without the catalogue knowing it. The sections are small, so
- * they are read each time a page asks for them.
+ * Thus a module documents its section without the catalogue knowing it. The examples are read one
+ * time, when the application starts.
  */
 @Component
-class ApiDocs {
+final class ApiDocs {
   private static final String SNIPPETS = "api/snippets/";
+  private static final String EXAMPLE = "/example.json";
+  private static final JsonMapper JSON = JsonMapper.builder().build();
 
-  /** The title that a resource starts with. */
-  private static final Pattern TITLE = Pattern.compile("\\A<h3>(.+)</h3>\\R");
-
-  /** The examples in a resource, {@code ${act/lookup}}: an unknown one is an error. */
-  private static final PropertyPlaceholderHelper EXAMPLES =
-      new PropertyPlaceholderHelper("${", "}", null, null, false);
-
-  private final Resource[] resources;
-  private final Resource[] examples;
-  private final Resource[] problems;
+  private final TemplateEngine templates;
+  private final List<ApiSection> sections;
+  private final ApiExamples examples;
 
   ApiDocs(
-      @Value("classpath*:api/resources/*.html") Resource[] resources,
-      @Value("classpath*:api/snippets/*/*/example.html") Resource[] examples,
-      @Value("classpath*:api/problems/*.html") Resource[] problems) {
-    this.resources = resources.clone();
-    this.examples = examples.clone();
-    this.problems = problems.clone();
+      TemplateEngine templates,
+      List<ApiSections> modules,
+      @Value("classpath*:api/snippets/*/*/example.json") Resource[] examples) {
+    this.templates = templates;
+    this.sections =
+        modules.stream()
+            .flatMap(module -> module.sections().stream())
+            .sorted(Comparator.comparing(ApiSection::kind).thenComparingInt(ApiSection::order))
+            .toList();
+    this.examples = examples(examples);
   }
 
-  /** Reads the sections of the documentation. */
+  /** Returns the sections of the documentation. */
   Sections read() {
-    var shown = examples();
     return new Sections(
-        terms(resources, shown).stream().map(ApiDocs::resource).toList(),
-        shown,
-        terms(problems, shown));
+        sections.stream()
+            .filter(section -> section.kind() == ApiSection.Kind.RESOURCE)
+            .map(section ->
+                new ApiResourceView(section.id(), section.title(), written(section.template())))
+            .toList(),
+        examples,
+        sections.stream()
+            .filter(section -> section.kind() == ApiSection.Kind.PROBLEM)
+            .map(section -> new ApiTermView(section.id(), written(section.template())))
+            .toList());
   }
 
   /**
    * The sections of the documentation.
    *
    * @param resources the resources, in order
-   * @param examples each example by its name, for example {@code act/lookup}
-   * @param problems the problem types, by name
+   * @param examples the examples
+   * @param problems the problem types, in order
    */
   record Sections(
-      List<ApiResourceView> resources, Map<String, String> examples, List<ApiTermView> problems) {}
+      List<ApiResourceView> resources, ApiExamples examples, List<ApiTermView> problems) {}
 
-  /**
-   * Returns a resource, {@code 02-act}, with its examples: its anchor is {@code act}, and its title
-   * is the one it starts with.
-   */
-  private static ApiResourceView resource(ApiTermView resource) {
-    var title = TITLE.matcher(resource.description());
-    if (!title.find()) {
-      throw new IllegalStateException(
-          "The resource api/resources/"
-              + resource.name()
-              + ".html does not start with <h3>its title</h3>");
-    }
-    return new ApiResourceView(
-        resource.name().substring(resource.name().indexOf('-') + 1),
-        title.group(1),
-        resource.description().substring(title.end()));
+  /** Returns what the template of a section writes, with the examples. */
+  private Content written(String template) {
+    return output -> templates.render(template, Map.of("examples", examples), output);
   }
 
   /** Returns each example by its name, for example {@code act/lookup}. */
-  private Map<String, String> examples() {
-    var shown = new TreeMap<String, String>();
-    for (var example : examples) {
-      var path = path(example);
-      shown.put(path.substring(0, path.lastIndexOf('/')), content(example));
+  private static ApiExamples examples(Resource[] found) {
+    var byName = new TreeMap<String, ApiExample>();
+    for (var example : found) {
+      try (var in = example.getInputStream()) {
+        var path = example.getURL().getPath();
+        byName.put(
+            path.substring(
+                path.lastIndexOf(SNIPPETS) + SNIPPETS.length(), path.lastIndexOf(EXAMPLE)),
+            JSON.readValue(in, ApiExample.class));
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
     }
-    return shown;
-  }
-
-  /**
-   * Returns the path of an example under {@code api/snippets}. For example, {@code
-   * act/lookup/example.html}.
-   */
-  private static String path(Resource snippet) {
-    try {
-      var url = snippet.getURL().getPath();
-      return url.substring(url.lastIndexOf(SNIPPETS) + SNIPPETS.length());
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
-  }
-
-  /**
-   * Returns the resources {@code found} as terms, named by their file names, in their order, with
-   * their examples.
-   */
-  private static List<ApiTermView> terms(Resource[] found, Map<String, String> examples) {
-    return Arrays.stream(found)
-        .map(resource ->
-            new ApiTermView(
-                StringUtils.stripFilenameExtension(Objects.requireNonNull(resource.getFilename())),
-                EXAMPLES.replacePlaceholders(content(resource).strip(), examples::get)))
-        .sorted(Comparator.comparing(ApiTermView::name))
-        .toList();
-  }
-
-  private static String content(Resource resource) {
-    try {
-      return resource.getContentAsString(StandardCharsets.UTF_8);
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
+    return new ApiExamples(byName);
   }
 }

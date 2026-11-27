@@ -136,7 +136,9 @@ public record AmendingHistory(
         TheHistoryOfAnAct.corrigendaOfAnAct(act, amending, language).stream()
             .map(each ->
                 new History.Corrigendum(
-                    each, TheHistoryOfAnAct.changesOfAnAmendingAct(act, each, language, null)))
+                    each,
+                    History.Reference.of(act, each, language),
+                    TheHistoryOfAnAct.changesOfAnAmendingAct(act, each, language, null)))
             .toList(),
         ActOverTime.of(act, language));
   }

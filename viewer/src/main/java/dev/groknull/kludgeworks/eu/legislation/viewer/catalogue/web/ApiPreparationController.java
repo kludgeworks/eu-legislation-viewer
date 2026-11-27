@@ -26,7 +26,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,6 +38,11 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * <p>Reading a preparation asks for nothing. A request for a text starts the preparation ({@link
  * ApiTextController}).
  */
+/*
+ * A handler takes the address of its request as an ApiActAddress, which ApiActAddressResolver gives. The
+ * check knows only the arguments that Spring gives.
+ */
+@SuppressWarnings("RequestMappingAnnotation")
 @RestController
 class ApiPreparationController {
   private static final Logger LOG = LoggerFactory.getLogger(ApiPreparationController.class);
@@ -74,10 +78,9 @@ class ApiPreparationController {
   @GetMapping(
       path = PREPARATION,
       produces = {MediaTypes.HAL_JSON_VALUE, MediaType.APPLICATION_JSON_VALUE})
-  RepresentationModel<?> preparation(
-      @PathVariable ActIdentifier celex, @PathVariable String language) {
-    var act = found(celex);
-    return assembler.toModel(texts.preparation(act, in(act, language)));
+  RepresentationModel<?> preparation(ApiActAddress address) {
+    var act = found(address.act());
+    return assembler.toModel(texts.preparation(act, in(act, address.language())));
   }
 
   /**
@@ -87,10 +90,9 @@ class ApiPreparationController {
   @PostMapping(
       path = PREPARATION,
       produces = {MediaTypes.HAL_JSON_VALUE, MediaType.APPLICATION_JSON_VALUE})
-  ResponseEntity<RepresentationModel<?>> retry(
-      @PathVariable ActIdentifier celex, @PathVariable String language) {
-    var act = found(celex);
-    var in = in(act, language);
+  ResponseEntity<RepresentationModel<?>> retry(ApiActAddress address) {
+    var act = found(address.act());
+    var in = in(act, address.language());
     var preparation = texts.preparation(act, in);
     if (!preparation.retryable()) {
       throw new ResponseStatusException(
@@ -111,9 +113,9 @@ class ApiPreparationController {
    * and again each time it changes. It also ends after a while, and then the client connects again.
    */
   @GetMapping(path = PREPARATION + "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-  SseEmitter events(@PathVariable ActIdentifier celex, @PathVariable String language) {
-    var act = found(celex);
-    return streams.open(act.id(), in(act, language));
+  SseEmitter events(ApiActAddress address) {
+    var act = found(address.act());
+    return streams.open(act.id(), in(act, address.language()));
   }
 
   /** Sends the preparation that changed to each client that follows it. */
@@ -132,8 +134,7 @@ class ApiPreparationController {
   }
 
   /** Returns the language of the path, or throws not found if no version of the act is in it. */
-  private static Language in(Act act, String code) {
-    var language = Requests.language(code);
+  private static Language in(Act act, Language language) {
     if (act.timeline().in(language).isEmpty()) {
       throw Requests.notFound();
     }

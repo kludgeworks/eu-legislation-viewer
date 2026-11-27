@@ -71,8 +71,9 @@ final class ApiActResources {
 
   /** Returns a link to the preparation of the act in the language, {@code av:preparation}. */
   static Link preparation(ActIdentifier celex, Language language) {
-    return linkTo(
-            methodOn(ApiPreparationController.class).preparation(celex, code(language.code())))
+    return AddressLinks.linkTo(
+            methodOn(ApiPreparationController.class)
+                .preparation(new ApiActAddress(celex, language)))
         .withRel(Relation.PREPARATION.rel());
   }
 
@@ -141,17 +142,54 @@ final class ApiActResources {
    * @param clause what sets it, as Cellar writes it. For example, {@code DATPUB +20 V ART 2}.
    * @param source which source settled {@code date}: {@code cellar}, {@code clause_and_journal},
    *     {@code text} or {@code not_confirmed}
+   * @param provisions the provisions that set it
+   * @param from what the clause counts the days from, for example {@code publication}. Null if the
+   *     clause counts no days.
+   * @param days how many days after {@code from} the date is. Null if the clause gives none.
+   * @param amendedBy the CELEX numbers of the acts that amended the date
+   * @param setBy the CELEX numbers of the acts that set the date
    */
   record DateModel(
-      @Nullable LocalDate date, String kind, boolean forPart, String clause, String source) {
+      @Nullable LocalDate date,
+      String kind,
+      boolean forPart,
+      String clause,
+      String source,
+      List<ProvisionModel> provisions,
+      @Nullable String from,
+      @Nullable Integer days,
+      List<String> amendedBy,
+      List<String> setBy) {
 
     static DateModel of(ActDate date) {
+      var clause = date.clause();
+      var from = clause.from();
       return new DateModel(
           date.date(),
           code(date.kind().name()),
           date.forPart(),
-          date.clause().text(),
-          code(date.source().name()));
+          clause.text(),
+          code(date.source().name()),
+          clause.provisions().stream().map(ProvisionModel::of).toList(),
+          from == null ? null : code(from.name()),
+          clause.days(),
+          clause.amendedBy().stream().map(ActIdentifier::celex).toList(),
+          clause.setBy().stream().map(ActIdentifier::celex).toList());
+    }
+  }
+
+  /**
+   * A provision that sets a date.
+   *
+   * @param type {@code article} or {@code annex}
+   * @param number its number, or null if it has none
+   * @param cited how the act cites it, for example "Article 2"
+   */
+  record ProvisionModel(String type, @Nullable String number, String cited) {
+
+    static ProvisionModel of(ActDate.Provision provision) {
+      return new ProvisionModel(
+          code(provision.type().name()), provision.number(), provision.cited());
     }
   }
 }

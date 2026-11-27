@@ -53,12 +53,14 @@ public record ActOverTime(
    * An amending act, for each day.
    *
    * @param act the amending act
+   * @param reference how it is cited and where it was published
    * @param stands how it stands, with the days on which it stands so
    * @param applying when it applies, as its dates tell. Null if Cellar has no dates of it.
    * @param changes its changes to the text in the language
    */
   public record Amending(
       ActIdentifier act,
+      History.Reference reference,
       Periods<Stands> stands,
       @Nullable Applying applying,
       List<Amendment> changes) {
@@ -68,7 +70,7 @@ public record ActOverTime(
 
     /** Returns the amending act as it stands on {@code day}. */
     public History.AmendingAct on(LocalDate day) {
-      return new History.AmendingAct(act, stands.on(day), applying, changes);
+      return new History.AmendingAct(act, reference, stands.on(day), applying, changes);
     }
   }
 
@@ -93,7 +95,9 @@ public record ActOverTime(
         TheHistoryOfAnAct.corrigendaOfAnAct(act, act.id(), language).stream()
             .map(each ->
                 new History.Corrigendum(
-                    each, TheHistoryOfAnAct.changesOfAnAmendingAct(act, each, language, null)))
+                    each,
+                    History.Reference.of(act, each, language),
+                    TheHistoryOfAnAct.changesOfAnAmendingAct(act, each, language, null)))
             .toList();
     return new ActOverTime(
         act,
@@ -118,6 +122,7 @@ public record ActOverTime(
     var states = changes.stream().map(change -> dated.state(ActDates.days(change))).toList();
     return new Amending(
         amending,
+        History.Reference.of(act, amending, language),
         TheStateOnADay.howAnAmendingActStands(states, dated.state(Set.of())),
         dated.applying(Set.of()).orElse(null),
         changes);
@@ -129,13 +134,22 @@ public record ActOverTime(
    * @param today today, for the tense of the words and the links
    */
   public History on(LocalDate day, LocalDate today) {
+    var on = state.on(day);
     return new History(
         act,
+        History.Reference.of(act, act.id(), language),
         language,
         day,
         null,
         today,
-        state.on(day),
+        on,
+        on instanceof LegalState.NoLongerInForce ended
+            ? ended.repealedBy().stream()
+                .map(each -> History.Reference.of(act, each, language))
+                .toList()
+            : List.of(),
+        act.dates().datesOf(act.id()),
+        act.dates().unknownDays(),
         amendingActs.stream().map(each -> each.on(day)).toList(),
         null,
         corrigenda,

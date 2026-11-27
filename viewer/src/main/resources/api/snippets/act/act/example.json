@@ -1,0 +1,15 @@
+{
+  "method" : "GET",
+  "path" : "/api/acts/32015R1998",
+  "status" : 200,
+  "reason" : "OK",
+  "headers" : [ {
+    "name" : "Cache-Control",
+    "value" : "no-cache"
+  }, {
+    "name" : "Content-Type",
+    "value" : "application/hal+json"
+  } ],
+  "body" : "{\n  \"_links\" : {\n    \"self\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998\"\n    },\n    \"version-history\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/versions\"\n    },\n    \"latest-version\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/versions/2026-10-01\"\n    },\n    \"av:on\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/on/{day}\",\n      \"templated\" : true\n    },\n    \"av:history\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/history/texts/{language}\",\n      \"templated\" : true\n    },\n    \"av:amendments\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/amendments\"\n    },\n    \"av:comparisons\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/comparisons{?from,to,language,amendingAct}\",\n      \"templated\" : true\n    },\n    \"curies\" : [ {\n      \"href\" : \"https://eu-law.groknull.dev/api/docs#{rel}\",\n      \"name\" : \"av\",\n      \"templated\" : true\n    } ]\n  },\n  \"celex\" : \"32015R1998\",\n  \"eli\" : \"reg_impl/2015/1998\",\n  \"type\" : \"REG_IMPL\",\n  \"titles\" : {\n    \"eng\" : \"Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015 laying down detailed measures for the implementation of the common basic standards on aviation security (Text with EEA relevance)\"\n  },\n  \"dateOfDocument\" : \"2015-11-09\",\n  \"inForce\" : true,\n  \"endOfValidity\" : null\n}",
+  "curl" : "curl 'https://eu-law.groknull.dev/api/acts/32015R1998' -i -X GET \\\n    -H 'Accept: application/hal+json'"
+}

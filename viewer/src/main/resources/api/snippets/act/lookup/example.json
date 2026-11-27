@@ -1,0 +1,15 @@
+{
+  "method" : "GET",
+  "path" : "/api/acts?celex=32015R1998",
+  "status" : 303,
+  "reason" : "See Other",
+  "headers" : [ {
+    "name" : "Location",
+    "value" : "https://eu-law.groknull.dev/api/acts/32015R1998"
+  }, {
+    "name" : "Cache-Control",
+    "value" : "max-age=3600"
+  } ],
+  "body" : null,
+  "curl" : "curl 'https://eu-law.groknull.dev/api/acts?celex=32015R1998' -i -X GET \\\n    -H 'Accept: application/hal+json'"
+}

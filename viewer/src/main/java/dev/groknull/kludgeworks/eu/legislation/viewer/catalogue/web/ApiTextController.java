@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.TextModelAssembler.Asked;
@@ -46,6 +45,11 @@ import org.springframework.web.bind.annotation.RestController;
  *       response with a strong one.
  * </ul>
  */
+/*
+ * A handler takes the address of its request as an ApiTextAddress, which ApiActAddressResolver gives. The
+ * check knows only the arguments that Spring gives.
+ */
+@SuppressWarnings("RequestMappingAnnotation")
 @RestController
 @RequestMapping(produces = {MediaTypes.HAL_JSON_VALUE, MediaType.APPLICATION_JSON_VALUE})
 class ApiTextController {
@@ -96,9 +100,8 @@ class ApiTextController {
    * </ul>
    */
   @GetMapping(TEXT)
-  ResponseEntity<RepresentationModel<?>> text(
-      @PathVariable ActIdentifier celex, @PathVariable String key, @PathVariable String language) {
-    var asked = asked(celex, key, language);
+  ResponseEntity<RepresentationModel<?>> text(ApiTextAddress address) {
+    var asked = asked(address);
     return answer(
         asked,
         text ->
@@ -114,9 +117,8 @@ class ApiTextController {
    * the text, {@code up}, and to an occurrence by its eId, {@code av:occurrence}.
    */
   @GetMapping(TEXT + "/outline")
-  ResponseEntity<RepresentationModel<?>> outline(
-      @PathVariable ActIdentifier celex, @PathVariable String key, @PathVariable String language) {
-    var asked = asked(celex, key, language);
+  ResponseEntity<RepresentationModel<?>> outline(ApiTextAddress address) {
+    var asked = asked(address);
     return answer(
         asked, id -> content.outline(id).map(outline -> outlineAssembler.toModel(asked, outline)));
   }
@@ -128,12 +130,9 @@ class ApiTextController {
    */
   @GetMapping(TEXT + "/occurrences/{*eId}")
   ResponseEntity<RepresentationModel<?>> occurrence(
-      @PathVariable ActIdentifier celex,
-      @PathVariable String key,
-      @PathVariable String language,
-      @PathVariable("eId") String path) {
+      ApiTextAddress address, @PathVariable("eId") String path) {
     var eId = path.substring(1);
-    var asked = asked(celex, key, language);
+    var asked = asked(address);
     return answer(
         asked,
         id ->
@@ -163,10 +162,10 @@ class ApiTextController {
   }
 
   /** Returns what the path asks for, or throws not found. */
-  private Asked asked(ActIdentifier celex, String key, String code) {
-    var act = acts.api(celex);
-    var version = ApiActResources.at(act.timeline().versions(), key);
-    var language = Requests.language(code);
+  private Asked asked(ApiTextAddress address) {
+    var act = acts.api(address.act());
+    var version = ApiActResources.at(act.timeline().versions(), address.version());
+    var language = address.language();
     if (!version.languages().contains(language)) {
       throw Requests.notFound();
     }

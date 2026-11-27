@@ -4,12 +4,15 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.ACT;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.code;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.DateModel;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.ProvisionModel;
 import java.time.LocalDate;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -26,6 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
  * The history of an act on a day, in the API. It shows the same {@link History} as the history
  * page: the state of the act with the facts that give it, and how each amending act stands.
  */
+/*
+ * A handler takes the act and the language of its address as an ApiActAddress, which
+ * ApiActAddressResolver gives. The check knows only the arguments that Spring gives.
+ */
+@SuppressWarnings("RequestMappingAnnotation")
 @RestController
 @RequestMapping(produces = {MediaTypes.HAL_JSON_VALUE, MediaType.APPLICATION_JSON_VALUE})
 class ApiHistoryController {
@@ -48,11 +56,21 @@ class ApiHistoryController {
   /** Returns the history of the act on {@code day}, by its changes to the text in a language. */
   @GetMapping(HISTORY + "/on/{day}")
   EntityModel<HistoryModel> history(
-      @PathVariable ActIdentifier celex,
-      @PathVariable String language,
+      ApiActAddress address,
       @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day) {
-    var history = histories.of(celex, Requests.language(language), day);
-    return assembler.toModel(history);
+    return assembler.toModel(histories.of(address.act(), address.language(), day));
+  }
+
+  /**
+   * Returns the history of the act of the two days {@code from} and {@code to}, in their order: the
+   * amending acts between them, and how each amending act stands on the later day.
+   */
+  @GetMapping(HISTORY + "/from/{from}/to/{to}")
+  EntityModel<HistoryModel> between(
+      ApiActAddress address,
+      @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+    return assembler.toModel(histories.between(address.act(), address.language(), from, to));
   }
 
   /**
@@ -60,10 +78,8 @@ class ApiHistoryController {
    * day. The history of a day is read from the same answer: {@code av:on}.
    */
   @GetMapping(HISTORY)
-  EntityModel<OverTimeModel> overTime(
-      @PathVariable ActIdentifier celex, @PathVariable String language) {
-    var overTime = histories.overTime(celex, Requests.language(language));
-    return overTimeAssembler.toModel(overTime);
+  EntityModel<OverTimeModel> overTime(ApiActAddress address) {
+    return overTimeAssembler.toModel(histories.overTime(address.act(), address.language()));
   }
 
   /**
@@ -93,20 +109,185 @@ class ApiHistoryController {
   record AmendingOverTimeModel(String celex, List<PeriodModel<String>> state) {}
 
   /**
-   * The history of an act on a day, as the API shows it.
+   * The history of an act on a day, or of two days, as the API shows it. It gives each fact that
+   * the history page shows.
    *
-   * @param day the day
-   * @param state the state of the act itself, with the facts that give it
+   * @param day the day. With two days, it is the second day.
+   * @param first the first of two days. Null for one day.
+   * @param act how the act is cited and where it was published
+   * @param state the state of the act itself, with the facts that give it. Null with two days.
+   * @param repealedBy the acts that repealed the act, if it is no longer in force
+   * @param dates the dates of the act itself, each with the provisions that set it
+   * @param unknownDays the provisions that set a day from which the act applies, where the data
+   *     does not give the day
    * @param amendingActs each amending act, newest first, as it stands on the day
+   * @param between the amending acts between the two days. Null for one day.
+   * @param corrigenda the corrigenda of the act
    */
-  record HistoryModel(LocalDate day, @Nullable StateModel state, List<AmendingModel> amendingActs) {
+  record HistoryModel(
+      LocalDate day,
+      @Nullable LocalDate first,
+      ReferenceModel act,
+      @Nullable StateModel state,
+      List<ReferenceModel> repealedBy,
+      List<DateModel> dates,
+      List<ProvisionModel> unknownDays,
+      List<AmendingModel> amendingActs,
+      @Nullable BetweenModel between,
+      List<CorrigendumModel> corrigenda) {
 
     static HistoryModel of(History history) {
       var state = history.state();
+      var between = history.between();
       return new HistoryModel(
           history.day(),
+          history.first(),
+          ReferenceModel.of(history.reference()),
           state == null ? null : StateModel.of(state),
-          history.amendingActs().stream().map(AmendingModel::of).toList());
+          history.repealedBy().stream().map(ReferenceModel::of).toList(),
+          history.dates().stream().map(DateModel::of).toList(),
+          history.unknownDays().stream().map(ProvisionModel::of).toList(),
+          history.amendingActs().stream().map(AmendingModel::of).toList(),
+          between == null ? null : BetweenModel.of(between),
+          history.corrigenda().stream().map(CorrigendumModel::of).toList());
+    }
+  }
+
+  /**
+   * How an act is cited and where it was published.
+   *
+   * @param celex its CELEX number
+   * @param cited how it is cited, for example "2022/1190"
+   * @param title its title, or null if the catalogue has none
+   * @param titleLanguage the code of the language of the title
+   * @param journal its place in the Official Journal, or null if the catalogue does not give it
+   * @param eurLex its address on EUR-Lex
+   */
+  record ReferenceModel(
+      String celex,
+      String cited,
+      @Nullable String title,
+      @Nullable String titleLanguage,
+      @Nullable JournalModel journal,
+      String eurLex) {
+
+    static ReferenceModel of(History.Reference reference) {
+      var title = reference.title();
+      var journal = reference.journal();
+      return new ReferenceModel(
+          reference.act().celex(),
+          reference.cited(),
+          title == null ? null : title.text(),
+          title == null ? null : code(title.language().code()),
+          journal == null ? null : JournalModel.of(journal),
+          reference.eurLex().toString());
+    }
+  }
+
+  /**
+   * The place of an act in the Official Journal.
+   *
+   * @param series the series, for example L
+   * @param number its number in the act-by-act Journal, or null for an act in an issue
+   * @param issue the issue that it is in, or null in the act-by-act Journal
+   * @param published the day the Journal published it
+   * @param reference the reference, as the Journal cites it. For example, "OJ L 21, 24.1.2019".
+   */
+  record JournalModel(
+      String series,
+      @Nullable String number,
+      @Nullable Integer issue,
+      LocalDate published,
+      String reference) {
+
+    static JournalModel of(Publication.Journal journal) {
+      return new JournalModel(
+          journal.series(),
+          journal.number(),
+          journal.issue(),
+          journal.published(),
+          journal.reference());
+    }
+  }
+
+  /**
+   * When an act applies, as its dates tell.
+   *
+   * @param kind {@code from}: it applies from one day. {@code from_more_than_one_day}: its parts
+   *     apply from different days. {@code set_by}: a provision sets the day, and the data does not
+   *     give it. {@code in_force}: the data gives only the entry into force.
+   * @param day the day from which it applies, or its entry into force for {@code in_force}. For
+   *     {@code from_more_than_one_day}, the first of the days.
+   * @param entryIntoForce whether {@code day} is also the entry into force, for {@code from}
+   * @param days the days from which its parts apply, for {@code from_more_than_one_day}
+   * @param dates its dates, each with the clause that sets it
+   */
+  record ApplyingModel(
+      String kind,
+      @Nullable LocalDate day,
+      boolean entryIntoForce,
+      List<StartModel> days,
+      List<DateModel> dates) {
+
+    static ApplyingModel of(Applying applying) {
+      var dates = applying.dates().stream().map(DateModel::of).toList();
+      return switch (applying) {
+        case Applying.From from ->
+            new ApplyingModel("from", from.day(), from.entryIntoForce(), List.of(), dates);
+        case Applying.FromMoreThanOneDay parts ->
+            new ApplyingModel(
+                "from_more_than_one_day",
+                parts.first(),
+                false,
+                parts.starts().stream().map(StartModel::of).toList(),
+                dates);
+        case Applying.SetBy _ -> new ApplyingModel("set_by", null, false, List.of(), dates);
+        case Applying.InForce inForce ->
+            new ApplyingModel("in_force", inForce.day(), false, List.of(), dates);
+      };
+    }
+  }
+
+  /**
+   * A day from which an act, or a part of it, applies.
+   *
+   * @param day the day
+   * @param entryIntoForce whether the day is the entry into force
+   * @param forPart whether the day is for a part of the act
+   */
+  record StartModel(LocalDate day, boolean entryIntoForce, boolean forPart) {
+
+    static StartModel of(Applying.Start start) {
+      return new StartModel(start.day(), start.entryIntoForce(), start.forPart());
+    }
+  }
+
+  /**
+   * The amending acts between two days.
+   *
+   * @param textOnTheFirstDay whether the act has a text on the first day. If not, no acts are
+   *     between the days.
+   * @param amendingActs the CELEX numbers of the amending acts between the days, newest first
+   */
+  record BetweenModel(boolean textOnTheFirstDay, List<String> amendingActs) {
+
+    static BetweenModel of(History.Between between) {
+      return new BetweenModel(
+          between.textOnTheFirstDay(),
+          between.acts().stream().map(each -> each.act().celex()).toList());
+    }
+  }
+
+  /**
+   * A corrigendum of the act.
+   *
+   * @param act how it is cited and where it was published
+   * @param places the provisions that it corrects, in words
+   */
+  record CorrigendumModel(@JsonUnwrapped ReferenceModel act, List<String> places) {
+
+    static CorrigendumModel of(History.Corrigendum corrigendum) {
+      return new CorrigendumModel(ReferenceModel.of(corrigendum.reference()), corrigendum.places());
     }
   }
 
@@ -122,6 +303,7 @@ class ApiHistoryController {
    * @param appliesInFullFrom the day from which the whole act applies, for an act that applies in
    *     part
    * @param notKnownBecause why the data does not tell the state
+   * @param applying when the act applies, as its dates tell, for an act that is in force
    */
   record StateModel(
       String state,
@@ -130,7 +312,8 @@ class ApiHistoryController {
       @Nullable LocalDate entryIntoForce,
       @Nullable LocalDate appliesFrom,
       @Nullable LocalDate appliesInFullFrom,
-      @Nullable String notKnownBecause) {
+      @Nullable String notKnownBecause,
+      @Nullable ApplyingModel applying) {
 
     static StateModel of(LegalState state) {
       var name = code(state.state().name());
@@ -143,17 +326,50 @@ class ApiHistoryController {
                 null,
                 null,
                 null,
+                null,
                 null);
         case LegalState.NotInForce before ->
-            new StateModel(name, null, List.of(), before.entryIntoForce(), null, null, null);
+            new StateModel(name, null, List.of(), before.entryIntoForce(), null, null, null, null);
         case LegalState.NotApplying not ->
-            new StateModel(name, null, List.of(), null, from(not.applying()), null, null);
+            new StateModel(
+                name,
+                null,
+                List.of(),
+                null,
+                from(not.applying()),
+                null,
+                null,
+                ApplyingModel.of(not.applying()));
         case LegalState.InPart part ->
-            new StateModel(name, null, List.of(), null, null, part.inFullFrom(), null);
+            new StateModel(
+                name,
+                null,
+                List.of(),
+                null,
+                null,
+                part.inFullFrom(),
+                null,
+                ApplyingModel.of(part.applying()));
         case LegalState.Applies applies ->
-            new StateModel(name, null, List.of(), null, from(applies.applying()), null, null);
+            new StateModel(
+                name,
+                null,
+                List.of(),
+                null,
+                from(applies.applying()),
+                null,
+                null,
+                ApplyingModel.of(applies.applying()));
         case LegalState.NotKnown unknown ->
-            new StateModel(name, null, List.of(), null, null, null, code(unknown.why().name()));
+            new StateModel(
+                name,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                code(unknown.why().name()),
+                unknown.applying() == null ? null : ApplyingModel.of(unknown.applying()));
       };
     }
 
@@ -165,25 +381,34 @@ class ApiHistoryController {
   /**
    * An amending act, as it stands on the day.
    *
-   * @param celex its CELEX number
+   * @param act how it is cited and where it was published
    * @param state its state as a whole
    * @param applies how many of its changes apply
    * @param notApplying how many do not apply yet
    * @param notKnown how many have a state that the data does not tell
    * @param changes how many changes it makes to the text in the language
+   * @param applying when it applies, as its dates tell. Null if the data has no dates of it.
    */
   record AmendingModel(
-      String celex, String state, int applies, int notApplying, int notKnown, int changes) {
+      @JsonUnwrapped ReferenceModel act,
+      String state,
+      int applies,
+      int notApplying,
+      int notKnown,
+      int changes,
+      @Nullable ApplyingModel applying) {
 
     static AmendingModel of(History.AmendingAct amending) {
       var stands = amending.stands();
+      var applying = amending.applying();
       return new AmendingModel(
-          amending.act().celex(),
+          ReferenceModel.of(amending.reference()),
           code(stands.state().name()),
           stands.applies(),
           stands.notApplying(),
           stands.notKnown(),
-          amending.changes().size());
+          amending.changes().size(),
+          applying == null ? null : ApplyingModel.of(applying));
     }
   }
 }

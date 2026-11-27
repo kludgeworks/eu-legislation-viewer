@@ -51,7 +51,20 @@ public class HistoryService implements Histories {
       @Nullable LocalDate on,
       @Nullable LocalDate from,
       @Nullable LocalDate to) {
-    var act = CataloguedActs.act(lookups, eli);
+    return history(CataloguedActs.act(lookups, eli), language, on, from, to);
+  }
+
+  @Override
+  public History between(ActIdentifier id, Language language, LocalDate from, LocalDate to) {
+    return history(CataloguedActs.act(lookups, id), language, to, from, to);
+  }
+
+  private History history(
+      Act act,
+      Language language,
+      @Nullable LocalDate on,
+      @Nullable LocalDate from,
+      @Nullable LocalDate to) {
     var today = today();
     var days = Days.asked(on, from, to, today);
     var history = ActOverTime.of(act, language).on(days.day(), today);

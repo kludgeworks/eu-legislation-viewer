@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
@@ -34,9 +33,9 @@ class TextModelAssembler {
 
   /** Returns a link to the text of the version in the language. */
   static Link to(ActIdentifier celex, Version version, Language language, LinkRelation relation) {
-    return linkTo(
+    return AddressLinks.linkTo(
             methodOn(ApiTextController.class)
-                .text(celex, ApiActResources.key(version), ApiActResources.code(language.code())))
+                .text(new ApiTextAddress(celex, ApiActResources.key(version), language)))
         .withRel(relation)
         .withHreflang(language.iso());
   }
@@ -66,7 +65,9 @@ class TextModelAssembler {
                 imageLinks(textId, sourceUris, imageVersion)),
             self,
             ApiActResources.to(celex, asked.version(), IanaLinkRelations.UP),
-            linkTo(methodOn(ApiTextController.class).outline(celex, key, languageCode))
+            AddressLinks.linkTo(
+                    methodOn(ApiTextController.class)
+                        .outline(new ApiTextAddress(celex, key, asked.language())))
                 .withRel(Relation.OUTLINE.rel()),
             occurrenceTemplate(self),
             ApiLinks.schema("/api/schemas/v1/text.schema.json"),

@@ -36,6 +36,13 @@ public interface Histories {
   History of(ActIdentifier act, Language language, LocalDate day);
 
   /**
+   * Returns the history of the act with the CELEX number {@code act} of the two days {@code from}
+   * and {@code to}, in their order. If the two days are the same day, it is the history on that
+   * day.
+   */
+  History between(ActIdentifier act, Language language, LocalDate from, LocalDate to);
+
+  /**
    * Returns what the rules tell of the act with the CELEX number {@code act} for each day, by its
    * changes to the text in {@code language}. The history on one day is read from it.
    */

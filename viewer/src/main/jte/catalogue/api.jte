@@ -4,11 +4,11 @@
 @import java.util.List
 @param Frame frame
 @param List<ApiResourceView> resources
-@param java.util.Map<String, String> examples
+@param dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExamples examples
 @param List<ApiTermView> problems
 <%-- Shows the documentation of the API for people, on one page: how the API answers, each resource
      with its members and links, and each problem type, in the frame it shares with the About page
-     (handbook.jte). Each module gives its resources and problem types as HTML fragments (ApiDocs).
+     (handbook.jte). Each module gives its resources and problem types as templates (ApiDocs).
      The av CURIE of a HAL document links to a relation by its name, /api/docs#act, and the type of
      a problem to its problem type, /api/docs#text-failed.
 
@@ -66,7 +66,7 @@
             to ask again. If no act has the identifier, the answer is <span class="mono">404 Not Found</span>.</p>
           <p>To wait without asking again, follow the link <a class="mono" href="#events">av:events</a> of the
             preparation. It is a stream of events. The last event is <span class="mono">settled</span>:</p>
-$unsafe{examples.get("act/events")}
+@template.layout.apiExample(example = examples.of("act/events"))
         </dd>
         <dt>Errors</dt>
         <dd>An error is a problem, <span class="mono">application/problem+json</span>. Its status tells what went
@@ -87,7 +87,7 @@ $unsafe{examples.get("act/events")}
       @for(var resource : resources)
         <section id="${resource.id()}">
           <h3>${resource.title()}</h3>
-          $unsafe{resource.html()}
+          ${resource.html()}
         </section>
       @endfor
     </section>
@@ -97,7 +97,7 @@ $unsafe{examples.get("act/events")}
       @for(var problem : problems)
         <section id="${problem.name()}">
           <h3 class="mono">${problem.name()}</h3>
-          $unsafe{problem.description()}
+          ${problem.description()}
         </section>
       @endfor
     </section>

@@ -16,7 +16,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Tests the About page, which the home page's footer links to by its sections. */
 @WebMvcTest(AboutController.class)
-@Import({ControllerTesting.class, ApiDocs.class})
+@Import({ControllerTesting.class, ApiDocsTesting.class})
 class AboutControllerTests {
   @Autowired MockMvcTester mvc;
 

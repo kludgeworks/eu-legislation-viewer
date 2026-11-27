@@ -159,11 +159,9 @@ java_library(
     testonly = True,
     srcs = ["ApiSnippets.java"],
     visibility = ["//viewer:__subpackages__"],
-    runtime_deps = ["//viewer/src/test/resources/restdocs:templates"],
     deps = [
         ":api-schemas",
         "@maven//:com_networknt_json_schema_validator",
-        "@maven//:com_samskivert_jmustache",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
@@ -35,7 +34,6 @@ class PreparationModelAssembler
   @Override
   public RepresentationModel<?> toModel(Preparation preparation) {
     var celex = preparation.act();
-    var language = ApiActResources.code(preparation.language().code());
     var self = ApiActResources.preparation(celex, preparation.language()).withSelfRel();
     var model =
         HalModelBuilder.halModelOf(PreparationModel.of(preparation))
@@ -48,7 +46,9 @@ class PreparationModelAssembler
             .link(self)
             .link(ApiActResources.up(celex))
             .link(
-                linkTo(methodOn(ApiPreparationController.class).events(celex, language))
+                AddressLinks.linkTo(
+                        methodOn(ApiPreparationController.class)
+                            .events(new ApiActAddress(celex, preparation.language())))
                     .withRel(Relation.EVENTS.rel()));
     if (preparation.retryable()) {
       model.link(

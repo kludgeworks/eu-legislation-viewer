@@ -1,0 +1,18 @@
+{
+  "method" : "GET",
+  "path" : "/api/acts/32015R1998/versions/2026-10-01/texts/eng/occurrences/art_1",
+  "status" : 200,
+  "reason" : "OK",
+  "headers" : [ {
+    "name" : "Cache-Control",
+    "value" : "no-cache"
+  }, {
+    "name" : "Content-Language",
+    "value" : "en"
+  }, {
+    "name" : "Content-Type",
+    "value" : "application/hal+json"
+  } ],
+  "body" : "{\n  \"_links\" : {\n    \"self\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/versions/2026-10-01/texts/eng/occurrences/art_1\"\n    },\n    \"up\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/versions/2026-10-01/texts/eng\",\n      \"hreflang\" : \"en\"\n    },\n    \"describedby\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/schemas/v1/occurrence.schema.json\"\n    }\n  },\n  \"occurrence\" : {\n    \"type\" : \"occurrence\",\n    \"eId\" : \"art_1\",\n    \"kind\" : \"article\",\n    \"num\" : \"Article 1\",\n    \"content\" : [ {\n      \"type\" : \"text\",\n      \"text\" : \"The detailed measures for the implementation of the common basic standards for safeguarding civil aviation against acts of unlawful interference that jeopardise the security of civil aviation, referred to in Article 4(1) of Regulation (EC) No 300/2008, and the general measures supplementing those common basic standards, referred to in Article 4(2) of that Regulation, are set out in the Annex.\",\n      \"html\" : \"The detailed measures for the implementation of the common basic standards for safeguarding civil aviation against acts of unlawful interference that jeopardise the security of civil aviation, referred to in Article 4(1) of Regulation (EC) No 300/2008, and the general measures supplementing those common basic standards, referred to in Article 4(2) of that Regulation, are set out in the Annex.\"\n    } ]\n  }\n}",
+  "curl" : "curl 'https://eu-law.groknull.dev/api/acts/32015R1998/versions/2026-10-01/texts/eng/occurrences/art_1' -i -X GET \\\n    -H 'Accept: application/hal+json'"
+}

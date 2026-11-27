@@ -76,6 +76,14 @@ class ApiDocumentationTests {
   }
 
   @Test
+  void showsTheHistoryOfTwoDays() {
+    assertThat(
+            documented(
+                "act/history-between", ACT + "/history/texts/eng/from/2021-03-12/to/2026-04-01"))
+        .hasStatusOk();
+  }
+
+  @Test
   void showsAnOccurrenceOfAText() {
     var occurrence = ACT + "/versions/2026-10-01/texts/eng/occurrences/art_1";
     await()

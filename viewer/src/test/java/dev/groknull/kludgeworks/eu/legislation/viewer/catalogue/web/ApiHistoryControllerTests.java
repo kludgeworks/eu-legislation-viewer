@@ -65,6 +65,37 @@ class ApiHistoryControllerTests {
   }
 
   @Test
+  void givesTheFactsOfEachAmendingActThatTheHistoryPageShows() {
+    var history =
+        assertThat(mvc.get().uri("/api/acts/32015R1998/history/texts/eng/on/2021-06-01"))
+            .hasStatusOk()
+            .bodyJson();
+    history.extractingPath("$.act.cited").isEqualTo("2015/1998");
+    history.extractingPath("$.amendingActs[0].cited").isEqualTo("2026/449");
+    history.extractingPath("$.amendingActs[0].eurLex").asString().startsWith("https://eur-lex");
+    history.extractingPath("$.amendingActs[0].applying.kind").asString().isNotEmpty();
+    history.extractingPath("$.dates[*].kind").asArray().contains("entry_into_force");
+  }
+
+  @Test
+  void showsTheAmendingActsBetweenTwoDaysInTheOrderOfTheDays() {
+    var history =
+        assertThat(
+                mvc.get()
+                    .uri("/api/acts/32015R1998/history/texts/eng/from/2026-04-01/to/2021-03-12"))
+            .hasStatusOk()
+            .bodyJson();
+    history.extractingPath("$.first").isEqualTo("2021-03-12");
+    history.extractingPath("$.day").isEqualTo("2026-04-01");
+    history.extractingPath("$.state").isNull();
+    history.extractingPath("$.between.textOnTheFirstDay").isNotNull();
+    history
+        .extractingPath("$._links.self.href")
+        .asString()
+        .endsWith("/history/texts/eng/from/2021-03-12/to/2026-04-01");
+  }
+
+  @Test
   void saysThatTheActIsNotInForceYetWithItsEntryIntoForce() {
     var history =
         assertThat(mvc.get().uri("/api/acts/32015R1998/history/texts/eng/on/2015-11-01"))

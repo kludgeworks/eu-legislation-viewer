@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * the catalogue's and the comparison's resources and problem types.
  */
 @WebMvcTest(ApiDocsController.class)
-@Import({ControllerTesting.class, ApiDocs.class})
+@Import({ControllerTesting.class, ApiDocsTesting.class})
 class ApiDocsControllerTests {
   @Autowired MockMvcTester mvc;
 

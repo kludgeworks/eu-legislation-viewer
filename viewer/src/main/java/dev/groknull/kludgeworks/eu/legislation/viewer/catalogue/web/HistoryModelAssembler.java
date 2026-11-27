@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.code;
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
@@ -18,19 +16,23 @@ class HistoryModelAssembler
     implements RepresentationModelAssembler<History, EntityModel<HistoryModel>> {
 
   /**
-   * Returns the representation of an act's history on a day: its state and each amending act as it
-   * stands on that day, linked with {@code self} and {@code up}, the history of the act for each
-   * day.
+   * Returns the representation of an act's history on a day, or of two days: its state and each
+   * amending act as it stands on that day, linked with {@code self} and {@code up}, the history of
+   * the act for each day.
    */
   @Override
   public EntityModel<HistoryModel> toModel(History history) {
-    var celex = history.act().id();
-    var language = code(history.language().code());
+    var address = new ApiActAddress(history.act().id(), history.language());
     var day = history.day();
+    var first = history.first();
     return EntityModel.of(
         HistoryModel.of(history),
-        linkTo(methodOn(ApiHistoryController.class).history(celex, language, day)).withSelfRel(),
-        linkTo(methodOn(ApiHistoryController.class).overTime(celex, language))
+        (first == null
+                ? AddressLinks.linkTo(methodOn(ApiHistoryController.class).history(address, day))
+                : AddressLinks.linkTo(
+                    methodOn(ApiHistoryController.class).between(address, first, day)))
+            .withSelfRel(),
+        AddressLinks.linkTo(methodOn(ApiHistoryController.class).overTime(address))
             .withRel(IanaLinkRelations.UP));
   }
 }

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import gg.jte.Content;
+
 /**
  * A resource of the API, as its documentation shows it.
  *
- * @param id the anchor of the resource on the page. For example, {@code act}. The relation that
- *     leads to the resource has the same name, so the {@code av} CURIE leads to it.
- * @param title the title of the resource. For example, {@code Act}.
- * @param html what the resource is, its members and links, as a fragment of HTML with its examples
+ * @param id its anchor on the page, for example {@code act}
+ * @param title its title, for example "Act"
+ * @param html what its template writes: its members, its links and its examples
  */
-public record ApiResourceView(String id, String title, String html) {}
+public record ApiResourceView(String id, String title, Content html) {}

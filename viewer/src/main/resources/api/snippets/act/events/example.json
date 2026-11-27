@@ -1,0 +1,15 @@
+{
+  "method" : "GET",
+  "path" : "/api/acts/32015R1998/preparations/eng/events",
+  "status" : 200,
+  "reason" : "OK",
+  "headers" : [ {
+    "name" : "Cache-Control",
+    "value" : "no-cache"
+  }, {
+    "name" : "Content-Type",
+    "value" : "text/event-stream"
+  } ],
+  "body" : "event:settled\ndata:{\"language\":\"eng\",\"started\":\"2026-11-14T09:30:00Z\",\"settledAt\":\"2026-11-14T09:30:03Z\",\"ready\":2,\"failed\":3,\"converting\":0,\"ahead\":0}",
+  "curl" : "curl 'https://eu-law.groknull.dev/api/acts/32015R1998/preparations/eng/events' -i -X GET \\\n    -H 'Accept: text/event-stream'"
+}
