@@ -22,9 +22,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Tests the templates of {@link LegalRenderer} on the converter's samples. Every element of
- * legal-text has a template. No template adds or loses a space in running text. Templates often
- * have this bug. For example, the last newline of a template can give "Brussels ,".
+ * Tests the rows and the templates of {@link LegalRenderer} on the converter's samples. Every
+ * element of legal-text has a row or a template. None adds or loses a space in running text.
+ * Templates often have this bug. For example, the last newline of a template can give "Brussels ,".
  */
 class LegalRendererTest {
   private static final TemplateEngine TEMPLATES =
@@ -38,7 +38,7 @@ class LegalRendererTest {
   private static final Set<String> RUNNING = Set.of("p", "num", "heading", "subheading");
 
   @Test
-  void hasATemplateForEveryElementOfLegalText() throws Exception {
+  void rendersEveryElementOfLegalText() throws Exception {
     var schema =
         LegalTexts.SAXON.newDocumentBuilder().build(new File(System.getProperty("legal-text.xsd")));
     var names =
@@ -52,7 +52,7 @@ class LegalRendererTest {
     assertThat(names).hasSizeGreaterThan(40);
     assertThat(names)
         .allSatisfy(
-            name -> assertThat(TEMPLATES.hasTemplate(LegalRenderer.template(name))).isTrue());
+            name -> assertThat(HTML.renders(name)).as("a row or a template for %s", name).isTrue());
   }
 
   static Stream<String> samples() {

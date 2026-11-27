@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
-# The legaltext module: legal texts as HTML, with the templates of src/main/jte/legal, for every page
+# The legaltext module: legal texts as HTML, from the rows of Rows and the templates of
+# src/main/jte/legal (the elements with logic), for every page
 # that shows legal text, and the /content fragments that pages transclude, their HTML cached in
 # Valkey
 java_library(

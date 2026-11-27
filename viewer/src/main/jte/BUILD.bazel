@@ -5,8 +5,9 @@ load("//tools/build:defs.bzl", "jte_library")
 # One root for all of them, because jte compiles one root into one package with one facade:
 # layout/ the page shell (the site module), catalogue/ the catalogue's pages, with the compare
 # page's shell and slots, comparison/ the comparison's fragments of the compare page, legal/ one
-# per legal-text element (the legaltext module's LegalRenderer) and legal/diff/ a comparison's
-# edits, legalshared/ the templates that legal/ shares, for what isn't one element
+# per legal-text element that has logic (the legaltext module's LegalRenderer: the other elements
+# are rows of Rows) and legal/diff/ the rows that a comparison folds, legalshared/ the templates
+# that legal/ shares, for what isn't one element
 jte_library(
     name = "jte",
     srcs = glob(["**/*.jte"]),

@@ -8,6 +8,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images;
 import gg.jte.Content;
 import gg.jte.TemplateEngine;
 import gg.jte.TemplateOutput;
+import gg.jte.html.HtmlTemplateOutput;
+import gg.jte.html.OwaspHtmlTemplateOutput;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -18,20 +20,23 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * Renders a legal text as HTML. It renders each element with its template. The template is chosen
- * by convention, in the way that XSLT templates match:
+ * Renders a legal text as HTML. An element with no logic has a row in {@link Rows}: a tag, its
+ * attributes and what is in it. An element with logic has a template. The row or the template is
+ * chosen by convention, in the way that XSLT templates match:
  *
  * <ul>
- *   <li>{@code legal/{parent}/{name}.jte}, if there is one. For example, the deleted footnotes in
- *       {@code footnotes} have a template different from that of deleted blocks.
- *   <li>Otherwise {@code legal/{name}.jte}.
- *   <li>A MathML element uses the folder of its prefix. For example, {@code m:mi} uses {@code
- *       legal/m/mi.jte}.
+ *   <li>The row or the template of the element in its parent, if there is one: {@code
+ *       {parent}/{name}}. For example, the deleted footnotes in {@code footnotes} have a template
+ *       different from that of deleted blocks ({@code legal/footnotes/deleted.jte}).
+ *   <li>Otherwise the row or the template of the element: {@code {name}}, for example {@code
+ *       legal/occurrence.jte}.
+ *   <li>A MathML element uses the folder of its prefix. For example, {@code m:mi} is {@code m/mi}.
  * </ul>
  *
  * <p>A template takes its element as {@code node} and this renderer as {@code html}. It holds only
  * markup, and recurses with {@code ${html.children(node)}}. jte escapes the text that it writes. To
- * add an element to legal-text, add its template. The coverage test asks for it.
+ * add an element to legal-text, add its row, or its template if it has logic. The coverage test
+ * asks for it.
  *
  * <p>A page can render some occurrences in a different way, with {@link #instead}. For example, the
  * Whole text of a comparison shows the edits of each occurrence that differs and gives it a
@@ -46,8 +51,15 @@ public class LegalRenderer {
 
   private final TemplateEngine templates;
 
-  /** The template chosen for each element name, then for each parent name. */
-  private final Map<String, Map<String, String>> chosen;
+  /** The row or the template chosen for each element name, then for each parent name. */
+  private final Map<String, Map<String, How>> chosen;
+
+  /** How an element renders. */
+  private sealed interface How {}
+
+  private record ByRow(Rows.Row row) implements How {}
+
+  private record ByTemplate(String name) implements How {}
 
   private final Map<String, Otherwise> instead;
   private final @Nullable Images images;
@@ -78,7 +90,7 @@ public class LegalRenderer {
 
   private LegalRenderer(
       TemplateEngine templates,
-      Map<String, Map<String, String>> chosen,
+      Map<String, Map<String, How>> chosen,
       Map<String, Otherwise> instead,
       @Nullable Images images,
       @Nullable TextId text,
@@ -290,23 +302,42 @@ public class LegalRenderer {
   }
 
   private void template(Element element, @Nullable String parent, TemplateOutput out) {
-    templates.render(template(parent, element.name()), Map.of("node", element, "html", this), out);
+    switch (how(parent, element.name())) {
+      case ByRow(Rows.Row row) ->
+          Rows.write(
+              row,
+              element,
+              this,
+              out instanceof HtmlTemplateOutput html ? html : new OwaspHtmlTemplateOutput(out));
+      case ByTemplate(String name) ->
+          templates.render(name, Map.of("node", element, "html", this), out);
+    }
   }
 
-  private String template(@Nullable String parent, String name) {
+  private How how(@Nullable String parent, String name) {
     return chosen
         .computeIfAbsent(name, key -> new ConcurrentHashMap<>())
-        .computeIfAbsent(
-            parent == null ? NO_PARENT : parent,
-            key -> {
-              if (parent != null) {
-                var inParent = template(path(parent) + "/" + path(name));
-                if (templates.hasTemplate(inParent)) {
-                  return inParent;
-                }
-              }
-              return template(path(name));
-            });
+        .computeIfAbsent(parent == null ? NO_PARENT : parent, key -> choose(parent, name));
+  }
+
+  private How choose(@Nullable String parent, String name) {
+    if (parent != null) {
+      var inParent = path(parent) + "/" + path(name);
+      var row = Rows.of(inParent);
+      if (row != null) {
+        return new ByRow(row);
+      }
+      if (templates.hasTemplate(template(inParent))) {
+        return new ByTemplate(template(inParent));
+      }
+    }
+    var row = Rows.of(path(name));
+    return row != null ? new ByRow(row) : new ByTemplate(template(path(name)));
+  }
+
+  /** Returns whether an element named {@code name} has a row or a template. */
+  boolean renders(String name) {
+    return Rows.of(path(name)) != null || templates.hasTemplate(template(path(name)));
   }
 
   /**
