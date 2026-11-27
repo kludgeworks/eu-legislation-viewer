@@ -9,6 +9,6 @@
   <span class="rail-label">Outline</span>
   <span class="rail-total" title="${total == 1 ? "1 difference" : total + " differences"}">${total}</span>
   @for(var entry : outline.rail())
-    <a href="${entry.href()}" data-first="${entry.first()}" title="${entry.title()}"><span>${entry.label()}</span><b>${entry.count()}</b></a>
+    <a class="stop" href="${entry.href()}" data-first="${entry.first()}" title="${entry.title()}"><span>${entry.label()}</span><b class="stop-count">${entry.count()}</b></a>
   @endfor
 </div>

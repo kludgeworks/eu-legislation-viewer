@@ -1,0 +1,287 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The outline beside a text (catalogue/outline.jte, comparison/outline.jte, js/outline.js). It
+ * stays in sight below the notice of the site as the page scrolls. Its head, and the line that
+ * says where the reader is, stay at its top as it scrolls.
+ * - An entry with subdivisions has its link, then the fold of its subdivisions. The summary of the
+ *   fold is only its button, in the gutter before the link: a link in a summary is not reliable for
+ *   the keyboard and for screen readers.
+ * - The entry for the subdivision that the reader is in has a mark.
+ * - The outline of a comparison (counted): each entry shows its label, a bar for its share of the
+ *   differences, and its count. A changed provision in a point of an entry is a row one level
+ *   below the entry: a small dot, the number of the provision, and the number of its difference.
+ * - The outline of a comparison can collapse to a rail: the button, "Outline" set vertically, the
+ *   number of differences, and one link for each subdivision with its count. */
+@layer components {
+  @scope (.outline) {
+    :scope {
+      border: var(--border-thin) solid var(--line-faint);
+      display: block;
+      flex-basis: 15.625rem;
+      flex-shrink: 0;
+      font-size: var(--text-s);
+      inset-block-start: 2.75rem;
+      max-block-size: calc(100dvb - 3.75rem);
+      overflow: auto;
+      position: sticky;
+
+      /* Not in Baseline yet, so each is in a feature query: a browser without it scrolls as before. */
+      @supports (overscroll-behavior: contain) {
+        overscroll-behavior: contain;
+      }
+
+      @supports (scrollbar-gutter: stable) {
+        scrollbar-gutter: stable;
+      }
+    }
+
+    .outline-top {
+      background: var(--bg);
+      inset-block-start: 0;
+      position: sticky;
+      z-index: var(--layer-raised);
+    }
+
+    .outline-head {
+      align-items: center;
+      background: var(--surface);
+      border-block-end: var(--border-thin) solid var(--hair);
+      color: var(--muted);
+      font-size: var(--text-2xs);
+      font-weight: var(--weight-medium);
+      letter-spacing: 0.05em;
+      margin: 0;
+      padding: var(--space-4) var(--space-5);
+      text-transform: uppercase;
+    }
+
+    .entries {
+      list-style-type: "";
+      margin: 0;
+      padding: 0;
+    }
+
+    .entries .entries {
+      padding-inline-start: var(--space-5);
+    }
+
+    .branch {
+      position: relative;
+    }
+
+    .toggle {
+      box-sizing: border-box;
+      cursor: pointer;
+      inline-size: 1.25rem;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      list-style-type: "";
+      padding: var(--space-2) 0 0 var(--space-3);
+      position: absolute;
+    }
+
+    .toggle::-webkit-details-marker {
+      display: none;
+    }
+
+    .toggle::before {
+      color: var(--faint);
+      content: "▸";
+      font-size: var(--text-2xs);
+    }
+
+    /* The sign of an open fold is the same sign, turned to point down. */
+    .subdivisions[open] > .toggle {
+      transform: rotate(90deg);
+      transform-origin: 0.625rem 0.6875rem;
+    }
+
+    /* The link has a border at its start with no colour, which is the mark of the entry that the
+     * reader is in. */
+    .goto {
+      border-inline-start: var(--border-medium) solid transparent;
+      color: var(--ink3);
+      display: block;
+      padding: var(--space-2) var(--space-5) var(--space-2)
+        calc(var(--space-6) + var(--space-1));
+      text-decoration: none;
+    }
+
+    .goto[aria-current="location"] {
+      background: var(--accent-tint);
+      border-inline-start-color: var(--accent-fill);
+      color: var(--ink);
+    }
+
+    .bar {
+      background: var(--surface2);
+      block-size: 0.375rem;
+      border-radius: var(--radius-s);
+      display: block;
+      overflow: hidden;
+    }
+
+    .fill {
+      background: var(--accent-fill);
+      block-size: 0.375rem;
+      display: block;
+    }
+
+    .n {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: var(--text-2xs);
+      text-align: end;
+    }
+
+    .rows .goto {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: var(--text-2xs);
+    }
+
+    .rows .label::before {
+      color: var(--faint);
+      content: "•";
+      margin-inline-end: var(--space-3);
+    }
+
+    .rows .n {
+      color: var(--muted);
+    }
+
+    :scope.counted .outline-head {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+    }
+
+    :scope.counted .goto {
+      align-items: center;
+      display: grid;
+      gap: var(--space-2);
+      grid-template-columns:
+        [label] minmax(0, 1fr)
+        [bar] 2.125rem [count] 1.25rem;
+    }
+
+    :scope.counted .has {
+      color: var(--ink);
+      font-weight: var(--weight-strong);
+    }
+
+    .outline-rail {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      font-size: var(--text-s);
+      margin-inline-start: var(--space-3);
+      padding: 0 var(--space-2);
+    }
+
+    .outline-follow {
+      align-items: center;
+      border-block-end: var(--border-thin) solid var(--hair);
+      color: var(--ink);
+      display: flex;
+      flex-wrap: nowrap;
+      font-size: var(--text-xs);
+      gap: var(--space-3);
+      margin: 0;
+      padding: var(--space-3) var(--space-5);
+    }
+
+    .outline-follow[hidden] {
+      display: none;
+    }
+
+    .where {
+      flex-grow: 1;
+      min-inline-size: 0;
+    }
+
+    .move {
+      color: var(--accent);
+      padding: 0 var(--space-2);
+      text-decoration: none;
+    }
+
+    .move[aria-disabled] {
+      color: var(--disabled);
+      pointer-events: none;
+    }
+
+    .rail-map {
+      display: none;
+    }
+
+    :scope.rail {
+      flex-basis: 2.875rem;
+    }
+
+    :scope.rail > .entries,
+    :scope.rail .outline-follow,
+    :scope.rail .word {
+      display: none;
+    }
+
+    :scope.rail .outline-head {
+      justify-content: center;
+    }
+
+    :scope.rail .rail-map {
+      align-items: center;
+      display: flex;
+      flex-flow: column nowrap;
+      font-size: var(--text-2xs);
+      gap: var(--space-3);
+      padding: var(--space-4) 0;
+    }
+
+    .rail-label {
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transform: rotate(180deg);
+      writing-mode: vertical-rl;
+    }
+
+    .rail-total,
+    .stop-count {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: var(--text-2xs);
+      font-weight: var(--weight-strong);
+    }
+
+    .stop {
+      align-items: center;
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-s);
+      color: var(--ink);
+      display: flex;
+      flex-flow: column nowrap;
+      inline-size: 2.25rem;
+      line-height: var(--leading-title);
+      padding: var(--space-1) 0;
+      text-decoration: none;
+    }
+
+    .stop.on {
+      background: var(--accent-tint);
+      border: var(--border-medium) solid var(--accent-fill);
+    }
+
+    @media (hover: hover) {
+      .goto:hover {
+        background: var(--hover);
+      }
+
+      .outline-rail:hover {
+        color: var(--ink);
+      }
+    }
+  }
+}

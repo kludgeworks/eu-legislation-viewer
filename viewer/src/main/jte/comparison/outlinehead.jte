@@ -5,8 +5,8 @@
      1,828 · Annex IV". The ↑ and ↓ links go to the difference before and after. Both lines stay at
      the top of the outline as it scrolls. --%>
 <div class="outline-top">
-<p class="outline-head"><span>Outline</span><span>differences</span><button type="button" class="outline-rail" aria-pressed="false" aria-label="Collapse the outline" title="Collapse the outline">⇤</button></p>
+<p class="outline-head"><span class="word">Outline</span><span class="word">differences</span><button type="button" class="outline-rail" aria-pressed="false" aria-label="Collapse the outline" title="Collapse the outline">⇤</button></p>
 @if(total > 0)
-  <p class="outline-follow" data-total="${total}"><span class="where">${total == 1 ? "1 difference" : String.format(java.util.Locale.ROOT, "%,d differences", total)}</span><a href="#difference-1" class="up" aria-label="Previous difference">↑</a><a href="#difference-1" class="down" aria-label="Next difference">↓</a></p>
+  <p class="outline-follow" data-total="${total}"><span class="where">${total == 1 ? "1 difference" : String.format(java.util.Locale.ROOT, "%,d differences", total)}</span><a href="#difference-1" class="move up" aria-label="Previous difference">↑</a><a href="#difference-1" class="move down" aria-label="Next difference">↓</a></p>
 @endif
 </div>

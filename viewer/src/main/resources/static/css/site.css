@@ -97,6 +97,7 @@
     --weight-strong: 600;
     --font-title: Georgia, serif;
     --font-words: system-ui, sans-serif;
+    --font-mono: ui-monospace, monospace;
     --leading-title: 1.25;
     --leading-text: 1.45;
     --layer-raised: 1;

@@ -153,6 +153,7 @@ public record Frame(
               url(urls, request, "/css/components/act-head.css"),
               url(urls, request, "/css/components/day-control.css"),
               url(urls, request, "/css/components/journal-link.css"),
+              url(urls, request, "/css/components/outline.css"),
               url(urls, request, "/css/components/reading-card.css"),
               url(urls, request, "/css/components/read-text.css"),
               url(urls, request, "/css/components/failure-panel.css"),

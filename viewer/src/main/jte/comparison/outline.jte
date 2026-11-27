@@ -6,19 +6,19 @@
      below it is a details element, open if the occurrence has differences. A bar shows the share of the
      differences of each occurrence that has any, down to the point. The differences in an occurrence's points are rows one level below it:
      a dot, the point's own num and the number of the difference. --%>
-<ul>
+<ul class="entries">
   @for(var entry : entries)
-    !{var has = entry.count() > 0 ? "has" : null;}
+    !{var has = entry.count() > 0 ? "goto has" : "goto";}
     !{var count = entry.count() > 0 ? String.valueOf(entry.count()) : "";}
-    <li class="${entry.entries().isEmpty() ? null : "branch"}">
-      <a href="${entry.href()}" class="${has}"><span>${entry.label()}</span>@if(entry.count() > 0)<span class="bar"><i style="${entry.barStyle()}"></i></span>@else<span></span>@endif<span class="n">${count}</span></a>
+    <li class="entry${entry.entries().isEmpty() ? "" : " branch"}">
+      <a href="${entry.href()}" class="${has}"><span class="label">${entry.label()}</span>@if(entry.count() > 0)<span class="bar"><i class="fill" style="${entry.barStyle()}"></i></span>@else<span></span>@endif<span class="n">${count}</span></a>
       @if(entry.entries().isEmpty())
         @template.comparison.outlinerows(entry = entry)
       @else
         <%-- Its summary is only the fold's button: a link in a summary is not reliable for the
              keyboard and for screen readers. --%>
-        <details open="${entry.count() > 0}">
-          <summary><span class="visually-hidden">The subdivisions of ${entry.label()}</span></summary>
+        <details class="subdivisions" open="${entry.count() > 0}">
+          <summary class="toggle"><span class="visually-hidden">The subdivisions of ${entry.label()}</span></summary>
           @template.comparison.outlinerows(entry = entry)
           @template.comparison.outline(entries = entry.entries())
         </details>

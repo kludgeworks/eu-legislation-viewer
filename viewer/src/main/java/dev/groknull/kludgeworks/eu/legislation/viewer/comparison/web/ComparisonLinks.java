@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -18,12 +17,20 @@ import org.springframework.hateoas.Link;
 import org.springframework.hateoas.LinkRelation;
 import org.springframework.hateoas.UriTemplate;
 import org.springframework.hateoas.server.EntityLinks;
+import org.springframework.hateoas.server.mvc.WebMvcLinkBuilderFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriUtils;
 
 /** Hypermedia links for comparisons and differences in the API. */
 @Component
 class ComparisonLinks {
+
+  /** {@code linkTo} with the resolver that writes a comparison address into the path of a link. */
+  private static final WebMvcLinkBuilderFactory LINKS = new WebMvcLinkBuilderFactory();
+
+  static {
+    LINKS.setUriComponentsContributors(List.of(new ApiComparisonAddressResolver()));
+  }
 
   private final EntityLinks links;
 
@@ -33,25 +40,20 @@ class ComparisonLinks {
 
   Link at(Ends ends, LinkRelation relation) {
     return at(
-        ends.act().id(),
-        ends.from().date(),
-        ends.to().date(),
-        code(ends.language().code()),
+        new ApiComparisonAddress(
+            ends.act().id(), ends.from().date(), ends.to().date(), ends.language()),
         ends.only() == null ? null : ends.only().celex(),
         relation);
   }
 
-  Link at(
-      ActIdentifier celex,
-      LocalDate from,
-      LocalDate to,
-      String language,
-      @Nullable String amendingAct,
-      LinkRelation relation) {
+  /**
+   * Returns the link to the comparison at {@code address}, limited to {@code amendingAct} if it is
+   * given.
+   */
+  Link at(ApiComparisonAddress address, @Nullable String amendingAct, LinkRelation relation) {
     return Link.of(
-        linkTo(
-                methodOn(ApiComparisonController.class)
-                    .comparison(celex, from, to, language, amendingAct))
+        LINKS
+            .linkTo(methodOn(ApiComparisonController.class).comparison(address, amendingAct))
             .toUri()
             .toString(),
         relation);

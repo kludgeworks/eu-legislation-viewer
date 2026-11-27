@@ -119,6 +119,7 @@ java_library(
         "@maven//:org_slf4j_slf4j_api",
         "@maven//:org_springframework_hateoas_spring_hateoas",
         "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_core",
         "@maven//:org_springframework_spring_web",
         "@maven//:org_springframework_spring_webmvc",
     ],

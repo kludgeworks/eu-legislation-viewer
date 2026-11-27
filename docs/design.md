@@ -524,7 +524,8 @@ reader reads in sentences. `--measure-wide` is 60rem: a page part with columns. 
 
 **Typeface and line height.** `--font-title` is Georgia, the typeface of a title that the viewer
 writes: the title of an act, the day of a card, the heading of a panel. `--font-words` is the
-typeface of the page. A mark that the viewer puts in the legal text uses it, because the legal text
+typeface of the page, and `--font-mono` is the typeface of a number or a code that the reader
+compares, for example the count of an entry of the outline. A mark that the viewer puts in the legal text uses it, because the legal text
 has a different typeface. All other words of the viewer keep the typeface of the page.
 `--leading-title` is 1.25, the line height of a title. `--leading-text` is 1.45, the line height of
 words of the viewer that the reader reads in sentences. The line heights 1.4, 1.45 and 1.5 of today
@@ -562,9 +563,9 @@ and messages. The first components are those of the History page: `actStatus`, `
 `statusLine`, and `failurePanel`. These parts have a component stylesheet and a template that is
 not in `components/` yet: the head of an act (`act-head.css`), the day control
 (`day-control.css`), the text of Read with its marks (`read-text.css`), the preparing page
-(`preparing.css`) and the notice above the text (`arriving.css`). The outline keeps its old rules
-until the Compare page changes, because the Compare page has the same outline with counts. The
-layout of a page is a stylesheet in
+(`preparing.css`), the notice above the text (`arriving.css`) and the outline (`outline.css`). Read
+and the three views of Compare have the same outline: the outline of a comparison has counts
+(`counted`) and can be a rail. The layout of a page is a stylesheet in
 `static/css/pages/`, in the layer `layout`.
 
 - A component has fixtures with names: each state that a review must see. A test writes each
@@ -591,7 +592,10 @@ In a new stylesheet:
 - There is no `px` and no colour value.
 - A property has its logical name, for example `margin-inline-start`.
 - The properties of a rule are in the order of the alphabet.
-- Each feature is in Baseline "widely available". `@scope` is the one exception.
+- Each feature is in Baseline "widely available". `@scope` is the one exception. A property that
+  is not in Baseline goes in a feature query (`@supports`) in its rule. For example, a part that
+  scrolls sets `overscroll-behavior` and `scrollbar-gutter` in this way: a browser without them
+  scrolls as before.
 
 **Open.**
 

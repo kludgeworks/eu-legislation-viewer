@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
-
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
@@ -17,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
+import java.net.URI;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
@@ -24,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.hateoas.RepresentationModel;
 import org.springframework.hateoas.mediatype.hal.HalLinkRelation;
@@ -54,6 +53,11 @@ import org.springframework.web.server.ResponseStatusException;
  *       after.
  * </ul>
  */
+/*
+ * A handler takes the comparison of its address as an ApiComparisonAddress, which
+ * ApiComparisonAddressResolver gives. The check knows only the arguments that Spring gives.
+ */
+@SuppressWarnings("RequestMappingAnnotation")
 @RestController
 @RequestMapping(produces = {MediaTypes.HAL_JSON_VALUE, MediaType.APPLICATION_JSON_VALUE})
 class ApiComparisonController {
@@ -75,18 +79,21 @@ class ApiComparisonController {
   private final ComparisonModelAssembler assembler;
   private final ComparisonPreparingModelAssembler preparingAssembler;
   private final DifferenceModelAssembler differenceAssembler;
+  private final ComparisonLinks links;
 
   ApiComparisonController(
       ComparedTexts compared,
       Comparisons comparisons,
       ComparisonModelAssembler assembler,
       ComparisonPreparingModelAssembler preparingAssembler,
-      DifferenceModelAssembler differenceAssembler) {
+      DifferenceModelAssembler differenceAssembler,
+      ComparisonLinks links) {
     this.compared = compared;
     this.comparisons = comparisons;
     this.assembler = assembler;
     this.preparingAssembler = preparingAssembler;
     this.differenceAssembler = differenceAssembler;
+    this.links = links;
   }
 
   /**
@@ -120,12 +127,10 @@ class ApiComparisonController {
             .orElseThrow(Requests::notFound);
     var earlier = versions.from();
     var later = versions.to();
+    var address =
+        new ApiComparisonAddress(celex, earlier.date(), later.date(), Requests.language(language));
     return ResponseEntity.status(HttpStatus.SEE_OTHER)
-        .location(
-            linkTo(
-                    methodOn(ApiComparisonController.class)
-                        .comparison(celex, earlier.date(), later.date(), language, amendingAct))
-                .toUri())
+        .location(URI.create(links.at(address, amendingAct, IanaLinkRelations.SELF).getHref()))
         .build();
   }
 
@@ -146,12 +151,8 @@ class ApiComparisonController {
    */
   @GetMapping(COMPARISON)
   ResponseEntity<RepresentationModel<?>> comparison(
-      @PathVariable ActIdentifier celex,
-      @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-      @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-      @PathVariable String language,
-      @RequestParam(required = false) @Nullable String amendingAct) {
-    var ends = ends(celex, from, to, language, amendingAct);
+      ApiComparisonAddress address, @RequestParam(required = false) @Nullable String amendingAct) {
+    var ends = ends(address, amendingAct);
     var texts = ready(ends);
     if (texts == null) {
       return ResponseEntity.status(HttpStatus.ACCEPTED)
@@ -179,14 +180,11 @@ class ApiComparisonController {
    */
   @GetMapping(COMPARISON + "/differences/{*eId}")
   RepresentationModel<?> difference(
-      @PathVariable ActIdentifier celex,
-      @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-      @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-      @PathVariable String language,
+      ApiComparisonAddress address,
       @PathVariable("eId") String path,
       @RequestParam(required = false) @Nullable String amendingAct) {
     var eId = path.substring(1);
-    var ends = ends(celex, from, to, language, amendingAct);
+    var ends = ends(address, amendingAct);
     var texts = ready(ends);
     if (texts == null) {
       throw Requests.notFound();
@@ -198,14 +196,9 @@ class ApiComparisonController {
   }
 
   /** Returns what a canonical address asks for, or throws not found. */
-  private Ends ends(
-      ActIdentifier celex,
-      LocalDate from,
-      LocalDate to,
-      String language,
-      @Nullable String amendingAct) {
+  private Ends ends(ApiComparisonAddress address, @Nullable String amendingAct) {
     return compared
-        .ends(celex, Requests.language(language), from, to, amendingAct)
+        .ends(address.act(), address.language(), address.from(), address.to(), amendingAct)
         .orElseThrow(Requests::notFound);
   }
 
