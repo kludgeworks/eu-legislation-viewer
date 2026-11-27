@@ -53,9 +53,7 @@ describe("said", () => {
       data-applies="applies from 1 October 2026 · Article 2 of 2026/449"></span></div>
       <text-tag class="tag" data-act="32026R0449" data-modification="replaced">▼</text-tag>`;
 
-    expect(said(tag())).toBe(
-      "Replaced by 2026/449 · applies from 1 October 2026 · Article 2 of 2026/449",
-    );
+    expect(said(tag())).toBe("Replaced by 2026/449 · applies from 1 October 2026 · Article 2 of 2026/449");
   });
 
   test("says amended if the tag does not say what happened", () => {
@@ -101,8 +99,7 @@ const answer = (body, ok = true) => {
   return fetched;
 };
 
-const occurrence = (/** @type {string} */ id) =>
-  /** @type {HTMLElement} */ (document.getElementById(id));
+const occurrence = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 describe("history", () => {
   test("is the address of the histories with the occurrence", () => {
@@ -223,6 +220,22 @@ describe("link", () => {
     link(links(), content());
 
     expect(document.querySelectorAll(".provision-link")).toHaveLength(1);
+  });
+
+  test("makes the links again for the list of another day, and closes the histories", () => {
+    text("art_6/par_1");
+    link(links(), content());
+    occurrence("art_6/par_1").insertAdjacentHTML(
+      "beforeend",
+      `<aside class="provision-history">History</aside>`,
+    );
+
+    // The page morphs to another day: the text stays, and the list is that of the new day.
+    links().innerHTML = "";
+    link(links(), content());
+
+    expect(document.querySelectorAll(".provision-link")).toHaveLength(0);
+    expect(document.querySelectorAll(".provision-history")).toHaveLength(0);
   });
 });
 

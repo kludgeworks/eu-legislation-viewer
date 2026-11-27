@@ -26,13 +26,16 @@
  * Escape closes it.
  */
 
+import { say } from "./words.js";
+
 /** One day, in milliseconds. */
 const DAY = 86_400_000;
 
 /** How many acts the summary of a day names. */
 const NAMED = 3;
 
-const MONTHS = [
+/** The names of the months in English, which the reader can always type. */
+const ENGLISH_MONTHS = [
   "january",
   "february",
   "march",
@@ -100,7 +103,13 @@ export const changes = (text) => {
   for (const entry of text.split(";")) {
     const at = entry.indexOf("=");
     if (at > 0) {
-      found.set(entry.slice(0, at), entry.slice(at + 1).split("|").filter(Boolean));
+      found.set(
+        entry.slice(0, at),
+        entry
+          .slice(at + 1)
+          .split("|")
+          .filter(Boolean),
+      );
     }
   }
   return found;
@@ -126,9 +135,7 @@ export const around = (days, day) => ({
  */
 export const summary = (lines) => {
   const more = lines.length - NAMED;
-  return more > 0
-    ? [...lines.slice(0, NAMED), more === 1 ? "and 1 more act" : `and ${more} more acts`]
-    : [...lines];
+  return more > 0 ? [...lines.slice(0, NAMED), say("day.more", { count: String(more) })] : [...lines];
 };
 
 /**
@@ -152,8 +159,10 @@ export const parse = (text) => {
   const iso = a.length === 4;
   const year = Number(iso ? a : c);
   const day = Number(iso ? c : a);
-  const named = MONTHS.findIndex((each) => b.length >= 3 && each.startsWith(b));
-  const number = named >= 0 ? named + 1 : Number(b);
+  const named = [monthNames(), ENGLISH_MONTHS]
+    .map((names) => names.findIndex((each) => b.length >= 3 && each.startsWith(b)))
+    .find((index) => index >= 0);
+  const number = named === undefined ? Number(b) : named + 1;
   if (![year, number, day].every(Number.isInteger) || year < 1000 || year > 9999) {
     return null;
   }
@@ -172,12 +181,36 @@ const MOVES = new Map([
 ]);
 
 /**
- * Returns a formatter of dates. The dates are British, day before month, as the server writes them.
+ * Returns the language of the page for dates: the language of the words of the viewer. British
+ * English if the browser does not have the language of the page.
+ *
+ * @returns {string}
+ */
+const language = () => {
+  const page = document.documentElement.lang;
+  return page && Intl.DateTimeFormat.supportedLocalesOf([page]).length > 0 ? page : "en-GB";
+};
+
+/**
+ * Returns a formatter of dates, in the language of the page. The day is before the month, as the
+ * server writes it.
  *
  * @param {Intl.DateTimeFormatOptions} options
  * @returns {Intl.DateTimeFormat}
  */
-const format = (options) => new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" });
+const format = (options) => new Intl.DateTimeFormat(language(), { ...options, timeZone: "UTC" });
+
+/**
+ * Returns the names of the months in the language of the page, in lower case.
+ *
+ * @returns {string[]}
+ */
+const monthNames = () => {
+  const name = format({ month: "long" });
+  return Array.from({ length: 12 }, (_, index) =>
+    name.format(new Date(Date.UTC(2000, index, 1))).toLowerCase(),
+  );
+};
 
 /**
  * Returns `day` in words, for example "18 November 2026". Returns an empty text for no day.
@@ -289,11 +322,16 @@ export class DayPicker extends HTMLElement {
     // The class hides the boxes and Go. htmx settles a swapped element with an id by giving it its
     // own attributes back, so an attribute on a box would not stay.
     this.classList.add("ready");
-    const field = element("input", { type: "text", class: "day-text", id: `${on.id}-text`, autocomplete: "off" });
+    const field = element("input", {
+      type: "text",
+      class: "day-text",
+      id: `${on.id}-text`,
+      autocomplete: "off",
+    });
     const button = element("button", {
       type: "button",
       class: "day-open",
-      "aria-label": "Open the calendar",
+      "aria-label": say("day.open"),
       "aria-haspopup": "dialog",
       "aria-expanded": "false",
     });
@@ -357,7 +395,7 @@ export class DayPicker extends HTMLElement {
     this.#focus = (this.#end === "first" ? this.#first : this.#day) || this.#day || today();
     this.#shown = this.#focus;
     this.#error = "";
-    this.#panel = element("div", { class: "day-panel", role: "dialog", "aria-label": "Choose the day" });
+    this.#panel = element("div", { class: "day-panel", role: "dialog", "aria-label": say("day.choose") });
     this.#panel.addEventListener("click", this.#click);
     this.#panel.addEventListener("keydown", this.#key);
     this.#panel.addEventListener("change", this.#change);
@@ -437,9 +475,9 @@ export class DayPicker extends HTMLElement {
   /** Asks for the two days, if the reader gave two different days. */
   #show() {
     if (!this.#first || !this.#day) {
-      this.#error = "Give two days.";
+      this.#error = say("day.error.two");
     } else if (this.#first === this.#day) {
-      this.#error = "Give two different days.";
+      this.#error = say("day.error.different");
     } else {
       this.#go();
       return;
@@ -460,18 +498,26 @@ export class DayPicker extends HTMLElement {
     const marked = this.changes;
     const children = [];
     if (this.ranged) {
-      const mode = element("div", { class: "day-mode", role: "group", "aria-label": "How many days" });
+      const mode = element("div", { class: "day-mode", role: "group", "aria-label": say("day.mode") });
       mode.append(
-        element("button", { type: "button", "data-mode": "one", "aria-pressed": String(!this.#two) }, "One day"),
-        element("button", { type: "button", "data-mode": "two", "aria-pressed": String(this.#two) }, "Compare two days"),
+        element(
+          "button",
+          { type: "button", "data-mode": "one", "aria-pressed": String(!this.#two) },
+          say("day.mode.one"),
+        ),
+        element(
+          "button",
+          { type: "button", "data-mode": "two", "aria-pressed": String(this.#two) },
+          say("day.mode.two"),
+        ),
       );
       children.push(mode);
     }
     if (this.#two) {
       const ends = element("div", { class: "day-ends" });
       for (const [end, text, value] of /** @type {const} */ ([
-        ["first", "First day", this.#first],
-        ["second", "Second day", this.#day],
+        ["first", say("day.first"), this.#first],
+        ["second", say("day.second"), this.#day],
       ])) {
         const label = element("label", { class: end === this.#end ? "active" : "" });
         label.append(
@@ -483,34 +529,45 @@ export class DayPicker extends HTMLElement {
       children.push(ends);
     }
     const head = element("div", { class: "day-head" });
-    const months = element("select", { "aria-label": "Month", "data-pick": "month" });
+    const months = element("select", { "aria-label": say("day.month"), "data-pick": "month" });
     const name = format({ month: "long" });
     for (let each = 0; each < 12; each++) {
-      const option = element("option", { value: String(each) }, name.format(new Date(Date.UTC(2000, each, 1))));
+      const option = element(
+        "option",
+        { value: String(each) },
+        name.format(new Date(Date.UTC(2000, each, 1))),
+      );
       option.selected = each === Number(this.#shown.slice(5, 7)) - 1;
       months.append(option);
     }
-    const years = element("select", { "aria-label": "Year", "data-pick": "year" });
+    const years = element("select", { "aria-label": say("day.year"), "data-pick": "year" });
     const days = [...marked.keys()];
     const shownYear = Number(this.#shown.slice(0, 4));
     const firstYear = Math.min(shownYear, Number((days[0] ?? this.#shown).slice(0, 4))) - 1;
-    const lastYear = Math.max(shownYear, Number((days.at(-1) ?? this.#shown).slice(0, 4)), new Date().getUTCFullYear()) + 1;
+    const lastYear =
+      Math.max(shownYear, Number((days.at(-1) ?? this.#shown).slice(0, 4)), new Date().getUTCFullYear()) + 1;
     for (let each = firstYear; each <= lastYear; each++) {
       const option = element("option", { value: String(each) }, String(each));
       option.selected = each === shownYear;
       years.append(option);
     }
     head.append(
-      element("button", { type: "button", "data-month": "-1", "aria-label": "Previous month" }, "‹"),
+      element("button", { type: "button", "data-month": "-1", "aria-label": say("day.month.previous") }, "‹"),
       months,
       years,
-      element("button", { type: "button", "data-month": "1", "aria-label": "Next month" }, "›"),
+      element("button", { type: "button", "data-month": "1", "aria-label": say("day.month.next") }, "›"),
     );
     const grid = element("div", { class: "day-grid", role: "grid" });
     const weekdays = format({ weekday: "short" });
     for (let day = 0; day < 7; day++) {
       // 5 January 1970 was a Monday.
-      grid.append(element("span", { class: "weekday", "aria-hidden": "true" }, weekdays.format(new Date((4 + day) * DAY))));
+      grid.append(
+        element(
+          "span",
+          { class: "weekday", "aria-hidden": "true" },
+          weekdays.format(new Date((4 + day) * DAY)),
+        ),
+      );
     }
     const { lead, days: cells } = month(this.#shown);
     for (let empty = 0; empty < lead; empty++) {
@@ -541,14 +598,18 @@ export class DayPicker extends HTMLElement {
     wrap.append(grid, tip);
     const foot = element("div", { class: "day-foot" });
     foot.append(
-      element("button", { type: "button", class: "link", "data-direction": "previous" }, "‹ Previous change"),
-      element("button", { type: "button", class: "link", "data-direction": "next" }, "Next change ›"),
+      element(
+        "button",
+        { type: "button", class: "link", "data-direction": "previous" },
+        say("day.change.previous"),
+      ),
+      element("button", { type: "button", class: "link", "data-direction": "next" }, say("day.change.next")),
     );
     this.#moves(foot);
     foot.append(
       this.#two
-        ? element("button", { type: "button", class: "day-show", "data-show": "" }, "Show")
-        : element("button", { type: "button", class: "link", "data-day": today() }, "Today"),
+        ? element("button", { type: "button", class: "day-show", "data-show": "" }, say("day.show"))
+        : element("button", { type: "button", class: "link", "data-day": today() }, say("day.today")),
     );
     children.push(head, wrap, foot);
     if (this.#error) {
@@ -643,7 +704,8 @@ export class DayPicker extends HTMLElement {
     const target = event.target;
     if (target instanceof HTMLSelectElement) {
       const year = target.dataset.pick === "year" ? target.value : this.#shown.slice(0, 4);
-      const index = target.dataset.pick === "month" ? Number(target.value) : Number(this.#shown.slice(5, 7)) - 1;
+      const index =
+        target.dataset.pick === "month" ? Number(target.value) : Number(this.#shown.slice(5, 7)) - 1;
       this.#shown = `${year}-${String(index + 1).padStart(2, "0")}-01`;
       this.#focus = this.#shown;
       this.#render(target.dataset.pick === "year" ? "year" : "month");

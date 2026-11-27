@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The fixtures of the components of the Read page. Each of them is the page of a real act on a real
+ * day, from the recorded answers of Cellar ({@link RecordedActs}). Thus a fixture shows what a
+ * reader sees. Today is 1 June 2026 for each of them.
+ */
+final class ReadFixtures {
+  private static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
+  private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
+  private static final String SELF = "/eli/reg_impl/2015/1998/2021-12-31/eng";
+
+  private ReadFixtures() {}
+
+  /** Returns the fixtures, in the order of the gallery. */
+  static List<Fixture> all() {
+    var version = starting(LocalDate.of(2021, 12, 31));
+    return List.of(
+        card(
+            "A text that is the law on the day",
+            LocalDate.of(2021, 12, 31),
+            LocalDate.of(2022, 2, 14)),
+        card(
+            "The first day of the text that applies today",
+            LocalDate.of(2026, 3, 22),
+            LocalDate.of(2026, 3, 22)),
+        card(
+            "A day with an act that the text did not show yet",
+            LocalDate.of(2016, 2, 29),
+            LocalDate.of(2017, 6, 3)),
+        new Fixture(
+            "readingCard",
+            "A day before the first text of the act",
+            Map.of(
+                "reading",
+                ReadingCard.before(ActOverTime.of(AVSEC, Language.ENG), LocalDate.of(2015, 1, 1)))),
+        panel(
+            "A text that the Publications Office did not send",
+            FailureView.reading(
+                AVSEC,
+                version,
+                new Text.Failed(Failure.UNAVAILABLE, "4bf92f35"),
+                Language.ENG,
+                SELF)),
+        panel(
+            "A text that has a fault of the viewer, with a reference",
+            FailureView.reading(
+                AVSEC, version, new Text.Failed(Failure.ERROR, "4bf92f35"), Language.ENG, SELF)),
+        panel(
+            "A text that is not in the language",
+            FailureView.missing(AVSEC, version, Language.GLE, SELF)),
+        panel(
+            "A day before the first text of the act",
+            FailureView.before(AVSEC, LocalDate.of(2015, 1, 1), Language.ENG)));
+  }
+
+  private static Version starting(LocalDate day) {
+    return AVSEC.timeline().startingOn(day).orElseThrow();
+  }
+
+  /** The Reading card of the version that starts on {@code version}, for the day {@code asked}. */
+  private static Fixture card(String name, LocalDate version, LocalDate asked) {
+    return new Fixture(
+        "readingCard",
+        name,
+        Map.of(
+            "reading",
+            ReadingCard.of(
+                ActOverTime.of(AVSEC, Language.ENG),
+                starting(version),
+                asked,
+                TODAY,
+                List.of(),
+                LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(asked))));
+  }
+
+  private static Fixture panel(String name, FailureView failure) {
+    return new Fixture("failurePanel", name, Map.of("failure", failure));
+  }
+}

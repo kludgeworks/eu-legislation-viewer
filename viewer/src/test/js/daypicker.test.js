@@ -12,7 +12,29 @@ import {
   words,
 } from "../../main/resources/static/js/daypicker.js";
 
-const CHANGES = "2021-03-11=2021/255 applies from this day;2021-12-31=A part of 2019/103 applies from this day|X applies";
+// The words that the head of a page lists for the scripts (layout/page.jte)
+document.head.innerHTML = `
+  <meta name="words:day.open" content="Open the calendar">
+  <meta name="words:day.choose" content="Choose the day">
+  <meta name="words:day.mode" content="How many days">
+  <meta name="words:day.mode.one" content="One day">
+  <meta name="words:day.mode.two" content="Compare two days">
+  <meta name="words:day.first" content="First day">
+  <meta name="words:day.second" content="Second day">
+  <meta name="words:day.month" content="Month">
+  <meta name="words:day.year" content="Year">
+  <meta name="words:day.month.previous" content="Previous month">
+  <meta name="words:day.month.next" content="Next month">
+  <meta name="words:day.change.previous" content="‹ Previous change">
+  <meta name="words:day.change.next" content="Next change ›">
+  <meta name="words:day.show" content="Show">
+  <meta name="words:day.today" content="Today">
+  <meta name="words:day.more" content="More acts: {count}">
+  <meta name="words:day.error.two" content="Give two days.">
+  <meta name="words:day.error.different" content="Give two different days.">`;
+
+const CHANGES =
+  "2021-03-11=2021/255 applies from this day;2021-12-31=A part of 2019/103 applies from this day|X applies";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -118,8 +140,8 @@ describe("the days", () => {
 describe("the summary of a day", () => {
   test("names three acts at most, and says how many more there are", () => {
     expect(summary(["a", "b"])).toEqual(["a", "b"]);
-    expect(summary(["a", "b", "c", "d"])).toEqual(["a", "b", "c", "and 1 more act"]);
-    expect(summary(["a", "b", "c", "d", "e", "f", "g"])).toEqual(["a", "b", "c", "and 4 more acts"]);
+    expect(summary(["a", "b", "c", "d"])).toEqual(["a", "b", "c", "More acts: 1"]);
+    expect(summary(["a", "b", "c", "d", "e", "f", "g"])).toEqual(["a", "b", "c", "More acts: 4"]);
   });
 });
 
@@ -188,10 +210,14 @@ describe("the day control", () => {
     click(picker, ".day-open");
     const tip = /** @type {HTMLElement} */ (picker.querySelector(".day-tip"));
     expect(tip.hidden).toBe(true);
-    picker.querySelector('[data-day="2021-03-11"]')?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    picker
+      .querySelector('[data-day="2021-03-11"]')
+      ?.dispatchEvent(new Event("pointerover", { bubbles: true }));
     expect(tip.hidden).toBe(false);
     expect(tip.textContent).toBe("11 March 20212021/255 applies from this day");
-    picker.querySelector('[data-day="2021-03-12"]')?.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    picker
+      .querySelector('[data-day="2021-03-12"]')
+      ?.dispatchEvent(new Event("pointerover", { bubbles: true }));
     expect(tip.hidden).toBe(true);
   });
 

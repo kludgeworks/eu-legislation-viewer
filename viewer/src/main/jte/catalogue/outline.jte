@@ -2,6 +2,7 @@
 @import java.util.List
 @param List<Entry> entries
 @param boolean open
+@param dev.groknull.kludgeworks.eu.legislation.viewer.site.Words words
 <%-- Shows one level of the text's outline (Outline). Each occurrence links to its place in the text by
      its eId. An occurrence with occurrences below it has a details element after its link that lists them. Its
      summary is only the fold's button, because a link in a summary is not reliable for the keyboard
@@ -15,8 +16,8 @@
       <a href="${href}">${name}</a>
       @if(!entry.entries().isEmpty())
         <details open="${open}">
-          <summary><span class="visually-hidden">The subdivisions of ${name}</span></summary>
-          @template.catalogue.outline(entries = entry.entries(), open = false)
+          <summary><span class="visually-hidden">${words.say(dev.groknull.kludgeworks.eu.legislation.viewer.site.Message.of("outline.subdivisions").with("name", name))}</span></summary>
+          @template.catalogue.outline(entries = entry.entries(), open = false, words = words)
         </details>
       @endif
     </li>

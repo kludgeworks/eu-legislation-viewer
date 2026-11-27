@@ -16,9 +16,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Links;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.MastheadView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.PreparingView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ProvisionView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ReadingView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ReadingCard;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.TagsView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import gg.jte.generated.precompiled.Templates;
@@ -128,11 +127,13 @@ class VersionController {
    */
   @GetMapping(path = PATH + "/provision", produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
-  String provision(ActAddress act, @Valid @ModelAttribute ProvisionRequest asked) {
+  String provision(ActAddress act, @Valid @ModelAttribute ProvisionRequest asked, Frame frame) {
     return readings
         .provision(act.eli(), act.language(), asked.date(), asked.occurrence())
         .map(provision ->
-            templates.catalogueProvision(ProvisionView.of(provision, today.today())).render())
+            templates
+                .catalogueProvision(ProvisionView.of(provision, today.today()), frame.words())
+                .render())
         .orElseThrow(Requests::notFound);
   }
 
@@ -159,10 +160,13 @@ class VersionController {
         .catalogueVersion(
             asked.frame(),
             MastheadView.reading(overTime, before.version(), asked.date()),
-            ReadingView.before(overTime, asked.date()),
+            ReadingCard.before(overTime, asked.date()),
             templates.catalogueTextFailed(
-                FailureView.before(overTime.act(), asked.date(), asked.act().language())),
+                FailureView.before(overTime.act(), asked.date(), asked.act().language()),
+                asked.frame().words()),
             false,
+            null,
+            null,
             null)
         .render();
   }
@@ -175,11 +179,14 @@ class VersionController {
         .catalogueVersion(
             asked.frame(),
             MastheadView.reading(overTime, version, asked.date()),
-            ReadingView.of(
+            ReadingCard.of(
                 overTime, version, asked.date(), missing.today(), List.of(), missing.law()),
             templates.catalogueTextFailed(
-                FailureView.missing(overTime.act(), version, asked.act().language(), asked.self())),
+                FailureView.missing(overTime.act(), version, asked.act().language(), asked.self()),
+                asked.frame().words()),
             false,
+            null,
+            null,
             null)
         .render();
   }
@@ -190,15 +197,11 @@ class VersionController {
     return templates
         .cataloguePreparing(
             asked.frame(),
-            ReadingView.title(act, asked.date()),
+            asked.frame().words().text(ReadingCard.title(act, asked.date())),
             MastheadView.reading(preparing.overTime(), preparing.version(), asked.date())
                 .whilePreparing(),
-            PreparingView.of(
-                act,
-                preparing.preparation(),
-                "You asked for the law on " + Dates.inWords(asked.date()),
-                asked.self(),
-                preparing.now()))
+            PreparingView.reading(
+                act, preparing.preparation(), asked.date(), asked.self(), preparing.now()))
         .render();
   }
 
@@ -206,15 +209,20 @@ class VersionController {
   private String prepared(Reading.Prepared ready, Asked asked, boolean arrived) {
     var overTime = ready.overTime();
     var version = ready.version();
+    var arriving = ArrivingView.of(ready.preparation());
     return templates
         .catalogueVersion(
             asked.frame(),
             MastheadView.reading(overTime, version, asked.date()),
-            ReadingView.of(
+            ReadingCard.of(
                 overTime, version, asked.date(), ready.today(), ready.named(), ready.law()),
             text(ready, asked),
             arrived,
-            ArrivingView.of(ready.preparation()).orElse(null))
+            arriving.orElse(null),
+            arriving
+                .map(_ -> Links.prepare(asked.act().eli(), asked.act().language()))
+                .orElse(null),
+            asked.self())
         .render();
   }
 
@@ -243,16 +251,19 @@ class VersionController {
     if (text == null) {
       // The version is not in the language.
       return templates.catalogueTextFailed(
-          FailureView.missing(act, version, asked.act().language(), asked.self()));
+          FailureView.missing(act, version, asked.act().language(), asked.self()),
+          asked.frame().words());
     }
     if (preparation.ready() == 0) {
       return templates.catalogueTextFailed(
-          FailureView.act(act, preparation, asked.self(), asked.frame().results()));
+          FailureView.act(act, preparation, asked.self(), asked.frame().results()),
+          asked.frame().words());
     }
     return switch (text) {
       case Text.Ready built ->
           templates.catalogueTextReady(
               "/content/" + built.text(),
+              "text-" + built.text(),
               Objects.requireNonNull(ready.outline()),
               TagsView.of(overTime, version),
               DivergenceNotesView.of(
@@ -260,12 +271,15 @@ class VersionController {
               asked.self() + "/provision",
               ready.provisions(),
               asked.self(),
-              version.eurLex(asked.act().language()).toString());
+              version.eurLex(asked.act().language()).toString(),
+              asked.frame().words());
       // The version appeared since, and it is being prepared.
-      case Text.Waiting _, Text.Converting _ -> templates.catalogueTextArriving();
+      case Text.Waiting _, Text.Converting _ ->
+          templates.catalogueTextArriving(asked.frame().words());
       case Text.Failed failed ->
           templates.catalogueTextFailed(
-              FailureView.reading(act, version, failed, asked.act().language(), asked.self()));
+              FailureView.reading(act, version, failed, asked.act().language(), asked.self()),
+              asked.frame().words());
     };
   }
 

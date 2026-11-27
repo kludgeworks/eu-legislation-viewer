@@ -12,12 +12,12 @@
      says its words in the language of the reader. htmx boosts the links and the forms. --%>
 !{var words = frame.words();}
 @template.layout.page(frame = frame, title = words.text(page.title()), content = @`
-  <div id="page" data-view="history" hx-boost:inherited="target:#page select:#page swap:outerHTML">
+  <div id="page" data-view="history" hx-boost:inherited="target:#page select:#page swap:outerMorph">
     @template.catalogue.skeletons()
-    @template.catalogue.masthead(masthead = masthead)
+    @template.catalogue.masthead(masthead = masthead, words = frame.words())
     <section class="history-page" aria-label="${words.text("history.label")}">
       <div class="day-row">
-        @template.catalogue.day(day = page.picker())
+        @template.catalogue.day(day = page.picker(), words = words)
         @if(page.today() != null)<a class="today" href="${page.today()}">${words.say("history.today")}</a>@endif
       </div>
       @if(page instanceof HistoryPage.OnADay onADay)

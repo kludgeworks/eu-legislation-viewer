@@ -94,6 +94,8 @@
     --weight-normal: 400;
     --weight-medium: 500;
     --weight-strong: 600;
+    --font-title: Georgia, serif;
+    --leading-text: 1.45;
   }
 
   :root[data-theme="light"] {

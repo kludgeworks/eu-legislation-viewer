@@ -25,14 +25,14 @@
 @template.layout.page(frame = frame, title = title, content = @`
   <div id="page" class="${arrived ? "arrived" : null}" data-view="${view != null ? view : "differences"}" hx-boost:inherited="target:#page select:#page swap:outerHTML">
     @template.catalogue.skeletons()
-    @template.catalogue.masthead(masthead = masthead)
+    @template.catalogue.masthead(masthead = masthead, words = frame.words())
     @if(arriving != null)
-      @template.catalogue.arriving(arriving = arriving)
+      @template.catalogue.arriving(arriving = arriving, words = frame.words())
     @endif
-    @template.catalogue.compare.days(compare = compare)
+    @template.catalogue.compare.days(compare = compare, words = frame.words())
     ${changes}
     @if(!compare.steps().isEmpty())
-      @template.catalogue.compare.steps(compare = compare)
+      @template.catalogue.compare.steps(compare = compare, words = frame.words())
     @endif
   </div>
 `)

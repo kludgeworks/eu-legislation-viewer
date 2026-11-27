@@ -6,15 +6,19 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -37,10 +41,42 @@ import org.jspecify.annotations.Nullable;
  * @param eurLex the address of the act on EUR-Lex, in the language of the page
  */
 public record PreparingView(
-    String asked, String self, String events, Progress progress, List<Fact> known, String eurLex) {
+    Message asked, String self, String events, Progress progress, List<Fact> known, String eurLex) {
+
+  private static final String DAY = "day";
+  private static final String COUNT = "count";
 
   public PreparingView {
     known = List.copyOf(known);
+  }
+
+  /**
+   * Returns the page of {@code act} while {@code preparation} prepares it, for a reader who asked
+   * for the law on {@code day}.
+   *
+   * @param self the address of the page
+   * @param now the time now
+   */
+  public static PreparingView reading(
+      Act act, Preparation preparation, LocalDate day, String self, Instant now) {
+    return of(act, preparation, Message.of("preparing.asked.read").with(DAY, day), self, now);
+  }
+
+  /**
+   * Returns the page of {@code act} while {@code preparation} prepares it, for a reader who asked
+   * for a comparison of the law on {@code from} with the law on {@code to}.
+   *
+   * @param self the address of the page
+   * @param now the time now
+   */
+  public static PreparingView comparing(
+      Act act, Preparation preparation, LocalDate from, LocalDate to, String self, Instant now) {
+    return of(
+        act,
+        preparation,
+        Message.of("preparing.asked.compare").with("from", from).with("to", to),
+        self,
+        now);
   }
 
   /**
@@ -50,11 +86,11 @@ public record PreparingView(
    * @param self the address of the page
    * @param now the time now
    */
-  public static PreparingView of(
-      Act act, Preparation preparation, String asked, String self, Instant now) {
+  private static PreparingView of(
+      Act act, Preparation preparation, Message asked, String self, Instant now) {
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
     return new PreparingView(
-        asked + "; it opens here, at this address, as soon as the act is ready.",
+        asked,
         self,
         Links.prepare(eli, preparation.language()),
         Progress.of(act, preparation, now),
@@ -68,26 +104,19 @@ public record PreparingView(
    */
   private static List<Fact> known(Act act) {
     var known = new ArrayList<Fact>();
-    if (act.dateOfDocument() != null) {
-      known.add(new Fact("Adopted", Dates.inWords(act.dateOfDocument())));
+    var adopted = act.dateOfDocument();
+    if (adopted != null) {
+      known.add(
+          new Fact(
+              Message.of("preparing.known.adopted"),
+              List.of(Message.of("preparing.date.day").with(DAY, adopted))));
     }
     var own = act.dates().datesOf(act.id());
     for (var kind : ActDate.Kind.values()) {
       var dates =
-          own.stream()
-              .filter(date -> date.kind() == kind)
-              .map(PreparingView::date)
-              .collect(Collectors.joining("; "));
+          own.stream().filter(date -> date.kind() == kind).map(PreparingView::date).toList();
       if (!dates.isEmpty()) {
-        known.add(
-            new Fact(
-                switch (kind) {
-                  case ENTRY_INTO_FORCE -> "In force";
-                  case APPLICATION -> "Applies";
-                  case TAKING_EFFECT -> "Takes effect";
-                  case TRANSPOSITION -> "Applies in the Member States";
-                },
-                dates));
+        known.add(new Fact(Message.of("preparing.known.kind").with("kind", kind), dates));
       }
     }
     var amending = new LinkedHashSet<ActIdentifier>();
@@ -97,56 +126,44 @@ public record PreparingView(
     if (!amending.isEmpty()) {
       known.add(
           new Fact(
-              "Amended by",
-              amending.size() == 1
-                  ? amending.getFirst().cited()
-                  : amending.size()
-                      + " acts, "
-                      + amending.getFirst().cited()
-                      + " to "
-                      + amending.getLast().cited()));
+              Message.of("preparing.known.amendedBy"),
+              List.of(
+                  Message.of("preparing.known.amending")
+                      .with("count", amending.size())
+                      .with("first", amending.getFirst().cited())
+                      .with("last", amending.getLast().cited()))));
     }
     return known;
   }
 
-  /**
-   * Returns a date of the act and the provisions it is in. For example:
-   *
-   * <ul>
-   *   <li>"from 1 February 2016, Article 3"
-   *   <li>"a part from …"
-   *   <li>"20 days after its publication, Article 2"
-   * </ul>
-   */
-  private static String date(ActDate date) {
+  /** Returns one date of the act: from when, for which part, and the provisions that set it. */
+  private static Message date(ActDate date) {
     var clause = date.clause();
+    var day = date.date();
     var when =
-        date.date() != null
-            ? "from " + Dates.inWords(date.date()) + Wording.sourceNote(date.source())
+        day != null
+            ? Message.of("preparing.date.from").with(DAY, day).with("source", date.source())
             : relative(clause);
+    var part = date.forPart() ? Message.of("preparing.date.part").with("when", when) : when;
     var where =
         clause.provisions().stream()
             .map(ActDate.Provision::cited)
             .collect(Collectors.joining(", "));
-    return (date.forPart() ? "a part " : "") + when + (where.isEmpty() ? "" : ", " + where);
+    return where.isEmpty()
+        ? part
+        : Message.of("preparing.date.where").with("when", part).with("provisions", where);
   }
 
-  /**
-   * Returns a date that the clause sets relative to a day. For example, "20 days after its
-   * publication". If the clause sets no day, returns "on a date not yet known".
-   */
-  private static String relative(ActDate.Clause clause) {
-    if (clause.from() == null) {
-      return "on a date not yet known";
+  /** Returns the day that {@code clause} gives in relation to an event of the act. */
+  private static Message relative(ActDate.Clause clause) {
+    var anchor = clause.from();
+    if (anchor == null) {
+      return Message.of("preparing.date.unknown");
     }
-    var day =
-        switch (clause.from()) {
-          case PUBLICATION -> "its publication";
-          case NOTIFICATION -> "its notification";
-          case DOCUMENT -> "its adoption";
-        };
     var days = clause.days();
-    return days == null ? "on " + day : days + (days == 1 ? " day" : " days") + " after " + day;
+    return days == null
+        ? Message.of("preparing.date.on").with("anchor", anchor)
+        : Message.of("preparing.date.after").with("anchor", anchor).with("days", days);
   }
 
   /**
@@ -169,56 +186,43 @@ public record PreparingView(
    *     "386 dates, one for each amended provision". The third phase shows it, done.
    */
   public record Progress(
-      @Nullable String waiting,
-      List<String> running,
+      @Nullable Message waiting,
+      List<Message> running,
       int settled,
       int size,
-      String counts,
+      Message counts,
       long seconds,
       String elapsed,
-      String dates) {
+      Message dates) {
 
-    /**
-     * The light lines that show beside the wait, one at a time. The page changes the line every few
-     * seconds, in {@code clock.js}. The lines are hidden from screen readers, which read the plain
-     * line.
-     */
-    public static final List<String> ASIDES =
-        List.of(
-            "Taking a number at the Publications Office…",
-            "Our turn applies from a date to be determined…",
-            "Notwithstanding the above, still waiting…",
-            "Without prejudice to the queue…",
-            "Pending entry into force…",
-            "Consolidating our patience…");
+    /** The asides that show in turn while the act waits its turn. */
+    public static final List<Message> ASIDES =
+        IntStream.rangeClosed(1, 6).mapToObj(each -> Message.of("progress.aside." + each)).toList();
 
     public Progress {
       running = List.copyOf(running);
     }
 
-    /** Returns the asides as the script of the page reads them, one on each line. */
-    public String asides() {
-      return String.join("\n", ASIDES);
+    /**
+     * Returns the asides in {@code words}, one on each line, as {@code <rotating-aside>} reads
+     * them.
+     */
+    public String asides(Words words) {
+      return ASIDES.stream().map(words::text).collect(Collectors.joining("\n"));
     }
 
-    /** Returns the state of {@code preparation} of {@code act} at the time {@code now}. */
+    /** Returns the progress of {@code preparation} of {@code act} at {@code now}. */
     public static Progress of(Act act, Preparation preparation, Instant now) {
       var versions = preparation.versions();
-      var running = new ArrayList<String>();
+      var running = new ArrayList<Message>();
       for (var i = 0; i < versions.size(); i++) {
         var version = versions.get(i);
-        var line =
-            "Text "
-                + (i + 1)
-                + " of "
-                + versions.size()
-                + " · from "
-                + Dates.inWords(version.date());
         switch (preparation.texts().get(version)) {
-          case Text.Converting _ -> running.add(line + " · converting");
+          case Text.Converting _ -> running.add(line("progress.converting", i, versions, version));
           case Text.Waiting waiting when waiting.attempt() > 0 ->
               running.add(
-                  line + " · attempt " + waiting.attempt() + " didn't work; trying again shortly");
+                  line("progress.retrying", i, versions, version)
+                      .with("attempt", waiting.attempt()));
           case null, default -> {
             // not worked on: waiting its turn, or settled
           }
@@ -227,15 +231,14 @@ public record PreparingView(
       var settled = preparation.ready() + preparation.failed();
       var waiting = settled == 0 && running.isEmpty() ? waiting(preparation.ahead()) : null;
       var size = preparation.size();
+      var ready =
+          Message.of("progress.counts").with(COUNT, size).with("ready", preparation.ready());
       var counts =
-          preparation.ready()
-              + " of "
-              + size
-              + (size == 1 ? " text" : " texts")
-              + " ready"
-              + (preparation.failed() == 0
-                  ? ""
-                  : ", " + preparation.failed() + " couldn't be made");
+          preparation.failed() == 0
+              ? ready
+              : Message.of("progress.counts.failed")
+                  .with("counts", ready)
+                  .with("failed", preparation.failed());
       return new Progress(
           waiting,
           running,
@@ -247,34 +250,24 @@ public record PreparingView(
           dates(act.amendments().size()));
     }
 
-    /**
-     * Returns how many dates of amended provisions there are, in words. For example, "386 dates,
-     * one for each amended provision".
-     */
-    static String dates(int amended) {
-      return switch (amended) {
-        case 0 -> "None: no act has amended its provisions";
-        case 1 -> "1 date, for the one amended provision";
-        default -> amended + " dates, one for each amended provision";
-      };
+    private static Message line(String key, int index, List<Version> versions, Version version) {
+      return Message.of(key)
+          .with("index", index + 1)
+          .with(COUNT, versions.size())
+          .with(DAY, version.date());
     }
 
-    /**
-     * Returns, in plain words, why nothing has started. For example, "About 40 texts of other acts
-     * are ahead. Nothing's wrong; this one starts by itself." From 10 versions ahead, the number is
-     * rounded to the nearest 10.
-     */
-    static String waiting(int ahead) {
-      var calm = "Nothing's wrong; this one starts by itself.";
+    static Message dates(int amended) {
+      return Message.of("progress.dates").with(COUNT, amended);
+    }
+
+    static Message waiting(int ahead) {
       if (ahead == 0) {
-        return calm;
+        return Message.of("progress.waiting.none");
       }
-      if (ahead == 1) {
-        return "1 text of another act is ahead. " + calm;
-      }
-      return (ahead < 10 ? String.valueOf(ahead) : "About " + Math.round(ahead / 10.0) * 10)
-          + " texts of other acts are ahead. "
-          + calm;
+      return ahead < 10
+          ? Message.of("progress.waiting.ahead").with(COUNT, ahead)
+          : Message.of("progress.waiting.about").with(COUNT, Math.round(ahead / 10.0) * 10);
     }
 
     /**
@@ -294,5 +287,10 @@ public record PreparingView(
    * A fact about the act. For example, the term "Applies" with the detail "from 1 February 2016,
    * Article 3".
    */
-  public record Fact(String term, String detail) {}
+  /** One fact: its term, and one or more details. */
+  public record Fact(Message term, List<Message> details) {
+    public Fact {
+      details = List.copyOf(details);
+    }
+  }
 }

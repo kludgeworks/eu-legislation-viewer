@@ -1,5 +1,6 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.PreparingView.Progress
 @param Progress progress
+@param dev.groknull.kludgeworks.eu.legislation.viewer.site.Words words
 <%-- Shows the progress of the act's preparation. PreparingView.Progress supplies the data. While
      nothing has started for the act, it shows that the act waits its turn. The queue is shared by
      all acts. After the start, it shows the three phases. The first converts each version and lists
@@ -9,33 +10,33 @@
      with the act.
      Under that, it shows the time the preparation has taken and how many versions are ready. The
      page's clock (<elapsed-time>) keeps the time current. While the act waits, a light aside shows beside
-     the plain line. <rotating-aside> changes the aside every few seconds. The stream swaps this element by
-     its id (#progress). It is busy (aria-busy) while it changes; the line #told tells screen readers
-     how many versions are ready. --%>
+     the plain line. <rotating-aside> changes the aside every few seconds. The page morphs when the
+     preparation changes (preparing.jte). The line #told tells screen readers how many versions are
+     ready. --%>
 <div id="progress" class="progress" aria-busy="true">
   @if(progress.waiting() != null)
-    <div class="waiting">
-      <p><strong>Waiting its turn.</strong> ${progress.waiting()}</p>
-      <rotating-aside class="aside" aria-hidden="true" asides="${progress.asides()}">${Progress.ASIDES.getFirst()}</rotating-aside>
+    <div class="queue">
+      <p class="calm"><strong>${words.say("progress.waiting.heading")}</strong> ${words.say(progress.waiting())}</p>
+      <rotating-aside class="joke" aria-hidden="true" asides="${progress.asides(words)}">${words.say(Progress.ASIDES.getFirst())}</rotating-aside>
     </div>
   @else
-    <ol class="progress-phases">
-      <li>
-        <strong>Convert each text</strong>
+    <ol class="phases">
+      <li class="phase">
+        <strong class="step">${words.say("progress.phase.convert")}</strong>
         @for(var line : progress.running())
-          <p>${line}</p>
+          <p class="now">${words.say(line)}</p>
         @endfor
-        <progress value="${progress.settled()}" max="${progress.size()}">${progress.counts()}</progress>
+        <progress class="meter" value="${progress.settled()}" max="${progress.size()}">${words.say(progress.counts())}</progress>
       </li>
-      <li>
-        <strong>Match the provisions of each text to the next</strong>
-        <p>As soon as both texts are ready</p>
+      <li class="phase">
+        <strong class="step">${words.say("progress.phase.match")}</strong>
+        <p class="now">${words.say("progress.phase.match.when")}</p>
       </li>
-      <li class="done">
-        <strong>Load when each amended provision applies</strong>
-        <p>${progress.dates()}</p>
+      <li class="phase complete">
+        <strong class="step">${words.say("progress.phase.dates")}</strong>
+        <p class="now">${words.say(progress.dates())}</p>
       </li>
     </ol>
   @endif
-  <p class="foot">Elapsed <elapsed-time seconds="${progress.seconds()}"><time datetime="PT${progress.seconds()}S">${progress.elapsed()}</time></elapsed-time> · ${progress.counts()}</p>
+  <p class="time">${words.say("progress.elapsed")} <elapsed-time seconds="${progress.seconds()}"><time datetime="PT${progress.seconds()}S">${progress.elapsed()}</time></elapsed-time> · ${words.say(progress.counts())}</p>
 </div>

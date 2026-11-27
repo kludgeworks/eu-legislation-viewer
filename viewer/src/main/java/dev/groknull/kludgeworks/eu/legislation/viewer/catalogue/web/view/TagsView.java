@@ -7,7 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.LinkedHashSet;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -24,6 +24,8 @@ import org.jspecify.annotations.Nullable;
  * @param tags one entry for each amending act, in the order the versions include them
  */
 public record TagsView(List<Tag> tags) {
+
+  private static final String DAY = "day";
 
   public TagsView {
     tags = List.copyOf(tags);
@@ -59,32 +61,31 @@ public record TagsView(List<Tag> tags) {
    * act's date, not the occurrence's: an act that applies from more than one day says when the
    * first part starts. Returns null if Cellar has no day for it and no clause that sets one.
    */
-  static @Nullable String applies(ActOverTime overTime, ActIdentifier amending) {
+  static @Nullable Message applies(ActOverTime overTime, ActIdentifier amending) {
     return overTime
         .applying(amending)
         .map(applying -> {
-          var clause = Wording.clause(applying.dates(), amending);
-          var cited = clause.isEmpty() ? "" : " · " + clause;
+          var clause = HistoryMessages.clause(applying.dates(), amending);
           return switch (applying) {
-            case Applying.From from -> "applies from " + Dates.inWords(from.day()) + cited;
+            case Applying.From from ->
+                cited(Message.of("tag.applies.from").with(DAY, from.day()), clause);
             case Applying.FromMoreThanOneDay parts ->
-                "applies from more than one day, first from "
-                    + Dates.inWords(parts.first())
-                    + cited;
+                cited(Message.of("tag.applies.moreThanOne").with(DAY, parts.first()), clause);
             case Applying.InForce inForce ->
-                "in force from " + Dates.inWords(inForce.day()) + cited;
-            case Applying.SetBy set ->
-                clause.isEmpty() ? null : "applies from a date set in " + clause;
+                cited(Message.of("tag.inForce").with(DAY, inForce.day()), clause);
+            case Applying.SetBy _ ->
+                clause == null ? null : Message.of("tag.applies.setBy").with("clause", clause);
           };
         })
         .orElse(null);
   }
 
-  /**
-   * What the tags of one amending act say and where they lead.
-   *
-   * @param act the CELEX of the amending act, as the tags name it
-   * @param applies when the act applies, with the clause that says so. Null if not known.
-   */
-  public record Tag(String act, @Nullable String applies) {}
+  /** Returns {@code applies} with the clause that sets the date after it, if the data names one. */
+  private static Message cited(Message applies, @Nullable Message clause) {
+    return clause == null
+        ? applies
+        : Message.of("tag.withClause").with("applies", applies).with("clause", clause);
+  }
+
+  public record Tag(String act, @Nullable Message applies) {}
 }

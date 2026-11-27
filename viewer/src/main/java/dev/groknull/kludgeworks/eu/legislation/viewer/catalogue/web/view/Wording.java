@@ -5,22 +5,20 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
-import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The wording that the catalogue's pages use for the dates of an act: from when it applies, and the
- * clause that sets it. The wording is in English. The wording of a version is in {@link
- * VersionWording}. A date is in words as every page writes it, {@link Dates}. How an act is cited
- * with its publication is the act's, {@link Act#citation}.
+ * clause that sets it. The wording is in English. Only the pages that are not built from components
+ * yet use it: a page built from components says messages ({@link HistoryMessages}, {@link
+ * VersionMessages}, {@link ChangeMessages}). A date is in words as every page writes it, {@link
+ * Dates}. How an act is cited with its publication is the act's, {@link Act#citation}.
  */
 public final class Wording {
   /**
@@ -33,26 +31,6 @@ public final class Wording {
       Pattern.compile("(.+?\\hof\\h\\d{1,2}\\h\\p{Lu}\\p{Ll}+\\h\\d{4})\\h+(.+)");
 
   private Wording() {}
-
-  /**
-   * Returns the name of a language in English, because the pages are in English. For example,
-   * "English" or "French".
-   */
-  public static String language(Language language) {
-    return Locale.forLanguageTag(language.iso()).getDisplayLanguage(Locale.ENGLISH);
-  }
-
-  /** Returns why a text could not be made. For example, "the Publications Office didn't answer". */
-  public static String failure(Failure failure) {
-    return switch (failure) {
-      case NO_FORMEX -> "the Publications Office has no Formex of it in this language";
-      case OUT_OF_SCOPE -> "it isn't a legal act the viewer shows";
-      case MISFILED -> "the source file under its number is another document's";
-      case UNSUPPORTED -> "it uses something the viewer can't show yet";
-      case UNAVAILABLE -> "the Publications Office didn't answer";
-      case ERROR -> "something went wrong on our side";
-    };
-  }
 
   /**
    * Returns the provisions that set {@code dates}, cited with their act. {@code dates} are dates of
@@ -167,15 +145,8 @@ public final class Wording {
    * it. For example, " · Article 99 of 2016/679". Returns an empty text if Cellar names none.
    */
   static String clauseOn(Act base, ActIdentifier act, LocalDate day) {
-    return clauseOn(base.dates().datesOf(act), act, day);
-  }
-
-  /**
-   * Returns the clause that sets the dates of {@code act} on {@code day}, with a separator before
-   * it. {@code dates} are the dates of {@code act}. Returns an empty text if Cellar names none.
-   */
-  static String clauseOn(List<ActDate> dates, ActIdentifier act, LocalDate day) {
-    List<ActDate> on = dates.stream().filter(date -> day.equals(date.date())).toList();
+    List<ActDate> on =
+        base.dates().datesOf(act).stream().filter(date -> day.equals(date.date())).toList();
     var clause = clause(on, act);
     return clause.isEmpty() ? "" : " · " + clause;
   }

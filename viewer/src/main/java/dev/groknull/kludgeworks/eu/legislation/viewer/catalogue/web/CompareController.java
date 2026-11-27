@@ -142,7 +142,8 @@ class CompareController {
                     before.overTime().act(),
                     days.from(),
                     before.afterFirst(),
-                    asked.act().language())),
+                    asked.act().language()),
+                asked.frame().words()),
             false,
             null,
             asked.page().view())
@@ -157,13 +158,11 @@ class CompareController {
             asked.frame(),
             title(preparing.overTime(), days),
             asked.masthead(preparing.overTime(), days).whilePreparing(),
-            PreparingView.of(
+            PreparingView.comparing(
                 preparing.overTime().act(),
                 preparing.preparation(),
-                "You asked for a comparison of the law on "
-                    + Dates.inWords(days.from())
-                    + " with the law on "
-                    + Dates.inWords(days.to()),
+                days.from(),
+                days.to(),
                 asked.frame().here(),
                 preparing.now()))
         .render();
@@ -214,7 +213,8 @@ class CompareController {
     var days = ready.days();
     if (preparation.ready() == 0) {
       return templates.catalogueTextFailed(
-          FailureView.act(act, preparation, asked.frame().here(), asked.frame().results()));
+          FailureView.act(act, preparation, asked.frame().here(), asked.frame().results()),
+          asked.frame().words());
     }
     // Both texts are in the language, because the versions come from the timeline in it.
     var earlier = Objects.requireNonNull(preparation.texts().get(from));
@@ -222,16 +222,18 @@ class CompareController {
     if (earlier instanceof Text.Failed failed) {
       return templates.catalogueTextFailed(
           FailureView.comparing(
-              act, from, to, from, failed, asked.act().language(), asked.frame().here()));
+              act, from, to, from, failed, asked.act().language(), asked.frame().here()),
+          asked.frame().words());
     }
     if (later instanceof Text.Failed failed && earlier instanceof Text.Ready) {
       return templates.catalogueTextFailed(
           FailureView.comparing(
-              act, from, to, to, failed, asked.act().language(), asked.frame().here()));
+              act, from, to, to, failed, asked.act().language(), asked.frame().here()),
+          asked.frame().words());
     }
     if (!(earlier instanceof Text.Ready) || !(later instanceof Text.Ready)) {
       // The version appeared since, and it is being prepared.
-      return templates.catalogueTextArriving();
+      return templates.catalogueTextArriving(asked.frame().words());
     }
     var fragments =
         Links.page(asked.act().eli(), from, to, asked.act().language(), null, asked.page().view())

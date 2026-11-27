@@ -64,7 +64,7 @@ class ComparePagesTests {
         .startsWith("From 22 March 2026 to 1 October 2026.")
         .contains("between these days");
     // The page shows days only: no version, no timeline, no act filter.
-    assertThat(page.select(".timeline, .card-celex, #acts")).isEmpty();
+    assertThat(page.select(".timeline, .reading-card, #acts")).isEmpty();
     var text = Objects.requireNonNull(page.getElementById("text"));
     assertThat(text.attr("hx-trigger")).isEqualTo("load");
     assertThat(text.select(".loading")).hasSize(1);
@@ -100,7 +100,7 @@ class ComparePagesTests {
     // From the original. The fixtures have no Formex of it.
     var page = get(ACT + "eng/compare?from=2015-11-30&to=2021-03-15");
 
-    assertThat(page.select("#text .failure h2").text()).isEqualTo("Not available in English");
+    assertThat(page.select("#text .failure-panel h2").text()).isEqualTo("Not available in English");
   }
 
   @Test

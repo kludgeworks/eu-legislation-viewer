@@ -1,0 +1,123 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The page of an act while the viewer prepares it (catalogue/preparing.jte): the progress of the
+ * preparation, and beside it what the catalogue knows about the act. A phase that is complete has
+ * a check mark. The aside of an act that waits its turn changes with a fade. */
+@layer components {
+  @scope (.preparing) {
+    :scope {
+      display: grid;
+      gap: var(--space-8);
+      grid-template-columns: [work] minmax(0, var(--measure-text)) [known] 16rem;
+      padding: var(--space-7) 0 var(--space-8);
+    }
+
+    .work {
+      background: var(--surface);
+      border: var(--border-thin) solid var(--line-faint);
+      padding: var(--space-6) var(--space-7);
+    }
+
+    .topic {
+      font-family: var(--font-title);
+      font-size: var(--text-l);
+      font-weight: var(--weight-strong);
+      margin: 0 0 var(--space-4);
+    }
+
+    .said {
+      margin: 0 0 var(--space-6);
+      max-inline-size: var(--measure-text);
+    }
+
+    .exit {
+      color: var(--muted);
+      font-size: var(--text-m);
+    }
+
+    .queue {
+      background: var(--bg);
+      border-inline-start: var(--border-thick) solid var(--line-strong);
+      margin: 0;
+      padding: var(--space-5);
+    }
+
+    .calm {
+      margin: 0;
+    }
+
+    .joke {
+      color: var(--muted);
+      display: block;
+      font-style: italic;
+      margin-block-start: var(--space-3);
+      transition-duration: 0.4s;
+      transition-property: opacity;
+      transition-timing-function: ease;
+    }
+
+    .joke.turning {
+      opacity: 0;
+    }
+
+    .phases {
+      margin: 0;
+      padding-inline-start: var(--space-7);
+    }
+
+    .phase + .phase {
+      margin-block-start: var(--space-5);
+    }
+
+    .complete > .step::after {
+      color: var(--accent);
+      content: " ✓";
+    }
+
+    .now {
+      color: var(--muted);
+      font-size: var(--text-m);
+      margin: var(--space-2) 0;
+    }
+
+    .meter {
+      block-size: var(--space-4);
+      inline-size: 100%;
+      margin-block-start: var(--space-3);
+    }
+
+    .time {
+      color: var(--muted);
+      font-size: var(--text-m);
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-5) 0 0;
+    }
+
+    .list {
+      font-size: var(--text-m);
+      margin: 0 0 var(--space-7);
+    }
+
+    .term {
+      color: var(--muted);
+      font-size: var(--text-xs);
+      letter-spacing: 0.04em;
+      margin-block-start: var(--space-5);
+      text-transform: uppercase;
+    }
+
+    .detail {
+      margin: var(--space-1) 0 0;
+    }
+
+    .other {
+      font-size: var(--text-m);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .joke {
+        transition-duration: 0s;
+      }
+    }
+  }
+}

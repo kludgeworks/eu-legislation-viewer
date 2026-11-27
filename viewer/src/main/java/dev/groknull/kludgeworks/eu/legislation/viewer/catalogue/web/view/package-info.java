@@ -5,7 +5,7 @@
  * <ul>
  *   <li>the home page and its search, in {@link HomeView}
  *   <li>the masthead of an act's page, in {@link MastheadView}
- *   <li>the Reading card of the page of a version, in {@link ReadingView}, and the head of the
+ *   <li>the Reading card of the page of a version, in {@link ReadingCard}, and the head of the
  *       compare page, in {@link CompareView}
  *   <li>the preparing page, {@link PreparingView}, the failure panel, {@link FailureView}, and the
  *       versions that are arriving, {@link ArrivingView}

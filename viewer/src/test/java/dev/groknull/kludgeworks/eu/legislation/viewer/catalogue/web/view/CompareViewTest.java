@@ -11,8 +11,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -94,7 +96,10 @@ class CompareViewTest {
     assertThat(view.said()).contains(" amending acts changed ").endsWith(" between these days:");
     assertThat(view.acts()).extracting(CompareView.Link::act).contains("2017/815", "2019/103");
     assertThat(view.acts().getLast().after()).isEqualTo(".");
-    var own = view.steps().stream().filter(line -> line.words().equals("replaced it.")).toList();
+    var own =
+        view.steps().stream()
+            .filter(line -> "replaced it.".equals(Words.in(Locale.UK).text(line.words())))
+            .toList();
     assertThat(own).extracting(ProvisionView.Line::act).containsExactly("2017/815", "2019/103");
     assertThat(view.whole())
         .isEqualTo("/eli/reg_impl/2015/1998/eng/compare?from=2016-03-15&to=2026-11-17");

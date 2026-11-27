@@ -132,7 +132,8 @@ class HomeControllerTests {
     var result = mvc.get().uri("/lookup?q=32015R1998").header("HX-Request", "true").exchange();
 
     assertThat(result).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
-    var failure = Objects.requireNonNull(Jsoup.parse(body(result)).selectFirst("main .failure"));
+    var failure =
+        Objects.requireNonNull(Jsoup.parse(body(result)).selectFirst("main .failure-panel"));
     assertThat(failure.select("h2").text()).isEqualTo("The lookup did not finish");
     assertThat(failure.select("a").eachText())
         .containsExactly("Try again", "Read it on EUR-Lex ↗ (opens EUR-Lex)");

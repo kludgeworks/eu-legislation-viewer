@@ -5,7 +5,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -31,9 +37,8 @@ import org.jspecify.annotations.Nullable;
  *     if the page takes one day only.
  * @param occurrence the eId of the provision that a page with two days is limited to, which the
  *     form keeps. Null for the whole act.
- * @param changes the days with a change, for the calendar. The days are in order, with a semicolon
- *     between them. A day is its ISO date, an equals sign, and what each act does on it, with a
- *     vertical bar between the acts.
+ * @param changes the days with a change, for the calendar, in order. Each day has what each act
+ *     does on it, one message for each act.
  */
 public record DayView(
     String on,
@@ -41,7 +46,25 @@ public record DayView(
     String single,
     @Nullable String range,
     @Nullable String occurrence,
-    String changes) {
+    SortedMap<LocalDate, List<Message>> changes) {
+
+  public DayView {
+    changes = Collections.unmodifiableSortedMap(new TreeMap<>(changes));
+  }
+
+  /**
+   * Returns the days with a change as the calendar reads them, in {@code words}. The days are in
+   * order, with a semicolon between them. A day is its ISO date, an equals sign, and what each act
+   * does on it, with a vertical bar between the acts.
+   */
+  public String changes(Words words) {
+    return changes.entrySet().stream()
+        .map(each ->
+            each.getKey()
+                + "="
+                + each.getValue().stream().map(words::text).collect(Collectors.joining("|")))
+        .collect(Collectors.joining(";"));
+  }
 
   /**
    * Returns the day control of a page of the act of {@code overTime}.
@@ -62,27 +85,31 @@ public record DayView(
         single,
         range,
         occurrence,
-        overTime.daysOfChange().entrySet().stream()
-            .map(each ->
-                each.getKey()
-                    + "="
-                    + each.getValue().stream()
-                        .map(amending -> does(overTime, amending))
-                        .collect(Collectors.joining("|")))
-            .collect(Collectors.joining(";")));
+        changes(overTime));
   }
 
-  /** Returns what {@code amending} does on one of its days of change, in words. */
-  private static String does(ActOverTime overTime, ActIdentifier amending) {
+  private static SortedMap<LocalDate, List<Message>> changes(ActOverTime overTime) {
+    var changes = new TreeMap<LocalDate, List<Message>>();
+    overTime
+        .daysOfChange()
+        .forEach((day, acts) ->
+            changes.put(day, acts.stream().map(amending -> does(overTime, amending)).toList()));
+    return changes;
+  }
+
+  /** Returns what {@code amending} does on one of its days of change. */
+  private static Message does(ActOverTime overTime, ActIdentifier amending) {
     var cited = overTime.act().cited(amending);
-    return overTime
-        .applying(amending)
-        .map(applying ->
-            switch (applying) {
-              case Applying.FromMoreThanOneDay _ -> "A part of " + cited + " applies from this day";
-              case Applying.InForce _ -> cited + " is in force from this day";
-              case Applying.From _, Applying.SetBy _ -> cited + " applies from this day";
-            })
-        .orElse(cited);
+    var key =
+        overTime
+            .applying(amending)
+            .map(applying ->
+                switch (applying) {
+                  case Applying.FromMoreThanOneDay _ -> "day.change.part";
+                  case Applying.InForce _ -> "day.change.inForce";
+                  case Applying.From _, Applying.SetBy _ -> "day.change.applies";
+                })
+            .orElse("day.change.act");
+    return Message.of(key).with("act", cited);
   }
 }

@@ -12,14 +12,16 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.PreparingView.Fact;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.PreparingView.Progress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.SequencedMap;
 import org.junit.jupiter.api.Test;
@@ -44,12 +46,12 @@ class PreparingViewTest {
 
     assertThat(progress.waiting()).isNull();
     assertThat(progress.running()).hasSize(2);
-    assertThat(progress.running().get(0))
+    assertThat(said(progress.running().get(0)))
         .startsWith("Text 1 of " + versions.size())
         .endsWith(" · converting");
-    assertThat(progress.running().get(1))
+    assertThat(said(progress.running().get(1)))
         .startsWith("Text 2 of " + versions.size())
-        .endsWith(" · attempt 2 didn't work; trying again shortly");
+        .endsWith(" · attempt 2 failed, and the viewer tries again soon");
   }
 
   @Test
@@ -71,20 +73,25 @@ class PreparingViewTest {
 
   @Test
   void countsTheDatesOfTheAmendedProvisions() {
-    assertThat(Progress.dates(386)).isEqualTo("386 dates, one for each amended provision");
-    assertThat(Progress.dates(1)).isEqualTo("1 date, for the one amended provision");
-    assertThat(Progress.dates(0)).isEqualTo("None: no act has amended its provisions");
+    assertThat(said(Progress.dates(386))).isEqualTo("386 dates, one for each amended provision");
+    assertThat(said(Progress.dates(1))).isEqualTo("1 date, for the one amended provision");
+    assertThat(said(Progress.dates(0))).isEqualTo("None: no act amended its provisions");
   }
 
   @Test
   void saysPlainlyHowManyVersionsOfOtherActsAreAheadRoundingPastTen() {
-    assertThat(Progress.waiting(43))
+    assertThat(said(Progress.waiting(43)))
         .isEqualTo(
-            "About 40 texts of other acts are ahead. Nothing's wrong; this one starts by"
+            "About 40 texts of other acts are ahead. Nothing is wrong. This act starts by"
                 + " itself.");
-    assertThat(Progress.waiting(3)).startsWith("3 texts of other acts are ahead.");
-    assertThat(Progress.waiting(1)).startsWith("1 text of another act is ahead.");
-    assertThat(Progress.waiting(0)).isEqualTo("Nothing's wrong; this one starts by itself.");
+    assertThat(said(Progress.waiting(3))).startsWith("3 texts of other acts are ahead.");
+    assertThat(said(Progress.waiting(1))).startsWith("1 text of another act is ahead.");
+    assertThat(said(Progress.waiting(0))).isEqualTo("Nothing is wrong. This act starts by itself.");
+  }
+
+  /** Returns {@code message} as the English bundle says it. */
+  private static String said(Message message) {
+    return Words.in(Locale.UK).text(message);
   }
 
   @Test
@@ -145,12 +152,13 @@ class PreparingViewTest {
         new Preparation(
             dated.id(), Language.ENG, Instant.EPOCH, null, new LinkedHashMap<>(), List.of(), 0);
 
-    var view = PreparingView.of(dated, prep, "asked", "/self", Instant.EPOCH);
+    var view = PreparingView.reading(dated, prep, LocalDate.of(2020, 7, 2), "/self", Instant.EPOCH);
 
-    assertThat(view.known())
+    assertThat(view.known().stream().flatMap(fact -> fact.details().stream()))
+        .map(PreparingViewTest::said)
         .contains(
-            new Fact("In force", "from 2 July 2020 (from the Official Journal), Article 5"),
-            new Fact("Applies", "from 1 August 2020 (from the enacted text), Article 5"),
-            new Fact("Takes effect", "from 1 September 2020 (not confirmed), Article 5"));
+            "from 2 July 2020 (from the Official Journal), Article 5",
+            "from 1 August 2020 (from the enacted text), Article 5",
+            "from 1 September 2020 (not confirmed), Article 5");
   }
 }

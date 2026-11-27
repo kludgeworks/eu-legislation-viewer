@@ -16,9 +16,11 @@ import org.jspecify.annotations.Nullable;
  *   <li>a number, which also chooses the plural form
  *   <li>a {@link java.time.LocalDate}, which shows as a day in words, and a {@link ShortDay}, which
  *       shows with the month in short
+ *   <li>a {@link java.util.Locale}, which shows as the name of its language: "English"
  *   <li>a constant of an enum, which chooses a form of the message. The message reads its name in
  *       lower case: {@code {tense, select, past {applied} other {applies}}}.
  *   <li>a string of data, for example the number of an act. It shows as it is.
+ *   <li>a {@link Code}, a string of data that shows as code
  *   <li>a {@link Link}
  *   <li>another message
  *   <li>a list of these, which shows as a list in words: "a, b and c"

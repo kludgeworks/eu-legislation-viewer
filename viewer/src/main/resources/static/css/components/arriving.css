@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: MIT */
+
+/* A notice above the text: a new text that the viewer prepares now (catalogue/arriving.jte), or a
+ * change of the act while the page is open (catalogue/notice.jte). */
+@layer components {
+  @scope (.arriving) {
+    :scope {
+      background: var(--ins-bg);
+      border: var(--border-thin) solid var(--ins-ink);
+      color: var(--ink);
+      font-size: var(--text-s);
+      margin: var(--space-5) 0 0;
+      padding: var(--space-4) var(--space-6);
+    }
+
+    .said {
+      margin: 0;
+    }
+  }
+}

@@ -12,9 +12,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedAc
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -27,18 +29,18 @@ class ArrivingViewTest {
   static final TextId TEXT = new TextId(1);
 
   @Test
-  void saysWhichVersionAppearedAndThatItIsThereOnTheNextLoad() {
+  void saysWhichVersionAppearedAndThatThePageShowsItWhenReady() {
     var latest = AVSEC.timeline().latest();
 
     var arriving = ArrivingView.of(prepared(new Text.Waiting(0))).orElseThrow();
 
     var notice =
-        "A new text has appeared: "
+        "A new text exists: "
             + latest.celex()
             + ", applies from "
             + Dates.inWords(latest.date())
-            + ". It's being prepared and will be here the next time you load this page.";
-    assertThat(arriving.notice()).isEqualTo(notice);
+            + ". The viewer prepares it now, and this page shows it when it is ready.";
+    assertThat(Words.in(Locale.UK).text(arriving.notice())).isEqualTo(notice);
   }
 
   @Test

@@ -3,6 +3,10 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { SHOWN } from "../../main/resources/static/js/copy.js";
 
+// The words that the head of a page lists for the scripts (layout/page.jte)
+document.head.innerHTML = `
+  <meta name="words:copy.done" content="copied">`;
+
 afterEach(() => {
   document.body.innerHTML = "";
   vi.useRealTimers();

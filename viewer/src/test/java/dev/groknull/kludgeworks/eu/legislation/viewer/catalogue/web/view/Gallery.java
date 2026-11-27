@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jsoup.nodes.DataNode;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -37,7 +38,9 @@ final class Gallery {
           "components/amending-acts.css",
           "components/corrigenda.css",
           "components/days-between.css",
-          "components/journal-link.css");
+          "components/journal-link.css",
+          "components/reading-card.css",
+          "components/failure-panel.css");
 
   private Gallery() {}
 
@@ -46,7 +49,10 @@ final class Gallery {
     var folder = Path.of(args[0]);
     Files.createDirectories(folder);
     var file = folder.resolve("index.html");
-    Files.writeString(file, page(HistoryFixtures.all()), StandardCharsets.UTF_8);
+    Files.writeString(
+        file,
+        page(Stream.concat(HistoryFixtures.all().stream(), ReadFixtures.all().stream()).toList()),
+        StandardCharsets.UTF_8);
     System.out.println("The gallery is in " + file.toAbsolutePath());
   }
 

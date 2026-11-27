@@ -164,6 +164,7 @@ public final class Words {
       var close = said.indexOf(CLOSE, open);
       switch (slots.get(Integer.parseInt(said.substring(open + 1, close)))) {
         case Slot.Data(String value) -> out.append(value);
+        case Slot.Coded(String value) -> out.append(value);
         case Slot.Made(String words) -> out.append(mark(words));
         case Slot.Linked _ ->
             throw new IllegalArgumentException(
@@ -220,6 +221,9 @@ public final class Words {
     /** A string of data. It gets no mark of the pseudo-language. */
     record Data(String value) implements Slot {}
 
+    /** A string of data that shows as code. */
+    record Coded(String value) implements Slot {}
+
     /** Words that ICU made, for example a day with the name of its month. */
     record Made(String words) implements Slot {}
 
@@ -243,7 +247,13 @@ public final class Words {
       case LocalDate date -> slot(slots, new Slot.Made(day(date, language, "dMMMMy")));
       case ShortDay date -> slot(slots, new Slot.Made(day(date.day(), language, "dMMMy")));
       case Enum<?> choice -> choice.name().toLowerCase(Locale.ROOT);
+      case Locale named ->
+          slot(
+              slots,
+              new Slot.Made(
+                  ULocale.forLocale(named).getDisplayLanguage(ULocale.forLocale(language))));
       case String data -> slot(slots, new Slot.Data(data));
+      case Code code -> slot(slots, new Slot.Coded(code.data()));
       case Message nested -> format(nested, language, slots);
       case Link link -> slot(slots, new Slot.Linked(link, language));
       case List<?> items ->
@@ -271,6 +281,11 @@ public final class Words {
       var close = said.indexOf(CLOSE, open);
       switch (slots.get(Integer.parseInt(said.substring(open + 1, close)))) {
         case Slot.Data(String value) -> out.writeUserContent(value);
+        case Slot.Coded(String value) -> {
+          out.writeContent("<code>");
+          out.writeUserContent(value);
+          out.writeContent("</code>");
+        }
         case Slot.Made(String words) -> out.writeUserContent(mark(words));
         case Slot.Linked(Link link, Locale inLanguage) -> write(link, inLanguage, out);
       }

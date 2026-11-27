@@ -3,6 +3,11 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { place } from "../../main/resources/static/js/divergence-notes.js";
 
+// The words that the head of a page lists for the scripts (layout/page.jte)
+document.head.innerHTML = `
+  <meta name="words:dot.prospective" content="(has a change that does not apply on the day)">
+  <meta name="words:dot.pending" content="(has a change that this text does not show)">`;
+
 afterEach(() => {
   document.body.innerHTML = "";
 });
@@ -77,7 +82,9 @@ describe("place", () => {
     place(divergenceNotes, content);
 
     expect(occurrence("anx/pnt_4.1.3.3").classList.contains("not-applying")).toBe(true);
-    const divergenceNote = /** @type {HTMLElement} */ (occurrence("anx/pnt_4.1.3.3").querySelector(".prospective-note"));
+    const divergenceNote = /** @type {HTMLElement} */ (
+      occurrence("anx/pnt_4.1.3.3").querySelector(".prospective-note")
+    );
     expect(divergenceNote.textContent).toBe("2017/815 · does not apply yet");
     expect(divergenceNote.querySelector("a")?.getAttribute("href")).toBe(ACT);
     expect(divergenceNote.dataset.occurrence).toBeUndefined();
@@ -129,7 +136,9 @@ describe("place", () => {
   });
 
   test("gives the outline a dot on the entry of a divergence note and on the entries that hold it", () => {
-    const { divergenceNotes, content, outline } = page(prospective("anx/pnt_4.1.3.3") + pending("anx/pnt_4.2", false));
+    const { divergenceNotes, content, outline } = page(
+      prospective("anx/pnt_4.1.3.3") + pending("anx/pnt_4.2", false),
+    );
 
     place(divergenceNotes, content, outline);
 
@@ -142,6 +151,32 @@ describe("place", () => {
     const annex = /** @type {HTMLElement} */ (outline.querySelector('a[href="#anx"]'));
     expect(annex.classList.contains("has-prospective")).toBe(true);
     expect(annex.classList.contains("has-pending")).toBe(true);
+  });
+
+  test("puts the divergence notes of another day in the place of those that the text has", () => {
+    const { divergenceNotes, content, outline } = page(prospective("anx/pnt_4.2"));
+    place(divergenceNotes, content, outline);
+
+    // The page morphs to another day: the text stays, and the list is that of the new day.
+    divergenceNotes.innerHTML = pending("anx/pnt_4.1.3.3", false);
+    place(divergenceNotes, content, outline);
+
+    expect(content.querySelectorAll(".prospective-note")).toHaveLength(0);
+    expect(occurrence("anx/pnt_4.2").hasAttribute("data-not-applying")).toBe(false);
+    expect(content.querySelectorAll(".pending-note")).toHaveLength(1);
+    expect(outline.querySelectorAll(".has-prospective")).toHaveLength(0);
+    expect(outline.querySelectorAll(".has-pending").length).toBeGreaterThan(0);
+  });
+
+  test("takes the divergence notes away for a day that has none", () => {
+    const { divergenceNotes, content, outline } = page(prospective("anx/pnt_4.2"));
+    place(divergenceNotes, content, outline);
+
+    divergenceNotes.innerHTML = "";
+    place(divergenceNotes, content, outline);
+
+    expect(content.querySelectorAll(".prospective-note, .pending-note")).toHaveLength(0);
+    expect(outline.querySelectorAll(".has-prospective, .has-pending")).toHaveLength(0);
   });
 
   test("does nothing for a text that has its divergence notes, or that is not there yet", () => {

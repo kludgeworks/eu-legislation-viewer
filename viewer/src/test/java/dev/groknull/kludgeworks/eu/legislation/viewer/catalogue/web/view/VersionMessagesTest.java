@@ -11,15 +11,22 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
-/** Tests how a card states the period of an act as published that applies in part. */
-class VersionWordingTest {
+/**
+ * Tests how a card states the period of an act as published that applies in part, and what it says
+ * of a version that has no text in the language.
+ */
+class VersionMessagesTest {
   private static final ActIdentifier AI = new ActIdentifier("32024R1689");
   private static final LocalDate IN_FORCE = LocalDate.of(2024, 8, 1);
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 12);
@@ -50,7 +57,12 @@ class VersionWordingTest {
   }
 
   private static String period(Act act) {
-    return VersionWording.period(act, act.timeline().versions().getFirst(), TODAY, Language.ENG);
+    var words = Words.in(Locale.UK);
+    return VersionMessages.period(
+            act, act.timeline().versions().getFirst(), TODAY, Language.ENG, Position.FIRST)
+        .stream()
+        .map(words::text)
+        .collect(Collectors.joining(" · "));
   }
 
   @Test
@@ -79,7 +91,16 @@ class VersionWordingTest {
 
     assertThat(period(act))
         .startsWith(
-            "In force from 1 August 2024 · applies in part from 2 February 2025; other parts from"
-                + " dates set in Article 113");
+            "In force from 1 August 2024 · applies in part from 2 February 2025, and other parts"
+                + " from dates set in Article 113");
+  }
+
+  @Test
+  void saysNothingOfTheNextTextForAVersionWithNoTextInTheLanguage() {
+    var avsec = RecordedActs.act(new ActIdentifier("32015R1998"));
+    var version = avsec.timeline().startingOn(LocalDate.of(2021, 12, 31)).orElseThrow();
+
+    assertThat(version.languages()).doesNotContain(Language.GLE);
+    assertThat(VersionMessages.until(avsec, version, TODAY, Language.GLE)).isEmpty();
   }
 }

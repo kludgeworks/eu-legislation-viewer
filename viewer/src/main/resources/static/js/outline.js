@@ -21,6 +21,8 @@
  * About and the API's documentation.
  */
 
+import { say } from "./words.js";
+
 /** The localStorage key that remembers if the outline is a rail. */
 export const RAIL = "outline-rail";
 
@@ -61,7 +63,7 @@ export const rail = (nav, on) => {
   const button = nav.querySelector(".outline-rail");
   if (button instanceof HTMLElement) {
     button.setAttribute("aria-pressed", String(on));
-    const label = on ? "Expand the outline" : "Collapse the outline";
+    const label = say(on ? "outline.expand" : "outline.collapse");
     button.setAttribute("aria-label", label);
     button.title = label;
     button.textContent = on ? "⇥" : "⇤";

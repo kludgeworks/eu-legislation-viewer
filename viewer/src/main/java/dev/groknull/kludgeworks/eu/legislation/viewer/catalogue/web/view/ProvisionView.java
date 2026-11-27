@@ -8,13 +8,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -34,8 +33,8 @@ import org.jspecify.annotations.Nullable;
  *     two amending acts changed it.
  */
 public record ProvisionView(
-    String heading,
-    @Nullable String count,
+    Message heading,
+    @Nullable Message count,
     List<Line> lines,
     @Nullable Unknown unknown,
     @Nullable String compare) {
@@ -54,12 +53,10 @@ public record ProvisionView(
     var lines = lines(provision, today, each -> true);
     var acts = provision.amendingActs();
     return new ProvisionView(
-        "History of " + (name == null ? "this provision" : name),
-        lines.isEmpty()
-            ? null
-            : acts.size() == 1
-                ? "1 amending act changed it"
-                : acts.size() + " amending acts changed it",
+        name == null
+            ? Message.of("provision.history.this")
+            : Message.of("provision.history").with("name", name),
+        lines.isEmpty() ? null : Message.of("provision.count").with("count", acts.size()),
         lines,
         lines.isEmpty() ? unknown(provision) : null,
         acts.size() < 2 ? null : compare(provision));
@@ -82,7 +79,7 @@ public record ProvisionView(
     var day = provision.day();
     var name = provision.name();
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
-    var past = day.isBefore(today);
+    var tense = day.isBefore(today) ? Tense.PAST : Tense.PRESENT;
     var on = day.equals(today) ? null : day;
     var amending =
         provision.overTime().amendingActs().stream().map(ActOverTime.Amending::act).toList();
@@ -98,18 +95,10 @@ public record ProvisionView(
           new Line(
               act.cited(change.act()),
               page,
-              AmendingView.made(change.role()).toLowerCase(Locale.ROOT)
-                  + " "
-                  + (place.isEmpty() || place.equals(name) ? "it" : place)
-                  + ".",
-              sentence(
-                  StateWording.statement(
-                      act,
-                      change.act(),
-                      each.appliesFrom(),
-                      each.state().state(),
-                      each.whole(),
-                      past)),
+              ChangeMessages.did(
+                  change.role(), place.isEmpty() || place.equals(name) ? null : place),
+              ChangeMessages.statement(
+                  act, change.act(), each.appliesFrom(), each.state().state(), each.whole(), tense),
               StateWording.tone(each.state().state()),
               amending.contains(change.act())
                   ? page
@@ -126,17 +115,16 @@ public record ProvisionView(
           new Line(
               act.cited(each.act()),
               href(eli, each.act(), on, language, amending),
-              corrigendum ? "corrected it." : "changed it.",
+              Message.of(corrigendum ? "change.corrected" : "change.changed"),
               corrigendum
                   ? null
-                  : sentence(
-                      StateWording.statement(
-                          act,
-                          each.act(),
-                          each.appliesFrom(),
-                          each.state().state(),
-                          each.whole(),
-                          past)),
+                  : ChangeMessages.statement(
+                      act,
+                      each.act(),
+                      each.appliesFrom(),
+                      each.state().state(),
+                      each.whole(),
+                      tense),
               corrigendum ? null : StateWording.tone(each.state().state()),
               null));
     }
@@ -144,10 +132,6 @@ public record ProvisionView(
   }
 
   /** Returns {@code statement} with a full stop at its end, if it has none. */
-  private static @Nullable String sentence(@Nullable String statement) {
-    return statement == null || statement.endsWith(".") ? statement : statement + ".";
-  }
-
   /**
    * Returns the address of the page that shows what {@code each} did: the page of an amending act,
    * or the list of the corrigenda in the history. Null for any other act.
@@ -174,14 +158,10 @@ public record ProvisionView(
         .filter(first -> first.kind() != Version.Kind.ORIGINAL)
         .map(first ->
             new Unknown(
-                "The data does not say which act inserted this provision. It first appears in"
-                    + " the text of "
-                    + Dates.inWords(first.date())
-                    + ".",
-                "The text of " + Dates.inWords(first.date()),
+                Message.of("provision.unknown.first").with("day", first.date()),
+                Message.of("provision.unknown.text").with("day", first.date()),
                 first.eurLex(language).toString()))
-        .orElseGet(
-            () -> new Unknown("The data names no act that changed this provision.", null, null));
+        .orElseGet(() -> new Unknown(Message.of("provision.unknown"), null, null));
   }
 
   /**
@@ -226,8 +206,8 @@ public record ProvisionView(
   public record Line(
       String act,
       @Nullable String href,
-      String words,
-      @Nullable String statement,
+      Message words,
+      @Nullable Message statement,
       @Nullable String tone,
       @Nullable String change) {}
 
@@ -239,5 +219,5 @@ public record ProvisionView(
    *     text has it, or if the act as published has it.
    * @param href the address of that text on EUR-Lex
    */
-  public record Unknown(String words, @Nullable String link, @Nullable String href) {}
+  public record Unknown(Message words, @Nullable Message link, @Nullable String href) {}
 }

@@ -7,8 +7,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
@@ -37,7 +39,8 @@ import org.jspecify.annotations.Nullable;
  * @param eliHref the address of the act on EUR-Lex, by its ELI
  * @param celex the CELEX of the act
  * @param celexHref the address of the act on EUR-Lex, by its CELEX, in the language of the page
- * @param language the language of the page, by its own name
+ * @param language the language of the page, by its own name. The head has no words: the template
+ *     says each message in the language of the reader.
  * @param languages the 24 official languages, in the EU's order. Each one links to the page in that
  *     language. A language is greyed, with the reason, where a version on the page is not in it.
  * @param history the address of the history of the act. Null when the page is the history.
@@ -63,7 +66,7 @@ public record MastheadView(
     String language,
     List<Choice> languages,
     @Nullable String history,
-    String historyLabel,
+    Message historyLabel,
     boolean historyEmpty,
     @Nullable String read,
     boolean preparing,
@@ -84,7 +87,7 @@ public record MastheadView(
     return of(
         overTime,
         each -> Links.read(eli, asked, each),
-        each -> version.languages().contains(each) ? null : "Not for this text",
+        each -> version.languages().contains(each) ? null : Message.of("mast.language.notThisText"),
         Links.history(eli, asked, language),
         null);
   }
@@ -114,12 +117,12 @@ public record MastheadView(
           if (inFrom.isPresent() && inTo.isPresent()) {
             return null;
           }
-          var name = each.english();
-          return inFrom.isPresent()
-              ? "No text in " + name + " for the To day"
-              : inTo.isPresent()
-                  ? "No text in " + name + " for the From day"
-                  : "No text in " + name + " for the two days";
+          var name = Locale.forLanguageTag(each.iso());
+          return Message.of(
+                  inFrom.isPresent()
+                      ? "mast.language.noTextTo"
+                      : inTo.isPresent() ? "mast.language.noTextFrom" : "mast.language.noText")
+              .with("language", name);
         },
         Links.history(eli, toDay, language),
         Links.read(eli, toDay, language));
@@ -145,7 +148,7 @@ public record MastheadView(
   private static MastheadView of(
       ActOverTime overTime,
       Function<Language, String> page,
-      Function<Language, @Nullable String> missing,
+      Function<Language, @Nullable Message> missing,
       @Nullable String history,
       @Nullable String read) {
     var act = overTime.act();
@@ -189,13 +192,14 @@ public record MastheadView(
    * acts, and below them the corrigenda. The label names the corrigenda only where they are all
    * that the history shows.
    */
-  private static String historyLabel(ActOverTime overTime) {
+  private static Message historyLabel(ActOverTime overTime) {
     var amending = overTime.amendingActs().size();
     var corrigenda = overTime.corrigenda().size();
-    return "Amending acts ("
-        + amending
-        + ")"
-        + (amending == 0 && corrigenda > 0 ? " · Corrigenda (" + corrigenda + ")" : "");
+    return amending == 0 && corrigenda > 0
+        ? Message.of("mast.history.corrigenda")
+            .with("amending", amending)
+            .with("corrigenda", corrigenda)
+        : Message.of("mast.history").with("amending", amending);
   }
 
   /**
@@ -238,5 +242,5 @@ public record MastheadView(
    *     in Irish". Null where it is not greyed.
    */
   public record Choice(
-      String name, String iso, @Nullable String href, boolean current, @Nullable String missing) {}
+      String name, String iso, @Nullable String href, boolean current, @Nullable Message missing) {}
 }

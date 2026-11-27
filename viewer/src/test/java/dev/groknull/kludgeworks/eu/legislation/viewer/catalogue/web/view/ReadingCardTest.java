@@ -11,40 +11,46 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests the Reading card of {@link ReadingView} for the versions of 2015/1998. Today is 5 November
- * 2026. The versions are Cellar's, recorded.
+ * Tests the Reading card of {@link ReadingCard}, as the English bundle says it for the versions of
+ * 2015/1998. Today is 5 November 2026. The versions are Cellar's, recorded.
  */
-class ReadingViewTest {
+class ReadingCardTest {
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final LocalDate TODAY = LocalDate.of(2026, 11, 5);
 
   @Test
   void readsTheLawOnTheDayAskedByItsVersionAndTheActsThatMadeIt() {
     var card = card("2021-12-31", "2022-02-14", TODAY);
-    assertThat(card.title()).isEqualTo("2015/1998 · the law on 14 Feb 2022");
-    assertThat(card.day()).isEqualTo("14 February 2022");
-    assertThat(card.version())
+    assertThat(title(card)).isEqualTo("2015/1998 · the law on 14 Feb 2022");
+    assertThat(card.day()).isEqualTo(LocalDate.parse("2022-02-14"));
+    assertThat(version(card))
         .isEqualTo("From the text of 31 December 2021 · applied until 28 February 2022");
     assertThat(card.celex()).isEqualTo("02015R1998-20211231");
     assertThat(card.eurLex())
         .isEqualTo("https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02015R1998-20211231");
     // Corrigendum 1 to 2019/103 corrects the German text only, so the English card leaves it out.
-    assertThat(card.made()).isEqualTo("made by 2019/103, 2019/1583, 2020/910");
+    assertThat(made(card)).isEqualTo("made by 2019/103, 2019/1583, 2020/910");
     assertThat(
-            ReadingView.of(
+            made(
+                ReadingCard.of(
                     ActOverTime.of(AVSEC, Language.DEU),
                     version("2021-12-31"),
                     LocalDate.parse("2021-12-31"),
                     TODAY,
                     List.of(),
-                    LawOverTime.of(AVSEC, Language.DEU, Map.of()).on(LocalDate.parse("2021-12-31")))
-                .made())
+                    LawOverTime.of(AVSEC, Language.DEU, Map.of())
+                        .on(LocalDate.parse("2021-12-31")))))
         .isEqualTo("made by 2019/103, 2019/1583, 2020/910 · also 1 corrigendum");
     assertThat(card.published())
         .startsWith(
@@ -62,19 +68,19 @@ class ReadingViewTest {
 
   @Test
   void saysANewVersionStartsOnItsFirstDayAndCallsTheOneThatAppliesTodayCurrent() {
-    assertThat(card("2026-10-01", "2026-10-01", TODAY).version())
+    assertThat(version(card("2026-10-01", "2026-10-01", TODAY)))
         .isEqualTo("A new text starts on this day · current text");
-    assertThat(card("2026-03-22", "2026-04-02", LocalDate.of(2026, 5, 1)).version())
+    assertThat(version(card("2026-03-22", "2026-04-02", LocalDate.of(2026, 5, 1))))
         .isEqualTo(
             "From the text of 22 March 2026 · applies until 30 September 2026 · current" + " text");
   }
 
   @Test
   void saysWhatMadeEachKindOfVersion() {
-    assertThat(card("2015-11-15", "2015-11-15", TODAY).made())
+    assertThat(made(card("2015-11-15", "2015-11-15", TODAY)))
         .isEqualTo("the act as published · OJ L 299, 14.11.2015");
-    assertThat(card("2016-02-29", "2016-02-29", TODAY).made()).isEqualTo("made by 2015/2426");
-    assertThat(card("2018-02-06", "2018-02-06", TODAY).made()).isEqualTo("made by 2018/55");
+    assertThat(made(card("2016-02-29", "2016-02-29", TODAY))).isEqualTo("made by 2015/2426");
+    assertThat(made(card("2018-02-06", "2018-02-06", TODAY))).isEqualTo("made by 2018/55");
   }
 
   @Test
@@ -83,7 +89,7 @@ class ReadingViewTest {
     // English wording as the text before.
     var april = version("2022-04-12");
     var english =
-        ReadingView.of(
+        ReadingCard.of(
             ActOverTime.of(AVSEC, Language.ENG),
             april,
             april.date(),
@@ -91,7 +97,7 @@ class ReadingViewTest {
             List.of(),
             LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(april.date()));
     var german =
-        ReadingView.of(
+        ReadingCard.of(
             ActOverTime.of(AVSEC, Language.DEU),
             april,
             april.date(),
@@ -99,8 +105,8 @@ class ReadingViewTest {
             List.of(),
             LawOverTime.of(AVSEC, Language.DEU, Map.of()).on(april.date()));
 
-    assertThat(english.made()).isEqualTo("Same wording in English as the text of 4 April 2022");
-    assertThat(german.made()).isEqualTo("made by 2022/463");
+    assertThat(made(english)).isEqualTo("Same wording in English as the text of 4 April 2022");
+    assertThat(made(german)).isEqualTo("made by 2022/463");
   }
 
   @Test
@@ -131,7 +137,7 @@ class ReadingViewTest {
             AVSEC.publications());
     var unlisted = actWithUnlisted.timeline().versions().getLast();
     var named =
-        ReadingView.of(
+        ReadingCard.of(
             ActOverTime.of(actWithUnlisted, Language.ENG),
             unlisted,
             LocalDate.parse("2018-02-06"),
@@ -139,14 +145,14 @@ class ReadingViewTest {
             List.of(new ActIdentifier("32017R0815")),
             LawOverTime.of(actWithUnlisted, Language.ENG, Map.of())
                 .on(LocalDate.parse("2018-02-06")));
-    assertThat(named.made()).isEqualTo("made by 2017/815");
+    assertThat(made(named)).isEqualTo("made by 2017/815");
     assertThat(named.published()).startsWith("2017/815: Commission Implementing Regulation");
   }
 
   @Test
   void startsTheActAsPublishedOnItsEntryIntoForceAndSaysWhenItApplied() {
     var published = card("2015-11-15", "2015-11-15", TODAY);
-    assertThat(published.version())
+    assertThat(version(published))
         .isEqualTo(
             "A new text starts on this day · in force from 15 November 2015 · applied 1"
                 + " February 2016 to 28 February 2016");
@@ -154,19 +160,18 @@ class ReadingViewTest {
 
   @Test
   void callsTheVersionAfterTheCurrentOneTheNextVersion() {
-    assertThat(card("2026-10-01", "2026-10-01", LocalDate.of(2026, 5, 1)).version())
+    assertThat(version(card("2026-10-01", "2026-10-01", LocalDate.of(2026, 5, 1))))
         .isEqualTo("A new text starts on this day · next text");
   }
 
   @Test
   void warnsOfAPendingAmendmentOnlyOnTheDaysThatTheActAppliesAndTheTextLacksIt() {
     var pending = card("2016-02-29", "2017-06-03", TODAY);
-    assertThat(pending.version())
+    assertThat(version(pending))
         .isEqualTo("From the text of 29 February 2016 · applied until 6 June 2017");
-    assertThat(pending.status().day()).isEqualTo("3 June 2017");
-    assertThat(pending.status().lines())
+    assertThat(lines(pending))
         .containsExactly(
-            new StatusView.Line(
+            new Line(
                 "2017/815",
                 "/eli/reg_impl/2015/1998/eng/history/32017R0815?on=2017-06-03",
                 "applied from 1 June 2017 · Article 2 of 2017/815. The text shows it from 7 June"
@@ -178,20 +183,16 @@ class ReadingViewTest {
 
   @Test
   void warnsOfAProspectiveTextWhileTheActIsInForceButDoesNotApply() {
-    assertThat(card("2015-11-15", "2015-12-01", TODAY).status().lines())
+    assertThat(lines(card("2015-11-15", "2015-12-01", TODAY)))
         .containsExactly(
-            new StatusView.Line(
+            new Line(
                 "2015/1998",
                 null,
                 "was in force and did not apply yet. It applied from 1 February 2016 · Article 2 of"
                     + " 2015/1998."));
     // The tense obeys the day: for the same day as today, the act "is in force".
     assertThat(
-            card("2015-11-15", "2015-12-01", LocalDate.of(2015, 12, 1))
-                .status()
-                .lines()
-                .getFirst()
-                .words())
+            lines(card("2015-11-15", "2015-12-01", LocalDate.of(2015, 12, 1))).getFirst().words())
         .isEqualTo(
             "is in force and does not apply yet. It applies from 1 February 2016 · Article 2 of"
                 + " 2015/1998.");
@@ -201,24 +202,53 @@ class ReadingViewTest {
   @Test
   void showsTheDayAndADashBeforeTheFirstVersion() {
     var before =
-        ReadingView.before(ActOverTime.of(AVSEC, Language.ENG), LocalDate.parse("2015-01-01"));
-    assertThat(before.title()).isEqualTo("2015/1998 · the law on 1 Jan 2015");
-    assertThat(before.day()).isEqualTo("1 January 2015");
-    assertThat(before.version()).isNull();
+        ReadingCard.before(ActOverTime.of(AVSEC, Language.ENG), LocalDate.parse("2015-01-01"));
+    assertThat(title(before)).isEqualTo("2015/1998 · the law on 1 Jan 2015");
+    assertThat(before.day()).isEqualTo(LocalDate.parse("2015-01-01"));
+    assertThat(before.version()).isEmpty();
     assertThat(before.made()).isNull();
     assertThat(before.celex()).isNull();
     assertThat(before.picker().on()).isEqualTo("2015-01-01");
   }
 
   /** The card of the version of {@code version}, asked for on {@code asked}, in English. */
-  private static ReadingView card(String version, String asked, LocalDate today) {
-    return ReadingView.of(
+  private static ReadingCard card(String version, String asked, LocalDate today) {
+    return ReadingCard.of(
         ActOverTime.of(AVSEC, Language.ENG),
         version(version),
         LocalDate.parse(asked),
         today,
         List.of(),
         LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(LocalDate.parse(asked)));
+  }
+
+  /** A status line, in English. */
+  private record Line(String act, @Nullable String href, String words) {}
+
+  private static final Words WORDS = Words.in(Locale.UK);
+
+  private static String title(ReadingCard card) {
+    return WORDS.text(card.title());
+  }
+
+  /** Returns the parts of the version line, with the " · " that the card puts between them. */
+  private static String version(ReadingCard card) {
+    return card.version().stream().map(WORDS::text).collect(Collectors.joining(" · "));
+  }
+
+  private static String made(ReadingCard card) {
+    return WORDS.text(Objects.requireNonNull(card.made()));
+  }
+
+  /** Returns the first status lines, each with its sentences and a space between them. */
+  private static List<Line> lines(ReadingCard card) {
+    return card.status().lines().stream()
+        .map(line ->
+            new Line(
+                line.act(),
+                line.href(),
+                line.words().stream().map(WORDS::text).collect(Collectors.joining(" "))))
+        .toList();
   }
 
   private static Version version(String date) {

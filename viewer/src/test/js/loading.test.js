@@ -3,6 +3,10 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { arrive, coming, fail, land, pageOf, start, stop } from "../../main/resources/static/js/loading.js";
 
+// The words that the head of a page lists for the scripts (layout/page.jte)
+document.head.innerHTML = `
+  <meta name="words:page.loading" content="Loading…">`;
+
 afterEach(() => {
   document.body.innerHTML = "";
   vi.unstubAllGlobals();
@@ -103,7 +107,8 @@ const moving = (tops) => {
   const target = document.createElement("section");
   const scrolled = vi.fn();
   target.scrollIntoView = scrolled;
-  target.getBoundingClientRect = () => /** @type {DOMRect} */ ({ top: tops.length > 1 ? tops.shift() : tops[0] });
+  target.getBoundingClientRect = () =>
+    /** @type {DOMRect} */ ({ top: tops.length > 1 ? tops.shift() : tops[0] });
   return { target, scrolled };
 };
 
@@ -156,5 +161,76 @@ describe("a part of the page that loads by itself", () => {
     document.body.innerHTML = `<div id="other"><p>Loading…</p></div>`;
     expect(fail(element("other"))).toBe(false);
     expect(element("other").textContent).toBe("Loading…");
+  });
+});
+
+/**
+ * Returns a Read page with the text that has the identity `id`.
+ *
+ * @param {string} id
+ */
+const read = (id) => `
+    <day-picker><input class="day-text"></day-picker>
+    <div id="text"><div id="${id}" class="content" hx-preserve><p>The text</p></div></div>`;
+
+/**
+ * Tells the page that htmx did the step `name` of a swap.
+ *
+ * @param {string} name
+ */
+const tell = (name) => document.dispatchEvent(new CustomEvent(name));
+
+describe("a swap that keeps the text", () => {
+  test("puts the reader back where they were if the page has the same text", () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    document.body.innerHTML = read("text-317");
+    vi.stubGlobal("scrollY", 3000);
+
+    tell("htmx:before:swap");
+    // htmx takes the text out for the swap, and the browser scrolls up.
+    vi.stubGlobal("scrollY", 0);
+    tell("htmx:after:settle");
+
+    expect(scrollTo).toHaveBeenCalledWith(0, 3000);
+  });
+
+  test("leaves the reader at the top of another text", () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    document.body.innerHTML = read("text-317");
+    vi.stubGlobal("scrollY", 3000);
+
+    tell("htmx:before:swap");
+    document.body.innerHTML = read("text-325");
+    vi.stubGlobal("scrollY", 0);
+    tell("htmx:after:settle");
+    tell("htmx:after:swap");
+
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  test("gives the focus to the new day control if the focus was in the day control", () => {
+    vi.stubGlobal("scrollTo", vi.fn());
+    document.body.innerHTML = read("text-317");
+    /** @type {HTMLElement} */ (document.querySelector(".day-text")).focus();
+
+    tell("htmx:before:swap");
+    document.body.innerHTML = read("text-317");
+    tell("htmx:after:settle");
+
+    expect(document.activeElement).toBe(document.querySelector(".day-text"));
+  });
+
+  test("leaves the focus alone if it was not in the day control", () => {
+    vi.stubGlobal("scrollTo", vi.fn());
+    document.body.innerHTML = read("text-317");
+
+    tell("htmx:before:swap");
+    document.body.innerHTML = read("text-317");
+    tell("htmx:after:settle");
+    tell("htmx:after:swap");
+
+    expect(document.activeElement).toBe(document.body);
   });
 });

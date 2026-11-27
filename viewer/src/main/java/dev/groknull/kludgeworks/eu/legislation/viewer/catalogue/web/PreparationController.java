@@ -7,12 +7,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationChanged;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.PreparingView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
 import java.io.IOException;
-import java.time.Clock;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
@@ -46,14 +43,10 @@ class PreparationController {
   private final PreparationStreams streams = new PreparationStreams(this::send);
   private final Acts acts;
   private final Texts texts;
-  private final Templates templates;
-  private final Clock clock;
 
-  PreparationController(Acts acts, Texts texts, Templates templates, Clock clock) {
+  PreparationController(Acts acts, Texts texts) {
     this.acts = acts;
     this.texts = texts;
-    this.templates = templates;
-    this.clock = clock;
   }
 
   /** Returns the stream of the preparation of the act in the language. */
@@ -76,7 +69,9 @@ class PreparationController {
   }
 
   /**
-   * Sends the fragments of the page that change, or {@code done} if the act is settled.
+   * Tells the page to render again: {@code render} while the act is being prepared, or {@code done}
+   * if the act is settled. The page then asks for its own address and morphs into the answer. Thus
+   * the page has one way to show a state, and the stream sends no HTML.
    *
    * @return whether the act is settled
    */
@@ -87,13 +82,7 @@ class PreparationController {
       emitter.send(SseEmitter.event().name("done").data(""));
       return true;
     }
-    emitter.send(
-        SseEmitter.event()
-            .data(
-                templates
-                    .cataloguePreparingStream(
-                        PreparingView.Progress.of(act, preparation, clock.instant()))
-                    .render()));
+    emitter.send(SseEmitter.event().name("render").data(""));
     return false;
   }
 }

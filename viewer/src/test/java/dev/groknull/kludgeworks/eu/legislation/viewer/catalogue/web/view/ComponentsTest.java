@@ -21,15 +21,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Tests the components of the History page with their fixtures: each fixture is written in English,
- * and each word that a component shows comes from the bundle.
+ * Tests the components of the History page and of the Read page with their fixtures: each fixture
+ * is written in English, and each word that a component shows comes from the bundle.
  *
  * <p>The second test writes a fixture in the pseudo-language, which puts a mark on each letter of a
  * word of the bundle. Then it removes the data of the fixture from the text: the number of an act,
  * its title, a reference of the Official Journal. A letter without a mark in the rest is a word
  * that a template or a view wrote, not the bundle.
  */
-class HistoryComponentsTest {
+class ComponentsTest {
   /** A letter with no mark of the pseudo-language after it. */
   private static final Pattern NOT_MARKED = Pattern.compile("\\p{L}(?!\u0301)");
 
@@ -43,13 +43,20 @@ class HistoryComponentsTest {
   private static final int SHORTEST = 4;
 
   static Stream<Fixture> fixtures() {
-    return HistoryFixtures.all().stream();
+    return Stream.concat(HistoryFixtures.all().stream(), ReadFixtures.all().stream());
   }
 
   @Test
-  void eachComponentOfTheHistoryPageHasAFixture() {
+  void eachComponentHasAFixture() {
     assertThat(fixtures().map(Fixture::component).distinct())
-        .containsExactly("actStatus", "amendingActs", "daysBetween", "corrigenda", "journalLink");
+        .containsExactly(
+            "actStatus",
+            "amendingActs",
+            "daysBetween",
+            "corrigenda",
+            "journalLink",
+            "readingCard",
+            "failurePanel");
   }
 
   @ParameterizedTest

@@ -1,0 +1,98 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The Reading card: the law on the day that the reader asked for
+ * (catalogue/components/readingCard.jte). The day is the headline. The lines about divergences are
+ * words of the viewer, in ink. Amber is only in the text, on a change that does not apply on the
+ * day. */
+@layer components {
+  @scope (.reading-card) {
+    :scope {
+      color: var(--ink2);
+      display: flex;
+      flex-direction: column;
+      font-size: var(--text-s);
+      gap: var(--space-1);
+    }
+
+    .kind {
+      color: var(--muted);
+      font-size: var(--text-2xs);
+      font-weight: var(--weight-medium);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .asked {
+      color: var(--ink);
+      font-family: var(--font-title);
+      font-size: var(--text-xl);
+      font-weight: var(--weight-strong);
+    }
+
+    .divergences {
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-s);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      line-height: var(--leading-text);
+      margin-block-start: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .lead {
+      font-weight: var(--weight-strong);
+      margin: 0;
+    }
+
+    .line {
+      margin: 0;
+    }
+
+    .act {
+      font-weight: var(--weight-strong);
+    }
+
+    .page {
+      color: var(--accent);
+    }
+
+    .rest {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .all {
+      color: var(--accent);
+      cursor: pointer;
+      inline-size: fit-content;
+    }
+
+    .rest[open] > .all {
+      display: none;
+    }
+
+    .rest > .line {
+      margin-block-start: var(--space-3);
+    }
+
+    .celex {
+      color: var(--muted);
+      font-size: var(--text-xs);
+      margin-block-start: var(--space-2);
+    }
+
+    .source {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    @media (hover: hover) {
+      .source:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}

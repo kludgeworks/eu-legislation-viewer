@@ -9,15 +9,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -39,12 +38,15 @@ import org.jspecify.annotations.Nullable;
  */
 public record FailureView(
     boolean fault,
-    String heading,
-    String words,
+    Message heading,
+    Message words,
     List<Fact> facts,
     @Nullable String retry,
     List<Action> actions,
     @Nullable String reference) {
+
+  private static final String DAY = "day";
+  private static final String LANGUAGE = "language";
 
   public FailureView {
     facts = List.copyOf(facts);
@@ -100,7 +102,7 @@ public record FailureView(
     if (earlier.isPresent() && later.isPresent()) {
       instead.add(
           Action.button(
-              "Compare the texts on either side instead",
+              Message.of("failure.action.compareEitherSide"),
               Links.compare(eli, earlier.get(), later.get(), language)));
     }
     return of(act, failed, text.failure(), trace(failed, text, language), language, self, instead);
@@ -119,7 +121,7 @@ public record FailureView(
         asked,
         language,
         Action.button(
-            "Read it as it first came into force", Links.read(eli(act), first, language)));
+            Message.of("failure.action.readFirst"), Links.read(eli(act), first, language)));
   }
 
   /**
@@ -135,7 +137,8 @@ public record FailureView(
         asked,
         language,
         Action.button(
-            "Compare from " + Dates.inWords(first), Links.compare(eli(act), first, to, language)));
+            Message.of("failure.action.compareFrom").with(DAY, first),
+            Links.compare(eli(act), first, to, language)));
   }
 
   private static FailureView before(Act act, LocalDate asked, Language language, Action instead) {
@@ -144,20 +147,21 @@ public record FailureView(
     var cited = act.id().cited();
     return new FailureView(
         false,
-        cited
-            + (adopted != null && !asked.isBefore(adopted)
-                ? " wasn’t in force yet on "
-                : " didn’t exist yet on ")
-            + Dates.inWords(asked),
-        (adopted == null ? "It" : "It was adopted on " + Dates.inWords(adopted) + " and")
-            + " came into force on "
-            + Dates.inWords(first)
-            + ".",
+        Message.of(
+                adopted != null && !asked.isBefore(adopted)
+                    ? "failure.before.notInForce"
+                    : "failure.before.notExisting")
+            .with("cited", cited)
+            .with(DAY, asked),
+        adopted == null
+            ? Message.of("failure.before.cameIntoForce").with("first", first)
+            : Message.of("failure.before.adopted").with("adopted", adopted).with("first", first),
         List.of(),
         null,
         List.of(
             instead,
-            Action.link("The act in the Official Journal", act.id().eurLex(language).toString())),
+            Action.link(
+                Message.of("failure.action.journal"), act.id().eurLex(language).toString())),
         null);
   }
 
@@ -173,21 +177,29 @@ public record FailureView(
         preparation.texts().values().stream().map(Text::failure).filter(Objects::nonNull).toList();
     var size = preparation.size();
     var eurLex =
-        Action.link("Read it on EUR-Lex", act.id().eurLex(preparation.language()).toString());
+        Action.link(
+            Message.of("failure.action.eurLex"),
+            act.id().eurLex(preparation.language()).toString());
     return new FailureView(
         true,
-        "This act couldn't be prepared",
-        (size == 1 ? "Its only text" : "None of its " + size + " texts")
-            + " could be converted. The first failure: "
-            + (failures.isEmpty() ? "something went wrong" : Wording.failure(failures.getFirst()))
-            + ".",
+        Message.of("failure.act.heading"),
+        Message.of("failure.act.words")
+            .with("count", size)
+            .with(
+                "reason",
+                Message.of(
+                    failures.isEmpty()
+                        ? "failure.reason.unknown"
+                        : "failure.reason." + code(failures.getFirst()))),
         List.of(),
         failures.stream().anyMatch(Failure::retryable) ? self : null,
         results == null
             ? List.of(eurLex)
             : List.of(
                 eurLex,
-                Action.link("Back to the results for “" + results.words() + "”", results.href())),
+                Action.link(
+                    Message.of("failure.action.results").with("words", results.words()),
+                    results.href())),
         null);
   }
 
@@ -205,23 +217,24 @@ public record FailureView(
     var facts = new ArrayList<Fact>();
     facts.add(
         new Fact(
-            "Text",
-            celex
-                + ", from "
-                + Dates.inWords(version.date())
-                + " · "
-                + VersionWording.made(version)));
+            Message.of("failure.fact.text"),
+            Message.of("failure.fact.text.detail")
+                .with("celex", celex)
+                .with(DAY, version.date())
+                .with("made", VersionMessages.made(version))));
     if (failure == Failure.NO_FORMEX) {
       var others = version.languages().stream().filter(each -> each != language).toList();
       if (!others.isEmpty()) {
         facts.add(
             new Fact(
-                "Exists in",
-                others.stream().map(Wording::language).collect(Collectors.joining(" · "))));
+                Message.of("failure.fact.existsIn"),
+                Message.of("failure.fact.languages")
+                    .with("languages", others.stream().map(FailureView::named).toList())));
         var other = others.contains(Language.ENG) ? Language.ENG : others.getFirst();
         actions.add(
             Action.button(
-                "Read it in " + Wording.language(other), Links.read(eli, version, other)));
+                Message.of("failure.action.readIn").with(LANGUAGE, named(other)),
+                Links.read(eli, version, other)));
       }
     }
     var timeline = timeline(act, language);
@@ -232,92 +245,52 @@ public record FailureView(
         .ifPresent(before ->
             actions.add(
                 Action.button(
-                    "Read the text before (from " + Dates.inWords(before.date()) + ")",
+                    Message.of("failure.action.readBefore").with(DAY, before.date()),
                     Links.read(eli, before, language))));
     timeline
         .flatMap(t -> t.firstAfter(version.date()))
         .ifPresent(after ->
             actions.add(
                 Action.button(
-                    "Read the text after (from " + Dates.inWords(after.date()) + ")",
+                    Message.of("failure.action.readAfter").with(DAY, after.date()),
                     Links.read(eli, after, language))));
-    actions.add(Action.link("Read this text on EUR-Lex", version.eurLex(language).toString()));
+    actions.add(
+        Action.link(
+            Message.of("failure.action.thisOnEurLex"), version.eurLex(language).toString()));
     var reference = trace;
+    var name = code(failure);
+    var heading = Message.of("failure." + name + ".heading").with(LANGUAGE, named(language));
+    var words =
+        Message.of("failure." + name + ".words")
+            .with("celex", celex)
+            .with(LANGUAGE, named(language));
     return switch (failure) {
-      case UNAVAILABLE ->
-          new FailureView(
-              true,
-              "The Publications Office didn't answer",
-              "We asked it for text "
-                  + celex
-                  + " several times and got no answer. This is usually temporary.",
-              facts,
-              self,
-              actions,
-              null);
-      case NO_FORMEX ->
-          new FailureView(
-              false,
-              "Not available in " + Wording.language(language),
-              "The Publications Office has no file of this text in "
-                  + Wording.language(language)
-                  + ", so it can't be shown here. Nothing is machine-translated.",
-              facts,
-              null,
-              actions,
-              null);
-      case MISFILED ->
-          new FailureView(
-              true,
-              "The source file is for another document",
-              "The Publications Office's catalogue lists a file under "
-                  + celex
-                  + ", but its contents are another document's. This is an error at the source,"
-                  + " not something you or we can fix here.",
-              facts,
-              null,
-              actions,
-              reference);
-      case UNSUPPORTED ->
-          new FailureView(
-              false,
-              "This text uses something the viewer can't show yet",
-              "Text "
-                  + celex
-                  + " has a structure in it that the viewer doesn't handle yet. The other texts"
-                  + " aren't affected.",
-              facts,
-              null,
-              actions,
-              reference);
-      case OUT_OF_SCOPE ->
-          new FailureView(
-              false,
-              "This document isn't a legal act the viewer shows",
-              "Text " + celex + " is a kind of document the viewer doesn't show, such as a notice.",
-              facts,
-              null,
-              actions,
-              null);
-      case ERROR ->
-          new FailureView(
-              true,
-              "Something went wrong on our side",
-              "Preparing text "
-                  + celex
-                  + " failed because of a fault in the viewer, not the source.",
-              facts,
-              self,
-              actions,
-              reference);
+      case UNAVAILABLE -> new FailureView(true, heading, words, facts, self, actions, null);
+      case NO_FORMEX, OUT_OF_SCOPE ->
+          new FailureView(false, heading, words, facts, null, actions, null);
+      case MISFILED -> new FailureView(true, heading, words, facts, null, actions, reference);
+      case UNSUPPORTED -> new FailureView(false, heading, words, facts, null, actions, reference);
+      case ERROR -> new FailureView(true, heading, words, facts, self, actions, reference);
     };
   }
 
-  /**
-   * The reference that a reader quotes in a report, for example {@code 32015R1998 · eng ·
-   * 4bf92f3577b34da6a3ce929d0e0e4736}. The last field is the trace id of the attempt that failed.
-   * It is not there if no trace was recorded.
-   */
+  /** Returns the name of a failure in the keys of its messages. For example, {@code noFormex}. */
+  private static String code(Failure failure) {
+    return switch (failure) {
+      case UNAVAILABLE -> "unavailable";
+      case NO_FORMEX -> "noFormex";
+      case MISFILED -> "misfiled";
+      case UNSUPPORTED -> "unsupported";
+      case OUT_OF_SCOPE -> "outOfScope";
+      case ERROR -> "error";
+    };
+  }
+
+  /** Returns {@code language} as a message shows it: by its name, in the language of the reader. */
+  private static Locale named(Language language) {
+    return Locale.forLanguageTag(language.iso());
+  }
+
   private static String trace(Version version, Text.Failed failed, Language language) {
     var reference = version.celex() + " · " + language.code().toLowerCase(Locale.ROOT);
     return failed.trace() == null ? reference : reference + " · " + failed.trace();
@@ -335,7 +308,7 @@ public record FailureView(
    * A fact about the version. For example, the term "Version" with the detail "02015R1998-20230401,
    * from 1 April 2023 · made by 2023/566".
    */
-  public record Fact(String term, String detail) {}
+  public record Fact(Message term, Message detail) {}
 
   /**
    * A link that can help.
@@ -343,7 +316,7 @@ public record FailureView(
    * @param button whether the link shows as a button. The ways to continue in the viewer are
    *     buttons. The links to EUR-Lex are plain links.
    */
-  public record Action(String label, String href, boolean button) {
+  public record Action(Message label, String href, boolean button) {
     /**
      * Returns whether the link leaves the site. It then ends with ↗, and says to a screen reader
      * that it opens EUR-Lex.
@@ -352,11 +325,11 @@ public record FailureView(
       return href.startsWith("https://") || href.startsWith("http://");
     }
 
-    static Action button(String label, String href) {
+    static Action button(Message label, String href) {
       return new Action(label, href, true);
     }
 
-    static Action link(String label, String href) {
+    static Action link(Message label, String href) {
       return new Action(label, href, false);
     }
   }

@@ -8,37 +8,39 @@
 <%-- Shows an act's page while the act is being prepared in its language. The page can be for a
      version or for a comparison. It has the act's head, with a mode switch that is not a link yet.
      Then come the progress panel and what is already known about the act.
-     The stream (hx-sse:connect) pushes the progress and the log when they change.
-     htmx swaps each fragment by its id (hx-partial). When the stream sends done, htmx requests this
-     address again with prepared set, so that the page's content fades in. It swaps that page in for
-     this one, at the same address.
+     The stream (hx-sse:connect) says when the preparation changes: render while the act is being
+     prepared, and done when it is settled. For each, htmx requests this address again and morphs
+     the page into the answer, at the same address. It sends prepared, so that the content of the
+     page fades in when the act is prepared.
      Beside the progress is a link back to the reader's last search results, if there are any.
      Without JavaScript, the page reloads every few seconds. The noscript refresh is in the head
      for this reason: a boosted request, such as Try again, parses what it swaps in without scripts.
      A noscript in the page body would then become active and reload the page. --%>
 @template.layout.page(frame = frame, title = title, head = @`<noscript><meta http-equiv="refresh" content="5"></noscript>`, content = @`
   <div id="page" hx-boost:inherited="true">
-    @template.catalogue.masthead(masthead = masthead)
-    <div class="preparing" hx-get="${preparing.self()}" hx-trigger="done" hx-vals='{"prepared": true}' hx-target="#page" hx-select="#page" hx-swap="outerHTML">
-      <section class="panel" aria-labelledby="preparing-head">
-        <p id="told" class="visually-hidden" aria-live="polite">${preparing.progress().counts()}</p>
-        <h2 id="preparing-head">Preparing this act</h2>
-        <p>${preparing.asked()}</p>
-        @template.catalogue.preparing.progress(progress = preparing.progress())
-        <p class="leave">You can leave: this page keeps its address and finishes without you.</p>
+    @template.catalogue.masthead(masthead = masthead, words = frame.words())
+    <div class="preparing" hx-get="${preparing.self()}" hx-trigger="render, done" hx-vals='{"prepared": true}' hx-target="#page" hx-select="#page" hx-swap="outerMorph">
+      <section class="work" aria-labelledby="preparing-head">
+        <p id="told" class="visually-hidden" aria-live="polite">${frame.words().say(preparing.progress().counts())}</p>
+        <h2 id="preparing-head" class="topic">${frame.words().say("preparing.heading")}</h2>
+        <p class="said">${frame.words().say(preparing.asked())}</p>
+        @template.catalogue.preparing.progress(progress = preparing.progress(), words = frame.words())
+        <p class="exit">${frame.words().say("preparing.leave")}</p>
       </section>
-      <aside class="known" aria-labelledby="known-head">
-        <h2 id="known-head">Already known about this act</h2>
-        <dl>
+      <aside aria-labelledby="known-head">
+        <h2 id="known-head" class="topic">${frame.words().say("preparing.known")}</h2>
+        <dl class="list">
           @for(var fact : preparing.known())
-            <dt>${fact.term()}</dt>
-            <dd>${fact.detail()}</dd>
+            <dt class="term">${frame.words().say(fact.term())}</dt>
+            @for(var detail : fact.details())
+              <dd class="detail">${frame.words().say(detail)}</dd>
+            @endfor
           @endfor
         </dl>
-        <h2>While you wait</h2>
-        <p><a href="${preparing.eurLex()}" rel="external">Read it on EUR-Lex<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens EUR-Lex)</span></a>: the official site, without comparison.</p>
+        <h2 class="topic">${frame.words().say("preparing.wait")}</h2>
+        <p class="other"><a href="${preparing.eurLex()}" rel="external">${frame.words().say("failure.action.eurLex")}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> ${frame.words().say("journal.opens")}</span></a>${frame.words().say("preparing.wait.eurLex")}</p>
         @if(frame.results() != null)
-          <p><a href="${frame.results().href()}">Back to the results for “${frame.results().words()}”</a></p>
+          <p class="other"><a href="${frame.results().href()}">${frame.words().say(dev.groknull.kludgeworks.eu.legislation.viewer.site.Message.of("failure.action.results").with("words", frame.results().words()))}</a></p>
         @endif
       </aside>
       <div hx-sse:connect="${preparing.events()}" hx-sse:close="done" hidden></div>

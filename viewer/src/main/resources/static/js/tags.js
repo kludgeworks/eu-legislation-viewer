@@ -224,15 +224,29 @@ export class TextTag extends HTMLElement {
 
 /**
  * Gives each provision that `links` lists the sign ▽, if it is in `content` and has no tag of
- * its own. The sign is a button that opens the history of the provision. It does nothing if the text is not there yet, or has its links already.
+ * its own. The sign is a button that opens the history of the provision. It does nothing if the
+ * text is not there yet, or has these links already. A text that has the links of a different day
+ * loses them first, with each history that is open: the text can stay when the day of the page
+ * changes.
  *
  * @param {HTMLElement} links
  * @param {HTMLElement} content
  */
 export const link = (links, content) => {
-  if (!content.querySelector("[id]") || content.querySelector(".provision-link")) {
+  if (!content.querySelector("[id]")) {
     return;
   }
+  const wanted = `${links.dataset.href ?? ""} ${links.innerHTML}`;
+  if (content.dataset.provisionLinks === wanted) {
+    return;
+  }
+  for (const old of content.querySelectorAll(".provision-link, .provision-history")) {
+    old.remove();
+  }
+  for (const tag of content.querySelectorAll("text-tag[aria-expanded]")) {
+    tag.removeAttribute("aria-expanded");
+  }
+  content.dataset.provisionLinks = wanted;
   for (const each of links.querySelectorAll("[data-occurrence]")) {
     if (!(each instanceof HTMLElement) || !each.dataset.occurrence) {
       continue;
@@ -280,11 +294,19 @@ export class ProvisionLinks extends HTMLElement {
     this.apply();
   };
 
-  /** Puts the links on the text, if it is there. */
+  /**
+   * Puts the links on the text, if it is there, and gives each tag the hover text of the day of
+   * the page.
+   */
   apply() {
     const content = this.parentElement?.querySelector(":scope > .content");
     if (content instanceof HTMLElement) {
       link(this, content);
+      for (const tag of content.querySelectorAll("text-tag[data-act]")) {
+        if (tag instanceof HTMLElement) {
+          tag.title = said(tag);
+        }
+      }
     }
   }
 }

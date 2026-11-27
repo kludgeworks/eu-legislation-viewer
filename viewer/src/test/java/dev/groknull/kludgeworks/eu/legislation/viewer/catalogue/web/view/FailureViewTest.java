@@ -14,9 +14,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Failure
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -37,11 +40,11 @@ class FailureViewTest {
         FailureView.reading(
             AVSEC, VERSION, new Text.Failed(Failure.UNAVAILABLE, TRACE), Language.ENG, SELF);
 
-    assertThat(failure.heading()).isEqualTo("The Publications Office didn't answer");
+    assertThat(said(failure.heading())).isEqualTo("The Publications Office didn't answer");
     assertThat(failure.fault()).isTrue();
     assertThat(failure.retry()).isEqualTo(SELF);
     assertThat(failure.actions())
-        .extracting(Action::label, Action::href, Action::button)
+        .extracting(action -> said(action.label()), Action::href, Action::button)
         .containsExactly(
             tuple("Read the text before (from 1 July 2021)", PAGES + "2021-07-01/eng", true),
             tuple("Read the text after (from 1 March 2022)", PAGES + "2022-03-01/eng", true),
@@ -77,12 +80,13 @@ class FailureViewTest {
             Language.GLE,
             PAGES + "2021-12-31/gle");
 
-    assertThat(failure.heading()).isEqualTo("Not available in Irish");
+    assertThat(said(failure.heading())).isEqualTo("Not available in Irish");
     assertThat(failure.fault()).isFalse();
     assertThat(failure.retry()).isNull();
-    assertThat(failure.facts()).extracting(FailureView.Fact::term).contains("Exists in");
+    assertThat(failure.facts()).extracting(fact -> said(fact.term())).contains("Exists in");
     assertThat(failure.actions().getFirst())
-        .isEqualTo(new Action("Read it in English", PAGES + "2021-12-31/eng", true));
+        .extracting(action -> said(action.label()), Action::href, Action::button)
+        .containsExactly("Read it in English", PAGES + "2021-12-31/eng", true);
   }
 
   @Test
@@ -102,15 +106,16 @@ class FailureViewTest {
   void saysAVersionTheLanguageHasNoTextOfIsNotAvailableInItByName() {
     var failure = FailureView.missing(AVSEC, VERSION, Language.GLE, PAGES + "2021-12-31/gle");
 
-    assertThat(failure.heading()).isEqualTo("Not available in Irish");
+    assertThat(said(failure.heading())).isEqualTo("Not available in Irish");
     assertThat(failure.fault()).isFalse();
     assertThat(failure.reference()).isNull();
     assertThat(failure.facts())
-        .filteredOn(fact -> fact.term().equals("Exists in"))
-        .extracting(FailureView.Fact::detail)
+        .filteredOn(fact -> said(fact.term()).equals("Exists in"))
+        .extracting(fact -> said(fact.detail()))
         .allMatch(detail -> detail.contains("English") && !detail.contains("ENG"));
     assertThat(failure.actions().getFirst())
-        .isEqualTo(new Action("Read it in English", PAGES + "2021-12-31/eng", true));
+        .extracting(action -> said(action.label()), Action::href, Action::button)
+        .containsExactly("Read it in English", PAGES + "2021-12-31/eng", true);
   }
 
   @Test
@@ -128,11 +133,11 @@ class FailureViewTest {
             PAGES + "eng/compare?from=2021-07-01&to=2021-12-31");
 
     assertThat(failure.actions().getFirst())
-        .isEqualTo(
-            new Action(
-                "Compare the texts on either side instead",
-                PAGES + "eng/compare?from=2021-07-01&to=2022-03-01",
-                true));
+        .extracting(action -> said(action.label()), Action::href, Action::button)
+        .containsExactly(
+            "Compare the texts on either side instead",
+            PAGES + "eng/compare?from=2021-07-01&to=2022-03-01",
+            true);
   }
 
   @Test
@@ -151,15 +156,15 @@ class FailureViewTest {
             SELF,
             new Frame.Results("aviation security", "/?q=aviation%20security"));
 
-    assertThat(failure.heading()).isEqualTo("This act couldn't be prepared");
-    assertThat(failure.words())
+    assertThat(said(failure.heading())).isEqualTo("The preparation of this act failed");
+    assertThat(said(failure.words()))
         .isEqualTo(
-            "None of its 2 texts could be converted. The first failure: the Publications"
+            "The conversion of each of its 2 texts failed. The first failure: the Publications"
                 + " Office has no Formex of it in this language.");
     // One of them can answer now, so a retry can help.
     assertThat(failure.retry()).isEqualTo(SELF);
     assertThat(failure.actions())
-        .extracting(Action::label, Action::href)
+        .extracting(action -> said(action.label()), Action::href)
         .containsExactly(
             tuple(
                 "Read it on EUR-Lex",
@@ -176,7 +181,7 @@ class FailureViewTest {
             AVSEC.id(), Language.ENG, Instant.EPOCH, Instant.EPOCH, texts, List.of(), 0);
 
     assertThat(FailureView.act(AVSEC, preparation, SELF, null).actions())
-        .extracting(Action::label)
+        .extracting(action -> said(action.label()))
         .containsExactly("Read it on EUR-Lex");
   }
 
@@ -185,5 +190,10 @@ class FailureViewTest {
         .filter(v -> v.celex().equals(celex))
         .findFirst()
         .orElseThrow();
+  }
+
+  /** Returns {@code message} as the English bundle says it. */
+  private static String said(Message message) {
+    return Words.in(Locale.UK).text(message);
   }
 }

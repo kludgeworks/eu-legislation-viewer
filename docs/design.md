@@ -521,6 +521,11 @@ reader reads in sentences. `--measure-wide` is 60rem: a page part with columns. 
 **Weight.** The words of the viewer have three weights: 400, 500 and 600. The legal text keeps
 `bold`, as EUR-Lex shows it.
 
+**Typeface and line height.** `--font-title` is Georgia, the typeface of a title that the viewer
+writes: the day of a card, the heading of a panel. All other words of the viewer keep the typeface
+of the page. `--leading-text` is 1.45, the line height of words of the viewer that the reader
+reads in sentences. The line heights 1.4, 1.45 and 1.5 of today become `--leading-text`.
+
 **How a value of today gets its variable.** The stylesheets have 19 font sizes and 25 spaces. Each
 value becomes the nearest step. A value in the middle of two steps becomes the larger step.
 
@@ -541,13 +546,15 @@ selector has classes only, no element names.
 **Components.** A component is one template in the folder `components/` of its module, one
 stylesheet, and its messages in the bundle. Its input is typed and has no words: facts, addresses
 and messages. The first components are those of the History page: `actStatus`, `daysBetween`,
-`amendingActs`, `corrigenda` and `journalLink`. The layout of a page is a stylesheet in
+`amendingActs`, `corrigenda` and `journalLink`. Those of the Read page are `readingCard` with
+`statusLine`, and `failurePanel`. The preparing page and the notice above the text have a component
+stylesheet (`preparing.css`, `arriving.css`). The layout of a page is a stylesheet in
 `static/css/pages/`, in the layer `layout`.
 
 - A component has fixtures with names: each state that a review must see. A test writes each
   fixture in English and in the pseudo-language, and fails on a word that is not from the bundle.
   For example,
-  [HistoryComponentsTest](../viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web/view/HistoryComponentsTest.java).
+  [ComponentsTest](../viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web/view/ComponentsTest.java).
 - The root class of a component is its name, for example `amending-acts`. Do not use it for a
   different thing.
 - A class in a component must not have the name of a class that an old stylesheet styles without a
@@ -617,6 +624,29 @@ up in the background. When the act arrives, the page becomes the page of its add
 (`catalogue/actlookup.jte`). If no act has the address, the page says "No act has this address",
 with 404 and a link to Find an act (`catalogue/nosuchact.jte`). If the Publications Office does
 not answer, the page shows the Failed loading state, with Try again.
+
+**Convention.** A change of the page morphs the whole page. A link or a form of a page of an act
+asks for the new page, and htmx morphs `#page` into the answer (`outerMorph`). An element that is
+the same in the two pages stays as it is. Thus the reader keeps the place in the text and the
+focus.
+
+- An element that builds its own content keeps it through a morph: it has `hx-preserve` and an id
+  that has its state. The text has the identity of its text as its id (`text-317`), and so has
+  its outline. The day control has its days in its id. If the id is the same after the morph, the
+  element stays. If the id is different, the new element takes its place.
+- A text that stays is not loaded again. A change of day that gives the same text sends no request
+  for the text.
+- A script that puts marks in the legal text removes its marks first, and then puts the marks of
+  the page as it is now (`divergence-notes.js`, `tags.js`). The marks are thus those of the day.
+- htmx moves a kept element out of the page for the morph, and the page scrolls. `loading.js` puts
+  the reader back at the same place in a text that stayed, and gives the focus to the new day
+  control if the focus was in the day control.
+
+**Convention.** The server tells a page when its state changes, and the page asks for itself
+again. The page of an act that the viewer prepares listens to a stream. The stream sends the event
+`render` when the preparation changes, and `done` when it is complete. The stream sends no HTML.
+For each event the page asks for its address again and morphs into the answer. The Read page of a
+text that the viewer prepares does the same.
 
 ## Content that breaks layouts
 

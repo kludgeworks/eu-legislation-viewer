@@ -20,11 +20,16 @@
  * occurrence after the browser looked for it. When a swap brings the fragment's element, the page scrolls
  * to it, once.
  *
+ * A page that changes its day can keep its text (`hx-preserve`). The reader then stays where they
+ * were in the text.
+ *
  * A jump to a fragment lands on its element exactly. The browser lays out the tables of a text and
  * the differences of a comparison only near the screen (content-visibility), and guesses the height
  * of the others. Thus its own jump can stop short of the element or pass it. The page scrolls to
  * the element again until it stays where it is.
  */
+
+import { say } from "./words.js";
 
 /**
  * Returns the view that a request from `source` opens: "read", "differences", "whole" or "synopsis".
@@ -32,8 +37,7 @@
  * @param {Element} source the link or form that started the request
  * @returns {string}
  */
-export const coming = (source) =>
-  source.closest("[data-view]")?.getAttribute("data-view") ?? "read";
+export const coming = (source) => source.closest("[data-view]")?.getAttribute("data-view") ?? "read";
 
 /**
  * Marks `page` as loading the page that `source` asks for.
@@ -56,7 +60,7 @@ export const start = (page, source) => {
   }
   const status = page.querySelector(".page-status");
   if (status) {
-    status.textContent = "Loading…";
+    status.textContent = say("page.loading");
   }
 };
 
@@ -178,7 +182,60 @@ export const arrive = () => {
   return target !== null;
 };
 
+/**
+ * Returns the text that the page keeps when its day changes: the element of the text, which has the
+ * identity of its text as its id (`hx-preserve`, catalogue/text/ready.jte).
+ *
+ * @returns {HTMLElement | null}
+ */
+const keptText = () => {
+  const text = document.querySelector("#text > .content[hx-preserve]");
+  return text instanceof HTMLElement ? text : null;
+};
+
+/**
+ * Where the reader was in the text before a swap: the id of the text, and how far the page was
+ * scrolled. Null if the page had no text.
+ *
+ * @type {{ text: string, top: number } | null}
+ */
+let before = null;
+
+/**
+ * Whether the focus was in the day control before a swap. A change of day brings a new day
+ * control, and the focus goes to its field.
+ */
+let inDayControl = false;
+
+// htmx takes the text that the page keeps out of the document for the swap, so the page gets short
+// and the browser scrolls up. If the same text is there after the swap, the reader is put back.
+document.addEventListener("htmx:before:swap", () => {
+  const text = keptText();
+  before = text ? { text: text.id, top: window.scrollY } : null;
+  inDayControl = document.activeElement?.closest("day-picker") !== null && document.activeElement !== null;
+});
+
+/** Puts the reader back where they were in a text that the page kept, and in the day control. */
+const putBack = () => {
+  if (before && keptText()?.id === before.text && window.scrollY !== before.top) {
+    window.scrollTo(0, before.top);
+  }
+  if (inDayControl && !document.activeElement?.closest("day-picker")) {
+    const field = document.querySelector("day-picker .day-text");
+    if (field instanceof HTMLElement) {
+      field.focus({ preventScroll: true });
+    }
+  }
+};
+
+// htmx puts the kept elements back and gives the focus back when it settles the swap. It tells that
+// it settled, and then that it swapped.
+document.addEventListener("htmx:after:settle", putBack);
+
 document.addEventListener("htmx:after:swap", () => {
+  putBack();
+  before = null;
+  inDayControl = false;
   if (arriving && arrive()) {
     arriving = false;
   }

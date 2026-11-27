@@ -6,10 +6,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
@@ -35,23 +33,6 @@ final class StateWording {
 
   private StateWording() {}
 
-  /**
-   * Returns the label of how an act stands. For example, "Applies in part" or "In force, did not
-   * apply yet".
-   *
-   * @param dated whether Cellar has a date of the act
-   */
-  static String label(State state, boolean dated, boolean past) {
-    return switch (state) {
-      case NOT_IN_FORCE -> past ? "Was not in force yet" : "Not in force yet";
-      case NO_LONGER_IN_FORCE -> past ? "Was no longer in force" : "No longer in force";
-      case APPLIES -> past ? "Applied" : "Applies";
-      case IN_PART -> past ? "Applied in part" : "Applies in part";
-      case NOT_APPLYING -> past ? "In force, did not apply yet" : "In force, does not apply yet";
-      case NOT_KNOWN -> !dated ? "No dates" : past ? "Was in force" : "In force";
-    };
-  }
-
   /** Returns how an act stands as the middle of a sentence. For example, "applies in part". */
   static String phrase(State state, boolean past) {
     return switch (state) {
@@ -76,29 +57,6 @@ final class StateWording {
       case NOT_IN_FORCE, NO_LONGER_IN_FORCE -> NOT_IN_FORCE;
       case APPLIES -> null;
     };
-  }
-
-  /**
-   * Returns how many changes are in each state, where they are not all in one state. For example,
-   * "Applies: 1 · Does not apply yet: 2". Returns an empty text where they are in one state.
-   */
-  static String counts(Stands standing, boolean past) {
-    return counts(standing.applies(), standing.notApplying(), standing.notKnown(), past);
-  }
-
-  /** As {@link #counts(Stands, boolean)}, from the three counts. */
-  static String counts(int applies, int notApplying, int notKnown, boolean past) {
-    var lines = new ArrayList<String>();
-    if (applies > 0) {
-      lines.add((past ? "Applied: " : "Applies: ") + applies);
-    }
-    if (notApplying > 0) {
-      lines.add((past ? "Did not apply yet: " : "Does not apply yet: ") + notApplying);
-    }
-    if (notKnown > 0) {
-      lines.add("State not known: " + notKnown);
-    }
-    return lines.size() < 2 ? "" : String.join(" · ", lines);
   }
 
   /**

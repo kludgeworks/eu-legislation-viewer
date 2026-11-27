@@ -10,7 +10,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionAdded;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.NoticeView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextReplaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import gg.jte.generated.precompiled.Templates;
 import java.io.IOException;
 import java.time.Duration;
@@ -70,10 +72,10 @@ class NoticeController {
   @GetMapping(
       path = "/eli/{type}/{year}/{number}/{language}/notices",
       produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-  SseEmitter events(ActAddress address) {
+  SseEmitter events(ActAddress address, Frame frame) {
     var language = address.language();
     var act = acts.catalogued(address.eli()).orElseThrow(Requests::notFound);
-    var stream = new Stream(new SseEmitter(LASTS.toMillis()), act.id(), language);
+    var stream = new Stream(new SseEmitter(LASTS.toMillis()), act.id(), language, frame.words());
     stream.emitter().onCompletion(() -> streams.remove(stream));
     stream.emitter().onTimeout(() -> streams.remove(stream));
     stream.emitter().onError(e -> streams.remove(stream));
@@ -122,8 +124,12 @@ class NoticeController {
 
   private void send(Stream stream, NoticeView notice) {
     try {
-      stream.emitter().send(SseEmitter.event().data(templates.catalogueNotice(notice).render()));
-      LOG.debug("Told a page of {} in {}: {}", stream.act(), stream.language(), notice.notice());
+      stream
+          .emitter()
+          .send(
+              SseEmitter.event().data(templates.catalogueNotice(notice, stream.words()).render()));
+      LOG.debug(
+          "Told a page of {} in {}: {}", stream.act(), stream.language(), notice.notice().key());
     } catch (IOException | IllegalStateException e) {
       // The page closed, so its stream is no longer necessary.
       LOG.debug("A notices stream closed: {}", e.toString());
@@ -131,6 +137,6 @@ class NoticeController {
     }
   }
 
-  /** A page's stream. */
-  private record Stream(SseEmitter emitter, ActIdentifier act, Language language) {}
+  /** A page's stream, with the words of the viewer in the language of its reader. */
+  private record Stream(SseEmitter emitter, ActIdentifier act, Language language, Words words) {}
 }

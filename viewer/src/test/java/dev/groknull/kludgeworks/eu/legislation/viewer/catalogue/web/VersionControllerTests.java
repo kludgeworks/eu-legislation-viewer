@@ -113,10 +113,10 @@ class VersionControllerTests {
     var page =
         page(mvc.get().uri("/eli/reg_impl/2015/1998/2000-01-01/eng").accept(MediaType.TEXT_HTML));
     assertThat(page.title()).isEqualTo("2015/1998 · the law on 1 Jan 2000");
-    assertThat(page.select(".card-day").text()).isEqualTo("1 January 2000");
+    assertThat(page.select(".reading-card .asked").text()).isEqualTo("1 January 2000");
     assertThat(page.select("#failure").text())
         .isEqualTo("2015/1998 didn’t exist yet on 1 January 2000");
-    assertThat(page.select(".failure-actions a").eachText())
+    assertThat(page.select(".failure-panel .choices a").eachText())
         .containsExactly(
             "Read it as it first came into force",
             "The act in the Official Journal ↗ (opens EUR-Lex)");
@@ -132,8 +132,8 @@ class VersionControllerTests {
   void showsMissingVersionWhenVersionLacksTheLanguage() {
     var doc =
         page(mvc.get().uri("/eli/reg_impl/2015/1998/2026-03-22/deu").accept(MediaType.TEXT_HTML));
-    assertThat(doc.select(".failure h2").text()).contains("Not available in German");
-    assertThat(doc.select(".failure a").eachText()).contains("Read it in English");
+    assertThat(doc.select(".failure-panel h2").text()).contains("Not available in German");
+    assertThat(doc.select(".failure-panel a").eachText()).contains("Read it in English");
   }
 
   @Test
@@ -168,7 +168,7 @@ class VersionControllerTests {
             .map(asset -> asset.hasAttr("src") ? asset.attr("src") : asset.attr("href"))
             .toList();
     assertThat(assets)
-        .hasSize(22)
+        .hasSize(26)
         .allSatisfy(asset -> {
           assertThat(asset).matches(".*-[0-9a-f]{32}\\.(css|js)");
           assertThat(mvc.get().uri(asset)).hasStatusOk();

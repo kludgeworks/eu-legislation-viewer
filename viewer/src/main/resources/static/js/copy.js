@@ -8,6 +8,8 @@
  * the button does nothing and the number stays selectable.
  */
 
+import { say } from "./words.js";
+
 /** How long the button says "copied", in milliseconds. */
 export const SHOWN = 1500;
 
@@ -34,7 +36,7 @@ export class CopyText extends HTMLElement {
     }
     await navigator.clipboard.writeText(text);
     const label = button.textContent;
-    button.textContent = "copied";
+    button.textContent = say("copy.done");
     setTimeout(() => {
       button.textContent = label;
     }, SHOWN);

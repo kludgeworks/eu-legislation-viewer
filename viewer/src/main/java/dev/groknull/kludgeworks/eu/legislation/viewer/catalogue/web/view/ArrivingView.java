@@ -3,9 +3,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * A notice about new versions of a prepared act. These versions appeared after the act was
@@ -16,36 +15,22 @@ import java.util.stream.Collectors;
  *     02015R1998-20261201, applies from 1 December 2026. It's being prepared and will be here the
  *     next time you load this page."
  */
-public record ArrivingView(String notice) {
+public record ArrivingView(Message notice) {
 
-  /**
-   * Returns the notice for a page of the act that {@code preparation} prepares. Returns empty if no
-   * new versions arrive.
-   */
+  /** Returns the notice for the new versions of {@code preparation}, or none if it has none. */
   public static Optional<ArrivingView> of(Preparation preparation) {
     var arriving = preparation.arriving();
     if (arriving.isEmpty()) {
       return Optional.empty();
     }
-    var versions = arriving.stream().map(ArrivingView::version).collect(Collectors.joining("; "));
     return Optional.of(
         new ArrivingView(
-            arriving.size() == 1
-                ? "A new text has appeared: "
-                    + versions
-                    + ". It's being prepared and will be here the next time you load this page."
-                : arriving.size()
-                    + " new texts have appeared: "
-                    + versions
-                    + ". They're being prepared and will be here the next time you load this"
-                    + " page."));
+            Message.of("arriving.notice")
+                .with("count", arriving.size())
+                .with("texts", arriving.stream().map(ArrivingView::version).toList())));
   }
 
-  /**
-   * Returns the CELEX of the version and the date it applies from. For example,
-   * "02015R1998-20261201, applies from 1 December 2026".
-   */
-  private static String version(Version version) {
-    return version.celex() + ", applies from " + Dates.inWords(version.date());
+  private static Message version(Version version) {
+    return Message.of("arriving.text").with("celex", version.celex()).with("day", version.date());
   }
 }

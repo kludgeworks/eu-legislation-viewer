@@ -1,5 +1,6 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.MastheadView
 @param MastheadView masthead
+@param dev.groknull.kludgeworks.eu.legislation.viewer.site.Words words
 <%-- Shows the head of an act's page. MastheadView supplies the data. The act's title shows in
      English up to its date, and the rest of the title shows under it. Then come the act's ELI and
      CELEX, as quiet links to EUR-Lex (↗).
@@ -20,17 +21,17 @@
     <h1 lang="${masthead.titleLanguage()}">${masthead.title()}</h1>
     @if(masthead.subject() != null)<p class="subject" lang="${masthead.titleLanguage()}">${masthead.subject()}</p>@endif
     <div class="ids">
-      <a class="mono quiet" href="${masthead.eliHref()}" rel="external" title="On EUR-Lex, by its ELI">${masthead.eli()}<span aria-hidden="true"> ↗</span></a>
-      <a class="mono quiet" href="${masthead.celexHref()}" rel="external" title="On EUR-Lex, by its CELEX">${masthead.celex()}<span aria-hidden="true"> ↗</span></a>
+      <a class="mono quiet" href="${masthead.eliHref()}" rel="external" title="${words.text("mast.eli")}">${masthead.eli()}<span aria-hidden="true"> ↗</span></a>
+      <a class="mono quiet" href="${masthead.celexHref()}" rel="external" title="${words.text("mast.celex")}">${masthead.celex()}<span aria-hidden="true"> ↗</span></a>
       <details class="lang">
-        <summary aria-label="Text language: ${masthead.language()}. Change the language of the text"><span class="text-label">Text:</span> ${masthead.language()} ▾</summary>
+        <summary aria-label="${words.text(dev.groknull.kludgeworks.eu.legislation.viewer.site.Message.of("mast.language.label").with("language", masthead.language()))}"><span class="text-label">${words.say("mast.language.text")}</span> ${masthead.language()} ▾</summary>
         <div class="menu">
           <ul>
             @for(var choice : masthead.languages())
               @if(choice.href() != null)
                 <li><a href="${choice.href()}" lang="${choice.iso()}" hreflang="${choice.iso()}" aria-current="${choice.current() ? "page" : null}">${choice.name()}</a></li>
               @else
-                <li><span class="missing" lang="${choice.iso()}" title="${choice.missing()}" aria-disabled="true">${choice.name()}</span></li>
+                <li><span class="missing" lang="${choice.iso()}" title="${words.text(choice.missing())}" aria-disabled="true">${choice.name()}</span></li>
               @endif
             @endfor
           </ul>
@@ -38,13 +39,13 @@
       </details>
     </div>
   </div>
-  <nav class="mode" aria-label="Mode">
+  <nav class="mode" aria-label="${words.text("mast.mode")}">
     @if(masthead.preparing())
-      <span aria-current="${masthead.history() == null ? "page" : null}" aria-disabled="true">${masthead.historyLabel()}</span>
-      <span aria-current="${masthead.read() == null ? "page" : null}" aria-disabled="true">Read</span>
+      <span aria-current="${masthead.history() == null ? "page" : null}" aria-disabled="true">${words.say(masthead.historyLabel())}</span>
+      <span aria-current="${masthead.read() == null ? "page" : null}" aria-disabled="true">${words.say("mast.read")}</span>
     @else
-      @if(masthead.history() == null)<span aria-current="page">${masthead.historyLabel()}</span>@elseif(masthead.historyEmpty())<span aria-disabled="true" title="No act changed this act, and it has no corrigendum.">${masthead.historyLabel()}</span>@else<a href="${masthead.history()}" data-view="history">${masthead.historyLabel()}</a>@endif
-      @if(masthead.read() != null)<a href="${masthead.read()}" data-view="read">Read</a>@else<span aria-current="page">Read</span>@endif
+      @if(masthead.history() == null)<span aria-current="page">${words.say(masthead.historyLabel())}</span>@elseif(masthead.historyEmpty())<span aria-disabled="true" title="${words.text("mast.history.empty")}">${words.say(masthead.historyLabel())}</span>@else<a href="${masthead.history()}" data-view="history">${words.say(masthead.historyLabel())}</a>@endif
+      @if(masthead.read() != null)<a href="${masthead.read()}" data-view="read">${words.say("mast.read")}</a>@else<span aria-current="page">${words.say("mast.read")}</span>@endif
     @endif
   </nav>
 </header>

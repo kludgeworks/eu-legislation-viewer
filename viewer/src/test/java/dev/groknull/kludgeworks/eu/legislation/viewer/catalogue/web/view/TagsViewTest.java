@@ -9,7 +9,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.TagsView.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
+import java.util.Locale;
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
 /** Tests what the tags of 2015/1998 in Read say. The versions and dates are Cellar's, recorded. */
@@ -23,11 +26,14 @@ class TagsViewTest {
     var tags = TagsView.of(ActOverTime.of(AVSEC, Language.ENG), reading).tags();
 
     assertThat(tags).extracting(Tag::act).doesNotHaveDuplicates().contains("32026R0449");
-    var last = tags.stream().filter(tag -> tag.act().equals("32026R0449")).findFirst();
-    assertThat(last)
-        .get()
-        .extracting(Tag::applies)
-        .isEqualTo(
+    var applies =
+        tags.stream()
+            .filter(tag -> tag.act().equals("32026R0449"))
+            .map(Tag::applies)
+            .filter(Objects::nonNull)
+            .map(Words.in(Locale.UK)::text);
+    assertThat(applies)
+        .containsExactly(
             "applies from more than one day, first from 22 March 2026 · Article 2 of 2026/449");
   }
 

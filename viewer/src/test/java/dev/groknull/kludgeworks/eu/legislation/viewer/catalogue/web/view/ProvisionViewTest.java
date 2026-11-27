@@ -12,11 +12,15 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -50,15 +54,16 @@ class ProvisionViewTest {
   void listsTheActsThatChangedTheProvisionNewestFirstWithALinkToEachChange() {
     var view = history(POINT, Map.of(READING, new TextTags(OCCURRENCES, Map.of())));
 
-    assertThat(view.heading()).startsWith("History of ").doesNotContain("this provision");
-    assertThat(view.count()).endsWith(" amending acts changed it");
-    var own = view.lines().stream().filter(line -> line.words().equals("replaced it.")).toList();
+    assertThat(said(view.heading())).startsWith("History of ").doesNotContain("this provision");
+    assertThat(said(view.count())).endsWith(" amending acts changed it");
+    var own =
+        view.lines().stream().filter(line -> "replaced it.".equals(said(line.words()))).toList();
     assertThat(own).extracting(ProvisionView.Line::act).containsExactly("2019/103", "2017/815");
     var oldest = own.getLast();
     assertThat(oldest.href()).isEqualTo("/eli/reg_impl/2015/1998/eng/history/32017R0815");
     assertThat(oldest.change())
         .isEqualTo("/eli/reg_impl/2015/1998/eng/history/32017R0815#at-AN_PO_4.1.3.1");
-    assertThat(oldest.statement()).startsWith("Applies from 1 June 2017");
+    assertThat(said(oldest.statement())).startsWith("Applies from 1 June 2017");
     assertThat(oldest.tone()).isNull();
     assertThat(view.unknown()).isNull();
   }
@@ -92,7 +97,7 @@ class ProvisionViewTest {
             .filter(line -> line.act().equals("2017/815"))
             .findFirst()
             .orElseThrow();
-    assertThat(oldest.statement()).isEqualTo("Was not in force yet.");
+    assertThat(said(oldest.statement())).isEqualTo("Was not in force yet.");
     assertThat(oldest.tone()).isEqualTo("not-in-force");
     assertThat(oldest.href()).endsWith("/history/32017R0815?on=2017-05-01");
   }
@@ -104,10 +109,10 @@ class ProvisionViewTest {
         history(
             ARTICLE, Map.of(READING, new TextTags(OCCURRENCES, Map.of(tagged, Set.of(ARTICLE)))));
 
-    assertThat(view.heading()).isEqualTo("History of this provision");
-    assertThat(view.count()).isEqualTo("1 amending act changed it");
+    assertThat(said(view.heading())).isEqualTo("History of this provision");
+    assertThat(said(view.count())).isEqualTo("1 amending act changed it");
     assertThat(view.lines())
-        .extracting(ProvisionView.Line::act, ProvisionView.Line::words, ProvisionView.Line::change)
+        .extracting(ProvisionView.Line::act, line -> said(line.words()), ProvisionView.Line::change)
         .containsExactly(tuple("2020/910", "changed it.", null));
     assertThat(view.compare()).isNull();
   }
@@ -129,7 +134,7 @@ class ProvisionViewTest {
 
     assertThat(view.lines())
         .singleElement()
-        .extracting(ProvisionView.Line::statement)
+        .extracting(line -> said(line.statement()))
         .asString()
         .startsWith("Applied from ");
   }
@@ -150,11 +155,11 @@ class ProvisionViewTest {
     assertThat(view.count()).isNull();
     var unknown = view.unknown();
     assertThat(unknown).isNotNull();
-    assertThat(unknown.words())
+    assertThat(said(unknown.words()))
         .isEqualTo(
             "The data does not say which act inserted this provision. It first appears in the"
                 + " text of 1 October 2026.");
-    assertThat(unknown.link()).isEqualTo("The text of 1 October 2026");
+    assertThat(said(unknown.link())).isEqualTo("The text of 1 October 2026");
     assertThat(unknown.href()).contains("CELEX:02015R1998-20261001");
   }
 
@@ -173,5 +178,10 @@ class ProvisionViewTest {
                 new TextTags(OCCURRENCES, Map.of())));
 
     assertThat(occurrences).contains(POINT, ARTICLE);
+  }
+
+  /** Returns {@code message} as the English bundle says it, or null for no message. */
+  private static @Nullable String said(@Nullable Message message) {
+    return message == null ? null : Words.in(Locale.UK).text(message);
   }
 }

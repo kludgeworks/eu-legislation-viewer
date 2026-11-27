@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -75,12 +76,12 @@ public record DivergenceNotesView(List<DivergenceNote> divergenceNotes) {
                 !prospective,
                 occurrence.holds(),
                 prospective
-                    ? past ? "did not apply yet" : "does not apply yet"
-                    : occurrence.places().stream()
-                        .map(place -> place.place().words())
-                        .distinct()
-                        .reduce((one, other) -> one + ", " + other)
-                        .orElse(""),
+                    ? Message.of("note.notYet").with("tense", past ? Tense.PAST : Tense.PRESENT)
+                    : places(
+                        occurrence.places().stream()
+                            .map(place -> place.place().words())
+                            .distinct()
+                            .toList()),
                 cited,
                 href));
       }
@@ -106,6 +107,18 @@ public record DivergenceNotesView(List<DivergenceNote> divergenceNotes) {
    * @param act the act, as cited
    * @param href the address of the page of the act
    */
+  /** Returns the places as a message, or null for no place. A place is data of the act. */
+  private static @Nullable Message places(List<String> places) {
+    return places.isEmpty()
+        ? null
+        : Message.of("note.places").with("places", String.join(", ", places));
+  }
+
   public record DivergenceNote(
-      String occurrence, boolean pending, boolean holds, String words, String act, String href) {}
+      String occurrence,
+      boolean pending,
+      boolean holds,
+      @Nullable Message words,
+      String act,
+      String href) {}
 }

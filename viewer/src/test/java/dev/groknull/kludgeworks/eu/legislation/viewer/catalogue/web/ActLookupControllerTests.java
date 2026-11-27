@@ -92,7 +92,8 @@ class ActLookupControllerTests {
     var result = mvc.get().uri(PAGE).exchange();
 
     assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
-    var missing = Objects.requireNonNull(Jsoup.parse(body(result)).selectFirst("#page .failure"));
+    var missing =
+        Objects.requireNonNull(Jsoup.parse(body(result)).selectFirst("#page .failure-panel"));
     assertThat(missing.select("h2").text()).isEqualTo("No act has this address");
     assertThat(missing.select("p").text())
         .isEqualTo("The Publications Office has no act with the ELI reg_impl/2015/1998.");

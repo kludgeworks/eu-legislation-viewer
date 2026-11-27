@@ -21,6 +21,8 @@
  * hold it: `.has-prospective` or `.has-pending`, with words for a screen reader.
  */
 
+import { say } from "./words.js";
+
 /**
  * Returns whether `occurrence` comes right after an occurrence that has the bar with `label`, or
  * whose heading has it. Then the divergence note of that occurrence serves this one.
@@ -41,10 +43,10 @@ const follows = (occurrence, label) => {
   );
 };
 
-/** The words that a screen reader gets for each dot of the outline. */
+/** The key of the words that a screen reader gets for each dot of the outline. */
 const DOTS = {
-  "has-prospective": " (has a change that does not apply on the day)",
-  "has-pending": " (has a change that this text does not show)",
+  "has-prospective": "dot.prospective",
+  "has-pending": "dot.pending",
 };
 
 /**
@@ -73,7 +75,8 @@ const dotOutline = (outline, occurrence, dot) => {
       link.classList.add(dot);
       const words = link.ownerDocument.createElement("span");
       words.className = "visually-hidden";
-      words.textContent = DOTS[dot];
+      words.dataset.dot = dot;
+      words.textContent = ` ${say(DOTS[dot])}`;
       link.append(words);
     }
   }
@@ -94,17 +97,57 @@ const copy = (each) => {
 };
 
 /**
- * Puts the divergence notes that `divergenceNotes` lists on the text in `content`, and the dots on `outline`. It does
- * nothing if the text is not there yet, or has its divergence notes already.
+ * Removes the divergence notes from the text in `content`: the bars and the copies of the notes.
+ *
+ * @param {HTMLElement} content
+ */
+export const clear = (content) => {
+  for (const note of content.querySelectorAll(".prospective-note, .pending-note")) {
+    note.remove();
+  }
+  for (const marked of content.querySelectorAll(".not-applying")) {
+    marked.classList.remove("not-applying");
+    if (marked instanceof HTMLElement) {
+      delete marked.dataset.notApplying;
+    }
+  }
+  delete content.dataset.divergenceNotes;
+};
+
+/**
+ * Removes the dots from `outline`, with their words for a screen reader.
+ *
+ * @param {Element | null} outline
+ */
+const clearDots = (outline) => {
+  for (const words of outline?.querySelectorAll("[data-dot]") ?? []) {
+    words.parentElement?.classList.remove("has-prospective", "has-pending");
+    words.remove();
+  }
+};
+
+/**
+ * Puts the divergence notes that `divergenceNotes` lists on the text in `content`, and the dots on
+ * `outline`. It does nothing if the text is not there yet. A text that has these divergence notes
+ * already keeps them. A text that has the divergence notes of a different day loses them first:
+ * the text can stay when the day of the page changes. The outline gets its dots each time, because
+ * the page can bring a new outline for the same text.
  *
  * @param {HTMLElement} divergenceNotes
  * @param {HTMLElement} content
  * @param {Element | null} [outline]
  */
 export const place = (divergenceNotes, content, outline = null) => {
-  if (!content.querySelector("[id]") || content.querySelector(".not-applying, .pending-note")) {
+  if (!content.querySelector("[id]")) {
     return;
   }
+  const listed = divergenceNotes.innerHTML;
+  const placed = content.dataset.divergenceNotes === listed;
+  if (!placed) {
+    clear(content);
+    content.dataset.divergenceNotes = listed;
+  }
+  clearDots(outline);
   for (const each of divergenceNotes.querySelectorAll("[data-occurrence]")) {
     if (!(each instanceof HTMLElement) || !each.dataset.occurrence) {
       continue;
@@ -114,16 +157,19 @@ export const place = (divergenceNotes, content, outline = null) => {
       continue;
     }
     if (each.classList.contains("pending-note")) {
+      dotOutline(outline, occurrence, "has-pending");
+      if (placed) {
+        continue;
+      }
       if (each.dataset.end === "true") {
         occurrence.append(copy(each));
       } else {
         occurrence.before(copy(each));
       }
-      dotOutline(outline, occurrence, "has-pending");
       continue;
     }
     dotOutline(outline, occurrence, "has-prospective");
-    if (occurrence.closest(".not-applying")) {
+    if (placed || occurrence.closest(".not-applying")) {
       continue;
     }
     const heading = each.dataset.heading === "true" ? occurrence.querySelector(":scope > .title") : null;
@@ -140,7 +186,8 @@ export const place = (divergenceNotes, content, outline = null) => {
 /**
  * Custom element that lists the divergence notes. It puts them on the text in the `.content` beside
  * it after each htmx swap, or at once if the text is there. A swap of anything else leaves the text
- * as it is, and a text that has its divergence notes keeps them.
+ * as it is. A text that has the divergence notes of the day keeps them, and a text that has those of
+ * a different day gets the new ones.
  */
 export class DivergenceNotes extends HTMLElement {
   connectedCallback() {

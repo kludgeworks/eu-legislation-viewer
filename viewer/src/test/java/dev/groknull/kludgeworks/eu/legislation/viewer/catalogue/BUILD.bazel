@@ -653,6 +653,7 @@ java_library(
         "web/view/Fixture.java",
         "web/view/Gallery.java",
         "web/view/HistoryFixtures.java",
+        "web/view/ReadFixtures.java",
     ],
     visibility = ["//viewer:__subpackages__"],
     runtime_deps = [
@@ -663,6 +664,7 @@ java_library(
         ":recorded-acts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:view",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "@maven//:gg_jte_jte_runtime",

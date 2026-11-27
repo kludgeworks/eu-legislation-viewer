@@ -13,9 +13,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.MastheadView.Choice;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -79,7 +83,7 @@ class MastheadViewTest {
     assertThat(head.languages())
         .filteredOn(choice -> choice.missing() != null)
         .singleElement()
-        .extracting(Choice::name, Choice::href, Choice::missing)
+        .extracting(Choice::name, Choice::href, choice -> said(choice.missing()))
         .containsExactly("Gaeilge", null, "Not for this text");
   }
 
@@ -91,7 +95,7 @@ class MastheadViewTest {
             ActOverTime.of(AVSEC, Language.ENG), from.date(), VERSION.date().plusDays(3), null);
     assertThat(head.languages())
         .filteredOn(choice -> choice.missing() != null)
-        .extracting(Choice::name, Choice::missing)
+        .extracting(Choice::name, choice -> said(choice.missing()))
         .contains(
             org.assertj.core.groups.Tuple.tuple("Gaeilge", "No text in Irish for the two days"));
     // No tab opens Compare. On the Compare page, the history and Read are links.
@@ -122,7 +126,7 @@ class MastheadViewTest {
   @Test
   void labelsTheHistoryWithTheNumberOfAmendingActs() {
     var head = MastheadView.reading(ActOverTime.of(AVSEC, Language.ENG), VERSION, ASKED);
-    assertThat(head.historyLabel())
+    assertThat(said(head.historyLabel()))
         .isEqualTo("Amending acts (%s)", ActOverTime.amendingActsOf(AVSEC, Language.ENG).size());
     assertThat(head.historyEmpty()).isFalse();
   }
@@ -145,7 +149,7 @@ class MastheadViewTest {
             Map.of());
     var head =
         MastheadView.reading(ActOverTime.of(alone, Language.ENG), alone.timeline().first(), ASKED);
-    assertThat(head.historyLabel()).isEqualTo("Amending acts (0)");
+    assertThat(said(head.historyLabel())).isEqualTo("Amending acts (0)");
     assertThat(head.historyEmpty()).isTrue();
   }
 
@@ -178,7 +182,12 @@ class MastheadViewTest {
             List.of(),
             Map.of(corrigendum, new Publication(null, Map.of(Language.ENG, "Corrigendum"), null)));
     var head = MastheadView.reading(ActOverTime.of(corrected, Language.ENG), first, ASKED);
-    assertThat(head.historyLabel()).isEqualTo("Amending acts (0) · Corrigenda (1)");
+    assertThat(said(head.historyLabel())).isEqualTo("Amending acts (0) · Corrigenda (1)");
     assertThat(head.historyEmpty()).isFalse();
+  }
+
+  /** Returns {@code message} as the English bundle says it, or null for no message. */
+  private static @Nullable String said(@Nullable Message message) {
+    return message == null ? null : Words.in(Locale.UK).text(message);
   }
 }

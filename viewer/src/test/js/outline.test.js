@@ -14,6 +14,11 @@ import {
   remembered,
 } from "../../main/resources/static/js/outline.js";
 
+// The words that the head of a page lists for the scripts (layout/page.jte)
+document.head.innerHTML = `
+  <meta name="words:outline.expand" content="Expand the outline">
+  <meta name="words:outline.collapse" content="Collapse the outline">`;
+
 afterEach(() => {
   document.body.innerHTML = "";
   localStorage.clear();

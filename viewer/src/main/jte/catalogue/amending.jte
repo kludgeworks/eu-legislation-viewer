@@ -26,12 +26,12 @@
 @template.layout.page(frame = frame, title = amending.title(), content = @`
   <div id="page" data-view="history" hx-boost:inherited="target:#page select:#page swap:outerHTML">
     @template.catalogue.skeletons()
-    @template.catalogue.masthead(masthead = masthead)
+    @template.catalogue.masthead(masthead = masthead, words = frame.words())
     <section class="history amending" aria-labelledby="amending-head">
       <p class="crumb"><a href="${amending.history()}">‹ History of ${amending.base()}</a></p>
       <h2 id="amending-head">${amending.heading()}</h2>
       <p class="subject">@if(amending.subject() != null)<span lang="${amending.subjectLanguage()}">${amending.subject()}</span> · @endif<a class="quiet" href="${amending.journalHref()}" rel="external">${amending.journal()}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens EUR-Lex)</span></a></p>
-      @template.catalogue.day(day = amending.picker())
+      @template.catalogue.day(day = amending.picker(), words = frame.words())
       <p class="status"><b>On ${amending.day()}.</b> ${amending.state()} ${amending.dates()}@if(amending.clause() != null) <a href="${amending.clause().href()}" rel="external">${amending.clause().label()}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens EUR-Lex)</span></a>@endif</p>
       @if(!amending.groups().isEmpty())
         <nav class="groups" aria-label="Changes by the day from which they apply">

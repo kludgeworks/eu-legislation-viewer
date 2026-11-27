@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import org.jspecify.annotations.Nullable;
 
@@ -13,27 +13,21 @@ import org.jspecify.annotations.Nullable;
  * @param notice what changed. For example, "A newer version exists: it applies from 1 December
  *     2026. Load this page again to see it."
  */
-public record NoticeView(String notice) {
+public record NoticeView(Message notice) {
 
-  /** Returns the notice that a version that applies from {@code date} appeared. */
+  /** Returns the notice that a newer version exists, which applies from {@code date}. */
   public static NoticeView newerVersion(LocalDate date) {
-    return new NoticeView(
-        "A newer text exists: it applies from "
-            + Dates.inWords(date)
-            + ". Load this page again to see it.");
+    return new NoticeView(Message.of("notice.newer").with("day", date));
   }
 
   /**
-   * Returns the notice that the text of a version on the page was replaced. {@code republished} is
-   * when the Publications Office last published the version's Formex in the language, if the
-   * catalogue knows it.
+   * Returns the notice that the text of the page was replaced. {@code republished} is the day the
+   * Publications Office published it again, or null if the viewer prepared it again.
    */
   public static NoticeView replaced(@Nullable LocalDate republished) {
     return new NoticeView(
         republished == null
-            ? "This text was prepared again. Load this page again to read the new text."
-            : "This text was republished by the Publications Office on "
-                + Dates.inWords(republished)
-                + ". Load this page again to read the new text.");
+            ? Message.of("notice.prepared")
+            : Message.of("notice.republished").with("day", republished));
   }
 }

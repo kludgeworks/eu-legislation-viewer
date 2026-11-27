@@ -64,7 +64,7 @@ class VersionPagesTests {
     var preparing = first.selectFirst(".preparing");
     if (preparing != null) {
       assertThat(preparing.attr("hx-get")).isEqualTo(PAGE);
-      assertThat(preparing.attr("hx-trigger")).isEqualTo("done");
+      assertThat(preparing.attr("hx-trigger")).isEqualTo("render, done");
       assertThat(preparing.attr("hx-select")).isEqualTo("#page");
       assertThat(
               Objects.requireNonNull(preparing.selectFirst("[hx-sse:connect]"))
@@ -117,11 +117,11 @@ class VersionPagesTests {
     // The original. The fixtures have no Formex of it.
     var page = page("/eli/reg_impl/2015/1998/2015-11-30/eng");
 
-    var failure = Objects.requireNonNull(page.selectFirst("#text .failure"));
+    var failure = Objects.requireNonNull(page.selectFirst("#text .failure-panel"));
     assertThat(failure.select("h2").text()).isEqualTo("Not available in English");
     // A retry cannot help, so there is no retry form.
     assertThat(failure.select("form")).isEmpty();
-    assertThat(failure.select(".failure-actions a"))
+    assertThat(failure.select(".failure-panel .choices a"))
         .extracting(link -> link.attr("href"), Element::text)
         .startsWith(
             tuple("/eli/reg_impl/2015/1998/2015-11-30/fra", "Read it in French"),
