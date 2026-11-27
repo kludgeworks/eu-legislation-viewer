@@ -40,12 +40,20 @@ run = "bazel run //viewer/src/test/db:diagram"
 description = "Pin the Maven dependencies after changing them in MODULE.bazel"
 run = "REPIN=1 bazel run @maven//:pin"
 
+[packages]
+description = "Install the packages of package.json into node_modules: stylelint and its plugins"
+run = "pnpm install --frozen-lockfile"
+sources = ["package.json", "pnpm-lock.yaml"]
+outputs = ["node_modules/.modules.yaml"]
+
 [check]
 description = "Run every hk check on every file"
+depends = ["packages"]
 run = "hk check --all"
 
 [fix]
 description = "Run every hk fixer on every file"
+depends = ["packages"]
 run = "hk fix --all"
 
 # With a usage spec, mise passes the files as $usage_file, each shell-quoted: set -- unquotes them,

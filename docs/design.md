@@ -458,6 +458,86 @@ other language. Its words are in Simplified Technical English, and Vale checks t
 - A name that goes into a sentence can need a different form for that position. For example, a
   Dutch sentence needs "artikel 10", not "Artikel 10".
 
+## Size and space
+
+**Convention.** A size is a size variable, not a value. A rule that sets a font size, a space, a
+radius or a text width uses a variable from the tables below. The size variables are in
+[site.css](../viewer/src/main/resources/static/css/site.css), with the colour variables.
+
+A font size and a space are in `rem`. Thus they follow the font size that the reader sets in the
+browser. The pixel values in the tables are for a browser with the usual 16 px.
+
+**Font size of the words of the viewer.**
+
+| Size variable | Value | Pixels | Use |
+| --- | --- | --- | --- |
+| `--text-2xs` | 0.6875rem | 11 | A small label, for example a count in the outline. |
+| `--text-xs` | 0.75rem | 12 | Less important text: a note, a caption, a date below a label. |
+| `--text-s` | 0.8125rem | 13 | The usual text of the viewer: labels, sidenotes, controls. |
+| `--text-m` | 0.875rem | 14 | Text that the reader reads in sentences: a warning, a row of the history. |
+| `--text-l` | 1rem | 16 | The title of a page part. |
+| `--text-xl` | 1.125rem | 18 | The title of a page. |
+
+**Font size of the legal text.** The legal text is 1rem, as EUR-Lex shows it. A size in the legal
+text that is relative to its line stays relative, in `em`. For example, the marker of a footnote.
+
+**Space.** A gap, a padding and a margin use one of these steps.
+
+| Size variable | Value | Pixels |
+| --- | --- | --- |
+| `--space-1` | 0.125rem | 2 |
+| `--space-2` | 0.25rem | 4 |
+| `--space-3` | 0.375rem | 6 |
+| `--space-4` | 0.5rem | 8 |
+| `--space-5` | 0.75rem | 12 |
+| `--space-6` | 1rem | 16 |
+| `--space-7` | 1.5rem | 24 |
+| `--space-8` | 2rem | 32 |
+| `--space-9` | 2.5rem | 40 |
+
+**Radius.** `--radius-s` is 3 px, for a control, a mark and a note. `--radius-m` is 6 px, for a
+card. `--radius-l` is 12 px, for a panel that is over the page. `--radius-round` is 999 px, for a
+pill and a dot.
+
+**Width of a line.** A border, an outline and a rule use `--border-thin` (1 px),
+`--border-medium` (2 px) or `--border-thick` (3 px). They are in `px`: a line does not get thicker
+with the font size.
+
+**Text width.** `--measure-text` is 42.5rem: the column of the legal text and of each text that the
+reader reads in sentences. `--measure-wide` is 60rem: a page part with columns. `--measure-page` is
+70rem: the page. `--measure-max` is 90rem: a comparison with two texts side by side.
+
+**Weight.** The words of the viewer have three weights: 400, 500 and 600. The legal text keeps
+`bold`, as EUR-Lex shows it.
+
+**How a value of today gets its variable.** The stylesheets have 19 font sizes and 25 spaces. Each
+value becomes the nearest step. A value in the middle of two steps becomes the larger step.
+
+- Font size: 10, 11 and 11.5 px become `--text-2xs`. 12 and 12.5 px become `--text-xs`. 13 and
+  13.5 px become `--text-s`. 15, 15.5, 16 and 17 px become `--text-l`.
+- Space: 3 px becomes `--space-2`. 7 and 9 px become `--space-4`. 10 px becomes `--space-5`. 14 and
+  18 px become `--space-6`. 20 and 22 px become `--space-7`. 28 px becomes `--space-8`.
+
+**Check.** Stylelint applies a strict rule set to each new stylesheet
+([.stylelintrc.json](../.stylelintrc.json)). The four stylesheets of the old pages (`site.css`,
+`catalogue.css`, `comparison.css`, `legaltext.css`) keep their old rules until their pages change.
+In a new stylesheet:
+
+- A colour, a font size, a font weight, a space, a radius and a shadow are variables.
+- There is no `px` and no colour value.
+- A property has its logical name, for example `margin-inline-start`.
+- The properties of a rule are in the order of the alphabet.
+- Each feature is in Baseline "widely available". `@scope` is the one exception.
+
+**Open.**
+
+- The stylesheets do not use the size variables yet. They change with the pages.
+- 10 px has 25 uses and is in the middle of two steps. Look at each use after the change.
+- Two widths have no variable: 50rem and 760 px. Decide for each if it is `--measure-text` or
+  `--measure-wide`.
+- The order of layers (`z-index`) and the times of motion have no variables. Decide if they get
+  them.
+
 ## Layout and width
 
 **Convention.**

@@ -20,7 +20,9 @@
     "selector-type-no-unknown": [
       true,
       {
-        "ignore": ["custom-elements"]
+        "ignore": [
+          "custom-elements"
+        ]
       }
     ],
     "media-feature-name-no-unknown": true,
@@ -44,11 +46,135 @@
         "**/viewer/src/main/resources/static/css/legaltext.css"
       ],
       "rules": {
-        "selector-disallowed-list": [":root", "html", "body", "main"],
+        "selector-disallowed-list": [
+          ":root",
+          "html",
+          "body",
+          "main"
+        ],
         "declaration-property-value-disallowed-list": {
-          "/color/": ["/^#/", "/^rgba?\\(/", "/^hsla?\\(/"],
-          "/fill|stroke/": ["/^#/", "/^rgba?\\(/", "/^hsla?\\(/"]
+          "/color/": [
+            "/^#/",
+            "/^rgba?\\(/",
+            "/^hsla?\\(/"
+          ],
+          "/fill|stroke/": [
+            "/^#/",
+            "/^rgba?\\(/",
+            "/^hsla?\\(/"
+          ]
         }
+      }
+    },
+    {
+      "files": [
+        "**/static/css/!(site|catalogue|comparison|legaltext).css",
+        "**/static/css/*/**/*.css"
+      ],
+      "extends": [
+        "stylelint-config-standard",
+        "stylelint-plugin-defensive-css/configs/strict",
+        "stylelint-plugin-logical-css/configs/recommended",
+        "@double-great/stylelint-a11y/recommended",
+        "@projectwallace/stylelint-plugin/configs/recommended"
+      ],
+      "plugins": [
+        "stylelint-declaration-strict-value",
+        "stylelint-order",
+        "stylelint-plugin-use-baseline"
+      ],
+      "rules": {
+        "scale-unlimited/declaration-strict-value": [
+          [
+            "/color/",
+            "fill",
+            "stroke",
+            "font-size",
+            "font-weight",
+            "font-family",
+            "line-height",
+            "z-index",
+            "/^margin/",
+            "/^padding/",
+            "gap",
+            "row-gap",
+            "column-gap",
+            "/radius/",
+            "max-inline-size",
+            "box-shadow"
+          ],
+          {
+            "ignoreValues": [
+              "0",
+              "auto",
+              "inherit",
+              "initial",
+              "unset",
+              "currentColor",
+              "transparent",
+              "none",
+              "normal"
+            ],
+            "expandShorthand": true
+          }
+        ],
+        "plugin/use-baseline": [
+          true,
+          {
+            "available": "widely",
+            "ignoreAtRules": [
+              "scope"
+            ]
+          }
+        ],
+        "order/order": [
+          "custom-properties",
+          "declarations",
+          "rules",
+          "at-rules"
+        ],
+        "order/properties-alphabetical-order": true,
+        "declaration-property-value-no-unknown": true,
+        "unit-disallowed-list": [
+          "px",
+          "pt",
+          "cm",
+          "mm",
+          "in",
+          "pc"
+        ],
+        "max-nesting-depth": 2,
+        "selector-max-compound-selectors": 3,
+        "selector-max-specificity": "0,3,0",
+        "selector-max-type": 1,
+        "selector-max-universal": 0,
+        "selector-no-qualifying-type": true,
+        "selector-disallowed-list": [
+          ":root",
+          "html",
+          "body",
+          "main"
+        ],
+        "at-rule-disallowed-list": [
+          "import",
+          "font-face"
+        ],
+        "declaration-no-important": true,
+        "color-named": "never",
+        "color-no-hex": true,
+        "function-disallowed-list": [
+          "rgb",
+          "rgba",
+          "hsl",
+          "hsla"
+        ],
+        "property-disallowed-list": [
+          "float",
+          "clear"
+        ],
+        "defensive-css/require-custom-property-fallback": null,
+        "no-unknown-custom-properties": null,
+        "a11y/selector-pseudo-class-focus": null
       }
     }
   ]

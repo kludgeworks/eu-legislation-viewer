@@ -51,6 +51,40 @@
   --cor-line: light-dark(#6b4fa0, #b59ce2);
   --cor-ink: light-dark(#4f3a7a, #cdbaf2);
   --shadow: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.55));
+
+  /*
+   * Every size is a size variable (docs/design.md, Size and space). A font size and a space are
+   * in rem, and thus follow the font size that the reader sets in the browser.
+   */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-s: 0.8125rem;
+  --text-m: 0.875rem;
+  --text-l: 1rem;
+  --text-xl: 1.125rem;
+  --space-1: 0.125rem;
+  --space-2: 0.25rem;
+  --space-3: 0.375rem;
+  --space-4: 0.5rem;
+  --space-5: 0.75rem;
+  --space-6: 1rem;
+  --space-7: 1.5rem;
+  --space-8: 2rem;
+  --space-9: 2.5rem;
+  --radius-s: 3px;
+  --radius-m: 6px;
+  --radius-l: 12px;
+  --radius-round: 999px;
+  --border-thin: 1px;
+  --border-medium: 2px;
+  --border-thick: 3px;
+  --measure-text: 42.5rem;
+  --measure-wide: 60rem;
+  --measure-page: 70rem;
+  --measure-max: 90rem;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
 }
 
 :root[data-theme="light"] {
