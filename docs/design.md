@@ -544,6 +544,10 @@ and messages. The first components are those of the History page: `actStatus`, `
 `amendingActs`, `corrigenda` and `journalLink`. The layout of a page is a stylesheet in
 `static/css/pages/`, in the layer `layout`.
 
+- A component has fixtures with names: each state that a review must see. A test writes each
+  fixture in English and in the pseudo-language, and fails on a word that is not from the bundle.
+  For example,
+  [HistoryComponentsTest](../viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web/view/HistoryComponentsTest.java).
 - The root class of a component is its name, for example `amending-acts`. Do not use it for a
   different thing.
 - A class in a component must not have the name of a class that an old stylesheet styles without a

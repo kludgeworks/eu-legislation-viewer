@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library", "java_test_suite")
+load("@rules_java//java:defs.bzl", "java_binary")
 
 # The acts module's domain rules: one test target per *Test.java
 java_test_suite(
@@ -460,6 +461,7 @@ java_test_suite(
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
+        ":gallery-fixtures",
         ":recorded-acts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
@@ -470,8 +472,10 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
     ],
 )
 
@@ -637,4 +641,40 @@ java_test_suite(
         "@maven//:org_junit_jupiter_junit_jupiter_params",
         "@maven//:tools_jackson_core_jackson_databind",
     ],
+)
+
+# web/view/
+# The fixtures of the components and the gallery that shows them (mise run ui:gallery), with the
+# precompiled templates and the stylesheets; no Spring and no database
+java_library(
+    name = "gallery-fixtures",
+    testonly = True,
+    srcs = [
+        "web/view/Fixture.java",
+        "web/view/Gallery.java",
+        "web/view/HistoryFixtures.java",
+    ],
+    visibility = ["//viewer:__subpackages__"],
+    runtime_deps = [
+        "//viewer/src/main/jte",
+        "//viewer/src/main/resources",
+    ],
+    deps = [
+        ":recorded-acts",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:view",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "@maven//:gg_jte_jte_runtime",
+        "@maven//:org_jsoup_jsoup",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+# Writes the gallery of the components to index.html in the folder that its argument names
+java_binary(
+    name = "gallery",
+    testonly = True,
+    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Gallery",
+    runtime_deps = [":gallery-fixtures"],
 )

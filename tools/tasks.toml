@@ -46,6 +46,10 @@ run = "pnpm install --frozen-lockfile"
 sources = ["package.json", "pnpm-lock.yaml"]
 outputs = ["node_modules/.modules.yaml"]
 
+["ui:gallery"]
+description = "Write the gallery of the components, each fixture in English and in the pseudo-language, to ui-gallery/index.html"
+run = 'bazel run //viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:gallery -- "$PWD/ui-gallery"'
+
 [check]
 description = "Run every hk check on every file"
 depends = ["packages"]
