@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The state of an act itself on a day, in one line (catalogue/components/actStatus.jte). */
+@layer components {
+  @scope (.act-status) {
+    :scope {
+      background: var(--surface2);
+      margin: var(--space-5) 0 0;
+      padding: var(--space-4) var(--space-5);
+    }
+  }
+}

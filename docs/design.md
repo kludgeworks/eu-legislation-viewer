@@ -428,6 +428,10 @@ other language. Its words are in Simplified Technical English, and Vale checks t
 
 - A view gives a message: a key and its arguments (`Message`). It does not build a sentence. The
   bundle has the whole sentence, with a plural form for each number that the language needs.
+- A message chooses a form from a constant of an enum. For example, the tense of a state:
+  `{tense, select, past {applied} other {applies}}`. The tense obeys the day of the page (`Tense`).
+- A sentence that has an optional part is two messages, one for each sentence. The template puts a
+  space between them.
 - A template gets the words of the reader from the frame of the page: `frame.words().say(…)` for
   HTML and `frame.words().text(…)` for the value of an attribute.
 - The frame has one language. It is the language that the reader chose (the `language` cookie), or
@@ -450,6 +454,8 @@ other language. Its words are in Simplified Technical English, and Vale checks t
   of the page gives the URL with the hash (`Frame.Assets`). Add each script that is imported to
   its list.
   - The stylesheet gets the word for an image from the variable `--word-image`.
+  - An element with `data-says-alt` gets its alternative text from the message with that key. The
+    stored text has `alt=""` until the script sets it. For example, an image of the legal text.
 - The pseudo-language `en-XA` is English with a mark on each letter. On a page in this language, a
   word without marks is a word that no bundle holds. Set the cookie `language` to `en-XA` to see
   it.
@@ -458,9 +464,6 @@ other language. Its words are in Simplified Technical English, and Vale checks t
 
 - Only the layout and the theme switch take their words from the bundle. The other pages change
   with the redesign of the pages.
-- The alternative text of an image is an English word in the stored legal text: "Technical
-  diagram", "Formula", "Signature" (`LegalRenderer.imageAlt`). It does not follow the language of
-  the reader. Give the image its kind as data, and let the page say the word.
 - Some scripts have their words in the script: `copy.js`, `examples.js`, `loading.js` and
   `outline.js`. Move them to the bundle when the redesign changes their pages.
 - A name that goes into a sentence can need a different form for that position. For example, a
@@ -532,7 +535,20 @@ rule in an earlier layer, whatever the selectors are. The stylesheets of the old
 `legacy`, so each new stylesheet wins over them. Delete `legacy` when the last old page is gone.
 
 **Component stylesheets.** A component has one stylesheet in `static/css/components/`. It is one
-`@scope` block in the layer `components`. Each class in it is in a template or a page script.
+`@scope` block in the layer `components`. Each class in it is in a template or a page script. A
+selector has classes only, no element names.
+
+**Components.** A component is one template in the folder `components/` of its module, one
+stylesheet, and its messages in the bundle. Its input is typed and has no words: facts, addresses
+and messages. The first components are those of the History page: `actStatus`, `daysBetween`,
+`amendingActs`, `corrigenda` and `journalLink`. The layout of a page is a stylesheet in
+`static/css/pages/`, in the layer `layout`.
+
+- The root class of a component is its name, for example `amending-acts`. Do not use it for a
+  different thing.
+- A class in a component must not have the name of a class that an old stylesheet styles without a
+  page class before it. The old rule is not in a scope, so it also applies to the new element. For
+  example, `.table` and `.state`.
 Tests check the layers and the component stylesheets
 ([stylesheets.test.js](../viewer/src/test/css/stylesheets.test.js)).
 

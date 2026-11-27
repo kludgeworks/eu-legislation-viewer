@@ -6,10 +6,12 @@ import { afterEach, describe, expect, test } from "vitest";
 // the script loads, as on a page.
 document.head.innerHTML = `
   <meta name="words:image" content="[image]">
+  <meta name="words:image.techDesign" content="Technical diagram">
   <meta name="words:fold.rows" content="Rows that are the same in the two texts: {rows}">
   <meta name="words:fold.show" content="show">`;
 
-const { say } = await import("../../main/resources/static/js/words.js");
+const { say, describe: describeImages } =
+  await import("../../main/resources/static/js/words.js");
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -21,11 +23,15 @@ describe("say", () => {
   });
 
   test("puts each value in its slot", () => {
-    expect(say("fold.rows", { rows: "12" })).toBe("Rows that are the same in the two texts: 12");
+    expect(say("fold.rows", { rows: "12" })).toBe(
+      "Rows that are the same in the two texts: 12",
+    );
   });
 
   test("leaves a slot without a value as it is", () => {
-    expect(say("fold.rows")).toBe("Rows that are the same in the two texts: {rows}");
+    expect(say("fold.rows")).toBe(
+      "Rows that are the same in the two texts: {rows}",
+    );
   });
 
   test("returns a key that the page does not list as it is", () => {
@@ -49,8 +55,32 @@ describe("ViewerSays", () => {
   });
 });
 
+describe("the alternative text of an image", () => {
+  test("is the message of the kind of the image", () => {
+    document.body.innerHTML = `<img alt="" data-says-alt="image.techDesign">`;
+
+    describeImages(document);
+
+    expect(document.querySelector("img")?.getAttribute("alt")).toBe(
+      "Technical diagram",
+    );
+  });
+
+  test("is set again after an htmx swap", () => {
+    document.body.innerHTML = `<img alt="" data-says-alt="image.techDesign">`;
+
+    document.dispatchEvent(new Event("htmx:after:swap"));
+
+    expect(document.querySelector("img")?.getAttribute("alt")).toBe(
+      "Technical diagram",
+    );
+  });
+});
+
 describe("the word for an image", () => {
   test("is given to the stylesheet as a CSS string", () => {
-    expect(document.documentElement.style.getPropertyValue("--word-image")).toBe('"[image]"');
+    expect(
+      document.documentElement.style.getPropertyValue("--word-image"),
+    ).toBe('"[image]"');
   });
 });

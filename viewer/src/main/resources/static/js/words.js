@@ -12,7 +12,11 @@
  * other `data-` attribute is a value. For example, `<viewer-says data-key="fold.rows"
  * data-rows="12">` shows "Rows that are the same in the two texts: 12".
  *
- * The stylesheet of the legal text shows the word for an image that the viewer does not keep. This
+ * An element with `data-says-alt` gets its alternative text from the message with that key. For
+ * example, `<img data-says-alt="image.techDesign">` gets "Technical diagram". The script does this
+ * when the page loads and after each htmx swap.
+ *
+ * The stylesheet of the legal text shows the word for an image that the viewer does not have. This
  * script gives it the word in `--word-image`.
  *
  * Another page script imports `say` from this one. The import map of the page gives the URL.
@@ -41,8 +45,31 @@ export class ViewerSays extends HTMLElement {
   }
 }
 
+/**
+ * Gives each element in `root` that has `data-says-alt` its alternative text.
+ *
+ * @param {ParentNode} root
+ */
+export const describe = (root) => {
+  for (const each of root.querySelectorAll("[data-says-alt]")) {
+    if (each instanceof HTMLElement && each.dataset.saysAlt) {
+      each.setAttribute("alt", say(each.dataset.saysAlt));
+    }
+  }
+};
+
 if (!customElements.get("viewer-says")) {
   customElements.define("viewer-says", ViewerSays);
 }
 
-document.documentElement.style.setProperty("--word-image", JSON.stringify(say("image")));
+document.documentElement.style.setProperty(
+  "--word-image",
+  JSON.stringify(say("image")),
+);
+document.addEventListener("DOMContentLoaded", () => {
+  describe(document);
+});
+document.addEventListener("htmx:after:swap", () => {
+  describe(document);
+});
+describe(document);

@@ -64,7 +64,8 @@ class LegalRendererImageTest {
     var img = Objects.requireNonNull(doc.selectFirst("figure.figure img"));
     assertThat(doc.selectFirst("figure.figure a.figure-link")).isNull();
     assertThat(img.attr("src")).isEqualTo("/images/42/L_2009330EN.01008102.tif?v=v1");
-    assertThat(img.attr("alt")).isEqualTo("Form");
+    assertThat(img.attr("alt")).isEmpty();
+    assertThat(img.attr("data-says-alt")).isEqualTo("image.form");
     var caption = Objects.requireNonNull(doc.selectFirst("figure.figure figcaption"));
     assertThat(caption.text()).isEqualTo("Form 1");
 
@@ -74,7 +75,8 @@ class LegalRendererImageTest {
 
     var inlineImg = Objects.requireNonNull(doc.selectFirst("p img.img"));
     assertThat(inlineImg.attr("src")).isEqualTo("/images/42/sym_1.tif?v=v1");
-    assertThat(inlineImg.attr("alt")).isEqualTo("Character");
+    assertThat(inlineImg.attr("alt")).isEmpty();
+    assertThat(inlineImg.attr("data-says-alt")).isEqualTo("image.character");
     assertThat(doc.selectFirst("p span.img[data-src='missing.tif']")).isNotNull();
   }
 
@@ -99,10 +101,12 @@ class LegalRendererImageTest {
 
     var oldImg = Objects.requireNonNull(doc.selectFirst("del.diff figure.figure img"));
     assertThat(oldImg.attr("src")).isEqualTo("/images/10/old.tif?v=v1");
-    assertThat(oldImg.attr("alt")).isEqualTo("Figure");
+    assertThat(oldImg.attr("alt")).isEmpty();
+    assertThat(oldImg.attr("data-says-alt")).isEqualTo("image.figure");
     var newImg = Objects.requireNonNull(doc.selectFirst("ins.diff figure.figure img"));
     assertThat(newImg.attr("src")).isEqualTo("/images/20/new.tif?v=v1");
-    assertThat(newImg.attr("alt")).isEqualTo("Technical diagram");
+    assertThat(newImg.attr("alt")).isEmpty();
+    assertThat(newImg.attr("data-says-alt")).isEqualTo("image.techDesign");
   }
 
   private static Element t(String v) {

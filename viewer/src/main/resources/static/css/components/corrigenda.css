@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: MIT */
+
+/* A list of corrigenda (catalogue/components/corrigenda.jte). */
+@layer components {
+  @scope (.corrigenda) {
+    :scope {
+      list-style-type: "";
+      margin: 0;
+      padding: 0;
+    }
+
+    .corrigendum {
+      border-block-end: var(--border-thin) solid var(--hair);
+      padding: var(--space-3) 0;
+    }
+
+    .cited {
+      font-weight: var(--weight-strong);
+    }
+
+    .places {
+      color: var(--muted);
+      font-size: var(--text-s);
+      margin: var(--space-1) 0 0;
+    }
+  }
+}

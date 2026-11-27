@@ -36,9 +36,10 @@ import org.jspecify.annotations.Nullable;
  * <p>The words are in the bundles {@code words_{language}.properties}, in the syntax of ICU
  * MessageFormat. English is the source: a message that a language does not have shows in English.
  *
- * <p>ICU gets each number, and thus chooses the plural form. Each other argument goes in as a slot.
- * The words between the slots are written with the escaping of jte, and each slot writes its own
- * content. Thus a string of data cannot add markup, and a link stays a link.
+ * <p>ICU gets each number, and thus chooses the plural form. It also gets the name of each constant
+ * of an enum, and thus chooses a form. Each other argument goes in as a slot. The words between the
+ * slots are written with the escaping of jte, and each slot writes its own content. Thus a string
+ * of data cannot add markup, and a link stays a link.
  */
 public final class Words {
 
@@ -239,7 +240,9 @@ public final class Words {
   private Object argument(Object value, Locale language, List<Slot> slots) {
     return switch (value) {
       case Number number -> number;
-      case LocalDate date -> slot(slots, new Slot.Made(day(date, language)));
+      case LocalDate date -> slot(slots, new Slot.Made(day(date, language, "dMMMMy")));
+      case ShortDay date -> slot(slots, new Slot.Made(day(date.day(), language, "dMMMy")));
+      case Enum<?> choice -> choice.name().toLowerCase(Locale.ROOT);
       case String data -> slot(slots, new Slot.Data(data));
       case Message nested -> format(nested, language, slots);
       case Link link -> slot(slots, new Slot.Linked(link, language));
@@ -308,8 +311,8 @@ public final class Words {
     return out.toString();
   }
 
-  private static String day(LocalDate date, Locale language) {
-    var format = DateFormat.getInstanceForSkeleton("dMMMMy", ULocale.forLocale(language));
+  private static String day(LocalDate date, Locale language, String skeleton) {
+    var format = DateFormat.getInstanceForSkeleton(skeleton, ULocale.forLocale(language));
     format.setTimeZone(TimeZone.GMT_ZONE);
     return format.format(Date.from(date.atStartOfDay(ZoneOffset.UTC).toInstant()));
   }

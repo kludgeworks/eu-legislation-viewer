@@ -7,7 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AmendingView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HistoryView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HistoryPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.MastheadView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
@@ -66,7 +66,7 @@ class HistoryController {
     var history = histories.of(act.eli(), act.language(), asked.on(), asked.from(), asked.to());
     return templates
         .catalogueHistory(
-            frame, MastheadView.history(history.overTime(), history.day()), HistoryView.of(history))
+            frame, MastheadView.history(history.overTime(), history.day()), HistoryPage.of(history))
         .render();
   }
 

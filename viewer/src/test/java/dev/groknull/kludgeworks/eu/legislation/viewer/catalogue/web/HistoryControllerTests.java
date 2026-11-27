@@ -99,20 +99,20 @@ class HistoryControllerTests {
   void listsTheAmendingActsNewestFirstWithTheStateOfEachOnToday() {
     var page = page(HISTORY);
     assertThat(page.title()).isEqualTo("2015/1998 · history on 1 Jun 2021");
-    assertThat(page.select(".status").text())
+    assertThat(page.select(".act-status").text())
         .startsWith(
             "On 1 June 2021. 2015/1998 applies. It applies from 1 February 2016 · Article 2 of"
                 + " 2015/1998.");
-    assertThat(page.select("table.acts .cited").eachText())
+    assertThat(page.select(".amending-acts .cited").eachText())
         .containsExactly("2026/449", "2020/910", "2019/1583", "2021/255", "2019/413", "2019/103");
-    assertThat(page.select("table.acts .state").eachText())
+    assertThat(page.select(".amending-acts .stands").eachText())
         .containsExactly(
             "Not in force yet", "No dates", "No dates", "No dates", "In force", "In force");
-    assertThat(page.select("table.acts tbody tr").get(4).select("td p").text())
+    assertThat(page.select(".amending-acts tbody tr").get(4).select(".dates").text())
         .isEqualTo(
             "Article 3 of 2019/413 sets the day from which it applies. The data does not give a"
                 + " date for that day.");
-    assertThat(page.select("table.acts tbody tr").get(5).select("td p").text())
+    assertThat(page.select(".amending-acts tbody tr").get(5).select(".dates").text())
         .isEqualTo(
             "Applies from more than one day: 1 February 2019 and 31 December 2021 · Article 2 of"
                 + " 2019/103");
@@ -122,9 +122,10 @@ class HistoryControllerTests {
   @Test
   void usesThePastTenseForADayInThePast() {
     var page = page(HISTORY + "?on=2020-01-01");
-    assertThat(page.select(".status").text()).startsWith("On 1 January 2020. 2015/1998 applied.");
-    assertThat(page.select("table.acts .state").eachText()).contains("Was in force");
-    assertThat(page.select("table.acts tbody a[href*=history]").eachAttr("href").getFirst())
+    assertThat(page.select(".act-status").text())
+        .startsWith("On 1 January 2020. 2015/1998 applied.");
+    assertThat(page.select(".amending-acts .stands").eachText()).contains("Was in force");
+    assertThat(page.select(".amending-acts tbody a[href*=history]").eachAttr("href").getFirst())
         .isEqualTo("/eli/reg_impl/2015/1998/eng/history/32026R0449?on=2020-01-01");
   }
 
@@ -133,17 +134,18 @@ class HistoryControllerTests {
     // The later day comes first in the address: the page puts the days in order.
     var page = page(HISTORY + "?from=2021-06-01&to=2019-01-01");
     assertThat(page.title()).isEqualTo("2015/1998 · 1 Jan 2019 → 1 Jun 2021");
-    assertThat(page.select(".between p").text())
+    assertThat(page.select(".days-between .said").text())
         .isEqualTo(
             "From 1 January 2019 to 1 June 2021. 5 amending acts changed 2015/1998 between these"
                 + " days.");
-    assertThat(page.select("table.acts .cited").eachText())
+    assertThat(page.select(".amending-acts .cited").eachText())
         .containsExactly("2020/910", "2019/1583", "2021/255", "2019/413", "2019/103");
-    assertThat(page.select("table.acts thead th").get(1).text()).isEqualTo("State on 1 June 2021");
-    assertThat(page.select(".between a.button").attr("href"))
+    assertThat(page.select(".amending-acts thead th").get(1).text())
+        .isEqualTo("State on 1 June 2021");
+    assertThat(page.select(".days-between a.button").attr("href"))
         .isEqualTo("/eli/reg_impl/2015/1998/eng/compare?from=2019-01-01&to=2021-06-01");
-    assertThat(page.select(".history-head a").text()).isEqualTo("Show all 6");
-    assertThat(page.select(".history-head a").attr("href")).isEqualTo(HISTORY);
+    assertThat(page.select(".amending-acts .head a").text()).isEqualTo("Show all 6");
+    assertThat(page.select(".amending-acts .head a").attr("href")).isEqualTo(HISTORY);
     assertThat(page.select("day-picker input[type=date]").eachAttr("name"))
         .containsExactly("from", "to");
     assertThat(page.select("day-picker").attr("data-range")).isEqualTo(HISTORY);

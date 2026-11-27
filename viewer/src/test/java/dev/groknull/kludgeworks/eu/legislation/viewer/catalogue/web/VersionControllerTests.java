@@ -168,7 +168,7 @@ class VersionControllerTests {
             .map(asset -> asset.hasAttr("src") ? asset.attr("src") : asset.attr("href"))
             .toList();
     assertThat(assets)
-        .hasSize(16)
+        .hasSize(22)
         .allSatisfy(asset -> {
           assertThat(asset).matches(".*-[0-9a-f]{32}\\.(css|js)");
           assertThat(mvc.get().uri(asset)).hasStatusOk();

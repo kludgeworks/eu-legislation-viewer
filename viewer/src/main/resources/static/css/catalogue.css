@@ -1587,61 +1587,6 @@
     justify-content: space-between;
   }
 
-  .day-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    align-items: center;
-  }
-
-  section.history .between {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  section.history .between p {
-    margin: 0;
-  }
-
-  table.acts {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  table.acts thead th {
-    padding: 6px 14px 6px 0;
-    border-bottom: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 12.5px;
-    font-weight: 600;
-    text-align: left;
-  }
-
-  table.acts tbody :is(th, td) {
-    padding: 10px 14px 10px 0;
-    border-bottom: 1px solid var(--hair);
-    font-weight: 400;
-    text-align: left;
-    vertical-align: top;
-  }
-
-  table.acts tbody th {
-    width: 40%;
-  }
-
-  table.acts tbody td:last-child {
-    width: 16%;
-    white-space: nowrap;
-  }
-
-  table.acts td p {
-    margin: 3px 0 0;
-    font-size: 13.5px;
-  }
-
   .cited,
   .changes-list .place {
     font-weight: 600;
@@ -1719,13 +1664,6 @@
     box-shadow: inset 0 0 0 1px var(--accent-fill);
   }
 
-  ul.changes-list,
-  ul.corrigenda {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   /* A run of changes with one state. The statement says the state one time. The provisions are in
  * columns, in the order of the text down each column. */
   section.sequence {
@@ -1758,6 +1696,9 @@
   }
 
   ul.changes-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
     columns: 3 240px;
     column-gap: 28px;
   }
@@ -1810,16 +1751,5 @@
   details.wording > .wording-text {
     max-width: 42.5rem;
     margin: 8px 0 6px;
-  }
-
-  ul.corrigenda li {
-    padding: 6px 0;
-    border-bottom: 1px solid var(--hair);
-  }
-
-  ul.corrigenda p {
-    margin: 2px 0 0;
-    color: var(--muted);
-    font-size: 13px;
   }
 }

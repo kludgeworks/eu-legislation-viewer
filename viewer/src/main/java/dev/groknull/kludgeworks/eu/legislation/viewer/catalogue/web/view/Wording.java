@@ -167,8 +167,15 @@ public final class Wording {
    * it. For example, " · Article 99 of 2016/679". Returns an empty text if Cellar names none.
    */
   static String clauseOn(Act base, ActIdentifier act, LocalDate day) {
-    List<ActDate> on =
-        base.dates().datesOf(act).stream().filter(date -> day.equals(date.date())).toList();
+    return clauseOn(base.dates().datesOf(act), act, day);
+  }
+
+  /**
+   * Returns the clause that sets the dates of {@code act} on {@code day}, with a separator before
+   * it. {@code dates} are the dates of {@code act}. Returns an empty text if Cellar names none.
+   */
+  static String clauseOn(List<ActDate> dates, ActIdentifier act, LocalDate day) {
+    List<ActDate> on = dates.stream().filter(date -> day.equals(date.date())).toList();
     var clause = clause(on, act);
     return clause.isEmpty() ? "" : " · " + clause;
   }

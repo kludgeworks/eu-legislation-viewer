@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: MIT */
+
+/* A link to an act on EUR-Lex (catalogue/components/journalLink.jte). It is quiet, with a small
+ * arrow. The words "opens EUR-Lex" are for a screen reader only. */
+@layer components {
+  @scope (.journal-link) {
+    :scope {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .opens {
+      block-size: var(--border-thin);
+      clip-path: inset(50%);
+      inline-size: var(--border-thin);
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      :scope:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+    }
+  }
+}

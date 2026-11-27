@@ -32,6 +32,8 @@ class WordsTest {
     MESSAGES.setProperty("changed", "{act} changed. {see}");
     MESSAGES.setProperty("see", "See it");
     MESSAGES.setProperty("by", "By {acts}");
+    MESSAGES.setProperty("state", "{tense, select, past {It applied.} other {It applies.}}");
+    MESSAGES.setProperty("title", "History on {day}");
   }
 
   private static final Locale DUTCH = Locale.forLanguageTag("nl");
@@ -71,6 +73,24 @@ class WordsTest {
 
     assertThat(said(WORDS, day)).isEqualTo("On 12 March 2021");
     assertThat(said(words(DUTCH), day)).isEqualTo("On 12 maart 2021");
+  }
+
+  @Test
+  void showsADayWithTheMonthInShort() {
+    assertThat(said(Message.of("title").with("day", new ShortDay(LocalDate.of(2022, 2, 14)))))
+        .isEqualTo("History on 14 Feb 2022");
+  }
+
+  @Test
+  void choosesAFormFromAConstant() {
+    assertThat(said(Message.of("state").with("tense", Tense.PAST))).isEqualTo("It applied.");
+    assertThat(said(Message.of("state").with("tense", Tense.PRESENT))).isEqualTo("It applies.");
+  }
+
+  /** A choice of a message of the tests. */
+  private enum Tense {
+    PAST,
+    PRESENT
   }
 
   @Test

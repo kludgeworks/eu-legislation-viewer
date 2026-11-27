@@ -69,7 +69,7 @@
       @endif
       @if(!amending.corrigenda().isEmpty())
         <h2 id="corrigenda">Corrigenda of this act</h2>
-        @template.catalogue.corrigenda(corrigenda = amending.corrigenda())
+        @template.catalogue.components.corrigenda(words = frame.words(), corrigenda = amending.corrigenda())
       @endif
     </section>
   </div>

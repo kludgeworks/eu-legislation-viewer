@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
 import java.time.LocalDate;
@@ -68,7 +71,7 @@ public record AmendingView(
     boolean ordered,
     boolean open,
     @Nullable String either,
-    List<HistoryView.Corrigendum> corrigenda) {
+    List<HistoryPage.Corrigendum> corrigenda) {
 
   /** The page shows the wording of each change when it opens, up to this many changes. */
   private static final int OPEN = 25;
@@ -95,7 +98,7 @@ public record AmendingView(
     var past = day.isBefore(history.today());
     var kept = day.equals(history.today()) ? null : day;
     var page = Links.amending(eli, amending, kept, language);
-    var subject = HistoryView.Subject.of(act, amending, language);
+    var subject = Subject.of(act, amending, language);
     var cited = act.cited(amending);
     var texts = history.texts();
     var compare =
@@ -115,7 +118,7 @@ public record AmendingView(
         subject.text(),
         subject.language(),
         act.eurLex(amending, language).toString(),
-        HistoryView.journal(act, amending),
+        journal(act, amending),
         Dates.inWords(day),
         DayView.of(
             history.overTime(),
@@ -141,9 +144,7 @@ public record AmendingView(
         history.latest() != null,
         shown.size() <= OPEN,
         compare == null || history.otherActs().isEmpty() ? null : compare.either(),
-        history.corrigenda().stream()
-            .map(each -> HistoryView.Corrigendum.of(act, each, language))
-            .toList());
+        history.corrigenda().stream().map(HistoryPage.Corrigendum::of).toList());
   }
 
   /**
@@ -349,5 +350,16 @@ public record AmendingView(
     public String size() {
       return changes.size() == 1 ? "1 provision" : changes.size() + " provisions";
     }
+  }
+
+  /**
+   * Returns the Official Journal reference of {@code each}, or "EUR-Lex" if the data does not say
+   * where the Journal published it.
+   */
+  private static String journal(Act act, ActIdentifier each) {
+    return act.publication(each)
+        .map(Publication::journal)
+        .map(Publication.Journal::reference)
+        .orElse("EUR-Lex");
   }
 }

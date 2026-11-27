@@ -196,16 +196,18 @@ public class LegalRenderer {
         : ImageUrls.preview(text, src, imageVersion);
   }
 
-  /** Returns non-empty alternative text for a figure or inline graphic element. */
-  public String imageAlt(Element node) {
+  /**
+   * Returns the kind of a figure or an inline graphic, for its alternative text: {@code character},
+   * {@code form}, {@code formula}, {@code signature} or {@code techDesign} as its content says, or
+   * else {@code figure} for a figure and {@code image} for an inline graphic. The stored text has
+   * the kind as data. The page says the alternative text in the language of the reader, from the
+   * message {@code script.image.<kind>} (js/words.js).
+   */
+  public String imageKind(Element node) {
     var content = Objects.requireNonNullElse(node.attribute("content"), "");
     return switch (content) {
-      case "character" -> "Character";
-      case "form" -> "Form";
-      case "formula" -> "Formula";
-      case "signature" -> "Signature";
-      case "techDesign" -> "Technical diagram";
-      default -> node.name().equals("figure") ? "Figure" : "Image";
+      case "character", "form", "formula", "signature", "techDesign" -> content;
+      default -> node.name().equals("figure") ? "figure" : "image";
     };
   }
 
