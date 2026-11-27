@@ -45,6 +45,13 @@ filegroup(
     visibility = ["//viewer:__subpackages__"],
 )
 
+# The stylesheets of the pages, for their tests (//viewer/src/test/css)
+js_library(
+    name = "css",
+    srcs = glob(["static/css/**/*.css"]),
+    visibility = ["//viewer:__subpackages__"],
+)
+
 # The scripts of the pages, ES modules, for their tests and type check (//viewer/src/test/js)
 js_library(
     name = "js",

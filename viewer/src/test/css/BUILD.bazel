@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@npm//:typescript/package_json.bzl", typescript_bin = "bin")
+load("@npm//:vitest/package_json.bzl", vitest_bin = "bin")
+
+# The tests of the stylesheets in //viewer/src/main/resources:css, with their config. They read the
+# templates and the page scripts too, to find where a class is used
+js_library(
+    name = "tests",
+    srcs = glob(["*.js"]) + ["tsconfig.json"],
+    deps = [
+        "//:node_modules/@types/node",
+        "//:node_modules/postcss",
+        "//:node_modules/postcss-selector-parser",
+        "//:node_modules/vitest",
+        "//viewer/src/main/jte:templates",
+        "//viewer/src/main/resources:css",
+        "//viewer/src/main/resources:js",
+    ],
+)
+
+# The tests of the stylesheets: their layers, their classes and the contrast of their colours
+vitest_bin.vitest_test(
+    name = "css",
+    args = ["run"],
+    chdir = package_name(),
+    data = [":tests"],
+)
+
+# The JSDoc types of the tests, checked by tsc in strict mode
+typescript_bin.tsc_test(
+    name = "types",
+    args = [
+        "--project",
+        "tsconfig.json",
+    ],
+    chdir = package_name(),
+    data = [
+        ":tests",
+        "//:node_modules/typescript",
+    ],
+)

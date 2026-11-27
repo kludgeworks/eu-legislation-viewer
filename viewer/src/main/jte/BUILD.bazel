@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("//tools/build:defs.bzl", "jte_library")
 
 # The pages and the legal text's templates, precompiled, with jte-models' typed facade (Templates).
@@ -25,4 +26,12 @@ jte_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
     ],
+)
+
+# The templates as files, for the tests of the stylesheets (//viewer/src/test/css): they find where
+# a class is used
+js_library(
+    name = "templates",
+    srcs = glob(["**/*.jte"]),
+    visibility = ["//viewer:__subpackages__"],
 )

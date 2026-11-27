@@ -414,6 +414,11 @@ bar has words.
 - `--target`, `--cor-ink`, `--cor-line` and `--line-dot` have no use in the stylesheets. Delete them
   or use them.
 
+**Contrast.** Text has a contrast of 4.5 to 1 or more with the colour that it is on, in the light
+theme and in the dark theme. A test checks each pair of a text colour and a ground colour
+([contrast.test.js](../viewer/src/test/css/contrast.test.js)). Add a pair to the test when a
+component puts a text colour on a new ground.
+
 ## Words
 
 **Convention.** A word of the viewer is in a bundle, not in a template, a view class, a script or
@@ -453,6 +458,9 @@ other language. Its words are in Simplified Technical English, and Vale checks t
 
 - Only the layout and the theme switch take their words from the bundle. The other pages change
   with the redesign of the pages.
+- The alternative text of an image is an English word in the stored legal text: "Technical
+  diagram", "Formula", "Signature" (`LegalRenderer.imageAlt`). It does not follow the language of
+  the reader. Give the image its kind as data, and let the page say the word.
 - Some scripts have their words in the script: `copy.js`, `examples.js`, `loading.js` and
   `outline.js`. Move them to the bundle when the redesign changes their pages.
 - A name that goes into a sentence can need a different form for that position. For example, a
@@ -517,6 +525,16 @@ value becomes the nearest step. A value in the middle of two steps becomes the l
   13.5 px become `--text-s`. 15, 15.5, 16 and 17 px become `--text-l`.
 - Space: 3 px becomes `--space-2`. 7 and 9 px become `--space-4`. 10 px becomes `--space-5`. 14 and
   18 px become `--space-6`. 20 and 22 px become `--space-7`. 28 px becomes `--space-8`.
+
+**Layers.** Each rule is in a cascade layer. `site.css` declares their order, the weakest first:
+`tokens`, `base`, `legacy`, `layout`, `components`, `legaltext`. A rule in a later layer wins over a
+rule in an earlier layer, whatever the selectors are. The stylesheets of the old pages are in
+`legacy`, so each new stylesheet wins over them. Delete `legacy` when the last old page is gone.
+
+**Component stylesheets.** A component has one stylesheet in `static/css/components/`. It is one
+`@scope` block in the layer `components`. Each class in it is in a template or a page script.
+Tests check the layers and the component stylesheets
+([stylesheets.test.js](../viewer/src/test/css/stylesheets.test.js)).
 
 **Check.** Stylelint applies a strict rule set to each new stylesheet
 ([.stylelintrc.json](../.stylelintrc.json)). The four stylesheets of the old pages (`site.css`,

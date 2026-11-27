@@ -4,580 +4,594 @@
  * Includes the colour variables, body resets, site bar, notice, and theme switch.
  */
 /*
+ * The cascade layers of the viewer, the first one the weakest. A rule in a later layer wins over a
+ * rule in an earlier layer, whatever the selectors are. The stylesheets of the old pages are all
+ * in the layer "legacy", so they keep their order among themselves, and each new stylesheet wins
+ * over them.
+ */
+@layer tokens, base, legacy, layout, components, legaltext;
+
+/*
  * Every colour is a colour variable (a CSS custom property) with a light value and a dark value,
  * set with light-dark(). The color-scheme of the page selects one. It is the scheme of the device,
  * unless the reader selected a theme. In that case the server renders the choice from the theme
  * cookie as data-theme. Print is always light.
  */
-:root {
-  color-scheme: light dark;
-  --bg: light-dark(#fff, #14171b);
-  --figure-bg: light-dark(transparent, #fff);
-  --ink: light-dark(#1b1f24, #e4e7ea);
-  --ink2: light-dark(#454c55, #c2c8ce);
-  --ink3: light-dark(#30363d, #cfd4d9);
-  --muted: light-dark(#5a6370, #9ba4ae);
-  --muted2: light-dark(#6b737c, #8e97a1);
-  --faint: light-dark(#6b737c, #88919b);
-  --disabled: light-dark(#a7aeb6, #58606a);
-  --line-strong: light-dark(#9aa3ad, #66707b);
-  --line-dot: light-dark(#b7bec6, #4b535c);
-  --line: light-dark(#c4cad1, #49515a);
-  --line-faint: light-dark(#d5d9de, #333940);
-  --hair: light-dark(#e3e6ea, #2a2f35);
-  --surface: light-dark(#fafbfc, #1b1f24);
-  --surface2: light-dark(#f4f5f7, #22272d);
-  --hover: light-dark(#eef2ef, #1f2b25);
-  --accent: light-dark(#1f4d3f, #82cba8);
-  --accent-hover: light-dark(#123128, #a9dec4);
-  --accent-fill: light-dark(#1f4d3f, #2e765b);
-  --on-fill: #fff;
-  --notice-ink: light-dark(#e6efe9, #f0f8f3);
-  --accent-tint: light-dark(#e5efe9, #1d3429);
-  --band: light-dark(#dcebe2, #1d3429);
-  --chg-tint: light-dark(#f6faf7, #17211c);
-  --accent-line: light-dark(#c9dccf, #2f5646);
-  --target: light-dark(#fff8e1, #3a3216);
-  --warn-bg: light-dark(#fff3cd, #382e10);
-  --warn-line: light-dark(#e8d48a, #7d6622);
-  --warn-ink: light-dark(#5c4a12, #f0dc9e);
-  --warn-stripe: light-dark(#c48a00, #d6a52a);
-  --ins-ink: light-dark(#0a4a99, #a3c8ff);
-  --ins-bg: light-dark(#e3edfb, #17304f);
-  --del-ink: light-dark(#a32d12, #ffa28d);
-  --del-bg: light-dark(#fbe9e4, #4a2018);
-  --corr-ink: light-dark(#6b2fa3, #d2b0ff);
-  --corr-bg: light-dark(#f1e9fa, #34204a);
-  --cor-line: light-dark(#6b4fa0, #b59ce2);
-  --cor-ink: light-dark(#4f3a7a, #cdbaf2);
-  --shadow: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.55));
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fff, #14171b);
+    --figure-bg: light-dark(transparent, #fff);
+    --ink: light-dark(#1b1f24, #e4e7ea);
+    --ink2: light-dark(#454c55, #c2c8ce);
+    --ink3: light-dark(#30363d, #cfd4d9);
+    --muted: light-dark(#5a6370, #9ba4ae);
+    --muted2: light-dark(#687079, #8e97a1);
+    --faint: light-dark(#687079, #88919b);
+    --disabled: light-dark(#a7aeb6, #58606a);
+    --line-strong: light-dark(#9aa3ad, #66707b);
+    --line-dot: light-dark(#b7bec6, #4b535c);
+    --line: light-dark(#c4cad1, #49515a);
+    --line-faint: light-dark(#d5d9de, #333940);
+    --hair: light-dark(#e3e6ea, #2a2f35);
+    --surface: light-dark(#fafbfc, #1b1f24);
+    --surface2: light-dark(#f4f5f7, #22272d);
+    --hover: light-dark(#eef2ef, #1f2b25);
+    --accent: light-dark(#1f4d3f, #82cba8);
+    --accent-hover: light-dark(#123128, #a9dec4);
+    --accent-fill: light-dark(#1f4d3f, #2e765b);
+    --on-fill: #fff;
+    --notice-ink: light-dark(#e6efe9, #f0f8f3);
+    --accent-tint: light-dark(#e5efe9, #1d3429);
+    --band: light-dark(#dcebe2, #1d3429);
+    --chg-tint: light-dark(#f6faf7, #17211c);
+    --accent-line: light-dark(#c9dccf, #2f5646);
+    --target: light-dark(#fff8e1, #3a3216);
+    --warn-bg: light-dark(#fff3cd, #382e10);
+    --warn-line: light-dark(#e8d48a, #7d6622);
+    --warn-ink: light-dark(#5c4a12, #f0dc9e);
+    --warn-stripe: light-dark(#c48a00, #d6a52a);
+    --ins-ink: light-dark(#0a4a99, #a3c8ff);
+    --ins-bg: light-dark(#e3edfb, #17304f);
+    --del-ink: light-dark(#a32d12, #ffa28d);
+    --del-bg: light-dark(#fbe9e4, #4a2018);
+    --corr-ink: light-dark(#6b2fa3, #d2b0ff);
+    --corr-bg: light-dark(#f1e9fa, #34204a);
+    --cor-line: light-dark(#6b4fa0, #b59ce2);
+    --cor-ink: light-dark(#4f3a7a, #cdbaf2);
+    --shadow: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.55));
 
-  /*
+    /*
    * Every size is a size variable (docs/design.md, Size and space). A font size and a space are
    * in rem, and thus follow the font size that the reader sets in the browser.
    */
-  --text-2xs: 0.6875rem;
-  --text-xs: 0.75rem;
-  --text-s: 0.8125rem;
-  --text-m: 0.875rem;
-  --text-l: 1rem;
-  --text-xl: 1.125rem;
-  --space-1: 0.125rem;
-  --space-2: 0.25rem;
-  --space-3: 0.375rem;
-  --space-4: 0.5rem;
-  --space-5: 0.75rem;
-  --space-6: 1rem;
-  --space-7: 1.5rem;
-  --space-8: 2rem;
-  --space-9: 2.5rem;
-  --radius-s: 3px;
-  --radius-m: 6px;
-  --radius-l: 12px;
-  --radius-round: 999px;
-  --border-thin: 1px;
-  --border-medium: 2px;
-  --border-thick: 3px;
-  --measure-text: 42.5rem;
-  --measure-wide: 60rem;
-  --measure-page: 70rem;
-  --measure-max: 90rem;
-  --weight-normal: 400;
-  --weight-medium: 500;
-  --weight-strong: 600;
-}
+    --text-2xs: 0.6875rem;
+    --text-xs: 0.75rem;
+    --text-s: 0.8125rem;
+    --text-m: 0.875rem;
+    --text-l: 1rem;
+    --text-xl: 1.125rem;
+    --space-1: 0.125rem;
+    --space-2: 0.25rem;
+    --space-3: 0.375rem;
+    --space-4: 0.5rem;
+    --space-5: 0.75rem;
+    --space-6: 1rem;
+    --space-7: 1.5rem;
+    --space-8: 2rem;
+    --space-9: 2.5rem;
+    --radius-s: 3px;
+    --radius-m: 6px;
+    --radius-l: 12px;
+    --radius-round: 999px;
+    --border-thin: 1px;
+    --border-medium: 2px;
+    --border-thick: 3px;
+    --measure-text: 42.5rem;
+    --measure-wide: 60rem;
+    --measure-page: 70rem;
+    --measure-max: 90rem;
+    --weight-normal: 400;
+    --weight-medium: 500;
+    --weight-strong: 600;
+  }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}
-
-@media print {
-  :root {
+  :root[data-theme="light"] {
     color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  @media print {
+    :root {
+      color-scheme: light;
+    }
   }
 }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font:
-    15px/1.5 system-ui,
-    sans-serif;
-}
+@layer legacy {
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font:
+      15px/1.5 system-ui,
+      sans-serif;
+  }
 
-a {
-  color: var(--accent);
-}
+  a {
+    color: var(--accent);
+  }
 
-/* The frame of every page. First comes the notice that the viewer has no legal effect. It stays in
+  /* The frame of every page. First comes the notice that the viewer has no legal effect. It stays in
  * sight when the page scrolls. The site bar is under it. */
-.notice {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  padding: 8px max(28px, env(safe-area-inset-left, 0px));
-  background: var(--accent-fill);
-  color: var(--notice-ink);
-  font-size: 13px;
-}
+  .notice {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 8px max(28px, env(safe-area-inset-left, 0px));
+    background: var(--accent-fill);
+    color: var(--notice-ink);
+    font-size: 13px;
+  }
 
-.notice b {
-  color: var(--on-fill);
-}
+  .notice b {
+    color: var(--on-fill);
+  }
 
-nav.site {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  align-items: center;
-  padding: 8px max(28px, env(safe-area-inset-left, 0px));
-  border-bottom: 1px solid var(--line-faint);
-  background: var(--surface);
-}
+  nav.site {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+    padding: 8px max(28px, env(safe-area-inset-left, 0px));
+    border-bottom: 1px solid var(--line-faint);
+    background: var(--surface);
+  }
 
-.site-name {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  font:
-    600 17px Georgia,
-    serif;
-  text-decoration: none;
-  color: var(--ink);
-}
+  .site-name {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font:
+      600 17px Georgia,
+      serif;
+    text-decoration: none;
+    color: var(--ink);
+  }
 
-.status {
-  color: var(--muted);
-}
+  .status {
+    color: var(--muted);
+  }
 
-/* Custom elements that only add behaviour take no box. */
-act-outline,
-elapsed-time,
-theme-switch {
-  display: contents;
-}
+  /* Custom elements that only add behaviour take no box. */
+  act-outline,
+  elapsed-time,
+  theme-switch {
+    display: contents;
+  }
 
-/* The theme switch. It is three icons in one pill at the right of the site bar. The current icon is
+  /* The theme switch. It is three icons in one pill at the right of the site bar. The current icon is
  * raised. */
-form.theme {
-  display: flex;
-  gap: 2px;
-  margin-left: auto;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface2);
-  align-self: center;
-}
+  form.theme {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface2);
+    align-self: center;
+  }
 
-form.theme button {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-}
+  form.theme button {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
 
-form.theme button:hover {
-  color: var(--ink);
-}
+  form.theme button:hover {
+    color: var(--ink);
+  }
 
-form.theme button[aria-pressed="true"] {
-  background: var(--bg);
-  color: var(--ink);
-  box-shadow: 0 1px 2px var(--shadow);
-}
+  form.theme button[aria-pressed="true"] {
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 1px 2px var(--shadow);
+  }
 
-form.theme button:focus-visible {
-  outline: 2px solid var(--accent);
-}
+  form.theme button:focus-visible {
+    outline: 2px solid var(--accent);
+  }
 
-form.theme svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
+  form.theme svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
 
-/* The page is centred. An act's page is at most 1,440px wide. The home page is at most 1,120px. */
-main {
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: 22px max(28px, env(safe-area-inset-right, 0px)) 24px
-    max(28px, env(safe-area-inset-left, 0px));
-}
+  /* The page is centred. An act's page is at most 1,440px wide. The home page is at most 1,120px. */
+  main {
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 22px max(28px, env(safe-area-inset-right, 0px)) 24px
+      max(28px, env(safe-area-inset-left, 0px));
+  }
 
-/* An element that a link scrolls to stops below the sticky notice, not under it. */
-main [id] {
-  scroll-margin-top: 48px;
-}
+  /* An element that a link scrolls to stops below the sticky notice, not under it. */
+  main [id] {
+    scroll-margin-top: 48px;
+  }
 
-/* On act pages, the site bar has a link back to the results of a search, and a small Find an act
+  /* On act pages, the site bar has a link back to the results of a search, and a small Find an act
  * box. */
-nav.site .results {
-  font-size: 13.5px;
-  text-decoration: none;
-}
+  nav.site .results {
+    font-size: 13.5px;
+    text-decoration: none;
+  }
 
-nav.site .results:hover {
-  text-decoration: underline;
-}
+  nav.site .results:hover {
+    text-decoration: underline;
+  }
 
-form.find {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-}
+  form.find {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
 
-form.find label {
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
+  form.find label {
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 
-form.find input {
-  width: 16rem;
-  min-height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13.5px;
-}
+  form.find input {
+    width: 16rem;
+    min-height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13.5px;
+  }
 
-/* Text for screen readers only. For example, "(opens EUR-Lex)" after a link that leaves the site. */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+  /* Text for screen readers only. For example, "(opens EUR-Lex)" after a link that leaves the site. */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
-/* A button that looks like a link. For example, "copy" beside a number. */
-button.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
+  /* A button that looks like a link. For example, "copy" beside a number. */
+  button.link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
 
-/* A page of reference, About and the API's documentation (catalogue/handbook.jte), laid out as a
+  /* A page of reference, About and the API's documentation (catalogue/handbook.jte), laid out as a
  * handbook: a column of contents that stays in view, beside a column of reading width. Both pages
  * have the same columns, so the page does not move between them. */
-.handbook {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 760px);
-  gap: 48px;
-  justify-content: center;
-  padding-block: 14px 40px;
-  color: var(--ink2);
-}
+  .handbook {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 760px);
+    gap: 48px;
+    justify-content: center;
+    padding-block: 14px 40px;
+    color: var(--ink2);
+  }
 
-.handbook-contents {
-  position: sticky;
-  top: 56px;
-  align-self: start;
-  max-height: calc(100vh - 72px);
-  overflow-y: auto;
-  font-size: 14px;
-}
+  .handbook-contents {
+    position: sticky;
+    top: 56px;
+    align-self: start;
+    max-height: calc(100vh - 72px);
+    overflow-y: auto;
+    font-size: 14px;
+  }
 
-.handbook .handbook-contents h2 {
-  margin: 0 0 8px;
-  font:
-    400 11px system-ui,
-    sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
+  .handbook .handbook-contents h2 {
+    margin: 0 0 8px;
+    font:
+      400 11px system-ui,
+      sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 
-.handbook-contents ul {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0 0 20px;
-  padding: 0;
-  list-style: none;
-}
+  .handbook-contents ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+  }
 
-.handbook-contents ul ul {
-  gap: 2px;
-  margin: 4px 0 6px 12px;
-}
+  .handbook-contents ul ul {
+    gap: 2px;
+    margin: 4px 0 6px 12px;
+  }
 
-.handbook-contents .handbook-terms {
-  font-size: 12.5px;
-}
+  .handbook-contents .handbook-terms {
+    font-size: 12.5px;
+  }
 
-.handbook-contents a {
-  display: block;
-  margin-left: -10px;
-  padding-left: 8px;
-  border-left: 2px solid transparent;
-  color: var(--ink2);
-  text-decoration: none;
-}
+  .handbook-contents a {
+    display: block;
+    margin-left: -10px;
+    padding-left: 8px;
+    border-left: 2px solid transparent;
+    color: var(--ink2);
+    text-decoration: none;
+  }
 
-.handbook-contents a:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
+  .handbook-contents a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
 
-/* The section the reader is in (js/outline.js, page-contents), and the sections that hold it */
-.handbook-contents a[aria-current="location"] {
-  border-left-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
+  /* The section the reader is in (js/outline.js, page-contents), and the sections that hold it */
+  .handbook-contents a[aria-current="location"] {
+    border-left-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
 
-.handbook-contents li:has(a[aria-current="location"]) > a:not([aria-current]) {
-  color: var(--ink);
-  font-weight: 600;
-}
+  .handbook-contents
+    li:has(a[aria-current="location"])
+    > a:not([aria-current]) {
+    color: var(--ink);
+    font-weight: 600;
+  }
 
-.handbook h1 {
-  margin: 0 0 8px;
-  font:
-    600 30px/1.2 Georgia,
-    serif;
-  color: var(--ink);
-}
+  .handbook h1 {
+    margin: 0 0 8px;
+    font:
+      600 30px/1.2 Georgia,
+      serif;
+    color: var(--ink);
+  }
 
-.handbook .api-lead {
-  margin: 0 0 28px;
-  font-size: 16px;
-}
+  .handbook .api-lead {
+    margin: 0 0 28px;
+    font-size: 16px;
+  }
 
-.handbook article h2 {
-  margin: 36px 0 8px;
-  font:
-    600 21px Georgia,
-    serif;
-  color: var(--ink);
-}
+  .handbook article h2 {
+    margin: 36px 0 8px;
+    font:
+      600 21px Georgia,
+      serif;
+    color: var(--ink);
+  }
 
-.api-docs h3 {
-  margin: 24px 0 6px;
-  font-size: 16px;
-  color: var(--ink);
-}
+  .api-docs h3 {
+    margin: 24px 0 6px;
+    font-size: 16px;
+    color: var(--ink);
+  }
 
-/* The sections of a resource: its members and its links */
-.api-docs h4 {
-  margin: 16px 0 4px;
-  font:
-    400 11px system-ui,
-    sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
+  /* The sections of a resource: its members and its links */
+  .api-docs h4 {
+    margin: 16px 0 4px;
+    font:
+      400 11px system-ui,
+      sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 
-.api-docs dt {
-  margin-top: 12px;
-  font-weight: 600;
-  color: var(--ink);
-}
+  .api-docs dt {
+    margin-top: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
 
-.api-docs dd {
-  margin-left: 0;
-}
+  .api-docs dd {
+    margin-left: 0;
+  }
 
-.api-docs dd > p:first-child {
-  margin-top: 0;
-}
+  .api-docs dd > p:first-child {
+    margin-top: 0;
+  }
 
-/* The members of a problem or the parameters of a template: each name beside what it means */
-.api-docs .api-members {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 4px 16px;
-  margin: 8px 0 12px;
-}
+  /* The members of a problem or the parameters of a template: each name beside what it means */
+  .api-docs .api-members {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 16px;
+    margin: 8px 0 12px;
+  }
 
-.api-docs .api-members dt {
-  margin: 0;
-  font:
-    600 13px/1.6 ui-monospace,
-    monospace;
-}
+  .api-docs .api-members dt {
+    margin: 0;
+    font:
+      600 13px/1.6 ui-monospace,
+      monospace;
+  }
 
-.api-docs .api-members ul {
-  margin: 4px 0;
-  padding-left: 18px;
-}
+  .api-docs .api-members ul {
+    margin: 4px 0;
+    padding-left: 18px;
+  }
 
-/* An example (js/examples.js): the request, then tabs of the response's body, its headers and the
+  /* An example (js/examples.js): the request, then tabs of the response's body, its headers and the
  * request as curl. Without the script, the three are one under the other. */
-.api-example {
-  margin: 10px 0 16px;
-  overflow: hidden;
-  border: 1px solid var(--line-faint);
-  border-radius: 6px;
-  background: var(--surface);
-}
+  .api-example {
+    margin: 10px 0 16px;
+    overflow: hidden;
+    border: 1px solid var(--line-faint);
+    border-radius: 6px;
+    background: var(--surface);
+  }
 
-.api-example figcaption {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--line-faint);
-  background: var(--surface2);
-  font:
-    13px ui-monospace,
-    monospace;
-  color: var(--ink);
-}
+  .api-example figcaption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line-faint);
+    background: var(--surface2);
+    font:
+      13px ui-monospace,
+      monospace;
+    color: var(--ink);
+  }
 
-.api-method {
-  padding: 1px 6px;
-  border-radius: 3px;
-  background: var(--accent-fill);
-  color: var(--on-fill);
-  font-weight: 600;
-}
+  .api-method {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--accent-fill);
+    color: var(--on-fill);
+    font-weight: 600;
+  }
 
-.api-path {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+  .api-path {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-.api-status {
-  padding: 1px 6px;
-  border-radius: 3px;
-  background: var(--band);
-  color: var(--accent);
-  white-space: nowrap;
-}
+  .api-status {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--band);
+    color: var(--accent);
+    white-space: nowrap;
+  }
 
-.api-status[data-status^="4"],
-.api-status[data-status^="5"] {
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-}
+  .api-status[data-status^="4"],
+  .api-status[data-status^="5"] {
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+  }
 
-.api-copy {
-  flex: none;
-  padding: 3px 8px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg);
-  color: var(--ink2);
-  font:
-    12px system-ui,
-    sans-serif;
-  cursor: pointer;
-}
+  .api-copy {
+    flex: none;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--ink2);
+    font:
+      12px system-ui,
+      sans-serif;
+    cursor: pointer;
+  }
 
-.api-tabs {
-  display: flex;
-  gap: 2px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--hair);
-  font-size: 13px;
-}
+  .api-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--hair);
+    font-size: 13px;
+  }
 
-.api-tabs button {
-  padding: 7px 10px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  cursor: pointer;
-}
+  .api-tabs button {
+    padding: 7px 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+  }
 
-.api-tabs button[aria-selected="true"] {
-  border-bottom-color: var(--accent);
-  color: var(--ink);
-  font-weight: 600;
-}
+  .api-tabs button[aria-selected="true"] {
+    border-bottom-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
 
-.api-example pre {
-  max-height: 36rem;
-  margin: 0;
-  padding: 14px 16px;
-  overflow: auto;
-  font:
-    13px/1.6 ui-monospace,
-    monospace;
-  color: var(--ink);
-}
+  .api-example pre {
+    max-height: 36rem;
+    margin: 0;
+    padding: 14px 16px;
+    overflow: auto;
+    font:
+      13px/1.6 ui-monospace,
+      monospace;
+    color: var(--ink);
+  }
 
-.api-example pre + pre {
-  border-top: 1px dashed var(--line-faint);
-}
+  .api-example pre + pre {
+    border-top: 1px dashed var(--line-faint);
+  }
 
-.api-example pre[data-tab="curl"] code::before {
-  content: "$ ";
-  color: var(--muted);
-}
+  .api-example pre[data-tab="curl"] code::before {
+    content: "$ ";
+    color: var(--muted);
+  }
 
-/* A fold of an example's body: says what it holds, and opens when pressed */
-.api-fold {
-  padding: 0 6px;
-  border: 1px solid var(--accent-line);
-  border-radius: 10px;
-  background: var(--accent-tint);
-  color: var(--accent);
-  font:
-    12px system-ui,
-    sans-serif;
-  cursor: pointer;
-}
+  /* A fold of an example's body: says what it holds, and opens when pressed */
+  .api-fold {
+    padding: 0 6px;
+    border: 1px solid var(--accent-line);
+    border-radius: 10px;
+    background: var(--accent-tint);
+    color: var(--accent);
+    font:
+      12px system-ui,
+      sans-serif;
+    cursor: pointer;
+  }
 
-/* The tokens of an example, as highlight.js names them (js/examples.js), in the theme's colours: the
+  /* The tokens of an example, as highlight.js names them (js/examples.js), in the theme's colours: the
  * names of JSON's members and of HTTP's headers, strings, numbers and literals, and the command */
-.api-docs .hljs-attr,
-.api-docs .hljs-attribute {
-  color: light-dark(#1d4f91, #8cb8f0);
-}
+  .api-docs .hljs-attr,
+  .api-docs .hljs-attribute {
+    color: light-dark(#1d4f91, #8cb8f0);
+  }
 
-.api-docs .hljs-string {
-  color: var(--accent);
-}
+  .api-docs .hljs-string {
+    color: var(--accent);
+  }
 
-.api-docs .hljs-number,
-.api-docs .hljs-literal {
-  color: light-dark(#8a3c0f, #f0a875);
-}
+  .api-docs .hljs-number,
+  .api-docs .hljs-literal {
+    color: light-dark(#8a3c0f, #f0a875);
+  }
 
-.api-docs .hljs-meta,
-.api-docs .hljs-punctuation {
-  color: var(--muted);
-}
+  .api-docs .hljs-meta,
+  .api-docs .hljs-punctuation {
+    color: var(--muted);
+  }
 
-.api-docs .hljs-built_in,
-.api-docs .hljs-keyword {
-  color: light-dark(#6a2c91, #cfa3f0);
+  .api-docs .hljs-built_in,
+  .api-docs .hljs-keyword {
+    color: light-dark(#6a2c91, #cfa3f0);
+  }
 }

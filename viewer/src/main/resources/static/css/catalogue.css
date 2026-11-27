@@ -3,1821 +3,1823 @@
  * Styles of the catalogue module (catalogue/home.jte, catalogue/version.jte).
  * Includes home search, act masthead, reading card, and search results.
  */
-@keyframes pulse {
-  50% {
-    opacity: 0.4;
+@layer legacy {
+  @keyframes pulse {
+    50% {
+      opacity: 0.4;
+    }
   }
-}
 
-.mono {
-  font-family: ui-monospace, monospace;
-}
+  .mono {
+    font-family: ui-monospace, monospace;
+  }
 
-/* The head of the act's page (catalogue/masthead.jte). It holds the title, the ids and the language
+  /* The head of the act's page (catalogue/masthead.jte). It holds the title, the ids and the language
  * switch. The mode switch is at the right. A double rule is under them. */
-header.mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 12px 24px;
-  padding-bottom: 14px;
-  border-bottom: 3px double var(--ink);
-}
+  header.mast {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px 24px;
+    padding-bottom: 14px;
+    border-bottom: 3px double var(--ink);
+  }
 
-header.mast h1 {
-  margin: 0;
-  font:
-    600 22px/1.25 Georgia,
-    serif;
-  text-wrap: balance;
-}
+  header.mast h1 {
+    margin: 0;
+    font:
+      600 22px/1.25 Georgia,
+      serif;
+    text-wrap: balance;
+  }
 
-.ids {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  align-items: center;
-  margin-top: 8px;
-  font-size: 13.5px;
-}
+  .ids {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 13.5px;
+  }
 
-.ids > a {
-  color: var(--ink2);
-}
+  .ids > a {
+    color: var(--ink2);
+  }
 
-details.lang {
-  position: relative;
-}
+  details.lang {
+    position: relative;
+  }
 
-details.lang summary {
-  padding: 1px 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  font-size: 13px;
-  list-style: none;
-  cursor: pointer;
-}
+  details.lang summary {
+    padding: 1px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    font-size: 13px;
+    list-style: none;
+    cursor: pointer;
+  }
 
-details.lang .text-label {
-  color: var(--muted);
-}
+  details.lang .text-label {
+    color: var(--muted);
+  }
 
-details.lang summary::-webkit-details-marker {
-  display: none;
-}
+  details.lang summary::-webkit-details-marker {
+    display: none;
+  }
 
-details.lang .menu {
-  position: absolute;
-  z-index: 40;
-  top: 28px;
-  left: 0;
-  width: 320px;
-  padding: 8px 10px;
-  border: 1px solid var(--ink);
-  background: var(--bg);
-  box-shadow: 0 4px 14px var(--shadow);
-  font-size: 13px;
-}
+  details.lang .menu {
+    position: absolute;
+    z-index: 40;
+    top: 28px;
+    left: 0;
+    width: 320px;
+    padding: 8px 10px;
+    border: 1px solid var(--ink);
+    background: var(--bg);
+    box-shadow: 0 4px 14px var(--shadow);
+    font-size: 13px;
+  }
 
-details.lang .menu p {
-  margin: 0 0 6px;
-  color: var(--muted);
-}
+  details.lang .menu p {
+    margin: 0 0 6px;
+    color: var(--muted);
+  }
 
-details.lang ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+  details.lang ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-details.lang [aria-current] {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
+  details.lang [aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
 
-/* A language that a version on the page is not in. It stays in place in grey, and its hover says
+  /* A language that a version on the page is not in. It stays in place in grey, and its hover says
  * why. */
-details.lang .missing {
-  color: var(--disabled);
-  cursor: default;
-}
+  details.lang .missing {
+    color: var(--disabled);
+    cursor: default;
+  }
 
-nav.mode {
-  display: flex;
-  border: 1px solid var(--ink);
-  font-size: 14px;
-}
+  nav.mode {
+    display: flex;
+    border: 1px solid var(--ink);
+    font-size: 14px;
+  }
 
-nav.mode > * {
-  padding: 8px 18px;
-}
+  nav.mode > * {
+    padding: 8px 18px;
+  }
 
-nav.mode > * + * {
-  border-left: 1px solid var(--ink);
-}
+  nav.mode > * + * {
+    border-left: 1px solid var(--ink);
+  }
 
-nav.mode a {
-  color: var(--ink);
-  text-decoration: none;
-}
+  nav.mode a {
+    color: var(--ink);
+    text-decoration: none;
+  }
 
-nav.mode a:hover {
-  background: var(--hover);
-}
+  nav.mode a:hover {
+    background: var(--hover);
+  }
 
-/* The current mode is not a link. It has the plain cursor, not the cursor for text. */
-nav.mode [aria-current] {
-  background: var(--ink);
-  color: var(--bg);
-  cursor: default;
-}
+  /* The current mode is not a link. It has the plain cursor, not the cursor for text. */
+  nav.mode [aria-current] {
+    background: var(--ink);
+    color: var(--bg);
+    cursor: default;
+  }
 
-nav.mode [aria-disabled] {
-  color: var(--disabled);
-  cursor: default;
-}
+  nav.mode [aria-disabled] {
+    color: var(--disabled);
+    cursor: default;
+  }
 
-/* The Reading card (catalogue/reading.jte). It shows the version, its period and what made it.
+  /* The Reading card (catalogue/reading.jte). It shows the version, its period and what made it.
  * Where the text is not the law on the day, an amber warning says why. The card also holds the
  * date form. */
-section.selection {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line-faint);
-}
+  section.selection {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line-faint);
+  }
 
-/* Read mode. The card is at the left. The comparison with the version before is beside it. */
-section.selection:not(.compare) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: center;
-}
+  /* Read mode. The card is at the left. The comparison with the version before is beside it. */
+  section.selection:not(.compare) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+  }
 
-a.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  color: var(--ink);
-  font-size: 13.5px;
-  text-decoration: none;
-}
+  a.button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    color: var(--ink);
+    font-size: 13.5px;
+    text-decoration: none;
+  }
 
-a.button:hover {
-  border-color: var(--ink);
-}
+  a.button:hover {
+    border-color: var(--ink);
+  }
 
-/* Compare. The section shows the heading, the form with the two days, and one line with the
+  /* Compare. The section shows the heading, the form with the two days, and one line with the
  * amending acts between the days. */
-section.selection.compare {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
-}
+  section.selection.compare {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
 
-section.selection.compare h2 {
-  margin: 0;
-  font:
-    600 20px Georgia,
-    serif;
-  color: var(--ink);
-}
+  section.selection.compare h2 {
+    margin: 0;
+    font:
+      600 20px Georgia,
+      serif;
+    color: var(--ink);
+  }
 
-section.selection.compare p {
-  margin: 0;
-  color: var(--ink2);
-  font-size: 13.5px;
-}
+  section.selection.compare p {
+    margin: 0;
+    color: var(--ink2);
+    font-size: 13.5px;
+  }
 
-section.selection.compare p b {
-  color: var(--ink);
-}
+  section.selection.compare p b {
+    color: var(--ink);
+  }
 
-section.selection.compare a {
-  color: var(--accent);
-}
+  section.selection.compare a {
+    color: var(--accent);
+  }
 
-/* The steps between the two days of the comparison of one provision. One line is for one change,
+  /* The steps between the two days of the comparison of one provision. One line is for one change,
  * as in the history of a provision on Read. An amber bar: the change does not apply on the later
  * day. */
-.compare-steps {
-  max-width: 60rem;
-  margin: 24px 0;
-  font-size: 13.5px;
-  color: var(--ink2);
-}
+  .compare-steps {
+    max-width: 60rem;
+    margin: 24px 0;
+    font-size: 13.5px;
+    color: var(--ink2);
+  }
 
-.compare-steps h2 {
-  margin: 0 0 6px;
-  font-size: 14px;
-  color: var(--ink);
-}
+  .compare-steps h2 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--ink);
+  }
 
-.compare-steps ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+  .compare-steps ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-.compare-steps li {
-  margin: 4px 0;
-  padding-left: 10px;
-  border-left: 3px solid transparent;
-}
+  .compare-steps li {
+    margin: 4px 0;
+    padding-left: 10px;
+    border-left: 3px solid transparent;
+  }
 
-.compare-steps li.warn {
-  border-left-color: var(--warn-stripe);
-}
+  .compare-steps li.warn {
+    border-left-color: var(--warn-stripe);
+  }
 
-.compare-steps li.unknown {
-  border-left: 3px dashed var(--line-strong);
-}
+  .compare-steps li.unknown {
+    border-left: 3px dashed var(--line-strong);
+  }
 
-.compare-steps a {
-  color: var(--accent);
-}
+  .compare-steps a {
+    color: var(--accent);
+  }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-  color: var(--ink2);
-}
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    color: var(--ink2);
+  }
 
-.card-kind {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
+  .card-kind {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 
-/* The day or date a card is about: its headline. */
-.card .card-day {
-  font:
-    600 20px Georgia,
-    serif;
-  color: var(--ink);
-}
+  /* The day or date a card is about: its headline. */
+  .card .card-day {
+    font:
+      600 20px Georgia,
+      serif;
+    color: var(--ink);
+  }
 
-/* The consolidated CELEX of a card's version: small, a quiet link to EUR-Lex, with a copy button. */
-.card .card-celex {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--muted);
-}
+  /* The consolidated CELEX of a card's version: small, a quiet link to EUR-Lex, with a copy button. */
+  .card .card-celex {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
 
-.card .card-celex a {
-  color: inherit;
-  text-decoration: none;
-}
+  .card .card-celex a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-.card .card-celex a:hover {
-  text-decoration: underline;
-}
+  .card .card-celex a:hover {
+    text-decoration: underline;
+  }
 
-.card b {
-  color: var(--ink);
-}
+  .card b {
+    color: var(--ink);
+  }
 
-/* The status lines on the Reading card: where the text is not the law on the day. One line is for
+  /* The status lines on the Reading card: where the text is not the law on the day. One line is for
  * one act. They are words of the viewer, in ink. Amber is only in the text, on a change that does
  * not apply on the day. */
-.status-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 6px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 1.45;
-}
+  .status-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.45;
+  }
 
-.status-lines p {
-  margin: 0;
-}
+  .status-lines p {
+    margin: 0;
+  }
 
-.status-lines a {
-  color: var(--accent);
-}
+  .status-lines a {
+    color: var(--accent);
+  }
 
-.status-lines details {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+  .status-lines details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
 
-.status-lines summary {
-  width: fit-content;
-  color: var(--accent);
-  cursor: pointer;
-}
+  .status-lines summary {
+    width: fit-content;
+    color: var(--accent);
+    cursor: pointer;
+  }
 
-.status-lines details[open] > summary {
-  display: none;
-}
+  .status-lines details[open] > summary {
+    display: none;
+  }
 
-.status-lines details > p {
-  margin-top: 6px;
-}
+  .status-lines details > p {
+    margin-top: 6px;
+  }
 
-/* A prospective amendment, a change that the text has and that does not apply on the day
+  /* A prospective amendment, a change that the text has and that does not apply on the day
  * (js/divergence-notes.js): a dashed amber bar beside its occurrence, and a short divergence note
  * at its side with the act. */
-.content .not-applying {
-  position: relative;
-  margin-left: -21px;
-  padding-left: 18px;
-  border-left: 3px dashed var(--warn-stripe);
-}
+  .content .not-applying {
+    position: relative;
+    margin-left: -21px;
+    padding-left: 18px;
+    border-left: 3px dashed var(--warn-stripe);
+  }
 
-/* The divergence notes need room beside the text. */
-.outlined:has(> divergence-notes > .prospective-note) {
-  padding-right: 15rem;
-}
+  /* The divergence notes need room beside the text. */
+  .outlined:has(> divergence-notes > .prospective-note) {
+    padding-right: 15rem;
+  }
 
-.content .prospective-note {
-  position: absolute;
-  top: 0;
-  left: calc(100% + 24px);
-  width: 12rem;
-  margin: 0;
-  color: var(--warn-ink);
-  font:
-    12.5px/1.4 system-ui,
-    sans-serif;
-}
+  .content .prospective-note {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 24px);
+    width: 12rem;
+    margin: 0;
+    color: var(--warn-ink);
+    font:
+      12.5px/1.4 system-ui,
+      sans-serif;
+  }
 
-.content .prospective-note a {
-  color: inherit;
-  font-weight: 600;
-}
+  .content .prospective-note a {
+    color: inherit;
+    font-weight: 600;
+  }
 
-/* A pending amendment, a change that the text does not show: one divergence note at its place. It
+  /* A pending amendment, a change that the text does not show: one divergence note at its place. It
  * is grey with a broken outline, not amber, because it has a different meaning. */
-.content .pending-note {
-  width: fit-content;
-  max-width: 42.5rem;
-  margin: 10px 0;
-  padding: 4px 10px;
-  border: 1px dashed var(--muted);
-  border-radius: 3px;
-  color: var(--ink);
-  font:
-    13px/1.45 system-ui,
-    sans-serif;
-}
+  .content .pending-note {
+    width: fit-content;
+    max-width: 42.5rem;
+    margin: 10px 0;
+    padding: 4px 10px;
+    border: 1px dashed var(--muted);
+    border-radius: 3px;
+    color: var(--ink);
+    font:
+      13px/1.45 system-ui,
+      sans-serif;
+  }
 
-.content .pending-note-kind {
-  font-weight: 600;
-}
+  .content .pending-note-kind {
+    font-weight: 600;
+  }
 
-.content .pending-note a {
-  color: var(--accent);
-}
+  .content .pending-note a {
+    color: var(--accent);
+  }
 
-/* The history of a provision, under the provision: the acts that changed it. These are words of
+  /* The history of a provision, under the provision: the acts that changed it. These are words of
  * the viewer, so the box has the type of the viewer, not of the legal text. */
-.content .provision-history {
-  max-width: 42.5rem;
-  margin: 8px 0 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--ink);
-  font:
-    13px/1.5 system-ui,
-    sans-serif;
-  text-align: left;
-}
+  .content .provision-history {
+    max-width: 42.5rem;
+    margin: 8px 0 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font:
+      13px/1.5 system-ui,
+      sans-serif;
+    text-align: left;
+  }
 
-.content .provision-history p {
-  margin: 0 0 6px;
-}
+  .content .provision-history p {
+    margin: 0 0 6px;
+  }
 
-.content .provision-history p:last-child {
-  margin-bottom: 0;
-}
+  .content .provision-history p:last-child {
+    margin-bottom: 0;
+  }
 
-.content .provision-history ul {
-  margin: 0 0 8px;
-  padding: 0;
-  list-style: none;
-}
+  .content .provision-history ul {
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+  }
 
-.content .provision-history li {
-  margin: 4px 0;
-  padding-left: 10px;
-  border-left: 3px solid transparent;
-}
+  .content .provision-history li {
+    margin: 4px 0;
+    padding-left: 10px;
+    border-left: 3px solid transparent;
+  }
 
-.content .provision-history li.warn {
-  border-left-color: var(--warn-stripe);
-}
+  .content .provision-history li.warn {
+    border-left-color: var(--warn-stripe);
+  }
 
-.content .provision-history li.unknown {
-  border-left: 3px dashed var(--line-strong);
-}
+  .content .provision-history li.unknown {
+    border-left: 3px dashed var(--line-strong);
+  }
 
-.content .provision-history a {
-  color: var(--accent);
-}
+  .content .provision-history a {
+    color: var(--accent);
+  }
 
-/* The sign that opens the history of a provision that has no ▼ tag. It is hollow, and it is in
+  /* The sign that opens the history of a provision that has no ▼ tag. It is hollow, and it is in
  * the place of the tag: in the margin beside the number of the occurrence. */
-.content .occurrence > .provision-link {
-  position: absolute;
-  left: -1.45rem;
-  top: 0.15em;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font:
-    0.7em/1.4 system-ui,
-    sans-serif;
-  cursor: pointer;
-}
+  .content .occurrence > .provision-link {
+    position: absolute;
+    left: -1.45rem;
+    top: 0.15em;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font:
+      0.7em/1.4 system-ui,
+      sans-serif;
+    cursor: pointer;
+  }
 
-/* On Read, the ▼ tag and the ▽ sign are links to the history of a provision, so they have the
+  /* On Read, the ▼ tag and the ▽ sign are links to the history of a provision, so they have the
  * colour of a link. */
-.content .tag::before {
-  color: var(--accent);
-}
+  .content .tag::before {
+    color: var(--accent);
+  }
 
-.content .provision-link:hover,
-.content .provision-link:focus-visible,
-.content .tag:hover::before,
-.content .tag:focus-visible::before {
-  color: var(--accent-hover);
-}
+  .content .provision-link:hover,
+  .content .provision-link:focus-visible,
+  .content .tag:hover::before,
+  .content .tag:focus-visible::before {
+    color: var(--accent-hover);
+  }
 
-/* The change that the history of a provision links to, on the page of an amending act. The
+  /* The change that the history of a provision links to, on the page of an amending act. The
  * outline is as wide as the change, not as wide as the page. */
-.changes-list li:target {
-  width: fit-content;
-  max-width: 100%;
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
-  border-radius: 2px;
-  scroll-margin-top: 5rem;
-}
+  .changes-list li:target {
+    width: fit-content;
+    max-width: 100%;
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+    border-radius: 2px;
+    scroll-margin-top: 5rem;
+  }
 
-/* The dots of the outline: amber for a part with a prospective amendment, hollow for a part with a
+  /* The dots of the outline: amber for a part with a prospective amendment, hollow for a part with a
  * pending amendment. */
-nav.outline a.has-prospective::after,
-nav.outline a.has-pending::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin: 0 4px;
-  border-radius: 50%;
-  vertical-align: middle;
-}
+  nav.outline a.has-prospective::after,
+  nav.outline a.has-pending::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin: 0 4px;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
 
-nav.outline a.has-prospective::after {
-  background: var(--warn-stripe);
-}
+  nav.outline a.has-prospective::after {
+    background: var(--warn-stripe);
+  }
 
-nav.outline a.has-pending::before {
-  border: 1px solid var(--ink);
-}
+  nav.outline a.has-pending::before {
+    border: 1px solid var(--ink);
+  }
 
-form.on {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  margin-top: 8px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
+  form.on {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
 
-form.on input,
-form.on button {
-  min-height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-}
+  form.on input,
+  form.on button {
+    min-height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+  }
 
-form.on button {
-  padding: 0 12px;
-  cursor: pointer;
-}
+  form.on button {
+    padding: 0 12px;
+    cursor: pointer;
+  }
 
-/* The day control (catalogue/day.jte, daypicker.js): one field that sets the day of a page, or its
+  /* The day control (catalogue/day.jte, daypicker.js): one field that sets the day of a page, or its
  * two days, and a calendar of one month. Without scripts, the date boxes and Go of the form show.
  * A dot marks a day with a change. The day of the page is filled. With two days, the first day has
  * an outline, and the days between the two have no shade. */
-day-picker {
-  position: relative;
-  display: inline-block;
-}
+  day-picker {
+    position: relative;
+    display: inline-block;
+  }
 
-day-picker.ready form > input[type="date"],
-day-picker.ready form > button,
-day-picker.ready form > label ~ label {
-  display: none;
-}
+  day-picker.ready form > input[type="date"],
+  day-picker.ready form > button,
+  day-picker.ready form > label ~ label {
+    display: none;
+  }
 
-.day-field {
-  display: inline-flex;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  background: var(--bg);
-}
+  .day-field {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--bg);
+  }
 
-.day-field:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
+  .day-field:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
 
-form.on .day-text {
-  width: 11.5em;
-  min-height: 32px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: 14px;
-}
+  form.on .day-text {
+    width: 11.5em;
+    min-height: 32px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 14px;
+  }
 
-form.on .day-text[readonly] {
-  width: 19em;
-  cursor: pointer;
-}
+  form.on .day-text[readonly] {
+    width: 19em;
+    cursor: pointer;
+  }
 
-.day-text[aria-invalid="true"] {
-  text-decoration: underline wavy var(--warn-stripe);
-}
+  .day-text[aria-invalid="true"] {
+    text-decoration: underline wavy var(--warn-stripe);
+  }
 
-.day-field .day-open {
-  display: block;
-  width: 34px;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 0 3px 3px 0;
-  background: var(--surface2);
-}
+  .day-field .day-open {
+    display: block;
+    width: 34px;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0 3px 3px 0;
+    background: var(--surface2);
+  }
 
-.day-open::before {
-  content: "";
-  display: block;
-  width: 14px;
-  height: 12px;
-  margin: 0 auto;
-  border: 2px solid var(--ink);
-  border-top-width: 4px;
-  border-radius: 2px;
-  box-sizing: border-box;
-}
+  .day-open::before {
+    content: "";
+    display: block;
+    width: 14px;
+    height: 12px;
+    margin: 0 auto;
+    border: 2px solid var(--ink);
+    border-top-width: 4px;
+    border-radius: 2px;
+    box-sizing: border-box;
+  }
 
-.day-open[aria-expanded="true"] {
-  background: var(--accent-tint);
-}
+  .day-open[aria-expanded="true"] {
+    background: var(--accent-tint);
+  }
 
-.day-panel {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 6px);
-  left: 0;
-  display: grid;
-  gap: 10px;
-  width: min(340px, calc(100vw - 32px));
-  padding: 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--ink);
-  font-size: 13.5px;
-  box-shadow: 0 6px 20px var(--shadow);
-}
+  .day-panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    left: 0;
+    display: grid;
+    gap: 10px;
+    width: min(340px, calc(100vw - 32px));
+    padding: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13.5px;
+    box-shadow: 0 6px 20px var(--shadow);
+  }
 
-.day-panel button,
-.day-panel select,
-.day-panel input {
-  min-height: 34px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-}
+  .day-panel button,
+  .day-panel select,
+  .day-panel input {
+    min-height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+  }
 
-.day-panel button {
-  cursor: pointer;
-}
+  .day-panel button {
+    cursor: pointer;
+  }
 
-.day-mode {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--ink);
-  border-radius: 3px;
-  overflow: hidden;
-}
+  .day-mode {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    overflow: hidden;
+  }
 
-.day-mode button {
-  border: 0;
-  border-radius: 0;
-}
+  .day-mode button {
+    border: 0;
+    border-radius: 0;
+  }
 
-.day-mode button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 600;
-}
+  .day-mode button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
 
-.day-ends {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
+  .day-ends {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
 
-.day-ends label {
-  display: grid;
-  gap: 3px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
+  .day-ends label {
+    display: grid;
+    gap: 3px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
 
-.day-ends input {
-  min-width: 0;
-  padding: 0 8px;
-}
+  .day-ends input {
+    min-width: 0;
+    padding: 0 8px;
+  }
 
-.day-ends label.active {
-  color: var(--accent);
-}
+  .day-ends label.active {
+    color: var(--accent);
+  }
 
-.day-ends label.active input {
-  border-color: var(--accent-fill);
-  box-shadow: inset 0 0 0 1px var(--accent-fill);
-}
+  .day-ends label.active input {
+    border-color: var(--accent-fill);
+    box-shadow: inset 0 0 0 1px var(--accent-fill);
+  }
 
-.day-head {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: space-between;
-}
+  .day-head {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+  }
 
-.day-head button {
-  width: 34px;
-}
+  .day-head button {
+    width: 34px;
+  }
 
-.day-head select {
-  padding: 0 6px;
-  font-weight: 600;
-}
+  .day-head select {
+    padding: 0 6px;
+    font-weight: 600;
+  }
 
-.day-days {
-  position: relative;
-}
+  .day-days {
+    position: relative;
+  }
 
-.day-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
-}
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
 
-.day-grid .weekday {
-  padding-bottom: 2px;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-align: center;
-}
+  .day-grid .weekday {
+    padding-bottom: 2px;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+  }
 
-.day-grid button {
-  position: relative;
-  min-height: 38px;
-  padding: 0 0 6px;
-  border-color: transparent;
-}
+  .day-grid button {
+    position: relative;
+    min-height: 38px;
+    padding: 0 0 6px;
+    border-color: transparent;
+  }
 
-.day-grid button:hover {
-  border-color: var(--line-strong);
-}
+  .day-grid button:hover {
+    border-color: var(--line-strong);
+  }
 
-.day-grid button.dot::after {
-  content: "";
-  position: absolute;
-  bottom: 5px;
-  left: calc(50% - 3px);
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentcolor;
-}
+  .day-grid button.dot::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentcolor;
+  }
 
-.day-grid button.other {
-  border: 2px solid var(--accent-fill);
-  font-weight: 600;
-}
+  .day-grid button.other {
+    border: 2px solid var(--accent-fill);
+    font-weight: 600;
+  }
 
-.day-grid button.chosen {
-  border-color: var(--accent-fill);
-  background: var(--accent-fill);
-  color: var(--on-fill);
-  font-weight: 700;
-}
+  .day-grid button.chosen {
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+    color: var(--on-fill);
+    font-weight: 700;
+  }
 
-.day-tip {
-  position: absolute;
-  z-index: 2;
-  display: grid;
-  gap: 2px;
-  width: 240px;
-  padding: 8px 10px;
-  border-radius: 4px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 12.5px;
-  line-height: 1.4;
-  pointer-events: none;
-}
+  .day-tip {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 2px;
+    width: 240px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 12.5px;
+    line-height: 1.4;
+    pointer-events: none;
+  }
 
-.day-tip[hidden] {
-  display: none;
-}
+  .day-tip[hidden] {
+    display: none;
+  }
 
-.day-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
+  .day-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
 
-.day-foot .link {
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  text-decoration: underline;
-}
+  .day-foot .link {
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    text-decoration: underline;
+  }
 
-.day-foot .link:disabled {
-  color: var(--muted);
-  text-decoration: none;
-  cursor: default;
-}
+  .day-foot .link:disabled {
+    color: var(--muted);
+    text-decoration: none;
+    cursor: default;
+  }
 
-.day-foot .day-show {
-  padding: 0 16px;
-  border-color: var(--accent-fill);
-  background: var(--accent-fill);
-  color: var(--on-fill);
-  font-weight: 600;
-}
+  .day-foot .day-show {
+    padding: 0 16px;
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+    color: var(--on-fill);
+    font-weight: 600;
+  }
 
-.day-error {
-  margin: 0;
-  color: var(--warn-ink);
-}
+  .day-error {
+    margin: 0;
+    color: var(--warn-ink);
+  }
 
-/* The home page (catalogue/home.jte). It shows the name of the viewer, the Find an act box and the
+  /* The home page (catalogue/home.jte). It shows the name of the viewer, the Find an act box and the
  * results of a search. Three paragraphs about the viewer come after them. */
-.home {
-  max-width: 1120px;
-  margin-inline: auto;
-}
+  .home {
+    max-width: 1120px;
+    margin-inline: auto;
+  }
 
-.home-mast {
-  padding: 12px 0 18px;
-  border-bottom: 3px double var(--ink);
-}
+  .home-mast {
+    padding: 12px 0 18px;
+    border-bottom: 3px double var(--ink);
+  }
 
-.home-mast .home-name {
-  margin: 0;
-  font:
-    600 34px/1.1 Georgia,
-    serif;
-}
+  .home-mast .home-name {
+    margin: 0;
+    font:
+      600 34px/1.1 Georgia,
+      serif;
+  }
 
-.home-mast p {
-  max-width: 44rem;
-  margin: 6px 0 0;
-  color: var(--ink2);
-  font-size: 15.5px;
-}
+  .home-mast p {
+    max-width: 44rem;
+    margin: 6px 0 0;
+    color: var(--ink2);
+    font-size: 15.5px;
+  }
 
-form.find-act {
-  margin: 26px 0 0;
-}
+  form.find-act {
+    margin: 26px 0 0;
+  }
 
-form.find-act label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
+  form.find-act label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 
-form.find-act .field {
-  display: flex;
-  max-width: 760px;
-}
+  form.find-act .field {
+    display: flex;
+    max-width: 760px;
+  }
 
-form.find-act input {
-  flex: 1;
-  min-width: 0;
-  min-height: 52px;
-  padding: 0 14px;
-  border: 2px solid var(--ink);
-  border-right: 0;
-  border-radius: 3px 0 0 3px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: 18px;
-}
+  form.find-act input {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 14px;
+    border: 2px solid var(--ink);
+    border-right: 0;
+    border-radius: 3px 0 0 3px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 18px;
+  }
 
-form.find-act button {
-  padding: 0 22px;
-  border: 2px solid var(--ink);
-  border-radius: 0 3px 3px 0;
-  background: var(--ink);
-  color: var(--bg);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-}
+  form.find-act button {
+    padding: 0 22px;
+    border: 2px solid var(--ink);
+    border-radius: 0 3px 3px 0;
+    background: var(--ink);
+    color: var(--bg);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+  }
 
-form.find-act .ex {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
+  form.find-act .ex {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
 
-form.find-act .ex a {
-  margin: 0 4px;
-  font:
-    12.5px ui-monospace,
-    monospace;
-}
+  form.find-act .ex a {
+    margin: 0 4px;
+    font:
+      12.5px ui-monospace,
+      monospace;
+  }
 
-.home .none {
-  margin: 24px 0 0;
-  color: var(--ink2);
-}
+  .home .none {
+    margin: 24px 0 0;
+    color: var(--ink2);
+  }
 
-/* While a page looks an act up at the Publications Office: the home page, and an act's page that
+  /* While a page looks an act up at the Publications Office: the home page, and an act's page that
  * waits for the act (catalogue/actlookup.jte). A dot pulses before the line. After 15 s, a second
  * line says that the Publications Office is slow. */
-.looking > .none::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 10px;
-  border-radius: 50%;
-  background: var(--accent-line);
-  vertical-align: 1px;
-  animation: pulse 1.2s ease-in-out infinite;
-}
-
-.looking > .slow {
-  margin: 6px 0 0 18px;
-  color: var(--ink3);
-  visibility: hidden;
-  animation: slow 0s 15s forwards;
-}
-
-@keyframes slow {
-  to {
-    visibility: visible;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
   .looking > .none::before {
-    animation: none;
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--accent-line);
+    vertical-align: 1px;
+    animation: pulse 1.2s ease-in-out infinite;
   }
-}
 
-/* An act's page while the viewer looks the act up (catalogue/actlookup.jte), and the page that says
+  .looking > .slow {
+    margin: 6px 0 0 18px;
+    color: var(--ink3);
+    visibility: hidden;
+    animation: slow 0s 15s forwards;
+  }
+
+  @keyframes slow {
+    to {
+      visibility: visible;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .looking > .none::before {
+      animation: none;
+    }
+  }
+
+  /* An act's page while the viewer looks the act up (catalogue/actlookup.jte), and the page that says
  * no act has its address (catalogue/nosuchact.jte). */
-.act-lookup {
-  max-width: 1120px;
-  margin-inline: auto;
-  padding: 24px 0 32px;
-}
+  .act-lookup {
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 24px 0 32px;
+  }
 
-.act-lookup .looking > .none {
-  margin: 0;
-  color: var(--ink2);
-}
+  .act-lookup .looking > .none {
+    margin: 0;
+    color: var(--ink2);
+  }
 
-.results-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px 20px;
-  margin: 34px 0 0;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--ink);
-}
+  .results-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 20px;
+    margin: 34px 0 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--ink);
+  }
 
-.results-head h2 {
-  margin: 0;
-  font:
-    600 21px Georgia,
-    serif;
-}
+  .results-head h2 {
+    margin: 0;
+    font:
+      600 21px Georgia,
+      serif;
+  }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
 
-.filters a {
-  padding: 2px 10px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  color: var(--ink);
-  font-size: 13px;
-  text-decoration: none;
-}
+  .filters a {
+    padding: 2px 10px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--ink);
+    font-size: 13px;
+    text-decoration: none;
+  }
 
-.filters a[aria-current] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-}
+  .filters a[aria-current] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
 
-.result {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  border-bottom: 1px solid var(--hair);
-}
+  .result {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    border-bottom: 1px solid var(--hair);
+  }
 
-.result:hover {
-  background: var(--chg-tint);
-}
+  .result:hover {
+    background: var(--chg-tint);
+  }
 
-.result > * {
-  padding: 12px 14px;
-}
+  .result > * {
+    padding: 12px 14px;
+  }
 
-.result > * + * {
-  border-left: 1px solid var(--hair);
-}
+  .result > * + * {
+    border-left: 1px solid var(--hair);
+  }
 
-.result .cx {
-  font:
-    600 12.5px ui-monospace,
-    monospace;
-}
+  .result .cx {
+    font:
+      600 12.5px ui-monospace,
+      monospace;
+  }
 
-.result .cx .k {
-  display: block;
-  color: var(--muted);
-  font:
-    400 11.5px system-ui,
-    sans-serif;
-}
+  .result .cx .k {
+    display: block;
+    color: var(--muted);
+    font:
+      400 11.5px system-ui,
+      sans-serif;
+  }
 
-.result .t > a:first-child,
-.result .t .head {
-  color: var(--ink);
-  font:
-    600 17px/1.35 Georgia,
-    serif;
-  text-decoration: none;
-}
+  .result .t > a:first-child,
+  .result .t .head {
+    color: var(--ink);
+    font:
+      600 17px/1.35 Georgia,
+      serif;
+    text-decoration: none;
+  }
 
-.result .t > a:first-child:hover {
-  text-decoration: underline;
-}
+  .result .t > a:first-child:hover {
+    text-decoration: underline;
+  }
 
-.result .t p {
-  margin: 2px 0 0;
-  color: var(--ink2);
-  font:
-    15px/1.45 Georgia,
-    serif;
-}
+  .result .t p {
+    margin: 2px 0 0;
+    color: var(--ink2);
+    font:
+      15px/1.45 Georgia,
+      serif;
+  }
 
-.result .t .to {
-  display: block;
-  width: fit-content;
-  margin-top: 4px;
-  font-size: 12.5px;
-  text-decoration: none;
-}
+  .result .t .to {
+    display: block;
+    width: fit-content;
+    margin-top: 4px;
+    font-size: 12.5px;
+    text-decoration: none;
+  }
 
-.result .t .to:hover {
-  text-decoration: underline;
-}
+  .result .t .to:hover {
+    text-decoration: underline;
+  }
 
-.more {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 20px;
-  padding: 12px 0 0;
-  color: var(--muted);
-  font-size: 13.5px;
-}
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+    padding: 12px 0 0;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
 
-.more .pages {
-  display: flex;
-  gap: 16px;
-}
+  .more .pages {
+    display: flex;
+    gap: 16px;
+  }
 
-.about {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 28px;
-  margin: 44px 0 60px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line-faint);
-  color: var(--ink2);
-  font-size: 14px;
-}
+  .about {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 28px;
+    margin: 44px 0 60px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-faint);
+    color: var(--ink2);
+    font-size: 14px;
+  }
 
-.about h3 {
-  margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
+  .about h3 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 
-.about p {
-  margin: 0;
-}
+  .about p {
+    margin: 0;
+  }
 
-/* The footer of the home page: "About · Privacy · API". */
-.home-foot {
-  margin: -36px 0 40px;
-  color: var(--muted);
-  font-size: 13px;
-}
+  /* The footer of the home page: "About · Privacy · API". */
+  .home-foot {
+    margin: -36px 0 40px;
+    color: var(--muted);
+    font-size: 13px;
+  }
 
-/* The wording is the same on the two days of the comparison. */
-.same-version {
-  margin: 24px 0;
-}
+  /* The wording is the same on the two days of the comparison. */
+  .same-version {
+    margin: 24px 0;
+  }
 
-.same-version .actions {
-  display: flex;
-  gap: 8px;
-}
+  .same-version .actions {
+    display: flex;
+    gap: 8px;
+  }
 
-/* The title of the act in English. The first line goes up to its date. The rest of the title is
+  /* The title of the act in English. The first line goes up to its date. The rest of the title is
  * under it. */
-.mast .subject {
-  margin: 4px 0 0;
-  max-width: 60rem;
-  color: var(--ink3);
-  font-size: 15px;
-  line-height: 1.4;
-}
+  .mast .subject {
+    margin: 4px 0 0;
+    max-width: 60rem;
+    color: var(--ink3);
+    font-size: 15px;
+    line-height: 1.4;
+  }
 
-/* The links to the act on EUR-Lex. They are quiet, with a small ↗. */
-.ids a.quiet {
-  color: var(--muted);
-  text-decoration: none;
-}
+  /* The links to the act on EUR-Lex. They are quiet, with a small ↗. */
+  .ids a.quiet {
+    color: var(--muted);
+    text-decoration: none;
+  }
 
-.ids a.quiet:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
+  .ids a.quiet:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
 
-.ids a.quiet span {
-  font-size: 0.85em;
-}
+  .ids a.quiet span {
+    font-size: 0.85em;
+  }
 
-/*
+  /*
  * Styles of async preparation and loading states (catalogue/preparing.jte).
  * Includes progress indicators, failure diagnostics, and skeleton loaders.
  */
-/* The act's page while the act is prepared (catalogue/preparing.jte). It shows the progress panel.
+  /* The act's page while the act is prepared (catalogue/preparing.jte). It shows the progress panel.
  * What is already known about the act is beside it. */
-.preparing {
-  display: grid;
-  grid-template-columns: minmax(0, 42.5rem) 16rem;
-  gap: 32px;
-  padding: 20px 0 32px;
-}
-
-.preparing .panel {
-  padding: 18px 22px;
-  border: 1px solid var(--line-faint);
-  background: var(--surface);
-}
-
-.preparing h2 {
-  margin: 0 0 8px;
-  font:
-    600 17px Georgia,
-    serif;
-}
-
-.preparing .panel > p {
-  max-width: 65ch;
-  margin: 0 0 14px;
-}
-
-.preparing .waiting {
-  margin: 0;
-  padding: 10px 12px;
-  border-left: 3px solid var(--line-strong);
-  background: var(--bg);
-}
-
-.preparing .waiting p {
-  margin: 0;
-}
-
-.preparing .waiting .aside {
-  display: block;
-  margin-top: 6px;
-  color: var(--muted);
-  font-style: italic;
-  transition: opacity 0.4s ease;
-}
-
-.preparing .waiting .aside.turning {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .preparing .waiting .aside {
-    transition: none;
+  .preparing {
+    display: grid;
+    grid-template-columns: minmax(0, 42.5rem) 16rem;
+    gap: 32px;
+    padding: 20px 0 32px;
   }
-}
 
-.preparing .progress-phases {
-  margin: 0;
-  padding-left: 1.4em;
-}
+  .preparing .panel {
+    padding: 18px 22px;
+    border: 1px solid var(--line-faint);
+    background: var(--surface);
+  }
 
-.preparing .progress-phases p {
-  margin: 4px 0;
-  color: var(--muted);
-  font-size: 14px;
-}
+  .preparing h2 {
+    margin: 0 0 8px;
+    font:
+      600 17px Georgia,
+      serif;
+  }
 
-.preparing .progress-phases li + li {
-  margin-top: 10px;
-}
+  .preparing .panel > p {
+    max-width: 65ch;
+    margin: 0 0 14px;
+  }
 
-/* A phase that is done, or still to come, is quieter than the phase that runs. */
-.preparing .progress-phases li.done strong::after {
-  content: " ✓";
-  color: var(--accent);
-}
+  .preparing .waiting {
+    margin: 0;
+    padding: 10px 12px;
+    border-left: 3px solid var(--line-strong);
+    background: var(--bg);
+  }
 
-.preparing progress {
-  width: 100%;
-  height: 8px;
-  margin-top: 6px;
-  accent-color: var(--accent-fill);
-}
+  .preparing .waiting p {
+    margin: 0;
+  }
 
-.preparing .foot {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
+  .preparing .waiting .aside {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-style: italic;
+    transition: opacity 0.4s ease;
+  }
 
-.preparing .leave {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.preparing .known dl {
-  margin: 0 0 20px;
-  font-size: 14px;
-}
-
-.preparing .known dt {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.preparing .known dd {
-  margin: 2px 0 0;
-}
-
-.preparing .known p {
-  font-size: 14px;
-}
-
-/* The page just after the act is prepared. The cards and the text fade in. */
-/* stylelint-disable-next-line selector-max-id */
-#page.arrived > :is(.selection, #text) {
-  animation: arrive 0.5s ease-out;
-}
-
-@keyframes arrive {
-  from {
+  .preparing .waiting .aside.turning {
     opacity: 0;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce) {
+    .preparing .waiting .aside {
+      transition: none;
+    }
+  }
+
+  .preparing .progress-phases {
+    margin: 0;
+    padding-left: 1.4em;
+  }
+
+  .preparing .progress-phases p {
+    margin: 4px 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .preparing .progress-phases li + li {
+    margin-top: 10px;
+  }
+
+  /* A phase that is done, or still to come, is quieter than the phase that runs. */
+  .preparing .progress-phases li.done strong::after {
+    content: " ✓";
+    color: var(--accent);
+  }
+
+  .preparing progress {
+    width: 100%;
+    height: 8px;
+    margin-top: 6px;
+    accent-color: var(--accent-fill);
+  }
+
+  .preparing .foot {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .preparing .leave {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .preparing .known dl {
+    margin: 0 0 20px;
+    font-size: 14px;
+  }
+
+  .preparing .known dt {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .preparing .known dd {
+    margin: 2px 0 0;
+  }
+
+  .preparing .known p {
+    font-size: 14px;
+  }
+
+  /* The page just after the act is prepared. The cards and the text fade in. */
   /* stylelint-disable-next-line selector-max-id */
   #page.arrived > :is(.selection, #text) {
-    animation: none;
+    animation: arrive 0.5s ease-out;
   }
-}
 
-/* Versions that appeared after the act was prepared, while the viewer prepares them
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* stylelint-disable-next-line selector-max-id */
+    #page.arrived > :is(.selection, #text) {
+      animation: none;
+    }
+  }
+
+  /* Versions that appeared after the act was prepared, while the viewer prepares them
  * (catalogue/arriving.jte). */
-.arriving {
-  margin: 12px 0 0;
-  padding: 8px 14px;
-  border: 1px solid var(--ins-ink);
-  background: var(--ins-bg);
-  color: var(--ink);
-  font-size: 13.5px;
-}
+  .arriving {
+    margin: 12px 0 0;
+    padding: 8px 14px;
+    border: 1px solid var(--ins-ink);
+    background: var(--ins-bg);
+    color: var(--ink);
+    font-size: 13.5px;
+  }
 
-.arriving p {
-  margin: 0;
-}
+  .arriving p {
+    margin: 0;
+  }
 
-/* Why the viewer could not make a text, shown in place of the text (catalogue/text/failed.jte). It
+  /* Why the viewer could not make a text, shown in place of the text (catalogue/text/failed.jte). It
  * says what happened, which version, and only what can help. A fault, of the source or of the
  * viewer, has a warm head. A reason that is not a fault has a grey head. */
-.failure {
-  max-width: 50rem;
-  margin: 20px 0 32px;
-  border: 1px solid var(--line-faint);
-}
+  .failure {
+    max-width: 50rem;
+    margin: 20px 0 32px;
+    border: 1px solid var(--line-faint);
+  }
 
-.failure-head {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--line-faint);
-  background: var(--surface2);
-}
+  .failure-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line-faint);
+    background: var(--surface2);
+  }
 
-.failure.fault .failure-head {
-  background: var(--del-bg);
-}
+  .failure.fault .failure-head {
+    background: var(--del-bg);
+  }
 
-.failure h2 {
-  margin: 0;
-  font:
-    600 19px Georgia,
-    serif;
-  text-wrap: balance;
-}
+  .failure h2 {
+    margin: 0;
+    font:
+      600 19px Georgia,
+      serif;
+    text-wrap: balance;
+  }
 
-.failure-head p {
-  max-width: 65ch;
-  margin: 4px 0 0;
-  color: var(--ink3);
-}
+  .failure-head p {
+    max-width: 65ch;
+    margin: 4px 0 0;
+    color: var(--ink3);
+  }
 
-.failure dl {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px 14px;
-  margin: 0;
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--hair);
-  font-size: 13.5px;
-}
+  .failure dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 14px;
+    margin: 0;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--hair);
+    font-size: 13.5px;
+  }
 
-.failure dt {
-  color: var(--muted);
-}
+  .failure dt {
+    color: var(--muted);
+  }
 
-.failure dd {
-  margin: 0;
-}
+  .failure dd {
+    margin: 0;
+  }
 
-.failure-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  align-items: center;
-  padding: 12px 18px;
-  font-size: 13.5px;
-}
+  .failure-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    padding: 12px 18px;
+    font-size: 13.5px;
+  }
 
-.failure-actions form {
-  margin: 0;
-}
+  .failure-actions form {
+    margin: 0;
+  }
 
-.failure-actions button {
-  min-height: 34px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 3px;
-  background: var(--accent-fill);
-  color: var(--on-fill);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
+  .failure-actions button {
+    min-height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--accent-fill);
+    color: var(--on-fill);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
 
-.failure-actions button:hover {
-  background: var(--accent-hover);
-}
+  .failure-actions button:hover {
+    background: var(--accent-hover);
+  }
 
-.failure .reference {
-  margin: 0;
-  padding: 0 18px 12px;
-  color: var(--muted);
-  font-size: 12px;
-}
+  .failure .reference {
+    margin: 0;
+    padding: 0 18px 12px;
+    color: var(--muted);
+    font-size: 12px;
+  }
 
-/* A part of the page that loads. First it shows nothing for a moment, then a bar, then the shape of
+  /* A part of the page that loads. First it shows nothing for a moment, then a bar, then the shape of
  * the page. */
-.loading-bar,
-.skeleton {
-  opacity: 0;
-  animation: appear 0s forwards;
-}
-
-.loading-bar {
-  height: 3px;
-  margin: 12px 0;
-  overflow: hidden;
-  background: var(--surface2);
-  animation-delay: 0.3s;
-}
-
-.loading-bar::after {
-  content: "";
-  display: block;
-  width: 30%;
-  height: 3px;
-  background: var(--accent-fill);
-  animation: sweep 1.2s ease-in-out infinite;
-}
-
-.skeleton {
-  display: grid;
-  gap: 10px;
-  max-width: 42.5rem;
-  animation-delay: 1.5s;
-}
-
-.skeleton i {
-  display: block;
-  height: 12px;
-  border-radius: 3px;
-  background: var(--surface2);
-}
-
-.skeleton i:nth-child(odd) {
-  width: 80%;
-}
-
-@keyframes appear {
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes sweep {
-  from {
-    transform: translateX(-100%);
+  .loading-bar,
+  .skeleton {
+    opacity: 0;
+    animation: appear 0s forwards;
   }
 
-  to {
-    transform: translateX(340%);
-  }
-}
-
-/* A skeleton beside sidenotes (Changes, Whole text): text lines, with a block beside some. */
-.skeleton.noted {
-  grid-template-columns: minmax(0, 42.5rem) 16.25rem;
-  column-gap: 40px;
-  max-width: none;
-}
-
-.skeleton.noted i {
-  grid-column: 1;
-}
-
-.skeleton.noted b {
-  display: block;
-  grid-column: 2;
-  height: 48px;
-  border-radius: 3px;
-  background: var(--surface2);
-}
-
-/* A skeleton of table rows (Synopsis). */
-.skeleton.rows {
-  max-width: none;
-}
-
-.skeleton.rows i,
-.skeleton.rows i:nth-child(odd) {
-  width: 100%;
-  height: 28px;
-}
-
-/* A soft shimmer moves across a skeleton's shapes. */
-.skeleton :is(i, b) {
-  background: linear-gradient(
-    90deg,
-    var(--surface2) 40%,
-    var(--hair) 50%,
-    var(--surface2) 60%
-  );
-  background-size: 300% 100%;
-  animation: shimmer 1.6s linear infinite;
-}
-
-@keyframes shimmer {
-  from {
-    background-position: 100% 0;
+  .loading-bar {
+    height: 3px;
+    margin: 12px 0;
+    overflow: hidden;
+    background: var(--surface2);
+    animation-delay: 0.3s;
   }
 
-  to {
-    background-position: 0 0;
+  .loading-bar::after {
+    content: "";
+    display: block;
+    width: 30%;
+    height: 3px;
+    background: var(--accent-fill);
+    animation: sweep 1.2s ease-in-out infinite;
   }
-}
 
-/* The wait for the next page of an act, while a boosted link loads it into #page (js/loading.js).
+  .skeleton {
+    display: grid;
+    gap: 10px;
+    max-width: 42.5rem;
+    animation-delay: 1.5s;
+  }
+
+  .skeleton i {
+    display: block;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--surface2);
+  }
+
+  .skeleton i:nth-child(odd) {
+    width: 80%;
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes sweep {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(340%);
+    }
+  }
+
+  /* A skeleton beside sidenotes (Changes, Whole text): text lines, with a block beside some. */
+  .skeleton.noted {
+    grid-template-columns: minmax(0, 42.5rem) 16.25rem;
+    column-gap: 40px;
+    max-width: none;
+  }
+
+  .skeleton.noted i {
+    grid-column: 1;
+  }
+
+  .skeleton.noted b {
+    display: block;
+    grid-column: 2;
+    height: 48px;
+    border-radius: 3px;
+    background: var(--surface2);
+  }
+
+  /* A skeleton of table rows (Synopsis). */
+  .skeleton.rows {
+    max-width: none;
+  }
+
+  .skeleton.rows i,
+  .skeleton.rows i:nth-child(odd) {
+    width: 100%;
+    height: 28px;
+  }
+
+  /* A soft shimmer moves across a skeleton's shapes. */
+  .skeleton :is(i, b) {
+    background: linear-gradient(
+      90deg,
+      var(--surface2) 40%,
+      var(--hair) 50%,
+      var(--surface2) 60%
+    );
+    background-size: 300% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  /* The wait for the next page of an act, while a boosted link loads it into #page (js/loading.js).
  * From 300ms a bar runs along the top of #page and the page dims. From 1s the shape of the view
  * that is coming covers the text. A quick page shows none of this. */
-/* stylelint-disable-next-line selector-max-id */
-#page {
-  position: relative;
-}
+  /* stylelint-disable-next-line selector-max-id */
+  #page {
+    position: relative;
+  }
 
-/* stylelint-disable-next-line selector-max-id */
-#page::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--accent-fill);
-  opacity: 0;
-  pointer-events: none;
-}
+  /* stylelint-disable-next-line selector-max-id */
+  #page::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--accent-fill);
+    opacity: 0;
+    pointer-events: none;
+  }
 
-/* stylelint-disable-next-line selector-max-id */
-#page.loading::before {
-  animation: appear 0s 0.3s forwards;
-}
+  /* stylelint-disable-next-line selector-max-id */
+  #page.loading::before {
+    animation: appear 0s 0.3s forwards;
+  }
 
-/* stylelint-disable-next-line selector-max-id */
-#page.loading > :not(.skeleton-over, template) {
-  opacity: 0.6;
-  transition: opacity 0.2s 0.3s;
-}
+  /* stylelint-disable-next-line selector-max-id */
+  #page.loading > :not(.skeleton-over, template) {
+    opacity: 0.6;
+    transition: opacity 0.2s 0.3s;
+  }
 
-/* stylelint-disable-next-line selector-max-id */
-#text {
-  position: relative;
-}
+  /* stylelint-disable-next-line selector-max-id */
+  #text {
+    position: relative;
+  }
 
-.skeleton-over {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  padding-top: 12px;
-  background: var(--bg);
-  opacity: 0;
-  animation: appear 0s 1s forwards;
-}
+  .skeleton-over {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    padding-top: 12px;
+    background: var(--bg);
+    opacity: 0;
+    animation: appear 0s 1s forwards;
+  }
 
-.skeleton-over .skeleton {
-  opacity: 1;
-  animation: none;
-}
-
-/* The link or button the reader chose shows pressed at once. */
-.pressed {
-  box-shadow: inset 0 -2px var(--accent-fill);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .loading-bar::after,
-  .skeleton :is(i, b) {
+  .skeleton-over .skeleton {
+    opacity: 1;
     animation: none;
   }
-}
 
-/* The history of an act (catalogue/history.jte) and the page of one amending act
+  /* The link or button the reader chose shows pressed at once. */
+  .pressed {
+    box-shadow: inset 0 -2px var(--accent-fill);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loading-bar::after,
+    .skeleton :is(i, b) {
+      animation: none;
+    }
+  }
+
+  /* The history of an act (catalogue/history.jte) and the page of one amending act
  * (catalogue/amending.jte). The status line gives the state on the day. The list has one row for
  * each amending act. Amber is only on a state, a group or a change that does not apply on the
  * day. A state that the data does not give is grey, with a broken outline. */
-section.history {
-  padding: 14px 0 40px;
-}
+  section.history {
+    padding: 14px 0 40px;
+  }
 
-section.history h2 {
-  margin: 22px 0 6px;
-  font-size: 17px;
-}
+  section.history h2 {
+    margin: 22px 0 6px;
+    font-size: 17px;
+  }
 
-section.history .status {
-  margin: 12px 0 0;
-  padding: 9px 12px;
-  background: var(--surface2);
-}
+  section.history .status {
+    margin: 12px 0 0;
+    padding: 9px 12px;
+    background: var(--surface2);
+  }
 
-section.history a.quiet {
-  color: var(--muted);
-  text-decoration: none;
-}
+  section.history a.quiet {
+    color: var(--muted);
+    text-decoration: none;
+  }
 
-section.history a.quiet:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
+  section.history a.quiet:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
 
-section.history .subject,
-section.history .hint,
-section.history .none,
-section.history .counts {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
+  section.history .subject,
+  section.history .hint,
+  section.history .none,
+  section.history .counts {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
 
-section.history .crumb {
-  margin: 0;
-  font-size: 13.5px;
-}
+  section.history .crumb {
+    margin: 0;
+    font-size: 13.5px;
+  }
 
-.history-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  align-items: baseline;
-  justify-content: space-between;
-}
+  .history-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
 
-.day-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  align-items: center;
-}
+  .day-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: center;
+  }
 
-section.history .between {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  align-items: center;
-  justify-content: space-between;
-}
+  section.history .between {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    align-items: center;
+    justify-content: space-between;
+  }
 
-section.history .between p {
-  margin: 0;
-}
+  section.history .between p {
+    margin: 0;
+  }
 
-table.acts {
-  width: 100%;
-  border-collapse: collapse;
-}
+  table.acts {
+    width: 100%;
+    border-collapse: collapse;
+  }
 
-table.acts thead th {
-  padding: 6px 14px 6px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-align: left;
-}
+  table.acts thead th {
+    padding: 6px 14px 6px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+  }
 
-table.acts tbody :is(th, td) {
-  padding: 10px 14px 10px 0;
-  border-bottom: 1px solid var(--hair);
-  font-weight: 400;
-  text-align: left;
-  vertical-align: top;
-}
+  table.acts tbody :is(th, td) {
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--hair);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+  }
 
-table.acts tbody th {
-  width: 40%;
-}
+  table.acts tbody th {
+    width: 40%;
+  }
 
-table.acts tbody td:last-child {
-  width: 16%;
-  white-space: nowrap;
-}
+  table.acts tbody td:last-child {
+    width: 16%;
+    white-space: nowrap;
+  }
 
-table.acts td p {
-  margin: 3px 0 0;
-  font-size: 13.5px;
-}
+  table.acts td p {
+    margin: 3px 0 0;
+    font-size: 13.5px;
+  }
 
-.cited,
-.changes-list .place {
-  font-weight: 600;
-}
+  .cited,
+  .changes-list .place {
+    font-weight: 600;
+  }
 
-.state {
-  display: inline-block;
-  padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-}
+  .state {
+    display: inline-block;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
 
-.state.warn {
-  border-color: var(--warn-line);
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-}
+  .state.warn {
+    border-color: var(--warn-line);
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+  }
 
-.state.unknown {
-  border: 1px dashed var(--line-strong);
-  color: var(--ink2);
-}
+  .state.unknown {
+    border: 1px dashed var(--line-strong);
+    color: var(--ink2);
+  }
 
-.state.not-in-force {
-  padding-left: 0;
-  color: var(--muted);
-}
+  .state.not-in-force {
+    padding-left: 0;
+    color: var(--muted);
+  }
 
-.state:not(.warn, .unknown, .not-in-force) {
-  padding-left: 0;
-}
+  .state:not(.warn, .unknown, .not-in-force) {
+    padding-left: 0;
+  }
 
-nav.groups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0;
-}
+  nav.groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
 
-a.group {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  color: var(--ink);
-  font-size: 13.5px;
-  text-decoration: none;
-}
+  a.group {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    color: var(--ink);
+    font-size: 13.5px;
+    text-decoration: none;
+  }
 
-a.group:hover {
-  border-color: var(--ink);
-}
+  a.group:hover {
+    border-color: var(--ink);
+  }
 
-a.group .count {
-  font-weight: 600;
-}
+  a.group .count {
+    font-weight: 600;
+  }
 
-a.group.warn {
-  border-color: var(--warn-stripe);
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-}
+  a.group.warn {
+    border-color: var(--warn-stripe);
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+  }
 
-a.group.unknown {
-  border-style: dashed;
-}
+  a.group.unknown {
+    border-style: dashed;
+  }
 
-a.group[aria-current] {
-  border-color: var(--accent-fill);
-  box-shadow: inset 0 0 0 1px var(--accent-fill);
-}
+  a.group[aria-current] {
+    border-color: var(--accent-fill);
+    box-shadow: inset 0 0 0 1px var(--accent-fill);
+  }
 
-ul.changes-list,
-ul.corrigenda {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+  ul.changes-list,
+  ul.corrigenda {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-/* A run of changes with one state. The statement says the state one time. The provisions are in
+  /* A run of changes with one state. The statement says the state one time. The provisions are in
  * columns, in the order of the text down each column. */
-section.sequence {
-  margin: 14px 0 0;
-  padding: 2px 0 2px 12px;
-  border-left: 3px solid transparent;
-}
+  section.sequence {
+    margin: 14px 0 0;
+    padding: 2px 0 2px 12px;
+    border-left: 3px solid transparent;
+  }
 
-section.sequence.warn {
-  border-left-color: var(--warn-stripe);
-}
+  section.sequence.warn {
+    border-left-color: var(--warn-stripe);
+  }
 
-section.sequence.unknown {
-  border-left: 3px dashed var(--line-strong);
-}
+  section.sequence.unknown {
+    border-left: 3px dashed var(--line-strong);
+  }
 
-section.sequence .statement {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 13.5px;
-}
+  section.sequence .statement {
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
 
-section.sequence.warn .statement {
-  color: var(--warn-ink);
-}
+  section.sequence.warn .statement {
+    color: var(--warn-ink);
+  }
 
-section.sequence .size {
-  margin-left: 6px;
-  font-weight: 600;
-}
+  section.sequence .size {
+    margin-left: 6px;
+    font-weight: 600;
+  }
 
-ul.changes-list {
-  columns: 3 240px;
-  column-gap: 28px;
-}
+  ul.changes-list {
+    columns: 3 240px;
+    column-gap: 28px;
+  }
 
-ul.changes-list li {
-  padding: 2px 0;
-  break-inside: avoid;
-}
+  ul.changes-list li {
+    padding: 2px 0;
+    break-inside: avoid;
+  }
 
-ul.changes-list .made {
-  color: var(--muted);
-  font-size: 13px;
-}
+  ul.changes-list .made {
+    color: var(--muted);
+    font-size: 13px;
+  }
 
-/* A run whose changes show their wording is one column: the wording needs the width. */
-ul.changes-list.worded {
-  columns: auto;
-}
+  /* A run whose changes show their wording is one column: the wording needs the width. */
+  ul.changes-list.worded {
+    columns: auto;
+  }
 
-ul.changes-list.worded li {
-  padding: 6px 0;
-  border-bottom: 1px solid var(--hair);
-}
+  ul.changes-list.worded li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--hair);
+  }
 
-/* The wording of one change, in a fold under the name of its provision. */
-/* The summary is as wide as its words, so the place to press is the words and not the row. */
-details.wording > summary {
-  width: fit-content;
-  cursor: pointer;
-  list-style: none;
-}
+  /* The wording of one change, in a fold under the name of its provision. */
+  /* The summary is as wide as its words, so the place to press is the words and not the row. */
+  details.wording > summary {
+    width: fit-content;
+    cursor: pointer;
+    list-style: none;
+  }
 
-details.wording > summary::-webkit-details-marker {
-  display: none;
-}
+  details.wording > summary::-webkit-details-marker {
+    display: none;
+  }
 
-details.wording .show {
-  color: var(--muted);
-  font-size: 13px;
-}
+  details.wording .show {
+    color: var(--muted);
+    font-size: 13px;
+  }
 
-details.wording .show u {
-  color: var(--accent);
-}
+  details.wording .show u {
+    color: var(--accent);
+  }
 
-details.wording[open] .show {
-  display: none;
-}
+  details.wording[open] .show {
+    display: none;
+  }
 
-details.wording > .wording-text {
-  max-width: 42.5rem;
-  margin: 8px 0 6px;
-}
+  details.wording > .wording-text {
+    max-width: 42.5rem;
+    margin: 8px 0 6px;
+  }
 
-ul.corrigenda li {
-  padding: 6px 0;
-  border-bottom: 1px solid var(--hair);
-}
+  ul.corrigenda li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--hair);
+  }
 
-ul.corrigenda p {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 13px;
+  ul.corrigenda p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
 }
