@@ -532,6 +532,21 @@ java_library(
     deps = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue"],
 )
 
+# The texts of the versions of an act as the converter builds them from its samples, for the rules
+# and for the parity tests
+java_library(
+    name = "sample-texts",
+    testonly = True,
+    srcs = ["SampleTexts.java"],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
 # The glue of the rules: the steps, and the domain's types for them
 CATALOGUE_RULES_GLUE = [
     "ApplyingSteps.java",
@@ -541,7 +556,6 @@ CATALOGUE_RULES_GLUE = [
     "DivergenceSteps.java",
     "HistorySteps.java",
     "PlaceSteps.java",
-    "SampleTexts.java",
     "SearchSteps.java",
     "StateSteps.java",
     "TheAct.java",
@@ -571,6 +585,7 @@ java_junit5_test(
     deps = [
         ":cited",
         ":recorded-acts",
+        ":sample-texts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
@@ -604,6 +619,7 @@ java_junit5_test(
     deps = [
         ":cited",
         ":recorded-acts",
+        ":sample-texts",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
@@ -633,6 +649,7 @@ java_test_suite(
     ],
     deps = [
         ":recorded-acts",
+        ":sample-texts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",

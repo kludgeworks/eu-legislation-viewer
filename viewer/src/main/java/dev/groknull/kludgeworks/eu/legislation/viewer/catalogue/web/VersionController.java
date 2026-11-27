@@ -5,29 +5,18 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.FirstPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Reading;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Readings;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ArrivingView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.DivergenceNotesView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.FailureView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Links;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.MastheadView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.PreparingView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ProvisionView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ReadingCard;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.TagsView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ReadPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import gg.jte.generated.precompiled.Templates;
-import gg.jte.models.runtime.JteModel;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -108,15 +97,11 @@ class VersionController {
   @GetMapping(path = PATH, produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
   String page(ActAddress act, @Valid @ModelAttribute DayRequest day, Frame frame) {
-    var asked = new Asked(act, day.date(), frame);
-    return switch (readings
-        .of(act.eli(), act.language(), day.date())
-        .orElseThrow(Requests::notFound)) {
-      case Reading.BeforeTheAct before -> before(before, asked);
-      case Reading.NotInTheLanguage missing -> missing(missing, asked);
-      case Reading.Preparing preparing -> preparing(preparing, asked);
-      case Reading.Prepared ready -> prepared(ready, asked, Boolean.TRUE.equals(day.prepared()));
-    };
+    var reading =
+        readings.of(act.eli(), act.language(), day.date()).orElseThrow(Requests::notFound);
+    var page =
+        ReadPage.of(reading, day.date(), Boolean.TRUE.equals(day.prepared()), frame.results());
+    return templates.catalogueRead(frame, page).render();
   }
 
   /**
@@ -151,139 +136,6 @@ class VersionController {
   }
 
   /**
-   * Returns the page of a day before the act's first version. Its card shows the day and a dash,
-   * and a panel in place of the text says that the act didn't exist yet, or wasn't in force yet.
-   */
-  private String before(Reading.BeforeTheAct before, Asked asked) {
-    var overTime = before.overTime();
-    return templates
-        .catalogueVersion(
-            asked.frame(),
-            MastheadView.reading(overTime, before.version(), asked.date()),
-            ReadingCard.before(overTime, asked.date()),
-            templates.catalogueTextFailed(
-                FailureView.before(overTime.act(), asked.date(), asked.act().language()),
-                asked.frame().words()),
-            false,
-            null,
-            null,
-            null)
-        .render();
-  }
-
-  /** Returns the page of an act that has no version in the language. */
-  private String missing(Reading.NotInTheLanguage missing, Asked asked) {
-    var overTime = missing.overTime();
-    var version = missing.version();
-    return templates
-        .catalogueVersion(
-            asked.frame(),
-            MastheadView.reading(overTime, version, asked.date()),
-            ReadingCard.of(
-                overTime, version, asked.date(), missing.today(), List.of(), missing.law()),
-            templates.catalogueTextFailed(
-                FailureView.missing(overTime.act(), version, asked.act().language(), asked.self()),
-                asked.frame().words()),
-            false,
-            null,
-            null,
-            null)
-        .render();
-  }
-
-  /** Returns the preparing page, which becomes the version page in place. */
-  private String preparing(Reading.Preparing preparing, Asked asked) {
-    var act = preparing.overTime().act();
-    return templates
-        .cataloguePreparing(
-            asked.frame(),
-            asked.frame().words().text(ReadingCard.title(act, asked.date())),
-            MastheadView.reading(preparing.overTime(), preparing.version(), asked.date())
-                .whilePreparing(),
-            PreparingView.reading(
-                act, preparing.preparation(), asked.date(), asked.self(), preparing.now()))
-        .render();
-  }
-
-  /** Returns the version page of an act that is prepared in the language. */
-  private String prepared(Reading.Prepared ready, Asked asked, boolean arrived) {
-    var overTime = ready.overTime();
-    var version = ready.version();
-    var arriving = ArrivingView.of(ready.preparation());
-    return templates
-        .catalogueVersion(
-            asked.frame(),
-            MastheadView.reading(overTime, version, asked.date()),
-            ReadingCard.of(
-                overTime, version, asked.date(), ready.today(), ready.named(), ready.law()),
-            text(ready, asked),
-            arrived,
-            arriving.orElse(null),
-            arriving
-                .map(_ -> Links.prepare(asked.act().eli(), asked.act().language()))
-                .orElse(null),
-            asked.self())
-        .render();
-  }
-
-  /**
-   * Returns the text of the version, after the act is prepared.
-   *
-   * <ul>
-   *   <li>If the version is not in the language, it returns the failure panel for a missing
-   *       version.
-   *   <li>If no text of the act could be built, it returns the failure panel of the act. The panel
-   *       links back to the last search of the reader, if there is one.
-   *   <li>If the text is built, it returns the text, with the divergence notes beside it where it
-   *       is not the law on the day, {@link DivergenceNotesView}.
-   *   <li>If only this text failed, it returns the failure panel of the version. Try again posts to
-   *       the page.
-   *   <li>If the version appeared after the act was prepared, it says that the text is being
-   *       prepared.
-   * </ul>
-   */
-  private JteModel text(Reading.Prepared ready, Asked asked) {
-    var overTime = ready.overTime();
-    var act = overTime.act();
-    var version = ready.version();
-    var preparation = ready.preparation();
-    var text = preparation.texts().get(version);
-    if (text == null) {
-      // The version is not in the language.
-      return templates.catalogueTextFailed(
-          FailureView.missing(act, version, asked.act().language(), asked.self()),
-          asked.frame().words());
-    }
-    if (preparation.ready() == 0) {
-      return templates.catalogueTextFailed(
-          FailureView.act(act, preparation, asked.self(), asked.frame().results()),
-          asked.frame().words());
-    }
-    return switch (text) {
-      case Text.Ready built ->
-          templates.catalogueTextReady(
-              "/content/" + built.text(),
-              "text-" + built.text(),
-              Objects.requireNonNull(ready.outline()),
-              TagsView.of(overTime, version),
-              DivergenceNotesView.of(
-                  act, ready.law(), ready.text(), asked.act().language(), ready.today()),
-              asked.self() + "/provision",
-              ready.provisions(),
-              asked.self(),
-              version.eurLex(asked.act().language()).toString(),
-              asked.frame().words());
-      // The version appeared since, and it is being prepared.
-      case Text.Waiting _, Text.Converting _ ->
-          templates.catalogueTextArriving(asked.frame().words());
-      case Text.Failed failed ->
-          templates.catalogueTextFailed(
-              FailureView.reading(act, version, failed, asked.act().language(), asked.self()),
-              asked.frame().words());
-    };
-  }
-
-  /**
    * What the address of the first page of an act asks for, beside the act and the language.
    *
    * @param on the day that the date form of the Reading card sends, or null
@@ -309,18 +161,6 @@ class VersionController {
   record ProvisionRequest(
       @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
       @NotNull String occurrence) {}
-
-  /**
-   * What the reader asked for: the act and the language of the address, the day, and the frame of
-   * the page.
-   */
-  private record Asked(ActAddress act, LocalDate date, Frame frame) {
-
-    /** Returns the address of the page, without its query. */
-    String self() {
-      return Links.read(act.eli(), date, act.language());
-    }
-  }
 
   /** Answers a page whose act the catalogue does not have yet with the page that waits for it. */
   @ExceptionHandler(NotCatalogued.class)

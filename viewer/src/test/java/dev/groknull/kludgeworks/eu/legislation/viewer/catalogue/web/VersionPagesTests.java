@@ -172,7 +172,7 @@ class VersionPagesTests {
             .body(String.class);
     var page = Jsoup.parse(Objects.requireNonNull(boosted)).getElementById("page");
     assertThat(page).isNotNull();
-    assertThat(page.select("header.mast, #text")).hasSize(2);
+    assertThat(page.select("header.act-head, #text")).hasSize(2);
   }
 
   private Document page(String uri) {

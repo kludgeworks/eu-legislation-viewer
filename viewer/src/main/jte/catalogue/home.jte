@@ -30,12 +30,12 @@
       <div id="looking" class="looking" role="status" hx-get="${home.lookingUp().href()}" hx-trigger="done" hx-push-url="true" hx-target="body" hx-swap="innerHTML">
         <p class="none">${home.lookingUp().line()}</p>
         <p class="slow">The Publications Office is slow to answer.</p>
-        <template class="failed">@template.catalogue.unanswered(unanswered = home.lookingUp().unanswered())</template>
+        <template class="failed">@template.catalogue.unanswered(unanswered = home.lookingUp().unanswered(), words = frame.words())</template>
         <div hx-sse:connect="${home.lookingUp().events()}" hx-sse:close="done" hidden></div>
       </div>
     @endif
     @if(home.unanswered() != null)
-      @template.catalogue.unanswered(unanswered = home.unanswered())
+      @template.catalogue.unanswered(unanswered = home.unanswered(), words = frame.words())
     @endif
     @if(home.none() != null)
       <p class="none" role="status">${home.none()}</p>

@@ -173,7 +173,7 @@ class HomeController {
    * <p>Returns 404 for words that name no act.
    */
   @GetMapping(path = LOOK_UP_EVENTS, produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-  SseEmitter lookUpEvents(@RequestParam String q) {
+  SseEmitter lookUpEvents(@RequestParam String q, Frame frame) {
     var words = q.strip();
     var running = named.lookingUp(words).orElseThrow(Requests::notFound);
     var unanswered = unanswered(words, running.name());
@@ -187,8 +187,8 @@ class HomeController {
             } else {
               var ended =
                   failure == null
-                      ? templates.catalogueLookupEnded(unanswered, noAct(words))
-                      : templates.catalogueLookupEnded(unanswered, null);
+                      ? templates.catalogueLookupEnded(unanswered, frame.words(), noAct(words))
+                      : templates.catalogueLookupEnded(unanswered, frame.words(), null);
               emitter.send(SseEmitter.event().data(ended.render()));
             }
             emitter.complete();

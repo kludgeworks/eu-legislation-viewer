@@ -502,12 +502,12 @@ export class DayPicker extends HTMLElement {
       mode.append(
         element(
           "button",
-          { type: "button", "data-mode": "one", "aria-pressed": String(!this.#two) },
+          { type: "button", class: "control mode", "data-mode": "one", "aria-pressed": String(!this.#two) },
           say("day.mode.one"),
         ),
         element(
           "button",
-          { type: "button", "data-mode": "two", "aria-pressed": String(this.#two) },
+          { type: "button", class: "control mode", "data-mode": "two", "aria-pressed": String(this.#two) },
           say("day.mode.two"),
         ),
       );
@@ -519,17 +519,27 @@ export class DayPicker extends HTMLElement {
         ["first", say("day.first"), this.#first],
         ["second", say("day.second"), this.#day],
       ])) {
-        const label = element("label", { class: end === this.#end ? "active" : "" });
+        const label = element("label", { class: end === this.#end ? "end active" : "end" });
         label.append(
           element("span", {}, text),
-          element("input", { type: "text", "data-end": end, value: words(value), autocomplete: "off" }),
+          element("input", {
+            type: "text",
+            class: "control end-text",
+            "data-end": end,
+            value: words(value),
+            autocomplete: "off",
+          }),
         );
         ends.append(label);
       }
       children.push(ends);
     }
     const head = element("div", { class: "day-head" });
-    const months = element("select", { "aria-label": say("day.month"), "data-pick": "month" });
+    const months = element("select", {
+      class: "control pick",
+      "aria-label": say("day.month"),
+      "data-pick": "month",
+    });
     const name = format({ month: "long" });
     for (let each = 0; each < 12; each++) {
       const option = element(
@@ -540,7 +550,11 @@ export class DayPicker extends HTMLElement {
       option.selected = each === Number(this.#shown.slice(5, 7)) - 1;
       months.append(option);
     }
-    const years = element("select", { "aria-label": say("day.year"), "data-pick": "year" });
+    const years = element("select", {
+      class: "control pick",
+      "aria-label": say("day.year"),
+      "data-pick": "year",
+    });
     const days = [...marked.keys()];
     const shownYear = Number(this.#shown.slice(0, 4));
     const firstYear = Math.min(shownYear, Number((days[0] ?? this.#shown).slice(0, 4))) - 1;
@@ -552,10 +566,23 @@ export class DayPicker extends HTMLElement {
       years.append(option);
     }
     head.append(
-      element("button", { type: "button", "data-month": "-1", "aria-label": say("day.month.previous") }, "‹"),
+      element(
+        "button",
+        {
+          type: "button",
+          class: "control step",
+          "data-month": "-1",
+          "aria-label": say("day.month.previous"),
+        },
+        "‹",
+      ),
       months,
       years,
-      element("button", { type: "button", "data-month": "1", "aria-label": say("day.month.next") }, "›"),
+      element(
+        "button",
+        { type: "button", class: "control step", "data-month": "1", "aria-label": say("day.month.next") },
+        "›",
+      ),
     );
     const grid = element("div", { class: "day-grid", role: "grid" });
     const weekdays = format({ weekday: "short" });
@@ -581,7 +608,9 @@ export class DayPicker extends HTMLElement {
         "button",
         {
           type: "button",
-          class: [chosen && "chosen", other && "other", lines.length > 0 && "dot"].filter(Boolean).join(" "),
+          class: ["control day", chosen && "chosen", other && "other", lines.length > 0 && "dot"]
+            .filter(Boolean)
+            .join(" "),
           "data-day": day,
           "aria-label": [words(day), ...summary(lines)].join(". "),
           tabindex: day === this.#focus ? "0" : "-1",
@@ -600,16 +629,24 @@ export class DayPicker extends HTMLElement {
     foot.append(
       element(
         "button",
-        { type: "button", class: "link", "data-direction": "previous" },
+        { type: "button", class: "control link jump", "data-direction": "previous" },
         say("day.change.previous"),
       ),
-      element("button", { type: "button", class: "link", "data-direction": "next" }, say("day.change.next")),
+      element(
+        "button",
+        { type: "button", class: "control link jump", "data-direction": "next" },
+        say("day.change.next"),
+      ),
     );
     this.#moves(foot);
     foot.append(
       this.#two
-        ? element("button", { type: "button", class: "day-show", "data-show": "" }, say("day.show"))
-        : element("button", { type: "button", class: "link", "data-day": today() }, say("day.today")),
+        ? element("button", { type: "button", class: "control day-show", "data-show": "" }, say("day.show"))
+        : element(
+            "button",
+            { type: "button", class: "control link jump", "data-day": today() },
+            say("day.today"),
+          ),
     );
     children.push(head, wrap, foot);
     if (this.#error) {

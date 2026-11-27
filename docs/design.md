@@ -487,7 +487,8 @@ browser. The pixel values in the tables are for a browser with the usual 16 px.
 | `--text-s` | 0.8125rem | 13 | The usual text of the viewer: labels, sidenotes, controls. |
 | `--text-m` | 0.875rem | 14 | Text that the reader reads in sentences: a warning, a row of the history. |
 | `--text-l` | 1rem | 16 | The title of a page part. |
-| `--text-xl` | 1.125rem | 18 | The title of a page. |
+| `--text-xl` | 1.125rem | 18 | The title of a card or a panel. |
+| `--text-2xl` | 1.375rem | 22 | The title of a page, for example the title of an act. |
 
 **Font size of the legal text.** The legal text is 1rem, as EUR-Lex shows it. A size in the legal
 text that is relative to its line stays relative, in `em`. For example, the marker of a footnote.
@@ -522,15 +523,26 @@ reader reads in sentences. `--measure-wide` is 60rem: a page part with columns. 
 `bold`, as EUR-Lex shows it.
 
 **Typeface and line height.** `--font-title` is Georgia, the typeface of a title that the viewer
-writes: the day of a card, the heading of a panel. All other words of the viewer keep the typeface
-of the page. `--leading-text` is 1.45, the line height of words of the viewer that the reader
-reads in sentences. The line heights 1.4, 1.45 and 1.5 of today become `--leading-text`.
+writes: the title of an act, the day of a card, the heading of a panel. `--font-words` is the
+typeface of the page. A mark that the viewer puts in the legal text uses it, because the legal text
+has a different typeface. All other words of the viewer keep the typeface of the page.
+`--leading-title` is 1.25, the line height of a title. `--leading-text` is 1.45, the line height of
+words of the viewer that the reader reads in sentences. The line heights 1.4, 1.45 and 1.5 of today
+become `--leading-text`.
+
+**Layer and shadow.** `--layer-menu` is the layer of a menu or a panel that opens over the page:
+the language menu, the calendar. It is above the bar of the site. `--layer-raised` is the layer of
+a part that is over its neighbours in a component, for example the tip of a day in the calendar.
+`--shadow-menu` is the shadow of a menu or a panel that opens over the page.
 
 **How a value of today gets its variable.** The stylesheets have 19 font sizes and 25 spaces. Each
 value becomes the nearest step. A value in the middle of two steps becomes the larger step.
 
 - Font size: 10, 11 and 11.5 px become `--text-2xs`. 12 and 12.5 px become `--text-xs`. 13 and
-  13.5 px become `--text-s`. 15, 15.5, 16 and 17 px become `--text-l`.
+  13.5 px become `--text-s`. 15, 15.5, 16 and 17 px become `--text-l`. 19 px becomes `--text-xl`.
+  21 and 22 px become `--text-2xl`.
+- The day of the Reading card is 20 px, in the middle of two steps. It stays `--text-xl`: a card is
+  below the title of the page.
 - Space: 3 px becomes `--space-2`. 7 and 9 px become `--space-4`. 10 px becomes `--space-5`. 14 and
   18 px become `--space-6`. 20 and 22 px become `--space-7`. 28 px becomes `--space-8`.
 
@@ -547,8 +559,12 @@ selector has classes only, no element names.
 stylesheet, and its messages in the bundle. Its input is typed and has no words: facts, addresses
 and messages. The first components are those of the History page: `actStatus`, `daysBetween`,
 `amendingActs`, `corrigenda` and `journalLink`. Those of the Read page are `readingCard` with
-`statusLine`, and `failurePanel`. The preparing page and the notice above the text have a component
-stylesheet (`preparing.css`, `arriving.css`). The layout of a page is a stylesheet in
+`statusLine`, and `failurePanel`. These parts have a component stylesheet and a template that is
+not in `components/` yet: the head of an act (`act-head.css`), the day control
+(`day-control.css`), the text of Read with its marks (`read-text.css`), the preparing page
+(`preparing.css`) and the notice above the text (`arriving.css`). The outline keeps its old rules
+until the Compare page changes, because the Compare page has the same outline with counts. The
+layout of a page is a stylesheet in
 `static/css/pages/`, in the layer `layout`.
 
 - A component has fixtures with names: each state that a review must see. A test writes each
@@ -557,6 +573,9 @@ stylesheet (`preparing.css`, `arriving.css`). The layout of a page is a styleshe
   [ComponentsTest](../viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web/view/ComponentsTest.java).
 - The root class of a component is its name, for example `amending-acts`. Do not use it for a
   different thing.
+- A state of a part that the server gives is in a data attribute, for example
+  `data-tone="warn"`, not in a class: a test finds each class of a stylesheet in a template or a
+  page script.
 - A class in a component must not have the name of a class that an old stylesheet styles without a
   page class before it. The old rule is not in a scope, so it also applies to the new element. For
   example, `.table` and `.state`.
@@ -578,10 +597,13 @@ In a new stylesheet:
 
 - The stylesheets do not use the size variables yet. They change with the pages.
 - 10 px has 25 uses and is in the middle of two steps. Look at each use after the change.
-- Two widths have no variable: 50rem and 760 px. Decide for each if it is `--measure-text` or
-  `--measure-wide`.
-- The order of layers (`z-index`) and the times of motion have no variables. Decide if they get
-  them.
+- One width has no variable: 760 px. Decide if it is `--measure-text` or `--measure-wide`. The
+  failure panel, which was 50rem, uses `--measure-wide`.
+- The old stylesheets have five more layers (`z-index` 1, 2, 5, 20 and 30). Give each a layer
+  variable when its page changes.
+- The times of motion have no variables. Decide if they get them.
+- The name of the viewer on the home page (34 px) and the headings of the handbook (30 px) have no
+  step. Decide if they get `--text-3xl` when those pages change.
 
 ## Layout and width
 

@@ -38,6 +38,7 @@ final class Gallery {
           "components/amending-acts.css",
           "components/corrigenda.css",
           "components/days-between.css",
+          "components/day-control.css",
           "components/journal-link.css",
           "components/reading-card.css",
           "components/failure-panel.css");

@@ -1,0 +1,146 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The head of the page of an act (catalogue/masthead.jte): the title, the subject, the identifiers
+ * with the language switch, and the mode switch at the right. A double rule is under them. The
+ * current mode is not a link. A language that a version of the page does not have stays in its
+ * place in grey. */
+@layer components {
+  @scope (.act-head) {
+    :scope {
+      align-items: end;
+      border-block-end: var(--border-thick) double var(--ink);
+      display: grid;
+      gap: var(--space-5) var(--space-7);
+      grid-template-columns: [act] minmax(0, 1fr) [mode] auto;
+      padding-block-end: var(--space-6);
+    }
+
+    .name {
+      font-family: var(--font-title);
+      font-size: var(--text-2xl);
+      font-weight: var(--weight-strong);
+      line-height: var(--leading-title);
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .subject {
+      color: var(--ink3);
+      font-size: var(--text-l);
+      line-height: var(--leading-text);
+      margin: var(--space-2) 0 0;
+      max-inline-size: var(--measure-wide);
+    }
+
+    .ids {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      font-size: var(--text-s);
+      gap: var(--space-2) var(--space-6);
+      margin-block-start: var(--space-4);
+    }
+
+    .id {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .arrow {
+      font-size: var(--text-xs);
+    }
+
+    .lang {
+      position: relative;
+    }
+
+    .current {
+      border: var(--border-thin) solid var(--line-strong);
+      border-radius: var(--radius-s);
+      cursor: pointer;
+      list-style-type: "";
+      padding: 0 var(--space-4);
+    }
+
+    .current::-webkit-details-marker {
+      display: none;
+    }
+
+    .label {
+      color: var(--muted);
+    }
+
+    .menu {
+      background: var(--bg);
+      border: var(--border-thin) solid var(--ink);
+      box-shadow: var(--shadow-menu);
+      inline-size: 20rem;
+      inset-block-start: calc(100% + var(--space-2));
+      inset-inline-start: 0;
+      padding: var(--space-4) var(--space-5);
+      position: absolute;
+      z-index: var(--layer-menu);
+    }
+
+    .choices {
+      display: grid;
+      gap: var(--space-1) var(--space-4);
+      grid-template-columns:
+        [first] minmax(0, 1fr) [second] minmax(0, 1fr)
+        [third] minmax(0, 1fr);
+      list-style-type: "";
+      margin: 0;
+      padding: 0;
+    }
+
+    .choice[aria-current] {
+      color: var(--ink);
+      font-weight: var(--weight-strong);
+      text-decoration: none;
+    }
+
+    .missing {
+      color: var(--disabled);
+      cursor: default;
+    }
+
+    .mode {
+      border: var(--border-thin) solid var(--ink);
+      display: flex;
+      flex-wrap: nowrap;
+      font-size: var(--text-m);
+    }
+
+    .tab {
+      color: var(--ink);
+      padding: var(--space-4) var(--space-6);
+      text-decoration: none;
+    }
+
+    .tab + .tab {
+      border-inline-start: var(--border-thin) solid var(--ink);
+    }
+
+    .tab[aria-current] {
+      background: var(--ink);
+      color: var(--bg);
+      cursor: default;
+    }
+
+    .tab[aria-disabled] {
+      color: var(--disabled);
+      cursor: default;
+    }
+
+    @media (hover: hover) {
+      .id:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      .tab[href]:hover {
+        background: var(--hover);
+      }
+    }
+  }
+}

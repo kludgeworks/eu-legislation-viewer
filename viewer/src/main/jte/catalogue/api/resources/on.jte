@@ -45,6 +45,9 @@
       <dd>The day from which the provisions in <span class="mono">places</span> apply. If
         <span class="mono">places</span> is empty, the day from which the whole amending act applies. Null for an
         <span class="mono">undated</span> one.</dd>
+      <dt>clause</dt>
+      <dd>What sets the day from which the act applies, as the Publications Office writes it. For example,
+        <span class="mono">MA V ART 2</span>.</dd>
       <dt>includedIn</dt>
       <dd>The first version that includes its text: <span class="mono">oj</span>, or its date. Null for a pending
         amendment that no version includes yet, and for an <span class="mono">undated</span> one.</dd>

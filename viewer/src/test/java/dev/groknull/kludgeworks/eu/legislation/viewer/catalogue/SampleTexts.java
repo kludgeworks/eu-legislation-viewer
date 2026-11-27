@@ -15,14 +15,14 @@ import org.jspecify.annotations.Nullable;
  * and their expected output, {@link LegalTexts}). A version without a sample has no built text, as
  * a version whose text the viewer has not built yet.
  */
-final class SampleTexts {
+public final class SampleTexts {
   private SampleTexts() {}
 
   /**
    * Returns the tags of the texts of the versions of {@code act} that the converter has a sample
    * of, by version. The text of the version of {@code except} is left out, if it is given.
    */
-  static Map<Version, TextTags> of(Act act, @Nullable LocalDate except) {
+  public static Map<Version, TextTags> of(Act act, @Nullable LocalDate except) {
     var texts = new LinkedHashMap<Version, TextTags>();
     for (var version : act.timeline().versions()) {
       if (version.date().equals(except)) {

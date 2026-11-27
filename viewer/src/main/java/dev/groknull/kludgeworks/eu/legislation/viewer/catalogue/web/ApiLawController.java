@@ -104,6 +104,7 @@ class ApiLawController {
    * @param act the CELEX number of the act
    * @param cited how the Official Journal cites it. For example, {@code 2017/815}.
    * @param appliesFrom the day from which the act applies. Null if Cellar does not give it.
+   * @param clause what sets that day, as Cellar writes it. For example, {@code MA V ART 2}.
    * @param includedIn the first version that includes its text: {@code oj}, or its date. Null for a
    *     pending amendment that no version includes yet.
    * @param places the provisions where the text differs. Empty where the whole amending act
@@ -115,6 +116,7 @@ class ApiLawController {
       String act,
       String cited,
       @Nullable LocalDate appliesFrom,
+      String clause,
       @Nullable String includedIn,
       List<PlaceModel> places,
       List<String> languages) {}

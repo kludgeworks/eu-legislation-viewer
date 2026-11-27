@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import gg.jte.generated.precompiled.Templates;
 import jakarta.validation.Valid;
@@ -59,7 +60,7 @@ class ActLookupController {
   @GetMapping(
       path = "/eli/{type}/{year}/{number}/lookup/events",
       produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-  SseEmitter events(Eli eli, @Valid @ModelAttribute LookupRequest asked) {
+  SseEmitter events(Eli eli, @Valid @ModelAttribute LookupRequest asked, Frame frame) {
     var page = asked.page();
     if (!page.startsWith("/eli/" + eli.path() + "/")) {
       throw Requests.notFound();
@@ -75,7 +76,10 @@ class ActLookupController {
             } else {
               emitter.send(
                   SseEmitter.event()
-                      .data(templates.catalogueActlookupEnded(lookup, failure == null).render()));
+                      .data(
+                          templates
+                              .catalogueActlookupEnded(lookup, failure == null, frame.words())
+                              .render()));
             }
             emitter.complete();
           } catch (IOException | IllegalStateException e) {

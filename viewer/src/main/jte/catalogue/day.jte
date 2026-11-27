@@ -12,18 +12,18 @@
      The element makes its field and its calendar itself, so a morph of the page must not change
      them. Its id has its days, and the page keeps it (hx-preserve): with the same days it stays as
      it is, and with other days the page brings a new one. --%>
-<day-picker id="${id}-picker-${day.from() == null ? "" : day.from() + "-"}${day.on()}" hx-preserve data-single="${day.single()}" data-range="${day.range()}" data-changes="${day.changes(words)}">
+<day-picker class="day-control" id="${id}-picker-${day.from() == null ? "" : day.from() + "-"}${day.on()}" hx-preserve data-single="${day.single()}" data-range="${day.range()}" data-changes="${day.changes(words)}">
   <form class="on" method="get" action="${day.from() == null ? day.single() : day.range()}">
     @if(day.from() == null)
       <label for="${id}">${words.say("day.label")}</label>
-      <input id="${id}" name="on" type="date" value="${day.on()}" required>
+      <input id="${id}" name="on" class="box" type="date" value="${day.on()}" required>
     @else
       <label for="${id}-from">${words.say("day.label")}</label>
-      <input id="${id}-from" name="from" type="date" value="${day.from()}" required>
-      <label for="${id}">${words.say("day.label.second")}</label>
-      <input id="${id}" name="to" type="date" value="${day.on()}" required>
+      <input id="${id}-from" name="from" class="box" type="date" value="${day.from()}" required>
+      <label class="second" for="${id}">${words.say("day.label.second")}</label>
+      <input id="${id}" name="to" class="box" type="date" value="${day.on()}" required>
     @endif
     @if(day.occurrence() != null)<input type="hidden" name="occurrence" value="${day.occurrence()}">@endif
-    <button>${words.say("day.go")}</button>
+    <button class="go">${words.say("day.go")}</button>
   </form>
 </day-picker>

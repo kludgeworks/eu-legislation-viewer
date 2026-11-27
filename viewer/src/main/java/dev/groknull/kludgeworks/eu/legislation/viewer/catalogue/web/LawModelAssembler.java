@@ -34,9 +34,7 @@ class LawModelAssembler implements RepresentationModelAssembler<TheLaw, Represen
     var act = law.act();
     var celex = act.id();
     var day = law.day();
-    var deferred = deferredModel(law.deferred());
-    var divergences = divergenceModels(act, law.divergences());
-    return HalModelBuilder.halModelOf(new LawModel(day, law.until(), deferred, divergences))
+    return HalModelBuilder.halModelOf(model(law))
         .embed(
             law.applying().stream()
                 .map(version -> ApiActResources.summary(celex, version))
@@ -45,6 +43,15 @@ class LawModelAssembler implements RepresentationModelAssembler<TheLaw, Represen
         .link(linkTo(methodOn(ApiLawController.class).on(celex, day)).withSelfRel())
         .link(ApiActResources.up(celex))
         .build();
+  }
+
+  /** Returns the members of the answer for {@code law}, without its links. */
+  static LawModel model(TheLaw law) {
+    return new LawModel(
+        law.day(),
+        law.until(),
+        deferredModel(law.deferred()),
+        divergenceModels(law.act(), law.divergences()));
   }
 
   private static @Nullable DeferredApplicationModel deferredModel(@Nullable Deferred deferred) {
@@ -69,6 +76,7 @@ class LawModelAssembler implements RepresentationModelAssembler<TheLaw, Represen
               divergence.act().celex(),
               act.cited(divergence.act()),
               divergence.applicationDate().orElse(null),
+              divergence.applies().clause().text(),
               included == null ? null : ApiActResources.key(included),
               divergence.places().stream()
                   .map(place -> new PlaceModel(place.location().code(), place.place().words()))

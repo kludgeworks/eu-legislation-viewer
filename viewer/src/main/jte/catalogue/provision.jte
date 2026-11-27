@@ -11,16 +11,16 @@
 <aside class="provision-history" aria-label="${words.text(provision.heading())}">
   <p class="provision-head"><b>${words.say(provision.heading())}</b>@if(provision.count() != null) · ${words.say(provision.count())}@endif</p>
   @if(!provision.lines().isEmpty())
-    <ul>
+    <ul class="provision-changes">
       @for(var line : provision.lines())
-        <li class="${line.tone()}"><b>@if(line.href() != null)<a href="${line.href()}">${line.act()}</a>@else${line.act()}@endif</b> ${words.say(line.words())}@if(line.statement() != null) ${words.say(line.statement())}@endif@if(line.change() != null) <a href="${line.change()}">${words.say("change.see")}</a>@endif</li>
+        <li class="provision-change" data-tone="${line.tone()}"><b>@if(line.href() != null)<a class="provision-ref" href="${line.href()}">${line.act()}</a>@else${line.act()}@endif</b> ${words.say(line.words())}@if(line.statement() != null) ${words.say(line.statement())}@endif@if(line.change() != null) <a class="provision-ref" href="${line.change()}">${words.say("change.see")}</a>@endif</li>
       @endfor
     </ul>
   @endif
   @if(provision.unknown() != null)
-    <p>${words.say(provision.unknown().words())}@if(provision.unknown().href() != null && provision.unknown().link() != null) <a href="${provision.unknown().href()}" rel="external">${words.say(provision.unknown().link())}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> ${words.say("journal.opens")}</span></a>@endif</p>
+    <p class="provision-said">${words.say(provision.unknown().words())}@if(provision.unknown().href() != null && provision.unknown().link() != null) <a class="provision-ref" href="${provision.unknown().href()}" rel="external">${words.say(provision.unknown().link())}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> ${words.say("journal.opens")}</span></a>@endif</p>
   @endif
   @if(provision.compare() != null)
-    <p><a class="button" href="${provision.compare()}">${words.say("provision.compare")}</a></p>
+    <p class="provision-said"><a class="button" href="${provision.compare()}">${words.say("provision.compare")}</a></p>
   @endif
 </aside>

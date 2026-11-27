@@ -18,9 +18,9 @@ import java.nio.file.Path;
  * {out}/{CELEX}/{language}/index.html}.
  *
  * <p>Each text is stored and read back with {@link Encoder} and {@link Decoder}, and rendered by
- * its templates. The page frame comes from {@code layout/page.jte} and {@code
- * catalogue/version.jte}. The stylesheets are at {@code /css/*.css}. {@code text:survey} compares
- * these pages with EUR-Lex. No database or Cellar is necessary.
+ * its templates. The page frame comes from {@code layout/page.jte} and {@code catalogue/read.jte}.
+ * The stylesheets are at {@code /css/*.css}. {@code text:survey} compares these pages with EUR-Lex.
+ * No database or Cellar is necessary.
  *
  * <pre>
  * bazel run …:render_texts -- {folder} {out} {language}

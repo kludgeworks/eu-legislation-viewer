@@ -1,0 +1,163 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The text of the Read page with its marks (catalogue/text/ready.jte). The marks are words of the
+ * viewer in the legal text, so they have the typeface of the viewer.
+ * - A prospective amendment, a change that the text has and that does not apply on the day
+ *   (js/divergence-notes.js): a dashed amber bar beside its occurrence, and a short divergence note
+ *   at its side with the act.
+ * - A pending amendment, a change that the text does not show: one divergence note at its place. It
+ *   is grey with a broken outline, not amber, because it has a different meaning.
+ * - The outline has a dot on each entry with a divergence note: amber for a prospective amendment,
+ *   hollow for a pending amendment.
+ * - The ▼ tag and the hollow ▽ sign open the history of a provision (catalogue/provision.jte,
+ *   js/tags.js), so they have the colour of a link. The history is a box under the provision. A
+ *   change that does not apply on the day has an amber bar. */
+@layer components {
+  @scope (.read-text) {
+    /* The divergence notes need room beside the text. */
+    :scope:has(> .declared > .prospective-note) {
+      padding-inline-end: calc(12rem + var(--space-8) + var(--space-6));
+    }
+
+    .not-applying {
+      border-inline-start: var(--border-thick) dashed var(--warn-stripe);
+      margin-inline-start: calc(-1 * (var(--space-6) + var(--border-thick)));
+      padding-inline-start: var(--space-6);
+      position: relative;
+    }
+
+    .prospective-note {
+      color: var(--warn-ink);
+      font-family: var(--font-words);
+      font-size: var(--text-xs);
+      inline-size: 12rem;
+      inset-block-start: 0;
+      inset-inline-start: calc(100% + var(--space-7));
+      line-height: var(--leading-text);
+      margin: 0;
+      position: absolute;
+    }
+
+    .prospective-note > .act {
+      color: inherit;
+      font-weight: var(--weight-strong);
+    }
+
+    .pending-note {
+      border: var(--border-thin) dashed var(--muted);
+      border-radius: var(--radius-s);
+      color: var(--ink);
+      font-family: var(--font-words);
+      font-size: var(--text-s);
+      inline-size: fit-content;
+      line-height: var(--leading-text);
+      margin: var(--space-5) 0;
+      max-inline-size: var(--measure-text);
+      padding: var(--space-2) var(--space-5);
+    }
+
+    .pending-note-kind {
+      font-weight: var(--weight-strong);
+    }
+
+    .pending-note > .act {
+      color: var(--accent);
+    }
+
+    .has-prospective::after,
+    .has-pending::before {
+      block-size: 0.4375rem;
+      border-radius: var(--radius-round);
+      content: "";
+      display: inline-block;
+      inline-size: 0.4375rem;
+      margin: 0 var(--space-2);
+      vertical-align: middle;
+    }
+
+    .has-prospective::after {
+      background: var(--warn-stripe);
+    }
+
+    .has-pending::before {
+      border: var(--border-thin) solid var(--ink);
+    }
+
+    .tag::before {
+      color: var(--accent);
+    }
+
+    .provision-link {
+      background: none;
+      border: 0;
+      color: var(--accent);
+      cursor: pointer;
+      font-family: var(--font-words);
+      font-size: var(--text-xs);
+      inset-block-start: 0.15em;
+      inset-inline-start: -1.45rem;
+      line-height: var(--leading-text);
+      padding: 0 var(--space-1);
+      position: absolute;
+    }
+
+    .provision-link:focus-visible,
+    .tag:focus-visible::before {
+      color: var(--accent-hover);
+    }
+
+    .provision-history {
+      background: var(--surface);
+      border: var(--border-thin) solid var(--line-strong);
+      border-radius: var(--radius-m);
+      color: var(--ink);
+      font-family: var(--font-words);
+      font-size: var(--text-s);
+      line-height: var(--leading-text);
+      margin: var(--space-4) 0 var(--space-5);
+      max-inline-size: var(--measure-text);
+      padding: var(--space-5) var(--space-6);
+      text-align: start;
+    }
+
+    .provision-head,
+    .provision-said {
+      margin: 0 0 var(--space-3);
+    }
+
+    .provision-said:last-child {
+      margin-block-end: 0;
+    }
+
+    .provision-changes {
+      list-style-type: "";
+      margin: 0 0 var(--space-4);
+      padding: 0;
+    }
+
+    .provision-change {
+      border-inline-start: var(--border-thick) solid transparent;
+      margin: var(--space-2) 0;
+      padding-inline-start: var(--space-5);
+    }
+
+    .provision-change[data-tone="warn"] {
+      border-inline-start-color: var(--warn-stripe);
+    }
+
+    .provision-change[data-tone="unknown"] {
+      border-inline-start: var(--border-thick) dashed var(--line-strong);
+    }
+
+    .provision-ref {
+      color: var(--accent);
+    }
+
+    @media (hover: hover) {
+      .provision-link:hover,
+      .tag:hover::before {
+        color: var(--accent-hover);
+      }
+    }
+  }
+}
