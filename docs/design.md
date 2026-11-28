@@ -177,7 +177,10 @@ The Differences view shows each difference, and the opening of each provision th
 differences. A fold holds the provisions between them that are the same in both texts
 (`each-occurrence-once`). The name of a fold says which provisions it holds: "Articles 2 to 5",
 "Points (a) and (b)", "First and second subparagraphs", or, where it crosses provisions, "Points
-11.1.3 to 11.2.7(b) (21 provisions)". A point is named with the point that it is in. In a changed
+11.1.3 to 11.2.7(b) (21 provisions)". A point is named with the point that it is in. The noun of a
+name comes from the words of the viewer, in the language of the page, and not from the legal text:
+the text has "ANNEX I" and "ANNEX II", and the name is "Annexes I and II". Where the text has a
+word that the viewer has no noun for, the name keeps it: "Attachment 1-A and Attachment 1-B". In a changed
 table, a run of rows that did not change is folded. The changed rows and the header rows stay, with
 one row on each side of a change. Rows that a cell spans stay together. A fold of rows has at least
 three rows. An annex inserted whole shows as one box, "Inserted whole · 56 provisions". The box

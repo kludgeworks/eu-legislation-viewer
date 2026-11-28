@@ -102,10 +102,15 @@ class DifferencesViewTest {
 
   @Test
   void namesAFoldByItsOccurrencesNums() {
-    assertThat(fold(siblings("article", "Article 2", "Article 3", "Article 4")))
+    assertThat(
+            fold(
+                List.of(
+                    new Sibling("art_2", "article", "Article 2"),
+                    new Sibling("art_3", "article", "Article 3"),
+                    new Sibling("art_4", "article", "Article 4"))))
         .isEqualTo("Articles 2 to 4");
-    assertThat(fold(siblings("annex", "ANNEX I", "ANNEX II"))).isEqualTo("ANNEXES I and II");
-    assertThat(fold(siblings("division", "CHAPTER II"))).isEqualTo("CHAPTER II");
+    assertThat(fold(List.of(new Sibling("tis_I/cpt_II", "division", "CHAPTER II"))))
+        .isEqualTo("Chapter II");
     assertThat(fold(siblings("paragraph", "2.", "3."))).isEqualTo("Paragraphs 2. and 3.");
     assertThat(fold(siblings("recital", "(1)", "(2)", "(3)"))).isEqualTo("Recitals (1) to (3)");
     assertThat(fold(siblings("indent", "—", "—"))).isEqualTo("2 indents");
@@ -117,6 +122,29 @@ class DifferencesViewTest {
                     new Sibling("anx/lvl_1", "level", ""),
                     new Sibling("anx/pnt_1.1", "point", "1.1"))))
         .isEqualTo("Points 1. to 1.1 (3 provisions)");
+  }
+
+  @Test
+  void takesTheWordOfANameFromTheBundleAndNotFromTheLegalText() {
+    var first = new Sibling("anx_I", "annex", "ANHANG I");
+    var second = new Sibling("anx_II", "annex", "ANHANG II");
+    var third = new Sibling("anx_III", "annex", "ANHANG III");
+
+    assertThat(fold(List.of(first, second))).isEqualTo("Annexes I and II");
+    assertThat(fold(List.of(first, second, third))).isEqualTo("Annexes I to III");
+    assertThat(span(List.of(first, new Sibling("anx_I/pnt_1", "point", "1."), third)))
+        .isEqualTo("Annexes I to III (3 provisions)");
+  }
+
+  @Test
+  void keepsTheWordOfTheLegalTextWhereTheEIdHasNoCodeForIt() {
+    var first = new Sibling("anx/level_ATTACHMENT-1-A", "level", "ATTACHMENT 1-A");
+    var second = new Sibling("anx/level_ATTACHMENT-1-B", "level", "ATTACHMENT 1-B");
+    var third = new Sibling("anx/level_ATTACHMENT-1-C", "level", "ATTACHMENT 1-C");
+
+    assertThat(fold(List.of(first))).isEqualTo("ATTACHMENT 1-A");
+    assertThat(fold(List.of(first, second))).isEqualTo("Attachment 1-A and Attachment 1-B");
+    assertThat(fold(List.of(first, second, third))).isEqualTo("Attachment 1-A to Attachment 1-C");
   }
 
   @Test

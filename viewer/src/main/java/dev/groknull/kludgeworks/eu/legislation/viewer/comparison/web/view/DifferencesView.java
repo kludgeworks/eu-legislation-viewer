@@ -207,8 +207,12 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
    * occurrences.
    *
    * <ul>
-   *   <li>A num that has its own word keeps it as written, and the word appears once. For example,
-   *       "Article 2", "Articles 2 to 5" or "ANNEXES I and II".
+   *   <li>A num that has its own word gets the noun of its kind from the bundle, and the noun
+   *       appears once. The text has "ANNEX I" and "ANNEX II", and the label is "Annexes I and II".
+   *       The kind is the code in the eId ({@link ProvisionKind#coded}). The label does not make a
+   *       plural of a word of the legal text.
+   *   <li>Where the eId has no code for the word, each end keeps the word of the text. For example,
+   *       "Attachment 1-A and Attachment 1-B".
    *   <li>Other nums follow the noun of their kind. For example, "Point (a)", "Points (a) and (b)"
    *       or "Paragraphs 2. to 4.".
    *   <li>Occurrences with no num, or with only a mark such as the dash of an indent, are named by
@@ -240,11 +244,20 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
     var named = siblings.stream().map(sibling -> NAMED.matcher(sibling.num())).toList();
     if (named.stream().allMatch(Matcher::matches)
         && named.stream().map(m -> m.group(1)).distinct().count() == 1) {
+      var coded = ProvisionKind.coded(first.eId());
+      if (coded.isEmpty()) {
+        return count == 1
+            ? Message.of(NAME).with("name", first.num())
+            : Message.of("provision.names")
+                .with(COUNT, count)
+                .with(FIRST, named(first, true, false))
+                .with(LAST, named(last, true, false));
+      }
       return count == 1
-          ? Message.of(NAME).with("name", first.num())
+          ? Message.of(ONE).with(KIND, coded.get().first(1)).with(NUM, named.getFirst().group(2))
           : Message.of("provision.run")
               .with(COUNT, count)
-              .with(KIND, plural(named.getFirst().group(1)))
+              .with(KIND, coded.get().first(count))
               .with(FIRST, named.getFirst().group(2))
               .with(LAST, named.getLast().group(2));
     }
@@ -281,18 +294,30 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
     if (!sort(first).equals(sort(last))) {
       return counted(mixed(first, last), count);
     }
-    var kind = ProvisionKind.of(first.kind());
-    var named = NAMED.matcher(first.num()).matches();
-    if (numbered.size() == 1) {
+    var word = NAMED.matcher(first.num());
+    if (word.matches()) {
+      var coded = ProvisionKind.coded(first.eId());
+      if (coded.isEmpty()) {
+        return counted(
+            numbered.size() == 1
+                ? Message.of(NAME).with("name", cited(first))
+                : Message.of(RANGE).with(FIRST, cited(first)).with(LAST, cited(last)),
+            count);
+      }
+      var end = NAMED.matcher(last.num());
       return counted(
-          named
-              ? Message.of(NAME).with("name", cited(first))
-              : Message.of(ONE).with(KIND, kind.first(1)).with(NUM, cited(first)),
+          numbered.size() == 1 || !end.matches()
+              ? Message.of(ONE).with(KIND, coded.get().first(1)).with(NUM, word.group(2))
+              : Message.of("provision.across")
+                  .with(KIND, coded.get().first(numbered.size()))
+                  .with(FIRST, word.group(2))
+                  .with(LAST, end.group(2)),
           count);
     }
+    var kind = ProvisionKind.of(first.kind());
     return counted(
-        named
-            ? Message.of(RANGE).with(FIRST, cited(first)).with(LAST, cited(last))
+        numbered.size() == 1
+            ? Message.of(ONE).with(KIND, kind.first(1)).with(NUM, cited(first))
             : Message.of("provision.across")
                 .with(KIND, kind.first(numbered.size()))
                 .with(FIRST, cited(first))
@@ -307,14 +332,17 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
 
   /**
    * Returns the sort of {@code occurrence}, as a label names it. If its num has a word of its own,
-   * the sort is that word, for example "ATTACHMENT" or "ANNEX". If not, it is its kind, for example
-   * "point".
+   * the sort is the kind that its eId has the code of, for example an annex. Where the eId has no
+   * such code, the sort is the word, for example "ATTACHMENT". If the num has no word, the sort is
+   * its kind, for example a point.
    */
   private static String sort(Sibling occurrence) {
     var named = NAMED.matcher(occurrence.num());
     return named.matches()
-        ? named.group(1).toUpperCase(Locale.ROOT)
-        : ProvisionKind.of(occurrence.kind()).name().toLowerCase(Locale.ROOT);
+        ? ProvisionKind.coded(occurrence.eId())
+            .map(ProvisionKind::name)
+            .orElseGet(() -> named.group(1).toUpperCase(Locale.ROOT))
+        : ProvisionKind.of(occurrence.kind()).name();
   }
 
   /**
@@ -338,8 +366,16 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
    */
   private static Message named(Sibling occurrence, boolean first, boolean stripped) {
     var named = NAMED.matcher(occurrence.num());
+    var coded = ProvisionKind.coded(occurrence.eId());
+    if (named.matches() && coded.isPresent()) {
+      var num = named.group(2);
+      return Message.of(ONE)
+          .with(KIND, first ? coded.get().first(1) : coded.get().noun(1))
+          .with(NUM, stripped ? stripped(num) : num);
+    }
     if (named.matches()) {
-      // The word is of the legal text, for example "ATTACHMENT". Only its case changes.
+      // The eId has no code for the word, for example "ATTACHMENT". The name keeps the word of
+      // the legal text. Only its case changes.
       var word = named.group(1);
       var start = first ? word.substring(0, 1) : word.substring(0, 1).toLowerCase(Locale.ROOT);
       var name = start + word.substring(1).toLowerCase(Locale.ROOT) + " " + named.group(2);
@@ -418,18 +454,6 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
     return occurrence.num().startsWith("(") && in.find()
         ? in.group(1) + occurrence.num()
         : occurrence.num();
-  }
-
-  /**
-   * Returns the plural of {@code word}, a word of an English legal text, in the same case. For
-   * example, "Articles" or "ANNEXES". The word is the word that the nums of a run have: the text
-   * has "Article 2", and the run is "Articles 2 to 5".
-   */
-  private static String plural(String word) {
-    var upper = word.equals(word.toUpperCase(Locale.ROOT));
-    var lower = word.toLowerCase(Locale.ROOT);
-    var ending = lower.endsWith("x") || lower.endsWith("s") ? "es" : "s";
-    return word + (upper ? ending.toUpperCase(Locale.ROOT) : ending);
   }
 
   /** What the view shows, in order. */
