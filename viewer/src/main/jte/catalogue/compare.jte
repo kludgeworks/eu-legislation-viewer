@@ -1,38 +1,59 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ArrivingView
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.CompareView
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.MastheadView
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ComparePage
 @param Frame frame
-@param String title
-@param MastheadView masthead
-@param CompareView compare
-@param gg.jte.Content changes
-@param boolean arrived = false
-@param ArrivingView arriving = null
-@param String view = null
-<%-- Shows the Compare page of an act: the law on two days. It has the head of the act, the two
-     days with the amending acts between them (compare/days.jte), and then the changes. The changes
-     are the comparison module's: a slot loads them from that module. For one provision, the slot
-     loads the wording of the provision on the two days, and the steps between the days come after
-     it (compare/steps.jte).
+@param ComparePage page
+<%-- Shows the Compare page of an act: the law on two days (ComparePage). While the viewer prepares
+     the act, it is the preparing page (preparing.jte). After that it has the head of the act, the
+     two days with the amending acts between them (compare/days.jte), and then the changes, or what
+     stands in their place: that the wording is the same, the status of a text that the viewer
+     prepares now, or the failure panel.
+     The changes are the comparison module's: a slot loads them from that module when both texts
+     are built. For one provision, the slot loads the wording of the provision on the two days, and
+     the steps between the days come after it (compare/steps.jte). While the slot loads, the reader
+     first sees nothing, then a bar, then the shape of the page. A polite status line says what is
+     compared.
      Its links are boosted, as on the Read page: each swaps in the #page of the page it links to.
      Only hx-boost is inherited, with its target, selection and swap. The slot loads with htmx
-     attributes of its own. The page's view (view) is the comparison module's code, as the reader
+     attributes of its own. The view of the page is the comparison module's code, as the reader
      gave it: while the next page loads, the page shows the shape of the view that is coming.
      When the reader comes from the preparing page (arrived), the days and the text fade in. If
      texts appeared after the act was prepared and are being prepared now, a notice says so
      (arriving). --%>
-@template.layout.page(frame = frame, title = title, content = @`
-  <div id="page" class="${arrived ? "arrived" : null}" data-view="${view != null ? view : "differences"}" hx-boost:inherited="target:#page select:#page swap:outerHTML">
-    @template.catalogue.skeletons()
-    @template.catalogue.masthead(masthead = masthead, words = frame.words())
-    @if(arriving != null)
-      @template.catalogue.arriving(arriving = arriving, words = frame.words())
-    @endif
-    @template.catalogue.compare.days(compare = compare, words = frame.words())
-    ${changes}
-    @if(!compare.steps().isEmpty())
-      @template.catalogue.compare.steps(compare = compare, words = frame.words())
-    @endif
-  </div>
-`)
+@if(page instanceof ComparePage.Preparing preparing)
+  @template.catalogue.preparing(frame = frame, title = frame.words().text(preparing.title()), masthead = preparing.masthead(), preparing = preparing.preparing())
+@elseif(page instanceof ComparePage.Prepared prepared)
+  @template.layout.page(frame = frame, title = frame.words().text(prepared.title()), content = @`
+    <div id="page" class="${prepared.arrived() ? "arrived" : null}" data-view="${prepared.view() != null ? prepared.view() : "differences"}" hx-boost:inherited="target:#page select:#page swap:outerHTML">
+      @template.catalogue.skeletons()
+      @template.catalogue.masthead(masthead = prepared.masthead(), words = frame.words())
+      @if(prepared.arriving() != null)
+        @template.catalogue.arriving(arriving = prepared.arriving(), words = frame.words())
+      @endif
+      @template.catalogue.compare.days(compare = prepared.compare(), words = frame.words())
+      @if(prepared.changes() instanceof ComparePage.Changes.Loading loading)
+        <div id="text" hx-get="${loading.differences()}" hx-trigger="load" hx-swap="innerHTML">
+          <div class="loading" role="status" aria-busy="true">
+            <p class="visually-hidden">${frame.words().say(loading.said())}</p>
+            <div class="loading-bar"></div>
+            <div class="skeleton noted" aria-hidden="true"><i></i><b></b><i></i><i></i><b></b><i></i></div>
+          </div>
+          <noscript><p><a href="${loading.differences()}">${frame.words().say("compare.differences")}</a></p></noscript>
+        </div>
+      @elseif(prepared.changes() instanceof ComparePage.Changes.Same same)
+        <section class="same-version" role="status">
+          <p>${frame.words().say("compare.same")}</p>
+          <p class="actions">
+            <a class="button" href="${same.read()}" data-view="read">${frame.words().say(same.reading())}</a>
+          </p>
+        </section>
+      @elseif(prepared.changes() instanceof ComparePage.Changes.Failed failed)
+        @template.catalogue.text.failed(failure = failed.failure(), words = frame.words())
+      @else
+        @template.catalogue.text.arriving(words = frame.words())
+      @endif
+      @if(!prepared.compare().steps().isEmpty())
+        @template.catalogue.compare.steps(compare = prepared.compare(), words = frame.words())
+      @endif
+    </div>
+  `)
+@endif

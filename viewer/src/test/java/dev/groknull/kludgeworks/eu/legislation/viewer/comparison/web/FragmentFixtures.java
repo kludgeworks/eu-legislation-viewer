@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -16,6 +18,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
+import org.mockito.Mockito;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -80,6 +83,18 @@ final class FragmentFixtures {
     @Bean
     Templates templates() {
       return new StaticTemplates();
+    }
+
+    /** The fragments do not ask the catalogue which text shows the law on a day: the API does. */
+    @Bean
+    Laws laws() {
+      return Mockito.mock();
+    }
+
+    /** The fragments do not ask for the amending acts between two texts: the API does. */
+    @Bean
+    Histories histories() {
+      return Mockito.mock();
     }
 
     @Bean

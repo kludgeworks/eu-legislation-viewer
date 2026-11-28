@@ -145,6 +145,60 @@ class DivergencesTest {
         .contains(act.timeline().versions().get(1));
   }
 
+  @Test
+  void theTextForADayWithAPendingAmendmentIsTheFirstTextThatIncludesIt() {
+    version("2016-02-29", false);
+    version("2017-06-07", true);
+    var versions = act().timeline().versions();
+
+    assertThat(
+            TheTextAComparisonShows.theTextForADay(
+                versions.get(1), List.of(pending("32017R0815", versions.get(2)))))
+        .contains(versions.get(2));
+  }
+
+  @Test
+  void theTextForADayWithTwoPendingAmendmentsIsTheLatestOfTheirTexts() {
+    version("2016-02-29", false);
+    version("2017-06-07", true);
+    version("2017-09-01", true);
+    var versions = act().timeline().versions();
+
+    assertThat(
+            TheTextAComparisonShows.theTextForADay(
+                versions.get(1),
+                List.of(
+                    pending("32017R0837", versions.get(3)),
+                    pending("32017R0815", versions.get(2)))))
+        .contains(versions.get(3));
+  }
+
+  @Test
+  void theTextForADayWithNoPendingAmendmentIsTheVersionThatApplies() {
+    version("2016-02-29", false);
+    var applies = act().timeline().versions().get(1);
+
+    assertThat(TheTextAComparisonShows.theTextForADay(applies, List.of())).contains(applies);
+    assertThat(TheTextAComparisonShows.theTextForADay(null, List.of())).isEmpty();
+  }
+
+  /** A pending amendment of 1 June 2017 by the act {@code celex}, which {@code included} has. */
+  private static Divergence pending(String celex, Version included) {
+    var from = LocalDate.parse("2017-06-01");
+    return new Divergence(
+        Divergence.Kind.PENDING,
+        new ActIdentifier(celex),
+        new ActDate(
+            from,
+            Kind.APPLICATION,
+            false,
+            new ActDate.Clause(null, null, List.of(), List.of(), List.of(), "")),
+        included,
+        from,
+        included.date(),
+        List.of());
+  }
+
   // ------------------------------------------------------------------------------------ helpers
 
   private void application(String day) {

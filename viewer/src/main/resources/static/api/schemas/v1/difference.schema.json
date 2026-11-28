@@ -21,6 +21,20 @@
       "type": "array",
       "items": { "$ref": "#/$defs/amendment" }
     },
+    "madeBy": { "$ref": "#/$defs/attribution", "description": "Who made the difference." },
+    "applies": {
+      "description": "From when the change of each act applies. An act with no known date has no entry.",
+      "type": "array",
+      "items": { "oneOf": [{ "$ref": "#/$defs/applies" }, { "$ref": "#/$defs/corrects" }] }
+    },
+    "appeared": {
+      "description": "The text where the change first appears, where no act is named. Null where an act is named, or where nothing shows where it appears.",
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/appeared" }]
+    },
+    "notApplying": {
+      "description": "The change at the occurrence that does not apply on the later day of the law yet. Null where each change applies.",
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/notApplying" }]
+    },
     "before": { "type": "string", "description": "The plain text of the occurrence before the change." },
     "after": { "type": "string", "description": "The plain text of the occurrence after the change." },
     "runs": {
@@ -33,7 +47,7 @@
       "description": "The occurrence, with its edits. In its HTML, inserted words are in ins and deleted words are in del. Its plain text is the text after the change."
     }
   },
-  "required": ["_links", "eId", "kind", "occurrenceKind", "num", "inserted", "deleted", "tags", "earlierTags", "amendments", "before", "after", "runs", "shown"],
+  "required": ["_links", "eId", "kind", "occurrenceKind", "num", "inserted", "deleted", "tags", "earlierTags", "amendments", "madeBy", "applies", "appeared", "notApplying", "before", "after", "runs", "shown"],
   "$defs": {
     "tags": {
       "type": "array",
@@ -60,6 +74,94 @@
         "from": { "type": ["string", "null"], "format": "date", "description": "The day from which it applies, as Cellar records it. Null if Cellar has none." }
       },
       "required": ["act", "cited", "location", "role", "from"]
+    },
+    "act": {
+      "description": "An act that a comparison names.",
+      "type": "object",
+      "properties": {
+        "act": { "type": "string", "description": "Its CELEX number." },
+        "cited": { "type": "string", "description": "How the Official Journal cites it. For example, 2019/103." },
+        "journal": { "type": ["string", "null"], "description": "Its reference in the Official Journal. Null if Cellar does not say." }
+      },
+      "required": ["act", "cited", "journal"]
+    },
+    "attribution": {
+      "description": "Who made a difference.",
+      "type": "object",
+      "properties": {
+        "acts": { "type": "array", "items": { "$ref": "#/$defs/act" }, "description": "The acts that made it, in the order that the texts include them. Empty if no act is known." },
+        "candidates": { "type": "array", "items": { "$ref": "#/$defs/act" }, "description": "The acts of which one made it, where the data does not say which." },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" }, "description": "The acts in their steps, oldest first." },
+        "modification": { "type": ["string", "null"], "description": "What happened to the occurrence, where no act is known: inserted, deleted or amended. Null where an act is known." }
+      },
+      "required": ["acts", "candidates", "steps", "modification"]
+    },
+    "step": {
+      "description": "One step of the changes of an occurrence.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "format": "date", "description": "The first day of the version whose text first includes the acts of the step." },
+        "acts": { "type": "array", "items": { "type": "string" }, "description": "The CELEX numbers of the acts. Two or more acts in one step changed the occurrence together." },
+        "modification": { "enum": ["inserted", "deleted", "replaced", "renumbered", "amended", "corrected"] },
+        "forPart": { "type": "array", "items": { "type": "string" }, "description": "The acts of the step of which a part applies in the step." }
+      },
+      "required": ["text", "acts", "modification", "forPart"]
+    },
+    "applies": {
+      "description": "The change of an amending act applies as the dates of the act tell.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "applies" },
+        "act": { "type": "string", "description": "The CELEX number of the amending act." },
+        "when": { "enum": ["from", "fromMoreThanOneDay", "setBy", "inForce"], "description": "from: one day. fromMoreThanOneDay: each part from its day. setBy: a clause sets the day, and Cellar has no day. inForce: in force, with no day of application." },
+        "day": { "type": ["string", "null"], "format": "date", "description": "The day. For more than one day, the first day from which a part applies. Null for setBy." },
+        "entryIntoForce": { "type": "boolean", "description": "True if the day is only its entry into force." },
+        "starts": {
+          "description": "Each day from which a part applies, for fromMoreThanOneDay. Else empty.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "day": { "type": "string", "format": "date" },
+              "entryIntoForce": { "type": "boolean" },
+              "forPart": { "type": "boolean", "description": "True if each of its dates on that day is for a part." }
+            },
+            "required": ["day", "entryIntoForce", "forPart"]
+          }
+        },
+        "clause": { "type": "array", "items": { "type": "string" }, "description": "The provisions of the act that set its dates. For example, Article 2. Empty if Cellar does not say." },
+        "amendedBy": { "type": "array", "items": { "type": "string" }, "description": "The CELEX numbers of the later acts that amended those provisions." },
+        "setBy": { "type": "array", "items": { "type": "string" }, "description": "The CELEX numbers of the later acts that set the day that those provisions left to them." }
+      },
+      "required": ["kind", "act", "when", "day", "entryIntoForce", "starts", "clause", "amendedBy", "setBy"]
+    },
+    "corrects": {
+      "description": "A corrigendum corrects its act from the start.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "corrects" },
+        "act": { "type": "string", "description": "The CELEX number of the corrigendum." },
+        "corrected": { "type": "string", "description": "The CELEX number of the act that it corrects." },
+        "from": { "type": ["string", "null"], "format": "date", "description": "The earliest day from which the corrected act applies, else its entry into force." },
+        "firstIn": { "type": ["string", "null"], "format": "date", "description": "The first day of the first text between the two versions that has the corrigendum." }
+      },
+      "required": ["kind", "act", "corrected", "from", "firstIn"]
+    },
+    "appeared": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "format": "date", "description": "The first day of the version of the text." },
+        "consolidates": { "type": "array", "items": { "$ref": "#/$defs/act" }, "description": "The acts that the version includes." }
+      },
+      "required": ["text", "consolidates"]
+    },
+    "notApplying": {
+      "type": "object",
+      "properties": {
+        "act": { "$ref": "#/$defs/act" },
+        "day": { "type": "string", "format": "date", "description": "The later day of the law." }
+      },
+      "required": ["act", "day"]
     },
     "run": {
       "description": "A run of words, and what the comparison found of it.",

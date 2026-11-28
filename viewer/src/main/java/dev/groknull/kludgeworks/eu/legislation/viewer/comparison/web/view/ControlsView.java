@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
@@ -22,7 +22,7 @@ public final class ControlsView {
    * Returns the links to the views of the comparison on {@code page}, as its controls show them.
    * The view that the page shows, {@code shown}, is on.
    */
-  public static List<ViewLink> views(ComparePage page, ComparisonView shown) {
+  public static List<ViewLink> views(CompareAddress page, ComparisonView shown) {
     return Arrays.stream(ComparisonView.values())
         .map(view ->
             new ViewLink(

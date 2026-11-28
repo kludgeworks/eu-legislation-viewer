@@ -159,6 +159,6 @@ class PreparingViewTest {
         .contains(
             "from 2 July 2020 (from the Official Journal), Article 5",
             "from 1 August 2020 (from the enacted text), Article 5",
-            "from 1 September 2020 (not confirmed), Article 5");
+            "from 1 September 2020 (the sources do not agree), Article 5");
   }
 }

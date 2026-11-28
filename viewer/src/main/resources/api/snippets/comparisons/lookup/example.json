@@ -8,7 +8,7 @@
     "value" : "no-cache"
   }, {
     "name" : "Location",
-    "value" : "https://eu-law.groknull.dev/api/acts/32015R1998/comparisons/2026-03-22..2026-10-01/texts/eng"
+    "value" : "https://eu-law.groknull.dev/api/acts/32015R1998/comparisons/2026-03-22..2026-10-01/texts/eng?fromDay=2026-04-01&toDay=2026-10-15"
   } ],
   "body" : null,
   "curl" : "curl 'https://eu-law.groknull.dev/api/acts/32015R1998/comparisons?from=2026-04-01&to=2026-10-15&language=eng' -i -X GET \\\n    -H 'Accept: application/hal+json'"

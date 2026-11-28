@@ -26,9 +26,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 /**
  * Gives a handler of the API the address of its request as one argument: an {@link
  * ApiComparisonAddress}, the comparison that the address names. It reads the path variables {@code
- * celex}, {@code from}, {@code to} and {@code language} of the mapping of the handler. It also
- * writes them: a link to such a handler gets the variables from the address that the assembler
- * gives ({@link ComparisonLinks}).
+ * celex}, {@code from}, {@code to} and {@code language} of the mapping of the handler, and the
+ * fields {@code fromDay} and {@code toDay} of the query. It also writes them: a link to such a
+ * handler gets them from the address that the assembler gives ({@link ComparisonLinks}).
  *
  * <p>The answer is 400 if the CELEX number is not that of an act or a date is not a date, and 404
  * if no language has the code. A handler whose mapping does not have the variables cannot take the
@@ -41,6 +41,8 @@ class ApiComparisonAddressResolver
   private static final String FROM = "from";
   private static final String TO = "to";
   private static final String LANGUAGE = "language";
+  private static final String FROM_DAY = "fromDay";
+  private static final String TO_DAY = "toDay";
 
   @Override
   public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
@@ -73,7 +75,12 @@ class ApiComparisonAddressResolver
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not a CELEX number of an act.");
     }
     return new ApiComparisonAddress(
-        new ActIdentifier(celex), date(from), date(to), Requests.language(code));
+        new ActIdentifier(celex),
+        date(from),
+        date(to),
+        Requests.language(code),
+        day(request.getParameter(FROM_DAY)),
+        day(request.getParameter(TO_DAY)));
   }
 
   @Override
@@ -90,7 +97,17 @@ class ApiComparisonAddressResolver
               address.to().toString(),
               LANGUAGE,
               address.language().code().toLowerCase(Locale.ROOT)));
+      if (address.fromDay() != null) {
+        builder.queryParam(FROM_DAY, address.fromDay());
+      }
+      if (address.toDay() != null) {
+        builder.queryParam(TO_DAY, address.toDay());
+      }
     }
+  }
+
+  private static @Nullable LocalDate day(@Nullable String text) {
+    return text == null ? null : date(text);
   }
 
   private static LocalDate date(String text) {

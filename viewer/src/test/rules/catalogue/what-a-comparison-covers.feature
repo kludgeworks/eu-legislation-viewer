@@ -50,13 +50,6 @@ Feature: What a comparison covers
       When the reader gives From 3 June 2017 and To 29 February 2016
       Then the comparison is from 29 February 2016 to 3 June 2017
 
-  Rule: two-days-at-their-versions · The versions of two days
-    The viewer compares the law on any two days at the versions that apply on them.
-
-    Example: Two days compared at their versions
-      Given the act 2015/1998 as Cellar has it
-      Then the viewer compares the law on 3 June 2017 and on 1 January 2022 at the versions of 29 February 2016 and of 31 December 2021
-
   @revision-2
   Rule: a-comparison-is-of-two-versions · A comparison is of two versions
     A comparison is between the first days of two versions, the earlier first.

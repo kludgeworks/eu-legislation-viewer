@@ -1,10 +1,10 @@
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
 @import java.util.List
 @param List<DifferencesView.Shown> shown
 @param LegalRenderer html
-@param ComparePage page
+@param CompareAddress page
 @param String lead = null
 <%-- Shows the differences at one place of a comparison: the wording of one change of an amending
      act. The page of an amending act loads it under the provision. Each difference shows as it

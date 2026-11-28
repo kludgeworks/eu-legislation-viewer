@@ -11,11 +11,15 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
+import gg.jte.output.StringOutput;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.jsoup.Jsoup;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -28,6 +32,7 @@ class CompareViewTest {
   static final String POINT = "anx/pnt_4.1.3.1";
   static final List<String> OCCURRENCES =
       List.of("anx", "anx/pnt_4", "anx/pnt_4.1", "anx/pnt_4.1.3", POINT);
+  static final Words WORDS = Words.in(Locale.UK);
   static final Version FROM = AVSEC.timeline().startingOn(LocalDate.of(2016, 2, 29)).orElseThrow();
   static final Version TO = AVSEC.timeline().startingOn(LocalDate.of(2017, 6, 7)).orElseThrow();
   static final Version LATEST =
@@ -45,17 +50,17 @@ class CompareViewTest {
             null,
             TODAY);
 
-    assertThat(view.heading()).isEqualTo("2015/1998 on two days");
-    assertThat(view.days()).isEqualTo("From 15 March 2016 to 3 June 2017.");
+    assertThat(text(view.heading())).isEqualTo("2015/1998 on two days");
+    assertThat(text(view.days())).isEqualTo("From 15 March 2016 to 3 June 2017.");
     assertThat(view.picker().from()).isEqualTo("2016-03-15");
     assertThat(view.picker().on()).isEqualTo("2017-06-03");
     assertThat(view.picker().single()).isEqualTo("/eli/reg_impl/2015/1998/eng/history");
     assertThat(view.picker().range()).isEqualTo("/eli/reg_impl/2015/1998/eng/compare");
-    assertThat(view.said()).isEqualTo("1 amending act changed 2015/1998 between these days:");
-    assertThat(view.acts())
-        .containsExactly(
-            new CompareView.Link(
-                "2017/815", "/eli/reg_impl/2015/1998/eng/history/32017R0815?on=2017-06-03", "."));
+    assertThat(text(view.said()))
+        .isEqualTo("1 amending act changed 2015/1998 between these days: 2017/815.");
+    assertThat(html(view.said()))
+        .contains(
+            "<a href=\"/eli/reg_impl/2015/1998/eng/history/32017R0815?on=2017-06-03\">2017/815</a>");
     assertThat(view.whole()).isNull();
     assertThat(view.steps()).isEmpty();
   }
@@ -71,8 +76,8 @@ class CompareViewTest {
             null,
             TODAY);
 
-    assertThat(view.said()).isEqualTo("No amending act changed 2015/1998 between these days.");
-    assertThat(view.acts()).isEmpty();
+    assertThat(text(view.said()))
+        .isEqualTo("No amending act changed 2015/1998 between these days.");
   }
 
   @Test
@@ -91,14 +96,17 @@ class CompareViewTest {
             POINT,
             TODAY);
 
-    assertThat(view.heading()).endsWith(" of 2015/1998 on two days").doesNotContain("A provision");
+    assertThat(text(view.heading()))
+        .endsWith(" of 2015/1998 on two days")
+        .doesNotContain("A provision");
     assertThat(view.picker().occurrence()).isEqualTo(POINT);
-    assertThat(view.said()).contains(" amending acts changed ").endsWith(" between these days:");
-    assertThat(view.acts()).extracting(CompareView.Link::act).contains("2017/815", "2019/103");
-    assertThat(view.acts().getLast().after()).isEqualTo(".");
+    assertThat(text(view.said()))
+        .contains(" amending acts changed ", " between these days: ", "2017/815", " and ")
+        .doesNotContain("this provision")
+        .endsWith(".");
     var own =
         view.steps().stream()
-            .filter(line -> "replaced it.".equals(Words.in(Locale.UK).text(line.words())))
+            .filter(line -> "replaced it.".equals(WORDS.text(line.words())))
             .toList();
     assertThat(own).extracting(ProvisionView.Line::act).containsExactly("2017/815", "2019/103");
     assertThat(view.whole())
@@ -110,8 +118,19 @@ class CompareViewTest {
     var view =
         CompareView.before(ActOverTime.of(AVSEC, Language.ENG), LocalDate.of(2000, 1, 1), TO_DAY);
 
-    assertThat(view.days()).isEqualTo("From 1 January 2000 to 3 June 2017.");
+    assertThat(text(view.days())).isEqualTo("From 1 January 2000 to 3 June 2017.");
     assertThat(view.said()).isNull();
-    assertThat(view.acts()).isEmpty();
+  }
+
+  /** Returns the words of {@code message}, without its links. */
+  private static String text(@Nullable Message message) {
+    return Jsoup.parse(html(message)).text();
+  }
+
+  private static String html(@Nullable Message message) {
+    assertThat(message).isNotNull();
+    var out = new StringOutput();
+    WORDS.say(message).writeTo(out);
+    return out.toString();
   }
 }

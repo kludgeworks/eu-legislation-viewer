@@ -1,7 +1,7 @@
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 @param DifferencesView.Shown shown
-@param ComparePage page
+@param CompareAddress page
 <%-- Shows an annex inserted whole as a box that says how many provisions it has, with three ways
      to see it: its outline, which loads the annex's occurrences without their text; the annex itself,
      which loads it from the address of its difference; and the annex on its own in Read, in the

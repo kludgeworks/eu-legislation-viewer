@@ -1,8 +1,8 @@
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline.Entry
 @import java.util.List
 @param List<Entry> entries
-@param ComparePage page
+@param CompareAddress page
 <%-- Shows the outline of an annex inserted whole: its occurrences, without their text, each linking to
      its place in Read in the version at the To end. An occurrence with no headed occurrences in it says so. --%>
 @if(entries.isEmpty())

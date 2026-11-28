@@ -263,16 +263,6 @@ public final class Timeline {
         from, to, startingOn(from).orElse(null), startingOn(to).orElse(null));
   }
 
-  /**
-   * Returns the versions of a comparison of the law on {@code from} with the law on {@code to}, in
-   * {@code language}: the versions that apply on the two days ({@link
-   * WhatAComparisonCovers#twoDaysAtTheirVersions}). Returns empty if no version applies on a day.
-   */
-  public Optional<TwoVersions> versionsOn(LocalDate from, LocalDate to, Language language) {
-    return WhatAComparisonCovers.twoDaysAtTheirVersions(
-        applicableOn(from, language).orElse(null), applicableOn(to, language).orElse(null));
-  }
-
   private void checkSingleVersionPerDay() {
     if (versions.size() != byDate.size()) {
       throw new IllegalStateException(

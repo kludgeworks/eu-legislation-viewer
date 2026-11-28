@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -185,7 +185,7 @@ public record ProvisionView(
     var to = last.date().isAfter(reading.date()) ? last : reading;
     return from.filter(each -> each.date().isBefore(to.date()))
         .map(each ->
-            new ComparePage(Links.compare(eli, language), each.date(), to.date(), null, null)
+            new CompareAddress(Links.compare(eli, language), each.date(), to.date(), null, null)
                 .href(provision.occurrence()))
         .orElse(null);
   }

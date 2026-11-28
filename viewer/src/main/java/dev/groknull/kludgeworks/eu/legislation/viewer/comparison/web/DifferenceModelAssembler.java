@@ -2,12 +2,14 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceSummary;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiLinks;
+import org.jspecify.annotations.Nullable;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.Link;
@@ -29,18 +31,26 @@ class DifferenceModelAssembler {
   }
 
   /**
-   * Returns the representation of a single difference at {@code eId}: links to its canonical
-   * address, {@code up} (the comparison), and {@code describedby} schema.
+   * Returns the representation of a single difference: links to its canonical address, {@code up}
+   * (the comparison), and {@code describedby} schema.
+   *
+   * @param attributed the difference with who made it
+   * @param whole the difference with its occurrence whole
    */
   public EntityModel<DifferenceModel> toModel(
-      Ends ends, Difference difference, Amended amended, String eId) {
-    var comparison = links.at(ends, IanaLinkRelations.UP);
+      ApiComparisonAddress address,
+      @Nullable String amendingAct,
+      Ends ends,
+      Attributed attributed,
+      Difference whole,
+      Amended amended) {
+    var comparison = links.at(address, amendingAct, IanaLinkRelations.UP);
     return EntityModel.of(
         new DifferenceModel(
-            DifferenceSummary.of(ends.act(), difference, amended),
-            content.publicWording(difference.shown()),
-            content.publicOccurrence(difference.shown())),
-        Link.of(ComparisonLinks.differenceHref(comparison, eId)),
+            DifferenceSummary.of(ends.act(), attributed, amended),
+            content.publicWording(whole.shown()),
+            content.publicOccurrence(whole.shown())),
+        Link.of(ComparisonLinks.differenceHref(comparison, whole.eId())),
         comparison,
         ApiLinks.schema(DIFFERENCE_SCHEMA));
   }

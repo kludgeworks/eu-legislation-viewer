@@ -26,6 +26,33 @@
   <dt>amendments</dt>
   <dd>The changes that the Publications Office records at the occurrence between the two versions, as in
     <a href="#amendments">Amendments</a>.</dd>
+  <dt>madeBy</dt>
+  <dd>Who made the difference. <span class="mono">acts</span> are the acts that made it, in the order that the
+    texts include them. <span class="mono">candidates</span> are the acts of which one made it, where the data does
+    not say which. Each act has <span class="mono">act</span>, <span class="mono">cited</span> and
+    <span class="mono">journal</span>. <span class="mono">steps</span> are the acts in their steps, oldest first:
+    <span class="mono">text</span> is the first day of the version that first includes the acts of the step,
+    <span class="mono">modification</span> is what they did, and <span class="mono">forPart</span> are the acts of
+    which a part applies in the step. Where no act made it, <span class="mono">modification</span> says what
+    happened to the occurrence.</dd>
+  <dt>applies</dt>
+  <dd>From when the change of each act applies. An act with no known date has no entry. For
+    <span class="mono">kind</span> <span class="mono">applies</span>, <span class="mono">when</span> is
+    <span class="mono">from</span>, <span class="mono">fromMoreThanOneDay</span>,
+    <span class="mono">setBy</span> or <span class="mono">inForce</span>, with <span class="mono">day</span>,
+    <span class="mono">entryIntoForce</span> and, for more than one day, <span class="mono">starts</span>.
+    <span class="mono">clause</span> is the provisions of the act that set the date,
+    <span class="mono">amendedBy</span> the later acts that amended them, and <span class="mono">setBy</span> the
+    later acts that set the day. For <span class="mono">kind</span> <span class="mono">corrects</span>, a
+    corrigendum corrects the act <span class="mono">corrected</span> from the day <span class="mono">from</span>,
+    and <span class="mono">firstIn</span> is the first day of the first text that has it.</dd>
+  <dt>appeared</dt>
+  <dd>The text where the change first appears, where no act is named: <span class="mono">text</span>, the first
+    day of its version, and <span class="mono">consolidates</span>, the acts that the version includes. Null where
+    an act is named.</dd>
+  <dt>notApplying</dt>
+  <dd>The change at the occurrence that does not apply on the later day of the law yet: its
+    <span class="mono">act</span> and the <span class="mono">day</span>. Null where each change applies.</dd>
   <dt>before, after</dt>
   <dd>The plain text of the occurrence before and after the change.</dd>
   <dt>runs</dt>

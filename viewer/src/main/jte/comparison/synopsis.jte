@@ -4,7 +4,7 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ControlsView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 @import java.util.List
 @import java.util.Map
@@ -19,7 +19,7 @@
 @param String to
 @param List<ControlsView.ViewLink> views
 @param String same = ""
-@param ComparePage page
+@param CompareAddress page
 <%-- Shows a comparison's Synopsis view. The controls come first. Then a ledger aligns the two
      texts by provision. The column heads name the two days: "From · the law
      on 22 March 2026".

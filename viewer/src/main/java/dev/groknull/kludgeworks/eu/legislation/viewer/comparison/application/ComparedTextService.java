@@ -6,6 +6,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
@@ -46,14 +48,24 @@ public class ComparedTextService implements ComparedTexts {
   private final Comparisons comparisons;
   private final Attributions attributions;
   private final Content content;
+  private final Laws laws;
+  private final Histories histories;
 
   public ComparedTextService(
-      Acts acts, Texts texts, Comparisons comparisons, Attributions attributions, Content content) {
+      Acts acts,
+      Texts texts,
+      Comparisons comparisons,
+      Attributions attributions,
+      Content content,
+      Laws laws,
+      Histories histories) {
     this.acts = acts;
     this.texts = texts;
     this.comparisons = comparisons;
     this.attributions = attributions;
     this.content = content;
+    this.laws = laws;
+    this.histories = histories;
   }
 
   @Override
@@ -75,9 +87,30 @@ public class ComparedTextService implements ComparedTexts {
   }
 
   @Override
-  public Optional<TwoVersions> applyingOn(
+  public Optional<TwoVersions> shownOn(
       ActIdentifier celex, Language language, LocalDate from, LocalDate to) {
-    return acts.find(celex).flatMap(act -> act.timeline().versionsOn(from, to, language));
+    return acts.find(celex)
+        .flatMap(act -> {
+          var law = laws.of(act, language, texts.tags(texts.preparation(act, language)));
+          var earlier = law.on(from).shown();
+          var later = law.on(to).shown();
+          return earlier == null || later == null
+              ? Optional.empty()
+              : Optional.of(new TwoVersions(earlier, later));
+        });
+  }
+
+  @Override
+  public List<ActIdentifier> amendingActs(Ends ends, LocalDate day) {
+    return histories
+        .compared(
+            histories.overTime(ends.act(), ends.language()),
+            ends.earlier(),
+            ends.later(),
+            null,
+            day,
+            texts.tags(ends.preparation()))
+        .acts();
   }
 
   @Override

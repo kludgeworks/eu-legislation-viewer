@@ -34,12 +34,21 @@ public interface ComparedTexts {
       ActIdentifier act, Language language, LocalDate from, LocalDate to, @Nullable String only);
 
   /**
-   * Returns the versions of the act that apply on {@code from} and on {@code to}, in {@code
-   * language}: the comparison of the law on two days is at their first days. Empty if no act has
-   * the number, or if no version applies on a day.
+   * Returns the versions whose texts a comparison shows for the law on {@code from} and on {@code
+   * to}, in {@code language} ({@code LawOnADay.shown}): the comparison of the law on two days is at
+   * their first days. The Compare page compares the same two texts. Empty if no act has the number,
+   * or if a day is before the first version in the language.
    */
-  Optional<TwoVersions> applyingOn(
-      ActIdentifier act, Language language, LocalDate from, LocalDate to);
+  Optional<TwoVersions> shownOn(ActIdentifier act, Language language, LocalDate from, LocalDate to);
+
+  /**
+   * Returns the amending acts between the two texts of the comparison, as the Compare page names
+   * them ({@code ComparedDays}): without the corrigenda, and without the acts that change only the
+   * text in other languages.
+   *
+   * @param day the later day of the comparison
+   */
+  List<ActIdentifier> amendingActs(Ends ends, LocalDate day);
 
   /**
    * Starts the preparation of the act of {@code ends} in their language, if it does not run, and

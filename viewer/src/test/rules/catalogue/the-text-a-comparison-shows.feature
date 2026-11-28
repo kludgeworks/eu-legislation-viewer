@@ -7,7 +7,8 @@ Feature: The text a comparison shows
   Rule: the-text-for-a-day · The text that a comparison shows for a day
     The comparison shows the text of the version that applies on the day. There is one exception:
     an amending act applies on the day, and that version does not include it. Then the comparison
-    shows the text of the first version that includes the act.
+    shows the text of the first version that includes the act. If two or more such acts apply on
+    the day, it shows the latest of their texts.
 
     An act that no version includes does not change which text the comparison shows. A day before
     the first version has no text.

@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -42,7 +42,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * for the compare page and for the page of an amending act.
  *
  * <p>The pages have slots that htmx fills from the addresses here, each the address of the compare
- * page with a segment added and its query, as the catalogue's {@link ComparePage} writes them:
+ * page with a segment added and its query, as the catalogue's {@link CompareAddress} writes them:
  *
  * <ul>
  *   <li>{@code /difference}: one difference by the eId of its occurrence, or some rows of one of
@@ -115,7 +115,7 @@ class DifferenceController {
    * with nothing read or rendered. The browser asks each time ({@link Release#REVALIDATED}): a
    * version's text can be replaced, so the same address can come to name other texts.
    */
-  @GetMapping(path = ComparePage.DIFFERENCE_PATH, produces = MediaType.TEXT_HTML_VALUE)
+  @GetMapping(path = CompareAddress.DIFFERENCE_PATH, produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
   @Nullable String difference(
       ActAddress address,
@@ -130,7 +130,7 @@ class DifferenceController {
     var outline = Boolean.TRUE.equals(asked.outline());
     var ends = fragments.ends(address, from, to, asked.act());
     var page =
-        ComparePage.ofFragment(
+        CompareAddress.ofFragment(
             request.getRequestURI(),
             from,
             to,
@@ -208,7 +208,7 @@ class DifferenceController {
    * <p>Returns 404 if the address is not the canonical address of a comparison, or if the texts are
    * not built yet. The entity tag is as for one difference.
    */
-  @GetMapping(path = ComparePage.PLACE_PATH, produces = MediaType.TEXT_HTML_VALUE)
+  @GetMapping(path = CompareAddress.PLACE_PATH, produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
   @Nullable String place(
       ActAddress address,
@@ -223,7 +223,7 @@ class DifferenceController {
     var toDay = asked.toDay();
     var ends = fragments.ends(address, from, to, asked.act());
     var page =
-        ComparePage.ofFragment(
+        CompareAddress.ofFragment(
                 request.getRequestURI(),
                 from,
                 to,
@@ -284,7 +284,7 @@ class DifferenceController {
    * <p>Returns 404 if the address is not the canonical address of a comparison that is limited to
    * one act, or if the texts are not built yet.
    */
-  @GetMapping(path = ComparePage.EITHER_PATH, produces = MediaType.TEXT_HTML_VALUE)
+  @GetMapping(path = CompareAddress.EITHER_PATH, produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
   String either(
       ActAddress address, @Valid @ModelAttribute EitherRequest asked, HttpServletRequest request) {
@@ -292,7 +292,7 @@ class DifferenceController {
     var to = asked.to();
     var ends = fragments.ends(address, from, to, asked.act());
     var only = Objects.requireNonNull(ends.only());
-    var page = ComparePage.ofFragment(request.getRequestURI(), from, to, only.celex(), null);
+    var page = CompareAddress.ofFragment(request.getRequestURI(), from, to, only.celex(), null);
     var started = System.nanoTime();
     var alternatives = compared.either(ends).orElseThrow(Requests::notFound);
     var others = alternatives.others();
@@ -337,7 +337,7 @@ class DifferenceController {
 
   /**
    * What the address of one difference asks for, beside the act and the language. The names are
-   * those that {@link ComparePage} writes.
+   * those that {@link CompareAddress} writes.
    *
    * @param from the first day of the earlier version
    * @param to the first day of the later version
@@ -358,7 +358,7 @@ class DifferenceController {
 
   /**
    * What the address of the differences at a place asks for, beside the act and the language. The
-   * names are those that {@link ComparePage} writes.
+   * names are those that {@link CompareAddress} writes.
    *
    * @param from the first day of the earlier version
    * @param to the first day of the later version
@@ -384,7 +384,7 @@ class DifferenceController {
 
   /**
    * What the address of the differences of an act or another act asks for, beside the act and the
-   * language. The names are those that {@link ComparePage} writes.
+   * language. The names are those that {@link CompareAddress} writes.
    *
    * @param from the first day of the earlier version
    * @param to the first day of the later version

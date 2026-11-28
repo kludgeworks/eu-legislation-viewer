@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.RowFolds;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.HashMap;
@@ -33,11 +33,11 @@ public final class RowFoldLinks {
           HREF,
           address
               + "&"
-              + ComparePage.TABLE
+              + CompareAddress.TABLE
               + "="
               + element.attribute(RowFolds.TABLE)
               + "&"
-              + ComparePage.ROWS
+              + CompareAddress.ROWS
               + "="
               + element.attribute(RowFolds.FIRST)
               + "-"

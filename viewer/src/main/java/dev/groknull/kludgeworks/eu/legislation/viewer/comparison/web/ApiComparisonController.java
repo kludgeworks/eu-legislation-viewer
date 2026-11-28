@@ -3,16 +3,22 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.net.URI;
 import java.time.Duration;
@@ -43,8 +49,12 @@ import org.springframework.web.server.ResponseStatusException;
  * ActComparisonLinks}).
  *
  * <ul>
- *   <li>The lookup takes any two dates and redirects, with 303, to the canonical comparison: the
- *       first days of the versions that apply on them in the language.
+ *   <li>The lookup takes any two days and redirects, with 303, to the canonical comparison: the
+ *       first days of the versions whose texts show the law on those days in the language, as the
+ *       Compare page compares them. The address keeps a day that is not the first day of its
+ *       version.
+ *   <li>A comparison gives each fact that the Compare page shows: the amending acts between the two
+ *       texts, and for each difference who made it and from when each change applies.
  *   <li>A comparison is of the texts of two versions. While a text is not ready, the answer is 202,
  *       with {@code Retry-After}. A request starts the preparation of the act in the language, as
  *       the compare page does.
@@ -74,6 +84,9 @@ class ApiComparisonController {
   /** How long a client waits before it asks again for a comparison whose texts are not ready. */
   private static final Duration RETRY_AFTER = Duration.ofSeconds(5);
 
+  /** The kind of an applicability that the dates of an amending act tell. */
+  private static final String APPLIES = "applies";
+
   private final ComparedTexts compared;
   private final Comparisons comparisons;
   private final ComparisonModelAssembler assembler;
@@ -99,8 +112,9 @@ class ApiComparisonController {
   /**
    * Redirects to the comparison of the act's text in {@code language}, for example {@code eng},
    * between the law on {@code from} and the law on {@code to}. The comparison is at the first days
-   * of the versions that apply on the two dates. With {@code amendingAct}, the comparison is
-   * limited to the changes of that act, which must be between the two versions.
+   * of the versions whose texts show the law on the two days. The address keeps a day that is not
+   * the first day of its version, as {@code fromDay} or {@code toDay}. With {@code amendingAct},
+   * the comparison is limited to the changes of that act, which must be between the two versions.
    *
    * <p>Returns 400 if a parameter is missing or {@code from} is after {@code to}, and 404 if the
    * act has no version in the language on one of the dates.
@@ -123,12 +137,16 @@ class ApiComparisonController {
     }
     var versions =
         compared
-            .applyingOn(celex, Requests.language(language), from, to)
+            .shownOn(celex, Requests.language(language), from, to)
             .orElseThrow(Requests::notFound);
-    var earlier = versions.from();
-    var later = versions.to();
     var address =
-        new ApiComparisonAddress(celex, earlier.date(), later.date(), Requests.language(language));
+        ApiComparisonAddress.on(
+            celex,
+            versions.from().date(),
+            versions.to().date(),
+            Requests.language(language),
+            from,
+            to);
     return ResponseEntity.status(HttpStatus.SEE_OTHER)
         .location(URI.create(links.at(address, amendingAct, IanaLinkRelations.SELF).getHref()))
         .build();
@@ -139,37 +157,44 @@ class ApiComparisonController {
    * {@code from} and on {@code to}:
    *
    * <ul>
-   *   <li>{@code item}: each difference, embedded, in the order of the later text, with the tags of
-   *       the consolidations and the amendments that Cellar records at its occurrence. Each links
-   *       to the difference whole.
+   *   <li>The two days of the law that it is of, and the amending acts between the two texts.
+   *   <li>{@code item}: each difference, embedded, in the order of the later text, with who made it
+   *       and from when each change applies. Each links to the difference whole.
    *   <li>{@code up}: the act.
    *   <li>{@code av:difference}: a difference by the eId of its occurrence, a URI template.
    * </ul>
    *
    * <p>Returns 404 if the dates are not the first days of two versions in the language, in order,
-   * if the amending act is not between them, or if a text could not be built.
+   * if a day of the law is not a day that its version shows, if the amending act is not between
+   * them, or if a text could not be built.
    */
   @GetMapping(COMPARISON)
   ResponseEntity<RepresentationModel<?>> comparison(
       ApiComparisonAddress address, @RequestParam(required = false) @Nullable String amendingAct) {
     var ends = ends(address, amendingAct);
-    var texts = ready(ends);
-    if (texts == null) {
+    var prepared = compared.prepared(ends);
+    var found =
+        switch (prepared.texts()) {
+          case Ends.Built _ -> compared.attributed(prepared, day(address, prepared));
+          case Ends.NotBuiltYet _ -> null;
+          case Ends.Failed _ -> throw Requests.notFound();
+        };
+    if (found == null) {
       return ResponseEntity.status(HttpStatus.ACCEPTED)
           .header(HttpHeaders.RETRY_AFTER, Long.toString(RETRY_AFTER.toSeconds()))
-          .body(preparingAssembler.toModel(ends));
+          .body(preparingAssembler.toModel(address, amendingAct));
     }
-    var comparison =
-        comparisons.between(texts.earlier(), texts.later()).orElseThrow(Requests::notFound);
-    var amended = compared.amended(texts.ends()).orElseThrow(Requests::notFound);
+    var attributed = found.orElseThrow(Requests::notFound);
     LOG.info(
         "Comparison of {} from {} to {} in {} for the API: {} differences",
         ends.act().id(),
         ends.earlier().date(),
         ends.later().date(),
         ends.language().code(),
-        comparison.differences().size());
-    return ResponseEntity.ok(assembler.toModel(ends, comparison, amended));
+        attributed.each().size());
+    return ResponseEntity.ok(
+        assembler.toModel(
+            address, prepared, attributed, compared.amendingActs(prepared, address.later())));
   }
 
   /**
@@ -184,40 +209,53 @@ class ApiComparisonController {
       @PathVariable("eId") String path,
       @RequestParam(required = false) @Nullable String amendingAct) {
     var eId = path.substring(1);
-    var ends = ends(address, amendingAct);
-    var texts = ready(ends);
-    if (texts == null) {
+    var prepared = compared.prepared(ends(address, amendingAct));
+    if (!(prepared.texts() instanceof Ends.Built built)) {
       throw Requests.notFound();
     }
+    var attributed =
+        compared.attributed(prepared, day(address, prepared)).orElseThrow(Requests::notFound);
     var difference =
-        comparisons.difference(texts.earlier(), texts.later(), eId).orElseThrow(Requests::notFound);
-    var amended = compared.amended(texts.ends()).orElseThrow(Requests::notFound);
-    return differenceAssembler.toModel(ends, difference, amended, eId);
-  }
-
-  /** Returns what a canonical address asks for, or throws not found. */
-  private Ends ends(ApiComparisonAddress address, @Nullable String amendingAct) {
-    return compared
-        .ends(address.act(), address.language(), address.from(), address.to(), amendingAct)
-        .orElseThrow(Requests::notFound);
+        attributed.each().stream()
+            .filter(each -> each.difference().eId().equals(eId))
+            .findFirst()
+            .orElseThrow(Requests::notFound);
+    // The comparison keeps an annex inserted whole apart: the difference by itself has it whole.
+    var whole =
+        comparisons.difference(built.before(), built.after(), eId).orElseThrow(Requests::notFound);
+    return differenceAssembler.toModel(
+        address, amendingAct, prepared, difference, whole, attributed.amended());
   }
 
   /**
-   * Returns the two texts of the comparison, once both are built. Returns null while one is not.
-   * Throws not found if one could not be built. It starts the preparation of the act in the
-   * language.
+   * Returns what a canonical address asks for, or throws not found. A day of the law in the address
+   * must be a day that its version shows.
    */
-  private @Nullable Ready ready(Ends asked) {
-    var ends = compared.prepared(asked);
-    return switch (ends.texts()) {
-      case Ends.Built built -> new Ready(ends, built.before(), built.after());
-      case Ends.NotBuiltYet _ -> null;
-      case Ends.Failed _ -> throw Requests.notFound();
-    };
+  private Ends ends(ApiComparisonAddress address, @Nullable String amendingAct) {
+    var ends =
+        compared
+            .ends(address.act(), address.language(), address.from(), address.to(), amendingAct)
+            .orElseThrow(Requests::notFound);
+    if (address.fromDay() != null || address.toDay() != null) {
+      var shown =
+          compared
+              .shownOn(address.act(), address.language(), address.earlier(), address.later())
+              .orElseThrow(Requests::notFound);
+      if ((address.fromDay() != null && !shown.from().equals(ends.from()))
+          || (address.toDay() != null && !shown.to().equals(ends.to()))) {
+        throw Requests.notFound();
+      }
+    }
+    return ends;
   }
 
-  /** The two texts of a comparison, built. */
-  private record Ready(Ends ends, TextId earlier, TextId later) {}
+  /**
+   * Returns the later day of the law, to find the changes that do not apply on it yet. A comparison
+   * that is limited to one act has none: it is of the two texts of the changes of the act.
+   */
+  private static @Nullable LocalDate day(ApiComparisonAddress address, Ends ends) {
+    return ends.only() == null ? address.later() : null;
+  }
 
   /**
    * A comparison whose texts are not built yet, as the API shows it.
@@ -228,9 +266,8 @@ class ApiComparisonController {
    */
   record Preparing(LocalDate from, LocalDate to, String language) {
 
-    static Preparing of(Ends ends) {
-      return new Preparing(
-          ends.earlier().date(), ends.later().date(), code(ends.language().code()));
+    static Preparing of(ApiComparisonAddress address) {
+      return new Preparing(address.from(), address.to(), code(address.language().code()));
     }
   }
 
@@ -239,27 +276,70 @@ class ApiComparisonController {
    *
    * @param from the first day of the earlier version
    * @param to the first day of the later version
+   * @param fromDay the earlier day of the law that the comparison is of
+   * @param toDay the later day of the law that the comparison is of
    * @param language the language, by the EU's code. For example, {@code eng}.
    * @param amendingAct the act whose changes it is limited to, or null
    * @param withoutPreamble the text that has no preamble while the other has one, {@code earlier}
    *     or {@code later}. The preamble is then not compared. Null if both or neither have one.
+   * @param amendingActs the amending acts between the two texts, in the order that the texts
+   *     include them
+   * @param madeBy the one act that made every difference, or null
    */
   record ComparisonModel(
       LocalDate from,
       LocalDate to,
+      LocalDate fromDay,
+      LocalDate toDay,
       String language,
       @Nullable String amendingAct,
-      @Nullable String withoutPreamble) {
+      @Nullable String withoutPreamble,
+      List<ActModel> amendingActs,
+      @Nullable String madeBy) {
 
-    static ComparisonModel of(Ends ends, Comparison comparison) {
+    ComparisonModel {
+      amendingActs = List.copyOf(amendingActs);
+    }
+
+    static ComparisonModel of(
+        ApiComparisonAddress address,
+        Ends ends,
+        Attributions.Compared attributed,
+        List<ActIdentifier> between) {
       var only = ends.only();
-      var without = comparison.withoutPreamble();
+      var without = attributed.comparison().withoutPreamble();
+      var by = Summary.of(attributed.each()).by();
       return new ComparisonModel(
-          ends.earlier().date(),
-          ends.later().date(),
+          address.from(),
+          address.to(),
+          address.earlier(),
+          address.later(),
           code(ends.language().code()),
           only == null ? null : only.celex(),
-          without == null ? null : code(without.name()));
+          without == null ? null : code(without.name()),
+          between.stream().map(each -> ActModel.of(ends.act(), each)).toList(),
+          by == null ? null : by.celex());
+    }
+  }
+
+  /**
+   * An act that a comparison names, as the API shows it.
+   *
+   * @param act its CELEX number
+   * @param cited how the Official Journal cites it. For example, {@code 2019/103}.
+   * @param journal its reference in the Official Journal. For example, {@code OJ L 21, 24.1.2019}.
+   *     Null where Cellar does not say.
+   */
+  record ActModel(String act, String cited, @Nullable String journal) {
+
+    static ActModel of(Act act, ActIdentifier each) {
+      return new ActModel(
+          each.celex(),
+          act.cited(each),
+          act.publication(each)
+              .map(Publication::journal)
+              .map(Publication.Journal::reference)
+              .orElse(null));
     }
   }
 
@@ -278,6 +358,13 @@ class ApiComparisonController {
    *     how
    * @param earlierTags the same, in the earlier text
    * @param amendments the amendments that Cellar records at the occurrence between the two versions
+   * @param madeBy who made the difference
+   * @param applies from when the change of each act of {@code madeBy} applies. An act whose date is
+   *     not known has no entry.
+   * @param appeared the text where the change first appears, where no act is named. Null where an
+   *     act is named, or where nothing shows where it appears.
+   * @param notApplying the change at the occurrence that does not apply on the later day of the law
+   *     yet. Null where each change applies.
    */
   record DifferenceSummary(
       String eId,
@@ -290,9 +377,23 @@ class ApiComparisonController {
       @Nullable String section,
       List<TagModel> tags,
       List<TagModel> earlierTags,
-      List<AmendmentModel> amendments) {
+      List<AmendmentModel> amendments,
+      AttributionModel madeBy,
+      List<ApplicabilityModel> applies,
+      @Nullable AppearedModel appeared,
+      @Nullable NotApplyingModel notApplying) {
 
-    static DifferenceSummary of(Act act, Difference difference, Amended amended) {
+    DifferenceSummary {
+      tags = List.copyOf(tags);
+      earlierTags = List.copyOf(earlierTags);
+      amendments = List.copyOf(amendments);
+      applies = List.copyOf(applies);
+    }
+
+    static DifferenceSummary of(Act act, Attributed attributed, Amended amended) {
+      var difference = attributed.difference();
+      var appeared = attributed.appeared();
+      var notApplying = attributed.notApplying();
       return new DifferenceSummary(
           difference.eId(),
           code(difference.kind().name()),
@@ -306,9 +407,221 @@ class ApiComparisonController {
           difference.earlierTags().stream().map(TagModel::of).toList(),
           amended.of(difference.eId(), difference.kind() != Difference.Kind.CHANGED).stream()
               .map(amendment -> AmendmentModel.of(act, amendment))
-              .toList());
+              .toList(),
+          AttributionModel.of(act, attributed.attribution(), difference),
+          attributed.applies().stream().map(ApplicabilityModel::of).toList(),
+          appeared == null ? null : AppearedModel.of(act, appeared),
+          notApplying == null
+              ? null
+              : new NotApplyingModel(ActModel.of(act, notApplying.act()), notApplying.day()));
     }
   }
+
+  /**
+   * Who made a difference, as the API shows it.
+   *
+   * @param acts the acts that made it, in the order that the texts include them. Empty where no act
+   *     is known.
+   * @param candidates the acts of which one made it, where it is not known which. Empty where the
+   *     act is known, or where nothing names an act.
+   * @param steps the acts in their steps, oldest first
+   * @param modification what happened to the occurrence, where no act is known: {@code inserted},
+   *     {@code deleted} or {@code amended}. Null where an act is known.
+   */
+  record AttributionModel(
+      List<ActModel> acts,
+      List<ActModel> candidates,
+      List<StepModel> steps,
+      @Nullable String modification) {
+
+    AttributionModel {
+      acts = List.copyOf(acts);
+      candidates = List.copyOf(candidates);
+      steps = List.copyOf(steps);
+    }
+
+    static AttributionModel of(Act act, Attribution attribution, Difference difference) {
+      return new AttributionModel(
+          attribution.acts().stream().map(each -> ActModel.of(act, each)).toList(),
+          attribution.candidates().stream().map(each -> ActModel.of(act, each)).toList(),
+          attribution.steps().stream().map(StepModel::of).toList(),
+          attribution.acts().isEmpty() ? difference.modificationWithoutAnAct().word() : null);
+    }
+  }
+
+  /**
+   * One step of the changes of an occurrence, as the API shows it.
+   *
+   * @param text the first day of the version whose text first includes the acts of the step
+   * @param acts the CELEX numbers of the acts. Two or more acts in one step changed the occurrence
+   *     together, with one wording.
+   * @param modification what the acts did to the occurrence. For example, {@code replaced}.
+   * @param forPart the acts of the step that an earlier text included already: a part of each
+   *     applies in the step
+   */
+  record StepModel(LocalDate text, List<String> acts, String modification, List<String> forPart) {
+
+    StepModel {
+      acts = List.copyOf(acts);
+      forPart = List.copyOf(forPart);
+    }
+
+    static StepModel of(Attribution.Step step) {
+      return new StepModel(
+          step.version().date(),
+          step.acts().stream().map(ActIdentifier::celex).toList(),
+          step.modification().word(),
+          step.acts().stream().filter(step.forPart()::contains).map(ActIdentifier::celex).toList());
+    }
+  }
+
+  /** From when the change of an act applies, as the API shows it. */
+  sealed interface ApplicabilityModel {
+
+    static ApplicabilityModel of(Applicability applicability) {
+      return switch (applicability) {
+        case Applicability.Applies applies -> AppliesModel.of(applies);
+        case Applicability.Corrects corrects ->
+            new CorrectsModel(
+                "corrects",
+                corrects.act().celex(),
+                corrects.corrected().celex(),
+                corrects.from(),
+                corrects.firstIn());
+      };
+    }
+  }
+
+  /**
+   * The change of an amending act applies as the dates of the act tell.
+   *
+   * @param kind the word "applies"
+   * @param act the CELEX number of the amending act
+   * @param when how its dates tell it: {@code from} one day, {@code fromMoreThanOneDay}, {@code
+   *     setBy} a clause with no day, or {@code inForce} with no day of application
+   * @param day the day. For more than one day, the first day from which a part applies. Null for
+   *     {@code setBy}.
+   * @param entryIntoForce whether {@code day} is only its entry into force
+   * @param starts each day from which a part applies, for {@code fromMoreThanOneDay}. Else empty.
+   * @param clause the provisions of the act that set its dates. For example, {@code Article 2}.
+   *     Empty where Cellar does not say.
+   * @param amendedBy the CELEX numbers of the later acts that amended those provisions
+   * @param setBy the CELEX numbers of the later acts that set the day that those provisions left to
+   *     them
+   */
+  record AppliesModel(
+      String kind,
+      String act,
+      String when,
+      @Nullable LocalDate day,
+      boolean entryIntoForce,
+      List<StartModel> starts,
+      List<String> clause,
+      List<String> amendedBy,
+      List<String> setBy)
+      implements ApplicabilityModel {
+
+    AppliesModel {
+      starts = List.copyOf(starts);
+      clause = List.copyOf(clause);
+      amendedBy = List.copyOf(amendedBy);
+      setBy = List.copyOf(setBy);
+    }
+
+    static AppliesModel of(Applicability.Applies applies) {
+      var clause = applies.clause().stream().map(ActDate.Provision::cited).toList();
+      var amendedBy = applies.amendedBy().stream().map(ActIdentifier::celex).toList();
+      var setBy = applies.setBy().stream().map(ActIdentifier::celex).toList();
+      var act = applies.act().celex();
+      return switch (applies.applying()) {
+        case Applying.From from ->
+            new AppliesModel(
+                APPLIES,
+                act,
+                "from",
+                from.day(),
+                from.entryIntoForce(),
+                List.of(),
+                clause,
+                amendedBy,
+                setBy);
+        case Applying.FromMoreThanOneDay parts ->
+            new AppliesModel(
+                APPLIES,
+                act,
+                "fromMoreThanOneDay",
+                parts.first(),
+                false,
+                parts.starts().stream()
+                    .map(each -> new StartModel(each.day(), each.entryIntoForce(), each.forPart()))
+                    .toList(),
+                clause,
+                amendedBy,
+                setBy);
+        case Applying.SetBy _ ->
+            new AppliesModel(
+                APPLIES, act, "setBy", null, false, List.of(), clause, amendedBy, setBy);
+        case Applying.InForce inForce ->
+            new AppliesModel(
+                APPLIES, act, "inForce", inForce.day(), true, List.of(), clause, amendedBy, setBy);
+      };
+    }
+  }
+
+  /**
+   * A day from which a part of an act applies.
+   *
+   * @param day the day
+   * @param entryIntoForce whether the day is only its entry into force
+   * @param forPart whether each of its dates on that day is for a part
+   */
+  record StartModel(LocalDate day, boolean entryIntoForce, boolean forPart) {}
+
+  /**
+   * A corrigendum corrects its act from the start.
+   *
+   * @param kind the word "corrects"
+   * @param act the CELEX number of the corrigendum
+   * @param corrected the CELEX number of the act that it corrects
+   * @param from the earliest day from which the corrected act applies, else its entry into force.
+   *     Null where the act has no dated day.
+   * @param firstIn the first day of the first text between the two versions that has the
+   *     corrigendum. Null where none has it.
+   */
+  record CorrectsModel(
+      String kind,
+      String act,
+      String corrected,
+      @Nullable LocalDate from,
+      @Nullable LocalDate firstIn)
+      implements ApplicabilityModel {}
+
+  /**
+   * The text where a change that no act is known to have made first appears.
+   *
+   * @param text the first day of the version of the text
+   * @param consolidates the acts that the version includes
+   */
+  record AppearedModel(LocalDate text, List<ActModel> consolidates) {
+
+    AppearedModel {
+      consolidates = List.copyOf(consolidates);
+    }
+
+    static AppearedModel of(Act act, Attributed.Appeared appeared) {
+      return new AppearedModel(
+          appeared.version().date(),
+          appeared.consolidates().stream().map(each -> ActModel.of(act, each)).toList());
+    }
+  }
+
+  /**
+   * A change that does not apply on the later day of the law yet: a prospective amendment.
+   *
+   * @param act the act of the change
+   * @param day the later day of the law
+   */
+  record NotApplyingModel(ActModel act, LocalDate day) {}
 
   /**
    * A difference whole, as the API shows it.

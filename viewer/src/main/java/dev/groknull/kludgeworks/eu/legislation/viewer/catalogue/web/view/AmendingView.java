@@ -7,7 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
@@ -104,7 +104,7 @@ public record AmendingView(
     var compare =
         texts == null
             ? null
-            : new ComparePage(
+            : new CompareAddress(
                 Links.compare(eli, language),
                 texts.earlier().date(),
                 texts.later().date(),
@@ -248,7 +248,7 @@ public record AmendingView(
       AmendingHistory history,
       AmendingHistory.Change of,
       boolean past,
-      @Nullable ComparePage compare) {
+      @Nullable CompareAddress compare) {
     var change = of.change();
     var name = change.place().words();
     return new Change(

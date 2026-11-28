@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  *     versions as its days.
  * @param toDay the later day of the page. Null as {@code fromDay}.
  */
-public record ComparePage(
+public record CompareAddress(
     String path,
     LocalDate from,
     LocalDate to,
@@ -47,7 +47,7 @@ public record ComparePage(
     @Nullable LocalDate toDay) {
 
   /** Makes the address of a page whose days are the first days of its versions. */
-  public ComparePage(
+  public CompareAddress(
       String path, LocalDate from, LocalDate to, @Nullable String act, @Nullable String view) {
     this(path, from, to, act, view, null, null);
   }
@@ -149,9 +149,10 @@ public record ComparePage(
    * example, {@code /eli/reg_impl/2015/1998/eng/compare/differences} is a fragment of the page at
    * {@code /eli/reg_impl/2015/1998/eng/compare}.
    */
-  public static ComparePage ofFragment(
+  public static CompareAddress ofFragment(
       String fragment, LocalDate from, LocalDate to, @Nullable String act, @Nullable String view) {
-    return new ComparePage(fragment.substring(0, fragment.lastIndexOf('/')), from, to, act, view);
+    return new CompareAddress(
+        fragment.substring(0, fragment.lastIndexOf('/')), from, to, act, view);
   }
 
   /**
@@ -159,8 +160,8 @@ public record ComparePage(
    * day is the first day of the version at that end. A day that is the first day of its version is
    * not kept apart, so that the addresses of the fragments stay short.
    */
-  public ComparePage on(@Nullable LocalDate fromDay, @Nullable LocalDate toDay) {
-    return new ComparePage(
+  public CompareAddress on(@Nullable LocalDate fromDay, @Nullable LocalDate toDay) {
+    return new CompareAddress(
         path,
         from,
         to,
@@ -202,7 +203,7 @@ public record ComparePage(
    * null, the page shows its first view.
    */
   public String href(@Nullable String act, @Nullable String view) {
-    return new ComparePage(path, from, to, act, view, fromDay, toDay).href();
+    return new CompareAddress(path, from, to, act, view, fromDay, toDay).href();
   }
 
   /** Returns the address of the differences, with the page's query. */

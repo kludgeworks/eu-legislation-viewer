@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -51,12 +51,12 @@ public final class Links {
   /**
    * Returns the compare page of the comparison of {@code from} with {@code to}, in {@code view},
    * limited to the changes of {@code only}, if any. Its fragments are the comparison module's: the
-   * compare page loads its differences ({@link ComparePage#differences}) into its text slot. The
-   * address of each fragment is the contract between the two modules, which {@link ComparePage}
+   * compare page loads its differences ({@link CompareAddress#differences}) into its text slot. The
+   * address of each fragment is the contract between the two modules, which {@link CompareAddress}
    * writes: the comparison module answers them ({@code ComparisonViewsController} and {@code
    * DifferenceController}), and no Java ties the two modules together.
    */
-  public static ComparePage page(
+  public static CompareAddress page(
       Eli eli,
       Version from,
       Version to,
@@ -88,14 +88,14 @@ public final class Links {
     return page(eli, from, to, language, only, view).href();
   }
 
-  private static ComparePage page(
+  private static CompareAddress page(
       Eli eli,
       LocalDate from,
       LocalDate to,
       Language language,
       @Nullable ActIdentifier only,
       @Nullable String view) {
-    return new ComparePage(
+    return new CompareAddress(
         compare(eli, language), from, to, only == null ? null : only.celex(), view);
   }
 

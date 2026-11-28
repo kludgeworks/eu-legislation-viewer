@@ -1,11 +1,11 @@
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenotePieces
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView
 @param DifferencesView.Shown shown
 @param SidenoteView sidenote = null
 @param gg.jte.Content occurrence
-@param ComparePage page
+@param CompareAddress page
 @param SidenotePieces pieces = null
 <%-- Shows a provision that differs, as the Changes and Whole text views show it. It has a number,
      its occurrence as it reads with its edits (occurrence), and a sidenote beside it (sidenote.jte).

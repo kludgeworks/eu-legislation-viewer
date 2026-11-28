@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
@@ -445,7 +445,7 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
      * number. For example, {@code first=anx%2Fpnt_8.1.2.3%2Fpnt_a&last=anx%2Fpnt_8.1.2.3%2Fpnt_b}.
      */
     public String query() {
-      return ComparePage.fold(occurrences.getFirst().eId(), occurrences.getLast().eId());
+      return CompareAddress.fold(occurrences.getFirst().eId(), occurrences.getLast().eId());
     }
   }
 
@@ -487,7 +487,7 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
      * of rows in its tables that are the same in both texts folded ({@link RowFoldLinks}). The
      * folds load their rows from {@link #fragment}.
      */
-    public Element folded(ComparePage page) {
+    public Element folded(CompareAddress page) {
       return RowFoldLinks.of(occurrence(), fragment(page));
     }
 
@@ -495,7 +495,7 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
      * Returns the address of the fragment with this difference alone, on the compare page {@code
      * page}. An annex inserted whole loads from it when the reader opens it.
      */
-    public String fragment(ComparePage page) {
+    public String fragment(CompareAddress page) {
       return page.difference(difference.eId());
     }
 

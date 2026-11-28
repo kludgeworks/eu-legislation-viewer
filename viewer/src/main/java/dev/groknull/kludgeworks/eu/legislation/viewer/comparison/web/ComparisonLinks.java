@@ -5,11 +5,9 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.hateoas.IanaLinkRelations;
@@ -36,14 +34,6 @@ class ComparisonLinks {
 
   ComparisonLinks(EntityLinks links) {
     this.links = links;
-  }
-
-  Link at(Ends ends, LinkRelation relation) {
-    return at(
-        new ApiComparisonAddress(
-            ends.act().id(), ends.from().date(), ends.to().date(), ends.language()),
-        ends.only() == null ? null : ends.only().celex(),
-        relation);
   }
 
   /**
@@ -82,9 +72,5 @@ class ComparisonLinks {
             .map(segment -> UriUtils.encodePathSegment(segment, StandardCharsets.UTF_8))
             .collect(Collectors.joining("/"))
         + (query < 0 ? "" : href.substring(query));
-  }
-
-  private static String code(String code) {
-    return code.toLowerCase(Locale.ROOT);
   }
 }

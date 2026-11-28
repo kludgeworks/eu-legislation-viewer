@@ -2,15 +2,13 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
@@ -40,29 +38,29 @@ import org.jspecify.annotations.Nullable;
  * for each change, as the history of the provision on Read has it ({@link ProvisionView}). A link
  * opens the comparison of the whole act on the same two days.
  *
+ * <p>It builds no sentence: the words are in the bundle.
+ *
  * @param heading the heading of the page
- * @param days the two days, in words: "From 2 August 2021 to 17 November 2026."
+ * @param days the two days: "From 2 August 2021 to 17 November 2026."
  * @param picker the day control, with the two days. It keeps the provision that the page is limited
  *     to. With one day, it goes to the history of the act.
- * @param said how many amending acts changed the act or the provision between the days. Null where
- *     a day is before the first text of the act.
- * @param acts the amending acts, in the order that the texts include them
+ * @param said how many amending acts changed the act or the provision between the days, and the
+ *     acts, each a link to its page. Null where a day is before the first text of the act.
  * @param whole the address of the comparison of the whole act on the two days. Null where the page
  *     shows the whole act.
  * @param steps the changes of the provision between the two days, oldest first. Empty for the whole
  *     act.
  */
 public record CompareView(
-    String heading,
-    String days,
+    Message heading,
+    Message days,
     DayView picker,
-    @Nullable String said,
-    List<Link> acts,
+    @Nullable Message said,
     @Nullable String whole,
     List<ProvisionView.Line> steps) {
+  private static final String ACT = "act";
 
   public CompareView {
-    acts = List.copyOf(acts);
     steps = List.copyOf(steps);
   }
 
@@ -86,7 +84,15 @@ public record CompareView(
     var name = provision == null ? null : provision.name();
     var changed = compared.acts();
     var kept = toDay.equals(today) ? null : toDay;
-    var subject = occurrence == null ? act.id().cited() : name == null ? "this provision" : name;
+    var said =
+        Message.of("compare.acts")
+            .with("count", changed.size())
+            .with(
+                "acts",
+                changed.stream()
+                    .map(each ->
+                        Link.naming(Links.amending(eli, each, kept, language), act.cited(each)))
+                    .toList());
     return new CompareView(
         heading(act, occurrence, name),
         days(fromDay, toDay),
@@ -97,8 +103,11 @@ public record CompareView(
             Links.history(eli, null, language),
             Links.compare(eli, language),
             occurrence),
-        said(changed.size(), subject),
-        links(act, changed, kept, language),
+        occurrence == null
+            ? said.with("subject", act.id().cited())
+            : name == null
+                ? said.with("subject", Message.of("compare.subject.thisProvision"))
+                : said.with("subject", name),
         occurrence == null ? null : Links.compare(eli, fromDay, toDay, language),
         provision == null ? List.of() : ProvisionView.steps(provision, today, changed));
   }
@@ -121,54 +130,25 @@ public record CompareView(
             Links.compare(eli(act), language),
             null),
         null,
-        List.of(),
         null,
         List.of());
   }
 
-  /** Returns the acts of the line, each with what comes after it. */
-  private static List<Link> links(
-      Act act, List<ActIdentifier> acts, @Nullable LocalDate kept, Language language) {
-    var links = new ArrayList<Link>();
-    for (var i = 0; i < acts.size(); i++) {
-      var each = acts.get(i);
-      links.add(
-          new Link(
-              act.cited(each),
-              Links.amending(eli(act), each, kept, language),
-              i == acts.size() - 1 ? "." : i == acts.size() - 2 ? " and" : ","));
-    }
-    return links;
-  }
-
-  private static String heading(Act act, @Nullable String occurrence, @Nullable String name) {
+  private static Message heading(Act act, @Nullable String occurrence, @Nullable String name) {
     var cited = act.id().cited();
-    return (occurrence == null ? cited : (name == null ? "A provision" : name) + " of " + cited)
-        + " on two days";
+    if (occurrence == null) {
+      return Message.of("compare.heading").with(ACT, cited);
+    }
+    return name == null
+        ? Message.of("compare.heading.provision.unnamed").with(ACT, cited)
+        : Message.of("compare.heading.provision").with("provision", name).with(ACT, cited);
   }
 
-  private static String days(LocalDate fromDay, LocalDate toDay) {
-    return "From " + Dates.inWords(fromDay) + " to " + Dates.inWords(toDay) + ".";
-  }
-
-  private static String said(int acts, String subject) {
-    return switch (acts) {
-      case 0 -> "No amending act changed " + subject + " between these days.";
-      case 1 -> "1 amending act changed " + subject + " between these days:";
-      default -> acts + " amending acts changed " + subject + " between these days:";
-    };
+  private static Message days(LocalDate fromDay, LocalDate toDay) {
+    return Message.of("compare.days").with("from", fromDay).with("to", toDay);
   }
 
   private static Eli eli(Act act) {
     return Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
   }
-
-  /**
-   * An amending act between the two days.
-   *
-   * @param act the act, as cited
-   * @param href the address of the page of the act
-   * @param after what comes after the act in the line: a comma, " and", or a full stop
-   */
-  public record Link(String act, String href, String after) {}
 }

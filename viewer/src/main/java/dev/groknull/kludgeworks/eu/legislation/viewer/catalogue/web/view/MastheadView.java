@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -106,7 +106,7 @@ public record MastheadView(
     return of(
         overTime,
         each -> {
-          var page = new ComparePage(Links.compare(eli, each), fromDay, toDay, null, null);
+          var page = new CompareAddress(Links.compare(eli, each), fromDay, toDay, null, null);
           return occurrence == null ? page.href() : page.href(occurrence);
         },
         each -> {

@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
@@ -45,9 +45,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * Serves the comparison of two versions of an act, in one of its three views, for the compare page:
  * Differences, Whole text and Synopsis.
  *
- * <p>The compare page is the catalogue's, at {@link ComparePage#PATH}. It has slots that htmx fills
- * from the addresses here, each the page's address with a segment added and the page's query, as
- * the catalogue's {@link ComparePage} writes them:
+ * <p>The compare page is the catalogue's, at {@link CompareAddress#PATH}. It has slots that htmx
+ * fills from the addresses here, each the page's address with a segment added and the page's query,
+ * as the catalogue's {@link CompareAddress} writes them:
  *
  * <ul>
  *   <li>{@code /differences}: the differences, in the view that {@code view} asks for
@@ -113,7 +113,7 @@ class ComparisonViewsController {
    * <p>Returns 404 if the address is not the canonical address of a comparison, if the view does
    * not exist, or if the texts are not built yet.
    */
-  @GetMapping(path = ComparePage.DIFFERENCES_PATH, produces = MediaType.TEXT_HTML_VALUE)
+  @GetMapping(path = CompareAddress.DIFFERENCES_PATH, produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
   String differences(
       ActAddress address,
@@ -123,10 +123,10 @@ class ComparisonViewsController {
     var to = asked.to();
     var fromDay = asked.fromDay();
     var toDay = asked.toDay();
-    var view = view(Objects.requireNonNullElse(asked.view(), ComparePage.DIFFERENCES));
+    var view = view(Objects.requireNonNullElse(asked.view(), CompareAddress.DIFFERENCES));
     var ends = fragments.ends(address, from, to, null);
     var page =
-        ComparePage.ofFragment(request.getRequestURI(), from, to, null, view.parameter())
+        CompareAddress.ofFragment(request.getRequestURI(), from, to, null, view.parameter())
             .on(fromDay, toDay);
     var started = System.nanoTime();
     var earlier = ends.from();
@@ -256,7 +256,7 @@ class ComparisonViewsController {
    * <p>Returns 404 if the address is not the canonical address of a comparison, or if the later
    * text is not built yet.
    */
-  @GetMapping(path = ComparePage.SAME_PATH, produces = MediaType.TEXT_HTML_VALUE)
+  @GetMapping(path = CompareAddress.SAME_PATH, produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
   String same(ActAddress address, @Valid @ModelAttribute SameRequest asked) {
     var ends = fragments.ends(address, asked.from(), asked.to(), null);
@@ -285,7 +285,7 @@ class ComparisonViewsController {
 
   /**
    * What the address of the differences asks for, beside the act and the language. The names are
-   * those that {@link ComparePage} writes.
+   * those that {@link CompareAddress} writes.
    *
    * @param from the first day of the earlier version
    * @param to the first day of the later version
@@ -302,7 +302,7 @@ class ComparisonViewsController {
 
   /**
    * What the address of a fold of the Synopsis asks for, beside the act and the language. The names
-   * are those that {@link ComparePage} writes.
+   * are those that {@link CompareAddress} writes.
    *
    * @param from the first day of the earlier version
    * @param to the first day of the later version

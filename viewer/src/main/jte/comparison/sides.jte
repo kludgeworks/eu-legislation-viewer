@@ -1,10 +1,10 @@
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
 @import java.util.List
 @param List<DifferencesView.Shown> shown
 @param LegalRenderer html
-@param ComparePage page
+@param CompareAddress page
 @param String from
 @param String to
 <%-- Shows the wording of one provision on the two days of a comparison, side by side. The Compare

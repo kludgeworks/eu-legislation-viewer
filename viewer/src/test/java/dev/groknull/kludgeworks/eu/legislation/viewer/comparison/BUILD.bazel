@@ -332,6 +332,32 @@ java_test_suite(
     ],
 )
 
+# web/
+# That the API gives each fact that the Compare page shows, on Cellar's recorded answers: one test
+# target per *ParityTest.java
+java_test_suite(
+    name = "parity",
+    size = "small",
+    srcs = glob(["web/*ParityTest.java"]),
+    runner = "junit5",
+    test_suffixes = ["ParityTest.java"],
+    runtime_deps = [
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:web",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:recorded-acts",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
 # web/view/
 # What the comparison page shows: the Differences view, on 2015/1998's consolidations of 2026 compared,
 # and the cards and sidenotes, on Cellar's recorded answers. One test target per *Test.java

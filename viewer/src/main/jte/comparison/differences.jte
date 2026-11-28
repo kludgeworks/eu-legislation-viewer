@@ -4,7 +4,7 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ControlsView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import java.util.List
 @import java.util.Map
 @param DifferencesView differences
@@ -13,7 +13,7 @@
 @param SidenotePieces pieces
 @param LegalRenderer html
 @param String occurrences
-@param ComparePage page
+@param CompareAddress page
 @param List<ControlsView.ViewLink> views
 <%-- Shows a comparison's Differences view on an act's page. The controls come first. They show how
      many differences there are and of what kind. Then each provision that differs shows as it reads,

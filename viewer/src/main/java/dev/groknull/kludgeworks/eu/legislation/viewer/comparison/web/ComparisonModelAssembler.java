@@ -3,11 +3,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DIFFERENCE;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.ComparisonModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceSummary;
+import java.util.List;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.Link;
@@ -28,20 +29,27 @@ class ComparisonModelAssembler {
   /**
    * Returns the representation of a comparison whole: each difference embedded as {@code item},
    * {@code self}, {@code up} (the act), and {@code av:difference} (URI template).
+   *
+   * @param between the amending acts between the two texts
    */
-  public RepresentationModel<?> toModel(Ends ends, Comparison comparison, Amended amended) {
-    var celex = ends.act().id();
-    var self = links.at(ends, IanaLinkRelations.SELF);
-    return HalModelBuilder.halModelOf(ComparisonModel.of(ends, comparison))
+  public RepresentationModel<?> toModel(
+      ApiComparisonAddress address,
+      Ends ends,
+      Attributions.Compared attributed,
+      List<ActIdentifier> between) {
+    var only = ends.only();
+    var self = links.at(address, only == null ? null : only.celex(), IanaLinkRelations.SELF);
+    return HalModelBuilder.halModelOf(ComparisonModel.of(address, ends, attributed, between))
         .embed(
-            comparison.differences().stream()
-                .map(difference ->
-                    EntityModel.of(DifferenceSummary.of(ends.act(), difference, amended))
-                        .add(Link.of(ComparisonLinks.differenceHref(self, difference.eId()))))
+            attributed.each().stream()
+                .map(each ->
+                    EntityModel.of(DifferenceSummary.of(ends.act(), each, attributed.amended()))
+                        .add(
+                            Link.of(ComparisonLinks.differenceHref(self, each.difference().eId()))))
                 .toList(),
             IanaLinkRelations.ITEM)
         .link(self)
-        .link(links.up(celex))
+        .link(links.up(address.act()))
         .link(Link.of(ComparisonLinks.differenceTemplate(self), DIFFERENCE))
         .build();
   }

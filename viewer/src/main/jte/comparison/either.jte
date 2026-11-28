@@ -1,4 +1,4 @@
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparePage
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
 @import java.util.List
@@ -6,7 +6,7 @@
 @param List<DifferencesView.Shown> shown
 @param boolean open
 @param LegalRenderer html
-@param ComparePage page
+@param CompareAddress page
 <%-- Shows the differences that the act of a page or another act of its version made, where the
      data does not say which. The page of an amending act loads it under its own changes. The
      heading names the acts: "By this act or by 2019/413". Each difference has the name of its

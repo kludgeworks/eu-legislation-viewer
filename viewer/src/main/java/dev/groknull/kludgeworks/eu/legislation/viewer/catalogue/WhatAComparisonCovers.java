@@ -63,21 +63,6 @@ public final class WhatAComparisonCovers {
   }
 
   /**
-   * The viewer compares the law on any two days at the versions that apply on them.
-   *
-   * @param ofFrom the version that applies on the earlier day, or null if none does
-   * @param ofTo the version that applies on the later day, or null if none does
-   * @return the two versions. Empty if no version applies on one of the days.
-   */
-  @BusinessRule(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "two-days-at-their-versions")
-  public static Optional<TwoVersions> twoDaysAtTheirVersions(
-      @Nullable Version ofFrom, @Nullable Version ofTo) {
-    return ofFrom == null || ofTo == null
-        ? Optional.empty()
-        : Optional.of(new TwoVersions(ofFrom, ofTo));
-  }
-
-  /**
    * A comparison is between the first days of two versions, the earlier first.
    *
    * @param from the earlier day
