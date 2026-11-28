@@ -157,7 +157,7 @@ public record MastheadView(
     var titled = act.title(language).isPresent() ? language : Language.ENG;
     var full = act.title(titled).orElseGet(act.id()::celex);
     // Split English titles only, for now. The titles in other languages have their own patterns.
-    var dated = Wording.DATED.matcher(full);
+    var dated = Subject.DATED.matcher(full);
     var split = titled == Language.ENG && dated.matches();
     return new MastheadView(
         split ? dated.group(1) : full,

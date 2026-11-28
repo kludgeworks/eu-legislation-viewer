@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import org.jspecify.annotations.Nullable;
@@ -77,14 +78,22 @@ final class ChangeMessages {
     return Dated.day(day, on, HistoryMessages.clause(on, amending));
   }
 
-  /** Returns why the data does not tell whether the change applies, or null for a day set later. */
+  /**
+   * Returns why the data does not tell whether the change applies, or null for a day set later. For
+   * an act that applies from more than one day, it gives the days, each with the note of its
+   * source: "1 August 2022 or 15 October 2026 (the sources do not agree)".
+   */
   private static @Nullable Message unknown(ActIdentifier amending, @Nullable Applying applying) {
     if (applying == null) {
       return Message.of("act.dates.none");
     }
     return switch (applying) {
       case Applying.FromMoreThanOneDay parts -> {
-        var days = parts.starts().stream().map(Applying.Start::day).toList();
+        var days =
+            new Alternatives(
+                parts.starts().stream()
+                    .map(start -> Dated.day(start.day(), parts.dates()))
+                    .toList());
         var clause = HistoryMessages.clause(parts.dates(), amending);
         yield clause == null
             ? Message.of("change.unknown.days").with("days", days)

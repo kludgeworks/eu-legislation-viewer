@@ -16,18 +16,19 @@
      provision, what happened to it, and its wording with the inserted and the deleted words
      shown. The bar beside the list is grey and broken, as for all that the data does not tell.
      The wording is in a fold. The folds are open if the list has few changes, as on the page
-     that loads the fragment. If there is no such difference, the fragment is empty and stays hidden. --%>
+     that loads the fragment. The list is a sequence of that page, and has its stylesheet
+     (change-sequence.css). If there is no such difference, the fragment is empty and stays hidden. --%>
 @if(shown.isEmpty())
   <div class="either" hidden></div>
 @else
-  <section class="either run open" aria-labelledby="either-head">
-    <h2 id="either-head">${words.say(heading)}</h2>
+  <h2 class="title" id="either-head">${words.say(heading)}</h2>
+  <section class="change-sequence unknown" aria-labelledby="either-head">
     <p class="statement">${words.say("either.statement")} <span class="size">${words.say(Message.of("provisions.count").with("count", shown.size()))}</span></p>
-    <ul class="changes-list worded">
+    <ul class="changes" data-worded="true">
       @for(var each : shown)
-        <li>
+        <li class="change">
           <details class="wording" open="${open}">
-            <summary><span class="place">${words.say(each.place())}</span> <span class="made">${words.say(each.made())}</span><span class="show"> · <u>${words.say("either.wording")}</u></span></summary>
+            <summary class="name"><span class="place">${words.say(each.place())}</span> <span class="made">${words.say(each.made())}</span><span class="show"> · <u class="word">${words.say("amending.wording")}</u></span></summary>
             <div class="wording-text book legal-text legal-text-consolidated">
               <div class="place-difference difference-${each.kind()}">
                 @if(each.annexInserted())

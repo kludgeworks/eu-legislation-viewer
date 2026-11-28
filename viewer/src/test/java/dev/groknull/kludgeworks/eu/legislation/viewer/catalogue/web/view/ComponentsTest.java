@@ -18,7 +18,11 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 class ComponentsTest {
   static Stream<Fixture> fixtures() {
-    return Stream.of(HistoryFixtures.all(), ReadFixtures.all(), CompareFixtures.all())
+    return Stream.of(
+            HistoryFixtures.all(),
+            AmendingFixtures.all(),
+            ReadFixtures.all(),
+            CompareFixtures.all())
         .flatMap(List::stream);
   }
 
@@ -31,6 +35,9 @@ class ComponentsTest {
             "daysBetween",
             "corrigenda",
             "journalLink",
+            "amendingStatus",
+            "changeGroups",
+            "changeSequence",
             "readingCard",
             "failurePanel",
             "period");

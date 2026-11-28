@@ -1,0 +1,54 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The groups of the changes of an amending act (catalogue/components/changeGroups.jte). Amber is
+ * only on a group that does not apply on the day. A group whose day the data does not give has a
+ * broken outline. */
+@layer components {
+  @scope (.change-groups) {
+    :scope {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      margin: var(--space-5) 0;
+    }
+
+    .group {
+      align-items: center;
+      border: var(--border-thin) solid var(--line-strong);
+      border-radius: var(--radius-round);
+      color: var(--ink);
+      display: inline-flex;
+      flex-wrap: wrap;
+      font-size: var(--text-s);
+      gap: var(--space-4);
+      min-block-size: 2rem;
+      padding: 0 var(--space-5);
+      text-decoration: none;
+    }
+
+    .count {
+      font-weight: var(--weight-strong);
+    }
+
+    .group[data-tone="warn"] {
+      background: var(--warn-bg);
+      border-color: var(--warn-stripe);
+      color: var(--warn-ink);
+    }
+
+    .group[data-tone="unknown"] {
+      border-style: dashed;
+    }
+
+    .group[aria-current] {
+      border: var(--border-medium) solid var(--accent-fill);
+      padding: 0 calc(var(--space-5) - var(--border-thin));
+    }
+
+    @media (hover: hover) {
+      .group:hover {
+        border-color: var(--ink);
+      }
+    }
+  }
+}

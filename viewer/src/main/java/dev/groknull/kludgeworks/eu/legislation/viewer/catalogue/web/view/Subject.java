@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -14,6 +15,14 @@ import org.jspecify.annotations.Nullable;
  * @param language the ISO code of its language, or null without a title
  */
 record Subject(@Nullable String text, @Nullable String language) {
+  /**
+   * Finds where the date in a title ends. Group 1 is the title up to its date, for example "…
+   * 2015/1998 of 5 November 2015". Group 2 is the rest of the title. The spaces can be any
+   * horizontal space ({@code \\h}), because the titles in Cellar have no-break spaces in dates. For
+   * example, 18&nbsp;June 2012.
+   */
+  static final Pattern DATED =
+      Pattern.compile("(.+?\\hof\\h\\d{1,2}\\h\\p{Lu}\\p{Ll}+\\h\\d{4})\\h+(.+)");
 
   /**
    * Returns the subject of {@code each}, in {@code language} if the data has its title in it, else
@@ -31,7 +40,7 @@ record Subject(@Nullable String text, @Nullable String language) {
     if (title == null) {
       return new Subject(null, null);
     }
-    var dated = Wording.DATED.matcher(title.text());
+    var dated = DATED.matcher(title.text());
     return new Subject(
         title.language() == Language.ENG && dated.matches() ? dated.group(2) : title.text(),
         title.language().iso());

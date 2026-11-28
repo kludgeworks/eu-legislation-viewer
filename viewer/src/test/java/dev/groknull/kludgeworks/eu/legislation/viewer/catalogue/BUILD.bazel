@@ -668,6 +668,7 @@ java_library(
     name = "gallery-fixtures",
     testonly = True,
     srcs = [
+        "web/view/AmendingFixtures.java",
         "web/view/CompareFixtures.java",
         "web/view/Fixture.java",
         "web/view/Gallery.java",

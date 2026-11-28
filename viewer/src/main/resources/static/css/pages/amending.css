@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The layout of the page of one amending act (catalogue/amending.jte): the space around its parts,
+ * the link back to the history, the heading and the subject of the amending act. */
+@layer layout {
+  @scope (.amending-page) {
+    :scope {
+      padding: var(--space-6) 0 var(--space-9);
+    }
+
+    .crumb {
+      font-size: var(--text-s);
+      margin: 0;
+    }
+
+    .title {
+      font-size: var(--text-l);
+      margin: var(--space-7) 0 var(--space-3);
+    }
+
+    .subject,
+    .hint {
+      color: var(--muted);
+      font-size: var(--text-s);
+      margin: var(--space-1) 0 0;
+    }
+
+    .subject {
+      margin-block-end: var(--space-5);
+    }
+  }
+}

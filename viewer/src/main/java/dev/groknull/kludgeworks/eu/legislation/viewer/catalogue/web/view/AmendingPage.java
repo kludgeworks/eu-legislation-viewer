@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ShortDay;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,31 +19,32 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The page of one amending act: what it changed in an act, and the state of each change on a day.
- * {@link AmendingHistory} has what the rules give. This view applies no rule: it puts the history
- * into words.
+ * It has the facts of {@link AmendingHistory}, the addresses of the links, and the messages that
+ * say the facts. It has no words: the template says each message in the language of the reader. It
+ * applies no rule.
  *
  * @param title the title of the page
  * @param heading the heading, for example "What 2022/1190 changed in 2018/1862"
- * @param subject the title of the amending act after its date, or null if Cellar has no title
+ * @param subject the title of the amending act after its date, or null if the data has no title
  * @param subjectLanguage the ISO code of the language of the title
- * @param journalHref the address of the amending act on EUR-Lex
- * @param journal its Official Journal reference
- * @param day the day, in words
+ * @param eurLex the address of the amending act on EUR-Lex
+ * @param journal its place in the Official Journal, or null if the data does not give it
+ * @param day the day
  * @param picker the day control. The page takes one day only.
  * @param history the address of the history of the act, on the day
- * @param base how the amended act is cited
- * @param state how the amending act stands on the day, as sentences
- * @param dates its dates, with the clause that sets them
- * @param clause a link to the article that sets the day from which the act applies, where Cellar
- *     does not know the day. Null in each other case.
+ * @param crumb the words of the link to the history, for example "History of 2018/1862"
+ * @param state how the amending act stands on the day, one message for each sentence: its state,
+ *     how many provisions it changed, and its dates with the clause that sets them
+ * @param clause a link to the article that sets the day from which the act applies, where the data
+ *     does not give the day. Null in each other case.
  * @param groups its changes in groups, by the day from which they apply. Each is a link that limits
  *     the page. The first is all of its changes. Empty if the changes are in one group only: a
  *     limit would change nothing.
  * @param sequences its changes, in the order of the text, limited to the group that is on. Changes
  *     that follow each other and have the same state are one sequence, so the page says the state
  *     one time.
- * @param ordered whether the changes are in the order of the text. They are in the order of the
- *     data while no text of the act is built.
+ * @param unordered that the changes are in the order of the data, because no text of the act is
+ *     built. Null where they are in the order of the text.
  * @param open whether the wording of each change shows when the page opens. It does if the page has
  *     few changes. If not, the reader opens the wording of a change.
  * @param either the address of the changes that the amending act or another act of its version
@@ -52,23 +52,22 @@ import org.jspecify.annotations.Nullable;
  *     the only act of its version.
  * @param corrigenda the corrigenda of the amending act that correct the text in the language
  */
-public record AmendingView(
-    String title,
-    String heading,
+public record AmendingPage(
+    Message title,
+    Message heading,
     @Nullable String subject,
     @Nullable String subjectLanguage,
-    String journalHref,
-    String journal,
-    String day,
+    String eurLex,
+    Publication.@Nullable Journal journal,
+    LocalDate day,
     DayView picker,
     String history,
-    String base,
-    String state,
-    String dates,
+    Message crumb,
+    List<Message> state,
     @Nullable Clause clause,
     List<Group> groups,
     List<Sequence> sequences,
-    boolean ordered,
+    @Nullable Message unordered,
     boolean open,
     @Nullable String either,
     List<HistoryPage.Corrigendum> corrigenda) {
@@ -79,7 +78,12 @@ public record AmendingView(
   /** The value of the parameter for the changes whose day of application the data does not give. */
   public static final String NOT_KNOWN = "unknown";
 
-  public AmendingView {
+  private static final String ACT = "act";
+  private static final String FROM = "from";
+  private static final String TENSE = "tense";
+
+  public AmendingPage {
+    state = List.copyOf(state);
     groups = List.copyOf(groups);
     sequences = List.copyOf(sequences);
     corrigenda = List.copyOf(corrigenda);
@@ -89,17 +93,18 @@ public record AmendingView(
    * Returns the page of the amending act of {@code history}. If {@code group} is given, the page
    * shows only the changes that apply from that day: a day, or {@link #NOT_KNOWN}.
    */
-  public static AmendingView of(AmendingHistory history, @Nullable String group) {
+  public static AmendingPage of(AmendingHistory history, @Nullable String group) {
     var act = history.act();
     var amending = history.amending();
     var language = history.language();
     var day = history.day();
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
-    var past = day.isBefore(history.today());
+    var tense = Tense.of(day, history.today());
     var kept = day.equals(history.today()) ? null : day;
     var page = Links.amending(eli, amending, kept, language);
     var subject = Subject.of(act, amending, language);
     var cited = act.cited(amending);
+    var base = act.cited(act.id());
     var texts = history.texts();
     var compare =
         texts == null
@@ -112,14 +117,17 @@ public record AmendingView(
                 null);
     var all = history.changes();
     var shown = all.stream().filter(change -> group == null || group.equals(key(change))).toList();
-    return new AmendingView(
-        cited + " in " + act.cited(act.id()) + " · on " + Dates.inShort(day),
-        "What " + cited + " changed in " + act.cited(act.id()),
+    return new AmendingPage(
+        Message.of("amending.title")
+            .with("amending", cited)
+            .with(ACT, base)
+            .with("day", new ShortDay(day)),
+        Message.of("amending.heading").with("amending", cited).with(ACT, base),
         subject.text(),
         subject.language(),
         act.eurLex(amending, language).toString(),
-        journal(act, amending),
-        Dates.inWords(day),
+        act.publication(amending).map(Publication::journal).orElse(null),
+        day,
         DayView.of(
             history.overTime(),
             day,
@@ -128,29 +136,36 @@ public record AmendingView(
             null,
             null),
         Links.history(eli, kept, language),
-        act.cited(act.id()),
-        cited
-            + " "
-            + StateWording.phrase(history.stands().state(), past)
-            + "."
-            + (all.isEmpty()
-                ? " The data lists no changed provisions."
-                : " It changed "
-                    + (all.size() == 1 ? "1 provision." : all.size() + " provisions.")),
-        Wording.dates(amending, history.applying()),
+        Message.of("amending.crumb").with(ACT, base),
+        List.of(
+            Message.of(stands(history.stands().state())).with(TENSE, tense).with("cited", cited),
+            Message.of("amending.changed").with("count", all.size()),
+            HistoryMessages.dates(amending, history.applying())),
         clause(history),
-        groups(history, past, page, group),
-        sequences(shown.stream().map(change -> change(history, change, past, compare)).toList()),
-        history.latest() != null,
+        groups(history, tense, page, group),
+        sequences(shown.stream().map(change -> change(history, change, tense, compare)).toList()),
+        history.latest() == null ? Message.of("amending.unordered").with(ACT, base) : null,
         shown.size() <= OPEN,
         compare == null || history.otherActs().isEmpty() ? null : compare.either(),
         history.corrigenda().stream().map(HistoryPage.Corrigendum::of).toList());
   }
 
+  /** Returns the message that says that an act is in {@code state}, as one sentence. */
+  private static String stands(State state) {
+    return switch (state) {
+      case NOT_IN_FORCE -> "act.state.notInForce";
+      case NO_LONGER_IN_FORCE -> "act.state.noLongerInForce";
+      case APPLIES -> "act.state.applies";
+      case IN_PART -> "act.state.inPart";
+      case NOT_APPLYING -> "act.state.notApplying";
+      case NOT_KNOWN -> "act.state.notKnown";
+    };
+  }
+
   /**
-   * Returns a link to the article of {@code amending} that sets the day from which it applies.
-   * Returns null if Cellar knows the day, or if it names no article. The address is the text of the
-   * act on EUR-Lex, at the anchor of the article: "art_" and its number.
+   * Returns a link to the article of the amending act that sets the day from which it applies.
+   * Returns null if the data gives the day, or if it names no article. The address is the text of
+   * the act on EUR-Lex, at the anchor of the article: "art_" and its number.
    */
   private static @Nullable Clause clause(AmendingHistory history) {
     var act = history.act();
@@ -167,7 +182,7 @@ public record AmendingView(
                       .findFirst()
                       .map(each ->
                           new Clause(
-                              "Read " + each.cited(),
+                              Message.of("amending.clause").with("provision", each.cited()),
                               act.eurLex(amending, language) + "#art_" + article(each)));
               case Applying.From _, Applying.FromMoreThanOneDay _, Applying.InForce _ ->
                   Optional.<Clause>empty();
@@ -186,12 +201,13 @@ public record AmendingView(
   }
 
   /** Returns the label of the group of the changes that apply from {@code from}. */
-  private static String label(State state, LocalDate from, boolean past) {
-    var day = Dates.inWords(from);
+  private static Message label(State state, LocalDate from, Tense tense) {
     return switch (state) {
-      case APPLIES -> (past ? "Applied from " : "Applies from ") + day;
-      case NOT_APPLYING -> (past ? "Did not apply yet, from " : "Does not apply yet, from ") + day;
-      case NOT_IN_FORCE, NO_LONGER_IN_FORCE, IN_PART, NOT_KNOWN -> "From " + day;
+      case APPLIES -> Message.of("amending.group.applies").with(TENSE, tense).with(FROM, from);
+      case NOT_APPLYING ->
+          Message.of("amending.group.notApplying").with(TENSE, tense).with(FROM, from);
+      case NOT_IN_FORCE, NO_LONGER_IN_FORCE, IN_PART, NOT_KNOWN ->
+          Message.of("amending.group.from").with(FROM, from);
     };
   }
 
@@ -199,18 +215,18 @@ public record AmendingView(
    * Returns {@code changes} as sequences: changes that follow each other and have the same
    * statement are one sequence. The order of the changes stays.
    */
-  private static List<Sequence> sequences(List<Change> changes) {
+  private static List<Sequence> sequences(List<Stated> changes) {
     var sequences = new ArrayList<Sequence>();
-    for (var change : changes) {
+    for (var stated : changes) {
       var last = sequences.isEmpty() ? null : sequences.getLast();
       if (last != null
-          && Objects.equals(last.statement(), change.statement())
-          && Objects.equals(last.tone(), change.tone())) {
+          && Objects.equals(last.statement(), stated.statement())
+          && Objects.equals(last.tone(), stated.tone())) {
         var joined = new ArrayList<>(last.changes());
-        joined.add(change);
+        joined.add(stated.change());
         sequences.set(sequences.size() - 1, new Sequence(last.statement(), last.tone(), joined));
       } else {
-        sequences.add(new Sequence(change.statement(), change.tone(), List.of(change)));
+        sequences.add(new Sequence(stated.statement(), stated.tone(), List.of(stated.change())));
       }
     }
     return sequences;
@@ -222,60 +238,55 @@ public record AmendingView(
   }
 
   private static List<Group> groups(
-      AmendingHistory history, boolean past, String page, @Nullable String on) {
+      AmendingHistory history, Tense tense, String page, @Nullable String on) {
     if (history.parts().size() < 2) {
       return List.of();
     }
     var separator = page.contains("?") ? "&" : "?";
     var groups = new ArrayList<Group>();
-    groups.add(new Group("All changes", history.changes().size(), page, on == null, null));
+    groups.add(
+        new Group(
+            Message.of("amending.group.all"), history.changes().size(), page, on == null, null));
     for (var part : history.parts()) {
       var from = part.from();
       var state = part.state();
       var key = from == null ? NOT_KNOWN : from.toString();
       groups.add(
           new Group(
-              from == null || state == null ? "Day not known" : label(state.state(), from, past),
+              from == null || state == null
+                  ? Message.of("amending.group.notKnown")
+                  : label(state.state(), from, tense),
               part.changes(),
               page + separator + "applies=" + key,
               key.equals(on),
-              state == null ? StateWording.UNKNOWN : StateWording.tone(state.state())));
+              state == null ? Tone.UNKNOWN : Tone.of(state.state())));
     }
     return groups;
   }
 
-  private static Change change(
+  private static Stated change(
       AmendingHistory history,
       AmendingHistory.Change of,
-      boolean past,
+      Tense tense,
       @Nullable CompareAddress compare) {
     var change = of.change();
     var name = change.place().words();
-    return new Change(
-        name.isEmpty() ? change.location().code() : name,
-        made(change.role()),
-        StateWording.statement(
+    return new Stated(
+        ChangeMessages.statement(
             history.act(),
             history.amending(),
             of.appliesFrom(),
             of.state().state(),
             history.applying(),
-            past),
-        StateWording.tone(of.state().state()),
-        anchor(change),
-        compare == null || of.occurrences().isEmpty() ? null : compare.place(of.occurrences()));
-  }
-
-  /** Returns what an act did to a provision, as one word. For example, "Replaced". */
-  static String made(Amendment.Role role) {
-    return switch (role) {
-      case REPLACEMENT -> "Replaced";
-      case ADDITION -> "Inserted";
-      case DELETION -> "Deleted";
-      case REPEAL -> "Repealed";
-      case AMENDMENT -> "Amended";
-      case EXTENSION, SUSPENSION, DEFERRAL, OTHER -> "Changed";
-    };
+            tense),
+        Tone.of(of.state().state()),
+        new Change(
+            name.isEmpty() ? change.location().code() : name,
+            Message.of("amending.made").with("role", change.role()),
+            anchor(change),
+            compare == null || of.occurrences().isEmpty()
+                ? null
+                : compare.place(of.occurrences())));
   }
 
   /**
@@ -287,6 +298,9 @@ public record AmendingView(
     return "at-" + change.location().code().replace(' ', '_');
   }
 
+  /** One change with its state on the day, before the changes go into sequences. */
+  private record Stated(@Nullable Message statement, @Nullable String tone, Change change) {}
+
   /**
    * The changes that apply from the same day, as a link that limits the page.
    *
@@ -294,9 +308,9 @@ public record AmendingView(
    * @param count how many changes are in it
    * @param href the address of the page, limited to the group
    * @param on whether the page is limited to this group now
-   * @param tone as {@link Change#tone}
+   * @param tone as {@link Sequence#tone}
    */
-  public record Group(String label, int count, String href, boolean on, @Nullable String tone) {}
+  public record Group(Message label, int count, String href, boolean on, @Nullable String tone) {}
 
   /**
    * A link to the article that sets a day.
@@ -304,39 +318,31 @@ public record AmendingView(
    * @param label the words of the link, for example "Read Article 3"
    * @param href the address of the article on EUR-Lex
    */
-  public record Clause(String label, String href) {}
+  public record Clause(Message label, String href) {}
 
   /**
    * One change of the amending act.
    *
-   * @param place the provision, for example "Article 3, point 8"
+   * @param place the provision, as the data of the act names it. For example, "Article 3, point 8".
    * @param made what the act did to it, for example "Replaced"
-   * @param statement its state on the day, with the date and the clause. Null where the data gives
-   *     no day for a change that applies.
-   * @param tone "warn" where the change does not apply on the day, "open" where Cellar does not
-   *     tell, "off" where the act is not in force yet. Null where the change applies.
    * @param anchor the anchor of the change on the page, {@link #anchor}
    * @param wording the address of the wording of the change: the differences at its place between
    *     the text before the act and the first text with it. Null if the texts are not built, or if
    *     neither text has the place.
    */
-  public record Change(
-      String place,
-      String made,
-      @Nullable String statement,
-      @Nullable String tone,
-      String anchor,
-      @Nullable String wording) {}
+  public record Change(String place, Message made, String anchor, @Nullable String wording) {}
 
   /**
    * Changes that follow each other in the text and have the same state.
    *
    * @param statement their state on the day, with the date and the clause, said one time for the
-   *     sequence
-   * @param tone as {@link Change#tone}
+   *     sequence. Null where the data gives no day for changes that apply.
+   * @param tone {@code warn} where the changes do not apply on the day, {@code unknown} where the
+   *     data does not tell, {@code not-in-force} where the act is not in force yet. Null where the
+   *     changes apply.
    * @param changes the changes, in the order of the text
    */
-  public record Sequence(@Nullable String statement, @Nullable String tone, List<Change> changes) {
+  public record Sequence(@Nullable Message statement, @Nullable String tone, List<Change> changes) {
     public Sequence {
       changes = List.copyOf(changes);
     }
@@ -345,21 +351,5 @@ public record AmendingView(
     public boolean worded() {
       return changes.stream().anyMatch(change -> change.wording() != null);
     }
-
-    /** Returns how many provisions the sequence has, in words. For example, "17 provisions". */
-    public String size() {
-      return changes.size() == 1 ? "1 provision" : changes.size() + " provisions";
-    }
-  }
-
-  /**
-   * Returns the Official Journal reference of {@code each}, or "EUR-Lex" if the data does not say
-   * where the Journal published it.
-   */
-  private static String journal(Act act, ActIdentifier each) {
-    return act.publication(each)
-        .map(Publication::journal)
-        .map(Publication.Journal::reference)
-        .orElse("EUR-Lex");
   }
 }

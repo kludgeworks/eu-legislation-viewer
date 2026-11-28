@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The state of one amending act on a day, in one line (catalogue/components/amendingStatus.jte).
+ * The words "opens EUR-Lex" of its link are for a screen reader only. */
+@layer components {
+  @scope (.amending-status) {
+    :scope {
+      background: var(--surface2);
+      margin: var(--space-5) 0 0;
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .opens {
+      block-size: var(--border-thin);
+      clip-path: inset(50%);
+      inline-size: var(--border-thin);
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+}

@@ -10,8 +10,9 @@
  *   <li>the preparing page, {@link PreparingView}, the failure panel, {@link FailureView}, and the
  *       versions that are arriving, {@link ArrivingView}
  *   <li>an act's page while the viewer looks the act up, {@link ActLookupView}
- *   <li>the wording that the pages use, in {@link Wording}, and the links to every page, in {@link
- *       Links}, so the links are plain hrefs that work without JavaScript
+ *   <li>the page of one amending act, in {@link AmendingPage}
+ *   <li>the links to every page, in {@link Links}, so the links are plain hrefs that work without
+ *       JavaScript
  * </ul>
  *
  * <p>A view only formats. Each decision about the law or its dates, such as from when an act

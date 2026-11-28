@@ -36,6 +36,9 @@ final class Gallery {
           "pages/history.css",
           "components/act-status.css",
           "components/amending-acts.css",
+          "components/amending-status.css",
+          "components/change-groups.css",
+          "components/change-sequence.css",
           "components/corrigenda.css",
           "components/days-between.css",
           "components/day-control.css",
@@ -54,7 +57,11 @@ final class Gallery {
     Files.writeString(
         file,
         page(
-            Stream.of(HistoryFixtures.all(), ReadFixtures.all(), CompareFixtures.all())
+            Stream.of(
+                    HistoryFixtures.all(),
+                    AmendingFixtures.all(),
+                    ReadFixtures.all(),
+                    CompareFixtures.all())
                 .flatMap(List::stream)
                 .toList()),
         StandardCharsets.UTF_8);

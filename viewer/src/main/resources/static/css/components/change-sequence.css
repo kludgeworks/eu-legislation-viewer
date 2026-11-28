@@ -1,0 +1,113 @@
+/* SPDX-License-Identifier: MIT */
+
+/* One sequence of the changes of an amending act: changes with one state
+ * (catalogue/components/changeSequence.jte). The list of the changes that this act or another act
+ * made is a sequence also (comparison/either.jte). The statement says the state one time. The
+ * provisions are in columns, in the order of the text down each column. A sequence that does not
+ * apply on the day has an amber bar. Where the data does not give the day, the bar is grey and
+ * broken. */
+@layer components {
+  @scope (.change-sequence) {
+    :scope {
+      border-inline-start: var(--border-thick) solid transparent;
+      margin: var(--space-6) 0 0;
+      padding: var(--space-1) 0 var(--space-1) var(--space-5);
+    }
+
+    :scope.warn {
+      border-inline-start-color: var(--warn-stripe);
+    }
+
+    :scope.unknown {
+      border-inline-start: var(--border-thick) dashed var(--line-strong);
+    }
+
+    .statement {
+      color: var(--muted);
+      font-size: var(--text-s);
+      margin: 0 0 var(--space-2);
+    }
+
+    :scope.warn > .statement {
+      color: var(--warn-ink);
+    }
+
+    .size {
+      font-weight: var(--weight-strong);
+      margin-inline-start: var(--space-3);
+    }
+
+    .changes {
+      column-gap: var(--space-7);
+      columns: 3 15rem;
+      list-style-type: "";
+      margin: 0;
+      padding: 0;
+    }
+
+    .change {
+      break-inside: avoid;
+      padding: var(--space-1) 0;
+    }
+
+    /* The change that the history of a provision links to. The outline is as wide as the change,
+     * not as wide as the page. */
+    .change:target {
+      border-radius: var(--radius-s);
+      inline-size: fit-content;
+      outline: var(--border-medium) solid var(--accent);
+      outline-offset: var(--space-3);
+      scroll-margin-block-start: 5rem;
+    }
+
+    .place {
+      font-weight: var(--weight-strong);
+    }
+
+    .made,
+    .show,
+    .hint {
+      color: var(--muted);
+      font-size: var(--text-s);
+    }
+
+    .hint {
+      margin: 0;
+    }
+
+    /* A sequence whose changes show their wording is one column: the wording needs the width. */
+    .changes[data-worded="true"] {
+      columns: auto;
+    }
+
+    .changes[data-worded="true"] > .change {
+      border-block-end: var(--border-thin) solid var(--hair);
+      padding: var(--space-3) 0;
+    }
+
+    /* The wording of one change, in a fold under the name of its provision. The summary is as wide
+     * as its words, so the place to press is the words and not the row. */
+    .name {
+      cursor: pointer;
+      inline-size: fit-content;
+      list-style-type: "";
+    }
+
+    .name::-webkit-details-marker {
+      display: none;
+    }
+
+    .word {
+      color: var(--accent);
+    }
+
+    .wording[open] .show {
+      display: none;
+    }
+
+    .wording-text {
+      margin: var(--space-4) 0 var(--space-3);
+      max-inline-size: var(--measure-text);
+    }
+  }
+}

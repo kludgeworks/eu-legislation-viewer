@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ShortDay;
@@ -214,20 +213,10 @@ public sealed interface HistoryPage {
         subject.text(),
         subject.language(),
         HistoryMessages.label(stands.state(), amending.applying() != null, tense),
-        tone(stands.state()),
+        Tone.of(stands.state()),
         HistoryMessages.dates(amending.act(), amending.applying()),
         HistoryMessages.counts(stands, tense),
         amending.changes().size(),
         Links.amending(eli, amending.act(), kept, language));
-  }
-
-  /** Returns the tone of a state, as the page marks it, or null for an act that applies. */
-  private static @Nullable String tone(State state) {
-    return switch (state) {
-      case IN_PART, NOT_APPLYING -> "warn";
-      case NOT_KNOWN -> "unknown";
-      case NOT_IN_FORCE, NO_LONGER_IN_FORCE -> "not-in-force";
-      case APPLIES -> null;
-    };
   }
 }

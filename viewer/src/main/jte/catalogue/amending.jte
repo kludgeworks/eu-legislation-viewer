@@ -1,75 +1,44 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AmendingView
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AmendingPage
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.MastheadView
 @param Frame frame
 @param MastheadView masthead
-@param AmendingView amending
-<%-- Shows the page of one amending act: what it changed in the act, and the state of each change on
-     a day. AmendingView supplies the data. Under the head of the act come a link back to the
-     history, the heading, the day with its date form, and one line with the state of the amending
-     act. Where the data does not give the day from which the act applies, the line ends with a link
-     to the article that sets the day. The groups are the changes that apply from the same day. Each is a link that limits the page to
-     its changes, and "All changes" removes the limit. The page shows them only where the changes
-     are in two or more groups. The changes are in the order of the text. Changes that follow each other and have
-     the same state are one sequence: the sequence says the state, the date and the clause one time, and then
-     lists its provisions. Under a provision is the wording of its change: the provision as it reads
-     in the first text with the act, with the inserted and the deleted words shown. htmx loads it
-     from the comparison module when the fold of the provision opens. The folds are open when the
-     page has few changes, and then htmx loads each wording when the page loads: a fold that is
-     open at the start gives no toggle event that htmx gets. A provision whose wording the texts do not give shows by its name only.
-     Each change has an anchor, so the history of a provision on Read can link to it.
-     A sequence that does not apply on the day has an amber bar.
-     Where the first version with the act integrates another act too, htmx loads a separate list
-     below the sequences: the changes that this act or the other act made, where the data does not say
-     which. Its heading is "By this act or by …". A sequence that
-     applies has no bar. Where the data does not give the day, the bar is grey and broken. --%>
-@template.layout.page(frame = frame, title = amending.title(), content = @`
+@param AmendingPage page
+<%-- The page of one amending act: what it changed in the act, and the state of each change on a
+     day (AmendingPage). Under the head of the act come a link back to the history, the heading,
+     the subject of the amending act with its Official Journal link, the day control, and one line
+     with the state of the amending act. The groups are the changes that apply from the same day.
+     The changes are in sequences, in the order of the text. Where the first version with the act
+     integrates another act too, htmx loads a separate list below the sequences: the changes that
+     this act or the other act made, where the data does not say which (comparison/either.jte).
+     The corrigenda of the amending act come last. Each part is a component, which says its words
+     in the language of the reader. htmx boosts the links and the forms. --%>
+!{var words = frame.words();}
+@template.layout.page(frame = frame, title = words.text(page.title()), content = @`
   <div id="page" data-view="history" hx-boost:inherited="target:#page select:#page swap:outerHTML">
     @template.catalogue.skeletons()
     @template.catalogue.masthead(masthead = masthead, words = frame.words())
-    <section class="history amending" aria-labelledby="amending-head">
-      <p class="crumb"><a href="${amending.history()}">‹ History of ${amending.base()}</a></p>
-      <h2 id="amending-head">${amending.heading()}</h2>
-      <p class="subject">@if(amending.subject() != null)<span lang="${amending.subjectLanguage()}">${amending.subject()}</span> · @endif<a class="quiet" href="${amending.journalHref()}" rel="external">${amending.journal()}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens EUR-Lex)</span></a></p>
-      @template.catalogue.day(day = amending.picker(), words = frame.words())
-      <p class="status"><b>On ${amending.day()}.</b> ${amending.state()} ${amending.dates()}@if(amending.clause() != null) <a href="${amending.clause().href()}" rel="external">${amending.clause().label()}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens EUR-Lex)</span></a>@endif</p>
-      @if(!amending.groups().isEmpty())
-        <nav class="groups" aria-label="Changes by the day from which they apply">
-          @for(var group : amending.groups())
-            <a class="group ${group.tone()}" href="${group.href()}" aria-current="${group.on() ? "true" : null}">${group.label()}<span class="count">${group.count()}</span></a>
-          @endfor
-        </nav>
+    <section class="amending-page" aria-labelledby="amending-head">
+      <p class="crumb"><a href="${page.history()}"><span aria-hidden="true">‹ </span>${words.say(page.crumb())}</a></p>
+      <h2 class="title" id="amending-head">${words.say(page.heading())}</h2>
+      <p class="subject">@if(page.subject() != null)<span lang="${page.subjectLanguage()}">${page.subject()}</span> · @endif@template.catalogue.components.journalLink(words = words, href = page.eurLex(), journal = page.journal())</p>
+      @template.catalogue.day(day = page.picker(), words = words)
+      @template.catalogue.components.amendingStatus(words = words, day = page.day(), state = page.state(), clause = page.clause())
+      @if(!page.groups().isEmpty())
+        @template.catalogue.components.changeGroups(words = words, groups = page.groups())
       @endif
-      @if(!amending.sequences().isEmpty())
-        @if(!amending.ordered())
-          <p class="hint">The text of ${amending.base()} is not prepared yet. The changes are in the order of the data, not of the text.</p>
-        @endif
-        @for(var sequence : amending.sequences())
-          <section class="sequence ${sequence.tone()}">
-            @if(sequence.statement() != null)<p class="statement">${sequence.statement()} <span class="size">${sequence.size()}</span></p>@endif
-            <ul class="changes-list${sequence.worded() ? " worded" : ""}">
-              @for(var change : sequence.changes())
-                @if(change.wording() != null)
-                  <li id="${change.anchor()}">
-                    <details class="wording" open="${amending.open()}" hx-get="${change.wording()}" hx-trigger="${amending.open() ? "load" : "toggle once"}" hx-target="find .wording-text" hx-swap="innerHTML">
-                      <summary><span class="place">${change.place()}</span> <span class="made">${change.made()}</span><span class="show"> · <u>wording</u></span></summary>
-                      <div class="wording-text"><p class="status">Loading…</p></div>
-                    </details>
-                  </li>
-                @else
-                  <li id="${change.anchor()}"><span class="place">${change.place()}</span> <span class="made">${change.made()}</span></li>
-                @endif
-              @endfor
-            </ul>
-          </section>
-        @endfor
+      @if(!page.sequences().isEmpty() && page.unordered() != null)
+        <p class="hint">${words.say(page.unordered())}</p>
       @endif
-      @if(amending.either() != null)
-        <div hx-get="${amending.either()}" hx-trigger="load" hx-swap="outerHTML"></div>
+      @for(var sequence : page.sequences())
+        @template.catalogue.components.changeSequence(words = words, sequence = sequence, open = page.open())
+      @endfor
+      @if(page.either() != null)
+        <div hx-get="${page.either()}" hx-trigger="load" hx-swap="outerHTML"></div>
       @endif
-      @if(!amending.corrigenda().isEmpty())
-        <h2 id="corrigenda">Corrigenda of this act</h2>
-        @template.catalogue.components.corrigenda(words = frame.words(), corrigenda = amending.corrigenda())
+      @if(!page.corrigenda().isEmpty())
+        <h2 class="title" id="corrigenda">${words.say("amending.corrigenda.heading")}</h2>
+        @template.catalogue.components.corrigenda(words = words, corrigenda = page.corrigenda())
       @endif
     </section>
   </div>

@@ -107,7 +107,7 @@ public record HomeView(
   }
 
   private static Row row(Searches.Match match) {
-    var title = Wording.DATED.matcher(match.title());
+    var title = Subject.DATED.matcher(match.title());
     var head = title.matches() ? title.group(1) : match.title();
     var rest = title.matches() ? title.group(2) : null;
     var goes = new ArrayList<Go>();

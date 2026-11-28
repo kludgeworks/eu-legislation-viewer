@@ -99,11 +99,11 @@ public record ProvisionView(
                   change.role(), place.isEmpty() || place.equals(name) ? null : place),
               ChangeMessages.statement(
                   act, change.act(), each.appliesFrom(), each.state().state(), each.whole(), tense),
-              StateWording.tone(each.state().state()),
+              Tone.of(each.state().state()),
               amending.contains(change.act())
                   ? page
                       + "#"
-                      + URLEncoder.encode(AmendingView.anchor(change), StandardCharsets.UTF_8)
+                      + URLEncoder.encode(AmendingPage.anchor(change), StandardCharsets.UTF_8)
                   : null));
     }
     for (var each : provision.tagging()) {
@@ -125,7 +125,7 @@ public record ProvisionView(
                       each.state().state(),
                       each.whole(),
                       tense),
-              corrigendum ? null : StateWording.tone(each.state().state()),
+              corrigendum ? null : Tone.of(each.state().state()),
               null));
     }
     return lines;

@@ -6,7 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AmendingView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AmendingPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HistoryPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.MastheadView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
@@ -86,7 +86,7 @@ class HistoryController {
                 .catalogueAmending(
                     frame,
                     MastheadView.history(amending.overTime(), amending.day()),
-                    AmendingView.of(amending, asked.applies()))
+                    AmendingPage.of(amending, asked.applies()))
                 .render())
         .orElseThrow(Requests::notFound);
   }
