@@ -18,7 +18,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Sideno
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
@@ -220,8 +219,8 @@ class ComparisonViewsController {
                     occurrences,
                     histories,
                     renderer,
-                    Dates.inWords(page.earlier()),
-                    Dates.inWords(page.later()),
+                    page.earlier(),
+                    page.later(),
                     views,
                     page.same(earlier.date(), later.date()),
                     page)
@@ -231,7 +230,7 @@ class ComparisonViewsController {
     LOG.info(
         "{} of {} from {} to {} in {}: {} of {} differences, {} of Cellar's amendments"
             + " between them at their occurrences, {} at none, in {} ms",
-        view.label(),
+        view.code(),
         ends.act().id(),
         earlier.date(),
         later.date(),

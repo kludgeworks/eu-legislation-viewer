@@ -16,7 +16,6 @@ export const CSS = join(MAIN, "resources/static/css");
 export const OLD = new Set([
   "site.css",
   "catalogue.css",
-  "comparison.css",
   "legaltext.css",
 ]);
 

@@ -1,0 +1,202 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The ledger of two texts, aligned by provision (comparison/synopsis.jte, sides.jte,
+ * neighbour.jte, ledgerfold.jte). The Synopsis has four columns: the provision, the two texts and
+ * what changed it. The wording of one provision on two days has the two texts only
+ * (data-columns="two"). A provision that differs is a tinted row. The From column shows only the
+ * words that the provision lost, and the To column only the words that it gained
+ * (legaltext.css). A row that is the same in both texts is grey. */
+@layer components {
+  @scope (.ledger) {
+    :scope {
+      border-block-start: var(--border-medium) solid var(--ink);
+      margin-block-start: var(--space-6);
+    }
+
+    .tag,
+    .deleted {
+      display: none;
+    }
+
+    .ledger-head,
+    .ledger-row {
+      display: grid;
+      grid-template-columns:
+        [provision] 8rem [from] minmax(0, 1fr) [to] minmax(0, 1fr)
+        [what] 15rem;
+    }
+
+    .ledger-head {
+      background: var(--bg);
+      border-block-end: var(--border-thin) solid var(--ink);
+      inset-block-start: env(safe-area-inset-top, 0);
+      position: sticky;
+      z-index: var(--layer-raised);
+    }
+
+    .column {
+      color: var(--muted);
+      font-family: var(--font-words);
+      font-size: var(--text-2xs);
+      font-weight: var(--weight-medium);
+      letter-spacing: 0.05em;
+      padding: var(--space-4) var(--space-5);
+      text-transform: uppercase;
+    }
+
+    .day {
+      color: var(--ink);
+      display: block;
+      font-family: var(--font-title);
+      font-size: var(--text-l);
+      font-weight: var(--weight-normal);
+      letter-spacing: normal;
+      line-height: var(--leading-title);
+      text-transform: none;
+    }
+
+    /* The browser lays out and paints only the rows near the screen, as for a difference. */
+    .ledger-row {
+      border-block-end: var(--border-thin) solid var(--line-faint);
+      scroll-margin-block-start: 4rem;
+    }
+
+    .cell {
+      min-inline-size: 0;
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .cell + .cell,
+    .column + .column {
+      border-inline-start: var(--border-thin) solid var(--line-faint);
+    }
+
+    .ledger-row[data-kind="inserted"],
+    .ledger-row[data-kind="deleted"],
+    .ledger-row[data-kind="changed"] {
+      background: var(--chg-tint);
+    }
+
+    .ledger-row[data-kind="lead"] > .from,
+    .ledger-row[data-kind="lead"] > .to,
+    .ledger-row[data-kind="same"] > .from,
+    .ledger-row[data-kind="same"] > .to {
+      color: var(--muted);
+    }
+
+    .provision {
+      font-family: var(--font-mono);
+      font-size: var(--text-s);
+      font-weight: var(--weight-strong);
+    }
+
+    .n {
+      color: var(--muted);
+      display: block;
+      font-size: var(--text-2xs);
+      font-weight: var(--weight-normal);
+    }
+
+    .absent {
+      color: var(--muted);
+      font-family: var(--font-words);
+      font-size: var(--text-m);
+      font-style: italic;
+      margin: 0;
+    }
+
+    .what {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .moves {
+      color: var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      font-family: var(--font-words);
+      font-size: var(--text-s);
+      gap: var(--space-3);
+    }
+
+    .move,
+    .none {
+      align-items: center;
+      border: var(--border-thin) solid var(--line-faint);
+      border-radius: var(--radius-s);
+      color: inherit;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      min-block-size: 1.75rem;
+      min-inline-size: 1.875rem;
+      text-decoration: none;
+    }
+
+    .none {
+      color: var(--disabled);
+    }
+
+    .history {
+      color: var(--muted);
+      font-family: var(--font-words);
+      font-size: var(--text-xs);
+      line-height: var(--leading-text);
+    }
+
+    .history :any-link {
+      color: inherit;
+    }
+
+    /* A fold of rows that are the same in both texts. Its rows show under its line when the
+     * reader opens it. */
+    .ledger-fold {
+      background: var(--surface);
+      border-block-end: var(--border-thin) solid var(--line-faint);
+      color: var(--muted);
+      font-size: var(--text-m);
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .fold-line {
+      cursor: pointer;
+      list-style-type: "";
+    }
+
+    .fold-line::-webkit-details-marker {
+      display: none;
+    }
+
+    .shows {
+      text-underline-offset: 0.125rem;
+    }
+
+    .ledger-fold[open] {
+      padding-block-end: 0;
+    }
+
+    .ledger-fold[open] .show {
+      display: none;
+    }
+
+    .ledger-fold-rows {
+      background: var(--bg);
+      color: var(--ink);
+      font-size: var(--text-l);
+      margin: var(--space-4) calc(-1 * var(--space-5)) 0;
+    }
+
+    &[data-columns="two"] .ledger-head,
+    &[data-columns="two"] .ledger-row {
+      grid-template-columns: [from] minmax(0, 1fr) [to] minmax(0, 1fr);
+    }
+
+    @supports (content-visibility: auto) {
+      .ledger-row {
+        contain-intrinsic-size: auto 12.5rem;
+        content-visibility: auto;
+      }
+    }
+  }
+}

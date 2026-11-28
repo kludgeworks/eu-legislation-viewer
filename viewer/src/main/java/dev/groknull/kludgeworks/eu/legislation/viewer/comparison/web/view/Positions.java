@@ -2,8 +2,8 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.regex.Pattern;
@@ -30,29 +30,6 @@ final class Positions {
   /** A numbered paragraph in an eId. For example, {@code par_2}. */
   private static final Pattern PARAGRAPH = Pattern.compile("(?:^|/)par_([^/]+)");
 
-  private static final List<String> ORDINALS =
-      List.of(
-          "first",
-          "second",
-          "third",
-          "fourth",
-          "fifth",
-          "sixth",
-          "seventh",
-          "eighth",
-          "ninth",
-          "tenth",
-          "eleventh",
-          "twelfth",
-          "thirteenth",
-          "fourteenth",
-          "fifteenth",
-          "sixteenth",
-          "seventeenth",
-          "eighteenth",
-          "nineteenth",
-          "twentieth");
-
   /** Returns the position of the occurrence {@code eId}, which has no number, from 1. */
   static OptionalInt of(String eId) {
     var position = POSITION.matcher(eId);
@@ -61,32 +38,13 @@ final class Positions {
         : OptionalInt.empty();
   }
 
-  /** Returns {@code n} as an ordinal in words. For example, "second", or "21st" past twentieth. */
-  static String ordinal(int n) {
-    return n >= 1 && n <= ORDINALS.size() ? ORDINALS.get(n - 1) : shortOrdinal(n);
-  }
-
-  /** Returns {@code n} as a short ordinal. For example, "2nd", "11th" or "23rd". */
-  static String shortOrdinal(int n) {
-    var teen = n % 100 >= 11 && n % 100 <= 13;
-    var suffix =
-        teen
-            ? "th"
-            : switch (n % 10) {
-              case 1 -> "st";
-              case 2 -> "nd";
-              case 3 -> "rd";
-              default -> "th";
-            };
-    return n + suffix;
-  }
-
   /**
    * Returns the label of a fold of {@code occurrences} that have no number, by their positions. For
    * example, "First subparagraph", "First and second subparagraphs" or "Second to fourth indents".
-   * Returns empty if they are not all of one kind, or if any has no position.
+   * {@code noun} is the noun of their kind, for that many. Returns empty if they are not all of one
+   * kind, or if any has no position.
    */
-  static Optional<String> spelled(List<Sibling> occurrences, String noun) {
+  static Optional<Message> spelled(List<Sibling> occurrences, Message noun) {
     var kind = occurrences.getFirst().kind();
     if (occurrences.stream().anyMatch(occurrence -> !occurrence.kind().equals(kind))) {
       return Optional.empty();
@@ -98,17 +56,12 @@ final class Positions {
         || occurrences.stream().anyMatch(occurrence -> of(occurrence.eId()).isEmpty())) {
       return Optional.empty();
     }
-    var start = capital(ordinal(first.getAsInt()));
-    if (occurrences.size() == 1) {
-      return Optional.of(start + " " + noun);
-    }
     return Optional.of(
-        start
-            + (occurrences.size() == 2 ? " and " : " to ")
-            + ordinal(last.getAsInt())
-            + " "
-            + noun
-            + "s");
+        Message.of("provision.run.positions")
+            .with("count", occurrences.size())
+            .with("first", Message.of("provision.ordinal.first").with("n", first.getAsInt()))
+            .with("last", Message.of("provision.ordinal").with("n", last.getAsInt()))
+            .with("kind", noun));
   }
 
   /**
@@ -116,33 +69,28 @@ final class Positions {
    * has no number. For example, "Art. 9, 2nd subpara." or "Art. 3(1), 2nd subpara.". Returns empty
    * if it has no position.
    */
-  static Optional<String> row(String eId, String kind) {
+  static Optional<Message> row(String eId, String kind) {
     var position = of(eId);
     if (position.isEmpty()) {
       return Optional.empty();
     }
-    var where = new StringBuilder();
+    var said =
+        Message.of("outline.row.position")
+            .with("position", Message.of("provision.ordinal.short").with("n", position.getAsInt()))
+            .with("kind", ProvisionKind.of(kind));
     var article = ARTICLE.matcher(eId);
-    if (article.find()) {
-      where.append("Art. ").append(article.group(1));
-      var paragraph = PARAGRAPH.matcher(eId);
-      if (paragraph.find()) {
-        where.append('(').append(paragraph.group(1)).append(')');
-      }
-      where.append(", ");
+    if (!article.find()) {
+      return Optional.of(said);
     }
-    return Optional.of(where + shortOrdinal(position.getAsInt()) + " " + abbreviated(kind));
-  }
-
-  private static String abbreviated(String kind) {
-    return switch (kind) {
-      case "subparagraph" -> "subpara.";
-      case "paragraph" -> "para.";
-      default -> kind;
-    };
-  }
-
-  private static String capital(String word) {
-    return word.substring(0, 1).toUpperCase(Locale.ROOT) + word.substring(1);
+    var paragraph = PARAGRAPH.matcher(eId);
+    return Optional.of(
+        paragraph.find()
+            ? Message.of("outline.row.paragraph")
+                .with("article", article.group(1))
+                .with("paragraph", paragraph.group(1))
+                .with("position", said)
+            : Message.of("outline.row.article")
+                .with("article", article.group(1))
+                .with("position", said));
   }
 }

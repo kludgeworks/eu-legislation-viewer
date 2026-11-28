@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The layout of a text with its outline (catalogue/text/ready.jte, and the three views of a
+ * comparison): the outline is a sidebar that stays in sight, and the text is beside it. */
+@layer layout {
+  @scope (.outlined) {
+    :scope {
+      align-items: flex-start;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: var(--space-7);
+      padding-block-start: var(--space-6);
+    }
+  }
+}

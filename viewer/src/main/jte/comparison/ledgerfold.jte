@@ -1,4 +1,6 @@
+@import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
+@param Words words
 @param DifferencesView.Fold fold
 @param String same
 <%-- Shows a fold in the Synopsis view. A fold of occurrences that are the same in both texts opens in
@@ -7,9 +9,9 @@
      different in the two texts, so they stay folded. --%>
 @if(!same.isEmpty())
   <details class="ledger-fold" role="row" hx-get="${same}&${fold.query()}" hx-trigger="toggle once" hx-target="find .ledger-fold-rows" hx-swap="innerHTML">
-    <summary role="cell">${fold.label()} — ${fold.reason()}<span class="show"> · <u>show</u></span></summary>
-    <div class="ledger-fold-rows"><p class="status">Loading…</p></div>
+    <summary class="fold-line" role="cell">${words.say(fold.said())}<span class="show"> · <u class="shows">${words.say("fold.show")}</u></span></summary>
+    <div class="ledger-fold-rows"><p class="status">${words.say("fold.loading")}</p></div>
   </details>
 @else
-  <div class="ledger-fold" role="row"><span role="cell">${fold.label()} — ${fold.reason()}</span></div>
+  <div class="ledger-fold" role="row"><span role="cell">${words.say(fold.said())}</span></div>
 @endif

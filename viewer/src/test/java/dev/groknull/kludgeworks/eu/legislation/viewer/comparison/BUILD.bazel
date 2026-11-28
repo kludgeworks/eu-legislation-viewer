@@ -365,7 +365,7 @@ java_test_suite(
 java_test_suite(
     name = "view",
     size = "small",
-    srcs = glob(["web/view/*Test.java"]),
+    srcs = glob(["web/view/*Test.java"]) + ["web/view/ComponentFixtures.java"],
     runner = "junit5",
     runtime_deps = [
         "//viewer/src/main/resources",
@@ -382,6 +382,7 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:gallery-fixtures",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:recorded-acts",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
         "@maven//:gg_jte_jte_runtime",
@@ -389,6 +390,7 @@ java_test_suite(
         "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
     ],
 )
 

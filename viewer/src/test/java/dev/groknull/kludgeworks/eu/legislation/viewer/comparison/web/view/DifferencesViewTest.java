@@ -16,8 +16,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -54,7 +58,7 @@ class DifferencesViewTest {
             "Point (f)",
             "6",
             "Point 9.1.2.4 to attachment 12-P");
-    assertThat(MARCH_TO_OCTOBER.count()).isEqualTo("6 provisions differ");
+    assertThat(text(MARCH_TO_OCTOBER.count())).isEqualTo("6 provisions differ");
     assertThat(MARCH_TO_OCTOBER.numbers()).containsExactly(1, 2, 3, 4, 5, 6);
   }
 
@@ -64,7 +68,7 @@ class DifferencesViewTest {
         .filteredOn(Shown.class::isInstance)
         .map(Shown.class::cast)
         .first()
-        .extracting(Shown::named)
+        .extracting(shown -> text(Objects.requireNonNull(shown.named())))
         .isEqualTo("Point 8.1.2.3(c)");
   }
 
@@ -73,8 +77,14 @@ class DifferencesViewTest {
     assertThat(MARCH_TO_OCTOBER.passages())
         .filteredOn(Shown.class::isInstance)
         .map(Shown.class::cast)
-        .extracting(Shown::label)
+        .extracting(shown -> text(shown.label()))
         .containsExactly("Amended", "Amended", "Amended", "Amended", "Amended", "Amended");
+  }
+
+  @Test
+  void saysWhyAFoldIsFolded() {
+    var fold = new Fold(DifferencesView.fold(siblings("recital", "(1)", "(2)")), List.of());
+    assertThat(text(fold.said())).isEqualTo("Recitals (1) and (2) — no differences");
   }
 
   @Test
@@ -83,7 +93,7 @@ class DifferencesViewTest {
         MARCH_TO_OCTOBER.passages().stream()
             .filter(Fold.class::isInstance)
             .map(Fold.class::cast)
-            .filter(each -> each.label().equals("Points (a) and (b)"))
+            .filter(each -> text(each.label()).equals("Points (a) and (b)"))
             .findFirst()
             .orElseThrow();
     assertThat(fold.query())
@@ -92,19 +102,16 @@ class DifferencesViewTest {
 
   @Test
   void namesAFoldByItsOccurrencesNums() {
-    assertThat(DifferencesView.fold(siblings("article", "Article 2", "Article 3", "Article 4")))
+    assertThat(fold(siblings("article", "Article 2", "Article 3", "Article 4")))
         .isEqualTo("Articles 2 to 4");
-    assertThat(DifferencesView.fold(siblings("annex", "ANNEX I", "ANNEX II")))
-        .isEqualTo("ANNEXES I and II");
-    assertThat(DifferencesView.fold(siblings("division", "CHAPTER II"))).isEqualTo("CHAPTER II");
-    assertThat(DifferencesView.fold(siblings("paragraph", "2.", "3.")))
-        .isEqualTo("Paragraphs 2. and 3.");
-    assertThat(DifferencesView.fold(siblings("recital", "(1)", "(2)", "(3)")))
-        .isEqualTo("Recitals (1) to (3)");
-    assertThat(DifferencesView.fold(siblings("indent", "—", "—"))).isEqualTo("2 indents");
-    assertThat(DifferencesView.fold(siblings("subparagraph", ""))).isEqualTo("1 subparagraph");
+    assertThat(fold(siblings("annex", "ANNEX I", "ANNEX II"))).isEqualTo("ANNEXES I and II");
+    assertThat(fold(siblings("division", "CHAPTER II"))).isEqualTo("CHAPTER II");
+    assertThat(fold(siblings("paragraph", "2.", "3."))).isEqualTo("Paragraphs 2. and 3.");
+    assertThat(fold(siblings("recital", "(1)", "(2)", "(3)"))).isEqualTo("Recitals (1) to (3)");
+    assertThat(fold(siblings("indent", "—", "—"))).isEqualTo("2 indents");
+    assertThat(fold(siblings("subparagraph", ""))).isEqualTo("1 subparagraph");
     assertThat(
-            DifferencesView.fold(
+            fold(
                 List.of(
                     new Sibling("anx/pnt_1", "point", "1."),
                     new Sibling("anx/lvl_1", "level", ""),
@@ -115,14 +122,14 @@ class DifferencesViewTest {
   @Test
   void namesAFoldAcrossOccurrencesByItsFirstAndLastNumsCitingAPointsWithItsPoint() {
     assertThat(
-            DifferencesView.span(
+            span(
                 List.of(
                     new Sibling("anx/pnt_11.1.3", "point", "11.1.3"),
                     new Sibling("anx/pnt_11.2.7", "point", "11.2.7"),
                     new Sibling("anx/pnt_11.2.7/pnt_a", "point", "(a)"),
                     new Sibling("anx/pnt_11.2.7/pnt_b", "point", "(b)"))))
         .isEqualTo("Points 11.1.3 to 11.2.7(b) (4 provisions)");
-    assertThat(DifferencesView.span(siblings("indent", "—", "—"))).isEqualTo("2 provisions");
+    assertThat(span(siblings("indent", "—", "—"))).isEqualTo("2 provisions");
   }
 
   @Test
@@ -131,11 +138,9 @@ class DifferencesViewTest {
     var point = new Sibling("anx/pnt_6.1.2", "level", "6.1.2");
     var nameless = new Sibling("anx/level_ATTACHMENT-1-A/level_1", "level", "");
 
-    assertThat(DifferencesView.fold(List.of(attachment, point)))
-        .isEqualTo("Attachment 1-A to point 6.1.2");
-    assertThat(DifferencesView.fold(List.of(point, attachment)))
-        .isEqualTo("Point 6.1.2 to attachment 1-A");
-    assertThat(DifferencesView.span(List.of(attachment, nameless, point)))
+    assertThat(fold(List.of(attachment, point))).isEqualTo("Attachment 1-A to point 6.1.2");
+    assertThat(fold(List.of(point, attachment))).isEqualTo("Point 6.1.2 to attachment 1-A");
+    assertThat(span(List.of(attachment, nameless, point)))
         .isEqualTo("Attachment 1-A to point 6.1.2 (3 provisions)");
   }
 
@@ -150,10 +155,22 @@ class DifferencesViewTest {
         .isEqualTo(DifferencesView.of(compared).passages());
   }
 
+  private static String text(Message message) {
+    return Words.in(Locale.UK).text(message);
+  }
+
+  private static String fold(List<Sibling> siblings) {
+    return text(DifferencesView.fold(siblings));
+  }
+
+  private static String span(List<Sibling> siblings) {
+    return text(DifferencesView.span(siblings));
+  }
+
   private static String passage(Passage passage) {
     return switch (passage) {
       case Lead lead -> "lead";
-      case Fold fold -> fold.label();
+      case Fold fold -> text(fold.label());
       case Shown shown -> String.valueOf(shown.number());
     };
   }
@@ -178,17 +195,18 @@ class DifferencesViewTest {
 
   @Test
   void headsTheChangesThatOneOfTwoOrMoreActsMade() {
-    assertThat(DifferencesView.either(List.of("2019/413"))).isEqualTo("By this act or by 2019/413");
-    assertThat(DifferencesView.either(List.of("2019/413", "2021/255")))
+    assertThat(text(DifferencesView.either(List.of("2019/413"))))
+        .isEqualTo("By this act or by 2019/413");
+    assertThat(text(DifferencesView.either(List.of("2019/413", "2021/255"))))
         .isEqualTo("By this act, by 2019/413 or by 2021/255");
   }
 
   @Test
   void namesAnOccurrenceWithNoNumByTheNearestNumberedOccurrenceThatItIsIn() {
-    assertThat(DifferencesView.within("anx/level_ATTACHMENT-3-B/level_1/level_1"))
+    assertThat(text(DifferencesView.within("anx/level_ATTACHMENT-3-B/level_1/level_1")))
         .isEqualTo("In Attachment 3-B");
-    assertThat(DifferencesView.within("art_5/unp_1")).isEqualTo("In Article 5");
-    assertThat(DifferencesView.within("anx/level_2")).isEqualTo("In the annex");
-    assertThat(DifferencesView.within("pbl")).isEqualTo("A provision with no number");
+    assertThat(text(DifferencesView.within("art_5/unp_1"))).isEqualTo("In Article 5");
+    assertThat(text(DifferencesView.within("anx/level_2"))).isEqualTo("In the annex");
+    assertThat(text(DifferencesView.within("pbl"))).isEqualTo("A provision with no number");
   }
 }

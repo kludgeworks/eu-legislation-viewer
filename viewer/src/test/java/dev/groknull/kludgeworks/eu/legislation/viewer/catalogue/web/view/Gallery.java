@@ -41,7 +41,8 @@ final class Gallery {
           "components/day-control.css",
           "components/journal-link.css",
           "components/reading-card.css",
-          "components/failure-panel.css");
+          "components/failure-panel.css",
+          "components/period.css");
 
   private Gallery() {}
 
@@ -52,7 +53,10 @@ final class Gallery {
     var file = folder.resolve("index.html");
     Files.writeString(
         file,
-        page(Stream.concat(HistoryFixtures.all().stream(), ReadFixtures.all().stream()).toList()),
+        page(
+            Stream.of(HistoryFixtures.all(), ReadFixtures.all(), CompareFixtures.all())
+                .flatMap(List::stream)
+                .toList()),
         StandardCharsets.UTF_8);
     System.out.println("The gallery is in " + file.toAbsolutePath());
   }

@@ -104,7 +104,7 @@ class CompareControllerTests {
     assertThat(page.select("#compare-head").text()).isEqualTo("2015/1998 on two days");
     assertThat(page.select("day-picker input[type=date]").eachAttr("value"))
         .containsExactly("2000-01-01", "2026-10-01");
-    assertThat(page.select("section.compare p b").text())
+    assertThat(page.select("section.period p b").text())
         .isEqualTo("From 1 January 2000 to 1 October 2026.");
     // No tab opens Compare.
     assertThat(page.select("nav.mode").text()).doesNotContain("Compare");

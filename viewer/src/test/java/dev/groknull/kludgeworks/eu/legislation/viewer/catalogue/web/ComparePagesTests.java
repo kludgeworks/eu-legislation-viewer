@@ -60,7 +60,7 @@ class ComparePagesTests {
     assertThat(page.select("#compare-head").text()).isEqualTo("2015/1998 on two days");
     assertThat(page.select("day-picker input[type=date]").eachAttr("value"))
         .containsExactly("2026-03-22", "2026-10-01");
-    assertThat(page.select("section.compare p").eachText().getFirst())
+    assertThat(page.select("section.period p").eachText().getFirst())
         .startsWith("From 22 March 2026 to 1 October 2026.")
         .contains("between these days");
     // The page shows days only: no version, no timeline, no act filter.
@@ -89,8 +89,7 @@ class ComparePagesTests {
             ACT + "eng/compare/place?from=2026-03-22&to=2026-10-01&eId=anx&sides=true");
     assertThat(page.select("#compare-head").text()).endsWith("of 2015/1998 on two days");
     assertThat(page.select("day-picker input[name=occurrence]").attr("value")).isEqualTo("anx");
-    assertThat(page.select("section.compare a[data-view=differences]").attr("href"))
-        .isEqualTo(PAGE);
+    assertThat(page.select("section.period a[data-view=differences]").attr("href")).isEqualTo(PAGE);
   }
 
   @Test
@@ -113,7 +112,7 @@ class ComparePagesTests {
         .isEqualTo("The wording is the same on the two days.");
     assertThat(same.select(".same-version a").eachAttr("href"))
         .containsExactly(ACT + "2026-10-09/eng");
-    assertThat(same.select("section.compare p").eachText().getFirst())
+    assertThat(same.select("section.period p").eachText().getFirst())
         .contains("No amending act changed 2015/1998 between these days.");
   }
 

@@ -1,8 +1,11 @@
+@import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
+@import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
 @import java.util.List
-@param String heading
+@param Words words
+@param Message heading
 @param List<DifferencesView.Shown> shown
 @param boolean open
 @param LegalRenderer html
@@ -18,17 +21,17 @@
   <div class="either" hidden></div>
 @else
   <section class="either run open" aria-labelledby="either-head">
-    <h2 id="either-head">${heading}</h2>
-    <p class="statement">The data does not say which of these acts made these changes. <span class="size">${shown.size() == 1 ? "1 provision" : shown.size() + " provisions"}</span></p>
+    <h2 id="either-head">${words.say(heading)}</h2>
+    <p class="statement">${words.say("either.statement")} <span class="size">${words.say(Message.of("provisions.count").with("count", shown.size()))}</span></p>
     <ul class="changes-list worded">
       @for(var each : shown)
         <li>
           <details class="wording" open="${open}">
-            <summary><span class="place">${each.place()}</span> <span class="made">${each.made()}</span><span class="show"> · <u>wording</u></span></summary>
+            <summary><span class="place">${words.say(each.place())}</span> <span class="made">${words.say(each.made())}</span><span class="show"> · <u>${words.say("either.wording")}</u></span></summary>
             <div class="wording-text book legal-text legal-text-consolidated">
               <div class="place-difference difference-${each.kind()}">
                 @if(each.annexInserted())
-                  @template.comparison.annexfold(shown = each, page = page)
+                  @template.comparison.components.annexFold(words = words, shown = each, page = page)
                 @else
                   ${(each.kind().equals("deleted") ? html.deleted() : html).element(each.folded(page))}
                 @endif

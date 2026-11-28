@@ -4,7 +4,7 @@
 @param ComparePage page
 <%-- Shows the Compare page of an act: the law on two days (ComparePage). While the viewer prepares
      the act, it is the preparing page (preparing.jte). After that it has the head of the act, the
-     two days with the amending acts between them (compare/days.jte), and then the changes, or what
+     two days with the amending acts between them (components/period.jte), and then the changes, or what
      stands in their place: that the wording is the same, the status of a text that the viewer
      prepares now, or the failure panel.
      The changes are the comparison module's: a slot loads them from that module when both texts
@@ -29,7 +29,7 @@
       @if(prepared.arriving() != null)
         @template.catalogue.arriving(arriving = prepared.arriving(), words = frame.words())
       @endif
-      @template.catalogue.compare.days(compare = prepared.compare(), words = frame.words())
+      @template.catalogue.components.period(compare = prepared.compare(), words = frame.words())
       @if(prepared.changes() instanceof ComparePage.Changes.Loading loading)
         <div id="text" hx-get="${loading.differences()}" hx-trigger="load" hx-swap="innerHTML">
           <div class="loading" role="status" aria-busy="true">

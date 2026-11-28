@@ -21,7 +21,7 @@
   }
 
   /* Read mode. The card is at the left. The comparison with the version before is beside it. */
-  section.selection:not(.compare) {
+  section.selection:not(.period) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 14px;
@@ -42,37 +42,6 @@
 
   a.button:hover {
     border-color: var(--ink);
-  }
-
-  /* Compare. The section shows the heading, the form with the two days, and one line with the
- * amending acts between the days. */
-  section.selection.compare {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-start;
-  }
-
-  section.selection.compare h2 {
-    margin: 0;
-    font:
-      600 20px Georgia,
-      serif;
-    color: var(--ink);
-  }
-
-  section.selection.compare p {
-    margin: 0;
-    color: var(--ink2);
-    font-size: 13.5px;
-  }
-
-  section.selection.compare p b {
-    color: var(--ink);
-  }
-
-  section.selection.compare a {
-    color: var(--accent);
   }
 
   /* The steps between the two days of the comparison of one provision. One line is for one change,

@@ -30,12 +30,13 @@ export const RAIL = "outline-rail";
 export const AT = 140;
 
 /**
- * Formats a number in English, for example 1,828.
+ * Formats a number in the language of the page, for example 1,828 in English.
  *
  * @param {number} n
  * @returns {string}
  */
-export const format = (n) => n.toLocaleString("en");
+export const format = (n) =>
+  n.toLocaleString(document.documentElement.lang || "en");
 
 /**
  * Returns true if the reader collapsed the outline to a rail before. It returns false if the
@@ -83,7 +84,9 @@ export const subdivision = (nav, number) => {
   let found = "";
   for (const entry of nav.querySelectorAll(":scope > ul > li")) {
     const link = entry.querySelector("a.has");
-    const first = link && Number((link.getAttribute("href") ?? "").replace("#difference-", ""));
+    const first =
+      link &&
+      Number((link.getAttribute("href") ?? "").replace("#difference-", ""));
     if (link && first && first <= number) {
       found = (link.querySelector("span")?.textContent ?? "").trim();
     }
@@ -167,7 +170,10 @@ export const passed = (ordered, end = atEnd()) => {
  */
 const atEnd = () => {
   const page = document.documentElement;
-  return window.scrollY > 0 && window.innerHeight + window.scrollY >= page.scrollHeight - 2;
+  return (
+    window.scrollY > 0 &&
+    window.innerHeight + window.scrollY >= page.scrollHeight - 2
+  );
 };
 
 /**
@@ -228,9 +234,18 @@ export const mark = (nav, link) => {
   }
   const head = nav.querySelector(".outline-top");
   const covered = head instanceof HTMLElement ? head.offsetHeight : 0;
-  const top = link.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
-  if (top < nav.scrollTop + covered || top + link.offsetHeight > nav.scrollTop + nav.clientHeight) {
-    nav.scrollTop = Math.max(top - covered - (nav.clientHeight - covered) / 3, 0);
+  const top =
+    link.getBoundingClientRect().top -
+    nav.getBoundingClientRect().top +
+    nav.scrollTop;
+  if (
+    top < nav.scrollTop + covered ||
+    top + link.offsetHeight > nav.scrollTop + nav.clientHeight
+  ) {
+    nav.scrollTop = Math.max(
+      top - covered - (nav.clientHeight - covered) / 3,
+      0,
+    );
   }
 };
 
@@ -244,7 +259,11 @@ export const mark = (nav, link) => {
 export const railed = (nav, number) => {
   let on = null;
   for (const link of nav.querySelectorAll(".rail-map a[data-first]")) {
-    if (link instanceof HTMLElement && Number(link.dataset.first) <= number && number > 0) {
+    if (
+      link instanceof HTMLElement &&
+      Number(link.dataset.first) <= number &&
+      number > 0
+    ) {
       on = link;
     }
   }
@@ -275,16 +294,21 @@ const counting = (nav, number) => {
   }
   const total = Number(line.dataset.total);
   railed(nav, number);
+  // The page counts the differences in words. The script keeps them, to show them again.
+  line.dataset.count ??= where.textContent ?? "";
   if (number === 0) {
-    where.textContent = total === 1 ? "1 difference" : `${format(total)} differences`;
+    where.textContent = line.dataset.count;
     up.setAttribute("aria-disabled", "true");
     down.href = "#difference-1";
     down.removeAttribute("aria-disabled");
     return;
   }
   const inSubdivision = subdivision(nav, number);
-  where.textContent =
-    `Difference ${format(number)} of ${format(total)}` + (inSubdivision ? ` · ${inSubdivision}` : "");
+  where.textContent = say(inSubdivision ? "outline.at.in" : "outline.at", {
+    number: format(number),
+    total: format(total),
+    subdivision: inSubdivision,
+  });
   up.href = `#difference-${Math.max(number - 1, 1)}`;
   up.toggleAttribute("aria-disabled", number <= 1);
   down.href = `#difference-${Math.min(number + 1, total)}`;
@@ -420,7 +444,10 @@ export class ActOutline extends HTMLElement {
    * @param {MouseEvent} event
    */
   #onClick = (event) => {
-    const button = event.target instanceof Element ? event.target.closest(".outline-rail") : null;
+    const button =
+      event.target instanceof Element
+        ? event.target.closest(".outline-rail")
+        : null;
     const nav = this.querySelector("nav.outline.counted");
     if (!button || !nav) {
       return;
@@ -449,7 +476,10 @@ if (!customElements.get("act-outline")) {
  */
 export const locate = (nav, root, ordered) => {
   const all = ordered ?? places(nav, root);
-  mark(nav, entry(nav, root, all, all.length > 0 ? Math.max(passed(all), 0) : -1));
+  mark(
+    nav,
+    entry(nav, root, all, all.length > 0 ? Math.max(passed(all), 0) : -1),
+  );
 };
 
 /**

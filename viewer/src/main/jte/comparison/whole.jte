@@ -17,15 +17,15 @@
      beside the view, with a count of differences for each occurrence. --%>
 <div class="outlined">
 <act-outline>
-<nav class="outline counted" aria-label="Outline">
-  @template.comparison.outlinehead(total = differences.numbers().size())
-  @template.comparison.outlinerail(outline = outline, total = differences.numbers().size())
-  @template.comparison.outline(entries = outline.entries())
+<nav class="outline counted" aria-label="${words.text("outline.label")}">
+  @template.comparison.outlinehead(words = words, total = differences.numbers().size())
+  @template.comparison.outlinerail(words = words, outline = outline, total = differences.numbers().size())
+  @template.comparison.outline(words = words, entries = outline.entries())
 </nav>
 </act-outline>
-<div class="differences whole">
+<div class="differences" data-view="whole">
   @template.comparison.sidenotepieces(words = words, pieces = pieces)
-  @template.comparison.controls(differences = differences, views = views, legend = legend)
-  <div class="book">${text}</div>
+  @template.comparison.components.controls(words = words, differences = differences, views = views, legend = legend)
+  <div class="book whole-text">${text}</div>
 </div>
 </div>

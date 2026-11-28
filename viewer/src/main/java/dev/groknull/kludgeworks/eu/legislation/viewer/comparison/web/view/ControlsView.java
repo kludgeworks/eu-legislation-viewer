@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,7 +27,10 @@ public final class ControlsView {
     return Arrays.stream(ComparisonView.values())
         .map(view ->
             new ViewLink(
-                view.label(), view.code(), page.href(page.act(), view.parameter()), view == shown))
+                Message.of("differences.view").with("view", view),
+                view.code(),
+                page.href(page.act(), view.parameter()),
+                view == shown))
         .toList();
   }
 
@@ -70,5 +74,5 @@ public final class ControlsView {
    * @param href the address of the comparison in this view
    * @param on whether this view shows now
    */
-  public record ViewLink(String label, String code, String href, boolean on) {}
+  public record ViewLink(Message label, String code, String href, boolean on) {}
 }

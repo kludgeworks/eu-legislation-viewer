@@ -11,8 +11,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -54,7 +57,7 @@ class OutlineViewTest {
   @Test
   void listsTheDifferencesInAnOccurrencesPointsAsRowsByTheirOwnNum() {
     assertThat(find(MARCH_TO_OCTOBER.entries(), "8.1.2 Screening").rows())
-        .extracting(Row::label, Row::number)
+        .extracting(row -> text(row.label()), Row::number)
         .containsExactly(tuple("(c)", 1), tuple("(e)", 2), tuple("(g)", 3));
     assertThat(find(MARCH_TO_OCTOBER.entries(), "9.1.2 Screening").rows())
         .extracting(Row::number)
@@ -64,10 +67,11 @@ class OutlineViewTest {
 
   @Test
   void listsNoRowsUnderAnOccurrenceWithMoreThanTwelve() {
-    var twelve = IntStream.rangeClosed(1, 12).mapToObj(n -> new Row("(" + n + ")", n)).toList();
+    var twelve =
+        IntStream.rangeClosed(1, 12).mapToObj(n -> new Row(num("(" + n + ")"), n)).toList();
     assertThat(OutlineView.listed(twelve)).hasSize(12);
     var thirteen = new ArrayList<>(twelve);
-    thirteen.add(new Row("(13)", 13));
+    thirteen.add(new Row(num("(13)"), 13));
     assertThat(OutlineView.listed(thirteen)).isEmpty();
   }
 
@@ -102,11 +106,33 @@ class OutlineViewTest {
   }
 
   @Test
+  void saysWhatARowIsForAReaderWhoDoesNotSeeIt() {
+    assertThat(text(new Row(num("(c)"), 3).said())).isEqualTo("Difference 3, point (c)");
+  }
+
+  @Test
+  void namesEachSubdivisionOfTheRailWithItsCount() {
+    assertThat(MARCH_TO_OCTOBER.rail())
+        .extracting(entry -> text(entry.label()), entry -> text(entry.title()))
+        .containsExactly(
+            tuple("8.", "8. IN-FLIGHT SUPPLIES · 3 differences"),
+            tuple("9.", "9. AIRPORT SUPPLIES · 3 differences"));
+  }
+
+  private static Message num(String num) {
+    return Message.of("outline.row.num").with("num", num);
+  }
+
+  private static String text(Message message) {
+    return Words.in(Locale.UK).text(message);
+  }
+
+  @Test
   void shortensAPartsLabelForTheRail() {
-    assertThat(OutlineView.shortened("ANNEX IV")).isEqualTo("IV");
-    assertThat(OutlineView.shortened("Article 3")).isEqualTo("Art 3");
-    assertThat(OutlineView.shortened("1. AIRPORT SECURITY")).isEqualTo("1.");
-    assertThat(OutlineView.shortened("ANNEX")).isEqualTo("Anx");
-    assertThat(OutlineView.shortened("PREAMBLE")).isEqualTo("PREA.");
+    assertThat(text(OutlineView.shortened("ANNEX IV"))).isEqualTo("IV");
+    assertThat(text(OutlineView.shortened("Article 3"))).isEqualTo("Art 3");
+    assertThat(text(OutlineView.shortened("1. AIRPORT SECURITY"))).isEqualTo("1.");
+    assertThat(text(OutlineView.shortened("ANNEX"))).isEqualTo("Anx");
+    assertThat(text(OutlineView.shortened("PREAMBLE"))).isEqualTo("PREA.");
   }
 }

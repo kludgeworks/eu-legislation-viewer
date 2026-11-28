@@ -7,6 +7,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,7 +36,22 @@ import org.jspecify.annotations.Nullable;
  * @param passages what the view shows, in order
  * @param numbers the numbers of the differences, for the pager
  */
-public record DifferencesView(String count, List<Passage> passages, List<Integer> numbers) {
+public record DifferencesView(Message count, List<Passage> passages, List<Integer> numbers) {
+
+  private static final String COUNT = "count";
+  private static final String KIND = "kind";
+  private static final String NUM = "num";
+  private static final String FIRST = "first";
+  private static final String LAST = "last";
+
+  /** The key of a name that is data only: a num with a word of its own, for example "Article 2". */
+  private static final String NAME = "provision.named";
+
+  /** The key of the name of one provision: the noun of its kind and its num. */
+  private static final String ONE = "provision.one";
+
+  /** The key of a run from one provision to another, each with its own name. */
+  private static final String RANGE = "provision.range";
 
   /** A letter or digit in a num. A num that is only a mark, for example "—" or "•", has none. */
   private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}]");
@@ -158,34 +175,31 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
     }
 
     /**
-     * Adds the fold of the waiting occurrences after the passages, and empties them. The reason of
-     * the fold is "no differences". Does nothing if no occurrences are waiting.
+     * Adds the fold of the waiting occurrences after the passages, and empties them. Does nothing
+     * if no occurrences are waiting.
      */
     void fold() {
       if (occurrences.isEmpty()) {
         return;
       }
-      passages.add(new Fold(DifferencesView.fold(occurrences), occurrences, "no differences"));
+      passages.add(new Fold(DifferencesView.fold(occurrences), occurrences));
       occurrences.clear();
       eIds.clear();
       parents.clear();
     }
   }
 
-  private static String count(int differences) {
-    return switch (differences) {
-      case 0 -> "No provisions differ";
-      case 1 -> "1 provision differs";
-      default -> differences + " provisions differ";
-    };
+  private static Message count(int differences) {
+    return Message.of("differences.count").with(COUNT, differences);
   }
 
   /**
    * Returns what happened to {@code difference}: "Inserted", "Deleted" or "Amended". The sidenote
    * shows it only when no act is known to have made it; the line of the act says it otherwise.
    */
-  static String label(Difference difference) {
-    return SidenoteView.verb(difference.modificationWithoutAnAct());
+  static Message label(Difference difference) {
+    return Message.of("modification.first")
+        .with("modification", difference.modificationWithoutAnAct());
   }
 
   /**
@@ -207,33 +221,40 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
    *       "Attachment 1-A to point 6.1.2".
    * </ul>
    */
-  static String fold(List<Sibling> siblings) {
+  static Message fold(List<Sibling> siblings) {
     var first = siblings.getFirst();
     var last = siblings.getLast();
-    var join = siblings.size() == 2 ? " and " : " to ";
+    var count = siblings.size();
+    var kind = ProvisionKind.of(first.kind());
     if (siblings.stream().allMatch(sibling -> !WORD.matcher(sibling.num()).find())) {
-      var noun = noun(first.kind()).toLowerCase(Locale.ROOT);
-      return Positions.spelled(siblings, noun)
-          .orElseGet(() -> siblings.size() + " " + (siblings.size() == 1 ? noun : plural(noun)));
+      return Positions.spelled(siblings, kind.noun(count))
+          .orElseGet(() ->
+              Message.of("provision.run.counted").with(COUNT, count).with(KIND, kind.noun(count)));
     }
     if (siblings.stream().anyMatch(sibling -> !WORD.matcher(sibling.num()).find())) {
       return span(siblings);
     }
     if (!sort(first).equals(sort(last))) {
-      return mixed(first, last, null);
+      return mixed(first, last);
     }
     var named = siblings.stream().map(sibling -> NAMED.matcher(sibling.num())).toList();
     if (named.stream().allMatch(Matcher::matches)
         && named.stream().map(m -> m.group(1)).distinct().count() == 1) {
-      var word = named.getFirst().group(1);
-      return siblings.size() == 1
-          ? first.num()
-          : plural(word) + " " + named.getFirst().group(2) + join + named.getLast().group(2);
+      return count == 1
+          ? Message.of(NAME).with("name", first.num())
+          : Message.of("provision.run")
+              .with(COUNT, count)
+              .with(KIND, plural(named.getFirst().group(1)))
+              .with(FIRST, named.getFirst().group(2))
+              .with(LAST, named.getLast().group(2));
     }
-    var noun = noun(first.kind());
-    return siblings.size() == 1
-        ? noun + " " + first.num()
-        : plural(noun) + " " + first.num() + join + last.num();
+    return count == 1
+        ? Message.of(ONE).with(KIND, kind.first(1)).with(NUM, first.num())
+        : Message.of("provision.run")
+            .with(COUNT, count)
+            .with(KIND, kind.first(count))
+            .with(FIRST, first.num())
+            .with(LAST, last.num());
   }
 
   /**
@@ -248,82 +269,110 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
    *       provisions".
    * </ul>
    */
-  static String span(List<Sibling> occurrences) {
+  static Message span(List<Sibling> occurrences) {
     var numbered =
         occurrences.stream().filter(occurrence -> WORD.matcher(occurrence.num()).find()).toList();
-    var count = occurrences.size() + (occurrences.size() == 1 ? " provision" : " provisions");
+    var count = Message.of("provisions.count").with(COUNT, occurrences.size());
     if (numbered.isEmpty()) {
       return count;
     }
     var first = numbered.getFirst();
     var last = numbered.getLast();
     if (!sort(first).equals(sort(last))) {
-      return mixed(first, last, count);
+      return counted(mixed(first, last), count);
     }
-    var noun = noun(first.kind());
+    var kind = ProvisionKind.of(first.kind());
     var named = NAMED.matcher(first.num()).matches();
     if (numbered.size() == 1) {
-      return (named ? cited(first) : noun + " " + cited(first)) + " (" + count + ")";
+      return counted(
+          named
+              ? Message.of(NAME).with("name", cited(first))
+              : Message.of(ONE).with(KIND, kind.first(1)).with(NUM, cited(first)),
+          count);
     }
-    return (named ? cited(first) : plural(noun) + " " + cited(first))
-        + " to "
-        + cited(last)
-        + " ("
-        + count
-        + ")";
+    return counted(
+        named
+            ? Message.of(RANGE).with(FIRST, cited(first)).with(LAST, cited(last))
+            : Message.of("provision.across")
+                .with(KIND, kind.first(numbered.size()))
+                .with(FIRST, cited(first))
+                .with(LAST, cited(last)),
+        count);
+  }
+
+  /** Returns {@code provisions} with their count after them: "Point 1. (3 provisions)". */
+  private static Message counted(Message provisions, Message count) {
+    return Message.of("provision.span").with("provisions", provisions).with(COUNT, count);
   }
 
   /**
    * Returns the sort of {@code occurrence}, as a label names it. If its num has a word of its own,
-   * the sort is that word, for example "ATTACHMENT" or "ANNEX". If not, it is the noun of its kind,
-   * for example "Point".
+   * the sort is that word, for example "ATTACHMENT" or "ANNEX". If not, it is its kind, for example
+   * "point".
    */
   private static String sort(Sibling occurrence) {
     var named = NAMED.matcher(occurrence.num());
-    return named.matches() ? named.group(1).toUpperCase(Locale.ROOT) : noun(occurrence.kind());
+    return named.matches()
+        ? named.group(1).toUpperCase(Locale.ROOT)
+        : ProvisionKind.of(occurrence.kind()).name().toLowerCase(Locale.ROOT);
   }
 
   /**
    * Returns the label of a run from {@code first} to {@code last}, which are occurrences of
-   * different sorts. Each is named by its own sort. {@code count}, if any, comes after. For
-   * example, "Attachment 1-A to point 6.1.2 (371 provisions)".
+   * different sorts. Each is named by its own sort. For example, "Attachment 1-A to point 6.1.2".
    */
-  private static String mixed(Sibling first, Sibling last, @Nullable String count) {
-    var end = named(last);
-    var label = named(first) + " to " + Character.toLowerCase(end.charAt(0)) + end.substring(1);
-    return count == null ? label : label + " (" + count + ")";
+  private static Message mixed(Sibling first, Sibling last) {
+    return Message.of(RANGE)
+        .with(FIRST, named(first, true, false))
+        .with(LAST, named(last, false, false));
   }
 
   /**
    * Returns {@code occurrence} named by its sort. For example, "Attachment 1-A", "Point 6.1.2" or
    * "Point 11.2.7(b)".
+   *
+   * @param first whether the name is the first word of a label. If not, it starts with a small
+   *     letter: "point 6.1.2".
+   * @param stripped whether the name leaves out the full stop that a num can end with in the text.
+   *     For example, "Point 1.0.6" for the num "1.0.6.".
    */
-  private static String named(Sibling occurrence) {
+  private static Message named(Sibling occurrence, boolean first, boolean stripped) {
     var named = NAMED.matcher(occurrence.num());
     if (named.matches()) {
+      // The word is of the legal text, for example "ATTACHMENT". Only its case changes.
       var word = named.group(1);
-      return word.charAt(0) + word.substring(1).toLowerCase(Locale.ROOT) + " " + named.group(2);
+      var start = first ? word.substring(0, 1) : word.substring(0, 1).toLowerCase(Locale.ROOT);
+      var name = start + word.substring(1).toLowerCase(Locale.ROOT) + " " + named.group(2);
+      return Message.of(NAME).with("name", stripped ? stripped(name) : name);
     }
-    return noun(occurrence.kind()) + " " + cited(occurrence);
+    var kind = ProvisionKind.of(occurrence.kind());
+    var num = cited(occurrence);
+    return Message.of(ONE)
+        .with(KIND, first ? kind.first(1) : kind.noun(1))
+        .with(NUM, stripped ? stripped(num) : num);
   }
 
-  /**
-   * A kind of occurrence that an eId numbers.
-   *
-   * @param start the start of its segment in an eId, before the number. For example, {@code art_}.
-   * @param name the name of the occurrence, for example "Article"
-   */
-  private record Numbered(String start, String name) {}
+  /** Returns {@code num} without the full stop that it ends with in the text, if it has one. */
+  private static String stripped(String num) {
+    return num.endsWith(".") ? num.substring(0, num.length() - 1) : num;
+  }
 
-  /** The kinds of occurrence that an eId numbers. */
-  private static final List<Numbered> NUMBERED =
-      List.of(
-          new Numbered("art_", "Article"),
-          new Numbered("anx_", "Annex"),
-          new Numbered("app_", "Appendix"),
-          new Numbered("level_ATTACHMENT-", "Attachment"),
-          new Numbered("pnt_", "point"),
-          new Numbered("par_", "paragraph"));
+  /** The kinds of occurrence that an eId numbers. The bundle names each. */
+  private enum Numbered {
+    ARTICLE("art_"),
+    ANNEX("anx_"),
+    APPENDIX("app_"),
+    ATTACHMENT("level_ATTACHMENT-"),
+    POINT("pnt_"),
+    PARAGRAPH("par_");
+
+    /** The start of its segment in an eId, before the number. For example, {@code art_}. */
+    private final String start;
+
+    Numbered(String start) {
+      this.start = start;
+    }
+  }
 
   /**
    * Returns where the occurrence {@code eId} is, by the nearest occurrence that it is in that has a
@@ -331,18 +380,21 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
    * anx/level_ATTACHMENT-3-B/level_1}. Returns "In the annex" for an occurrence of the one annex of
    * an act, and "A provision with no number" if no occurrence that it is in has a number.
    */
-  static String within(String eId) {
+  static Message within(String eId) {
     var segments = List.of(eId.split("/"));
     for (var segment : segments.reversed().subList(1, segments.size())) {
-      for (var each : NUMBERED) {
-        if (segment.startsWith(each.start())) {
-          return "In " + each.name() + " " + segment.substring(each.start().length());
+      for (var each : Numbered.values()) {
+        if (segment.startsWith(each.start)) {
+          return Message.of("provision.within")
+              .with(KIND, each)
+              .with("number", segment.substring(each.start.length()));
         }
       }
     }
-    return segments.getFirst().equals("anx") && segments.size() > 1
-        ? "In the annex"
-        : "A provision with no number";
+    return Message.of(
+        segments.getFirst().equals("anx") && segments.size() > 1
+            ? "provision.within.annex"
+            : "provision.unnumbered");
   }
 
   /**
@@ -350,14 +402,11 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
    * where the data does not say which. {@code others} are the other acts, as cited. For example,
    * "By this act or by 2019/413", or "By this act, by 2019/413 or by 2021/255".
    */
-  public static String either(List<String> others) {
-    var by = others.stream().map(each -> "by " + each).toList();
-    return by.isEmpty()
-        ? "By this act"
-        : "By this act"
-            + (by.size() > 1 ? ", " + String.join(", ", by.subList(0, by.size() - 1)) : "")
-            + " or "
-            + by.getLast();
+  public static Message either(List<String> others) {
+    var acts = new ArrayList<Message>();
+    acts.add(Message.of("either.this"));
+    others.forEach(other -> acts.add(Message.of("either.other").with("act", other)));
+    return Message.of("either.heading").with("acts", new Alternatives(acts));
   }
 
   /**
@@ -372,32 +421,15 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
   }
 
   /**
-   * Returns the name of an occurrence of {@code kind}, for when its num does not tell it. For
-   * example, "Point" or "Paragraph".
+   * Returns the plural of {@code word}, a word of an English legal text, in the same case. For
+   * example, "Articles" or "ANNEXES". The word is the word that the nums of a run have: the text
+   * has "Article 2", and the run is "Articles 2 to 5".
    */
-  private static String noun(String kind) {
-    return switch (kind) {
-      case "paragraph" -> "Paragraph";
-      case "subparagraph" -> "Subparagraph";
-      case "recital" -> "Recital";
-      case "citation" -> "Citation";
-      case "indent" -> "Indent";
-      case "definition" -> "Definition";
-      case "article" -> "Article";
-      case "annex" -> "Annex";
-      default -> "Point";
-    };
-  }
-
-  /**
-   * Returns the plural of {@code noun}, in the same case. For example, "Points", "ANNEXES" or
-   * "indents".
-   */
-  private static String plural(String noun) {
-    var upper = noun.equals(noun.toUpperCase(Locale.ROOT));
-    var lower = noun.toLowerCase(Locale.ROOT);
+  private static String plural(String word) {
+    var upper = word.equals(word.toUpperCase(Locale.ROOT));
+    var lower = word.toLowerCase(Locale.ROOT);
     var ending = lower.endsWith("x") || lower.endsWith("s") ? "es" : "s";
-    return noun + (upper ? ending.toUpperCase(Locale.ROOT) : ending);
+    return word + (upper ? ending.toUpperCase(Locale.ROOT) : ending);
   }
 
   /** What the view shows, in order. */
@@ -410,11 +442,18 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
    * @param label which occurrences they are. For example, "Points (a) and (b)".
    * @param occurrences its occurrences, as the later text has them, in order, each with the
    *     occurrences in it
-   * @param reason why they are folded: "no differences"
    */
-  public record Fold(String label, List<Sibling> occurrences, String reason) implements Passage {
+  public record Fold(Message label, List<Sibling> occurrences) implements Passage {
     public Fold {
       occurrences = List.copyOf(occurrences);
+    }
+
+    /**
+     * Returns what its line says: its occurrences, and why they are folded. For example, "Points
+     * (a) and (b) — no differences".
+     */
+    public Message said() {
+      return Message.of("fold.same").with("provisions", label);
     }
 
     /**
@@ -437,7 +476,7 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
         return null;
       }
       var inner = occurrences.subList(1, occurrences.size() - 1);
-      return new Fold(DifferencesView.fold(inner), inner, reason);
+      return new Fold(DifferencesView.fold(inner), inner);
     }
 
     /**
@@ -459,11 +498,18 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
   /**
    * A difference, numbered.
    *
-   * @param number its number, from 1, as its mark and the pager show it
+   * @param number its number, from 1, as its mark and the pager show it. 0 where the difference
+   *     shows without the others, and has no number.
    * @param difference the difference, with its occurrence as shown
    * @param label what happened to it: "Inserted", "Deleted" or "Amended"
    */
-  public record Shown(int number, Difference difference, String label) implements Passage {
+  public record Shown(int number, Difference difference, Message label) implements Passage {
+
+    /** Returns {@code difference} as it shows without the others, with no number. */
+    public static Shown alone(Difference difference) {
+      return new Shown(0, difference, DifferencesView.label(difference));
+    }
+
     /** Returns its kind, as its CSS class has it: inserted, deleted or changed. */
     public String kind() {
       return difference.kind().name().toLowerCase(Locale.ROOT);
@@ -505,18 +551,14 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
      * occurrence that it is in that has a number in its eId. For example, "In Attachment 3-B" or
      * "In Article 5".
      */
-    public String place() {
+    public Message place() {
       var named = named();
       return named != null ? named : DifferencesView.within(difference.eId());
     }
 
     /** Returns what happened to its occurrence, in one word: "Inserted", "Deleted" or "Changed". */
-    public String made() {
-      return switch (difference.kind()) {
-        case INSERTED -> "Inserted";
-        case DELETED -> "Deleted";
-        case CHANGED -> "Changed";
-      };
+    public Message made() {
+      return Message.of("difference.made").with(KIND, difference.kind());
     }
 
     /**
@@ -529,16 +571,14 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
 
     /**
      * Returns its occurrence by its own kind, as the sidenote names it. For example, "Point
-     * 8.1.2.3(c)" or "Article 2". Returns null for an occurrence with no num, which the text beside
-     * it shows.
+     * 8.1.2.3(c)" or "Article 2". A num may end with the full stop that it has in the text, for
+     * example "1.0.6.": the name leaves it out. Returns null for an occurrence with no num, which
+     * the text beside it shows.
      */
-    public @Nullable String named() {
-      if (difference.occurrence().num().isBlank()) {
-        return null;
-      }
-      // A num may end with the full stop it has in the text, for example "1.0.6.".
-      var named = DifferencesView.named(difference.occurrence());
-      return named.endsWith(".") ? named.substring(0, named.length() - 1) : named;
+    public @Nullable Message named() {
+      return difference.occurrence().num().isBlank()
+          ? null
+          : DifferencesView.named(difference.occurrence(), true, true);
     }
 
     /**
@@ -550,8 +590,8 @@ public record DifferencesView(String count, List<Passage> passages, List<Integer
     }
 
     /** Returns the size of its occurrence, as its fold says it. For example, "56 provisions". */
-    public String size() {
-      return String.format(Locale.ROOT, "%,d provisions", difference.size().occurrences());
+    public Message size() {
+      return Message.of("provisions.count").with(COUNT, difference.size().occurrences());
     }
   }
 }

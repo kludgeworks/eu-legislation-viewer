@@ -1,0 +1,120 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The differences of a comparison, in the column beside the outline (comparison/differences.jte,
+ * whole.jte, synopsis.jte, difference.jte). The view is in data-view.
+ * - A difference has its number in the margin and its sidenote beside its text.
+ * - The opening of the occurrence that holds differences is grey. The occurrences that are the same
+ *   in both texts are in a fold.
+ * - Compare hides the tags (▼) and the kept deletions of a consolidation: the sidenotes and the
+ *   edits say what happened.
+ * - A comparison can have thousands of differences. The browser lays out and paints only those
+ *   near the screen (content-visibility), and still finds their words for Find in page. The box
+ *   of a difference reaches into the margin, over its number, because the browser clips what a
+ *   difference draws outside its box.
+ * The ledger of the Synopsis has its own stylesheet (ledger.css). */
+@layer components {
+  @scope (.differences) to (.ledger) {
+    :scope {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    .tag,
+    .deleted {
+      display: none;
+    }
+
+    .book {
+      padding: var(--space-6) 0 var(--space-7) var(--space-8);
+    }
+
+    /* The Whole text view keeps the text of the provisions that do not differ in its column. */
+    .whole-text .occurrence > :not(.occurrence, .difference) {
+      max-inline-size: var(--measure-text);
+    }
+
+    .difference {
+      column-gap: var(--space-8);
+      display: grid;
+      grid-template-columns: [text] minmax(0, var(--measure-text)) [note] 13rem;
+      margin-block: var(--space-4);
+      margin-inline-start: calc(-1 * (var(--space-7) + var(--space-2)));
+      padding-inline-start: calc(var(--space-7) + var(--space-2));
+      position: relative;
+      scroll-margin-block-start: 3rem;
+    }
+
+    .difference > .occurrence {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .difference > .sidenote {
+      align-self: start;
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .difference-number {
+      color: var(--accent);
+      font-family: var(--font-words);
+      font-size: var(--text-2xs);
+      font-weight: var(--weight-strong);
+      inset-block-start: var(--space-1);
+      inset-inline-start: 0;
+      line-height: var(--leading-title);
+      position: absolute;
+    }
+
+    /* A deleted occurrence in the Whole text shows where it was, a little grey. */
+    .whole-text
+      :where(.difference[data-kind="deleted"])
+      > :not(.sidenote, .difference-number) {
+      opacity: 0.7;
+    }
+
+    .lead {
+      color: var(--muted);
+      margin-block-start: var(--space-6);
+      max-inline-size: var(--measure-text);
+    }
+
+    .fold {
+      color: var(--muted);
+      font-size: var(--text-s);
+      margin-block: var(--space-3);
+      max-inline-size: var(--measure-text);
+    }
+
+    .fold-line {
+      cursor: pointer;
+      font-family: var(--font-words);
+      list-style-type: "";
+    }
+
+    .fold-line::-webkit-details-marker {
+      display: none;
+    }
+
+    .shows {
+      color: var(--accent);
+    }
+
+    .fold[open] .show {
+      display: none;
+    }
+
+    .fold > .fold-text {
+      color: var(--ink);
+      font-size: var(--text-l);
+      margin-block-start: var(--space-3);
+    }
+
+    @supports (content-visibility: auto) {
+      .difference {
+        contain-intrinsic-size: auto 12.5rem;
+        content-visibility: auto;
+      }
+    }
+  }
+}

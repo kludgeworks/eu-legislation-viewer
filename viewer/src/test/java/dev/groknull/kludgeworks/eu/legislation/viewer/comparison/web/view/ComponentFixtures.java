@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Fixture;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The fixtures of the components of the comparison: the controls, the sidenote and the fold of an
+ * annex that an act inserted whole. The act is 2015/1998, from the recorded answers of Cellar
+ * ({@link RecordedActs}), and the texts are its consolidations of 22 March and 1 October 2026.
+ * Today is 23 November 2026 for each fixture.
+ */
+final class ComponentFixtures {
+  private static final String MODULE = "comparison";
+  private static final String SIDENOTE = "sidenote";
+  private static final LocalDate TODAY = LocalDate.of(2026, 11, 23);
+  private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
+  private static final ActIdentifier A2026_449 = new ActIdentifier("32026R0449");
+  private static final CompareAddress PAGE =
+      CompareAddress.ofFragment(
+          "/eli/reg_impl/2015/1998/eng/compare/differences",
+          LocalDate.of(2026, 3, 22),
+          LocalDate.of(2026, 10, 1),
+          null,
+          null);
+
+  private ComponentFixtures() {}
+
+  /** Returns the fixtures, in the order of a review. */
+  static List<Fixture> all() {
+    var differences = DifferencesView.of(comparison("02015R1998-20260322", "02015R1998-20261001"));
+    var replaced = step(Modification.REPLACED);
+    var applies = from(LocalDate.of(2026, 3, 22));
+    return List.of(
+        controls(
+            "The Differences view, where one act made every difference",
+            differences,
+            ComparisonView.DIFFERENCES,
+            new ControlsView.Legend(true, true, false, "2026/449")),
+        controls(
+            "The Synopsis, with a corrigendum in the legend",
+            differences,
+            ComparisonView.SYNOPSIS,
+            new ControlsView.Legend(true, true, true, null)),
+        controls(
+            "A comparison with no edits to show",
+            new DifferencesView(DifferencesView.of(same()).count(), List.of(), List.of()),
+            ComparisonView.WHOLE,
+            new ControlsView.Legend(false, false, false, null)),
+        sidenote(
+            "A change that one act made, with the date that it applies from",
+            attributed(Kind.CHANGED, replaced, applies),
+            true),
+        sidenote(
+            "An insertion", attributed(Kind.INSERTED, step(Modification.INSERTED), applies), true),
+        sidenote("A deletion", attributed(Kind.DELETED, step(Modification.DELETED), applies), true),
+        sidenote(
+            "A change that did not apply on the later day yet",
+            attributed(Kind.CHANGED, replaced, from(LocalDate.of(2027, 1, 1)))
+                .notApplyingYet(A2026_449, LocalDate.of(2026, 10, 1)),
+            true),
+        sidenote(
+            "A change that the data names no act for",
+            new Attributed(difference(Kind.CHANGED), Attribution.NONE),
+            true),
+        sidenote(
+            "In the Synopsis, which names the occurrence in its own column",
+            attributed(Kind.CHANGED, replaced, applies),
+            false),
+        new Fixture(
+            MODULE,
+            "annexFold",
+            "An annex that an act inserted whole",
+            Map.of("shown", DifferencesView.Shown.alone(annex()), "page", PAGE)));
+  }
+
+  private static Fixture controls(
+      String name, DifferencesView differences, ComparisonView shown, ControlsView.Legend legend) {
+    return new Fixture(
+        MODULE,
+        "controls",
+        name,
+        Map.of(
+            "differences",
+            differences,
+            "views",
+            ControlsView.views(PAGE, shown),
+            "legend",
+            legend));
+  }
+
+  private static Fixture sidenote(String name, Attributed attributed, boolean named) {
+    var input = new HashMap<String, @Nullable Object>();
+    var difference = attributed.difference();
+    input.put("shown", new DifferencesView.Shown(3, difference, DifferencesView.label(difference)));
+    input.put("sidenote", SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG));
+    input.put("named", named);
+    return new Fixture(MODULE, SIDENOTE, name, input);
+  }
+
+  private static Attributed attributed(Kind kind, Attribution.Step step, Applicability applies) {
+    return new Attributed(
+        difference(kind), Attribution.inSteps(List.of(step)), List.of(applies), null, null);
+  }
+
+  private static Attribution.Step step(Modification modification) {
+    return new Attribution.Step(
+        version("02015R1998-20260322"), List.of(A2026_449), modification, Set.of());
+  }
+
+  /** Returns that 2026/449 applies from {@code day}, as Article 2 of it sets. */
+  private static Applicability from(LocalDate day) {
+    return new Applicability.Applies(
+        A2026_449,
+        new Applying.From(day, true, List.of()),
+        List.of(new ActDate.Provision(ActDate.Provision.Type.ARTICLE, "2")),
+        List.of(),
+        List.of());
+  }
+
+  private static Difference difference(Kind kind) {
+    var eId = "anx/pnt_8.1.2.3";
+    return difference(eId, kind, new Sibling(eId, "point", "8.1.2.3"));
+  }
+
+  private static Difference annex() {
+    return difference("anx_II", Kind.INSERTED, new Sibling("anx_II", "annex", "ANNEX II"));
+  }
+
+  private static Difference difference(String eId, Kind kind, Sibling occurrence) {
+    return new Difference(
+        eId,
+        kind,
+        occurrence,
+        new Element("occurrence", Map.of("eId", eId), List.of(), ""),
+        0,
+        0,
+        null,
+        null,
+        null,
+        null,
+        List.of(),
+        List.of(),
+        List.of(),
+        null,
+        null);
+  }
+
+  private static Version version(String celex) {
+    return AVSEC.timeline().versions().stream()
+        .filter(each -> each.celex().equals(celex))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  /** Returns the comparison of a text with itself: no provision differs. */
+  private static Comparison same() {
+    return comparison("02015R1998-20260322", "02015R1998-20260322");
+  }
+
+  private static Comparison comparison(String from, String to) {
+    var compared = Differ.differences(text(from), text(to));
+    return new Comparison(
+        new TextId(1),
+        new TextId(1),
+        compared.differences(),
+        compared.closing(),
+        compared.withoutPreamble());
+  }
+
+  private static Element text(String celex) {
+    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
+  }
+}

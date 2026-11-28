@@ -560,10 +560,13 @@ selector has classes only, no element names.
 stylesheet, and its messages in the bundle. Its input is typed and has no words: facts, addresses
 and messages. The first components are those of the History page: `actStatus`, `daysBetween`,
 `amendingActs`, `corrigenda` and `journalLink`. Those of the Read page are `readingCard` with
-`statusLine`, and `failurePanel`. These parts have a component stylesheet and a template that is
+`statusLine`, and `failurePanel`. Those of the Compare page are `period` in the catalogue, and
+`controls`, `sidenote` and `annexFold` in the comparison. The three views of a comparison have the
+same controls and the same sidenote. These parts have a component stylesheet and a template that is
 not in `components/` yet: the head of an act (`act-head.css`), the day control
 (`day-control.css`), the text of Read with its marks (`read-text.css`), the preparing page
-(`preparing.css`), the notice above the text (`arriving.css`) and the outline (`outline.css`). Read
+(`preparing.css`), the notice above the text (`arriving.css`), the outline (`outline.css`), the
+column of the differences (`differences.css`) and the ledger of two texts (`ledger.css`). Read
 and the three views of Compare have the same outline: the outline of a comparison has counts
 (`counted`) and can be a rail. The layout of a page is a stylesheet in
 `static/css/pages/`, in the layer `layout`.
@@ -584,8 +587,8 @@ Tests check the layers and the component stylesheets
 ([stylesheets.test.js](../viewer/src/test/css/stylesheets.test.js)).
 
 **Check.** Stylelint applies a strict rule set to each new stylesheet
-([.stylelintrc.json](../.stylelintrc.json)). The four stylesheets of the old pages (`site.css`,
-`catalogue.css`, `comparison.css`, `legaltext.css`) keep their old rules until their pages change.
+([.stylelintrc.json](../.stylelintrc.json)). The three stylesheets of the old pages (`site.css`,
+`catalogue.css`, `legaltext.css`) keep their old rules until their pages change.
 In a new stylesheet:
 
 - A colour, a font size, a font weight, a space, a radius and a shadow are variables.
@@ -746,7 +749,7 @@ in the viewer while it runs.
 | Colour variables, the site bar, the theme | [site.css](../viewer/src/main/resources/static/css/site.css) |
 | The words of the viewer in English | [words_en.properties](../viewer/src/main/resources/words_en.properties) |
 | Home, Read, the cards | [catalogue.css](../viewer/src/main/resources/static/css/catalogue.css) |
-| Compare | [comparison.css](../viewer/src/main/resources/static/css/comparison.css) |
+| Compare | [components](../viewer/src/main/resources/static/css/components): `period.css`, `controls.css`, `differences.css`, `sidenote.css`, `ledger.css`, `annex-fold.css` |
 | The legal text | [legaltext.css](../viewer/src/main/resources/static/css/legaltext.css) |
 | Templates | [viewer/src/main/jte](../viewer/src/main/jte) |
 | Scripts | [viewer/src/main/resources/static/js](../viewer/src/main/resources/static/js) |

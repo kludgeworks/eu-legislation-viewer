@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The controls of a comparison (comparison/components/controls.jte): one link for each view, how
+ * many provisions differ, the one act that made every difference, and a legend of the edits that
+ * the page shows. The view that shows is filled. */
+@layer components {
+  @scope (.controls) {
+    :scope {
+      align-items: baseline;
+      border-block-end: var(--border-thin) solid var(--line-faint);
+      display: flex;
+      flex-wrap: wrap;
+      font-size: var(--text-m);
+      gap: var(--space-5);
+      padding-block: var(--space-5);
+    }
+
+    .views {
+      border: var(--border-thin) solid var(--line-faint);
+      border-radius: var(--radius-s);
+      display: inline-flex;
+      flex-wrap: wrap;
+      overflow: hidden;
+    }
+
+    .view {
+      color: inherit;
+      padding: var(--space-1) var(--space-5);
+      text-decoration: none;
+    }
+
+    .view + .view {
+      border-inline-start: var(--border-thin) solid var(--line-faint);
+    }
+
+    .view[aria-current="page"] {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .legend {
+      color: var(--muted);
+      font-size: var(--text-s);
+      margin-inline-start: auto;
+    }
+
+    .diff {
+      padding-inline: var(--space-1);
+    }
+  }
+}

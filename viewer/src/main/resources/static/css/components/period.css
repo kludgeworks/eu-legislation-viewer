@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The period of a comparison (catalogue/components/period.jte): the heading, the day control with
+ * the two days, and one line with the amending acts between the days. */
+@layer components {
+  @scope (.period) {
+    :scope {
+      align-items: flex-start;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .heading {
+      color: var(--ink);
+      font-family: var(--font-title);
+      font-size: var(--text-2xl);
+      font-weight: var(--weight-strong);
+      line-height: var(--leading-title);
+      margin: 0;
+    }
+
+    .said {
+      color: var(--ink2);
+      font-size: var(--text-m);
+      margin: 0;
+    }
+
+    .days {
+      color: var(--ink);
+    }
+
+    .said :any-link {
+      color: var(--accent);
+    }
+  }
+}

@@ -198,13 +198,13 @@ class DifferencesPagesTests {
                 http.get().uri(URI.create(fold.attr("hx-get"))).retrieve().body(String.class)));
     // The occurrences of the run are in the order of the text. This includes the occurrences of an
     // attachment.
-    assertThat(rows.select(".ledger-same .provision").eachText())
+    assertThat(rows.select(".ledger-row[data-kind=same] .provision").eachText())
         .startsWith("1.0", "1.0.1")
         .endsWith("8.1.2.1");
-    var opened = Objects.requireNonNull(rows.selectFirst(".ledger-same"));
+    var opened = Objects.requireNonNull(rows.selectFirst(".ledger-row[data-kind=same]"));
     assertThat(opened.select(".from").text()).isEqualTo(opened.select(".to").text()).isNotBlank();
     assertThat(opened.select(".history").text()).isNotBlank();
-    var same = synopsis.select(".ledger-same");
+    var same = synopsis.select(".ledger-row[data-kind=same]");
     assertThat(same.select(".provision").eachText())
         .containsSubsequence("8.1.2.2", "8.1.2.3(a)", "8.1.2.3(b)", "8.1.2.3(d)", "8.1.2.3(f)");
     var a =

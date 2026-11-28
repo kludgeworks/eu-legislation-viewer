@@ -42,7 +42,6 @@
     {
       "files": [
         "**/viewer/src/main/resources/static/css/catalogue.css",
-        "**/viewer/src/main/resources/static/css/comparison.css",
         "**/viewer/src/main/resources/static/css/legaltext.css"
       ],
       "rules": {
@@ -68,7 +67,7 @@
     },
     {
       "files": [
-        "**/static/css/!(site|catalogue|comparison|legaltext).css",
+        "**/static/css/!(site|catalogue|legaltext).css",
         "**/static/css/*/**/*.css"
       ],
       "extends": [

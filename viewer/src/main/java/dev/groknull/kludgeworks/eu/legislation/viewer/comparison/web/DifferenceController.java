@@ -12,7 +12,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Differ
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import gg.jte.generated.precompiled.Templates;
@@ -121,7 +122,8 @@ class DifferenceController {
       ActAddress address,
       @Valid @ModelAttribute DifferenceRequest asked,
       HttpServletRequest request,
-      HttpServletResponse response) {
+      HttpServletResponse response,
+      Frame frame) {
     var from = asked.from();
     var to = asked.to();
     var eId = asked.eId();
@@ -150,15 +152,14 @@ class DifferenceController {
               .outline(pair.after())
               .flatMap(each -> entry(each.entries(), eId))
               .orElseThrow(Requests::notFound);
-      return templates.comparisonAnnexoutline(entry.entries(), page).render();
+      return templates.comparisonAnnexoutline(frame.words(), entry.entries(), page).render();
     }
     var difference =
         comparisons.difference(pair.before(), pair.after(), eId).orElseThrow(Requests::notFound);
     var deleted = difference.kind() == Kind.DELETED;
     if (table == null && rows == null) {
       var html =
-          fragments.render(
-              new DifferencesView.Shown(0, difference, "").folded(page), pair, deleted);
+          fragments.render(DifferencesView.Shown.alone(difference).folded(page), pair, deleted);
       LOG.info(
           "Difference of {} from {} to {} in {}{} at {}, in {} ms",
           ends.act().id(),
@@ -214,7 +215,8 @@ class DifferenceController {
       ActAddress address,
       @Valid @ModelAttribute PlaceRequest asked,
       HttpServletRequest request,
-      HttpServletResponse response) {
+      HttpServletResponse response,
+      Frame frame) {
     var from = asked.from();
     var to = asked.to();
     var eIds = asked.eId();
@@ -240,28 +242,15 @@ class DifferenceController {
     }
     var found = compared.at(ends, eIds).orElseThrow(Requests::notFound);
     var taggedBy = found.taggedBy();
-    var lead =
-        taggedBy == null
-            ? null
-            : "The text tags these changes in this part of the annex with "
-                + taggedBy.cited()
-                + ".";
-    var shown =
-        found.differences().stream()
-            .map(difference -> new DifferencesView.Shown(0, difference, ""))
-            .toList();
+    var lead = taggedBy == null ? null : Message.of("place.tagged").with("act", taggedBy.cited());
+    var shown = found.differences().stream().map(DifferencesView.Shown::alone).toList();
     var renderer = fragments.renderer(pair);
     var rendered =
         sides
             ? templates
-                .comparisonSides(
-                    shown,
-                    renderer,
-                    page,
-                    Dates.inWords(page.earlier()),
-                    Dates.inWords(page.later()))
+                .comparisonSides(frame.words(), shown, renderer, page, page.earlier(), page.later())
                 .render()
-            : templates.comparisonPlace(shown, renderer, page, lead).render();
+            : templates.comparisonPlace(frame.words(), shown, renderer, page, lead).render();
     LOG.info(
         "Place of {} from {} to {} in {}{} at {} occurrences: {} differences, in {} ms",
         ends.act().id(),
@@ -287,7 +276,10 @@ class DifferenceController {
   @GetMapping(path = CompareAddress.EITHER_PATH, produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
   String either(
-      ActAddress address, @Valid @ModelAttribute EitherRequest asked, HttpServletRequest request) {
+      ActAddress address,
+      @Valid @ModelAttribute EitherRequest asked,
+      HttpServletRequest request,
+      Frame frame) {
     var from = asked.from();
     var to = asked.to();
     var ends = fragments.ends(address, from, to, asked.act());
@@ -296,13 +288,11 @@ class DifferenceController {
     var started = System.nanoTime();
     var alternatives = compared.either(ends).orElseThrow(Requests::notFound);
     var others = alternatives.others();
-    var shown =
-        alternatives.differences().stream()
-            .map(difference -> new DifferencesView.Shown(0, difference, ""))
-            .toList();
+    var shown = alternatives.differences().stream().map(DifferencesView.Shown::alone).toList();
     var rendered =
         templates
             .comparisonEither(
+                frame.words(),
                 DifferencesView.either(others.stream().map(ends.act()::cited).toList()),
                 shown,
                 shown.size() <= OPEN,

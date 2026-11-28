@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,6 +36,11 @@ public record OutlineView(List<Branch> entries) {
    * none.
    */
   static final int ROWS = 12;
+
+  private static final String LABEL = "label";
+
+  /** The key of a rail entry that is data only: a word of the subdivision's label. */
+  private static final String OTHER = "outline.rail.other";
 
   public OutlineView {
     entries = List.copyOf(entries);
@@ -98,13 +104,14 @@ public record OutlineView(List<Branch> entries) {
    * num, it is the num of the occurrence it opens with, if any. Without either, it is the
    * occurrence's position, short: "Art. 9, 2nd subpara.". Empty if it has none of these.
    */
-  private static String row(Difference difference) {
+  private static Message row(Difference difference) {
     var num = num(difference.shown());
     var lead = difference.lead();
     var label = num.isEmpty() && lead != null ? num(lead) : num;
+    var own = Message.of("outline.row.num").with("num", label);
     return label.isEmpty()
-        ? Positions.row(difference.eId(), difference.occurrence().kind()).orElse("")
-        : label;
+        ? Positions.row(difference.eId(), difference.occurrence().kind()).orElse(own)
+        : own;
   }
 
   /**
@@ -169,10 +176,9 @@ public record OutlineView(List<Branch> entries) {
         .map(subdivision ->
             new RailEntry(
                 shortened(subdivision.label()),
-                subdivision.label()
-                    + " · "
-                    + subdivision.count()
-                    + (subdivision.count() == 1 ? " difference" : " differences"),
+                Message.of("outline.rail.title")
+                    .with("label", subdivision.label())
+                    .with("count", subdivision.count()),
                 subdivision.count(),
                 subdivision.first()))
         .toList();
@@ -182,18 +188,19 @@ public record OutlineView(List<Branch> entries) {
    * Returns a subdivision's label as short as a rail entry needs it. For example, "IV" for "ANNEX
    * IV", "Art 3" for "Article 3", or "1." for "1. AIRPORT SECURITY".
    */
-  static String shortened(String label) {
+  static Message shortened(String label) {
     var words = label.strip().split("\\s+");
     if (words.length > 1 && words[0].equalsIgnoreCase("annex")) {
-      return words[1];
+      return Message.of(OTHER).with(LABEL, words[1]);
     }
     if (words.length > 1 && words[0].equalsIgnoreCase("article")) {
-      return "Art " + words[1];
+      return Message.of("outline.rail.article").with("number", words[1]);
     }
     if (words[0].equalsIgnoreCase("annex")) {
-      return "Anx";
+      return Message.of("outline.rail.annex");
     }
-    return words[0].length() <= 5 ? words[0] : words[0].substring(0, 4) + ".";
+    return Message.of(OTHER)
+        .with(LABEL, words[0].length() <= 5 ? words[0] : words[0].substring(0, 4) + ".");
   }
 
   /**
@@ -205,7 +212,7 @@ public record OutlineView(List<Branch> entries) {
    * @param count how many differences the subdivision has
    * @param first the number of its first difference, which it jumps to
    */
-  public record RailEntry(String label, String title, int count, int first) {
+  public record RailEntry(Message label, Message title, int count, int first) {
 
     /** Returns the link to its first difference. */
     public String href() {
@@ -216,8 +223,15 @@ public record OutlineView(List<Branch> entries) {
   /**
    * A difference in the points of an occurrence, as a row of the outline.
    *
-   * @param label the difference's own num. For example, "(c)".
+   * @param label the difference's own num, for example "(c)". For a difference with no num, its
+   *     position, short: "Art. 9, 2nd subpara.".
    * @param number the number of the difference, which the row jumps to
    */
-  public record Row(String label, int number) {}
+  public record Row(Message label, int number) {
+
+    /** Returns what the row is, for a reader who does not see it: "Difference 3, point (c)". */
+    public Message said() {
+      return Message.of("outline.row").with("number", number).with(LABEL, label);
+    }
+  }
 }

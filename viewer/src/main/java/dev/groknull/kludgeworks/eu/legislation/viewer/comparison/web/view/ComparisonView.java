@@ -12,18 +12,16 @@ import org.jspecify.annotations.Nullable;
  */
 public enum ComparisonView {
   /** Only the provisions that differ, with the opening of the occurrence each is in. */
-  DIFFERENCES("differences", "Differences"),
+  DIFFERENCES("differences"),
   /** Every provision of the later text. The provisions that differ show their edits in place. */
-  WHOLE("whole", "Whole text"),
+  WHOLE("whole"),
   /** The two texts side by side, aligned by provision. */
-  SYNOPSIS("synopsis", "Synopsis");
+  SYNOPSIS("synopsis");
 
   private final String code;
-  private final String label;
 
-  ComparisonView(String code, String label) {
+  ComparisonView(String code) {
     this.code = code;
-    this.label = label;
   }
 
   /**
@@ -40,11 +38,6 @@ public enum ComparisonView {
    */
   public @Nullable String parameter() {
     return this == DIFFERENCES ? null : code;
-  }
-
-  /** Returns the name of the view in the controls. For example, "Whole text". */
-  public String label() {
-    return label;
   }
 
   /** Returns the view with this code. Returns empty for an unknown code. */

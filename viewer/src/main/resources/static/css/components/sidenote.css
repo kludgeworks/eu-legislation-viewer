@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The sidenote of a difference (comparison/components/sidenote.jte): the number of the difference
+ * and its occurrence, which acts made it, and when each applies. The three views of a comparison
+ * have the same sidenote. Its bar has the colour of the kind of the difference: green for a
+ * change, blue for an insertion, red for a deletion. An amber bar is a prospective amendment: a
+ * change that does not apply on the later day of the comparison yet. A line says so in words. */
+@layer components {
+  @scope (.sidenote) {
+    :scope {
+      border-inline-start: var(--border-medium) solid var(--accent-line);
+      color: var(--muted);
+      font-family: var(--font-words);
+      font-size: var(--text-s);
+      line-height: var(--leading-text);
+      padding-inline-start: var(--space-5);
+    }
+
+    &[data-kind="inserted"] {
+      border-inline-start-color: var(--ins-ink);
+    }
+
+    &[data-kind="deleted"] {
+      border-inline-start-color: var(--del-ink);
+    }
+
+    &[data-tone="warn"] {
+      border-inline-start: var(--border-thick) solid var(--warn-stripe);
+    }
+
+    .number {
+      color: var(--accent);
+      margin-inline-end: var(--space-2);
+    }
+
+    /* The occurrence, before what made it: "Point 8.1.2.3(c) — Replaced by …". */
+    .occurrence {
+      color: var(--ink3);
+      font-weight: var(--weight-strong);
+    }
+
+    .occurrence::after {
+      content: " — ";
+      font-weight: var(--weight-normal);
+    }
+
+    .made {
+      color: var(--ink3);
+      font-weight: var(--weight-strong);
+    }
+
+    /* Each line after the first is on a line of its own. */
+    .made + .label,
+    .applies,
+    .prospective {
+      display: block;
+      margin-block-start: var(--space-1);
+    }
+
+    .prospective {
+      color: var(--warn-ink);
+      font-weight: var(--weight-strong);
+    }
+
+    /* The date lines of six or more acts, folded. */
+    .dates-line {
+      cursor: pointer;
+    }
+  }
+}

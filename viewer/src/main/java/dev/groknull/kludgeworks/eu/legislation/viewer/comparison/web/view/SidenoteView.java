@@ -11,7 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
@@ -227,15 +226,6 @@ public record SidenoteView(
   /** Returns the numbers of the acts, as the pages name them. A message shows them as a list. */
   private static List<String> names(Act act, Collection<ActIdentifier> acts) {
     return acts.stream().map(act::cited).toList();
-  }
-
-  /**
-   * Returns {@code modification} as the first word of a label. For example, "Replaced" or
-   * "Corrected".
-   */
-  static String verb(Modification modification) {
-    var word = modification.word();
-    return Character.toUpperCase(word.charAt(0)) + word.substring(1);
   }
 
   /**

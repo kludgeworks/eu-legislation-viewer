@@ -62,7 +62,6 @@ public final class RenderTexts {
       <title>%1$s</title>
       <link rel="stylesheet" href="/css/site.css">
       <link rel="stylesheet" href="/css/catalogue.css">
-      <link rel="stylesheet" href="/css/comparison.css">
       <link rel="stylesheet" href="/css/legaltext.css">
     </head>
     <body>

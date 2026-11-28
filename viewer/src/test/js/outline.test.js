@@ -17,7 +17,9 @@ import {
 // The words that the head of a page lists for the scripts (layout/page.jte)
 document.head.innerHTML = `
   <meta name="words:outline.expand" content="Expand the outline">
-  <meta name="words:outline.collapse" content="Collapse the outline">`;
+  <meta name="words:outline.collapse" content="Collapse the outline">
+  <meta name="words:outline.at" content="Difference {number} of {total}">
+  <meta name="words:outline.at.in" content="Difference {number} of {total} · {subdivision}">`;
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -31,7 +33,8 @@ afterEach(() => {
  * @param {string} selector
  * @returns {HTMLElement}
  */
-const one = (selector) => /** @type {HTMLElement} */ (document.querySelector(selector));
+const one = (selector) =>
+  /** @type {HTMLElement} */ (document.querySelector(selector));
 
 /** An outline of two subdivisions, Article 1 from difference 1 and Annex IV from difference 3. */
 const OUTLINE = `
@@ -39,7 +42,7 @@ const OUTLINE = `
     <nav class="outline counted">
       <button class="outline-rail" aria-pressed="false">⇤</button>
       <div class="outline-follow" data-total="1828">
-        <span class="where"></span>
+        <span class="where">1,828 differences</span>
         <a class="up" href="#">↑</a>
         <a class="down" href="#">↓</a>
       </div>
@@ -94,7 +97,9 @@ describe("rail", () => {
 
     rail(element, true);
     expect(element.classList.contains("rail")).toBe(true);
-    expect(one(".outline-rail").getAttribute("aria-label")).toBe("Expand the outline");
+    expect(one(".outline-rail").getAttribute("aria-label")).toBe(
+      "Expand the outline",
+    );
 
     rail(element, false);
     expect(element.classList.contains("rail")).toBe(false);
@@ -186,7 +191,7 @@ describe("follow in Read", () => {
   const READ = `
     <act-outline>
       <nav class="outline">
-        <p class="outline-follow" hidden><span class="where"></span></p>
+        <p class="outline-follow" hidden><span class="where">1,828 differences</span></p>
         <ul>
           <li class="branch"><a href="#art_1">Article 1 Subject</a><details open><summary></summary>
             <ul><li><a href="#art_1__para_2">2.</a></li></ul></details></li>
@@ -227,7 +232,9 @@ describe("follow in Read", () => {
 
     expect(one(".outline-follow").hidden).toBe(false);
     expect(one(".where").textContent).toBe("Article 2 Definitions");
-    expect(one("[aria-current='location']").getAttribute("href")).toBe("#art_2");
+    expect(one("[aria-current='location']").getAttribute("href")).toBe(
+      "#art_2",
+    );
     const branches = /** @type {NodeListOf<HTMLDetailsElement>} */ (
       document.querySelectorAll("details")
     );
@@ -240,7 +247,9 @@ describe("follow in Read", () => {
 
     follow(document);
 
-    expect(one("[aria-current='location']").getAttribute("href")).toBe("#art_1__para_2");
+    expect(one("[aria-current='location']").getAttribute("href")).toBe(
+      "#art_1__para_2",
+    );
   });
 });
 
@@ -286,7 +295,9 @@ describe("railed", () => {
     const nav = /** @type {Element} */ (document.querySelector("nav"));
 
     railed(nav, 6);
-    expect([...nav.querySelectorAll("a.on")].map((a) => a.textContent)).toEqual(["IV"]);
+    expect([...nav.querySelectorAll("a.on")].map((a) => a.textContent)).toEqual(
+      ["IV"],
+    );
 
     railed(nav, 0);
     expect(nav.querySelectorAll("a.on")).toHaveLength(0);
@@ -312,9 +323,9 @@ const CONTENTS = `
  * @param {boolean} above
  */
 const at = (id, above) => {
-  one(`#${id}`).getBoundingClientRect = () => DOMRect.fromRect({ y: above ? AT - 10 : AT + 100 });
+  one(`#${id}`).getBoundingClientRect = () =>
+    DOMRect.fromRect({ y: above ? AT - 10 : AT + 100 });
 };
-
 
 describe("locate", () => {
   test("marks the deepest section of the page the reader is in", () => {
