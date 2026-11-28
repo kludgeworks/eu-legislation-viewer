@@ -120,7 +120,17 @@ public class HistoryService implements Histories {
   @Override
   public Optional<AmendingHistory> amending(
       Eli eli, ActIdentifier amending, Language language, @Nullable LocalDate on) {
-    var act = CataloguedActs.act(lookups, eli);
+    return amending(CataloguedActs.act(lookups, eli), amending, language, on);
+  }
+
+  @Override
+  public Optional<AmendingHistory> amending(
+      ActIdentifier id, ActIdentifier amending, Language language, LocalDate day) {
+    return amending(CataloguedActs.act(lookups, id), amending, language, day);
+  }
+
+  private Optional<AmendingHistory> amending(
+      Act act, ActIdentifier amending, Language language, @Nullable LocalDate on) {
     var today = today();
     return Optional.of(amending)
         .filter(ActOverTime.amendingActsOf(act, language)::contains)

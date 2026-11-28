@@ -84,6 +84,16 @@ class ApiDocumentationTests {
   }
 
   @Test
+  void showsOneAmendingActInTheHistoryOnADay() {
+    var amending = ACT + "/history/texts/eng/on/2026-04-01/amending/32019R0103";
+    await()
+        .atMost(Duration.ofSeconds(60))
+        .until(() -> get(amending).getResponse().getStatus() == HttpStatus.OK.value());
+
+    assertThat(documented("act/history-amending", amending)).hasStatusOk();
+  }
+
+  @Test
   void showsAnOccurrenceOfAText() {
     var occurrence = ACT + "/versions/2026-10-01/texts/eng/occurrences/art_1";
     await()

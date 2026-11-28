@@ -6,6 +6,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiAc
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
@@ -13,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.DateModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.ProvisionModel;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.time.LocalDate;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -43,14 +45,17 @@ class ApiHistoryController {
   private final Histories histories;
   private final HistoryModelAssembler assembler;
   private final OverTimeModelAssembler overTimeAssembler;
+  private final AmendingHistoryModelAssembler amendingAssembler;
 
   ApiHistoryController(
       Histories histories,
       HistoryModelAssembler assembler,
-      OverTimeModelAssembler overTimeAssembler) {
+      OverTimeModelAssembler overTimeAssembler,
+      AmendingHistoryModelAssembler amendingAssembler) {
     this.histories = histories;
     this.assembler = assembler;
     this.overTimeAssembler = overTimeAssembler;
+    this.amendingAssembler = amendingAssembler;
   }
 
   /** Returns the history of the act on {@code day}, by its changes to the text in a language. */
@@ -59,6 +64,22 @@ class ApiHistoryController {
       ApiActAddress address,
       @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day) {
     return assembler.toModel(histories.of(address.act(), address.language(), day));
+  }
+
+  /**
+   * Returns the amending act {@code amending} in the history of the act on {@code day}: how it
+   * stands, when it applies, and each of its changes with its state. It is what the page of the
+   * amending act shows.
+   */
+  @GetMapping(HISTORY + "/on/{day}/amending/{amending}")
+  EntityModel<AmendingHistoryModel> amending(
+      ApiActAddress address,
+      @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day,
+      @PathVariable ActIdentifier amending) {
+    return histories
+        .amending(address.act(), amending, address.language(), day)
+        .map(amendingAssembler::toModel)
+        .orElseThrow(Requests::notFound);
   }
 
   /**
@@ -150,6 +171,137 @@ class ApiHistoryController {
           history.amendingActs().stream().map(AmendingModel::of).toList(),
           between == null ? null : BetweenModel.of(between),
           history.corrigenda().stream().map(CorrigendumModel::of).toList());
+    }
+  }
+
+  /**
+   * One amending act in the history of an act on a day, as the API shows it. It gives each fact
+   * that the page of the amending act shows.
+   *
+   * @param day the day
+   * @param act how the amending act is cited and where it was published
+   * @param amends how the act that it amends is cited and where it was published
+   * @param state its state as a whole on the day
+   * @param applies how many of its changes apply
+   * @param notApplying how many of its changes do not apply yet
+   * @param notKnown how many of its changes have a state that the data does not tell
+   * @param applying when it applies, as its dates tell. Null if the data has no dates of it.
+   * @param inTheOrderOfTheText whether the changes are in the order of the text. They are in the
+   *     order of the data while no text of the act is built.
+   * @param wording the two texts that show the wording of the changes. Null if no version
+   *     integrates the amending act, or if one of the two texts is not built.
+   * @param changes each of its changes to the text in the language
+   * @param parts the changes by the day from which they apply, in the order of the days
+   * @param otherActs the CELEX numbers of the other acts that the first version with the amending
+   *     act integrates
+   * @param corrigenda the corrigenda of the amending act
+   */
+  record AmendingHistoryModel(
+      LocalDate day,
+      ReferenceModel act,
+      ReferenceModel amends,
+      String state,
+      int applies,
+      int notApplying,
+      int notKnown,
+      @Nullable ApplyingModel applying,
+      boolean inTheOrderOfTheText,
+      @Nullable WordingModel wording,
+      List<ChangeModel> changes,
+      List<PartModel> parts,
+      List<String> otherActs,
+      List<CorrigendumModel> corrigenda) {
+
+    static AmendingHistoryModel of(AmendingHistory history) {
+      var act = history.act();
+      var language = history.language();
+      var stands = history.stands();
+      var applying = history.applying();
+      var texts = history.texts();
+      return new AmendingHistoryModel(
+          history.day(),
+          ReferenceModel.of(History.Reference.of(act, history.amending(), language)),
+          ReferenceModel.of(History.Reference.of(act, act.id(), language)),
+          code(stands.state().name()),
+          stands.applies(),
+          stands.notApplying(),
+          stands.notKnown(),
+          applying == null ? null : ApplyingModel.of(applying),
+          history.latest() != null,
+          texts == null ? null : new WordingModel(texts.earlier().date(), texts.later().date()),
+          history.changes().stream().map(ChangeModel::of).toList(),
+          history.parts().stream().map(PartModel::of).toList(),
+          history.otherActs().stream().map(ActIdentifier::celex).toList(),
+          history.corrigenda().stream().map(CorrigendumModel::of).toList());
+    }
+  }
+
+  /**
+   * The two texts that show the wording of the changes of an amending act. The comparison of the
+   * two days shows each change.
+   *
+   * @param from the date of the version before the first version that integrates the act
+   * @param to the date of the first version that integrates the act
+   */
+  record WordingModel(LocalDate from, LocalDate to) {}
+
+  /**
+   * One change of an amending act, on a day.
+   *
+   * @param place where, in words, as EUR-Lex names it. Empty where the data has no name.
+   * @param location where, as Cellar codes it. For example, {@code AN PO 8.1.2.3 PTA (c)}.
+   * @param role what the act did: replacement, addition, deletion, repeal, amendment, extension,
+   *     suspension, deferral or other
+   * @param from the day it applies from, as Cellar has it, or null where Cellar has none
+   * @param until the day it ends, for a change that lapses, or null for the others
+   * @param languages the only languages it changes, by the EU's codes. Empty if it changes all of
+   *     them.
+   * @param appliesFrom the day from which it applies, as the dates of the amending act tell. Null
+   *     if the data does not give one day.
+   * @param state its state on the day
+   * @param occurrences the eIds of the occurrences of the two texts that are the change. Empty if
+   *     the two texts are not built.
+   */
+  record ChangeModel(
+      String place,
+      String location,
+      String role,
+      @Nullable LocalDate from,
+      @Nullable LocalDate until,
+      List<String> languages,
+      @Nullable LocalDate appliesFrom,
+      StateModel state,
+      List<String> occurrences) {
+
+    static ChangeModel of(AmendingHistory.Change change) {
+      var amendment = change.change();
+      return new ChangeModel(
+          amendment.place().words(),
+          amendment.location().code(),
+          code(amendment.role().name()),
+          amendment.from(),
+          amendment.until(),
+          amendment.languages().stream().map(language -> code(language.code())).sorted().toList(),
+          change.appliesFrom(),
+          StateModel.of(change.state()),
+          change.occurrences());
+    }
+  }
+
+  /**
+   * The changes of an amending act that apply from one day.
+   *
+   * @param from the day. Null for the changes for which the data does not give one day.
+   * @param changes how many changes apply from it
+   * @param state the state on the day of a change that applies from {@code from}. Null if {@code
+   *     from} is null.
+   */
+  record PartModel(@Nullable LocalDate from, int changes, @Nullable StateModel state) {
+
+    static PartModel of(AmendingHistory.Part part) {
+      var state = part.state();
+      return new PartModel(
+          part.from(), part.changes(), state == null ? null : StateModel.of(state));
     }
   }
 

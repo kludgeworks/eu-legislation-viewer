@@ -17,6 +17,7 @@ enum Relation {
   ACT("act"),
   ACT_BY_CELEX("act-by-celex"),
   ACT_BY_ELI("act-by-eli"),
+  AMENDING("amending"),
   AMENDMENTS("amendments"),
   BETWEEN("between"),
   EVENTS("events"),

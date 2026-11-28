@@ -1,0 +1,15 @@
+{
+  "method" : "GET",
+  "path" : "/api/acts/32015R1998/history/texts/eng/on/2026-04-01/amending/32019R0103",
+  "status" : 200,
+  "reason" : "OK",
+  "headers" : [ {
+    "name" : "Cache-Control",
+    "value" : "no-cache"
+  }, {
+    "name" : "Content-Type",
+    "value" : "application/hal+json"
+  } ],
+  "body" : "{\n  \"_links\" : {\n    \"self\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/history/texts/eng/on/2026-04-01/amending/32019R0103\"\n    },\n    \"up\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/history/texts/eng/on/2026-04-01\"\n    }\n  },\n  \"day\" : \"2026-04-01\",\n  \"act\" : {\n    \"celex\" : \"32019R0103\",\n    \"cited\" : \"2019/103\",\n    \"title\" : null,\n    \"titleLanguage\" : null,\n    \"journal\" : null,\n    \"eurLex\" : \"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R0103\"\n  },\n  \"amends\" : {\n    \"celex\" : \"32015R1998\",\n    \"cited\" : \"2015/1998\",\n    \"title\" : null,\n    \"titleLanguage\" : null,\n    \"journal\" : null,\n    \"eurLex\" : \"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32015R1998\"\n  },\n  \"state\" : \"applies\",\n  \"applies\" : 1,\n  \"notApplying\" : 0,\n  \"notKnown\" : 0,\n  \"applying\" : {\n    \"kind\" : \"from_more_than_one_day\",\n    \"day\" : \"2019-02-01\",\n    \"entryIntoForce\" : false,\n    \"days\" : [ {\n      \"day\" : \"2019-02-01\",\n      \"entryIntoForce\" : true,\n      \"forPart\" : false\n    }, {\n      \"day\" : \"2021-12-31\",\n      \"entryIntoForce\" : false,\n      \"forPart\" : true\n    } ],\n    \"dates\" : [ {\n      \"date\" : \"2019-02-01\",\n      \"kind\" : \"entry_into_force\",\n      \"forPart\" : false,\n      \"clause\" : \"V ART 2\",\n      \"source\" : \"cellar\",\n      \"provisions\" : [ {\n        \"type\" : \"article\",\n        \"number\" : \"2\",\n        \"cited\" : \"Article 2\"\n      } ],\n      \"from\" : null,\n      \"days\" : null,\n      \"amendedBy\" : [ ],\n      \"setBy\" : [ ]\n    }, {\n      \"date\" : \"2021-12-31\",\n      \"kind\" : \"application\",\n      \"forPart\" : true,\n      \"clause\" : \"MA/PART V ART 2 ET 32020R0910\",\n      \"source\" : \"cellar\",\n      \"provisions\" : [ {\n        \"type\" : \"article\",\n        \"number\" : \"2\",\n        \"cited\" : \"Article 2\"\n      } ],\n      \"from\" : null,\n      \"days\" : null,\n      \"amendedBy\" : [ \"32020R0910\" ],\n      \"setBy\" : [ ]\n    } ]\n  },\n  \"inTheOrderOfTheText\" : false,\n  \"wording\" : null,\n  \"changes\" : [ ],\n  \"parts\" : [ ],\n  \"otherActs\" : [ \"32019R1583\", \"32020R0910\" ],\n  \"corrigenda\" : [ ]\n}",
+  "curl" : "curl 'https://eu-law.groknull.dev/api/acts/32015R1998/history/texts/eng/on/2026-04-01/amending/32019R0103' -i -X GET \\\n    -H 'Accept: application/hal+json'"
+}

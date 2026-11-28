@@ -131,8 +131,74 @@
   <dd>The corrigenda of the act. Each has the members of <span class="mono">act</span> above, and
     <span class="mono">places</span>: the provisions that it corrects, in words.</dd>
 </dl>
+<h4>Links</h4>
+<dl class="api-members">
+  <dt>av:amending</dt>
+  <dd>One amending act in the history on the day, with each of its changes. A template with one variable,
+    <span class="mono">amending</span>: the CELEX number of the amending act. For example,
+    <span class="mono">32019R0103</span>. The history of two days does not have this link.</dd>
+</dl>
 @template.layout.apiExample(example = examples.of("act/history-on"))
 <h4>The history of two days</h4>
 <p>The same members as the history on a day, for two days in their order. The <span class="mono">state</span> is
   null. The amending acts are as they stand on the second day.</p>
 @template.layout.apiExample(example = examples.of("act/history-between"))
+<h4>One amending act in the history on a day</h4>
+<p>How one amending act stands on the day, and each of its changes to the text in the language with its state. It
+  links to the history on the day, <span class="mono">up</span>. It gives each fact that the page of the amending
+  act shows. An act that does not amend the act in the language answers 404.</p>
+<dl class="api-members">
+  <dt>day</dt>
+  <dd>The day asked.</dd>
+  <dt>act</dt>
+  <dd>How the amending act is cited and where it was published, with the members of <span class="mono">act</span>
+    above.</dd>
+  <dt>amends</dt>
+  <dd>The act that it amends, with the same members.</dd>
+  <dt>state, applies, notApplying, notKnown, applying</dt>
+  <dd>As the members of an amending act in the history on a day.</dd>
+  <dt>inTheOrderOfTheText</dt>
+  <dd>Whether the changes are in the order of the text. They are in the order of the data while no text of the act
+    is prepared.</dd>
+  <dt>wording</dt>
+  <dd>The two texts that show the wording of the changes: <span class="mono">from</span>, the date of the version
+    before the first version with the amending act, and <span class="mono">to</span>, the date of that first
+    version. The comparison of the two days shows each change. Null if no version has the amending act, or if one
+    of the two texts is not prepared.</dd>
+  <dt>changes</dt>
+  <dd>
+    <p>Each change of the amending act to the text in the language. Each has:</p>
+    <dl class="api-members">
+      <dt>place</dt>
+      <dd>Where, in words. For example, <span class="mono">Article 3, point 8</span>. Empty where the data has no
+        name.</dd>
+      <dt>location</dt>
+      <dd>Where, as Cellar codes it.</dd>
+      <dt>role</dt>
+      <dd>What the act did: <span class="mono">replacement</span>, <span class="mono">addition</span>,
+        <span class="mono">deletion</span>, <span class="mono">repeal</span>, <span class="mono">amendment</span>,
+        <span class="mono">extension</span>, <span class="mono">suspension</span>,
+        <span class="mono">deferral</span> or <span class="mono">other</span>.</dd>
+      <dt>from, until, languages</dt>
+      <dd>As the members of an amendment: the days as Cellar has them, and the only languages that it changes.</dd>
+      <dt>appliesFrom</dt>
+      <dd>The day from which the change applies, as the dates of the amending act tell. Null if the data does not
+        give one day.</dd>
+      <dt>state</dt>
+      <dd>The state of the change on the day, with the members of <span class="mono">state</span> above.</dd>
+      <dt>occurrences</dt>
+      <dd>The eIds of the occurrences of the two texts that are the change. Empty if the two texts are not
+        prepared.</dd>
+    </dl>
+  </dd>
+  <dt>parts</dt>
+  <dd>The changes by the day from which they apply, in the order of the days. Each has
+    <span class="mono">from</span>, the day, <span class="mono">changes</span>, how many changes apply from it, and
+    <span class="mono">state</span>, the state on the day of a change that applies from it. The changes with no
+    such day are last, with a null <span class="mono">from</span> and a null <span class="mono">state</span>.</dd>
+  <dt>otherActs</dt>
+  <dd>The CELEX numbers of the other acts that the first version with the amending act has.</dd>
+  <dt>corrigenda</dt>
+  <dd>The corrigenda of the amending act, as the corrigenda of the act above.</dd>
+</dl>
+@template.layout.apiExample(example = examples.of("act/history-amending"))

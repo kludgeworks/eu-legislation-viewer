@@ -92,4 +92,11 @@ public interface Histories {
    */
   Optional<AmendingHistory> amending(
       Eli act, ActIdentifier amending, Language language, @Nullable LocalDate on);
+
+  /**
+   * Returns {@code amending} in the history of the act with the CELEX number {@code act}, on {@code
+   * day}. Returns empty if {@code amending} is not an amending act of the act in {@code language}.
+   */
+  Optional<AmendingHistory> amending(
+      ActIdentifier act, ActIdentifier amending, Language language, LocalDate day);
 }

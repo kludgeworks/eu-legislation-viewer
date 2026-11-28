@@ -96,6 +96,49 @@ class ApiHistoryControllerTests {
   }
 
   @Test
+  void showsHowOneAmendingActStandsOnTheDay() {
+    var amending =
+        assertThat(
+                mvc.get()
+                    .uri(
+                        "/api/acts/32015R1998/history/texts/eng/on/2021-06-01/amending/32026R0449"))
+            .hasStatusOk()
+            .bodyJson();
+    amending.extractingPath("$.day").isEqualTo("2021-06-01");
+    amending.extractingPath("$.act.cited").isEqualTo("2026/449");
+    amending.extractingPath("$.amends.cited").isEqualTo("2015/1998");
+    amending.extractingPath("$.state").asString().isNotEmpty();
+    amending.extractingPath("$.applying.kind").isEqualTo("from_more_than_one_day");
+    amending.extractingPath("$.changes").asArray().isEmpty();
+    amending
+        .extractingPath("$._links.self.href")
+        .asString()
+        .endsWith("/history/texts/eng/on/2021-06-01/amending/32026R0449");
+    amending
+        .extractingPath("$._links.up.href")
+        .asString()
+        .endsWith("/history/texts/eng/on/2021-06-01");
+  }
+
+  @Test
+  void linksTheHistoryOnADayToOneAmendingAct() {
+    assertThat(mvc.get().uri("/api/acts/32015R1998/history/texts/eng/on/2021-06-01"))
+        .hasStatusOk()
+        .bodyJson()
+        .extractingPath("$._links.av:amending.href")
+        .asString()
+        .endsWith("/history/texts/eng/on/2021-06-01/amending/{amending}");
+  }
+
+  @Test
+  void answersNotFoundForAnActThatDoesNotAmendTheAct() {
+    assertThat(
+            mvc.get()
+                .uri("/api/acts/32015R1998/history/texts/eng/on/2021-06-01/amending/32016R0679"))
+        .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
   void saysThatTheActIsNotInForceYetWithItsEntryIntoForce() {
     var history =
         assertThat(mvc.get().uri("/api/acts/32015R1998/history/texts/eng/on/2015-11-01"))
