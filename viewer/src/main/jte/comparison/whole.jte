@@ -3,6 +3,8 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ControlsView
 @import java.util.List
+@import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
+@param Words words
 @param DifferencesView differences
 @param OutlineView outline
 @param gg.jte.Content text
@@ -22,7 +24,7 @@
 </nav>
 </act-outline>
 <div class="differences whole">
-  @template.comparison.sidenotepieces(pieces = pieces)
+  @template.comparison.sidenotepieces(words = words, pieces = pieces)
   @template.comparison.controls(differences = differences, views = views, legend = legend)
   <div class="book">${text}</div>
 </div>

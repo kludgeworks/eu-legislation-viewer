@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -25,7 +26,7 @@ public final class SidenotePieces {
   public static final int FOLDED = 6;
 
   private final Map<String, String> published = new LinkedHashMap<>();
-  private final Map<List<SidenoteView.Applies>, String> dates = new LinkedHashMap<>();
+  private final Map<List<Message>, String> dates = new LinkedHashMap<>();
 
   private SidenotePieces() {}
 
@@ -54,8 +55,8 @@ public final class SidenotePieces {
   }
 
   /** Returns the lists of dates that fold, each by its id. */
-  public Map<String, List<SidenoteView.Applies>> dates() {
-    var byId = new LinkedHashMap<String, List<SidenoteView.Applies>>();
+  public Map<String, List<Message>> dates() {
+    var byId = new LinkedHashMap<String, List<Message>>();
     dates.forEach((list, id) -> byId.put(id, list));
     return Collections.unmodifiableMap(byId);
   }

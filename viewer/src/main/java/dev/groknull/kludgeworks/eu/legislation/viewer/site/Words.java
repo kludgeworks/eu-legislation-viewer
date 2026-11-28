@@ -259,6 +259,10 @@ public final class Words {
       case List<?> items ->
           ListFormatter.getInstance(ULocale.forLocale(language))
               .format(items.stream().map(item -> argument(item, language, slots)).toList());
+      case Alternatives(List<?> items) ->
+          ListFormatter.getInstance(
+                  ULocale.forLocale(language), ListFormatter.Type.OR, ListFormatter.Width.WIDE)
+              .format(items.stream().map(item -> argument(item, language, slots)).toList());
       default ->
           throw new IllegalArgumentException(
               "A message cannot show a " + value.getClass().getName());
@@ -298,16 +302,32 @@ public final class Words {
     out.writeContent("<a href=\"");
     out.setContext("a", "href");
     out.writeUserContent(link.href());
+    var title = link.title();
+    if (title != null) {
+      out.writeContent("\" title=\"");
+      out.setContext("a", "title");
+      out.writeUserContent(title);
+    }
     out.setContext("a", null);
-    out.writeContent("\">");
+    var opens = link.opens();
+    out.writeContent(opens == null ? "\">" : "\" rel=\"external\">");
     var says = link.says();
     if (says == null) {
       out.writeUserContent(link.data());
     } else {
-      var slots = new ArrayList<Slot>();
-      write(format(says, inLanguage, slots), slots, out);
+      say(says, inLanguage, out);
+    }
+    if (opens != null) {
+      out.writeContent("<span aria-hidden=\"true\"> ↗</span><span class=\"visually-hidden\"> ");
+      say(opens, inLanguage, out);
+      out.writeContent("</span>");
     }
     out.writeContent("</a>");
+  }
+
+  private void say(Message message, Locale inLanguage, HtmlTemplateOutput out) {
+    var slots = new ArrayList<Slot>();
+    write(format(message, inLanguage, slots), slots, out);
   }
 
   private String mark(String words) {

@@ -3,6 +3,8 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 @import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
+@import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
+@param Words words
 @param Sibling occurrence
 @param Element element
 @param SidenoteView.History history = null
@@ -14,5 +16,5 @@
   <div class="provision" role="cell">${DifferencesView.cited(occurrence)}</div>
   <div class="from" role="cell">${html.element(element)}</div>
   <div class="to" role="cell">${html.element(element)}</div>
-  <div class="history" role="cell">@if(history != null)${history.said()}@if(history.applies() != null) · @template.comparison.applies(applies = history.applies())@endif@endif</div>
+  <div class="history" role="cell">@if(history != null)${words.say(history.said())}@if(history.applies() != null) · ${words.say(history.applies())}@endif@endif</div>
 </div>

@@ -19,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import gg.jte.generated.precompiled.Templates;
@@ -118,7 +119,9 @@ class ComparisonViewsController {
   String differences(
       ActAddress address,
       @Valid @ModelAttribute DifferencesRequest asked,
-      HttpServletRequest request) {
+      HttpServletRequest request,
+      Frame frame) {
+    var words = frame.words();
     var from = asked.from();
     var to = asked.to();
     var fromDay = asked.fromDay();
@@ -156,6 +159,7 @@ class ComparisonViewsController {
           case DIFFERENCES ->
               templates
                   .comparisonDifferences(
+                      words,
                       differences,
                       outline,
                       sidenotes,
@@ -168,6 +172,7 @@ class ComparisonViewsController {
           case WHOLE ->
               templates
                   .comparisonWhole(
+                      words,
                       differences,
                       outline,
                       WholeText.of(
@@ -178,7 +183,7 @@ class ComparisonViewsController {
                           (each, occurrence) -> {
                             var sidenote = sidenotes.get(each.number());
                             return templates.comparisonDifference(
-                                each, sidenote, occurrence, page, pieces);
+                                words, each, sidenote, occurrence, page, pieces);
                           }),
                       pieces,
                       views,
@@ -207,6 +212,7 @@ class ComparisonViewsController {
             }
             yield templates
                 .comparisonSynopsis(
+                    words,
                     differences,
                     outline,
                     sidenotes,
@@ -258,7 +264,7 @@ class ComparisonViewsController {
    */
   @GetMapping(path = CompareAddress.SAME_PATH, produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
-  String same(ActAddress address, @Valid @ModelAttribute SameRequest asked) {
+  String same(ActAddress address, @Valid @ModelAttribute SameRequest asked, Frame frame) {
     var ends = fragments.ends(address, asked.from(), asked.to(), null);
     var started = System.nanoTime();
     var fold =
@@ -280,7 +286,7 @@ class ComparisonViewsController {
         rows.size(),
         fold.asked(),
         Duration.ofNanos(System.nanoTime() - started).toMillis());
-    return templates.comparisonNeighbours(rows, fragments.renderer(ends)).render();
+    return templates.comparisonNeighbours(frame.words(), rows, fragments.renderer(ends)).render();
   }
 
   /**

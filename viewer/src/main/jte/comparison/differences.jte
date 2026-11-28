@@ -7,6 +7,8 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import java.util.List
 @import java.util.Map
+@import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
+@param Words words
 @param DifferencesView differences
 @param OutlineView outline
 @param Map<Integer, SidenoteView> sidenotes
@@ -37,7 +39,7 @@
 </nav>
 </act-outline>
 <div class="differences">
-  @template.comparison.sidenotepieces(pieces = pieces)
+  @template.comparison.sidenotepieces(words = words, pieces = pieces)
   @template.comparison.controls(differences = differences, views = views, legend = ControlsView.legend(differences, sidenotes))
   <div class="book legal-text legal-text-consolidated">
     @for(var passage : differences.passages())
@@ -50,7 +52,7 @@
         <div class="lead">${html.element(lead.occurrence())}</div>
       @elseif(passage instanceof DifferencesView.Shown shown)
         !{var sidenote = sidenotes.get(shown.number());}
-        @template.comparison.difference(shown = shown, sidenote = sidenote, occurrence = (shown.kind().equals("deleted") ? html.deleted() : html).element(shown.folded(page)), page = page, pieces = pieces)
+        @template.comparison.difference(words = words, shown = shown, sidenote = sidenote, occurrence = (shown.kind().equals("deleted") ? html.deleted() : html).element(shown.folded(page)), page = page, pieces = pieces)
       @endif
     @endfor
   </div>

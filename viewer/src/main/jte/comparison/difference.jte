@@ -2,6 +2,8 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenotePieces
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView
+@import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
+@param Words words
 @param DifferencesView.Shown shown
 @param SidenoteView sidenote = null
 @param gg.jte.Content occurrence
@@ -15,7 +17,7 @@
      size and loads its outline or the annex itself when the reader asks (annexfold.jte). --%>
 <section class="difference difference-${shown.kind()}${sidenote != null && sidenote.attribution().corrected() ? " corrected" : ""}${sidenote != null && sidenote.prospective() != null ? " prospective" : ""}" id="difference-${shown.number()}">
   <sup class="difference-number">${shown.number()}</sup>
-  <aside class="sidenote">@template.comparison.sidenote(shown = shown, sidenote = sidenote, pieces = pieces)</aside>
+  <aside class="sidenote">@template.comparison.sidenote(words = words, shown = shown, sidenote = sidenote, pieces = pieces)</aside>
   @if(shown.annexInserted())
     @template.comparison.annexfold(shown = shown, page = page)
   @else

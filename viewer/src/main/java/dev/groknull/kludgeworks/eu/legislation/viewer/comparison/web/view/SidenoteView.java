@@ -14,11 +14,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Dates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -44,7 +46,19 @@ import org.jspecify.annotations.Nullable;
  *
  * @param attribution who made the difference: the acts that made it, or the acts of which one made
  *     it
- * @param dates when each of these acts applies, with what sets the date
+ * @param dates when each of these acts applies, with what sets the date. One line for each act. For
+ *     example:
+ *     <ul>
+ *       <li>"2017/815 · OJ L 122, 13.5.2017 · applies from 1 June 2017 · Article 2 of 2017/815"
+ *       <li>"applies from 31 December 2021 · Article 2 of 2019/103, as amended by 2020/910"
+ *       <li>"applies from 7 March 2023 · Article 79.5 of 2018/1862, on the day set by 2023/201"
+ *       <li>"2026/449 applies from more than one day: from 22 March 2026, its entry into force and
+ *           a part from 1 October 2026 · Article 2 of 2026/449 says which part from when"
+ *       <li>"Corrigendum 4 to 2017/815 corrects 2017/815 from 1 June 2017 · first in the text of 1
+ *           January 2026"
+ *     </ul>
+ *     The clause that sets the date links to EUR-Lex. The later acts that amended the clause, or
+ *     that set the day that the clause left to them, link to EUR-Lex too.
  * @param published how the acts that made the difference, or may have made it, were published, one
  *     line for each act. The hover of {@code made} lists them the same way. Null where no act is
  *     named.
@@ -54,11 +68,18 @@ import org.jspecify.annotations.Nullable;
  *     applies.
  */
 public record SidenoteView(
-    @Nullable String made,
+    @Nullable Message made,
     Attribution attribution,
-    List<Applies> dates,
+    List<Message> dates,
     @Nullable String published,
-    @Nullable String prospective) {
+    @Nullable Message prospective) {
+
+  private static final String ACT = "act";
+  private static final String ACTS = "acts";
+  private static final String DAY = "day";
+  private static final String DID = "did";
+  private static final String LINE = "line";
+  private static final String CLAUSE = "clause";
 
   public SidenoteView {
     dates = List.copyOf(dates);
@@ -94,9 +115,9 @@ public record SidenoteView(
         attribution,
         dates,
         published,
-        act.cited(notApplying.act())
-            + (day.isBefore(today) ? " did not apply yet on " : " does not apply yet on ")
-            + Dates.inWords(day));
+        Message.of(day.isBefore(today) ? "sidenote.notApplying.past" : "sidenote.notApplying")
+            .with(ACT, act.cited(notApplying.act()))
+            .with(DAY, day));
   }
 
   private static SidenoteView said(
@@ -108,32 +129,44 @@ public record SidenoteView(
     var attribution = attributed.attribution();
     var dates =
         attributed.applies().stream()
-            .map(applicability -> applies(act, applicability, language))
+            .map(applicability -> applies(act, applicability, language, true))
             .toList();
     if (attribution.steps().isEmpty()) {
       return unknown(act, attribution, dates, attributed.difference(), language);
     }
-    var chain = new ArrayList<String>();
-    var steps = attribution.steps();
-    for (var i = 0; i < steps.size(); i++) {
-      var step = steps.get(i);
-      var verb = i == 0 ? verb(step.modification()) : step.modification().word();
-      var acts = step.acts();
-      if (acts.size() == 1) {
-        chain.add(verb + " by " + names(act, acts));
-      } else if (only != null && acts.contains(only)) {
-        var others = acts.stream().filter(each -> !each.equals(only)).toList();
-        chain.add(verb + " by " + act.cited(only) + ", together with " + names(act, others));
-      } else {
-        chain.add(verb + " by " + names(act, acts) + " together");
-      }
+    Message chain = null;
+    for (var step : attribution.steps()) {
+      var did =
+          Message.of(chain == null ? "modification.first" : "modification")
+              .with("modification", step.modification());
+      var made = step(act, did, step.acts(), only);
+      chain =
+          chain == null
+              ? made
+              : Message.of("sidenote.then").with("before", chain).with("next", made);
     }
     return new SidenoteView(
-        String.join(", then ", chain),
-        attribution,
-        dates,
-        act.citations(attribution.acts(), language),
-        null);
+        chain, attribution, dates, act.citations(attribution.acts(), language), null);
+  }
+
+  /**
+   * Returns one step in words: what {@code acts} did. For example, "Replaced by 2019/103 and
+   * 2019/1583 together". Where the comparison is limited to the changes of {@code only}, and it is
+   * one of two or more acts of the step, the step names it first.
+   */
+  private static Message step(
+      Act act, Message did, List<ActIdentifier> acts, @Nullable ActIdentifier only) {
+    if (acts.size() == 1) {
+      return Message.of("sidenote.made").with(DID, did).with(ACTS, names(act, acts));
+    }
+    if (only != null && acts.contains(only)) {
+      var others = acts.stream().filter(each -> !each.equals(only)).toList();
+      return Message.of("sidenote.made.with")
+          .with(DID, did)
+          .with(ACT, act.cited(only))
+          .with(ACTS, names(act, others));
+    }
+    return Message.of("sidenote.made.together").with(DID, did).with(ACTS, names(act, acts));
   }
 
   /**
@@ -144,21 +177,20 @@ public record SidenoteView(
   private static SidenoteView unknown(
       Act act,
       Attribution attribution,
-      List<Applies> dates,
+      List<Message> dates,
       Difference difference,
       Language language) {
+    var did =
+        Message.of("modification").with("modification", difference.modificationWithoutAnAct());
     var candidates = attribution.candidates();
     if (candidates.isEmpty()) {
-      return new SidenoteView(unsaid(difference), Attribution.NONE, List.of(), null, null);
+      return new SidenoteView(
+          Message.of("sidenote.unsaid").with(DID, did), Attribution.NONE, List.of(), null, null);
     }
-    var names = candidates.stream().map(act::cited).toList();
     return new SidenoteView(
-        unsaid(difference)
-            + " It was "
-            + String.join(", ", names.subList(0, names.size() - 1))
-            + " or "
-            + names.getLast()
-            + ".",
+        Message.of("sidenote.unsaid.candidates")
+            .with(DID, did)
+            .with(ACTS, new Alternatives(names(act, candidates))),
         attribution,
         dates,
         act.citations(candidates, language),
@@ -174,42 +206,31 @@ public record SidenoteView(
    */
   private static SidenoteView appeared(
       Act act, Attributed.Appeared appeared, Difference difference) {
-    var did = verb(difference.modificationWithoutAnAct());
+    var did =
+        Message.of("modification.first")
+            .with("modification", difference.modificationWithoutAnAct());
     var consolidates = appeared.consolidates();
+    var day = appeared.version().date();
     return new SidenoteView(
-        did
-            + " in the text of "
-            + Dates.inWords(appeared.version().date())
-            + (consolidates.isEmpty() ? "" : ", which consolidates " + names(act, consolidates)),
+        consolidates.isEmpty()
+            ? Message.of("sidenote.appeared").with(DID, did).with(DAY, day)
+            : Message.of("sidenote.appeared.consolidates")
+                .with(DID, did)
+                .with(DAY, day)
+                .with(ACTS, names(act, consolidates)),
         Attribution.NONE,
         List.of(),
         null,
         null);
   }
 
-  /**
-   * Returns the words for a difference for which the data names no act: "The data does not say
-   * which act deleted this."
-   */
-  private static String unsaid(Difference difference) {
-    return "The data does not say which act "
-        + difference.modificationWithoutAnAct().word()
-        + " this.";
+  /** Returns the numbers of the acts, as the pages name them. A message shows them as a list. */
+  private static List<String> names(Act act, Collection<ActIdentifier> acts) {
+    return acts.stream().map(act::cited).toList();
   }
 
   /**
-   * Returns the numbers of the acts as a list in words. For example, "2019/103 and 2019/1583", or
-   * "2017/815, 2019/103 and 2019/1583".
-   */
-  private static String names(Act act, Collection<ActIdentifier> acts) {
-    var names = acts.stream().map(act::cited).toList();
-    return names.size() == 1
-        ? names.getFirst()
-        : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.getLast();
-  }
-
-  /**
-   * Returns {@code modification} as the first word of a sidenote. For example, "Replaced" or
+   * Returns {@code modification} as the first word of a label. For example, "Replaced" or
    * "Corrected".
    */
   static String verb(Modification modification) {
@@ -218,215 +239,174 @@ public record SidenoteView(
   }
 
   /**
-   * Returns {@code applicability} as the date line of the sidenote says it. For example, "2017/815
-   * · OJ L 122, 13.5.2017 · applies from 1 June 2017 · Article 2 of 2017/815", or "Corrigendum 4 to
-   * 2017/815 corrects 2017/815 from 1 June 2017 · first in the text of 1 January 2026".
+   * Returns {@code applicability} as the date line of the sidenote says it.
+   *
+   * @param named whether the line starts with the act. It does not where the line before names the
+   *     act already.
    */
-  private static Applies applies(Act act, Applicability applicability, Language language) {
+  private static Message applies(
+      Act act, Applicability applicability, Language language, boolean named) {
     return switch (applicability) {
-      case Applicability.Corrects corrects ->
-          new Applies(
-              corrects.act().cited()
-                  + " corrects "
-                  + act.cited(corrects.corrected())
-                  + (corrects.from() == null ? "" : " from " + Dates.inWords(corrects.from()))
-                  + (corrects.firstIn() == null
-                      ? ""
-                      : " · first in the text of " + Dates.inWords(corrects.firstIn())),
-              "",
-              null,
-              List.of(),
-              List.of(),
-              "");
+      case Applicability.Corrects corrects -> corrects(act, corrects, named);
       case Applicability.Applies applies -> {
-        var name = named(act, applies.act());
-        var dates = applies.applying().dates();
-        yield switch (applies.applying()) {
-          case Applying.SetBy _ ->
-              applies(act, name + " applies from a date set in", applies, language, "");
-          case Applying.From from ->
-              applies(
-                  act,
-                  name
-                      + " applies from "
-                      + Dates.inWords(from.day())
-                      + sourceNote(dates, from.day())
-                      + (from.entryIntoForce() ? ", its entry into force" : ""),
-                  applies,
-                  language,
-                  "");
-          case Applying.InForce inForce ->
-              applies(
-                  act,
-                  name
-                      + " in force from "
-                      + Dates.inWords(inForce.day())
-                      + sourceNote(dates, inForce.day()),
-                  applies,
-                  language,
-                  "");
-          case Applying.FromMoreThanOneDay parts ->
-              applies(
-                  act,
-                  name
-                      + " applies from more than one day: "
-                      + parts.starts().stream()
-                          .map(part -> part(part, dates))
-                          .collect(Collectors.joining("; ")),
-                  applies,
-                  language,
-                  " says which part from when");
-        };
+        var when = when(applies.applying());
+        var line =
+            named
+                ? Message.of("sidenote.named")
+                    .with("who", named(act, applies.act()))
+                    .with("when", when)
+                : when;
+        yield clause(act, applies, language)
+            .map(clause ->
+                Message.of(
+                        applies.applying() instanceof Applying.SetBy
+                            ? "sidenote.clause.setIn"
+                            : "sidenote.clause")
+                    .with(LINE, line)
+                    .with(CLAUSE, clause))
+            .orElse(line);
+      }
+    };
+  }
+
+  /**
+   * Returns the date line of a corrigendum. For example, "Corrigendum 4 to 2017/815 corrects
+   * 2017/815 from 1 June 2017 · first in the text of 1 January 2026".
+   */
+  private static Message corrects(Act act, Applicability.Corrects corrects, boolean named) {
+    var key = named ? "sidenote.corrects" : "sidenote.corrects.unnamed";
+    var from = corrects.from();
+    var line =
+        (from == null ? Message.of(key) : Message.of(key + ".from").with(DAY, from))
+            .with(ACT, corrects.act().cited())
+            .with("corrected", act.cited(corrects.corrected()));
+    var firstIn = corrects.firstIn();
+    return firstIn == null
+        ? line
+        : Message.of("sidenote.corrects.firstIn").with(LINE, line).with(DAY, firstIn);
+  }
+
+  /** Returns when an act applies, without the act. For example, "applies from 1 June 2017". */
+  private static Message when(Applying applying) {
+    var dates = applying.dates();
+    return switch (applying) {
+      case Applying.SetBy _ -> Message.of("sidenote.when.setBy");
+      case Applying.From from ->
+          Message.of(from.entryIntoForce() ? "sidenote.when.from.entry" : "sidenote.when.from")
+              .with(DAY, day(from.day(), dates));
+      case Applying.InForce inForce ->
+          Message.of("sidenote.when.inForce").with(DAY, day(inForce.day(), dates));
+      case Applying.FromMoreThanOneDay parts -> {
+        yield Message.of("sidenote.when.parts")
+            .with("parts", parts.starts().stream().map(start -> part(start, dates)).toList());
       }
     };
   }
 
   /** Returns a part in words. For example, "a part from 1 October 2026". */
-  private static String part(Applying.Start part, List<ActDate> dates) {
-    var from = "from " + Dates.inWords(part.day()) + sourceNote(dates, part.day());
-    return part.entryIntoForce()
-        ? from + ", its entry into force"
-        : part.forPart() ? "a part " + from : from;
+  private static Message part(Applying.Start part, List<ActDate> dates) {
+    var key =
+        part.entryIntoForce()
+            ? "sidenote.part.entry"
+            : part.forPart() ? "sidenote.part.part" : "sidenote.part";
+    return Message.of(key).with(DAY, day(part.day(), dates));
   }
 
-  private static String sourceNote(List<ActDate> dates, LocalDate day) {
-    return ActDate.Source.on(dates, day)
-        .map(source ->
-            switch (source) {
-              case CELLAR -> "";
-              case CLAUSE_AND_JOURNAL -> " (from the Official Journal)";
-              case TEXT -> " (from the enacted text)";
-              case NOT_CONFIRMED -> " (the sources do not agree)";
-            })
-        .orElse("");
-  }
-
-  private static Applies applies(
-      Act act, String when, Applicability.Applies applies, Language language, String after) {
-    var amending = applies.act();
-    var clause =
-        applies.clause().isEmpty()
-            ? null
-            : new Link(
-                applies.clause().stream()
-                        .map(ActDate.Provision::cited)
-                        .collect(Collectors.joining(", "))
-                    + " of "
-                    + act.cited(amending),
-                act.eurLex(amending, language).toString(),
-                null);
-    return new Applies(
-        when,
-        when.endsWith(" in") ? " " : " · ",
-        clause,
-        links(act, applies.amendedBy(), language),
-        links(act, applies.setBy(), language),
-        clause == null ? "" : after);
+  /** Returns {@code day} with the note of its source: the least certain source of its dates. */
+  private static Message day(LocalDate day, List<ActDate> dates) {
+    return Message.of("date.sourced")
+        .with(DAY, day)
+        .with("source", ActDate.Source.on(dates, day).orElse(ActDate.Source.CELLAR));
   }
 
   /**
-   * Returns {@code acts} as links to EUR-Lex, each named as the pages name it, with its citation
-   * for the hover. For example, "2023/201", and "2023/201: Commission Implementing Decision (EU)
+   * Returns the clause that sets the dates of an act, linked to EUR-Lex, with the later acts that
+   * amended it and those that set the day that it left to them. Returns empty where the data names
+   * no provision. For example, "Article 2 of 2019/103, as amended by 2020/910".
+   */
+  private static Optional<Message> clause(
+      Act act, Applicability.Applies applies, Language language) {
+    if (applies.clause().isEmpty()) {
+      return Optional.empty();
+    }
+    var amending = applies.act();
+    Message clause =
+        Message.of("sidenote.clause.link")
+            .with(
+                CLAUSE,
+                Link.saying(
+                        act.eurLex(amending, language).toString(),
+                        Message.of(CLAUSE)
+                            .with(
+                                "provisions",
+                                applies.clause().stream()
+                                    .map(ActDate.Provision::cited)
+                                    .collect(Collectors.joining(", ")))
+                            .with(ACT, act.cited(amending)))
+                    .toEurLex());
+    for (var each : applies.amendedBy()) {
+      clause =
+          Message.of("sidenote.clause.amendedBy")
+              .with(CLAUSE, clause)
+              .with(ACT, link(act, each, language));
+    }
+    for (var each : applies.setBy()) {
+      clause =
+          Message.of("sidenote.clause.setBy")
+              .with(CLAUSE, clause)
+              .with(ACT, link(act, each, language));
+    }
+    return Optional.of(
+        applies.applying() instanceof Applying.FromMoreThanOneDay
+            ? Message.of("sidenote.clause.parts").with(CLAUSE, clause)
+            : clause);
+  }
+
+  /**
+   * Returns {@code each} as a link to EUR-Lex, named as the pages name it, with its citation for
+   * the hover. For example, "2023/201", and "2023/201: Commission Implementing Decision (EU)
    * 2023/201 of 30 January 2023 … · OJ L 27, 31.1.2023".
    */
-  private static List<Link> links(Act act, List<ActIdentifier> acts, Language language) {
-    return acts.stream()
-        .map(each ->
-            new Link(
-                act.cited(each),
-                act.eurLex(each, language).toString(),
-                act.citation(each, language)))
-        .toList();
+  private static Link link(Act act, ActIdentifier each, Language language) {
+    return Link.naming(act.eurLex(each, language).toString(), act.cited(each))
+        .toEurLex()
+        .titled(act.citation(each, language));
   }
 
   /**
    * Returns how a date line names {@code amending}: its number, then its OJ reference where the
    * catalogue has it. For example, "2026/449 · OJ L, 2026/449, 2.3.2026 ·".
    */
-  private static String named(Act act, ActIdentifier amending) {
-    return act.cited(amending)
-        + act.publication(amending)
-            .map(Publication::journal)
-            .map(journal -> " · " + journal.reference() + " ·")
-            .orElse("");
+  private static Message named(Act act, ActIdentifier amending) {
+    var cited = act.cited(amending);
+    return act.publication(amending)
+        .map(Publication::journal)
+        .map(journal ->
+            Message.of("sidenote.act.journal")
+                .with(ACT, cited)
+                .with("journal", journal.reference()))
+        .orElseGet(() -> Message.of("sidenote.act").with(ACT, cited));
   }
-
-  /**
-   * When an act applies, as the sidenote says it. For example, "applies from 31 December 2021 ·
-   * Article 2 of 2019/103, as amended by 2020/910", or "applies from 7 March 2023 · Article 79.5 of
-   * 2018/1862, on the day set by 2023/201".
-   *
-   * @param when when the act applies. For example, "applies from 1 October 2026", or "2026/449
-   *     applies from more than one day: from 22 March 2026, its entry into force; a part from 1
-   *     October 2026".
-   * @param between what goes between {@code when} and the clause. This is a dot, or a space after
-   *     "set in".
-   * @param clause the clause that sets the date, linked to EUR-Lex. For example, "Article 2 of
-   *     2026/449". Null where Cellar does not say.
-   * @param amendedBy the later acts that amended the clause, linked to EUR-Lex. For example,
-   *     2020/910.
-   * @param setBy the later acts that set the day that the clause left to them, linked to EUR-Lex.
-   *     For example, 2023/201.
-   * @param after what follows the clause. For parts, this is "says which part from when".
-   */
-  public record Applies(
-      String when,
-      String between,
-      @Nullable Link clause,
-      List<Link> amendedBy,
-      List<Link> setBy,
-      String after) {
-    public Applies {
-      amendedBy = List.copyOf(amendedBy);
-      setBy = List.copyOf(setBy);
-    }
-  }
-
-  /**
-   * A link, with its words, its address, and the words of its hover.
-   *
-   * @param title the words of the hover, for example how the act was published. Null for none.
-   */
-  public record Link(String label, String href, @Nullable String title) {}
 
   /**
    * Returns the history of a provision that is the same in both texts, as the Synopsis shows it
    * beside the provision: what last made it as it is, {@code last} ({@link LastChange#of}), in
-   * words.
+   * words. The date line does not name the act, because the line before names it already. For
+   * example, "Last changed by 2019/103 (replaced) · applies from 1 February 2019".
    */
   public static History history(Act act, LastChange last, Language language) {
     return switch (last) {
       case LastChange.Original(var applicability) ->
           new History(
-              "As in the original act",
-              applicability == null
-                  ? null
-                  : unnamed(applies(act, applicability, language), act, act.id()));
+              Message.of("sidenote.history.original"),
+              applicability == null ? null : applies(act, applicability, language, false));
       case LastChange.ByAct(var each, var modification, var applicability) ->
           new History(
-              "Last changed by " + act.cited(each) + " (" + modification.word() + ")",
-              applicability == null
-                  ? null
-                  : unnamed(applies(act, applicability, language), act, each));
+              Message.of("sidenote.history.byAct")
+                  .with(ACT, act.cited(each))
+                  .with(DID, Message.of("modification").with("modification", modification)),
+              applicability == null ? null : applies(act, applicability, language, false));
     };
-  }
-
-  /**
-   * Returns {@code applies} without the act at the start of its date line, because the line before
-   * names the act already. For example, "Last changed by 2019/103 (replaced) · applies from 1
-   * February 2019".
-   */
-  private static Applies unnamed(Applies applies, Act act, ActIdentifier named) {
-    var name = named(act, named) + " ";
-    return applies.when().startsWith(name)
-        ? new Applies(
-            applies.when().substring(name.length()),
-            applies.between(),
-            applies.clause(),
-            applies.amendedBy(),
-            applies.setBy(),
-            applies.after())
-        : applies;
   }
 
   /**
@@ -437,5 +417,5 @@ public record SidenoteView(
    *     (replaced)" or "As in the original act".
    * @param applies when that change applies, with what sets the date. Null where nothing says.
    */
-  public record History(String said, @Nullable Applies applies) {}
+  public record History(Message said, @Nullable Message applies) {}
 }

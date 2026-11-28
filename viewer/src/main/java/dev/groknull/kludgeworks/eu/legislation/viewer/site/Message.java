@@ -24,6 +24,7 @@ import org.jspecify.annotations.Nullable;
  *   <li>a {@link Link}
  *   <li>another message
  *   <li>a list of these, which shows as a list in words: "a, b and c"
+ *   <li>{@link Alternatives}, a list of these that shows with "or": "a, b or c"
  * </ul>
  *
  * @param key the key of the message in the bundles

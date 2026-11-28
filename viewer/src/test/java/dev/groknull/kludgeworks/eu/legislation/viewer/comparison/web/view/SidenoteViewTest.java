@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.tuple;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
@@ -17,15 +16,18 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView.Link;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
+import gg.jte.output.StringOutput;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
+import org.jsoup.Jsoup;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -62,19 +64,19 @@ class SidenoteViewTest {
 
     var sidenote = sidenote(step(Modification.REPLACED, A2026_449), applies);
 
-    assertThat(sidenote.made()).isEqualTo("Replaced by 2026/449");
+    assertThat(text(sidenote.made())).isEqualTo("Replaced by 2026/449");
     var line = sidenote.dates().getFirst();
-    assertThat(line.when())
+    assertThat(text(line))
         .isEqualTo(
             "2026/449 · OJ L, 2026/449, 2.3.2026 · applies from more than one day: from 22 March"
-                + " 2026, its entry into force; a part from 1 October 2026");
-    assertThat(line.clause())
-        .isEqualTo(
-            new Link(
-                "Article 2 of 2026/449",
-                "https://eur-lex.europa.eu/eli/reg_impl/2026/449/oj/eng",
-                null));
-    assertThat(line.after()).isEqualTo(" says which part from when");
+                + " 2026, its entry into force and a part from 1 October 2026 · Article 2 of"
+                + " 2026/449 says which part from when");
+    // The clause leaves the viewer: it has the arrow, and the words for a reader who cannot see it.
+    assertThat(html(line))
+        .contains(
+            "<a href=\"https://eur-lex.europa.eu/eli/reg_impl/2026/449/oj/eng\" rel=\"external\">"
+                + "Article 2 of 2026/449<span aria-hidden=\"true\"> ↗</span>"
+                + "<span class=\"visually-hidden\"> (opens EUR-Lex)</span></a>");
   }
 
   @Test
@@ -104,10 +106,10 @@ class SidenoteViewTest {
                 List.of(article("2")),
                 List.of(),
                 List.of()));
-    assertThat(oneDay.dates().getFirst().when())
+    assertThat(text(oneDay.dates().getFirst()))
         .isEqualTo(
             "2026/449 · OJ L, 2026/449, 2.3.2026 · applies from 22 March 2026"
-                + " (from the Official Journal), its entry into force");
+                + " (from the Official Journal), its entry into force · Article 2 of 2026/449");
 
     var twoDays =
         sidenote(
@@ -123,11 +125,12 @@ class SidenoteViewTest {
                 List.of(article("2")),
                 List.of(),
                 List.of()));
-    assertThat(twoDays.dates().getFirst().when())
+    assertThat(text(twoDays.dates().getFirst()))
         .isEqualTo(
             "2026/449 · OJ L, 2026/449, 2.3.2026 · applies from more than one day: from 22 March"
-                + " 2026 (from the Official Journal), its entry into force; a part from 1 October"
-                + " 2026 (the sources do not agree)");
+                + " 2026 (from the Official Journal), its entry into force and a part from 1"
+                + " October 2026 (the sources do not agree) · Article 2 of 2026/449 says which"
+                + " part from when");
   }
 
   @Test
@@ -139,9 +142,9 @@ class SidenoteViewTest {
 
     var sidenote = sidenote(step(Modification.CORRECTED, corrigendum), corrects);
 
-    assertThat(sidenote.made()).isEqualTo("Corrected by Corrigendum 1 to 2019/103");
+    assertThat(text(sidenote.made())).isEqualTo("Corrected by Corrigendum 1 to 2019/103");
     assertThat(sidenote.dates())
-        .extracting(SidenoteView.Applies::when)
+        .extracting(SidenoteViewTest::text)
         .containsExactly(
             "Corrigendum 1 to 2019/103 corrects 2019/103 from 31 December 2021 · first in the text"
                 + " of 31 December 2021");
@@ -154,16 +157,12 @@ class SidenoteViewTest {
             step(Modification.REPLACED, A2017_815),
             from(A2017_815, LocalDate.of(2017, 6, 1), false, List.of()));
 
-    assertThat(sidenote.made()).isEqualTo("Replaced by 2017/815");
+    assertThat(text(sidenote.made())).isEqualTo("Replaced by 2017/815");
     assertThat(sidenote.dates())
         .singleElement()
-        .satisfies(line -> {
-          assertThat(line.when())
-              .isEqualTo("2017/815 · OJ L 122, 13.5.2017 · applies from 1 June 2017");
-          assertThat(line.between()).isEqualTo(" · ");
-          assertThat(line.clause()).extracting(Link::label).isEqualTo("Article 2 of 2017/815");
-          assertThat(line.after()).isEmpty();
-        });
+        .extracting(SidenoteViewTest::text)
+        .isEqualTo(
+            "2017/815 · OJ L 122, 13.5.2017 · applies from 1 June 2017 · Article 2 of 2017/815");
   }
 
   @Test
@@ -173,17 +172,16 @@ class SidenoteViewTest {
             step(Modification.INSERTED, A2019_1583),
             from(A2019_1583, LocalDate.of(2021, 12, 31), true, List.of(A2020_910)));
 
-    assertThat(sidenote.made()).isEqualTo("Inserted by 2019/1583");
+    assertThat(text(sidenote.made())).isEqualTo("Inserted by 2019/1583");
     var line = sidenote.dates().getFirst();
-    assertThat(line.when())
+    assertThat(text(line))
         .isEqualTo(
             "2019/1583 · OJ L 246, 26.9.2019 · applies from 31 December 2021, its entry into"
-                + " force");
-    assertThat(line.amendedBy())
-        .extracting(Link::label, Link::href)
-        .containsExactly(
-            tuple("2020/910", "https://eur-lex.europa.eu/eli/reg_impl/2020/910/oj/eng"));
-    assertThat(line.amendedBy().getFirst().title())
+                + " force · Article 2 of 2019/1583, as amended by 2020/910");
+    var amendedBy = links(line).getLast();
+    assertThat(amendedBy.attr("href"))
+        .isEqualTo("https://eur-lex.europa.eu/eli/reg_impl/2020/910/oj/eng");
+    assertThat(amendedBy.attr("title"))
         .startsWith("2020/910: Commission Implementing Regulation (EU) 2020/910");
   }
 
@@ -215,10 +213,11 @@ class SidenoteViewTest {
             .dates()
             .getFirst();
 
-    assertThat(line.amendedBy()).isEmpty();
-    var set = line.setBy().getFirst();
-    assertThat(set.label()).isEqualTo("2026/2284");
-    assertThat(set.title())
+    assertThat(text(line))
+        .isEqualTo(
+            "2022/1190 · OJ L 185, 12.7.2022 · applies from 15 October 2026 · Article 2 of"
+                + " 2022/1190, on the day set by 2026/2284");
+    assertThat(links(line).getLast().attr("title"))
         .startsWith("2026/2284: Commission Implementing Decision (EU) 2026/2284 of 15")
         .contains("setting the date from which Member States")
         .contains(" · OJ L");
@@ -232,7 +231,7 @@ class SidenoteViewTest {
 
     var line = sidenote(step(Modification.REPLACED, A2019_413), setBy).dates().getFirst();
 
-    assertThat(line.when() + line.between() + Objects.requireNonNull(line.clause()).label())
+    assertThat(text(line))
         .isEqualTo(
             "2019/413 · OJ L 73, 15.3.2019 · applies from a date set in Article 3 of 2019/413");
   }
@@ -246,7 +245,7 @@ class SidenoteViewTest {
                 step(Modification.AMENDED, new ActIdentifier("32022R0421")),
                 step(Modification.AMENDED, new ActIdentifier("32025R0920"))));
 
-    assertThat(sidenote(attribution, null).made())
+    assertThat(text(sidenote(attribution, null).made()))
         .isEqualTo("Inserted by 2019/413, then amended by 2022/421, then amended by 2025/920");
   }
 
@@ -255,9 +254,9 @@ class SidenoteViewTest {
     var attribution =
         Attribution.inSteps(List.of(step(Modification.REPLACED, A2019_103, A2019_1583)));
 
-    assertThat(sidenote(attribution, null).made())
+    assertThat(text(sidenote(attribution, null).made()))
         .isEqualTo("Replaced by 2019/103 and 2019/1583 together");
-    assertThat(sidenote(attribution, A2019_1583).made())
+    assertThat(text(sidenote(attribution, A2019_1583).made()))
         .isEqualTo("Replaced by 2019/1583, together with 2019/103");
   }
 
@@ -266,7 +265,7 @@ class SidenoteViewTest {
     var attribution =
         Attribution.inSteps(List.of(step(Modification.REPLACED, A2017_815, A2019_103, A2019_1583)));
 
-    assertThat(sidenote(attribution, null).made())
+    assertThat(text(sidenote(attribution, null).made()))
         .isEqualTo("Replaced by 2017/815, 2019/103 and 2019/1583 together");
   }
 
@@ -281,7 +280,7 @@ class SidenoteViewTest {
             Language.ENG);
 
     // The line is never empty. It says that no act is named.
-    assertThat(sidenote.made()).isEqualTo("The data does not say which act amended this.");
+    assertThat(text(sidenote.made())).isEqualTo("The data does not say which act amended this.");
     assertThat(sidenote.dates()).isEmpty();
   }
 
@@ -297,7 +296,7 @@ class SidenoteViewTest {
             TODAY,
             Language.ENG);
 
-    assertThat(sidenote.made())
+    assertThat(text(sidenote.made()))
         .isEqualTo(
             "The data does not say which act amended this. It was 2019/103, 2019/1583 or"
                 + " 2020/910.");
@@ -317,7 +316,7 @@ class SidenoteViewTest {
 
     var sidenote = SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG);
 
-    assertThat(sidenote.made())
+    assertThat(text(sidenote.made()))
         .isEqualTo(
             "Deleted in the text of 22 March 2026, which consolidates 2026/449 and Corrigendum 1"
                 + " to 2026/449");
@@ -334,7 +333,7 @@ class SidenoteViewTest {
             new Attributed.Appeared(version("02015R1998-20260322"), List.of()),
             null);
 
-    assertThat(SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG).made())
+    assertThat(text(SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG).made()))
         .isEqualTo("Amended in the text of 22 March 2026");
   }
 
@@ -360,8 +359,10 @@ class SidenoteViewTest {
             TODAY,
             Language.ENG);
 
-    assertThat(later.prospective()).isEqualTo("2026/449 does not apply yet on 1 December 2026");
-    assertThat(earlier.prospective()).isEqualTo("2026/449 did not apply yet on 1 October 2026");
+    assertThat(text(later.prospective()))
+        .isEqualTo("2026/449 does not apply yet on 1 December 2026");
+    assertThat(text(earlier.prospective()))
+        .isEqualTo("2026/449 did not apply yet on 1 October 2026");
     assertThat(SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG).prospective())
         .isNull();
   }
@@ -432,5 +433,24 @@ class SidenoteViewTest {
         .filter(v -> v.celex().equals(celex))
         .findFirst()
         .orElseThrow();
+  }
+
+  /** Returns {@code message} as the page says it, without the arrow of a link that leaves. */
+  private static String text(@Nullable Message message) {
+    var said = Jsoup.parseBodyFragment(html(message));
+    said.select("a > span").remove();
+    return said.text();
+  }
+
+  /** Returns the links of {@code message}, in their order. */
+  private static List<org.jsoup.nodes.Element> links(Message message) {
+    return Jsoup.parseBodyFragment(html(message)).select("a");
+  }
+
+  private static String html(@Nullable Message message) {
+    assertThat(message).isNotNull();
+    var out = new StringOutput();
+    Words.in(Locale.UK).say(message).writeTo(out);
+    return out.toString();
   }
 }

@@ -131,7 +131,7 @@ with "as amended by". A later act that set a day that the clause left to it foll
 | --- | --- |
 | One day | "2017/815 · OJ L 122, 13.5.2017 · applies from 1 June 2017 · Article 2 of 2017/815" |
 | Only its entry into force | "2019/1583 · OJ L 246, 26.9.2019 · applies from 31 December 2021, its entry into force · Article 2 of 2019/1583, as amended by 2020/910" |
-| From more than one day | "2026/449 · OJ L, 2026/449, 2.3.2026 · applies from more than one day: from 22 March 2026, its entry into force; a part from 1 October 2026 · Article 2 of 2026/449 says which part from when" |
+| From more than one day | "2026/449 · OJ L, 2026/449, 2.3.2026 · applies from more than one day: from 22 March 2026, its entry into force and a part from 1 October 2026 · Article 2 of 2026/449 says which part from when" |
 | A clause sets the day | "2019/413 · OJ L 73, 15.3.2019 · applies from a date set in Article 3 of 2019/413" |
 | A later act set the day that the clause left to it | "… applies from 15 October 2026 · Article 2 of 2022/1190, on the day set by 2026/2284" |
 | A directive in force | "Dir. 2002/73/EC · OJ L 269, 5.10.2002 · in force from 5 October 2002 · Article 3 of Dir. 2002/73/EC" |

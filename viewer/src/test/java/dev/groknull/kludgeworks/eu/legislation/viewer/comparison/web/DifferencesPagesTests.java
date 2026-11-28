@@ -85,9 +85,9 @@ class DifferencesPagesTests {
     assertThat(sidenote.select(".made").text()).isEqualTo("Replaced by 2026/449");
     assertThat(sidenote.select(".applies").text())
         .isEqualTo(
-            "2026/449 applies from more than one day: from 22 March 2026, its entry into force; a"
-                + " part from 1 October 2026 · Article 2 of 2026/449 ↗ (opens EUR-Lex) says which"
-                + " part from when");
+            "2026/449 applies from more than one day: from 22 March 2026, its entry into force and"
+                + " a part from 1 October 2026 · Article 2 of 2026/449 ↗ (opens EUR-Lex) says"
+                + " which part from when");
     assertThat(sidenote.select(".applies a").attr("href"))
         .isEqualTo("https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R0449");
     assertThat(sidenote.select(".before")).isEmpty();

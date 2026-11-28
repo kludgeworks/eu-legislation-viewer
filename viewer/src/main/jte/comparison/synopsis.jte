@@ -8,6 +8,8 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 @import java.util.List
 @import java.util.Map
+@import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
+@param Words words
 @param DifferencesView differences
 @param OutlineView outline
 @param Map<Integer, SidenoteView> sidenotes
@@ -45,7 +47,7 @@
 </nav>
 </act-outline>
 <div class="differences synopsis">
-  @template.comparison.sidenotepieces(pieces = pieces)
+  @template.comparison.sidenotepieces(words = words, pieces = pieces)
   @template.comparison.controls(differences = differences, views = views, legend = ControlsView.legend(differences, sidenotes))
   <div class="ledger legal-text legal-text-consolidated" role="table" aria-label="The two texts, aligned by provision">
     <div class="ledger-head" role="row"><div role="columnheader">Provision</div><div role="columnheader">From<span class="day">the law on ${from}</span></div><div role="columnheader">To<span class="day">the law on ${to}</span></div><div role="columnheader">What changed it</div></div>
@@ -53,7 +55,7 @@
       @if(passage instanceof DifferencesView.Fold fold && fold.beside().stream().allMatch(occurrence -> neighbours.containsKey(occurrence.eId())))
         !{var between = fold.between();}
         @for(var each : fold.beside())
-          @template.comparison.neighbour(occurrence = each, element = neighbours.get(each.eId()), history = histories.get(each.eId()), html = html)
+          @template.comparison.neighbour(words = words, occurrence = each, element = neighbours.get(each.eId()), history = histories.get(each.eId()), html = html)
           @if(between != null && each == fold.beside().getFirst())
             @template.comparison.ledgerfold(fold = between, same = same)
           @endif
@@ -70,7 +72,7 @@
           <div class="from" role="cell">@if(shown.kind().equals("inserted"))<p class="absent">Not in the text on this day</p>@else${occurrence}@endif</div>
           <div class="to" role="cell">@if(shown.kind().equals("deleted"))<p class="absent">Not in the text on this day</p>@elseif(shown.annexInserted())@template.comparison.annexfold(shown = shown, page = page)@else${occurrence}@endif</div>
           <div class="what" role="cell">
-            @template.comparison.sidenote(shown = shown, sidenote = sidenote, pieces = pieces, named = false)
+            @template.comparison.sidenote(words = words, shown = shown, sidenote = sidenote, pieces = pieces, named = false)
             <nav class="moves" aria-label="Differences">@if(shown.number() > 1)<a href="#difference-${shown.number() - 1}" aria-label="Previous difference">↑</a>@else<span aria-hidden="true">↑</span>@endif@if(shown.number() < total)<a href="#difference-${shown.number() + 1}" aria-label="Next difference">↓</a>@else<span aria-hidden="true">↓</span>@endif</nav>
           </div>
         </div>

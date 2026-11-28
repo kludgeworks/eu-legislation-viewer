@@ -7,12 +7,23 @@ import org.jspecify.annotations.Nullable;
  * A link as an argument of a {@link Message}: where it goes and what it says. It says a message, or
  * a string of data such as the number of an act.
  *
+ * <p>A link that leaves the viewer says where it opens ({@link #opening}). The page shows an arrow
+ * after it, and the words for a reader who does not see the arrow.
+ *
  * @param href the address
  * @param says what the link says, as a message. Null if it says {@code data}.
  * @param data what the link says, as data. Null if it says {@code says}.
+ * @param opens where the link opens, for a link that leaves the viewer. For example, "(opens
+ *     EUR-Lex)". Null for a link to a page of the viewer.
+ * @param title the words of the hover, as data. For example, how an act was published. Null for
+ *     none.
  */
-public record Link(String href, @Nullable Message says, @Nullable String data) {
-
+public record Link(
+    String href,
+    @Nullable Message says,
+    @Nullable String data,
+    @Nullable Message opens,
+    @Nullable String title) {
   public Link {
     if ((says == null) == (data == null)) {
       throw new IllegalArgumentException("A link says a message or data, and not the two");
@@ -21,11 +32,26 @@ public record Link(String href, @Nullable Message says, @Nullable String data) {
 
   /** Returns a link to {@code href} that says {@code message}. */
   public static Link saying(String href, Message message) {
-    return new Link(href, message, null);
+    return new Link(href, message, null, null, null);
   }
 
   /** Returns a link to {@code href} that shows {@code data} as it is. */
   public static Link naming(String href, String data) {
-    return new Link(href, null, data);
+    return new Link(href, null, data, null, null);
+  }
+
+  /** Returns this link as a link that leaves the viewer and opens EUR-Lex. */
+  public Link toEurLex() {
+    return opening(Message.of("journal.opens"));
+  }
+
+  /** Returns this link as a link that leaves the viewer, with {@code where} it opens. */
+  public Link opening(Message where) {
+    return new Link(href, says, data, where, title);
+  }
+
+  /** Returns this link with {@code hover} as the words of its hover, or with none for null. */
+  public Link titled(@Nullable String hover) {
+    return new Link(href, says, data, opens, hover);
   }
 }
