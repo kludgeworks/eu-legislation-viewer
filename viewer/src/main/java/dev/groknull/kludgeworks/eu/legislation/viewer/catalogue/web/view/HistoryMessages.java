@@ -104,13 +104,7 @@ final class HistoryMessages {
   /** Returns {@code day} with the clause of the act that sets its dates on that day, if any. */
   private static Message dated(History history, LocalDate day) {
     var on = history.dates().stream().filter(date -> day.equals(date.date())).toList();
-    return dated(day, clause(on, history.reference().act()));
-  }
-
-  private static Message dated(LocalDate day, @Nullable Message clause) {
-    return clause == null
-        ? Message.of("date.plain").with(DAY, day)
-        : Message.of("date.clause").with(DAY, day).with(CLAUSE, clause);
+    return Dated.day(day, on, clause(on, history.reference().act()));
   }
 
   /**
@@ -140,9 +134,11 @@ final class HistoryMessages {
     }
     var clause = clause(applying.dates(), act);
     return switch (applying) {
-      case Applying.From from -> Message.of("act.dates.from").with(FROM, dated(from.day(), clause));
+      case Applying.From from ->
+          Message.of("act.dates.from").with(FROM, Dated.day(from.day(), from.dates(), clause));
       case Applying.FromMoreThanOneDay parts -> {
-        var days = parts.starts().stream().map(Applying.Start::day).toList();
+        var days =
+            parts.starts().stream().map(start -> Dated.day(start.day(), parts.dates())).toList();
         yield clause == null
             ? Message.of("act.dates.days").with("days", days)
             : Message.of("act.dates.days.clause").with("days", days).with(CLAUSE, clause);
@@ -152,7 +148,8 @@ final class HistoryMessages {
               ? Message.of("act.dates.setBy.none")
               : Message.of("act.dates.setBy").with(CLAUSE, clause);
       case Applying.InForce inForce ->
-          Message.of("act.dates.inForce").with(FROM, dated(inForce.day(), clause));
+          Message.of("act.dates.inForce")
+              .with(FROM, Dated.day(inForce.day(), inForce.dates(), clause));
     };
   }
 

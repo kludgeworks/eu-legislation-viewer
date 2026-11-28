@@ -92,11 +92,11 @@ class WordingTest {
     assertThat(Wording.dates(PHASED, parts))
         .isEqualTo(
             "Applies from more than one day: 1 August 2022 (from the Official Journal) and 15"
-                + " October 2026 (not confirmed) · Article 2 of 2022/1190");
+                + " October 2026 (the sources do not agree) · Article 2 of 2022/1190");
     assertThat(Wording.unknown(PHASED, parts))
         .isEqualTo(
             "The data does not say from which of these days this change applies: 1 August 2022"
-                + " (from the Official Journal) or 15 October 2026 (not confirmed) · Article 2 of"
-                + " 2022/1190");
+                + " (from the Official Journal) or 15 October 2026 (the sources do not agree) ·"
+                + " Article 2 of 2022/1190");
   }
 }

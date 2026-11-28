@@ -74,10 +74,7 @@ final class ChangeMessages {
   private static Message dated(Act act, ActIdentifier amending, LocalDate day) {
     var on =
         act.dates().datesOf(amending).stream().filter(date -> day.equals(date.date())).toList();
-    var clause = HistoryMessages.clause(on, amending);
-    return clause == null
-        ? Message.of("date.plain").with("day", day)
-        : Message.of("date.clause").with("day", day).with("clause", clause);
+    return Dated.day(day, on, HistoryMessages.clause(on, amending));
   }
 
   /** Returns why the data does not tell whether the change applies, or null for a day set later. */

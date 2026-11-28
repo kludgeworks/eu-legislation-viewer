@@ -502,6 +502,9 @@ class ApiComparisonController {
    * @param day the day. For more than one day, the first day from which a part applies. Null for
    *     {@code setBy}.
    * @param entryIntoForce whether {@code day} is only its entry into force
+   * @param source which source gave {@code day}: {@code cellar}, {@code clause_and_journal}, {@code
+   *     text} or {@code not_confirmed}. If two or more dates of the act have the day, the least
+   *     certain of their sources. Null if no date of the act has the day.
    * @param starts each day from which a part applies, for {@code fromMoreThanOneDay}. Else empty.
    * @param clause the provisions of the act that set its dates. For example, {@code Article 2}.
    *     Empty where Cellar does not say.
@@ -515,6 +518,7 @@ class ApiComparisonController {
       String when,
       @Nullable LocalDate day,
       boolean entryIntoForce,
+      @Nullable String source,
       List<StartModel> starts,
       List<String> clause,
       List<String> amendedBy,
@@ -533,6 +537,7 @@ class ApiComparisonController {
       var amendedBy = applies.amendedBy().stream().map(ActIdentifier::celex).toList();
       var setBy = applies.setBy().stream().map(ActIdentifier::celex).toList();
       var act = applies.act().celex();
+      var dates = applies.applying().dates();
       return switch (applies.applying()) {
         case Applying.From from ->
             new AppliesModel(
@@ -541,6 +546,7 @@ class ApiComparisonController {
                 "from",
                 from.day(),
                 from.entryIntoForce(),
+                source(dates, from.day()),
                 List.of(),
                 clause,
                 amendedBy,
@@ -552,19 +558,39 @@ class ApiComparisonController {
                 "fromMoreThanOneDay",
                 parts.first(),
                 false,
+                source(dates, parts.first()),
                 parts.starts().stream()
-                    .map(each -> new StartModel(each.day(), each.entryIntoForce(), each.forPart()))
+                    .map(each ->
+                        new StartModel(
+                            each.day(),
+                            each.entryIntoForce(),
+                            each.forPart(),
+                            source(dates, each.day())))
                     .toList(),
                 clause,
                 amendedBy,
                 setBy);
         case Applying.SetBy _ ->
             new AppliesModel(
-                APPLIES, act, "setBy", null, false, List.of(), clause, amendedBy, setBy);
+                APPLIES, act, "setBy", null, false, null, List.of(), clause, amendedBy, setBy);
         case Applying.InForce inForce ->
             new AppliesModel(
-                APPLIES, act, "inForce", inForce.day(), true, List.of(), clause, amendedBy, setBy);
+                APPLIES,
+                act,
+                "inForce",
+                inForce.day(),
+                true,
+                source(dates, inForce.day()),
+                List.of(),
+                clause,
+                amendedBy,
+                setBy);
       };
+    }
+
+    /** Returns the least certain source of the dates in {@code dates} that have {@code day}. */
+    private static @Nullable String source(List<ActDate> dates, LocalDate day) {
+      return ActDate.Source.on(dates, day).map(source -> code(source.name())).orElse(null);
     }
   }
 
@@ -574,8 +600,10 @@ class ApiComparisonController {
    * @param day the day
    * @param entryIntoForce whether the day is only its entry into force
    * @param forPart whether each of its dates on that day is for a part
+   * @param source which source gave the day, as {@link AppliesModel#source} tells it
    */
-  record StartModel(LocalDate day, boolean entryIntoForce, boolean forPart) {}
+  record StartModel(
+      LocalDate day, boolean entryIntoForce, boolean forPart, @Nullable String source) {}
 
   /**
    * A corrigendum corrects its act from the start.

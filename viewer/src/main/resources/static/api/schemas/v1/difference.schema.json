@@ -116,6 +116,7 @@
         "when": { "enum": ["from", "fromMoreThanOneDay", "setBy", "inForce"], "description": "from: one day. fromMoreThanOneDay: each part from its day. setBy: a clause sets the day, and Cellar has no day. inForce: in force, with no day of application." },
         "day": { "type": ["string", "null"], "format": "date", "description": "The day. For more than one day, the first day from which a part applies. Null for setBy." },
         "entryIntoForce": { "type": "boolean", "description": "True if the day is only its entry into force." },
+        "source": { "enum": ["cellar", "clause_and_journal", "text", "not_confirmed", null], "description": "Which source gave the day. cellar: Cellar. clause_and_journal: the clause and the day of publication in the Official Journal. text: the enacted text. not_confirmed: the date of Cellar, which its clause contradicts and the enacted text does not settle. If two or more dates of the act have the day, the least certain of their sources. Null if no date of the act has the day." },
         "starts": {
           "description": "Each day from which a part applies, for fromMoreThanOneDay. Else empty.",
           "type": "array",
@@ -124,16 +125,17 @@
             "properties": {
               "day": { "type": "string", "format": "date" },
               "entryIntoForce": { "type": "boolean" },
-              "forPart": { "type": "boolean", "description": "True if each of its dates on that day is for a part." }
+              "forPart": { "type": "boolean", "description": "True if each of its dates on that day is for a part." },
+              "source": { "enum": ["cellar", "clause_and_journal", "text", "not_confirmed", null], "description": "Which source gave the day, as the source of the change tells it." }
             },
-            "required": ["day", "entryIntoForce", "forPart"]
+            "required": ["day", "entryIntoForce", "forPart", "source"]
           }
         },
         "clause": { "type": "array", "items": { "type": "string" }, "description": "The provisions of the act that set its dates. For example, Article 2. Empty if Cellar does not say." },
         "amendedBy": { "type": "array", "items": { "type": "string" }, "description": "The CELEX numbers of the later acts that amended those provisions." },
         "setBy": { "type": "array", "items": { "type": "string" }, "description": "The CELEX numbers of the later acts that set the day that those provisions left to them." }
       },
-      "required": ["kind", "act", "when", "day", "entryIntoForce", "starts", "clause", "amendedBy", "setBy"]
+      "required": ["kind", "act", "when", "day", "entryIntoForce", "source", "starts", "clause", "amendedBy", "setBy"]
     },
     "corrects": {
       "description": "A corrigendum corrects its act from the start.",

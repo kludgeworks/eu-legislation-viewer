@@ -127,7 +127,7 @@ class SidenoteViewTest {
         .isEqualTo(
             "2026/449 · OJ L, 2026/449, 2.3.2026 · applies from more than one day: from 22 March"
                 + " 2026 (from the Official Journal), its entry into force; a part from 1 October"
-                + " 2026 (not confirmed)");
+                + " 2026 (the sources do not agree)");
   }
 
   @Test

@@ -142,7 +142,7 @@ public record PreparingView(
     var day = date.date();
     var when =
         day != null
-            ? Message.of("preparing.date.from").with(DAY, day).with("source", date.source())
+            ? Message.of("preparing.date.from").with(DAY, Dated.day(day, date.source()))
             : relative(clause);
     var part = date.forPart() ? Message.of("preparing.date.part").with("when", when) : when;
     var where =

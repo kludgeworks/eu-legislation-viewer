@@ -283,16 +283,14 @@ public record ReadingCard(
    * the data names one. For example, "7 March 2023 · Article 79(5) of 2018/1862".
    */
   private static Message dated(LocalDate day, Act act, ActDate date, ActIdentifier of) {
-    return date.clause().provisions().stream()
-        .findFirst()
-        .map(provision ->
-            Message.of("date.clause")
-                .with("day", day)
-                .with(
-                    "clause",
-                    Message.of("clause")
-                        .with("provisions", provision.cited())
-                        .with("act", act.cited(of))))
-        .orElseGet(() -> Message.of("date.plain").with("day", day));
+    var clause =
+        date.clause().provisions().stream()
+            .findFirst()
+            .map(provision ->
+                Message.of("clause")
+                    .with("provisions", provision.cited())
+                    .with("act", act.cited(of)))
+            .orElse(null);
+    return Dated.day(day, List.of(date), clause);
   }
 }

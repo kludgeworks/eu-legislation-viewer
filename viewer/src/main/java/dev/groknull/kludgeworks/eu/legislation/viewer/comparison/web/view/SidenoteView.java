@@ -296,7 +296,7 @@ public record SidenoteView(
               case CELLAR -> "";
               case CLAUSE_AND_JOURNAL -> " (from the Official Journal)";
               case TEXT -> " (from the enacted text)";
-              case NOT_CONFIRMED -> " (not confirmed)";
+              case NOT_CONFIRMED -> " (the sources do not agree)";
             })
         .orElse("");
   }

@@ -41,6 +41,9 @@
     <span class="mono">from</span>, <span class="mono">fromMoreThanOneDay</span>,
     <span class="mono">setBy</span> or <span class="mono">inForce</span>, with <span class="mono">day</span>,
     <span class="mono">entryIntoForce</span> and, for more than one day, <span class="mono">starts</span>.
+    <span class="mono">source</span> is which source gave the day: <span class="mono">cellar</span>,
+    <span class="mono">clause_and_journal</span>, <span class="mono">text</span> or
+    <span class="mono">not_confirmed</span>.
     <span class="mono">clause</span> is the provisions of the act that set the date,
     <span class="mono">amendedBy</span> the later acts that amended them, and <span class="mono">setBy</span> the
     later acts that set the day. For <span class="mono">kind</span> <span class="mono">corrects</span>, a

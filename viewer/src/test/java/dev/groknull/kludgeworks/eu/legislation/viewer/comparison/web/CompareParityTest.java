@@ -37,11 +37,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -149,31 +152,45 @@ class CompareParityTest {
                 assertThat(said.when()).isEqualTo("from");
                 assertThat(said.day()).isEqualTo(from.day());
                 assertThat(said.entryIntoForce()).isEqualTo(from.entryIntoForce());
+                assertThat(said.source()).isEqualTo(source(from.dates(), from.day()));
               }
               case Applying.FromMoreThanOneDay parts -> {
                 assertThat(said.when()).isEqualTo("fromMoreThanOneDay");
                 assertThat(said.day()).isEqualTo(parts.first());
+                assertThat(said.source()).isEqualTo(source(parts.dates(), parts.first()));
                 assertThat(said.starts())
                     .isEqualTo(
                         parts.starts().stream()
                             .map(start ->
                                 new StartModel(
-                                    start.day(), start.entryIntoForce(), start.forPart()))
+                                    start.day(),
+                                    start.entryIntoForce(),
+                                    start.forPart(),
+                                    source(parts.dates(), start.day())))
                             .toList());
               }
               case Applying.SetBy _ -> {
                 assertThat(said.when()).isEqualTo("setBy");
                 assertThat(said.day()).isNull();
+                assertThat(said.source()).isNull();
               }
               case Applying.InForce inForce -> {
                 assertThat(said.when()).isEqualTo("inForce");
                 assertThat(said.day()).isEqualTo(inForce.day());
+                assertThat(said.source()).isEqualTo(source(inForce.dates(), inForce.day()));
               }
             }
           }
         }
       }
     }
+  }
+
+  /** Returns the source of {@code day} as the API names it, or null if no date has the day. */
+  private static @Nullable String source(List<ActDate> dates, LocalDate day) {
+    return ActDate.Source.on(dates, day)
+        .map(source -> source.name().toLowerCase(Locale.ROOT))
+        .orElse(null);
   }
 
   @Test
