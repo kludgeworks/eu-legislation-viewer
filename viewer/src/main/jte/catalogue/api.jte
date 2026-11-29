@@ -66,7 +66,7 @@
             to ask again. If no act has the identifier, the answer is <span class="mono">404 Not Found</span>.</p>
           <p>To wait without asking again, follow the link <a class="mono" href="#events">av:events</a> of the
             preparation. It is a stream of events. The last event is <span class="mono">settled</span>:</p>
-@template.layout.apiExample(example = examples.of("act/events"))
+@template.site.apiExample(example = examples.of("act/events"))
         </dd>
         <dt class="term">Errors</dt>
         <dd class="rule">An error is a problem, <span class="mono">application/problem+json</span>. Its status tells what went

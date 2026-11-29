@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { place } from "../../main/resources/static/js/divergence-notes.js";
 
-// The words that the head of a page lists for the scripts (layout/page.jte)
+// The words that the head of a page lists for the scripts (site/page.jte)
 document.head.innerHTML = `
   <meta name="words:dot.prospective" content="(has a change that does not apply on the day)">
   <meta name="words:dot.pending" content="(has a change that this text does not show)">`;

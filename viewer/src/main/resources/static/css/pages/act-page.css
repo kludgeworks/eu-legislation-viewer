@@ -1,0 +1,102 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The page of an act (#page of catalogue/read.jte, compare.jte, history.jte and amending.jte), and
+ * its wait for the next page, while a boosted link loads it (js/loading.js). From 0.3 s a bar runs
+ * along the top of the page and the page dims. From 1 s the shape of the view that is coming
+ * covers the text (components/skeleton.css). A quick page shows none of this. The link or the
+ * button that the reader chose shows pressed at once. Just after the act is prepared, the cards
+ * and the text fade in. The animations are in site.css. */
+@layer layout {
+  @scope (.act-page) {
+    :scope {
+      --arrive-time: 0.5s;
+      --bar-height: 0.1875rem;
+      --bar-wait: 0.3s;
+      --dim-time: 0.2s;
+      --pressed-mark: inset 0 calc(-1 * var(--border-medium)) var(--accent-fill);
+      --shape-wait: 1s;
+
+      position: relative;
+    }
+
+    :scope::before {
+      background: var(--accent-fill);
+      block-size: var(--bar-height);
+      content: "";
+      inset: 0 0 auto;
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      z-index: var(--layer-raised);
+    }
+
+    /* stylelint-disable a11y/media-prefers-reduced-motion -- delays, no motion */
+    :scope.loading::before {
+      animation-delay: var(--bar-wait);
+      animation-duration: 0s;
+      animation-fill-mode: forwards;
+      animation-name: appear;
+    }
+
+    :scope.loading > :not(.skeleton-over) {
+      opacity: 0.6;
+      transition-delay: var(--bar-wait);
+      transition-duration: var(--dim-time);
+      transition-property: opacity;
+    }
+
+    .skeleton-over {
+      animation-delay: var(--shape-wait);
+      animation-duration: 0s;
+      animation-fill-mode: forwards;
+      animation-name: appear;
+      background: var(--bg);
+      inset: 0;
+      opacity: 0;
+      padding-block-start: var(--space-5);
+      position: absolute;
+      z-index: var(--layer-raised);
+    }
+    /* stylelint-enable a11y/media-prefers-reduced-motion */
+
+    /* A part of the page between the head of the act and the text: the Reading card, or the period
+     * of a comparison. */
+    .selection {
+      border-block-end: var(--border-thin) solid var(--line-faint);
+      padding: var(--space-6) 0;
+    }
+
+    .text-slot {
+      position: relative;
+    }
+
+    /* The wording is the same on the two days of the comparison. */
+    .same-version {
+      margin: var(--space-7) 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    /* A line that says that a text loads. */
+    .status {
+      color: var(--muted);
+    }
+
+    .pressed {
+      box-shadow: var(--pressed-mark);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-arrived] > .selection,
+      &[data-arrived] > .text-slot {
+        animation-duration: var(--arrive-time);
+        animation-name: act-page-arrive;
+        animation-timing-function: ease-out;
+      }
+    }
+  }
+}

@@ -26,7 +26,7 @@ final class CompareFixtures {
 
   private CompareFixtures() {}
 
-  /** Returns the fixtures, in the order of the gallery. */
+  /** Returns the fixtures. */
   static List<Fixture> all() {
     var first = starting(LocalDate.of(2016, 2, 29));
     var second = starting(LocalDate.of(2017, 6, 7));

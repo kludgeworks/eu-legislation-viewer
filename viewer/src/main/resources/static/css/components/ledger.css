@@ -200,6 +200,11 @@
       grid-template-columns: [from] minmax(0, 1fr) [to] minmax(0, 1fr);
     }
 
+    /* A line that says that a text loads. */
+    .status {
+      color: var(--muted);
+    }
+
     @supports (content-visibility: auto) {
       .ledger-row {
         contain-intrinsic-size: auto var(--height-guess);

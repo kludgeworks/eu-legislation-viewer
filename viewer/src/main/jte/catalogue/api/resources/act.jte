@@ -54,4 +54,4 @@
       <span class="mono">400 Bad Request</span>.</p>
   </dd>
 </dl>
-@template.layout.apiExample(example = examples.of("act/act"))
+@template.site.apiExample(example = examples.of("act/act"))

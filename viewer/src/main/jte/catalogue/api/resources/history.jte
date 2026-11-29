@@ -39,7 +39,7 @@
   <dd class="meaning">The history of two days. A template with two variables, <span class="mono">from</span> and
     <span class="mono">to</span>.</dd>
 </dl>
-@template.layout.apiExample(example = examples.of("act/history"))
+@template.site.apiExample(example = examples.of("act/history"))
 <h4 class="aspect">The history on a day</h4>
 <p>The same history, read for one day. It links to the history, <span class="mono">up</span>. It gives each fact that
   the History page of the act shows.</p>
@@ -138,11 +138,11 @@
     <span class="mono">amending</span>: the CELEX number of the amending act. For example,
     <span class="mono">32019R0103</span>. The history of two days does not have this link.</dd>
 </dl>
-@template.layout.apiExample(example = examples.of("act/history-on"))
+@template.site.apiExample(example = examples.of("act/history-on"))
 <h4 class="aspect">The history of two days</h4>
 <p>The same members as the history on a day, for two days in their order. The <span class="mono">state</span> is
   null. The amending acts are as they stand on the second day.</p>
-@template.layout.apiExample(example = examples.of("act/history-between"))
+@template.site.apiExample(example = examples.of("act/history-between"))
 <h4 class="aspect">One amending act in the history on a day</h4>
 <p>How one amending act stands on the day, and each of its changes to the text in the language with its state. It
   links to the history on the day, <span class="mono">up</span>. It gives each fact that the page of the amending
@@ -201,4 +201,4 @@
   <dt class="name">corrigenda</dt>
   <dd class="meaning">The corrigenda of the amending act, as the corrigenda of the act above.</dd>
 </dl>
-@template.layout.apiExample(example = examples.of("act/history-amending"))
+@template.site.apiExample(example = examples.of("act/history-amending"))

@@ -35,7 +35,7 @@ local generated =
   )
 // the legal text's templates: their files end without a newline, which jte would write into running
 // text (Rendering and UI)
-local legalTemplates = List("viewer/src/main/jte/legal/**", "viewer/src/main/jte/legalpart/**")
+local legalTemplates = List("viewer/src/main/jte/legaltext/**")
 local migrations = List("viewer/src/main/resources/db/migration/**")
 local xml = List("**/*.xml", "**/*.xsl", "**/*.xsd", "**/*.xspec", "**/*.sch")
 

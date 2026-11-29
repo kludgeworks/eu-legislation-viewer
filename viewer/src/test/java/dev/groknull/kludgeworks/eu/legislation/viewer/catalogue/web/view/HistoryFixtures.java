@@ -25,7 +25,7 @@ final class HistoryFixtures {
 
   private HistoryFixtures() {}
 
-  /** Returns the fixtures, in the order of the gallery. */
+  /** Returns the fixtures. */
   static List<Fixture> all() {
     var fixtures = new ArrayList<Fixture>();
     fixtures.add(status("An act that applies", "32015R1998", LocalDate.of(2026, 6, 1)));

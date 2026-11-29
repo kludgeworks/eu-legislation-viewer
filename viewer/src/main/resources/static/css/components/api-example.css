@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* An example of the API (layout/apiExample.jte, js/examples.js): the request, then tabs of the body
+/* An example of the API (site/apiExample.jte, js/examples.js): the request, then tabs of the body
  * of the answer, its headers and the request as curl. Without the script, the three are one under
  * the other. The script adds the tabs, the button that copies, and the folds. It also gives each
  * part of the code a class of highlight.js. */

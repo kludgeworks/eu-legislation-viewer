@@ -3,7 +3,7 @@
 <%-- The problem type before-first-version in the documentation of the API. --%>
 <p>The day asked is before the first day on which the text of the act applies. On that day, there is no law of the
   act. The status is <span class="mono">404 Not Found</span>.</p>
-@template.layout.apiExample(example = examples.of("act/before-first-version"))
+@template.site.apiExample(example = examples.of("act/before-first-version"))
 <dl class="api-members">
   <dt class="name">day</dt>
   <dd class="meaning">The day asked.</dd>

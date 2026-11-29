@@ -8,7 +8,7 @@
      of contents that stays in view, beside a column of reading width. The two pages have the same
      contents in the same place, so the page does not move when the reader goes from one to the
      other (catalogue/components/handbookContents.jte). --%>
-@template.layout.page(frame = frame, title = title, content = @`
+@template.site.page(frame = frame, title = title, content = @`
   <div class="handbook-page">
     <page-contents class="beside">
       @template.catalogue.components.handbookContents(words = frame.words(), contents = contents)

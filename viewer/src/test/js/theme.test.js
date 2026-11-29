@@ -30,7 +30,7 @@ describe("ThemeSwitch", () => {
     vi.stubGlobal("fetch", send);
     document.body.innerHTML = `
       <theme-switch>
-        <form class="theme" method="post" action="/theme">
+        <form class="theme-switch" method="post" action="/theme">
           <button name="theme" value="light" aria-pressed="true">Light</button>
           <button name="theme" value="dark" aria-pressed="false">Dark</button>
         </form>
@@ -56,7 +56,7 @@ describe("ThemeSwitch", () => {
     vi.stubGlobal("fetch", send);
     document.body.innerHTML = `
       <theme-switch>
-        <form class="theme" method="post" action="/theme">
+        <form class="theme-switch" method="post" action="/theme">
           <button name="theme" value="light" aria-pressed="true">Light</button>
         </form>
       </theme-switch>

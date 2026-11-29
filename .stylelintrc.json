@@ -20,9 +20,7 @@
     "selector-type-no-unknown": [
       true,
       {
-        "ignore": [
-          "custom-elements"
-        ]
+        "ignore": ["custom-elements"]
       }
     ],
     "media-feature-name-no-unknown": true,
@@ -40,34 +38,19 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/viewer/src/main/resources/static/css/catalogue.css",
-        "**/viewer/src/main/resources/static/css/legaltext.css"
-      ],
+      "files": ["**/viewer/src/main/resources/static/css/legaltext.css"],
       "rules": {
-        "selector-disallowed-list": [
-          ":root",
-          "html",
-          "body",
-          "main"
-        ],
+        "selector-disallowed-list": [":root", "html", "body", "main"],
         "declaration-property-value-disallowed-list": {
-          "/color/": [
-            "/^#/",
-            "/^rgba?\\(/",
-            "/^hsla?\\(/"
-          ],
-          "/fill|stroke/": [
-            "/^#/",
-            "/^rgba?\\(/",
-            "/^hsla?\\(/"
-          ]
-        }
+          "/color/": ["/^#/", "/^rgba?\\(/", "/^hsla?\\(/"],
+          "/fill|stroke/": ["/^#/", "/^rgba?\\(/", "/^hsla?\\(/"]
+        },
+        "unit-disallowed-list": ["px", "pt", "cm", "mm", "in", "pc"]
       }
     },
     {
       "files": [
-        "**/static/css/!(site|catalogue|legaltext).css",
+        "**/static/css/!(site|legaltext).css",
         "**/static/css/*/**/*.css"
       ],
       "extends": [
@@ -109,7 +92,7 @@
               "inherit",
               "initial",
               "unset",
-              "currentColor",
+              "currentcolor",
               "transparent",
               "none",
               "normal"
@@ -121,9 +104,7 @@
           true,
           {
             "available": "widely",
-            "ignoreAtRules": [
-              "scope"
-            ]
+            "ignoreAtRules": ["scope"]
           }
         ],
         "order/order": [
@@ -134,43 +115,20 @@
         ],
         "order/properties-alphabetical-order": true,
         "declaration-property-value-no-unknown": true,
-        "unit-disallowed-list": [
-          "px",
-          "pt",
-          "cm",
-          "mm",
-          "in",
-          "pc"
-        ],
+        "unit-disallowed-list": ["px", "pt", "cm", "mm", "in", "pc"],
         "max-nesting-depth": 2,
         "selector-max-compound-selectors": 3,
         "selector-max-specificity": "0,3,0",
         "selector-max-type": 1,
         "selector-max-universal": 0,
         "selector-no-qualifying-type": true,
-        "selector-disallowed-list": [
-          ":root",
-          "html",
-          "body",
-          "main"
-        ],
-        "at-rule-disallowed-list": [
-          "import",
-          "font-face"
-        ],
+        "selector-disallowed-list": [":root", "html", "body", "main"],
+        "at-rule-disallowed-list": ["import", "font-face"],
         "declaration-no-important": true,
         "color-named": "never",
         "color-no-hex": true,
-        "function-disallowed-list": [
-          "rgb",
-          "rgba",
-          "hsl",
-          "hsla"
-        ],
-        "property-disallowed-list": [
-          "float",
-          "clear"
-        ],
+        "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla"],
+        "property-disallowed-list": ["float", "clear"],
         "defensive-css/require-custom-property-fallback": null,
         "no-unknown-custom-properties": null,
         "a11y/selector-pseudo-class-focus": null

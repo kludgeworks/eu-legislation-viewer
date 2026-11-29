@@ -2,7 +2,7 @@
 @param ApiExamples examples
 <%-- The problem type text-failed in the documentation of the API. --%>
 <p>The viewer could not make the text of the version in that language. The status is <span class="mono">404 Not Found</span>.</p>
-@template.layout.apiExample(example = examples.of("act/text-failed"))
+@template.site.apiExample(example = examples.of("act/text-failed"))
 <dl class="api-members">
   <dt class="name">failure</dt>
   <dd class="meaning">Why the text failed:

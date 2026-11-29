@@ -18,7 +18,7 @@ final class HandbookFixtures {
 
   private HandbookFixtures() {}
 
-  /** Returns the fixtures, in the order of the gallery. */
+  /** Returns the fixtures. */
   static List<Fixture> all() {
     return List.of(
         new Fixture(

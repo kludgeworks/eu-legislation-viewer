@@ -13,8 +13,8 @@
        waiting panel, and the stream with it (hx-partial).
      After 15 s, a second line says that the Publications Office is slow. Without JavaScript, the
      page reloads every few seconds. --%>
-@template.layout.page(frame = frame, title = frame.words().text(lookup.title()), head = @`<noscript><meta http-equiv="refresh" content="5"></noscript>`, content = @`
-  <div id="page" class="act-lookup" hx-boost:inherited="true">
+@template.site.page(frame = frame, title = frame.words().text(lookup.title()), head = @`<noscript><meta http-equiv="refresh" content="5"></noscript>`, content = @`
+  <div id="page" class="act-page act-lookup" hx-boost:inherited="true">
     <div id="act-lookup" role="status" hx-get="${lookup.self()}" hx-trigger="done" hx-replace-url="true" hx-target="#page" hx-select="#page" hx-swap="outerHTML">
       @template.catalogue.components.looking(words = frame.words(), line = lookup.line())
       <div hx-sse:connect="${lookup.events()}" hx-sse:close="done" hidden></div>

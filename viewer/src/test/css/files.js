@@ -12,13 +12,6 @@ const MAIN = join(import.meta.dirname, "../../main");
 /** The folder of the stylesheets. */
 export const CSS = join(MAIN, "resources/static/css");
 
-/** The stylesheets of the old pages. They keep their old rules until their pages change. */
-export const OLD = new Set([
-  "site.css",
-  "catalogue.css",
-  "legaltext.css",
-]);
-
 /**
  * Returns the files below `folder` that end with `ending`, each with its path from `folder` and
  * its text.

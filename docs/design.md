@@ -496,6 +496,8 @@ browser. The pixel values in the tables are for a browser with the usual 16 px.
 
 **Font size of the legal text.** The legal text is 1rem, as EUR-Lex shows it. A size in the legal
 text that is relative to its line stays relative, in `em`. For example, the marker of a footnote.
+A space in the legal text is the space of EUR-Lex, in `rem` or in `em`. It is not a step of the
+table of spaces.
 
 **Space.** A gap, a padding and a margin use one of these steps.
 
@@ -561,7 +563,9 @@ become `--leading-text`.
 **Layer and shadow.** `--layer-menu` is the layer of a menu or a panel that opens over the page:
 the language menu, the calendar. It is above the bar of the site. `--layer-raised` is the layer of
 a part that is over its neighbours in a component, for example the tip of a day in the calendar.
-`--shadow-menu` is the shadow of a menu or a panel that opens over the page.
+`--layer-notice` is the layer of the notice at the top of the page, which stays in view: it is
+above the page and below a menu. `--shadow-menu` is the shadow of a menu or a panel that opens over
+the page.
 
 **How a value of today gets its variable.** The stylesheets have 19 font sizes and 25 spaces. Each
 value becomes the nearest step. A value in the middle of two steps becomes the larger step.
@@ -575,9 +579,14 @@ value becomes the nearest step. A value in the middle of two steps becomes the l
   18 px become `--space-6`. 20 and 22 px become `--space-7`. 28 px becomes `--space-8`.
 
 **Layers.** Each rule is in a cascade layer. `site.css` declares their order, the weakest first:
-`tokens`, `base`, `legacy`, `layout`, `components`, `legaltext`. A rule in a later layer wins over a
-rule in an earlier layer, whatever the selectors are. The stylesheets of the old pages are in
-`legacy`, so each new stylesheet wins over them. Delete `legacy` when the last old page is gone.
+`tokens`, `base`, `legaltext`, `layout`, `components`. A rule in a later layer wins over a rule in
+an earlier layer, whatever the selectors are. The legal text is before the pages and the
+components. Thus a component can change how it shows the legal text. For example, the ledger hides
+the tags.
+
+**The base.** `site.css` has the variables and the layer `base`: the body, the page area, and three
+classes that each component can use. `visually-hidden` is text for screen readers only. `link` is a
+button that looks like a link. `mono` is a code or a number in the font with one width.
 
 **Component stylesheets.** A component has one stylesheet in `static/css/components/`. It is one
 `@scope` block in the layer `components`. Each class in it is in a template or a page script. A
@@ -607,16 +616,17 @@ and the three views of Compare have the same outline: the outline of a compariso
 - A state of a part that the server gives is in a data attribute, for example
   `data-tone="warn"`, not in a class: a test finds each class of a stylesheet in a template or a
   page script.
-- A class in a component must not have the name of a class that an old stylesheet styles without a
-  page class before it. The old rule is not in a scope, so it also applies to the new element. For
-  example, `.table` and `.state`.
+- A class in a component must not have the name of a class that the stylesheet of the legal text
+  styles without `.legal-text` before it, or the name of a class of the base. Such a rule is not
+  in a scope, so it also applies to the element of the component. For example, `.table`, `.tag`
+  and `.link`.
   Tests check the layers and the component stylesheets
   ([stylesheets.test.js](../viewer/src/test/css/stylesheets.test.js)).
 
-**Check.** Stylelint applies a strict rule set to each new stylesheet
-([.stylelintrc.json](../.stylelintrc.json)). The three stylesheets of the old pages (`site.css`,
-`catalogue.css`, `legaltext.css`) keep their old rules until their pages change.
-In a new stylesheet:
+**Check.** Stylelint applies a strict rule set to the stylesheet of each component and of each
+page ([.stylelintrc.json](../.stylelintrc.json)). `site.css` and `legaltext.css` have a smaller
+rule set: they have selectors with element names, and `legaltext.css` has the spaces of EUR-Lex.
+In the stylesheet of a component or of a page:
 
 - A colour, a font size, a font weight, a space, a radius and a shadow are variables.
 - There is no `px` and no colour value.
@@ -629,10 +639,8 @@ In a new stylesheet:
 
 **Open.**
 
-- The stylesheets do not use the size variables yet. They change with the pages.
-- 10 px has 25 uses and is in the middle of two steps. Look at each use after the change.
-- The old stylesheets have five more layers (`z-index` 1, 2, 5, 20 and 30). Give each a layer
-  variable when its page changes.
+- The column of the text of Read is 50rem (`.content` in `legaltext.css`). The text width of this
+  document is `--measure-text`, 42.5rem. Decide which is correct.
 - `--control-s` and `--control-m` differ by 2 px. Decide if they become one step.
 
 ## Layout and width
@@ -716,8 +724,8 @@ text that the viewer prepares does the same.
 ## Images
 
 **Convention.** On Read and Compare, each figure whose Formex image file is saved shows its preview
-WebP image left-aligned, followed by its caption and any text description (`legal/figure.jte`),
-without a link wrapper. Each inline image shows its WebP image directly (`legal/img.jte`).
+WebP image left-aligned, followed by its caption and any text description (`legaltext/figure.jte`),
+without a link wrapper. Each inline image shows its WebP image directly (`legaltext/img.jte`).
 
 - Every shown image has non-empty alternative text from its kind (`Character`, `Form`, `Formula`,
   `Signature`, `Technical diagram`, `Figure` or `Image`) (`LegalRenderer.imageAlt`).
@@ -767,13 +775,15 @@ in the viewer while it runs.
 
 ## Source files
 
-| Subject                                   | File                                                                                                                                                              |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Colour variables, the site bar, the theme | [site.css](../viewer/src/main/resources/static/css/site.css)                                                                                                      |
-| The words of the viewer in English        | [words_en.properties](../viewer/src/main/resources/words_en.properties)                                                                                           |
-| Home, Read, the cards                     | [catalogue.css](../viewer/src/main/resources/static/css/catalogue.css)                                                                                            |
-| Compare                                   | [components](../viewer/src/main/resources/static/css/components): `period.css`, `controls.css`, `differences.css`, `sidenote.css`, `ledger.css`, `annex-fold.css` |
-| The legal text                            | [legaltext.css](../viewer/src/main/resources/static/css/legaltext.css)                                                                                            |
-| Templates                                 | [viewer/src/main/jte](../viewer/src/main/jte)                                                                                                                     |
-| Scripts                                   | [viewer/src/main/resources/static/js](../viewer/src/main/resources/static/js)                                                                                     |
-| Snapshots for a review                    | [snapshots.py](../tools/tasks/ui/snapshots.py)                                                                                                                    |
+| Subject                                    | File                                                                                                                                                              |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colour and size variables, the base        | [site.css](../viewer/src/main/resources/static/css/site.css)                                                                                                      |
+| The notice, the site bar, the theme switch | [components](../viewer/src/main/resources/static/css/components): `site-notice.css`, `site-bar.css`, `theme-switch.css`                                           |
+| The words of the viewer in English         | [words_en.properties](../viewer/src/main/resources/words_en.properties)                                                                                           |
+| The pages                                  | [pages](../viewer/src/main/resources/static/css/pages), one stylesheet for the layout of each page                                                                |
+| The loading states of a page of an act     | [act-page.css](../viewer/src/main/resources/static/css/pages/act-page.css), and `skeleton.css` and `loading-part.css` in the components                           |
+| Compare                                    | [components](../viewer/src/main/resources/static/css/components): `period.css`, `controls.css`, `differences.css`, `sidenote.css`, `ledger.css`, `annex-fold.css` |
+| The legal text                             | [legaltext.css](../viewer/src/main/resources/static/css/legaltext.css)                                                                                            |
+| Templates                                  | [viewer/src/main/jte](../viewer/src/main/jte)                                                                                                                     |
+| Scripts                                    | [viewer/src/main/resources/static/js](../viewer/src/main/resources/static/js)                                                                                     |
+| Snapshots for a review                     | [snapshots.py](../tools/tasks/ui/snapshots.py)                                                                                                                    |

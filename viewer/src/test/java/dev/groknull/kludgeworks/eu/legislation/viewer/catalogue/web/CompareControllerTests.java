@@ -132,10 +132,10 @@ class CompareControllerTests {
     assertThat(result).hasStatusOk();
     var page = Jsoup.parse(result.getResponse().getContentAsString());
 
-    var back = Objects.requireNonNull(page.selectFirst("nav.site a.results"));
+    var back = Objects.requireNonNull(page.selectFirst("nav.site-bar a.results"));
     assertThat(back.text()).isEqualTo("‹ Results for “aviation security”");
     assertThat(back.attr("href")).isEqualTo("/?q=aviation%20security&type=regulation");
-    assertThat(page.select("nav.site form.find input[name=q]")).hasSize(1);
+    assertThat(page.select("nav.site-bar form.find input[name=q]")).hasSize(1);
   }
 
   @TestConfiguration(proxyBeanMethods = false)

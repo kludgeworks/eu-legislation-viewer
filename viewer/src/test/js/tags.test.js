@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { history, link, number, said, toggle, occurrenceOf } from "../../main/resources/static/js/tags.js";
 
-// The words that the head of a page lists for the scripts (layout/page.jte)
+// The words that the head of a page lists for the scripts (site/page.jte)
 document.head.innerHTML = `
   <meta name="words:tag.replaced" content="Replaced by {act}">
   <meta name="words:tag.inserted" content="Inserted by {act}">

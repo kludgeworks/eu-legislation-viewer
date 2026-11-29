@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file The tags of the text of a version on the Read page, legal/tag.jte.
+ * @file The tags of the text of a version on the Read page, legaltext/tag.jte.
  *
  * The hover text of each `<text-tag>` says what happened, which act did it and when that act
  * applies: "Replaced by 2026/449 · applies from 1 October 2026 · Article 2 of 2026/449". A click

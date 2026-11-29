@@ -43,22 +43,22 @@
   ${head}
 </head>
 <body>
-  <aside class="notice" aria-label="${frame.words().text("site.notice.label")}" role="note">
-    <b>${frame.words().say("site.notice.status")}</b>
+  <aside class="site-notice" aria-label="${frame.words().text("site.notice.label")}" role="note">
+    <b class="status">${frame.words().say("site.notice.status")}</b>
     <span>${frame.words().say("site.notice.words")}</span>
   </aside>
-  <nav class="site" aria-label="${frame.words().text("site.label")}">
-    <a class="site-name" href="/"><img src="${frame.assets().icons().svg()}" width="20" height="20" alt="">${frame.words().say("site.name")}</a>
+  <nav class="site-bar" aria-label="${frame.words().text("site.label")}">
+    <a class="name" href="/"><img src="${frame.assets().icons().svg()}" width="20" height="20" alt="">${frame.words().say("site.name")}</a>
     @if(search && frame.results() != null)
       <a class="results" href="${frame.results().href()}">${frame.words().say(Message.of("site.results").with("words", frame.results().words()))}</a>
     @endif
     @if(search)
       <form class="find" method="get" action="/" role="search">
-        <label for="find">${frame.words().say("site.find.label")}</label>
-        <input id="find" name="q" type="search" placeholder="${frame.words().text("site.find.hint")}">
+        <label class="label" for="find">${frame.words().say("site.find.label")}</label>
+        <input id="find" class="box" name="q" type="search" placeholder="${frame.words().text("site.find.hint")}">
       </form>
     @endif
-    @template.layout.theme(frame = frame)
+    @template.site.theme(frame = frame)
   </nav>
   <main>${content}</main>
 </body>

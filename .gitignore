@@ -16,12 +16,11 @@
 
 # local tool configuration and output (dist/: release:artifact's JAR; formex-corpus/: corpus:fetch's
 # mirror of Cellar; text-compare/: text:compare's references and reports; ui-snapshots/:
-# ui:snapshots's pages; ui-gallery/: ui:gallery's page; viewer/spring-modulith-docs/: mise run modules)
+# ui:snapshots's pages; viewer/spring-modulith-docs/: mise run modules)
 /dist/
 formex-corpus/
 text-compare/
 ui-snapshots/
-ui-gallery/
 viewer/spring-modulith-docs/
 # the database's documentation and diagrams, written by mise run db:diagram
 docs/database/

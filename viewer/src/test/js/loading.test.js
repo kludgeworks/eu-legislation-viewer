@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { arrive, coming, fail, land, pageOf, start, stop } from "../../main/resources/static/js/loading.js";
 
-// The words that the head of a page lists for the scripts (layout/page.jte)
+// The words that the head of a page lists for the scripts (site/page.jte)
 document.head.innerHTML = `
   <meta name="words:page.loading" content="Loading…">`;
 
@@ -15,7 +15,7 @@ afterEach(() => {
 const PAGE = `
   <div id="page" data-view="differences">
     <template id="skeleton-synopsis"><div class="skeleton-over synopsis"></div></template>
-    <template id="skeleton-changes"><div class="skeleton-over changes"></div></template>
+    <template id="skeleton-differences"><div class="skeleton-over differences"></div></template>
     <p class="page-status visually-hidden" role="status"></p>
     <nav><a id="synopsis" href="/x?view=synopsis" data-view="synopsis">Synopsis</a><a id="dot" href="/y">dot</a></nav>
     <div id="text"><p>The text</p></div>

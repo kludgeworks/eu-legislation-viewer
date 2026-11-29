@@ -7,10 +7,10 @@
      change on the To day with the date and the clause, and a link to the change on the page of the
      act. A change that does not apply on the To day has an amber bar. --%>
 <section class="compare-steps" aria-labelledby="steps-head">
-  <h2 id="steps-head">${words.say("compare.steps")}</h2>
-  <ol>
+  <h2 id="steps-head" class="title">${words.say("compare.steps")}</h2>
+  <ol class="steps">
     @for(var line : compare.steps())
-      <li class="${line.tone()}"><b>@if(line.href() != null)<a href="${line.href()}">${line.act()}</a>@else${line.act()}@endif</b> ${words.say(line.words())}@if(line.statement() != null) ${words.say(line.statement())}@endif@if(line.change() != null) <a href="${line.change()}">${words.say("change.see")}</a>@endif</li>
+      <li class="step" data-tone="${line.tone()}"><b>@if(line.href() != null)<a href="${line.href()}">${line.act()}</a>@else${line.act()}@endif</b> ${words.say(line.words())}@if(line.statement() != null) ${words.say(line.statement())}@endif@if(line.change() != null) <a href="${line.change()}">${words.say("change.see")}</a>@endif</li>
     @endfor
   </ol>
 </section>

@@ -30,7 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
  *       and the comparison's {@code api/resources/comparison.jte}.
  *   <li>{@code api/snippets/<name>/example.json}: an example, one real exchange, as the module's
  *       documenting tests record it. A template shows an example by its name, with {@code
- *       layout/apiExample.jte}.
+ *       site/apiExample.jte}.
  * </ul>
  *
  * Thus a module documents its section without the catalogue knowing it. The examples are read one

@@ -19,8 +19,8 @@
 @if(page instanceof ReadPage.Preparing preparing)
   @template.catalogue.preparing(frame = frame, title = frame.words().text(preparing.title()), masthead = preparing.masthead(), preparing = preparing.preparing())
 @elseif(page instanceof ReadPage.Prepared prepared)
-  @template.layout.page(frame = frame, title = frame.words().text(prepared.title()), content = @`
-    <div id="page" class="${prepared.arrived() ? "arrived" : null}" data-view="read" hx-boost:inherited="target:#page select:#page swap:outerMorph">
+  @template.site.page(frame = frame, title = frame.words().text(prepared.title()), content = @`
+    <div id="page" class="act-page" data-arrived="${prepared.arrived() ? "true" : null}" data-view="read" hx-boost:inherited="target:#page select:#page swap:outerMorph">
       @template.catalogue.skeletons()
       @template.catalogue.masthead(masthead = prepared.masthead(), words = frame.words())
       @if(prepared.arriving() != null)

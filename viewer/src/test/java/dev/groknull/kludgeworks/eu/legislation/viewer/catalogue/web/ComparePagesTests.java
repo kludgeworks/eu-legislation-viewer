@@ -67,7 +67,7 @@ class ComparePagesTests {
     assertThat(page.select(".timeline, .reading-card, #acts")).isEmpty();
     var text = Objects.requireNonNull(page.getElementById("text"));
     assertThat(text.attr("hx-trigger")).isEqualTo("load");
-    assertThat(text.select(".loading")).hasSize(1);
+    assertThat(text.select(".loading-part")).hasSize(1);
   }
 
   @Test

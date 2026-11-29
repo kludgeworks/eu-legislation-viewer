@@ -24,7 +24,7 @@ final class AmendingFixtures {
 
   private AmendingFixtures() {}
 
-  /** Returns the fixtures, in the order of the gallery. */
+  /** Returns the fixtures. */
   static List<Fixture> all() {
     var phased = page("32018R1862", "32022R1190", LocalDate.of(2022, 8, 1));
     var setBy = page("32015R1998", "32019R0413", LocalDate.of(2021, 6, 1));

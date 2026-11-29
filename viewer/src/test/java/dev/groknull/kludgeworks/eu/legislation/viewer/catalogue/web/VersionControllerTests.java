@@ -156,7 +156,7 @@ class VersionControllerTests {
     assertThat(page(mvc.get().uri(PAGE)).root().child(0).attr("data-theme")).isEqualTo("system");
     var dark = page(mvc.get().uri(PAGE).cookie(new jakarta.servlet.http.Cookie("theme", "dark")));
     assertThat(dark.root().child(0).attr("data-theme")).isEqualTo("dark");
-    assertThat(dark.select("form.theme [aria-pressed=true]"))
+    assertThat(dark.select("form.theme-switch [aria-pressed=true]"))
         .extracting(button -> button.attr("value"))
         .containsExactly("dark");
   }
@@ -168,7 +168,7 @@ class VersionControllerTests {
             .map(asset -> asset.hasAttr("src") ? asset.attr("src") : asset.attr("href"))
             .toList();
     assertThat(assets)
-        .hasSize(49)
+        .hasSize(56)
         .allSatisfy(asset -> {
           assertThat(asset).matches(".*-[0-9a-f]{32}\\.(css|js)");
           assertThat(mvc.get().uri(asset)).hasStatusOk();

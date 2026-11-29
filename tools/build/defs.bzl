@@ -275,7 +275,7 @@ def jte_library(name, srcs, root, models_exclude = None, deps = [], **kwargs):
     jte generates the templates' Java (JteGenerate), as its Maven and Gradle plugins do, into the
     package TemplateEngine.createPrecompiled loads from; so the app runs them without jte's
     compiler (gg.jte.use-precompiled-templates). The facade (Templates, StaticTemplates,
-    DynamicTemplates) calls each template by its path: layout/page.jte is layoutPage(…). The
+    DynamicTemplates) calls each template by its path: site/page.jte is sitePage(…). The
     generated code is jte's, so it is left out of our checks.
 
     Args:
@@ -285,7 +285,7 @@ def jte_library(name, srcs, root, models_exclude = None, deps = [], **kwargs):
         it.
       models_exclude: a pattern of the templates the facade leaves out, those only ever rendered by
         name: of their classes' names, as jte-models matches them
-        (gg.jte.generated.precompiled.legal.JtepGenerated for legal/p.jte).
+        (gg.jte.generated.precompiled.legaltext.JtepGenerated for legaltext/p.jte).
       deps: what the templates refer to: the types of their @params and imports.
       **kwargs: passed to the java_library.
     """

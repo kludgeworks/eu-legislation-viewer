@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The theme switch (site/theme.jte, js/theme.js): three icons in one pill. The icon of the theme
+ * in use is raised. */
+@layer components {
+  @scope (.theme-switch) {
+    :scope {
+      --choice-size: 1.625rem;
+      --icon-size: 1rem;
+      --icon-line: 1.4;
+      --raised: 0 0.0625rem 0.125rem var(--shadow);
+
+      background: var(--surface2);
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-round);
+      display: flex;
+      flex-wrap: nowrap;
+      gap: var(--space-1);
+      padding: var(--space-1);
+    }
+
+    .choice {
+      background: none;
+      block-size: var(--choice-size);
+      border: 0;
+      border-radius: var(--radius-round);
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      inline-size: var(--choice-size);
+      padding: 0;
+      place-items: center;
+    }
+
+    .choice[aria-pressed="true"] {
+      background: var(--bg);
+      box-shadow: var(--raised);
+      color: var(--ink);
+    }
+
+    .choice:focus-visible {
+      outline: var(--border-medium) solid var(--accent);
+    }
+
+    .icon {
+      block-size: var(--icon-size);
+      fill: none;
+      inline-size: var(--icon-size);
+      stroke: currentcolor;
+      stroke-linecap: round;
+      stroke-width: var(--icon-line);
+    }
+
+    @media (hover: hover) {
+      .choice:hover {
+        color: var(--ink);
+      }
+    }
+  }
+}

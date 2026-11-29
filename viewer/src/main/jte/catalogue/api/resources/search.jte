@@ -41,4 +41,4 @@
   <dt class="name">prev</dt>
   <dd class="meaning">The page before. Absent on the first page.</dd>
 </dl>
-@template.layout.apiExample(example = examples.of("act/search"))
+@template.site.apiExample(example = examples.of("act/search"))

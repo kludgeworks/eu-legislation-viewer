@@ -17,7 +17,7 @@
      (catalogue/unanswered.jte). Without JavaScript, the head sends the browser to the lookup
      address, which waits for the lookup. --%>
 !{var words = frame.words();}
-@template.layout.page(frame = frame, title = words.text(home.title()), search = false, head = @`@if(home instanceof HomePage.LookingUp looking)<noscript><meta http-equiv="refresh" content="0;url=${looking.href()}"></noscript>@endif`, content = @`
+@template.site.page(frame = frame, title = words.text(home.title()), search = false, head = @`@if(home instanceof HomePage.LookingUp looking)<noscript><meta http-equiv="refresh" content="0;url=${looking.href()}"></noscript>@endif`, content = @`
   <div class="home-page">
     <h1 class="purpose">${words.say("home.heading")}</h1>
     @template.catalogue.components.findAct(words = words, typed = home.typed(), examples = home.examples())

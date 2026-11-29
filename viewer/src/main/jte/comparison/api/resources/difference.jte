@@ -74,4 +74,4 @@
   <dt class="name">describedby</dt>
   <dd class="meaning">The JSON Schema of the answer.</dd>
 </dl>
-@template.layout.apiExample(example = examples.of("comparisons/difference"))
+@template.site.apiExample(example = examples.of("comparisons/difference"))

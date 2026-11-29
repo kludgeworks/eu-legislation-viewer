@@ -11,8 +11,8 @@
      list, because a corrigendum has no day from which it applies. Each part is a component, which
      says its words in the language of the reader. htmx boosts the links and the forms. --%>
 !{var words = frame.words();}
-@template.layout.page(frame = frame, title = words.text(page.title()), content = @`
-  <div id="page" data-view="history" hx-boost:inherited="target:#page select:#page swap:outerMorph">
+@template.site.page(frame = frame, title = words.text(page.title()), content = @`
+  <div id="page" class="act-page" data-view="history" hx-boost:inherited="target:#page select:#page swap:outerMorph">
     @template.catalogue.skeletons()
     @template.catalogue.masthead(masthead = masthead, words = frame.words())
     <section class="history-page" aria-label="${words.text("history.label")}">

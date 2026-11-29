@@ -65,4 +65,4 @@
   The answer links to the act, <span class="mono">up</span>.</p>
 <p>The relation <span class="mono">av:on</span> gives a resource on a day. On an act, that is the law on a day. On the
   <a href="#history">history</a> of an act, it is the history on a day.</p>
-@template.layout.apiExample(example = examples.of("act/on"))
+@template.site.apiExample(example = examples.of("act/on"))

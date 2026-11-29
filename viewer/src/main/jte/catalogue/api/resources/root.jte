@@ -21,4 +21,4 @@
   <dd class="meaning">This page.</dd>
 </dl>
 <p>For example, find an act by its CELEX number:</p>
-@template.layout.apiExample(example = examples.of("act/lookup"))
+@template.site.apiExample(example = examples.of("act/lookup"))

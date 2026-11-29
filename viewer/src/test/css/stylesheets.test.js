@@ -3,7 +3,7 @@
 import { parse } from "postcss";
 import selectors from "postcss-selector-parser";
 import { describe, expect, test } from "vitest";
-import { OLD, stylesheets, users } from "./files.js";
+import { stylesheets, users } from "./files.js";
 
 /** The stylesheets, each with its parsed rules. */
 const SHEETS = stylesheets().map((sheet) => ({
@@ -71,10 +71,9 @@ describe("the layers", () => {
     expect(declared()).toEqual([
       "tokens",
       "base",
-      "legacy",
+      "legaltext",
       "layout",
       "components",
-      "legaltext",
     ]);
   });
 
@@ -94,15 +93,6 @@ describe("the layers", () => {
 
       expect(outside.map((rule) => rule.toString().slice(0, 60))).toEqual([]);
       expect(named.filter((name) => !declared().includes(name))).toEqual([]);
-    },
-  );
-
-  test.each(SHEETS.filter((sheet) => !OLD.has(sheet.path)))(
-    "$path, a new stylesheet, is not in the layer of the old pages",
-    ({ root }) => {
-      root.walkAtRules("layer", (layer) => {
-        expect(layer.params).not.toBe("legacy");
-      });
     },
   );
 });

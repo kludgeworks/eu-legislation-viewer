@@ -17,7 +17,7 @@
      that does not apply on the day, gets an amber bar and a short divergence note with the act. A pending
      amendment, a change that the text does not show, gets one grey divergence note, "Not in this text", at its
      place. Each act is a link to its page. The outline gets a dot on each entry that has a divergence note. --%>
-<div id="text" class="outlined read-text">
+<div id="text" class="text-slot outlined read-text">
   <act-outline id="outline-${ready.key()}" hx-preserve>
   <nav class="outline" aria-label="${words.text("outline.label")}">
     <div class="outline-top">

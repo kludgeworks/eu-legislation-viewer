@@ -3,5 +3,5 @@ root = true
 
 # The legal text's templates end without a newline: jte writes a template's last newline into its
 # output, and in running text a browser shows it as a space (Rendering and UI)
-[viewer/src/main/jte/legal/**.jte]
+[viewer/src/main/jte/legaltext/**.jte]
 insert_final_newline = false

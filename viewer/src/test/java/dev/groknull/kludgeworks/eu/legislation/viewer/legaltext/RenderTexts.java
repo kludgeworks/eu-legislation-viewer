@@ -18,7 +18,7 @@ import java.nio.file.Path;
  * {out}/{CELEX}/{language}/index.html}.
  *
  * <p>Each text is stored and read back with {@link Encoder} and {@link Decoder}, and rendered by
- * its templates. The page frame comes from {@code layout/page.jte} and {@code catalogue/read.jte}.
+ * its templates. The page frame comes from {@code site/page.jte} and {@code catalogue/read.jte}.
  * The stylesheets are at {@code /css/*.css}. {@code text:survey} compares these pages with EUR-Lex.
  * No database or Cellar is necessary.
  *
@@ -61,11 +61,10 @@ public final class RenderTexts {
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>%1$s</title>
       <link rel="stylesheet" href="/css/site.css">
-      <link rel="stylesheet" href="/css/catalogue.css">
       <link rel="stylesheet" href="/css/legaltext.css">
     </head>
     <body>
-      <header class="site"><a class="site-name" href="/">Amendment viewer</a></header>
+      <header class="site-bar"><a class="name" href="/">Amendment viewer</a></header>
       <main>
         <header class="version"><p class="version-celex">%1$s</p></header>
         %2$s

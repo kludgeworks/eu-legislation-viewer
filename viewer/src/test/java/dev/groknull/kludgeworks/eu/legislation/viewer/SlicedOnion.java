@@ -9,7 +9,6 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
-import java.util.Map;
 import java.util.Set;
 import org.jmolecules.architecture.onion.simplified.ApplicationRing;
 import org.jmolecules.architecture.onion.simplified.DomainRing;
@@ -61,15 +60,11 @@ final class SlicedOnion {
         .because("jMolecules checks only the packages that say which ring they are in");
   }
 
-  /** The package jte compiles the templates into: a template's folder is a package below it. */
-  static final String TEMPLATES = "gg.jte.generated.precompiled";
-
   /**
-   * The folders of templates whose name is not their module's. Any other folder belongs to the
-   * module of its name.
+   * The package jte compiles the templates into: a template's folder is a package below it. A
+   * folder of templates belongs to the module of its name.
    */
-  private static final Map<String, String> FOLDERS =
-      Map.of("layout", "site", "legal", "legaltext", "legalshared", "legaltext");
+  static final String TEMPLATES = "gg.jte.generated.precompiled";
 
   /**
    * The templates a module publishes, as its API is: any template may call them. The site module's
@@ -77,7 +72,7 @@ final class SlicedOnion {
    * the API of each module.
    */
   private static final Set<String> PUBLISHED =
-      Set.of(TEMPLATES + ".layout.JtepageGenerated", TEMPLATES + ".layout.JteapiExampleGenerated");
+      Set.of(TEMPLATES + ".site.JtepageGenerated", TEMPLATES + ".site.JteapiExampleGenerated");
 
   /**
    * A template belongs to the module that owns its folder, and uses only that module: its packages,
@@ -156,7 +151,7 @@ final class SlicedOnion {
       return null;
     }
     var folder = pkg.substring(TEMPLATES.length() + 1).split("\\.", 2)[0];
-    return modules.getModuleByName(FOLDERS.getOrDefault(folder, folder)).orElse(null);
+    return modules.getModuleByName(folder).orElse(null);
   }
 
   /**

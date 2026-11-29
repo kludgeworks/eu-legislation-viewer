@@ -89,9 +89,9 @@ class VersionPagesTests {
                 () -> page(PAGE + "?prepared=true"),
                 page -> page.selectFirst(".content[hx-get^=/content/]") != null);
     // On arrival from the preparing page, the content fades in. There is no receipt.
-    assertThat(arrived.select("#page.arrived")).isNotEmpty();
+    assertThat(arrived.select("#page[data-arrived]")).isNotEmpty();
     assertThat(arrived.select(".receipt")).isEmpty();
-    assertThat(page(PAGE).select("#page.arrived")).isEmpty();
+    assertThat(page(PAGE).select("#page[data-arrived]")).isEmpty();
     var loads = Objects.requireNonNull(arrived.selectFirst(".content"));
     assertThat(loads.attr("hx-trigger")).isEqualTo("load");
     // If the text does not arrive, the page shows its failure: Try again, and EUR-Lex.

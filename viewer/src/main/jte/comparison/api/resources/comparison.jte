@@ -3,7 +3,7 @@
 <%-- The resource "Comparison" in the documentation of the API: its members, its links and its examples. --%>
 <p>The comparison of the text of an act in one language between two versions. It lists each provision that changed.
   To get it, fill in the template <a class="mono" href="#comparisons">av:comparisons</a> of the act with two days:</p>
-@template.layout.apiExample(example = examples.of("comparisons/lookup"))
+@template.site.apiExample(example = examples.of("comparisons/lookup"))
 <p>The answer redirects to the comparison of the two texts that show the law on the two days. That is the text of
   the version that applies on the day. If an amending act applies on the day and that version does not include it,
   it is the text of the first version that includes the act. The address keeps a day that is not the first day of
@@ -47,4 +47,4 @@
   <dd class="meaning">A <a href="#difference">difference</a>, by the eId of its occurrence. A template with one variable,
     <span class="mono">eId</span>.</dd>
 </dl>
-@template.layout.apiExample(example = examples.of("comparisons/comparison"))
+@template.site.apiExample(example = examples.of("comparisons/comparison"))

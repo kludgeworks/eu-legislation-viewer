@@ -1,0 +1,75 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The site bar, below the notice (site/page.jte): the name of the viewer, a link back to the
+ * results of the last search, a small Find an act box, and the theme switch at the end. */
+@layer components {
+  @scope (.site-bar) {
+    :scope {
+      --box-width: 16rem;
+
+      align-items: center;
+      background: var(--surface);
+      border-block-end: var(--border-thin) solid var(--line-faint);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-6);
+      padding: var(--space-4) max(var(--space-8), env(safe-area-inset-left, 0));
+    }
+
+    .name {
+      align-items: center;
+      color: var(--ink);
+      display: inline-flex;
+      flex-wrap: nowrap;
+      font-family: var(--font-title);
+      font-size: var(--text-l);
+      font-weight: var(--weight-strong);
+      gap: var(--space-4);
+      text-decoration: none;
+    }
+
+    .results {
+      font-size: var(--text-s);
+      text-decoration: none;
+    }
+
+    .find {
+      align-items: center;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: var(--space-4);
+      margin: 0;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: var(--text-2xs);
+      font-weight: var(--weight-medium);
+      letter-spacing: var(--tracking-label);
+      text-transform: uppercase;
+    }
+
+    .box {
+      background: var(--bg);
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-s);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-s);
+      inline-size: var(--box-width);
+      min-block-size: var(--control-xs);
+      padding: 0 var(--space-4);
+    }
+
+    .theme-switch {
+      align-self: center;
+      margin-inline-start: auto;
+    }
+
+    @media (hover: hover) {
+      .results:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}

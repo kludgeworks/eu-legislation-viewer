@@ -26,7 +26,7 @@ final class ReadFixtures {
 
   private ReadFixtures() {}
 
-  /** Returns the fixtures, in the order of the gallery. */
+  /** Returns the fixtures. */
   static List<Fixture> all() {
     var version = starting(LocalDate.of(2021, 12, 31));
     return List.of(

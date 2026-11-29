@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The steps between the two days of the comparison of one provision (catalogue/compare/steps.jte).
+ * One line is for one change, as in the history of a provision on Read. An amber bar: the change
+ * does not apply on the later day. */
+@layer components {
+  @scope (.compare-steps) {
+    :scope {
+      color: var(--ink2);
+      font-size: var(--text-s);
+      line-height: var(--leading-text);
+      margin: var(--space-7) 0;
+      max-inline-size: var(--measure-wide);
+    }
+
+    .title {
+      color: var(--ink);
+      font-size: var(--text-m);
+      margin: 0 0 var(--space-3);
+    }
+
+    .steps {
+      list-style-type: "";
+      margin: 0;
+      padding: 0;
+    }
+
+    .step {
+      border-inline-start: var(--border-thick) solid transparent;
+      margin: var(--space-2) 0;
+      padding-inline-start: var(--space-5);
+    }
+
+    .step[data-tone="warn"] {
+      border-inline-start-color: var(--warn-stripe);
+    }
+
+    .step[data-tone="unknown"] {
+      border-inline-start: var(--border-thick) dashed var(--line-strong);
+    }
+  }
+}

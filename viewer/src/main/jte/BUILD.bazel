@@ -3,16 +3,16 @@ load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("//tools/build:defs.bzl", "jte_library")
 
 # The pages and the legal text's templates, precompiled, with jte-models' typed facade (Templates).
-# One root for all of them, because jte compiles one root into one package with one facade:
-# layout/ the page shell (the site module), catalogue/ the catalogue's pages, with the compare
-# page's shell and slots, comparison/ the comparison's fragments of the compare page, legal/ one
-# per legal-text element that has logic (the legaltext module's LegalRenderer: the other elements
-# are rows of Rows) and legal/diff/ the rows that a comparison folds, legalshared/ the templates
-# that legal/ shares, for what isn't one element
+# One root for all of them, because jte compiles one root into one package with one facade. A
+# folder has the name of its module: site/ the page shell, catalogue/ the catalogue's pages, with
+# the compare page's shell and slots, comparison/ the comparison's fragments of the compare page,
+# legaltext/ one per legal-text element that has logic (LegalRenderer: the other elements are rows
+# of Rows), legaltext/diff/ the rows that a comparison folds and legaltext/shared/ the templates
+# that legaltext/ shares, for what isn't one element
 jte_library(
     name = "jte",
     srcs = glob(["**/*.jte"]),
-    models_exclude = "gg\\.jte\\.generated\\.precompiled\\.legal(shared)?\\..*",  # rendered by name, by LegalRenderer, or by legal/
+    models_exclude = "gg\\.jte\\.generated\\.precompiled\\.legaltext\\..*",  # rendered by name, by LegalRenderer, or by legaltext/
     root = ".",
     visibility = ["//viewer:__subpackages__"],
     deps = [

@@ -1,0 +1,93 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The shape of a text that loads (catalogue/skeletons.jte, catalogue/compare.jte): lines of text,
+ * with a block beside some of them for a text with sidenotes, or the rows of a table. It shows
+ * only after a wait, so a quick answer never shows it. A soft shimmer moves across its shapes.
+ * The animations are in site.css. */
+@layer components {
+  @scope (.skeleton) {
+    /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- a delay, no motion */
+    :scope {
+      --block-height: 3rem;
+      --line-height: 0.75rem;
+      --row-height: 1.75rem;
+      --shimmer-time: 1.6s;
+      --wait: 1.5s;
+
+      animation-delay: var(--wait);
+      animation-duration: 0s;
+      animation-fill-mode: forwards;
+      animation-name: appear;
+      display: grid;
+      gap: var(--space-5);
+      max-inline-size: var(--measure-text);
+      opacity: 0;
+    }
+
+    /* The shape that covers the text while the next page loads (pages/act-page.css) waits there. */
+    &[data-placed="over"] {
+      animation-name: none;
+      opacity: 1;
+    }
+
+    &[data-shape="noted"] {
+      column-gap: var(--space-9);
+      grid-template-columns:
+        [text] minmax(0, var(--measure-text))
+        [note] var(--measure-note);
+      max-inline-size: none;
+    }
+
+    &[data-shape="rows"] {
+      max-inline-size: none;
+    }
+
+    .line,
+    .block {
+      background: linear-gradient(
+        90deg,
+        var(--surface2) 40%,
+        var(--hair) 50%,
+        var(--surface2) 60%
+      );
+      background-size: 300% 100%;
+      border-radius: var(--radius-s);
+      display: block;
+    }
+
+    .line {
+      block-size: var(--line-height);
+    }
+
+    .line.short {
+      inline-size: 80%;
+    }
+
+    .block {
+      block-size: var(--block-height);
+    }
+
+    &[data-shape="noted"] > .line {
+      grid-column: text;
+    }
+
+    &[data-shape="noted"] > .block {
+      grid-column: note;
+    }
+
+    &[data-shape="rows"] > .line {
+      block-size: var(--row-height);
+      inline-size: 100%;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .line,
+      .block {
+        animation-duration: var(--shimmer-time);
+        animation-iteration-count: infinite;
+        animation-name: skeleton-shimmer;
+        animation-timing-function: linear;
+      }
+    }
+  }
+}

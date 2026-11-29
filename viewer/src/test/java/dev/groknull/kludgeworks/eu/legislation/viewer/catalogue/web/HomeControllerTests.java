@@ -55,7 +55,7 @@ class HomeControllerTests {
 
     assertThat(page.select("form.find-act input[name=q]").attr("placeholder"))
         .isEqualTo("Title words, CELEX number or ELI");
-    assertThat(page.select("nav.site form.find")).isEmpty();
+    assertThat(page.select("nav.site-bar form.find")).isEmpty();
     assertThat(page.select(".search-results")).isEmpty();
     assertThat(page.select(".about .topic").eachText())
         .containsExactly("What this is", "What it adds", "What it isn’t");

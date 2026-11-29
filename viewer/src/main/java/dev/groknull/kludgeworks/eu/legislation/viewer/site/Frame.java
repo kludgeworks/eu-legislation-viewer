@@ -142,8 +142,8 @@ public record Frame(
       return new Assets(
           List.of(
               url(urls, request, "/css/site.css"),
-              url(urls, request, "/css/catalogue.css"),
               url(urls, request, "/css/legaltext.css"),
+              url(urls, request, "/css/pages/act-page.css"),
               url(urls, request, "/css/pages/history.css"),
               url(urls, request, "/css/pages/outlined.css"),
               url(urls, request, "/css/pages/amending.css"),
@@ -151,6 +151,13 @@ public record Frame(
               url(urls, request, "/css/pages/act-lookup.css"),
               url(urls, request, "/css/pages/handbook.css"),
               url(urls, request, "/css/pages/api-docs.css"),
+              url(urls, request, "/css/components/site-notice.css"),
+              url(urls, request, "/css/components/site-bar.css"),
+              url(urls, request, "/css/components/theme-switch.css"),
+              url(urls, request, "/css/components/button.css"),
+              url(urls, request, "/css/components/skeleton.css"),
+              url(urls, request, "/css/components/loading-part.css"),
+              url(urls, request, "/css/components/compare-steps.css"),
               url(urls, request, "/css/components/act-status.css"),
               url(urls, request, "/css/components/amending-acts.css"),
               url(urls, request, "/css/components/amending-status.css"),

@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The elements of legal-text that have no logic: a row says what each of them is in HTML. Most are
  * a tag with a class around what is in the element. An element with logic has a template in {@code
- * legal/}, not a row.
+ * legaltext/}, not a row.
  *
  * <p>The key of a row is the name of its element as a path ({@link LegalRenderer#path}). A row for
  * an element in one parent only has the path of the parent first. For example, {@code

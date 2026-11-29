@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file The theme switch of the site bar, layout/theme.jte.
+ * @file The theme switch of the site bar, site/theme.jte.
  *
  * When the reader selects a theme, `<theme-switch>` sets it on the page at once. Then it posts the
  * choice with fetch to `POST /theme`, so the server keeps it and the page does not load again.
@@ -17,7 +17,7 @@
 export const choose = (event, send) => {
   const form = event.target;
   const button = event.submitter;
-  if (!(form instanceof HTMLFormElement) || !form.matches("form.theme") || !button) {
+  if (!(form instanceof HTMLFormElement) || !form.matches(".theme-switch") || !button) {
     return;
   }
   if (!(button instanceof HTMLButtonElement)) {

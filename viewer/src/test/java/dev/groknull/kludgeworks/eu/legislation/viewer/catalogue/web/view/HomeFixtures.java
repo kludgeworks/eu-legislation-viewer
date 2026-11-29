@@ -46,7 +46,7 @@ final class HomeFixtures {
 
   private HomeFixtures() {}
 
-  /** Returns the fixtures, in the order of the gallery. */
+  /** Returns the fixtures. */
   static List<Fixture> all() {
     var empty = HomePage.empty();
     return List.of(

@@ -27,9 +27,9 @@ import org.springframework.stereotype.Component;
  * <ul>
  *   <li>The row or the template of the element in its parent, if there is one: {@code
  *       {parent}/{name}}. For example, the deleted footnotes in {@code footnotes} have a template
- *       different from that of deleted blocks ({@code legal/footnotes/deleted.jte}).
+ *       different from that of deleted blocks ({@code legaltext/footnotes/deleted.jte}).
  *   <li>Otherwise the row or the template of the element: {@code {name}}, for example {@code
- *       legal/occurrence.jte}.
+ *       legaltext/occurrence.jte}.
  *   <li>A MathML element uses the folder of its prefix. For example, {@code m:mi} is {@code m/mi}.
  * </ul>
  *
@@ -344,10 +344,10 @@ public class LegalRenderer {
 
   /**
    * Returns the template for an element at {@code path}, wherever the element is. For example,
-   * {@code legal/p.jte} or {@code legal/m/mi.jte}.
+   * {@code legaltext/p.jte} or {@code legaltext/m/mi.jte}.
    */
   static String template(String path) {
-    return "legal/" + path + ".jte";
+    return "legaltext/" + path + ".jte";
   }
 
   /**

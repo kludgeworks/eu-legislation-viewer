@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * Styles of the site module (layout/page.jte, layout/theme.jte).
- * Includes the colour variables, body resets, site bar, notice, and theme switch.
+ * The base of every page (site/page.jte): the colour variables and the size variables, the body,
+ * the page area, and the classes that every component can use. The notice, the site bar and the
+ * theme switch are components (components/site-notice.css, site-bar.css, theme-switch.css).
  */
 /*
  * The cascade layers of the viewer, the first one the weakest. A rule in a later layer wins over a
- * rule in an earlier layer, whatever the selectors are. The stylesheets of the old pages are all
- * in the layer "legacy", so they keep their order among themselves, and each new stylesheet wins
- * over them.
+ * rule in an earlier layer, whatever the selectors are. The legal text is before the pages and the
+ * components: a component can change how it shows the legal text.
  */
-@layer tokens, base, legacy, layout, components, legaltext;
+@layer tokens, base, legaltext, layout, components;
 
 /*
  * Every colour is a colour variable (a CSS custom property) with a light value and a dark value,
@@ -114,6 +114,7 @@
     --leading-title: 1.25;
     --leading-text: 1.45;
     --layer-raised: 1;
+    --layer-notice: 30;
     --layer-menu: 40;
     --shadow-menu: 0 0.25rem 0.875rem var(--shadow);
   }
@@ -133,6 +134,71 @@
   }
 }
 
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-words);
+    font-size: var(--text-l);
+    line-height: var(--leading-text);
+    margin: 0;
+  }
+
+  a {
+    color: var(--accent);
+  }
+
+  /* The page area is in the middle of the window. It is at most as wide as a comparison with two
+   * texts side by side. A page with a smaller width sets it (pages/). */
+  main {
+    margin-inline: auto;
+    max-inline-size: var(--measure-max);
+    padding: var(--space-7) max(var(--space-8), env(safe-area-inset-right, 0))
+      var(--space-7) max(var(--space-8), env(safe-area-inset-left, 0));
+  }
+
+  /* An element that a link scrolls to stops below the notice, not under it. */
+  main [id] {
+    scroll-margin-block-start: var(--scroll-top);
+  }
+
+  /* A custom element that only adds behaviour takes no box. */
+  act-outline,
+  elapsed-time,
+  theme-switch {
+    display: contents;
+  }
+
+  /* Text for screen readers only. For example, "(opens EUR-Lex)" after a link that leaves the
+   * site. */
+  .visually-hidden {
+    --one: 1px;
+
+    block-size: var(--one);
+    clip-path: inset(50%);
+    inline-size: var(--one);
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  /* A button that looks like a link. For example, "Show the outline" of an annex. */
+  .link {
+    background: none;
+    border: 0;
+    color: var(--accent);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+  }
+
+  /* A code or a number in the font with one width, for example a CELEX number. */
+  .mono {
+    font-family: var(--font-mono);
+  }
+}
+
 /* The animations of the stylesheets of the components. A stylesheet of a component is one @scope
  * block, and an animation has its name for the whole page. looking-pulse and looking-slow are of
  * the lookup of an act (components/looking.css). */
@@ -148,191 +214,38 @@
       visibility: visible;
     }
   }
-}
 
-@layer legacy {
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font:
-      15px/1.5 system-ui,
-      sans-serif;
+  /* A part that shows only after a wait (components/skeleton.css, components/loading-part.css,
+   * pages/act-page.css). */
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
   }
 
-  a {
-    color: var(--accent);
+  @keyframes skeleton-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+
+    to {
+      background-position: 0 0;
+    }
   }
 
-  /* The frame of every page. First comes the notice that the viewer has no legal effect. It stays in
- * sight when the page scrolls. The site bar is under it. */
-  .notice {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    padding: 8px max(28px, env(safe-area-inset-left, 0px));
-    background: var(--accent-fill);
-    color: var(--notice-ink);
-    font-size: 13px;
+  @keyframes loading-bar-sweep {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(340%);
+    }
   }
 
-  .notice b {
-    color: var(--on-fill);
-  }
-
-  nav.site {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    align-items: center;
-    padding: 8px max(28px, env(safe-area-inset-left, 0px));
-    border-bottom: 1px solid var(--line-faint);
-    background: var(--surface);
-  }
-
-  .site-name {
-    display: inline-flex;
-    gap: 8px;
-    align-items: center;
-    font:
-      600 17px Georgia,
-      serif;
-    text-decoration: none;
-    color: var(--ink);
-  }
-
-  .status {
-    color: var(--muted);
-  }
-
-  /* Custom elements that only add behaviour take no box. */
-  act-outline,
-  elapsed-time,
-  theme-switch {
-    display: contents;
-  }
-
-  /* The theme switch. It is three icons in one pill at the right of the site bar. The current icon is
- * raised. */
-  form.theme {
-    display: flex;
-    gap: 2px;
-    margin-left: auto;
-    padding: 2px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface2);
-    align-self: center;
-  }
-
-  form.theme button {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  form.theme button:hover {
-    color: var(--ink);
-  }
-
-  form.theme button[aria-pressed="true"] {
-    background: var(--bg);
-    color: var(--ink);
-    box-shadow: 0 1px 2px var(--shadow);
-  }
-
-  form.theme button:focus-visible {
-    outline: 2px solid var(--accent);
-  }
-
-  form.theme svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.4;
-    stroke-linecap: round;
-  }
-
-  /* The page is centred. An act's page is at most 1,440px wide. The home page is at most 1,120px. */
-  main {
-    max-width: 1440px;
-    margin-inline: auto;
-    padding: 22px max(28px, env(safe-area-inset-right, 0px)) 24px
-      max(28px, env(safe-area-inset-left, 0px));
-  }
-
-  /* An element that a link scrolls to stops below the sticky notice, not under it. */
-  main [id] {
-    scroll-margin-top: 48px;
-  }
-
-  /* On act pages, the site bar has a link back to the results of a search, and a small Find an act
- * box. */
-  nav.site .results {
-    font-size: 13.5px;
-    text-decoration: none;
-  }
-
-  nav.site .results:hover {
-    text-decoration: underline;
-  }
-
-  form.find {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-  }
-
-  form.find label {
-    font-size: 11.5px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  form.find input {
-    width: 16rem;
-    min-height: 28px;
-    padding: 0 8px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: var(--bg);
-    color: var(--ink);
-    font: inherit;
-    font-size: 13.5px;
-  }
-
-  /* Text for screen readers only. For example, "(opens EUR-Lex)" after a link that leaves the site. */
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  /* A button that looks like a link. For example, "copy" beside a number. */
-  button.link {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    font: inherit;
-    text-decoration: underline;
-    cursor: pointer;
+  @keyframes act-page-arrive {
+    from {
+      opacity: 0;
+    }
   }
 }

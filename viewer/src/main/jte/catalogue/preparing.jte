@@ -16,8 +16,8 @@
      Without JavaScript, the page reloads every few seconds. The noscript refresh is in the head
      for this reason: a boosted request, such as Try again, parses what it swaps in without scripts.
      A noscript in the page body would then become active and reload the page. --%>
-@template.layout.page(frame = frame, title = title, head = @`<noscript><meta http-equiv="refresh" content="5"></noscript>`, content = @`
-  <div id="page" hx-boost:inherited="true">
+@template.site.page(frame = frame, title = title, head = @`<noscript><meta http-equiv="refresh" content="5"></noscript>`, content = @`
+  <div id="page" class="act-page" hx-boost:inherited="true">
     @template.catalogue.masthead(masthead = masthead, words = frame.words())
     <div class="preparing" hx-get="${preparing.self()}" hx-trigger="render, done" hx-vals='{"prepared": true}' hx-target="#page" hx-select="#page" hx-swap="outerMorph">
       <section class="work" aria-labelledby="preparing-head">

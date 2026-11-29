@@ -1,26 +1,28 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * Styles of the legaltext module (legal/*.jte, legalshared/*.jte).
- * Legal document typography: headings, preambles, recitals, articles, lists, and tables.
+ * The legal text (legaltext/*.jte, legaltext/shared/*.jte), as EUR-Lex shows it: titles, recitals,
+ * articles, lists, tables, footnotes and images, and the edits of a comparison. A space in the
+ * legal text is the space of EUR-Lex, in rem or in em. It is not a step of the size variables. The
+ * rules are in the layer legaltext, which is weaker than the layers of the pages and of the
+ * components: a component can change how it shows the legal text.
  */
-@layer legacy {
+@layer legaltext {
   .content {
     flex: 1;
-    min-width: 0;
-    max-width: 50rem;
+    max-inline-size: 50rem;
+    min-inline-size: 0;
   }
 
   .content [id] {
-    scroll-margin-top: 48px;
+    scroll-margin-block-start: var(--scroll-top);
   }
 
   /* the legal text */
 
   .legal-text {
-    font:
-      16px/1.43 "Times New Roman",
-      Times,
-      serif;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1rem;
+    line-height: 1.43;
     overflow-wrap: anywhere;
   }
 
@@ -62,18 +64,18 @@
         auto
       );
     align-items: baseline;
-    padding-bottom: 4px;
-    border-bottom: 1px solid currentcolor;
+    padding-block-end: 0.25rem;
+    border-block-end: var(--border-thin) solid currentcolor;
   }
 
   .journal-header > span {
-    margin: 8px 0;
-    text-align: right;
+    margin: 0.5rem 0;
+    text-align: end;
   }
 
   .journal-header > .journal-name {
-    margin-left: 1rem;
-    text-align: left;
+    margin-inline-start: 1rem;
+    text-align: start;
   }
 
   .long-title {
@@ -84,7 +86,7 @@
   .occurrence-article > .title > .num,
   .occurrence-annex > .title > .num,
   .occurrence-annex > .file > .num {
-    margin-top: 1.5rem;
+    margin-block-start: 1.5rem;
     font-style: italic;
     text-align: center;
   }
@@ -218,7 +220,7 @@
     > .num + p,
     > .num + .occurrence-subparagraph > :is(p:first-child, .tag:first-child + p)
   ) {
-    margin-top: 0.5rem;
+    margin-block-start: 0.5rem;
     text-align: justify;
   }
 
@@ -264,7 +266,7 @@
  * rest starts from the margin (oj-normal). */
   .legal-text:not(.legal-text-consolidated) .list-definition > .occurrence {
     display: block;
-    margin-top: 0.5rem;
+    margin-block-start: 0.5rem;
     text-align: justify;
   }
 
@@ -282,18 +284,18 @@
     font-weight: bold;
   }
 
-  /* A level printed in a box (Formex BOX). EUR-Lex draws it as a frame with 10px of space inside. */
+  /* A level printed in a box (Formex BOX). EUR-Lex draws it as a frame with 10 px of space inside. */
   .occurrence[data-box="true"] {
-    margin-top: 0.5rem;
-    padding: 10px;
-    border: 1px solid currentcolor;
+    margin-block-start: 0.5rem;
+    padding: 0.625rem;
+    border: var(--border-thin) solid currentcolor;
   }
 
   /* The mark of a list, which its items do not write (ListKind). It is the label of each item. */
   .list-dash > .occurrence-indent::before,
   .list-ndash > .occurrence-indent::before,
   .list-bullet > .occurrence-indent::before {
-    margin-top: 0.5rem;
+    margin-block-start: 0.5rem;
   }
 
   .list-dash > .occurrence-indent::before {
@@ -328,12 +330,12 @@
   .legal-text-consolidated .list-dash > .occurrence-indent > p ~ p::before {
     content: "—";
     display: inline-block;
-    width: 3.5rem;
-    margin-left: -3.5rem;
+    inline-size: 3.5rem;
+    margin-inline-start: -3.5rem;
   }
 
   .table-frame {
-    margin-top: 0.5rem;
+    margin-block-start: 0.5rem;
     overflow-x: auto;
   }
 
@@ -344,7 +346,7 @@
  * nothing in the text moves. A jump to an occurrence lands on it all the same (js/loading.js). */
   .content .table-frame {
     content-visibility: auto;
-    contain-intrinsic-size: auto 200px;
+    contain-intrinsic-size: auto 12.5rem;
   }
 
   .table {
@@ -353,7 +355,7 @@
 
   .table td,
   .table th {
-    border: 1px solid var(--line-faint);
+    border: var(--border-thin) solid var(--line-faint);
     padding: 0.2rem 0.4rem;
     vertical-align: top;
   }
@@ -372,7 +374,7 @@
  * table is smaller (oj-tbl-hdr, oj-tbl-txt). */
   .table th {
     font-weight: bold;
-    text-align: left;
+    text-align: start;
   }
 
   .legal-text:not(.legal-text-consolidated) .table th > p {
@@ -386,7 +388,7 @@
   /* The heading of a row group. It is a heading cell, but EUR-Lex sets it as the text of the rows. */
   .row-group-heading > th {
     font-weight: normal;
-    text-align: left;
+    text-align: start;
   }
 
   .row-group-heading > th > :is(.num, .heading) {
@@ -394,7 +396,7 @@
   }
 
   .table :is(td, th) > p:first-child {
-    margin-top: 0;
+    margin-block-start: 0;
   }
 
   .emphasis-b {
@@ -436,7 +438,7 @@
   }
 
   .emphasis-box {
-    border: 1px solid currentcolor;
+    border: var(--border-thin) solid currentcolor;
   }
 
   .footnote-ref {
@@ -444,23 +446,23 @@
   }
 
   .footnotes {
-    margin-top: 2rem;
-    border-top: 1px solid var(--line-faint);
+    margin-block-start: 2rem;
+    border-block-start: var(--border-thin) solid var(--line-faint);
     font-size: 0.8em;
   }
 
   /* The footnotes of a table. They are under the table, where EUR-Lex prints them in its last row. They
  * have the size of the table text and no rule. */
   .table-footnotes {
-    margin-top: 0.25rem;
-    border-top: none;
+    margin-block-start: 0.25rem;
+    border-block-start: none;
     font-size: inherit;
   }
 
   .footnote {
     display: grid;
     grid-template-columns: minmax(2.5rem, auto) 1fr;
-    margin-top: 0.4rem;
+    margin-block-start: 0.4rem;
   }
 
   .footnote > :not(.footnote-marker) {
@@ -468,7 +470,7 @@
   }
 
   .footnote > p:first-of-type {
-    margin-top: 0;
+    margin-block-start: 0;
   }
 
   /* The closing block of an act, as EUR-Lex sets it (oj-final, oj-signatory). In an act as published,
@@ -479,7 +481,8 @@
   }
 
   .signatory {
-    margin: 0 3.375rem 0 16.6875rem;
+    margin-block: 0;
+    margin-inline: 16.6875rem 3.375rem;
     text-align: center;
   }
 
@@ -487,38 +490,38 @@
  * light or transparent paper, so images keep a light backing in dark mode. */
   .figure {
     margin: 0.75rem 0;
-    text-align: left;
+    text-align: start;
   }
 
   .figure img {
     display: block;
-    max-width: 100%;
-    height: auto;
+    max-inline-size: 100%;
+    block-size: auto;
     background: var(--figure-bg);
-    border-radius: 2px;
+    border-radius: var(--radius-s);
   }
 
   .figure figcaption,
   .figure .caption {
-    margin-top: 0.4rem;
+    margin-block-start: 0.4rem;
     font-size: 0.9em;
     color: var(--ink2);
   }
 
   .figure .description {
-    margin-top: 0.35rem;
-    text-align: left;
+    margin-block-start: 0.35rem;
+    text-align: start;
     font-size: 0.85em;
     color: var(--muted);
   }
 
   img.img {
     display: inline-block;
-    max-width: 100%;
-    height: auto;
+    max-inline-size: 100%;
+    block-size: auto;
     vertical-align: middle;
     background: var(--figure-bg);
-    border-radius: 2px;
+    border-radius: var(--radius-s);
   }
 
   /* An image that the viewer does not have shows as the text [image], in grey italic. The page gives
@@ -534,7 +537,7 @@
  * the folds of rows. */
   /* Rows of a changed table that are the same in both texts, folded. The button loads them in place. */
   .rows-fold > td {
-    padding: 4px 8px;
+    padding: var(--space-2) var(--space-4);
   }
 
   .rows-fold button {
@@ -542,9 +545,8 @@
     border: 0;
     background: none;
     color: var(--muted);
-    font:
-      13px system-ui,
-      sans-serif;
+    font-family: var(--font-words);
+    font-size: var(--text-s);
     cursor: pointer;
   }
 
@@ -562,15 +564,15 @@
   .legal-text .occurrence > .tag,
   .legal-text .occurrence > .deleted > .tag {
     position: absolute;
-    left: -1.3rem;
-    top: 0.15em;
+    inset-inline-start: -1.3rem;
+    inset-block-start: 0.15em;
   }
 
   .tag::before {
     content: "▼";
     color: var(--muted);
     font-size: 0.7em;
-    margin-right: 0.25rem;
+    margin-inline-end: 0.25rem;
   }
 
   .content .tag {
@@ -598,7 +600,7 @@
     color: var(--ins-ink);
     background: var(--ins-bg);
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-underline-offset: 0.125rem;
   }
 
   del.diff {
@@ -614,16 +616,16 @@
     display: block;
     margin: 0.75rem 0;
     padding: 0.5rem;
-    border-radius: 3px;
+    border-radius: var(--radius-s);
     text-decoration: none;
   }
 
   del.diff:has(> .figure) {
-    border: 2px solid var(--del-ink);
+    border: var(--border-medium) solid var(--del-ink);
   }
 
   ins.diff:has(> .figure) {
-    border: 2px solid var(--ins-ink);
+    border: var(--border-medium) solid var(--ins-ink);
   }
 
   del.diff:has(> .figure) .figure,
@@ -637,13 +639,13 @@
   }
 
   del.diff img.img {
-    padding: 2px;
-    border: 2px solid var(--del-ink);
+    padding: 0.125rem;
+    border: var(--border-medium) solid var(--del-ink);
   }
 
   ins.diff img.img {
-    padding: 2px;
-    border: 2px solid var(--ins-ink);
+    padding: 0.125rem;
+    border: var(--border-medium) solid var(--ins-ink);
   }
 
   /* The edits of a correction, in every view. Words that a corrigendum added have a dotted
@@ -664,15 +666,16 @@
 
   .corrected ins.diff {
     text-decoration-style: dotted;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: var(--border-medium);
   }
 
   .quoted-structure {
-    margin: 0.5rem 0 0 2rem;
+    margin-block: 0.5rem 0;
+    margin-inline: 2rem 0;
   }
 
   .signature {
-    margin-top: 1.5rem;
+    margin-block-start: 1.5rem;
   }
 
   /* The wording of a change on the page of an amending act hides the tags and the kept deletions:

@@ -1,0 +1,43 @@
+/* SPDX-License-Identifier: MIT */
+
+/* A part of the page that loads with its own request (catalogue/compare.jte): a bar after a short
+ * wait, then the shape of the part (components/skeleton.css). The animations are in site.css. */
+@layer components {
+  @scope (.loading-part) {
+    :scope {
+      --bar-height: 0.1875rem;
+      --sweep-time: 1.2s;
+      --wait: 0.3s;
+    }
+
+    /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- a delay, no motion */
+    .bar {
+      animation-delay: var(--wait);
+      animation-duration: 0s;
+      animation-fill-mode: forwards;
+      animation-name: appear;
+      background: var(--surface2);
+      block-size: var(--bar-height);
+      margin: var(--space-5) 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .bar::after {
+      background: var(--accent-fill);
+      block-size: var(--bar-height);
+      content: "";
+      display: block;
+      inline-size: 30%;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bar::after {
+        animation-duration: var(--sweep-time);
+        animation-iteration-count: infinite;
+        animation-name: loading-bar-sweep;
+        animation-timing-function: ease-in-out;
+      }
+    }
+  }
+}

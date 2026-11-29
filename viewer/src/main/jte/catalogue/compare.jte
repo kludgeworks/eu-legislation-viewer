@@ -22,8 +22,8 @@
 @if(page instanceof ComparePage.Preparing preparing)
   @template.catalogue.preparing(frame = frame, title = frame.words().text(preparing.title()), masthead = preparing.masthead(), preparing = preparing.preparing())
 @elseif(page instanceof ComparePage.Prepared prepared)
-  @template.layout.page(frame = frame, title = frame.words().text(prepared.title()), content = @`
-    <div id="page" class="${prepared.arrived() ? "arrived" : null}" data-view="${prepared.view() != null ? prepared.view() : "differences"}" hx-boost:inherited="target:#page select:#page swap:outerHTML">
+  @template.site.page(frame = frame, title = frame.words().text(prepared.title()), content = @`
+    <div id="page" class="act-page" data-arrived="${prepared.arrived() ? "true" : null}" data-view="${prepared.view() != null ? prepared.view() : "differences"}" hx-boost:inherited="target:#page select:#page swap:outerHTML">
       @template.catalogue.skeletons()
       @template.catalogue.masthead(masthead = prepared.masthead(), words = frame.words())
       @if(prepared.arriving() != null)
@@ -31,11 +31,11 @@
       @endif
       @template.catalogue.components.period(compare = prepared.compare(), words = frame.words())
       @if(prepared.changes() instanceof ComparePage.Changes.Loading loading)
-        <div id="text" hx-get="${loading.differences()}" hx-trigger="load" hx-swap="innerHTML">
-          <div class="loading" role="status" aria-busy="true">
+        <div id="text" class="text-slot" hx-get="${loading.differences()}" hx-trigger="load" hx-swap="innerHTML">
+          <div class="loading-part" role="status" aria-busy="true">
             <p class="visually-hidden">${frame.words().say(loading.said())}</p>
-            <div class="loading-bar"></div>
-            <div class="skeleton noted" aria-hidden="true"><i></i><b></b><i></i><i></i><b></b><i></i></div>
+            <div class="bar"></div>
+            <div class="skeleton" data-shape="noted" aria-hidden="true"><i class="line short"></i><b class="block"></b><i class="line"></i><i class="line short"></i><b class="block"></b><i class="line"></i></div>
           </div>
           <noscript><p><a href="${loading.differences()}">${frame.words().say("compare.differences")}</a></p></noscript>
         </div>
