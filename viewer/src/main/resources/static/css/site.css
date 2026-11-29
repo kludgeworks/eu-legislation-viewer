@@ -120,6 +120,23 @@
   }
 }
 
+/* The animations of the stylesheets of the components. A stylesheet of a component is one @scope
+ * block, and an animation has its name for the whole page. looking-pulse and looking-slow are of
+ * the lookup of an act (components/looking.css). */
+@layer base {
+  @keyframes looking-pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  @keyframes looking-slow {
+    to {
+      visibility: visible;
+    }
+  }
+}
+
 @layer legacy {
   body {
     margin: 0;

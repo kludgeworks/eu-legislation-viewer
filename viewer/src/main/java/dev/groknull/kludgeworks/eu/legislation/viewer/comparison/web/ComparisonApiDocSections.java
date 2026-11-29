@@ -15,7 +15,7 @@ class ComparisonApiDocSections {
   @Bean
   ApiSections comparisonApiSections() {
     return ApiSections.of(
-        ApiSection.resource(11, "comparison", "Comparison", RESOURCES + "comparison.jte"),
-        ApiSection.resource(12, "difference", "Difference", RESOURCES + "difference.jte"));
+        ApiSection.resource(12, "comparison", "Comparison", RESOURCES + "comparison.jte"),
+        ApiSection.resource(13, "difference", "Difference", RESOURCES + "difference.jte"));
   }
 }

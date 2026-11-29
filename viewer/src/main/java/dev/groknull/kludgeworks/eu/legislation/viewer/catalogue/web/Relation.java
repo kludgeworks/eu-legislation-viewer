@@ -25,6 +25,7 @@ enum Relation {
   ON("on"),
   OUTLINE("outline"),
   PREPARATION("preparation"),
+  SEARCH("search"),
   RETRY("retry"),
   TEXT("text"),
   OCCURRENCE("occurrence"),

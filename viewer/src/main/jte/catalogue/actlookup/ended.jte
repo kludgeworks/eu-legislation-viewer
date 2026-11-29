@@ -1,5 +1,5 @@
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupView
-@param ActLookupView lookup
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupPage
+@param ActLookupPage lookup
 @param boolean missing
 @param dev.groknull.kludgeworks.eu.legislation.viewer.site.Words words
 <%-- Makes the message of the lookup's stream when the lookup ends without the act. It replaces the

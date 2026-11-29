@@ -37,6 +37,7 @@ class ApiDocsControllerTests {
     assertThat(page.select("#resources > section").eachAttr("id"))
         .containsExactly(
             "root",
+            "search",
             "act",
             "version",
             "on",
@@ -49,7 +50,7 @@ class ApiDocsControllerTests {
             "comparison",
             "difference");
     assertThat(page.select("#resources > section > h3").eachText())
-        .startsWith("Root", "Act", "Version", "The law on a day");
+        .startsWith("Root", "Search", "Act", "Version", "The law on a day");
     assertThat(page.select("#root figcaption").text())
         .contains("GET /api/acts?celex=32015R1998", "303");
   }
@@ -80,6 +81,7 @@ class ApiDocsControllerTests {
                 "outline",
                 "preparation",
                 "retry",
+                "search",
                 "text",
                 "occurrence",
                 "version"))

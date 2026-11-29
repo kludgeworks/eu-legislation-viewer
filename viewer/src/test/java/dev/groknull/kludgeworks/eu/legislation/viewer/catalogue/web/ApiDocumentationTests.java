@@ -55,6 +55,11 @@ class ApiDocumentationTests {
   }
 
   @Test
+  void findsActsByTheWordsOfTheirTitle() {
+    assertThat(documented("act/search", "/api/acts?q=aviation+security")).hasStatusOk();
+  }
+
+  @Test
   void showsAnAct() {
     assertThat(documented("act/act", ACT)).hasStatusOk();
   }

@@ -37,6 +37,8 @@ class ApiRootControllerTests {
         .isEqualTo("http://localhost/api/acts{?celex}");
     assertThat(links.at("/av:act-by-eli/href").asString())
         .isEqualTo("http://localhost/api/acts{?eli}");
+    assertThat(links.at("/av:search/href").asString())
+        .isEqualTo("http://localhost/api/acts{?q,type,page}");
     assertThat(links.at("/service-doc/href").asString()).isEqualTo("http://localhost/api/docs");
   }
 

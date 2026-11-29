@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import gg.jte.generated.precompiled.Templates;
@@ -65,7 +65,7 @@ class ActLookupController {
     if (!page.startsWith("/eli/" + eli.path() + "/")) {
       throw Requests.notFound();
     }
-    var lookup = ActLookupView.of(eli, page);
+    var lookup = ActLookupPage.of(eli, page);
     var emitter = new SseEmitter(LASTS.toMillis());
     lookups
         .lookUp(eli)

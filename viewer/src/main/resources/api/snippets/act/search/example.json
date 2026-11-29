@@ -1,0 +1,15 @@
+{
+  "method" : "GET",
+  "path" : "/api/acts?q=aviation+security",
+  "status" : 200,
+  "reason" : "OK",
+  "headers" : [ {
+    "name" : "Cache-Control",
+    "value" : "no-cache"
+  }, {
+    "name" : "Content-Type",
+    "value" : "application/hal+json"
+  } ],
+  "body" : "{\n  \"_links\" : {\n    \"self\" : {\n      \"href\" : \"https://eu-law.groknull.dev/api/acts?q=aviation%2Bsecurity&type=all&page=1\"\n    }\n  },\n  \"words\" : [ \"aviation\", \"security\" ],\n  \"type\" : \"all\",\n  \"page\" : 1,\n  \"size\" : 20,\n  \"more\" : false,\n  \"acts\" : [ {\n    \"celex\" : \"32015R1998\",\n    \"eli\" : \"reg_impl/2015/1998\",\n    \"type\" : \"REG_IMPL\",\n    \"title\" : \"Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015 laying down detailed measures for the implementation of the common basic standards on aviation security (Text with EEA relevance)\",\n    \"inForce\" : true,\n    \"amends\" : [ ]\n  }, {\n    \"celex\" : \"32026R0449\",\n    \"eli\" : \"reg_impl/2026/449\",\n    \"type\" : \"REG_IMPL\",\n    \"title\" : \"Commission Implementing Regulation (EU) 2026/449 of 27 February 2026 amending Implementing Regulation (EU) 2015/1998 as regards certain detailed measures for the implementation of the common basic standards on aviation security\",\n    \"inForce\" : true,\n    \"amends\" : [ {\n      \"celex\" : \"32015R1998\",\n      \"eli\" : \"reg_impl/2015/1998\"\n    } ]\n  } ]\n}",
+  "curl" : "curl 'https://eu-law.groknull.dev/api/acts?q=aviation+security' -i -X GET \\\n    -H 'Accept: application/hal+json'"
+}

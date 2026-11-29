@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HomeView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HomePage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Links;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
@@ -93,7 +93,7 @@ class HomeController {
     }
     var words = q.strip();
     if (words.isEmpty()) {
-      return page(frame, "Amendment viewer", HomeView.empty());
+      return page(frame, HomePage.empty());
     }
     var started = System.nanoTime();
     var act = named.searched(words, kind);
@@ -103,7 +103,7 @@ class HomeController {
     var query = Searches.Query.of(words, kind, (page - 1) * PAGE, PAGE);
     if (query.isEmpty()) {
       LOG.info("Searched for “{}”: no words to search by", typed(words));
-      return page(frame, "Amendment viewer", HomeView.none(words, "Type words of an act's title."));
+      return page(frame, HomePage.noWords(words));
     }
     var found = search.matching(query.get());
     LOG.info(
@@ -131,10 +131,7 @@ class HomeController {
         .contentType(Requests.HTML)
         .body(
             templates
-                .catalogueHome(
-                    frame,
-                    "Acts matching “" + words + "” · Amendment viewer",
-                    HomeView.found(words, kind, page, PAGE, found))
+                .catalogueHome(frame, HomePage.found(words, kind, page, PAGE, found))
                 .render());
   }
 
@@ -176,7 +173,7 @@ class HomeController {
   SseEmitter lookUpEvents(@RequestParam String q, Frame frame) {
     var words = q.strip();
     var running = named.lookingUp(words).orElseThrow(Requests::notFound);
-    var unanswered = unanswered(words, running.name());
+    var unanswered = HomePage.unanswered(words, running.name());
     var emitter = new SseEmitter(STREAM.toMillis());
     running
         .found()
@@ -187,7 +184,8 @@ class HomeController {
             } else {
               var ended =
                   failure == null
-                      ? templates.catalogueLookupEnded(unanswered, frame.words(), noAct(words))
+                      ? templates.catalogueLookupEnded(
+                          unanswered, frame.words(), HomePage.noActLine(words))
                       : templates.catalogueLookupEnded(unanswered, frame.words(), null);
               emitter.send(SseEmitter.event().data(ended.render()));
             }
@@ -217,38 +215,20 @@ class HomeController {
           ResponseEntity.status(HttpStatus.SEE_OTHER)
               .location(URI.create(Links.act(found.eli(), Language.ENG)))
               .build();
-      case NamedAct.NoAct _ -> page(frame, "Amendment viewer", HomeView.none(words, noAct(words)));
+      case NamedAct.NoAct _ -> page(frame, HomePage.noAct(words));
       case NamedAct.LookingUp _ ->
           page(
               frame,
-              "Looking up " + name.number() + " · Amendment viewer",
-              HomeView.lookingUp(
+              HomePage.lookingUp(
                   words,
-                  "Looking up " + name.number() + " at the Publications Office…",
+                  name,
                   LOOK_UP + "?q=" + URLEncoder.encode(words, StandardCharsets.UTF_8),
-                  LOOK_UP_EVENTS + "?q=" + URLEncoder.encode(words, StandardCharsets.UTF_8),
-                  unanswered(words, name)));
+                  LOOK_UP_EVENTS + "?q=" + URLEncoder.encode(words, StandardCharsets.UTF_8)));
       case NamedAct.Unanswered _ ->
           ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
               .contentType(Requests.HTML)
-              .body(
-                  templates
-                      .catalogueHome(
-                          frame,
-                          "Amendment viewer",
-                          HomeView.unanswered(words, unanswered(words, name)))
-                      .render());
+              .body(templates.catalogueHome(frame, HomePage.noAnswer(words, name)).render());
     };
-  }
-
-  private static HomeView.Unanswered unanswered(String words, NamedAct.Name name) {
-    return new HomeView.Unanswered(
-        Links.home(words, Searches.Kind.ALL, 1), name.eurLex().toString());
-  }
-
-  /** Returns the line that says that no act has {@code words}, a CELEX number or an ELI. */
-  private static String noAct(String words) {
-    return "No act has the CELEX number or ELI " + words + ".";
   }
 
   /**
@@ -263,9 +243,9 @@ class HomeController {
     return Duration.ofNanos(System.nanoTime() - started).toMillis();
   }
 
-  private ResponseEntity<String> page(Frame frame, String title, HomeView home) {
+  private ResponseEntity<String> page(Frame frame, HomePage home) {
     return ResponseEntity.ok()
         .contentType(Requests.HTML)
-        .body(templates.catalogueHome(frame, title, home).render());
+        .body(templates.catalogueHome(frame, home).render());
   }
 }

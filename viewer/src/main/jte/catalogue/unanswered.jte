@@ -1,5 +1,5 @@
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HomeView
-@param HomeView.Unanswered unanswered
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Unanswered
+@param Unanswered unanswered
 @param dev.groknull.kludgeworks.eu.legislation.viewer.site.Words words
 <%-- Says that the lookup of an act did not finish: the Publications Office did not answer in time,
      or the connection failed. Try again searches again, which looks the act up again. The act is

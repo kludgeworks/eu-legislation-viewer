@@ -22,8 +22,8 @@ class RootModelAssembler {
 
   /**
    * Returns the representation of the root. It has no content of its own: links to {@code self},
-   * {@code av:act}, {@code av:act-by-celex}, {@code av:act-by-eli} (templates) and {@code
-   * service-doc}.
+   * {@code av:act}, {@code av:act-by-celex}, {@code av:act-by-eli}, {@code av:search} (templates)
+   * and {@code service-doc}.
    */
   public RepresentationModel<?> toModel() {
     var self = linkTo(methodOn(ApiRootController.class).root()).withSelfRel();
@@ -38,6 +38,9 @@ class RootModelAssembler {
         .add(
             ApiLinks.template(self, "/acts{?eli}", Relation.ACT_BY_ELI.rel())
                 .withTitle("Look an act up by its ELI"))
+        .add(
+            ApiLinks.template(self, "/acts{?q,type,page}", Relation.SEARCH.rel())
+                .withTitle("Find acts by the words of their title"))
         .add(
             Link.of(self.getHref() + "/docs", SERVICE_DOC)
                 .withType(MediaType.TEXT_HTML_VALUE)

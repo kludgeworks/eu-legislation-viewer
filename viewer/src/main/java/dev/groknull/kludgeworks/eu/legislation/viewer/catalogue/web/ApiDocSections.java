@@ -17,15 +17,16 @@ class ApiDocSections {
   ApiSections catalogueApiSections() {
     return ApiSections.of(
         ApiSection.resource(1, "root", "Root", RESOURCES + "root.jte"),
-        ApiSection.resource(2, "act", "Act", RESOURCES + "act.jte"),
-        ApiSection.resource(3, "version", "Version", RESOURCES + "version.jte"),
-        ApiSection.resource(4, "on", "The law on a day", RESOURCES + "on.jte"),
-        ApiSection.resource(5, "history", "History", RESOURCES + "history.jte"),
-        ApiSection.resource(6, "amendments", "Amendments", RESOURCES + "amendments.jte"),
-        ApiSection.resource(7, "text", "Text", RESOURCES + "text.jte"),
-        ApiSection.resource(8, "outline", "Outline", RESOURCES + "outline.jte"),
-        ApiSection.resource(9, "occurrence", "Occurrence", RESOURCES + "occurrence.jte"),
-        ApiSection.resource(10, "preparation", "Preparation", RESOURCES + "preparation.jte"),
+        ApiSection.resource(2, "search", "Search", RESOURCES + "search.jte"),
+        ApiSection.resource(3, "act", "Act", RESOURCES + "act.jte"),
+        ApiSection.resource(4, "version", "Version", RESOURCES + "version.jte"),
+        ApiSection.resource(5, "on", "The law on a day", RESOURCES + "on.jte"),
+        ApiSection.resource(6, "history", "History", RESOURCES + "history.jte"),
+        ApiSection.resource(7, "amendments", "Amendments", RESOURCES + "amendments.jte"),
+        ApiSection.resource(8, "text", "Text", RESOURCES + "text.jte"),
+        ApiSection.resource(9, "outline", "Outline", RESOURCES + "outline.jte"),
+        ApiSection.resource(10, "occurrence", "Occurrence", RESOURCES + "occurrence.jte"),
+        ApiSection.resource(11, "preparation", "Preparation", RESOURCES + "preparation.jte"),
         ApiSection.problem(1, "before-first-version", PROBLEMS + "beforeFirstVersion.jte"),
         ApiSection.problem(2, "text-failed", PROBLEMS + "textFailed.jte"));
   }

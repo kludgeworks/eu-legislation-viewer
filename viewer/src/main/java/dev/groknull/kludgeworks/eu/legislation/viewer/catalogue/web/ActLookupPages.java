@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import gg.jte.generated.precompiled.Templates;
@@ -19,7 +19,7 @@ import org.springframework.http.ResponseEntity;
  *
  * <ul>
  *   <li>While the viewer looks the act up, the page waits for the lookup, at the address asked for
- *       ({@link ActLookupView}).
+ *       ({@link ActLookupPage}).
  *   <li>If no act has the address, the page says so, with 404.
  * </ul>
  */
@@ -42,13 +42,7 @@ final class ActLookupPages {
     return ResponseEntity.ok()
         .contentType(Requests.HTML)
         .cacheControl(CacheControl.noStore())
-        .body(
-            templates
-                .catalogueActlookup(
-                    frame,
-                    "Looking up " + eli.path() + " · Amendment viewer",
-                    ActLookupView.of(eli, frame.here()))
-                .render());
+        .body(templates.catalogueActlookup(frame, ActLookupPage.of(eli, frame.here())).render());
   }
 
   /** Returns the page that says that no act has the address, with 404. */

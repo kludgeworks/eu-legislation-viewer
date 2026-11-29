@@ -56,12 +56,12 @@ class HomeControllerTests {
     assertThat(page.select("form.find-act input[name=q]").attr("placeholder"))
         .isEqualTo("Title words, CELEX number or ELI");
     assertThat(page.select("nav.site form.find")).isEmpty();
-    assertThat(page.select(".results")).isEmpty();
-    assertThat(page.select(".about h3").eachText())
+    assertThat(page.select(".search-results")).isEmpty();
+    assertThat(page.select(".about .topic").eachText())
         .containsExactly("What this is", "What it adds", "What it isn’t");
-    assertThat(page.select("h1.home-name").text())
+    assertThat(page.select(".home-page h1").text())
         .isEqualTo("Read EU legislation as it stood on any day, and see what changed");
-    assertThat(page.select(".home-foot a").eachAttr("href"))
+    assertThat(page.select(".home-page .foot a").eachAttr("href"))
         .containsExactly("/about", "/about#privacy", "/api/docs");
   }
 
@@ -101,7 +101,7 @@ class HomeControllerTests {
 
     var page = page(mvc.get().uri("/?q=32015R1998").exchange());
 
-    var looking = page.select(".looking");
+    var looking = page.select("#looking");
     assertThat(page.select(".looking > p").eachText())
         .containsExactly(
             "Looking up 2015/1998 at the Publications Office…",
@@ -178,7 +178,7 @@ class HomeControllerTests {
   @Test
   void saysNoActHasACelexNumberCellarDoesntKnow() {
     // This is 185/2010. The stand-in Cellar knows only 2015/1998.
-    assertThat(page(mvc.get().uri("/?q=32010R0185").exchange()).select(".looking > .none").text())
+    assertThat(page(mvc.get().uri("/?q=32010R0185").exchange()).select(".looking > .line").text())
         .isEqualTo("Looking up 185/2010 at the Publications Office…");
     assertThat(page(mvc.get().uri("/lookup?q=32010R0185").exchange()).select(".none").text())
         .isEqualTo("No act has the CELEX number or ELI 32010R0185.");
@@ -189,13 +189,13 @@ class HomeControllerTests {
     var result = mvc.get().uri("/").param("q", "Aviation security").exchange();
     var page = page(result);
 
-    assertThat(page.select(".results-head h2").text())
+    assertThat(page.select(".search-results .heading").text())
         .isEqualTo("Acts matching “Aviation security”");
-    assertThat(page.select(".result .cx").stream().map(cx -> cx.ownText()))
+    assertThat(page.select(".result .celex").stream().map(celex -> celex.ownText()))
         .containsExactly("32015R1998", "32026R0449");
-    assertThat(page.select(".result .cx .k").eachText())
+    assertThat(page.select(".result .kind").eachText())
         .containsExactly("Implementing Regulation", "Amending act");
-    var avsec = Objects.requireNonNull(page.selectFirst(".result .t"));
+    var avsec = Objects.requireNonNull(page.selectFirst(".result .act"));
     assertThat(avsec.select("a").getFirst().text())
         .isEqualTo("Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015");
     assertThat(avsec.select("p").text())
@@ -204,7 +204,7 @@ class HomeControllerTests {
                 + " on aviation security (Text with EEA relevance)");
     assertThat(avsec.select("a").eachAttr("href")).containsOnly(READ);
     assertThat(avsec.select("a.to").text()).isEqualTo("Open this act →");
-    var amending = page.select(".result .t").get(1);
+    var amending = page.select(".result .act").get(1);
     assertThat(amending.select("a.to").text()).isEqualTo("What it changed in 2015/1998 →");
     assertThat(amending.select("a.to").attr("href")).isEqualTo(READ + "/history/32026R0449");
     assertThat(page.select(".filters a").eachText())

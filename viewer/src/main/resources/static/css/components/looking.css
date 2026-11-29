@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: MIT */
+
+/* What a page says while the viewer looks an act up at the Publications Office
+ * (catalogue/components/looking.jte). A dot pulses before the line. After 15 s, a second line says
+ * that the Publications Office is slow. The two animations are in site.css. */
+@layer components {
+  @scope (.looking) {
+    :scope {
+      margin: var(--space-7) 0 0;
+    }
+
+    .line {
+      color: var(--ink2);
+      margin: 0;
+    }
+
+    .line::before {
+      background: var(--accent-line);
+      block-size: var(--space-4);
+      border-radius: var(--radius-round);
+      content: "";
+      display: inline-block;
+      inline-size: var(--space-4);
+      margin-inline-end: var(--space-5);
+    }
+
+    .slow {
+      color: var(--ink3);
+      margin: var(--space-3) 0 0 var(--space-7);
+      visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .line::before {
+        animation-duration: 1.2s;
+        animation-iteration-count: infinite;
+        animation-name: looking-pulse;
+        animation-timing-function: ease-in-out;
+      }
+
+      .slow {
+        animation-delay: 15s;
+        animation-duration: 0s;
+        animation-fill-mode: forwards;
+        animation-name: looking-slow;
+      }
+    }
+
+    /* The second line shows after the same time: it does not move. */
+    @media (prefers-reduced-motion: reduce) {
+      .slow {
+        animation-delay: 15s;
+        animation-duration: 0s;
+        animation-fill-mode: forwards;
+        animation-name: looking-slow;
+      }
+    }
+  }
+}

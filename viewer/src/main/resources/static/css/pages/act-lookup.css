@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The layout of an act's page while the viewer looks the act up (catalogue/actlookup.jte), and of
+ * the page that says that no act has its address (catalogue/nosuchact.jte). */
+@layer layout {
+  @scope (.act-lookup) {
+    :scope {
+      margin-inline: auto;
+      max-inline-size: var(--measure-page);
+      padding: var(--space-7) 0 var(--space-8);
+    }
+  }
+}

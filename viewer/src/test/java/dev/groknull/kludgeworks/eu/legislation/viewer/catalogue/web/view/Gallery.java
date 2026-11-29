@@ -45,7 +45,10 @@ final class Gallery {
           "components/journal-link.css",
           "components/reading-card.css",
           "components/failure-panel.css",
-          "components/period.css");
+          "components/period.css",
+          "components/find-act.css",
+          "components/looking.css",
+          "components/search-results.css");
 
   private Gallery() {}
 
@@ -60,6 +63,7 @@ final class Gallery {
             Stream.of(
                     HistoryFixtures.all(),
                     AmendingFixtures.all(),
+                    HomeFixtures.all(),
                     ReadFixtures.all(),
                     CompareFixtures.all())
                 .flatMap(List::stream)

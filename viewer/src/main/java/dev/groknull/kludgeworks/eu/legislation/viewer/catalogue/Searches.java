@@ -30,26 +30,20 @@ public interface Searches {
    * ?type=regulation}.
    */
   enum Kind {
-    ALL("all", "All"),
-    REGULATION("regulation", "Regulations"),
-    DIRECTIVE("directive", "Directives"),
-    DECISION("decision", "Decisions"),
-    AMENDING("amending", "Amending acts");
+    ALL("all"),
+    REGULATION("regulation"),
+    DIRECTIVE("directive"),
+    DECISION("decision"),
+    AMENDING("amending");
 
     private final String code;
-    private final String label;
 
-    Kind(String code, String label) {
+    Kind(String code) {
       this.code = code;
-      this.label = label;
     }
 
     public String code() {
       return code;
-    }
-
-    public String label() {
-      return label;
     }
 
     /** Returns the kind with this code, or empty if there is no such kind. */
@@ -143,6 +137,11 @@ public interface Searches {
       List<Amends> amends) {
     public Match {
       amends = List.copyOf(amends);
+    }
+
+    /** Returns whether the act is an amending act: it amends one act or more. */
+    public boolean amending() {
+      return !amends.isEmpty();
     }
   }
 

@@ -14,6 +14,9 @@
   <dt id="act-by-eli">av:act-by-eli</dt>
   <dd>Finds an act by its ELI, in the query parameter <span class="mono">eli</span>. For example,
     <span class="mono">reg_impl/2015/1998</span>. The answer redirects to the act.</dd>
+  <dt>av:search</dt>
+  <dd>Finds acts by the words of their title: a <a href="#search">search</a>. A template with the query parameters
+    <span class="mono">q</span>, <span class="mono">type</span> and <span class="mono">page</span>.</dd>
   <dt>service-doc</dt>
   <dd>This page.</dd>
 </dl>

@@ -21,6 +21,7 @@ class ComponentsTest {
     return Stream.of(
             HistoryFixtures.all(),
             AmendingFixtures.all(),
+            HomeFixtures.all(),
             ReadFixtures.all(),
             CompareFixtures.all())
         .flatMap(List::stream);
@@ -38,6 +39,9 @@ class ComponentsTest {
             "amendingStatus",
             "changeGroups",
             "changeSequence",
+            "findAct",
+            "looking",
+            "searchResults",
             "readingCard",
             "failurePanel",
             "period");

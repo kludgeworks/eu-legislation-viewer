@@ -1,8 +1,7 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupView
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupPage
 @param Frame frame
-@param String title
-@param ActLookupView lookup
+@param ActLookupPage lookup
 <%-- Shows an act's page while the viewer looks the act up at the Publications Office, because the
      catalogue does not have it yet. The page keeps the address that the reader asked for.
      The stream (hx-sse:connect) says when the lookup ends:
@@ -14,11 +13,10 @@
        waiting panel, and the stream with it (hx-partial).
      After 15 s, a second line says that the Publications Office is slow. Without JavaScript, the
      page reloads every few seconds. --%>
-@template.layout.page(frame = frame, title = title, head = @`<noscript><meta http-equiv="refresh" content="5"></noscript>`, content = @`
+@template.layout.page(frame = frame, title = frame.words().text(lookup.title()), head = @`<noscript><meta http-equiv="refresh" content="5"></noscript>`, content = @`
   <div id="page" class="act-lookup" hx-boost:inherited="true">
-    <div id="act-lookup" class="looking" role="status" hx-get="${lookup.self()}" hx-trigger="done" hx-replace-url="true" hx-target="#page" hx-select="#page" hx-swap="outerHTML">
-      <p class="none">${lookup.line()}</p>
-      <p class="slow">The Publications Office is slow to answer.</p>
+    <div id="act-lookup" role="status" hx-get="${lookup.self()}" hx-trigger="done" hx-replace-url="true" hx-target="#page" hx-select="#page" hx-swap="outerHTML">
+      @template.catalogue.components.looking(words = frame.words(), line = lookup.line())
       <div hx-sse:connect="${lookup.events()}" hx-sse:close="done" hidden></div>
     </div>
   </div>
