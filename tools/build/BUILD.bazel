@@ -22,9 +22,13 @@ exports_files([
 # PMD and CPD (ISS-82)
 pmd_binary(
     name = "pmd_cli",
+    data = ["pmd.xml"],
+    main_class = "dev.groknull.kludgeworks.build.PmdCli",
     runtime_deps = [
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:pmd_cli_lib",
         "@pmd_maven//:net_sf_saxon_Saxon_HE",
         "@pmd_maven//:net_sourceforge_pmd_pmd_dist",
+        "@pmd_maven//:org_slf4j_slf4j_simple",
     ],
 )
 

@@ -1,12 +1,34 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_test_suite")
+
+# Fast unit tests for build tools that need no Docker
+java_junit5_test(
+    name = "PmdCliTest",
+    size = "small",
+    srcs = ["PmdCliTest.java"],
+    test_class = "dev.groknull.kludgeworks.build.PmdCliTest",
+    runtime_deps = [
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:package_info",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:pmd_cli_lib",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
 
 # The build tools' own tests: one test target per *Test.java. Medium for ExpandContractTest, which
 # starts Postgres in Docker
 java_test_suite(
     name = "build",
     size = "medium",
-    srcs = glob(["*.java"]),
+    srcs = glob(
+        ["*.java"],
+        exclude = ["PmdCliTest.java"],
+    ),
     runner = "junit5",
     tags = ["requires-docker"],
     runtime_deps = [

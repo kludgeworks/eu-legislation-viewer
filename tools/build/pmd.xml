@@ -97,6 +97,8 @@
     <exclude name="SystemPrintln" />
     <!-- Public test classes are required for reflection and test suite runner registration across packages -->
     <exclude name="JUnitJupiterTestShouldBePackagePrivate" />
+    <!-- New in PMD 7.30.0. Off until the owner decides: see the report of the findings -->
+    <exclude name="ControlFlowInTest" />
     <!-- EU legal hierarchical numbering (e.g. point 8.1.2.3) matches IP address regex -->
     <exclude name="AvoidUsingHardCodedIP" />
   </rule>

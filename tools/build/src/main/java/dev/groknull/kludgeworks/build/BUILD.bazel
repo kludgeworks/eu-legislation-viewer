@@ -194,3 +194,13 @@ java_binary(
         "@maven//:gg_jte_jte_runtime",
     ],
 )
+
+# Resolves Bazel symlink paths before running PMD 7.29+ or CPD
+java_library(
+    name = "pmd_cli_lib",
+    srcs = ["PmdCli.java"],
+    deps = [
+        ":package_info",
+        "@pmd_maven//:net_sourceforge_pmd_pmd_cli",
+    ],
+)
