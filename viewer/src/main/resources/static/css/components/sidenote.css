@@ -34,12 +34,12 @@
     }
 
     /* The occurrence, before what made it: "Point 8.1.2.3(c) — Replaced by …". */
-    .occurrence {
+    .named {
       color: var(--ink3);
       font-weight: var(--weight-strong);
     }
 
-    .occurrence::after {
+    .named::after {
       content: " — ";
       font-weight: var(--weight-normal);
     }

@@ -189,7 +189,7 @@ export const arrive = () => {
  * @returns {HTMLElement | null}
  */
 const keptText = () => {
-  const text = document.querySelector("#text > .content[hx-preserve]");
+  const text = document.querySelector("#text > .text-column[hx-preserve]");
   return text instanceof HTMLElement ? text : null;
 };
 

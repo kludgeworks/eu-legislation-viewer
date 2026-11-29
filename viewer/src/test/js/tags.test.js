@@ -77,7 +77,7 @@ const text = (listed = "") => {
         .filter(Boolean)
         .map((occurrence) => `<span data-occurrence="${occurrence}"></span>`)
         .join("")}</provision-links>
-      <div class="content">
+      <div class="text-column">
         <div id="art_6"><h3 class="title">Article 6</h3>
           <div id="art_6/par_1"><span class="num">1.</span><p>One.</p></div>
           <div id="art_6/par_2"><text-tag class="tag" data-act="32024R1356" data-modification="replaced"></text-tag><span class="num">2.</span><p>Two.</p></div>
@@ -177,7 +177,7 @@ describe("toggle", () => {
 });
 
 const links = () => /** @type {HTMLElement} */ (document.querySelector("provision-links"));
-const content = () => /** @type {HTMLElement} */ (document.querySelector(".content"));
+const content = () => /** @type {HTMLElement} */ (document.querySelector(".text-column"));
 
 describe("link", () => {
   test("gives a listed provision without a tag a link that opens its history", async () => {

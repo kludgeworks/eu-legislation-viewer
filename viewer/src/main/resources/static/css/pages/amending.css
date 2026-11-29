@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 
 /* The layout of the page of one amending act (catalogue/amending.jte): the space around its parts,
- * the link back to the history, the heading and the subject of the amending act. */
+ * the link back to the history, the heading and the subject of the amending act. Its rules stop at
+ * the legal text: the wording of a change has titles of its own. */
 @layer layout {
-  @scope (.amending-page) {
+  @scope (.amending-page) to (.legal-text) {
     :scope {
       padding: var(--space-6) 0 var(--space-9);
     }

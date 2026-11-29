@@ -21,7 +21,7 @@ const OUTLINE = `
   </ul></nav>`;
 
 const TEXT = `
-  <div class="content"><div class="occurrence" id="anx">
+  <div class="text-column"><div class="occurrence" id="anx">
     <div class="occurrence" id="anx/pnt_4.1.3"><div class="title">4.1.3 Screening of liquids</div>
       <div class="occurrence" id="anx/pnt_4.1.3.3">4.1.3.3 The screening of LAGs</div>
     </div>
@@ -62,7 +62,7 @@ const page = (listed) => {
   document.body.innerHTML = `${OUTLINE}<divergence-notes hidden>${listed}</divergence-notes>${TEXT}`;
   return {
     divergenceNotes: /** @type {HTMLElement} */ (document.querySelector("divergence-notes")),
-    content: /** @type {HTMLElement} */ (document.querySelector(".content")),
+    content: /** @type {HTMLElement} */ (document.querySelector(".text-column")),
     outline: /** @type {HTMLElement} */ (document.querySelector("nav.outline")),
   };
 };
@@ -186,8 +186,8 @@ describe("place", () => {
     place(divergenceNotes, content);
 
     expect(content.querySelectorAll(".prospective-note")).toHaveLength(1);
-    document.body.innerHTML = `<divergence-notes hidden>${prospective("anx/pnt_4.2")}</divergence-notes><div class="content"><p class="status">Loading</p></div>`;
-    const empty = /** @type {HTMLElement} */ (document.querySelector(".content"));
+    document.body.innerHTML = `<divergence-notes hidden>${prospective("anx/pnt_4.2")}</divergence-notes><div class="text-column"><p class="status">Loading</p></div>`;
+    const empty = /** @type {HTMLElement} */ (document.querySelector(".text-column"));
     place(/** @type {HTMLElement} */ (document.querySelector("divergence-notes")), empty);
     expect(empty.querySelector(".not-applying")).toBeNull();
   });

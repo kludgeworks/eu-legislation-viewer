@@ -87,12 +87,12 @@ class VersionPagesTests {
             .pollInterval(Duration.ofMillis(250))
             .until(
                 () -> page(PAGE + "?prepared=true"),
-                page -> page.selectFirst(".content[hx-get^=/content/]") != null);
+                page -> page.selectFirst(".text-column[hx-get^=/content/]") != null);
     // On arrival from the preparing page, the content fades in. There is no receipt.
     assertThat(arrived.select("#page[data-arrived]")).isNotEmpty();
     assertThat(arrived.select(".receipt")).isEmpty();
     assertThat(page(PAGE).select("#page[data-arrived]")).isEmpty();
-    var loads = Objects.requireNonNull(arrived.selectFirst(".content"));
+    var loads = Objects.requireNonNull(arrived.selectFirst(".text-column"));
     assertThat(loads.attr("hx-trigger")).isEqualTo("load");
     // If the text does not arrive, the page shows its failure: Try again, and EUR-Lex.
     assertThat(loads.select("template.failed a"))

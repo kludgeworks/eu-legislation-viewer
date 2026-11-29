@@ -49,7 +49,7 @@
   <%-- If the request for the text times out or its connection fails, htmx swaps nothing.
        js/loading.js then shows the failure from the template: what failed, Try again (the page
        again), and the version on EUR-Lex. --%>
-  <div id="${ready.key()}" class="content" hx-preserve hx-get="${ready.content()}" hx-trigger="load" hx-swap="innerHTML">
+  <div id="${ready.key()}" class="text-column" hx-preserve hx-get="${ready.content()}" hx-trigger="load" hx-swap="innerHTML">
     <p class="status">${words.say("text.loading")}</p>
     <noscript><p><a href="${ready.content()}">${words.say("text.link")}</a></p></noscript>
     <template class="failed">

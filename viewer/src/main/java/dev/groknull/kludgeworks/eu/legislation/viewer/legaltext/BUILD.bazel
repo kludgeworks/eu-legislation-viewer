@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT
+load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
 # The legaltext module: legal texts as HTML, from the rows of Rows and the templates of
-# src/main/jte/legal (the elements with logic), for every page
+# src/main/jte/legaltext (the elements with logic), for every page
 # that shows legal text, and the /content fragments that pages transclude, their HTML cached in
 # Valkey
 java_library(
@@ -27,4 +28,12 @@ java_library(
         "@maven//:org_springframework_spring_context",
         "@maven//:org_springframework_spring_web",
     ],
+)
+
+# The rows of the legal text as a file, for the tests of the stylesheets (//viewer/src/test/css):
+# they find the classes that the legal text writes
+js_library(
+    name = "rows",
+    srcs = ["Rows.java"],
+    visibility = ["//viewer:__subpackages__"],
 )

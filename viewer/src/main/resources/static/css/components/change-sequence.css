@@ -111,5 +111,12 @@
       margin: var(--space-4) 0 var(--space-3);
       max-inline-size: var(--measure-text);
     }
+
+    /* The wording of a change hides the tags and the kept deletions of the legal text: the page
+     * says the act. */
+    .wording-text .tag,
+    .wording-text .deleted {
+      display: none;
+    }
   }
 }

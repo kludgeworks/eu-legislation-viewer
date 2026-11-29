@@ -14,7 +14,7 @@
      (named false). Its bar has the colour of the kind of the difference. Where a change does not
      apply on the later day of the comparison yet, the bar is amber and a line says so. --%>
 <aside class="sidenote" data-kind="${shown.kind()}" data-tone="${sidenote != null && sidenote.prospective() != null ? "warn" : null}">
-<b class="number">${shown.number()}</b>@if(named && shown.named() != null) <span class="occurrence">${words.say(shown.named())}</span>@endif
+<b class="number">${shown.number()}</b>@if(named && shown.named() != null) <span class="named">${words.say(shown.named())}</span>@endif
 <%-- The hover of who made it lists how the acts were published. If the view sends it once for all
      the sidenotes (pieces), js/sidenotes.js sets it from there. --%>
 !{var published = pieces == null || sidenote == null ? null : pieces.published(sidenote);}

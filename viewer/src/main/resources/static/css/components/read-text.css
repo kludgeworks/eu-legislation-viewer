@@ -20,6 +20,20 @@
       --link-out: -1.45rem;
     }
 
+    /* The column of the legal text. */
+    .text-column {
+      --text-width: 50rem;
+
+      flex: 1;
+      max-inline-size: var(--text-width);
+      min-inline-size: 0;
+    }
+
+    /* A tag opens the history of its provision. */
+    .tag {
+      cursor: pointer;
+    }
+
     /* The divergence notes need room beside the text. */
     :scope:has(> .declared > .prospective-note) {
       padding-inline-end: calc(
@@ -164,6 +178,19 @@
     /* A line that says that a text loads. */
     .status {
       color: var(--muted);
+    }
+
+    /* The largest texts are mostly tables: thousands of them, with tens of thousands of rows. The
+     * browser lays out and paints only the tables near the screen, and keeps the height that it
+     * last laid out for the others. It still finds their words, for Find in page, and prints them.
+     * A jump to an occurrence lands on it all the same (js/loading.js). */
+    @supports (content-visibility: auto) {
+      .table-frame {
+        --height-guess: 12.5rem;
+
+        contain-intrinsic-size: auto var(--height-guess);
+        content-visibility: auto;
+      }
     }
 
     @media (hover: hover) {

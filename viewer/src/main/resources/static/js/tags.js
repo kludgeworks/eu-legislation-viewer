@@ -277,7 +277,7 @@ export const link = (links, content) => {
 
 /**
  * Custom element that has the address of the histories of the provisions, and lists the
- * provisions that have a history. It puts the links on the text in the `.content` beside it after
+ * provisions that have a history. It puts the links on the text in the `.text-column` beside it after
  * each htmx swap, or at once if the text is there.
  */
 export class ProvisionLinks extends HTMLElement {
@@ -299,7 +299,7 @@ export class ProvisionLinks extends HTMLElement {
    * the page.
    */
   apply() {
-    const content = this.parentElement?.querySelector(":scope > .content");
+    const content = this.parentElement?.querySelector(":scope > .text-column");
     if (content instanceof HTMLElement) {
       link(this, content);
       for (const tag of content.querySelectorAll("text-tag[data-act]")) {

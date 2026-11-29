@@ -4,7 +4,7 @@
  * @file The divergence notes on the Read page, beside the text where it is not the law on the day
  * asked, catalogue/text/ready.jte.
  *
- * The content module renders the text without the act, and htmx loads it into `.content`. So the
+ * The content module renders the text without the act, and htmx loads it into `.text-column`. So the
  * page lists the divergence notes in `<divergence-notes>`, next to the text. Each divergence note names an occurrence by
  * its eId (`data-occurrence`).
  *
@@ -184,7 +184,7 @@ export const place = (divergenceNotes, content, outline = null) => {
 };
 
 /**
- * Custom element that lists the divergence notes. It puts them on the text in the `.content` beside
+ * Custom element that lists the divergence notes. It puts them on the text in the `.text-column` beside
  * it after each htmx swap, or at once if the text is there. A swap of anything else leaves the text
  * as it is. A text that has the divergence notes of the day keeps them, and a text that has those of
  * a different day gets the new ones.
@@ -217,7 +217,7 @@ export class DivergenceNotes extends HTMLElement {
    * @returns {HTMLElement | null}
    */
   #content() {
-    const content = this.parentElement?.querySelector(":scope > .content");
+    const content = this.parentElement?.querySelector(":scope > .text-column");
     return content instanceof HTMLElement ? content : null;
   }
 }

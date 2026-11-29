@@ -139,13 +139,13 @@ describe("a jump to an element", () => {
 
 describe("a part of the page that loads by itself", () => {
   const SLOT = `
-    <div class="content" hx-get="/content/5"><p class="status">Loading the text…</p>
+    <div class="text-column" hx-get="/content/5"><p class="status">Loading the text…</p>
       <template class="failed"><section class="failure"><h2>The text did not load</h2>
         <a class="button" href="/read">Try again</a></section></template></div>`;
 
   test("shows its failure when its request times out or its connection fails", () => {
     document.body.innerHTML = SLOT;
-    const slot = /** @type {HTMLElement} */ (document.querySelector(".content"));
+    const slot = /** @type {HTMLElement} */ (document.querySelector(".text-column"));
 
     slot.dispatchEvent(new CustomEvent("htmx:error", { bubbles: true }));
 
@@ -171,7 +171,7 @@ describe("a part of the page that loads by itself", () => {
  */
 const read = (id) => `
     <day-picker><input class="day-text"></day-picker>
-    <div id="text"><div id="${id}" class="content" hx-preserve><p>The text</p></div></div>`;
+    <div id="text"><div id="${id}" class="text-column" hx-preserve><p>The text</p></div></div>`;
 
 /**
  * Tells the page that htmx did the step `name` of a swap.

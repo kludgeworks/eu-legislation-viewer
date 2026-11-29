@@ -4,7 +4,8 @@ load("@npm//:typescript/package_json.bzl", typescript_bin = "bin")
 load("@npm//:vitest/package_json.bzl", vitest_bin = "bin")
 
 # The tests of the stylesheets in //viewer/src/main/resources:css, with their config. They read the
-# templates and the page scripts too, to find where a class is used
+# templates and the page scripts too, to find where a class is used, and the rows of the legal
+# text, to find the classes that it writes
 js_library(
     name = "tests",
     srcs = glob(["*.js"]) + ["tsconfig.json"],
@@ -13,6 +14,7 @@ js_library(
         "//:node_modules/postcss",
         "//:node_modules/postcss-selector-parser",
         "//:node_modules/vitest",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows",
         "//viewer/src/main/jte:templates",
         "//viewer/src/main/resources:css",
         "//viewer/src/main/resources:js",

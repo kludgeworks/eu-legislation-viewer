@@ -521,8 +521,9 @@ pill and a dot.
 `--border-medium` (2 px) or `--border-thick` (3 px). They are in `px`: a line does not get thicker
 with the font size.
 
-**Text width.** `--measure-text` is 42.5rem: the column of the legal text and of each text that the
-reader reads in sentences, for example the About page and the documentation of the API.
+**Text width.** `--measure-text` is 42.5rem: the column of the legal text in a comparison, and of
+each text that the reader reads in sentences, for example the About page and the documentation of
+the API. The column of the legal text on Read is 50rem (`.text-column` in `read-text.css`).
 `--measure-wide` is 60rem: a page part with columns. `--measure-page` is 70rem: the page.
 `--measure-max` is 90rem: a comparison with two texts side by side.
 
@@ -584,6 +585,16 @@ an earlier layer, whatever the selectors are. The legal text is before the pages
 components. Thus a component can change how it shows the legal text. For example, the ledger hides
 the tags.
 
+**The legal text and the components.** Two rules keep them apart.
+
+- The rules of the legal text are in the scope of `.legal-text`. They do not apply to an element
+  that is not in a legal text.
+- A stylesheet with legal text in its scope shares a class with the stylesheet of the legal text
+  only on purpose: a test has the list of the shared classes of each such stylesheet. If the parts
+  of the page or of the component are not in the legal text, its scope stops at the legal text:
+  `@scope (.amending-page) to (.legal-text)`. Then its rules do not apply in the legal text, and
+  it is not in the list.
+
 **The base.** `site.css` has the variables and the layer `base`: the body, the page area, and three
 classes that each component can use. `visually-hidden` is text for screen readers only. `link` is a
 button that looks like a link. `mono` is a code or a number in the font with one width.
@@ -616,10 +627,8 @@ and the three views of Compare have the same outline: the outline of a compariso
 - A state of a part that the server gives is in a data attribute, for example
   `data-tone="warn"`, not in a class: a test finds each class of a stylesheet in a template or a
   page script.
-- A class in a component must not have the name of a class that the stylesheet of the legal text
-  styles without `.legal-text` before it, or the name of a class of the base. Such a rule is not
-  in a scope, so it also applies to the element of the component. For example, `.table`, `.tag`
-  and `.link`.
+- A class in a component must not have the name of a class of the base. Such a rule is not in a
+  scope, so it also applies to the element of the component. For example, `.link`.
   Tests check the layers and the component stylesheets
   ([stylesheets.test.js](../viewer/src/test/css/stylesheets.test.js)).
 
@@ -639,8 +648,6 @@ In the stylesheet of a component or of a page:
 
 **Open.**
 
-- The column of the text of Read is 50rem (`.content` in `legaltext.css`). The text width of this
-  document is `--measure-text`, 42.5rem. Decide which is correct.
 - `--control-s` and `--control-m` differ by 2 px. Decide if they become one step.
 
 ## Layout and width
