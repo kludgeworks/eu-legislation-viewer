@@ -14,9 +14,17 @@
  *   change that does not apply on the day has an amber bar. */
 @layer components {
   @scope (.read-text) {
+    :scope {
+      --dot: 0.4375rem;
+      --link-drop: 0.15em;
+      --link-out: -1.45rem;
+    }
+
     /* The divergence notes need room beside the text. */
     :scope:has(> .declared > .prospective-note) {
-      padding-inline-end: calc(12rem + var(--space-8) + var(--space-6));
+      padding-inline-end: calc(
+        var(--measure-note) + var(--space-8) + var(--space-6)
+      );
     }
 
     .not-applying {
@@ -30,7 +38,7 @@
       color: var(--warn-ink);
       font-family: var(--font-words);
       font-size: var(--text-xs);
-      inline-size: 12rem;
+      inline-size: var(--measure-note);
       inset-block-start: 0;
       inset-inline-start: calc(100% + var(--space-7));
       line-height: var(--leading-text);
@@ -66,11 +74,11 @@
 
     .has-prospective::after,
     .has-pending::before {
-      block-size: 0.4375rem;
+      block-size: var(--dot);
       border-radius: var(--radius-round);
       content: "";
       display: inline-block;
-      inline-size: 0.4375rem;
+      inline-size: var(--dot);
       margin: 0 var(--space-2);
       vertical-align: middle;
     }
@@ -94,8 +102,8 @@
       cursor: pointer;
       font-family: var(--font-words);
       font-size: var(--text-xs);
-      inset-block-start: 0.15em;
-      inset-inline-start: -1.45rem;
+      inset-block-start: var(--link-drop);
+      inset-inline-start: var(--link-out);
       line-height: var(--leading-text);
       padding: 0 var(--space-1);
       position: absolute;

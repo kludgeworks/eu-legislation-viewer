@@ -6,6 +6,9 @@
 @layer components {
   @scope (.looking) {
     :scope {
+      --slow-after: 15s;
+      --pulse-time: 1.2s;
+
       margin: var(--space-7) 0 0;
     }
 
@@ -28,7 +31,7 @@
      * of the reader does not change it. */
     /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- a delay, no motion */
     .slow {
-      animation-delay: 15s;
+      animation-delay: var(--slow-after);
       animation-duration: 0s;
       animation-fill-mode: forwards;
       animation-name: looking-slow;
@@ -39,7 +42,7 @@
 
     @media (prefers-reduced-motion: no-preference) {
       .line::before {
-        animation-duration: 1.2s;
+        animation-duration: var(--pulse-time);
         animation-iteration-count: infinite;
         animation-name: looking-pulse;
         animation-timing-function: ease-in-out;

@@ -15,6 +15,12 @@
 @layer components {
   @scope (.outline) {
     :scope {
+      --bar-height: 0.375rem;
+      --bar-width: 2.125rem;
+      --count-width: 1.25rem;
+      --rail-width: 2.875rem;
+      --stop-width: 2.25rem;
+
       border: var(--border-thin) solid var(--line-faint);
       display: block;
       flex-basis: var(--measure-rail);
@@ -70,9 +76,12 @@
     }
 
     .toggle {
+      --toggle-width: 1.25rem;
+      --toggle-turn: 0.625rem 0.6875rem;
+
       box-sizing: border-box;
       cursor: pointer;
-      inline-size: 1.25rem;
+      inline-size: var(--toggle-width);
       inset-block-start: 0;
       inset-inline-start: 0;
       list-style-type: "";
@@ -93,7 +102,7 @@
     /* The sign of an open fold is the same sign, turned to point down. */
     .subdivisions[open] > .toggle {
       transform: rotate(90deg);
-      transform-origin: 0.625rem 0.6875rem;
+      transform-origin: var(--toggle-turn);
     }
 
     /* The link has a border at its start with no colour, which is the mark of the entry that the
@@ -115,7 +124,7 @@
 
     .bar {
       background: var(--surface2);
-      block-size: 0.375rem;
+      block-size: var(--bar-height);
       border-radius: var(--radius-s);
       display: block;
       overflow: hidden;
@@ -123,7 +132,7 @@
 
     .fill {
       background: var(--accent-fill);
-      block-size: 0.375rem;
+      block-size: var(--bar-height);
       display: block;
     }
 
@@ -162,7 +171,7 @@
       gap: var(--space-2);
       grid-template-columns:
         [label] minmax(0, 1fr)
-        [bar] 2.125rem [count] 1.25rem;
+        [bar] var(--bar-width) [count] var(--count-width);
     }
 
     :scope.counted .has {
@@ -218,7 +227,7 @@
     }
 
     :scope.rail {
-      flex-basis: 2.875rem;
+      flex-basis: var(--rail-width);
     }
 
     :scope.rail > .entries,
@@ -263,7 +272,7 @@
       color: var(--ink);
       display: flex;
       flex-flow: column nowrap;
-      inline-size: 2.25rem;
+      inline-size: var(--stop-width);
       line-height: var(--leading-title);
       padding: var(--space-1) 0;
       text-decoration: none;

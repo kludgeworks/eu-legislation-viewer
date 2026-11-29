@@ -5,6 +5,8 @@
 @layer components {
   @scope (.search-results) {
     :scope {
+      --celex-width: 7.5rem;
+
       margin: var(--space-8) 0 0;
     }
 
@@ -54,7 +56,7 @@
     .result {
       border-block-end: var(--border-thin) solid var(--hair);
       display: grid;
-      grid-template-columns: [celex] 7.5rem [act] minmax(0, 1fr);
+      grid-template-columns: [celex] var(--celex-width) [act] minmax(0, 1fr);
     }
 
     .celex,

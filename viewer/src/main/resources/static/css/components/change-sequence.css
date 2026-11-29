@@ -9,6 +9,8 @@
 @layer components {
   @scope (.change-sequence) {
     :scope {
+      --column-width: 15rem;
+
       border-inline-start: var(--border-thick) solid transparent;
       margin: var(--space-6) 0 0;
       padding: var(--space-1) 0 var(--space-1) var(--space-5);
@@ -39,7 +41,7 @@
 
     .changes {
       column-gap: var(--space-7);
-      columns: 3 15rem;
+      columns: 3 var(--column-width);
       list-style-type: "";
       margin: 0;
       padding: 0;
@@ -57,7 +59,7 @@
       inline-size: fit-content;
       outline: var(--border-medium) solid var(--accent);
       outline-offset: var(--space-3);
-      scroll-margin-block-start: 5rem;
+      scroll-margin-block-start: var(--scroll-top);
     }
 
     .place {

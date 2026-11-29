@@ -6,9 +6,13 @@
 @layer components {
   @scope (.preparing) {
     :scope {
+      --joke-time: 0.4s;
+
       display: grid;
       gap: var(--space-8);
-      grid-template-columns: [work] minmax(0, var(--measure-text)) [known] 16rem;
+      grid-template-columns: [work] minmax(0, var(--measure-text)) [known] var(
+          --measure-rail
+        );
       padding: var(--space-7) 0 var(--space-8);
     }
 
@@ -51,7 +55,7 @@
       display: block;
       font-style: italic;
       margin-block-start: var(--space-3);
-      transition-duration: 0.4s;
+      transition-duration: var(--joke-time);
       transition-property: opacity;
       transition-timing-function: ease;
     }

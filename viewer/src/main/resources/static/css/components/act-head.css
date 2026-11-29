@@ -7,6 +7,8 @@
 @layer components {
   @scope (.act-head) {
     :scope {
+      --menu-width: 20rem;
+
       align-items: end;
       border-block-end: var(--border-thick) double var(--ink);
       display: grid;
@@ -74,7 +76,7 @@
       background: var(--bg);
       border: var(--border-thin) solid var(--ink);
       box-shadow: var(--shadow-menu);
-      inline-size: 20rem;
+      inline-size: var(--menu-width);
       inset-block-start: calc(100% + var(--space-2));
       inset-inline-start: 0;
       padding: var(--space-4) var(--space-5);

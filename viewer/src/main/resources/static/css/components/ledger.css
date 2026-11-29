@@ -9,6 +9,11 @@
 @layer components {
   @scope (.ledger) {
     :scope {
+      --provision-width: 8rem;
+      --none-width: 1.875rem;
+      --underline-drop: 0.125rem;
+      --height-guess: 12.5rem;
+
       border-block-start: var(--border-medium) solid var(--ink);
       margin-block-start: var(--space-6);
     }
@@ -22,8 +27,11 @@
     .ledger-row {
       display: grid;
       grid-template-columns:
-        [provision] 8rem [from] minmax(0, 1fr) [to] minmax(0, 1fr)
-        [what] 15rem;
+        [provision] var(--provision-width) [from] minmax(0, 1fr) [to] minmax(
+          0,
+          1fr
+        )
+        [what] var(--measure-note);
     }
 
     .ledger-head {
@@ -58,7 +66,7 @@
     /* The browser lays out and paints only the rows near the screen, as for a difference. */
     .ledger-row {
       border-block-end: var(--border-thin) solid var(--line-faint);
-      scroll-margin-block-start: 4rem;
+      scroll-margin-block-start: var(--scroll-top);
     }
 
     .cell {
@@ -130,7 +138,7 @@
       flex-wrap: nowrap;
       justify-content: center;
       min-block-size: var(--control-xs);
-      min-inline-size: 1.875rem;
+      min-inline-size: var(--none-width);
       text-decoration: none;
     }
 
@@ -169,7 +177,7 @@
     }
 
     .shows {
-      text-underline-offset: 0.125rem;
+      text-underline-offset: var(--underline-drop);
     }
 
     .ledger-fold[open] {
@@ -194,7 +202,7 @@
 
     @supports (content-visibility: auto) {
       .ledger-row {
-        contain-intrinsic-size: auto 12.5rem;
+        contain-intrinsic-size: auto var(--height-guess);
         content-visibility: auto;
       }
     }

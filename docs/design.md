@@ -524,15 +524,24 @@ reader reads in sentences, for example the About page and the documentation of t
 `--measure-wide` is 60rem: a page part with columns. `--measure-page` is 70rem: the page.
 `--measure-max` is 90rem: a comparison with two texts side by side.
 
-**Side column.** `--measure-rail` is 15.625rem: a column of contents beside the text, which follows
-the reader. The outline of an act and the contents of a page of reference use it.
+**Side column.** `--measure-rail` is 15.625rem: a column beside the text that is not a note. The
+outline of an act, the contents of a page of reference and the column of what is known on the
+preparing page use it. `--measure-note` is 13rem: a column of notes beside the text. The sidenotes
+of a comparison, in each of its three views, and the notes beside the text of Read use it.
 
 **Controls.** The height of a control is one of five steps: `--control-xs` (1.75rem),
 `--control-s` (2rem), `--control-m` (2.125rem), `--control-l` (2.375rem) and `--control-xl`
 (3.25rem). A square button has the same step for its width.
 
 **A part that stays in view.** `--sticky-top` is 2.75rem: where such a part starts, below the
-notice at the top of the page.
+notice at the top of the page. `--scroll-top` is 4rem: the space above a part that the page
+scrolls to, so that the part is not below a part that stays in view.
+
+**A size or a time of one component.** A size that only one component has is a variable of that
+component: the stylesheet declares it at the start of its `@scope` block, or in the rule of the
+part that has it. For example, `--dot` of the day control. The time of a motion is such a variable
+too, for example `--pulse-time` of the lookup of an act. A rule does not have a length or a time
+as a number, except 0.
 
 **Labels in capitals.** `--tracking-label` is 0.06em: the space between the letters of a small
 label in capitals.
@@ -624,11 +633,7 @@ In a new stylesheet:
 - 10 px has 25 uses and is in the middle of two steps. Look at each use after the change.
 - The old stylesheets have five more layers (`z-index` 1, 2, 5, 20 and 30). Give each a layer
   variable when its page changes.
-- The times of motion have no variables. Decide if they get them.
 - `--control-s` and `--control-m` differ by 2 px. Decide if they become one step.
-- A size that only one component has, for example the size of a dot or the place of a mark, has no
-  variable. The scroll margins (3rem, 4rem and 5rem) and two side columns (13rem and 16rem) also
-  have none. Decide if each gets a variable.
 
 ## Layout and width
 

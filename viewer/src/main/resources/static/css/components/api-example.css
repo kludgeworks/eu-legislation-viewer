@@ -7,6 +7,8 @@
 @layer components {
   @scope (.api-example) {
     :scope {
+      --panel-height: 36rem;
+
       background: var(--surface);
       border: var(--border-thin) solid var(--line-faint);
       border-radius: var(--radius-m);
@@ -100,7 +102,7 @@
       font-size: var(--text-s);
       line-height: var(--leading-text);
       margin: 0;
-      max-block-size: 36rem;
+      max-block-size: var(--panel-height);
       overflow: auto;
       padding: var(--space-5) var(--space-6);
 

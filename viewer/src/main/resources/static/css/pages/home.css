@@ -6,6 +6,8 @@
 @layer layout {
   @scope (.home-page) {
     :scope {
+      --part-width: 14rem;
+
       margin-inline: auto;
       max-inline-size: var(--measure-page);
     }
@@ -37,7 +39,7 @@
     }
 
     .part {
-      flex-basis: 14rem;
+      flex-basis: var(--part-width);
       flex-grow: 1;
     }
 

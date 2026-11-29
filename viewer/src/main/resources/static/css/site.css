@@ -96,12 +96,14 @@
     --measure-page: 70rem;
     --measure-max: 90rem;
     --measure-rail: 15.625rem;
+    --measure-note: 13rem;
     --control-xs: 1.75rem;
     --control-s: 2rem;
     --control-m: 2.125rem;
     --control-l: 2.375rem;
     --control-xl: 3.25rem;
     --sticky-top: 2.75rem;
+    --scroll-top: 4rem;
     --tracking-label: 0.06em;
     --weight-normal: 400;
     --weight-medium: 500;

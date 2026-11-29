@@ -7,6 +7,16 @@
 @layer components {
   @scope (.day-control) {
     :scope {
+      --day-width: 11.5em;
+      --day-width-said: 19em;
+      --icon-height: 0.75rem;
+      --icon-head: 0.25rem;
+      --icon-width: 0.875rem;
+      --panel-width: 21.25rem;
+      --dot: 0.1875rem;
+      --dot-from-end: 0.3125rem;
+      --tip-width: 15rem;
+
       display: inline-block;
       position: relative;
     }
@@ -63,7 +73,7 @@
       color: var(--ink);
       font: inherit;
       font-size: var(--text-m);
-      inline-size: 11.5em;
+      inline-size: var(--day-width);
       min-block-size: var(--control-s);
       outline: 0;
       padding: 0 var(--space-4);
@@ -71,7 +81,7 @@
 
     .day-text[readonly] {
       cursor: pointer;
-      inline-size: 19em;
+      inline-size: var(--day-width-said);
     }
 
     .day-text[aria-invalid="true"] {
@@ -93,14 +103,14 @@
     }
 
     .day-open::before {
-      block-size: 0.75rem;
+      block-size: var(--icon-height);
       border: var(--border-medium) solid var(--ink);
-      border-block-start-width: 0.25rem;
+      border-block-start-width: var(--icon-head);
       border-radius: var(--radius-s);
       box-sizing: border-box;
       content: "";
       display: block;
-      inline-size: 0.875rem;
+      inline-size: var(--icon-width);
       margin: 0 auto;
     }
 
@@ -117,7 +127,7 @@
       display: grid;
       font-size: var(--text-s);
       gap: var(--space-5);
-      inline-size: min(21.25rem, calc(100vi - var(--space-8)));
+      inline-size: min(var(--panel-width), calc(100vi - var(--space-8)));
       inset-block-start: calc(100% + var(--space-3));
       inset-inline-start: 0;
       padding: var(--space-5);
@@ -238,12 +248,12 @@
     /* The dot has the colour of the number of its day: its border has no colour of its own. */
     .day.dot::after {
       block-size: 0;
-      border: 0.1875rem solid;
+      border: var(--dot) solid;
       border-radius: var(--radius-round);
       content: "";
       inline-size: 0;
-      inset-block-end: 0.3125rem;
-      inset-inline-start: calc(50% - 0.1875rem);
+      inset-block-end: var(--dot-from-end);
+      inset-inline-start: calc(50% - var(--dot));
       position: absolute;
     }
 
@@ -266,7 +276,7 @@
       display: grid;
       font-size: var(--text-xs);
       gap: var(--space-1);
-      inline-size: 15rem;
+      inline-size: var(--tip-width);
       line-height: var(--leading-text);
       padding: var(--space-4) var(--space-5);
       pointer-events: none;

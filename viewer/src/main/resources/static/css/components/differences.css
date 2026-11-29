@@ -15,6 +15,8 @@
 @layer components {
   @scope (.differences) to (.ledger) {
     :scope {
+      --height-guess: 12.5rem;
+
       flex: 1;
       min-inline-size: 0;
     }
@@ -36,12 +38,14 @@
     .difference {
       column-gap: var(--space-8);
       display: grid;
-      grid-template-columns: [text] minmax(0, var(--measure-text)) [note] 13rem;
+      grid-template-columns: [text] minmax(0, var(--measure-text)) [note] var(
+          --measure-note
+        );
       margin-block: var(--space-4);
       margin-inline-start: calc(-1 * (var(--space-7) + var(--space-2)));
       padding-inline-start: calc(var(--space-7) + var(--space-2));
       position: relative;
-      scroll-margin-block-start: 3rem;
+      scroll-margin-block-start: var(--scroll-top);
     }
 
     .difference > .occurrence {
@@ -112,7 +116,7 @@
 
     @supports (content-visibility: auto) {
       .difference {
-        contain-intrinsic-size: auto 12.5rem;
+        contain-intrinsic-size: auto var(--height-guess);
         content-visibility: auto;
       }
     }
