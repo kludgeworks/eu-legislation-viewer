@@ -64,6 +64,7 @@ final class Gallery {
                     HistoryFixtures.all(),
                     AmendingFixtures.all(),
                     HomeFixtures.all(),
+                    HandbookFixtures.all(),
                     ReadFixtures.all(),
                     CompareFixtures.all())
                 .flatMap(List::stream)

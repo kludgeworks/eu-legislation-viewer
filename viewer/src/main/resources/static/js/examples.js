@@ -40,6 +40,8 @@ function card(example) {
   if (json) {
     body(/** @type {HTMLElement} */ (json));
   }
+  // highlight.js gives the parts of the headers the classes hljs-attribute and hljs-meta, and the
+  // parts of the command the classes hljs-built_in and hljs-keyword (components/api-example.css).
   for (const code of example.querySelectorAll("code.language-http, code.language-bash")) {
     hljs?.highlightElement(/** @type {HTMLElement} */ (code));
   }
@@ -60,6 +62,7 @@ function tabs(example) {
   const buttons = panels.map((panel, index) => {
     const button = document.createElement("button");
     button.type = "button";
+    button.className = "api-tab";
     button.id = `example-${cards}-tab-${index}`;
     button.textContent = panel.dataset.tab ?? "";
     button.setAttribute("role", "tab");

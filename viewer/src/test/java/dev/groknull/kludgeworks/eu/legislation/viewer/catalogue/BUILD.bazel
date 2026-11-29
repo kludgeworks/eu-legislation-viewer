@@ -672,6 +672,7 @@ java_library(
         "web/view/CompareFixtures.java",
         "web/view/Fixture.java",
         "web/view/Gallery.java",
+        "web/view/HandbookFixtures.java",
         "web/view/HistoryFixtures.java",
         "web/view/HomeFixtures.java",
         "web/view/ReadFixtures.java",

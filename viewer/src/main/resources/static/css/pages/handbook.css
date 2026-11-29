@@ -1,0 +1,79 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The layout of a page of reference, About and the documentation of the API
+ * (catalogue/handbook.jte): a column of contents that stays in view, beside a column of reading
+ * width. The two pages have the same columns, so the page does not move between them. */
+@layer layout {
+  @scope (.handbook-page) {
+    :scope {
+      color: var(--ink2);
+      display: grid;
+      gap: var(--space-9);
+      grid-template-columns:
+        [contents-start] var(--measure-rail) [contents-end text-start] minmax(
+          0,
+          var(--measure-text)
+        )
+        [text-end];
+      justify-content: center;
+      padding-block: var(--space-6) var(--space-9);
+    }
+
+    .beside {
+      align-self: start;
+      inset-block-start: var(--sticky-top);
+      max-block-size: calc(100dvb - var(--sticky-top) - var(--space-6));
+      overflow: hidden auto;
+      position: sticky;
+
+      @supports (overscroll-behavior: contain) {
+        overscroll-behavior: contain;
+      }
+
+      @supports (scrollbar-gutter: stable) {
+        scrollbar-gutter: stable;
+      }
+    }
+
+    .reference {
+      min-inline-size: 0;
+    }
+
+    .title {
+      color: var(--ink);
+      font-family: var(--font-title);
+      font-size: var(--text-2xl);
+      font-weight: var(--weight-strong);
+      line-height: var(--leading-title);
+      margin: 0 0 var(--space-4);
+    }
+
+    .part {
+      color: var(--ink);
+      font-family: var(--font-title);
+      font-size: var(--text-xl);
+      font-weight: var(--weight-strong);
+      line-height: var(--leading-title);
+      margin: var(--space-9) 0 var(--space-4);
+    }
+
+    /* Names of data, each beside what it means: the cookies, and the release. */
+    .named {
+      display: grid;
+      gap: var(--space-2) var(--space-6);
+      grid-template-columns: [name] max-content [meaning] minmax(0, 1fr);
+      margin: var(--space-4) 0 var(--space-5);
+    }
+
+    .name {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: var(--text-s);
+      font-weight: var(--weight-strong);
+    }
+
+    .meaning {
+      margin: 0;
+    }
+  }
+}

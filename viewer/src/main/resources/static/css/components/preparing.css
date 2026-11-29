@@ -101,7 +101,7 @@
     .term {
       color: var(--muted);
       font-size: var(--text-xs);
-      letter-spacing: 0.04em;
+      letter-spacing: var(--tracking-label);
       margin-block-start: var(--space-5);
       text-transform: uppercase;
     }

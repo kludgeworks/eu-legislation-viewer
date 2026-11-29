@@ -17,11 +17,11 @@
     :scope {
       border: var(--border-thin) solid var(--line-faint);
       display: block;
-      flex-basis: 15.625rem;
+      flex-basis: var(--measure-rail);
       flex-shrink: 0;
       font-size: var(--text-s);
-      inset-block-start: 2.75rem;
-      max-block-size: calc(100dvb - 3.75rem);
+      inset-block-start: var(--sticky-top);
+      max-block-size: calc(100dvb - var(--sticky-top) - var(--space-6));
       overflow: auto;
       position: sticky;
 
@@ -49,7 +49,7 @@
       color: var(--muted);
       font-size: var(--text-2xs);
       font-weight: var(--weight-medium);
-      letter-spacing: 0.05em;
+      letter-spacing: var(--tracking-label);
       margin: 0;
       padding: var(--space-4) var(--space-5);
       text-transform: uppercase;
@@ -242,7 +242,7 @@
 
     .rail-label {
       color: var(--muted);
-      letter-spacing: 0.06em;
+      letter-spacing: var(--tracking-label);
       text-transform: uppercase;
       transform: rotate(180deg);
       writing-mode: vertical-rl;

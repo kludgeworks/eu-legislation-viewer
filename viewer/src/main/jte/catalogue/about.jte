@@ -1,41 +1,36 @@
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiResourceView
-@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiTermView
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AboutPage
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
-@import java.util.List
 @param Frame frame
-@param String version
-@param List<ApiResourceView> resources
-@param List<ApiTermView> problems
-<%-- Shows the About page: what the viewer is, what it keeps about a reader (Privacy), and the
-     build, in the frame it shares with the API's documentation (handbook.jte). The home page's
-     footer links to Privacy by its id. --%>
-@template.catalogue.handbook(frame = frame, title = "About · Amendment viewer", api = false, resources = resources, problems = problems, content = @`
-  <h1>About</h1>
+@param AboutPage about
+<%-- Shows the About page (AboutPage): what the viewer is, what it keeps about a reader (Privacy),
+     and the build, in the frame that it shares with the documentation of the API (handbook.jte).
+     The footer of the home page links to Privacy by its id. The names of the two cookies are data. --%>
+!{var words = frame.words();}
+@template.catalogue.handbook(frame = frame, title = words.text("about.title"), contents = about.contents(), content = @`
+  <h1 class="title">${words.say("about.heading")}</h1>
   <section id="what">
-    <h2>What this is</h2>
-    <p>An unofficial reader of EU acts and their consolidated texts. It shows an act as it stood on any day,
-      and what changed between two days, provision by provision, with the act that made each change and the date
-      it applies from.</p>
-    <p>Consolidated texts, and comparisons of them, have no legal effect. Only the Official Journal of the
-      European Union is authentic. Check it, or
-      <a href="https://eur-lex.europa.eu/" rel="external">EUR-Lex<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens EUR-Lex)</span></a>,
-      before relying on a provision.</p>
-    <p>The texts and their dates come from the Publications Office of the European Union, which publishes them
-      openly through Cellar. Other programs can read them through the <a href="/api/docs">API</a>.</p>
+    <h2 class="part">${words.say("about.what.heading")}</h2>
+    <p>${words.say("about.what.reader")}</p>
+    <p>${words.say(about.authentic())}</p>
+    <p>${words.say(about.source())}</p>
   </section>
   <section id="privacy">
-    <h2>Privacy</h2>
-    <p>The viewer sets two cookies, and only when you do something that needs them:</p>
-    <ul>
-      <li><b>theme</b>: the colour theme you chose (light, dark or following your device), kept for 400 days.</li>
-      <li><b>search</b>: your last search, so the site bar can take you back to its results, kept for 2 hours.</li>
-    </ul>
-    <p>Neither identifies you, and neither is shared. There are no third-party cookies, analytics or adverts.</p>
-    <p>The viewer keeps a technical record of each request: the page asked for, when, and how long the answer
-      took. The record is used only to find faults and to keep the site fast.</p>
+    <h2 class="part">${words.say("about.privacy.heading")}</h2>
+    <p>${words.say("about.privacy.cookies")}</p>
+    <dl class="named">
+      <dt class="name">theme</dt>
+      <dd class="meaning">${words.say("about.privacy.theme")}</dd>
+      <dt class="name">search</dt>
+      <dd class="meaning">${words.say("about.privacy.search")}</dd>
+    </dl>
+    <p>${words.say("about.privacy.shared")}</p>
+    <p>${words.say("about.privacy.record")}</p>
   </section>
   <section id="build">
-    <h2>Build</h2>
-    <p>Release: <span class="mono">${version}</span></p>
+    <h2 class="part">${words.say("about.build.heading")}</h2>
+    <dl class="named">
+      <dt>${words.say("about.build.release")}</dt>
+      <dd class="meaning mono">${about.release()}</dd>
+    </dl>
   </section>
 `)

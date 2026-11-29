@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The layout of the documentation of the API (catalogue/api.jte): its first paragraph, the heading
+ * of a resource, the headings of its members and its links, and the lists of names with what each
+ * means. Each element that a rule changes has a class. */
+@layer layout {
+  @scope (.api-docs) {
+    .lead {
+      font-size: var(--text-l);
+      margin: 0 0 var(--space-7);
+    }
+
+    .resource {
+      color: var(--ink);
+      font-size: var(--text-l);
+      margin: var(--space-7) 0 var(--space-3);
+    }
+
+    /* The parts of a resource: its members and its links. */
+    .aspect {
+      color: var(--muted);
+      font-family: var(--font-words);
+      font-size: var(--text-2xs);
+      font-weight: var(--weight-normal);
+      letter-spacing: var(--tracking-label);
+      margin: var(--space-6) 0 var(--space-2);
+      text-transform: uppercase;
+    }
+
+    .term {
+      color: var(--ink);
+      font-weight: var(--weight-strong);
+      margin-block-start: var(--space-5);
+    }
+
+    .rule,
+    .meaning {
+      margin-inline-start: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .rule > :first-child {
+      margin-block-start: 0;
+    }
+
+    /* The members of a problem or the parameters of a template: each name beside what it means. A long
+     * name or a long address breaks, so that the page does not scroll sideways. */
+    .api-members {
+      display: grid;
+      gap: var(--space-2) var(--space-6);
+      grid-template-columns: [name] fit-content(45%) [meaning] minmax(0, 1fr);
+      margin: var(--space-4) 0 var(--space-5);
+    }
+
+    .name {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: var(--text-s);
+      font-weight: var(--weight-strong);
+      line-height: var(--leading-text);
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .values {
+      margin: var(--space-2) 0;
+      padding-inline-start: var(--space-7);
+    }
+  }
+}

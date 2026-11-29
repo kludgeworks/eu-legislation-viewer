@@ -9,42 +9,42 @@
   it is the text of the first version that includes the act. The address keeps a day that is not the first day of
   its version, as <span class="mono">fromDay</span> or <span class="mono">toDay</span>.</p>
 <p>If a text is not ready, the answer is <span class="mono">202 Accepted</span>. See <a href="#waiting">Waiting</a>.</p>
-<h4>Members</h4>
+<h4 class="aspect">Members</h4>
 <dl class="api-members">
-  <dt>from</dt>
-  <dd>The first day of the earlier version.</dd>
-  <dt>to</dt>
-  <dd>The first day of the later version.</dd>
-  <dt>fromDay, toDay</dt>
-  <dd>The two days of the law that the comparison is of. Without a day in the address, it is the first day of the
+  <dt class="name">from</dt>
+  <dd class="meaning">The first day of the earlier version.</dd>
+  <dt class="name">to</dt>
+  <dd class="meaning">The first day of the later version.</dd>
+  <dt class="name">fromDay, toDay</dt>
+  <dd class="meaning">The two days of the law that the comparison is of. Without a day in the address, it is the first day of the
     version.</dd>
-  <dt>language</dt>
-  <dd>The language, by the EU's code. For example, <span class="mono">eng</span>.</dd>
-  <dt>amendingAct</dt>
-  <dd>The act whose changes the comparison is limited to. Null if it is not limited.</dd>
-  <dt>withoutPreamble</dt>
-  <dd><span class="mono">earlier</span> or <span class="mono">later</span>: the text that has no preamble while the
+  <dt class="name">language</dt>
+  <dd class="meaning">The language, by the EU's code. For example, <span class="mono">eng</span>.</dd>
+  <dt class="name">amendingAct</dt>
+  <dd class="meaning">The act whose changes the comparison is limited to. Null if it is not limited.</dd>
+  <dt class="name">withoutPreamble</dt>
+  <dd class="meaning"><span class="mono">earlier</span> or <span class="mono">later</span>: the text that has no preamble while the
     other has one. The comparison then does not compare the preambles. Null if both or neither have one.</dd>
-  <dt>amendingActs</dt>
-  <dd>The amending acts between the two texts, in the order that the texts include them. Corrigenda are not in
+  <dt class="name">amendingActs</dt>
+  <dd class="meaning">The amending acts between the two texts, in the order that the texts include them. Corrigenda are not in
     the list, and acts that change only the text in other languages are not. Each has
     <span class="mono">act</span>, its CELEX number, <span class="mono">cited</span>, for example
     <span class="mono">2019/103</span>, and <span class="mono">journal</span>, its reference in the Official
     Journal, or null.</dd>
-  <dt>madeBy</dt>
-  <dd>The CELEX number of the one act that made every difference. Null if a difference has no known act, or if
+  <dt class="name">madeBy</dt>
+  <dd class="meaning">The CELEX number of the one act that made every difference. Null if a difference has no known act, or if
     two or more acts made the differences.</dd>
 </dl>
 <p>The differences are in <span class="mono">_embedded.item</span>, in the order of the text. Each has the members of a
   <a href="#difference">difference</a> except <span class="mono">before</span>, <span class="mono">after</span>,
   <span class="mono">changes</span> and <span class="mono">shown</span>, and a link to the difference,
   <span class="mono">self</span>.</p>
-<h4>Links</h4>
+<h4 class="aspect">Links</h4>
 <dl class="api-members">
-  <dt>up</dt>
-  <dd>The act.</dd>
-  <dt>av:difference</dt>
-  <dd>A <a href="#difference">difference</a>, by the eId of its occurrence. A template with one variable,
+  <dt class="name">up</dt>
+  <dd class="meaning">The act.</dd>
+  <dt class="name">av:difference</dt>
+  <dd class="meaning">A <a href="#difference">difference</a>, by the eId of its occurrence. A template with one variable,
     <span class="mono">eId</span>.</dd>
 </dl>
 @template.layout.apiExample(example = examples.of("comparisons/comparison"))

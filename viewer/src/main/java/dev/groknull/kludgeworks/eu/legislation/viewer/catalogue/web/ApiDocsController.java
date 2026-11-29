@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HandbookContents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import gg.jte.generated.precompiled.Templates;
@@ -49,7 +50,10 @@ class ApiDocsController {
         .contentType(Requests.HTML)
         .body(
             templates
-                .catalogueApi(frame, sections.resources(), sections.examples(), sections.problems())
+                .catalogueApi(
+                    frame,
+                    HandbookContents.ofDocs(sections.resources(), sections.problems()),
+                    sections.examples())
                 .render());
   }
 }

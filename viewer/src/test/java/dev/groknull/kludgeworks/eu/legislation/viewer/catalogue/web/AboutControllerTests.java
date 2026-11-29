@@ -26,7 +26,7 @@ class AboutControllerTests {
 
     assertThat(page.select("article section").eachAttr("id"))
         .containsExactly("what", "privacy", "build");
-    assertThat(page.select("#privacy li b").eachText()).containsExactly("theme", "search");
+    assertThat(page.select("#privacy dt").eachText()).containsExactly("theme", "search");
     assertThat(page.select("#build .mono").text()).isEqualTo("2026.11.7");
   }
 

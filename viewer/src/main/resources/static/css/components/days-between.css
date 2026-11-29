@@ -27,7 +27,7 @@
       display: inline-flex;
       flex-wrap: wrap;
       font-size: var(--text-s);
-      min-block-size: 2.125rem;
+      min-block-size: var(--control-m);
       padding: 0 var(--space-5);
       text-decoration: none;
     }

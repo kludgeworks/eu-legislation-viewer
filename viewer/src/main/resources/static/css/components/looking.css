@@ -24,7 +24,14 @@
       margin-inline-end: var(--space-5);
     }
 
+    /* The second line shows after 15 s for each reader. It does not move, so the motion setting
+     * of the reader does not change it. */
+    /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- a delay, no motion */
     .slow {
+      animation-delay: 15s;
+      animation-duration: 0s;
+      animation-fill-mode: forwards;
+      animation-name: looking-slow;
       color: var(--ink3);
       margin: var(--space-3) 0 0 var(--space-7);
       visibility: hidden;
@@ -36,23 +43,6 @@
         animation-iteration-count: infinite;
         animation-name: looking-pulse;
         animation-timing-function: ease-in-out;
-      }
-
-      .slow {
-        animation-delay: 15s;
-        animation-duration: 0s;
-        animation-fill-mode: forwards;
-        animation-name: looking-slow;
-      }
-    }
-
-    /* The second line shows after the same time: it does not move. */
-    @media (prefers-reduced-motion: reduce) {
-      .slow {
-        animation-delay: 15s;
-        animation-duration: 0s;
-        animation-fill-mode: forwards;
-        animation-name: looking-slow;
       }
     }
   }

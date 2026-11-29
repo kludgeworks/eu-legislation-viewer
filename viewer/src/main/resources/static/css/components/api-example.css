@@ -1,0 +1,164 @@
+/* SPDX-License-Identifier: MIT */
+
+/* An example of the API (layout/apiExample.jte, js/examples.js): the request, then tabs of the body
+ * of the answer, its headers and the request as curl. Without the script, the three are one under
+ * the other. The script adds the tabs, the button that copies, and the folds. It also gives each
+ * part of the code a class of highlight.js. */
+@layer components {
+  @scope (.api-example) {
+    :scope {
+      background: var(--surface);
+      border: var(--border-thin) solid var(--line-faint);
+      border-radius: var(--radius-m);
+      margin: var(--space-5) 0 var(--space-6);
+      overflow: hidden;
+    }
+
+    .request {
+      align-items: center;
+      background: var(--surface2);
+      border-block-end: var(--border-thin) solid var(--line-faint);
+      color: var(--ink);
+      display: flex;
+      flex-wrap: nowrap;
+      font-family: var(--font-mono);
+      font-size: var(--text-s);
+      gap: var(--space-5);
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .method {
+      background: var(--accent-fill);
+      border-radius: var(--radius-s);
+      color: var(--on-fill);
+      font-weight: var(--weight-strong);
+      padding: var(--space-1) var(--space-3);
+    }
+
+    .path {
+      flex-grow: 1;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status {
+      background: var(--band);
+      border-radius: var(--radius-s);
+      color: var(--accent);
+      padding: var(--space-1) var(--space-3);
+      white-space: nowrap;
+    }
+
+    /* The answer is an error. */
+    .warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .api-copy {
+      background: var(--bg);
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-s);
+      color: var(--ink2);
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: var(--font-words);
+      font-size: var(--text-xs);
+      padding: var(--space-1) var(--space-4);
+    }
+
+    .api-tabs {
+      border-block-end: var(--border-thin) solid var(--hair);
+      display: flex;
+      flex-wrap: nowrap;
+      font-size: var(--text-s);
+      gap: var(--space-1);
+      padding: 0 var(--space-5);
+    }
+
+    .api-tab {
+      background: none;
+      border: 0;
+      border-block-end: var(--border-medium) solid transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .api-tab[aria-selected="true"] {
+      border-block-end-color: var(--accent);
+      color: var(--ink);
+      font-weight: var(--weight-strong);
+    }
+
+    .panel {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: var(--text-s);
+      line-height: var(--leading-text);
+      margin: 0;
+      max-block-size: 36rem;
+      overflow: auto;
+      padding: var(--space-5) var(--space-6);
+
+      @supports (overscroll-behavior: contain) {
+        overscroll-behavior: contain;
+      }
+
+      @supports (scrollbar-gutter: stable) {
+        scrollbar-gutter: stable;
+      }
+    }
+
+    .panel + .panel {
+      border-block-start: var(--border-thin) dashed var(--line-faint);
+    }
+
+    .command::before {
+      color: var(--muted);
+      content: "$ ";
+    }
+
+    /* A fold of the body of an example: it says what it holds, and opens when pressed. */
+    .api-fold {
+      background: var(--accent-tint);
+      border: var(--border-thin) solid var(--accent-line);
+      border-radius: var(--radius-l);
+      color: var(--accent);
+      cursor: pointer;
+      font-family: var(--font-words);
+      font-size: var(--text-xs);
+      padding: 0 var(--space-3);
+    }
+
+    /* The parts of the code: the names of the members of JSON and of the headers of HTTP, strings,
+     * numbers and literals, punctuation, and the command. */
+    .hljs-attr,
+    .hljs-attribute {
+      color: var(--code-name);
+    }
+
+    .hljs-string {
+      color: var(--accent);
+    }
+
+    .hljs-number,
+    .hljs-literal {
+      color: var(--code-number);
+    }
+
+    .hljs-meta,
+    .hljs-punctuation {
+      color: var(--muted);
+    }
+
+    /* stylelint-disable-next-line selector-class-pattern -- a class of highlight.js */
+    .hljs-built_in,
+    .hljs-keyword {
+      color: var(--code-keyword);
+    }
+  }
+}

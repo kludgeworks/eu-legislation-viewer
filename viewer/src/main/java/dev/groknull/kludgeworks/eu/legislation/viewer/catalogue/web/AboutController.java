@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AboutPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
@@ -45,7 +46,8 @@ class AboutController {
         .contentType(Requests.HTML)
         .body(
             templates
-                .catalogueAbout(frame, release.value(), sections.resources(), sections.problems())
+                .catalogueAbout(
+                    frame, AboutPage.of(release.value(), sections.resources(), sections.problems()))
                 .render());
   }
 }

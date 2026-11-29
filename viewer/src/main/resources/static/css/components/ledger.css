@@ -39,7 +39,7 @@
       font-family: var(--font-words);
       font-size: var(--text-2xs);
       font-weight: var(--weight-medium);
-      letter-spacing: 0.05em;
+      letter-spacing: var(--tracking-label);
       padding: var(--space-4) var(--space-5);
       text-transform: uppercase;
     }
@@ -129,7 +129,7 @@
       display: inline-flex;
       flex-wrap: nowrap;
       justify-content: center;
-      min-block-size: 1.75rem;
+      min-block-size: var(--control-xs);
       min-inline-size: 1.875rem;
       text-decoration: none;
     }

@@ -74,7 +74,7 @@
       cursor: pointer;
       font: inherit;
       font-weight: var(--weight-medium);
-      min-block-size: 2.125rem;
+      min-block-size: var(--control-m);
       padding: 0 var(--space-6);
     }
 
