@@ -66,5 +66,23 @@
     .dates-line {
       cursor: pointer;
     }
+
+    /* Per-cell and per-row table attributions below the prose line. */
+    .cell-notes {
+      display: grid;
+      gap: var(--space-1);
+      list-style-type: "";
+      margin: var(--space-2) 0 0;
+      padding: 0;
+    }
+
+    .cell-note {
+      border-radius: var(--radius-xs);
+    }
+
+    .cell-note.is-highlighted {
+      outline: var(--border-medium) solid var(--accent-line);
+      outline-offset: var(--space-1);
+    }
   }
 }

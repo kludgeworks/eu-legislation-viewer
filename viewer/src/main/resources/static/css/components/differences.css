@@ -114,6 +114,11 @@
       margin-block-start: var(--space-3);
     }
 
+    .table .is-highlighted {
+      outline: var(--border-medium) solid var(--accent-line);
+      outline-offset: calc(-1 * var(--border-medium));
+    }
+
     /* A line that says that a text loads. */
     .status {
       color: var(--muted);

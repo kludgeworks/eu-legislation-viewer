@@ -56,6 +56,14 @@
   <dt class="name">notApplying</dt>
   <dd class="meaning">The change at the occurrence that does not apply on the later day of the law yet: its
     <span class="mono">act</span> and the <span class="mono">day</span>. Null where each change applies.</dd>
+  <dt class="name">cells</dt>
+  <dd class="meaning">The cells and the rows of the tables of the occurrence that differ, in order. For
+    each one: <span class="mono">rowId</span> and <span class="mono">cellId</span>, the same as
+    <span class="mono">cell</span> on the rows and the cells of the text; <span class="mono">column</span>, the
+    words of the column head; <span class="mono">change</span>, <span class="mono">cell</span>,
+    <span class="mono">value</span> or <span class="mono">wholeRow</span>; and
+    <span class="mono">madeBy</span>, <span class="mono">applies</span>, <span class="mono">appeared</span> and
+    <span class="mono">notApplying</span>, as for the occurrence.</dd>
   <dt class="name">before, after</dt>
   <dd class="meaning">The plain text of the occurrence before and after the change.</dd>
   <dt class="name">runs</dt>

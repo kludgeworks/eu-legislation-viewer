@@ -367,6 +367,153 @@ class SidenoteViewTest {
         .isNull();
   }
 
+  @Test
+  void showsColumnAndActWithLinksForTableCellsAndFollowsOneVsTwoActValueRule() {
+    var step1 =
+        new Attribution.Step(
+            version("02015R1998-20210701"), List.of(A2019_413), Modification.REPLACED, Set.of());
+    var step2 =
+        new Attribution.Step(
+            version("02015R1998-20211231"), List.of(A2019_1583), Modification.REPLACED, Set.of());
+    var colCell =
+        new Attributed.CellAttribution(
+            "t0-r2",
+            "t0-r2-c1",
+            "Ethephon",
+            Difference.CellChange.CELL,
+            Attribution.inSteps(List.of(step1, step2)),
+            List.of(from(A2019_1583, LocalDate.of(2021, 12, 31), false, List.of())),
+            null,
+            null);
+    var singleValue =
+        new Attributed.CellAttribution(
+            "t0-r3",
+            "t0-r3-c1",
+            "Picloram",
+            Difference.CellChange.VALUE,
+            Attribution.inSteps(List.of(step1)),
+            List.of(),
+            null,
+            null);
+    var multiRowA =
+        new Attributed.CellAttribution(
+            "t0-r4",
+            "t0-r4-c1",
+            "Ethephon",
+            Difference.CellChange.VALUE,
+            Attribution.inSteps(List.of(step1)),
+            List.of(),
+            null,
+            null);
+    var multiRowB =
+        new Attributed.CellAttribution(
+            "t0-r4",
+            "t0-r4-c2",
+            "Picloram",
+            Difference.CellChange.VALUE,
+            Attribution.inSteps(List.of(step2)),
+            List.of(),
+            null,
+            null);
+    var wholeRow =
+        new Attributed.CellAttribution(
+            "t0-r5",
+            "t0-r5",
+            null,
+            Difference.CellChange.WHOLE_ROW,
+            Attribution.inSteps(List.of(step1)),
+            List.of(),
+            null,
+            null);
+
+    var attributed =
+        new Attributed(
+            difference(Kind.CHANGED),
+            Attribution.inSteps(List.of(step1, step2)),
+            List.of(),
+            null,
+            null,
+            List.of(colCell, singleValue, multiRowA, multiRowB, wholeRow));
+
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+
+    // Table-only difference omits redundant occurrence-wide made line.
+    assertThat(sidenote.made()).isNull();
+    assertThat(sidenote.cells()).hasSize(5);
+    assertThat(text(sidenote.cells().get(0).made()))
+        .isEqualTo("Ethephon · 2019/413, then 2019/1583");
+    assertThat(links(sidenote.cells().get(0).made()))
+        .extracting(a -> a.attr("href"))
+        .allSatisfy(href -> assertThat(href).startsWith("https://eur-lex.europa.eu/"));
+    // Single-act blank value change displays act only.
+    assertThat(text(sidenote.cells().get(1).made())).isEqualTo("2019/413");
+    // Multi-act blank value row includes column name before act.
+    assertThat(text(sidenote.cells().get(2).made())).isEqualTo("Ethephon · 2019/413");
+    assertThat(text(sidenote.cells().get(3).made())).isEqualTo("Picloram · 2019/1583");
+    // Whole row displays act only.
+    assertThat(text(sidenote.cells().get(4).made())).isEqualTo("2019/413");
+  }
+
+  @Test
+  void showsProseLineFirstWhenBothProseAndTableChangedInOneOccurrence() {
+    var diffWithProseAndTable =
+        new Difference(
+            "anx_I",
+            Kind.CHANGED,
+            new Sibling("anx_I", "annex", "ANNEX I"),
+            new Element(
+                "occurrence",
+                Map.of("eId", "anx_I"),
+                List.of(
+                    new Element(
+                        "p",
+                        Map.of(),
+                        List.of(
+                            new Element(
+                                "diff:ins",
+                                Map.of(),
+                                List.of(new Element("t", Map.of("v", "New intro"), List.of(), "")),
+                                "")),
+                        "")),
+                ""),
+            2,
+            0,
+            null,
+            null,
+            null,
+            null,
+            List.of(),
+            List.of(),
+            List.of(),
+            null,
+            null);
+    var proseStep = step(Modification.AMENDED, A2026_449);
+    var cell =
+        new Attributed.CellAttribution(
+            "t0-r1",
+            "t0-r1-c1",
+            "Ethephon",
+            Difference.CellChange.CELL,
+            Attribution.inSteps(List.of(proseStep)),
+            List.of(),
+            null,
+            null);
+    var attributed =
+        new Attributed(
+            diffWithProseAndTable,
+            Attribution.inSteps(List.of(proseStep)),
+            List.of(),
+            null,
+            null,
+            List.of(cell));
+
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+
+    assertThat(text(sidenote.made())).isEqualTo("Amended by 2026/449");
+    assertThat(sidenote.cells()).hasSize(1);
+    assertThat(text(sidenote.cells().getFirst().made())).isEqualTo("Ethephon · 2026/449");
+  }
+
   /** Returns the sidenote of a changed difference that the acts of {@code attribution} made. */
   private static SidenoteView sidenote(Attribution attribution, @Nullable ActIdentifier only) {
     return SidenoteView.of(

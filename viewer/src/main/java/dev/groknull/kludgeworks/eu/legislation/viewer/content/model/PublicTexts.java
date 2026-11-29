@@ -243,7 +243,8 @@ public final class PublicTexts {
                     element.children().stream()
                         .filter(cell -> cell.name().equals("td"))
                         .map(this::cell)
-                        .toList()));
+                        .toList(),
+                    element.attribute("cell")));
         case "rowGroup" -> {
           var columns = Integer.parseInt(attribute(element, "columns"));
           var num = child(element, "num").map(n -> RunningText.text(n.children())).orElse(null);
@@ -289,7 +290,8 @@ public final class PublicTexts {
         "true".equals(cell.attribute("header")),
         span(cell.attribute("colspan")),
         span(cell.attribute("rowspan")),
-        blocks(cell.children()));
+        blocks(cell.children()),
+        cell.attribute("cell"));
   }
 
   private static @Nullable Integer span(@Nullable String span) {

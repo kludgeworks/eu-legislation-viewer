@@ -70,3 +70,148 @@ if (!customElements.get("made-by")) {
 if (!customElements.get("shared-dates")) {
   customElements.define("shared-dates", SharedDates);
 }
+
+const HIGHLIGHT = "is-highlighted";
+
+/**
+ * Resolves the active `data-cell` identifier within `scope` for a hovered or focused element.
+ * When hovering a cell inside a whole-row change whose sidenote only names the row (`t0-r5`),
+ * falls back to the enclosing `tr[data-cell]`.
+ *
+ * @param {Element} scope
+ * @param {EventTarget | null} target
+ * @returns {string | null}
+ */
+const activeCell = (scope, target) => {
+  if (!(target instanceof Element)) {
+    return null;
+  }
+  const holder = target.closest("[data-cell]");
+  if (!holder || !(holder instanceof HTMLElement) || !scope.contains(holder)) {
+    return null;
+  }
+  const id = holder.dataset.cell;
+  if (!id) {
+    return null;
+  }
+  if (holder.closest(".sidenote")) {
+    return id;
+  }
+  if (scope.querySelector(`.sidenote [data-cell="${CSS.escape(id)}"]`)) {
+    return id;
+  }
+  const row = holder.parentElement?.closest("tr[data-cell]");
+  if (row instanceof HTMLElement && row.dataset.cell) {
+    return row.dataset.cell;
+  }
+  return null;
+};
+
+/**
+ * Toggles paired highlight on every element matching `cellId` within `scope`.
+ *
+ * @param {Element} scope
+ * @param {string | null} cellId
+ * @param {boolean} on
+ */
+const setHighlight = (scope, cellId, on) => {
+  if (!cellId) {
+    return;
+  }
+  const selector = `[data-cell="${CSS.escape(cellId)}"]`;
+  for (const el of scope.querySelectorAll(selector)) {
+    el.classList.toggle(HIGHLIGHT, on);
+  }
+};
+
+/** @param {Event} event */
+const onOver = (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const scope = target.closest(".difference, .ledger-row");
+  if (!scope) {
+    return;
+  }
+  setHighlight(scope, activeCell(scope, target), true);
+};
+
+/** @param {Event} event */
+const onOut = (event) => {
+  if (!(event instanceof MouseEvent)) {
+    return;
+  }
+  const target = event.target;
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const scope = target.closest(".difference, .ledger-row");
+  if (!scope) {
+    return;
+  }
+  const cellId = activeCell(scope, target);
+  const next = activeCell(scope, event.relatedTarget);
+  if (cellId && cellId !== next) {
+    setHighlight(scope, cellId, false);
+  }
+};
+
+/** @param {Event} event */
+const onFocusIn = (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const note = target.closest(".sidenote [data-cell]");
+  const scope = note?.closest(".difference, .ledger-row");
+  if (note instanceof HTMLElement && scope && note.dataset.cell) {
+    setHighlight(scope, note.dataset.cell, true);
+  }
+};
+
+/** @param {Event} event */
+const onFocusOut = (event) => {
+  if (!(event instanceof FocusEvent)) {
+    return;
+  }
+  const target = event.target;
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const note = target.closest(".sidenote [data-cell]");
+  const scope = note?.closest(".difference, .ledger-row");
+  if (note instanceof HTMLElement && scope && note.dataset.cell) {
+    const related = event.relatedTarget;
+    if (related instanceof Element && note.contains(related)) {
+      return;
+    }
+    setHighlight(scope, note.dataset.cell, false);
+  }
+};
+
+/**
+ * Wires pointer hover and keyboard focus pairing on table sidenote lines and table cells inside
+ * `root`. Focusing an act link inside `.cell-note[data-cell]` highlights both the sidenote line
+ * and its paired cell or row without adding tab stops to table cells.
+ *
+ * @param {Document | Element} root
+ * @returns {() => void} cleanup function
+ */
+export const wireCellHighlights = (root = document) => {
+  root.addEventListener("mouseover", onOver);
+  root.addEventListener("mouseout", onOut);
+  root.addEventListener("focusin", onFocusIn);
+  root.addEventListener("focusout", onFocusOut);
+
+  return () => {
+    root.removeEventListener("mouseover", onOver);
+    root.removeEventListener("mouseout", onOut);
+    root.removeEventListener("focusin", onFocusIn);
+    root.removeEventListener("focusout", onFocusOut);
+  };
+};
+
+if (typeof document !== "undefined") {
+  wireCellHighlights(document);
+}

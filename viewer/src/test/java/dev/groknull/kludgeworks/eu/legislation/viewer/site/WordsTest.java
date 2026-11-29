@@ -33,6 +33,7 @@ class WordsTest {
     MESSAGES.setProperty("see", "See it");
     MESSAGES.setProperty("by", "By {acts}");
     MESSAGES.setProperty("state", "{tense, select, past {It applied.} other {It applies.}}");
+    MESSAGES.setProperty("made", "{form, select, plain {{acts}} other {{did} by {acts}}}");
     MESSAGES.setProperty("title", "History on {day}");
   }
 
@@ -91,6 +92,25 @@ class WordsTest {
   private enum Tense {
     PAST,
     PRESENT
+  }
+
+  private enum Form {
+    PLAIN,
+    WITH_VERB
+  }
+
+  @Test
+  void rendersLinksInsideSelectBranches() {
+    var acts = List.of(Link.naming("/a", "2017/815"), Link.naming("/b", "2019/103"));
+    var plain =
+        Message.of("made").with("form", Form.PLAIN).with("acts", acts).with("did", "Replaced");
+    var verb =
+        Message.of("made").with("form", Form.WITH_VERB).with("acts", acts).with("did", "Replaced");
+
+    assertThat(said(WORDS, plain))
+        .isEqualTo("<a href=\"/a\">2017/815</a> and <a href=\"/b\">2019/103</a>");
+    assertThat(said(WORDS, verb))
+        .isEqualTo("Replaced by <a href=\"/a\">2017/815</a> and <a href=\"/b\">2019/103</a>");
   }
 
   @Test

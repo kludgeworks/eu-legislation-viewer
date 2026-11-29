@@ -69,6 +69,9 @@ final class Edits {
    * </ul>
    */
   private static Edited pieces(Element from, Element to) {
+    if ("table".equals(from.name()) && "table".equals(to.name())) {
+      return Tables.diff(0, 0, from, to).edited();
+    }
     var before = from.children();
     var after = to.children();
     var differing = Pieces.differing(before, after, keys(before), keys(after));

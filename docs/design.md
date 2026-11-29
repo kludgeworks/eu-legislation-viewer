@@ -168,6 +168,17 @@ Cellar names a chapter of an annex that the text keeps flat (`chapter-the-annex-
 change shows as the differences in the points and the attachments of the chapter, under the words
 "The text tags these changes in this part of the annex with 2019/413."
 
+For a table change, the sidenote lists one line per changed cell or whole row instead of a verb
+summary at the top. Each act links to EUR-Lex. Where prose in the same occurrence also changed,
+the prose line comes first and the cell lines follow it. Hover on a cell or focus on a line's act
+link outlines both the line and its paired cell or row with `--accent-line`.
+
+| Table case | Words |
+| --- | --- |
+| Changed column cell | "Ethephon · 2024/2609, then 2026/742" |
+| Whole row or single-act blank value | "2024/2609" (act only) |
+| Blank values by more than one act in one row | "Ethephon · 2024/2609" |
+
 Where a change does not apply on the later day of a comparison yet, a prospective amendment, the
 difference has the amber bar, and its sidenote also says "2026/449 does not apply yet on 1 October
 2026". For a day in the past, it says "did not apply yet". Which changes these are is the

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 import { afterEach, describe, expect, test } from "vitest";
-import { piece } from "../../main/resources/static/js/sidenotes.js";
+import { piece, wireCellHighlights } from "../../main/resources/static/js/sidenotes.js";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -60,5 +60,61 @@ describe("SharedDates", () => {
     ]);
     // The piece stays in the template for the other sidenotes
     expect(piece("dates-1")?.children).toHaveLength(2);
+  });
+});
+
+describe("wireCellHighlights", () => {
+  test("pairs hover and focus on act links without adding tab stops to cells", () => {
+    document.body.innerHTML = `
+      <section class="difference" id="difference-1">
+        <aside class="sidenote">
+          <ul class="cell-notes">
+            <li class="cell-note" data-cell="t0-r2-c1">
+              <span class="made">Ethephon · <a href="https://example.test/1">2024/2609</a></span>
+            </li>
+            <li class="cell-note" data-cell="t0-r3">
+              <span class="made"><a href="https://example.test/2">2026/742</a></span>
+            </li>
+          </ul>
+        </aside>
+        <table>
+          <tr data-cell="t0-r2"><td data-cell="t0-r2-c1">0,5</td></tr>
+          <tr data-cell="t0-r3"><td data-cell="t0-r3-c0">Apricots</td><td data-cell="t0-r3-c1">0,2</td></tr>
+        </table>
+      </section>
+    `;
+    const cleanup = wireCellHighlights(document);
+    const noteCell = document.querySelector('.cell-note[data-cell="t0-r2-c1"]');
+    const td = document.querySelector('td[data-cell="t0-r2-c1"]');
+    const link = noteCell?.querySelector("a");
+    const wholeRowNote = document.querySelector('.cell-note[data-cell="t0-r3"]');
+    const wholeRowTr = document.querySelector('tr[data-cell="t0-r3"]');
+    const wholeRowTd = document.querySelector('td[data-cell="t0-r3-c1"]');
+
+    expect(td?.getAttribute("tabindex")).toBeNull();
+
+    // Pointer hover on sidenote line highlights both note and paired cell.
+    noteCell?.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    expect(noteCell?.classList.contains("is-highlighted")).toBe(true);
+    expect(td?.classList.contains("is-highlighted")).toBe(true);
+    noteCell?.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+    expect(td?.classList.contains("is-highlighted")).toBe(false);
+
+    // Keyboard focus on the act link highlights the note and paired cell.
+    link?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    expect(noteCell?.classList.contains("is-highlighted")).toBe(true);
+    expect(td?.classList.contains("is-highlighted")).toBe(true);
+    link?.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    expect(noteCell?.classList.contains("is-highlighted")).toBe(false);
+    expect(td?.classList.contains("is-highlighted")).toBe(false);
+
+    // Hovering any td inside a whole-row change highlights the whole tr and row sidenote.
+    wholeRowTd?.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    expect(wholeRowNote?.classList.contains("is-highlighted")).toBe(true);
+    expect(wholeRowTr?.classList.contains("is-highlighted")).toBe(true);
+    wholeRowTd?.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+    expect(wholeRowTr?.classList.contains("is-highlighted")).toBe(false);
+
+    cleanup();
   });
 });

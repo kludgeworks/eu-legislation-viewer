@@ -152,12 +152,19 @@ public record PublicText(
    *
    * @param header whether it is a heading row
    * @param cells its cells, in order
+   * @param cell shared-text row id in a comparison when an entire row changed
    */
   @ValueObject
   public record Row(
-      @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean header, List<Cell> cells) {
+      @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean header,
+      List<Cell> cells,
+      @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String cell) {
     public Row {
       cells = List.copyOf(cells);
+    }
+
+    public Row(boolean header, List<Cell> cells) {
+      this(header, cells, null);
     }
   }
 
@@ -168,15 +175,22 @@ public record PublicText(
    * @param colspan the number of columns it spans, if more than one
    * @param rowspan the number of rows it spans, if more than one
    * @param content what it holds. Empty for an empty cell.
+   * @param cell shared-text cell id in a comparison when the cell changed
    */
   @ValueObject
   public record Cell(
       @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean header,
       @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Integer colspan,
       @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Integer rowspan,
-      List<Block> content) {
+      List<Block> content,
+      @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String cell) {
     public Cell {
       content = List.copyOf(content);
+    }
+
+    public Cell(
+        boolean header, @Nullable Integer colspan, @Nullable Integer rowspan, List<Block> content) {
+      this(header, colspan, rowspan, content, null);
     }
   }
 

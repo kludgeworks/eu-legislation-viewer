@@ -143,7 +143,8 @@
       "type": "object",
       "properties": {
         "header": { "const": true, "description": "Present if it is a heading row." },
-        "cells": { "type": "array", "items": { "$ref": "#/$defs/cell" } }
+        "cells": { "type": "array", "items": { "$ref": "#/$defs/cell" } },
+        "cell": { "type": "string", "description": "Present on an edited row in a comparison, linking it to its table attribution." }
       },
       "required": ["cells"]
     },
@@ -153,7 +154,8 @@
         "header": { "const": true, "description": "Present if it is a heading cell." },
         "colspan": { "type": "integer", "minimum": 2 },
         "rowspan": { "type": "integer", "minimum": 2 },
-        "content": { "$ref": "#/$defs/blocks", "description": "Empty for an empty cell." }
+        "content": { "$ref": "#/$defs/blocks", "description": "Empty for an empty cell." },
+        "cell": { "type": "string", "description": "Present on an edited cell in a comparison, linking it to its table attribution." }
       },
       "required": ["content"]
     },

@@ -380,3 +380,46 @@ Feature: Who made a change, and from when
       Then the sidenote shows these steps
         | text of     | modification | acts     |
         | 7 June 2017 | deleted      | 2017/815 |
+
+  Rule: table-cell-steps-join · Cell positions join across consecutive texts
+    The later text of one step is the earlier text of the next step. So a cell or row joins its
+    position across consecutive texts by occurrence and coordinate. A renamed column starts a new
+    cell position and takes no act from before the column changed.
+
+    Example: A row inserted above shifts later rows, yet a cell follows its earlier step
+      Given two steps of 2015/1998 where an inserted row shifts row 2 to row 3
+      When the reader traces the changed cell at row 3 and column 1
+      Then the cell steps show
+        | text of          | modification | acts     |
+        | 15 March 2021    | replaced     | 2019/413 |
+        | 31 December 2021 | replaced     | 2019/1583 |
+
+    Example: A renamed column drops earlier acts and leaves removed cells without a marker
+      Given two steps of 2015/1998 where a renamed column replaces column 1 without a marker on the old column
+      When the reader traces the new column cell and the removed column cell at row 1
+      Then the new cell shows these steps
+        | text of          | modification | acts      |
+        | 31 December 2021 | inserted     | 2019/1583 |
+      And the removed cell names no act from tags
+
+  Rule: acts-of-a-table-cell · A cell takes only the acts tagged on that cell or row
+    Each cell reads only the tags on that cell or its row in each step. It never reads Cellar
+    amendments of the occurrence around it. Only two or more acts that tag the same cell in one step
+    changed it together.
+
+    Example: Two acts change different cells of one row in one step
+      Given a table row in 2015/1998 of 31 December 2021 where 2019/103 tags cell 1 and 2019/1583 tags cell 2
+      When the reader asks which acts made each cell
+      Then cell 1 names only 2019/103 and cell 2 names only 2019/1583
+
+    Example: Two acts tag the same cell in one step
+      Given a table cell in 2015/1998 of 31 December 2021 where 2019/103 and 2019/1583 both tag cell 1
+      When the reader asks which acts made each cell
+      Then cell 1 shows these steps
+        | text of          | modification | acts                |
+        | 31 December 2021 | replaced     | 2019/103, 2019/1583 |
+
+    Example: An unmarked cell takes no Cellar amendment of the annex around it
+      Given an untagged table cell change in 2015/1998 between 1 January 2026 and 22 March 2026
+      When the reader asks which acts made each cell
+      Then cell 1 names no act from tags

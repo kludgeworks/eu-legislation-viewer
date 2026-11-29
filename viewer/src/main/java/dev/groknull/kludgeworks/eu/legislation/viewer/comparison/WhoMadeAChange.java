@@ -442,4 +442,437 @@ public final class WhoMadeAChange {
     var removed = removalsFirstIncluded.stream().min(Comparator.naturalOrder());
     return removed.isEmpty() || firstIncluded == null || !firstIncluded.isAfter(removed.get());
   }
+
+  /**
+   * The differing tables of one consecutive version step {@code from -> to}, keyed by occurrence
+   * {@code eId}.
+   */
+  public record StepTables(
+      Version from, Version to, Map<String, Difference.OccurrenceTables> byEId) {
+    public StepTables {
+      byEId = Map.copyOf(byEId);
+    }
+  }
+
+  /** One consecutive step where a table cell or whole row changed, was inserted, or was deleted. */
+  public record CellStep(
+      Version from,
+      Version to,
+      Kind kind,
+      List<Difference.Tag> tags,
+      List<Difference.Tag> earlierTags) {
+    public CellStep {
+      tags = List.copyOf(tags);
+      earlierTags = List.copyOf(earlierTags);
+    }
+  }
+
+  /** Result of attributing one cell or whole row across its change steps. */
+  public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
+
+  /**
+   * Joins a cell's or whole row's position across consecutive steps using {@code (occurrence eId,
+   * cell position)} in the shared intermediate texts. Because the later text of one step is the
+   * earlier text of the next, an unchanged row or cell shifts only by insertions and deletions
+   * before it. An inserted column starts its chain at that step and carries no history before it.
+   *
+   * @param eId the eId of the enclosing difference
+   * @param tableIndex 0-based table index in the endpoint later text (or earlier text if deleted)
+   * @param rowIndex 0-based row index in the endpoint later text (or earlier text if deleted)
+   * @param cellIndex 0-based cell index in the endpoint later text (or earlier text if deleted), or
+   *     {@code -1} when tracing a whole row coordinate
+   * @param deleted whether the endpoint cell or row is absent from the endpoint later text
+   * @param fallbackTags local tags on the endpoint cell/row, used when no step tables are provided
+   * @param fallbackEarlierTags local earlier tags on the endpoint cell/row
+   * @param steps consecutive step table summaries in chronological order, or empty for a single
+   *     endpoint comparison
+   * @param from endpoint earlier version (used when {@code steps} is empty)
+   * @param to endpoint later version (used when {@code steps} is empty)
+   * @return chronological list of {@link CellStep}s where this cell or row changed
+   */
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "table-cell-steps-join")
+  public static List<CellStep> tableCellSteps(
+      String eId,
+      int tableIndex,
+      int rowIndex,
+      int cellIndex,
+      boolean deleted,
+      Kind endpointKind,
+      List<Difference.Tag> fallbackTags,
+      List<Difference.Tag> fallbackEarlierTags,
+      List<StepTables> steps,
+      Version from,
+      Version to) {
+    if (steps.isEmpty()) {
+      return List.of(new CellStep(from, to, endpointKind, fallbackTags, fallbackEarlierTags));
+    }
+    return deleted
+        ? traceForward(eId, tableIndex, rowIndex, cellIndex, steps)
+        : traceBackward(eId, tableIndex, rowIndex, cellIndex, steps);
+  }
+
+  private static List<CellStep> traceBackward(
+      String eId, int tableIdx, int rowIdx, int cellIdx, List<StepTables> steps) {
+    var collected = new ArrayList<CellStep>();
+    int curTable = tableIdx;
+    int curRow = rowIdx;
+    int curCell = cellIdx;
+
+    for (int i = steps.size() - 1; i >= 0; i--) {
+      var step = steps.get(i);
+      var occ = step.byEId().get(eId);
+      if (occ == null || occ.tables().isEmpty()) {
+        continue;
+      }
+      var foundTable = findLaterTable(occ.tables(), curTable);
+      if (foundTable == null) {
+        curTable = shiftLaterTableBackward(occ.tables(), curTable);
+        continue;
+      }
+      if (foundTable.earlierIndex() == -1) {
+        var row = findLaterRow(foundTable.rows(), curRow);
+        var cell = row == null || curCell < 0 ? null : findLaterCell(row.cells(), curCell);
+        collected.add(
+            new CellStep(
+                step.from(), step.to(), Kind.INSERTED, pickTags(cell, row, foundTable), List.of()));
+        break;
+      }
+      var foundRow = findLaterRow(foundTable.rows(), curRow);
+      if (foundRow == null) {
+        curRow = shiftLaterRowBackward(foundTable.rows(), curRow);
+        curTable = foundTable.earlierIndex();
+        continue;
+      }
+      if (foundRow.kind() == Kind.INSERTED) {
+        var cell = curCell < 0 ? null : findLaterCell(foundRow.cells(), curCell);
+        collected.add(
+            new CellStep(
+                step.from(),
+                step.to(),
+                Kind.INSERTED,
+                pickTags(cell, foundRow, foundTable),
+                List.of()));
+        break;
+      }
+      if (curCell < 0) {
+        collected.add(
+            new CellStep(
+                step.from(),
+                step.to(),
+                Kind.CHANGED,
+                !foundRow.tags().isEmpty() ? foundRow.tags() : foundTable.tags(),
+                foundRow.earlierTags()));
+        curRow = foundRow.earlierRow();
+        curTable = foundTable.earlierIndex();
+        continue;
+      }
+      var foundCell = findLaterCell(foundRow.cells(), curCell);
+      if (foundCell == null) {
+        curCell = shiftLaterCellBackward(foundRow.cells(), curCell);
+        curRow = foundRow.earlierRow();
+        curTable = foundTable.earlierIndex();
+        continue;
+      }
+      collected.add(
+          new CellStep(
+              step.from(),
+              step.to(),
+              foundCell.kind(),
+              pickTags(foundCell, foundRow, foundTable),
+              foundCell.earlierTags()));
+      if (foundCell.kind() == Kind.INSERTED || foundCell.earlierCell() < 0) {
+        break;
+      }
+      curCell = foundCell.earlierCell();
+      curRow = foundRow.earlierRow();
+      curTable = foundTable.earlierIndex();
+    }
+    java.util.Collections.reverse(collected);
+    return List.copyOf(collected);
+  }
+
+  private static List<CellStep> traceForward(
+      String eId, int tableIdx, int rowIdx, int cellIdx, List<StepTables> steps) {
+    var collected = new ArrayList<CellStep>();
+    int curTable = tableIdx;
+    int curRow = rowIdx;
+    int curCell = cellIdx;
+
+    for (var step : steps) {
+      var occ = step.byEId().get(eId);
+      if (occ == null || occ.tables().isEmpty()) {
+        continue;
+      }
+      var foundTable = findEarlierTable(occ.tables(), curTable);
+      if (foundTable == null) {
+        curTable = shiftEarlierTableForward(occ.tables(), curTable);
+        continue;
+      }
+      if (foundTable.index() == -1) {
+        var row = findEarlierRow(foundTable.rows(), curRow);
+        var cell = row == null || curCell < 0 ? null : findEarlierCell(row.cells(), curCell);
+        collected.add(
+            new CellStep(
+                step.from(), step.to(), Kind.DELETED, pickTags(cell, row, foundTable), List.of()));
+        break;
+      }
+      var foundRow = findEarlierRow(foundTable.rows(), curRow);
+      if (foundRow == null) {
+        curRow = shiftEarlierRowForward(foundTable.rows(), curRow);
+        curTable = foundTable.index();
+        continue;
+      }
+      if (foundRow.kind() == Kind.DELETED) {
+        var cell = curCell < 0 ? null : findEarlierCell(foundRow.cells(), curCell);
+        collected.add(
+            new CellStep(
+                step.from(),
+                step.to(),
+                Kind.DELETED,
+                pickTags(cell, foundRow, foundTable),
+                List.of()));
+        break;
+      }
+      if (curCell < 0) {
+        collected.add(
+            new CellStep(
+                step.from(),
+                step.to(),
+                Kind.CHANGED,
+                !foundRow.tags().isEmpty() ? foundRow.tags() : foundTable.tags(),
+                foundRow.earlierTags()));
+        curRow = foundRow.row();
+        curTable = foundTable.index();
+        continue;
+      }
+      var foundCell = findEarlierCell(foundRow.cells(), curCell);
+      if (foundCell == null) {
+        curCell = shiftEarlierCellForward(foundRow.cells(), curCell);
+        curRow = foundRow.row();
+        curTable = foundTable.index();
+        continue;
+      }
+      collected.add(
+          new CellStep(
+              step.from(),
+              step.to(),
+              foundCell.kind(),
+              pickTags(foundCell, foundRow, foundTable),
+              foundCell.earlierTags()));
+      if (foundCell.kind() == Kind.DELETED || foundCell.cell() < 0) {
+        break;
+      }
+      curCell = foundCell.cell();
+      curRow = foundRow.row();
+      curTable = foundTable.index();
+    }
+    return List.copyOf(collected);
+  }
+
+  private static List<Difference.Tag> pickTags(
+      Difference.@Nullable TableCell cell,
+      Difference.@Nullable TableRow row,
+      Difference.Table table) {
+    if (cell != null && !cell.tags().isEmpty()) {
+      return cell.tags();
+    }
+    if (row != null && !row.tags().isEmpty()) {
+      return row.tags();
+    }
+    return table.tags();
+  }
+
+  private static Difference.@Nullable Table findLaterTable(
+      List<Difference.Table> tables, int laterIdx) {
+    for (var t : tables) {
+      if (t.index() == laterIdx) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+  private static Difference.@Nullable Table findEarlierTable(
+      List<Difference.Table> tables, int earlierIdx) {
+    for (var t : tables) {
+      if (t.earlierIndex() == earlierIdx) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+  private static int shiftLaterTableBackward(List<Difference.Table> tables, int laterIdx) {
+    int ins = 0;
+    int del = 0;
+    for (var t : tables) {
+      if (t.earlierIndex() == -1 && t.index() < laterIdx) {
+        ins++;
+      } else if (t.index() == -1 && t.standingBefore() <= laterIdx) {
+        del++;
+      }
+    }
+    return laterIdx - ins + del;
+  }
+
+  private static int shiftEarlierTableForward(List<Difference.Table> tables, int earlierIdx) {
+    int ins = 0;
+    int del = 0;
+    for (var t : tables) {
+      if (t.index() == -1 && t.earlierIndex() < earlierIdx) {
+        del++;
+      } else if (t.earlierIndex() == -1 && t.index() <= earlierIdx + ins - del) {
+        ins++;
+      }
+    }
+    return earlierIdx + ins - del;
+  }
+
+  private static Difference.@Nullable TableRow findLaterRow(
+      List<Difference.TableRow> rows, int laterRow) {
+    for (var r : rows) {
+      if (r.row() == laterRow) {
+        return r;
+      }
+    }
+    return null;
+  }
+
+  private static Difference.@Nullable TableRow findEarlierRow(
+      List<Difference.TableRow> rows, int earlierRow) {
+    for (var r : rows) {
+      if (r.earlierRow() == earlierRow) {
+        return r;
+      }
+    }
+    return null;
+  }
+
+  private static int shiftLaterRowBackward(List<Difference.TableRow> rows, int laterRow) {
+    int ins = 0;
+    int del = 0;
+    for (var r : rows) {
+      if (r.kind() == Kind.INSERTED && r.row() < laterRow) {
+        ins++;
+      } else if (r.kind() == Kind.DELETED && r.standingBefore() <= laterRow) {
+        del++;
+      }
+    }
+    return laterRow - ins + del;
+  }
+
+  private static int shiftEarlierRowForward(List<Difference.TableRow> rows, int earlierRow) {
+    int ins = 0;
+    int del = 0;
+    for (var r : rows) {
+      if (r.kind() == Kind.DELETED && r.earlierRow() < earlierRow) {
+        del++;
+      } else if (r.kind() == Kind.INSERTED && r.row() <= earlierRow + ins - del) {
+        ins++;
+      }
+    }
+    return earlierRow + ins - del;
+  }
+
+  private static Difference.@Nullable TableCell findLaterCell(
+      List<Difference.TableCell> cells, int laterCell) {
+    for (var c : cells) {
+      if (c.cell() == laterCell) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+  private static Difference.@Nullable TableCell findEarlierCell(
+      List<Difference.TableCell> cells, int earlierCell) {
+    for (var c : cells) {
+      if (c.earlierCell() == earlierCell) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+  private static int shiftLaterCellBackward(List<Difference.TableCell> cells, int laterCell) {
+    int ins = 0;
+    int del = 0;
+    for (var c : cells) {
+      if (c.kind() == Kind.INSERTED && c.cell() < laterCell) {
+        ins++;
+      } else if (c.kind() == Kind.DELETED && c.standingBefore() <= laterCell) {
+        del++;
+      }
+    }
+    return laterCell - ins + del;
+  }
+
+  private static int shiftEarlierCellForward(List<Difference.TableCell> cells, int earlierCell) {
+    int ins = 0;
+    int del = 0;
+    for (var c : cells) {
+      if (c.kind() == Kind.DELETED && c.earlierCell() < earlierCell) {
+        del++;
+      } else if (c.kind() == Kind.INSERTED && c.cell() <= earlierCell + ins - del) {
+        ins++;
+      }
+    }
+    return earlierCell + ins - del;
+  }
+
+  /**
+   * Attributes one table cell or whole row from the consecutive steps where it changed. Each step
+   * reads only the local tags on the cell or its row, never Cellar amendments of the occurrence
+   * around it. Acts on the same cell in one step changed it together; acts in different steps stay
+   * separate steps in order. Where no step has a new act tag, the rule falls back to {@link
+   * #noActNamed} or reports the earliest version where the unmarked change first appeared.
+   */
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "acts-of-a-table-cell")
+  public static CellAttributionResult actsOfATableCell(
+      dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act act,
+      Inclusions included,
+      String eId,
+      List<CellStep> steps) {
+    var namedSteps = new ArrayList<Attribution.Step>();
+    List<ActIdentifier> candidates = List.of();
+    @Nullable Version firstAppeared = null;
+
+    for (var step : steps) {
+      var synthetic =
+          DifferenceBuilder.builder()
+              .eId(eId)
+              .kind(step.kind())
+              .occurrence(new Difference.Sibling(eId, "point", ""))
+              .shown(
+                  new dev.groknull.kludgeworks.eu.legislation.viewer.content.Element(
+                      "t", Map.of(), List.of(), ""))
+              .inserted(0)
+              .deleted(0)
+              .context(List.of())
+              .tags(step.tags())
+              .earlierTags(step.earlierTags())
+              .tables(List.of())
+              .build();
+      var stepAttr =
+          Attribution.of(act, included, step.from(), step.to(), synthetic, List.of(), List.of());
+      if (!stepAttr.steps().isEmpty()) {
+        namedSteps.addAll(stepAttr.steps());
+      } else {
+        if (firstAppeared == null) {
+          firstAppeared = step.to();
+        }
+        if (steps.size() == 1 && !stepAttr.candidates().isEmpty()) {
+          candidates = stepAttr.candidates();
+          break;
+        }
+      }
+    }
+    if (!namedSteps.isEmpty()) {
+      return new CellAttributionResult(Attribution.inSteps(namedSteps), null);
+    }
+    if (!candidates.isEmpty()) {
+      return new CellAttributionResult(Attribution.oneOf(candidates), null);
+    }
+    return new CellAttributionResult(Attribution.NONE, firstAppeared);
+  }
 }

@@ -14,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.time.LocalDate;
@@ -495,6 +496,176 @@ class AttributedTest {
     assertThat(in.notApplying(prospective).notApplying())
         .isEqualTo(new Attributed.NotApplying(act, day));
     assertThat(beside.notApplying(prospective).notApplying()).isNull();
+  }
+
+  @Test
+  void tracesTableCellsAcrossStepsEvenWhenRowsShiftAboveAndNeverLeaksCellarAmendments() {
+    var s0 = version("02015R1998-20200702");
+    var s1 = version("02015R1998-20210701");
+    var s2 = version("02015R1998-20211231");
+
+    var endpointTable =
+        new Table(
+            0,
+            0,
+            -1,
+            List.of(),
+            List.of(
+                new Difference.TableRow(1, -1, Kind.INSERTED, -1, List.of(), List.of(), List.of()),
+                new Difference.TableRow(
+                    3,
+                    2,
+                    Kind.CHANGED,
+                    -1,
+                    List.of(),
+                    List.of(),
+                    List.of(
+                        new Difference.TableCell(
+                            1,
+                            1,
+                            -1,
+                            Kind.CHANGED,
+                            Difference.CellChange.CELL,
+                            "Ethephon",
+                            List.of(new Tag("32019R1583", Modification.REPLACED, null)),
+                            List.of()),
+                        new Difference.TableCell(
+                            2,
+                            2,
+                            -1,
+                            Kind.CHANGED,
+                            Difference.CellChange.VALUE,
+                            "Picloram",
+                            List.of(),
+                            List.of())))));
+
+    var step1 =
+        new WhoMadeAChange.StepTables(
+            s0,
+            s1,
+            Map.of(
+                "anx_I",
+                new Difference.OccurrenceTables(
+                    "anx_I",
+                    Kind.CHANGED,
+                    List.of(
+                        new Table(
+                            0,
+                            0,
+                            -1,
+                            List.of(),
+                            List.of(
+                                new Difference.TableRow(
+                                    2,
+                                    2,
+                                    Kind.CHANGED,
+                                    -1,
+                                    List.of(),
+                                    List.of(),
+                                    List.of(
+                                        new Difference.TableCell(
+                                            1,
+                                            1,
+                                            -1,
+                                            Kind.CHANGED,
+                                            Difference.CellChange.CELL,
+                                            "Ethephon",
+                                            List.of(
+                                                new Tag("32019R0413", Modification.REPLACED, null)),
+                                            List.of())))))))));
+    var step2 =
+        new WhoMadeAChange.StepTables(
+            s1,
+            s2,
+            Map.of(
+                "anx_I",
+                new Difference.OccurrenceTables(
+                    "anx_I",
+                    Kind.CHANGED,
+                    List.of(
+                        new Table(
+                            0,
+                            0,
+                            -1,
+                            List.of(),
+                            List.of(
+                                // Row inserted above at row 1, shifting old row 2 -> row 3.
+                                new Difference.TableRow(
+                                    1, -1, Kind.INSERTED, -1, List.of(), List.of(), List.of()),
+                                new Difference.TableRow(
+                                    3,
+                                    2,
+                                    Kind.CHANGED,
+                                    -1,
+                                    List.of(),
+                                    List.of(),
+                                    List.of(
+                                        new Difference.TableCell(
+                                            1,
+                                            1,
+                                            -1,
+                                            Kind.CHANGED,
+                                            Difference.CellChange.CELL,
+                                            "Ethephon",
+                                            List.of(
+                                                new Tag("32019R1583", Modification.REPLACED, null)),
+                                            List.of()),
+                                        new Difference.TableCell(
+                                            2,
+                                            2,
+                                            -1,
+                                            Kind.CHANGED,
+                                            Difference.CellChange.VALUE,
+                                            "Picloram",
+                                            List.of(),
+                                            List.of())))))))));
+
+    var tableDiff =
+        new Difference(
+            "anx_I",
+            Kind.CHANGED,
+            new Sibling("anx_I", "annex", "ANNEX I"),
+            new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            List.of(),
+            List.of(),
+            List.of(),
+            null,
+            null,
+            List.of(endpointTable));
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            s0,
+            s2,
+            tableDiff,
+            amendmentsAt("AN CHA 3 APP 3-B TXT"),
+            List.of(),
+            List.of(step1, step2));
+
+    assertThat(attributed.cells()).hasSize(3);
+    var ethephon = attributed.cells().get(1);
+    assertThat(ethephon.cellId()).isEqualTo("t0-r3-c1");
+    assertThat(ethephon.column()).isEqualTo("Ethephon");
+    assertThat(ethephon.attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2019/413", "2019/1583");
+
+    var picloram = attributed.cells().get(2);
+    assertThat(picloram.cellId()).isEqualTo("t0-r3-c2");
+    assertThat(picloram.change()).isEqualTo(Difference.CellChange.VALUE);
+    // Unmarked cell takes no Cellar amendment of the annex, falls back to noActNamed candidates.
+    assertThat(picloram.attribution().acts()).isEmpty();
+    assertThat(picloram.attribution().candidates())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2019/103", "2019/1583", "2020/910");
   }
 
   private static Attributed of(

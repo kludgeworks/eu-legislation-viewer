@@ -365,6 +365,8 @@ class ApiComparisonController {
    *     act is named, or where nothing shows where it appears.
    * @param notApplying the change at the occurrence that does not apply on the later day of the law
    *     yet. Null where each change applies.
+   * @param cells per-cell and per-row attributions for differing tables in this difference, in
+   *     order
    */
   record DifferenceSummary(
       String eId,
@@ -381,13 +383,15 @@ class ApiComparisonController {
       AttributionModel madeBy,
       List<ApplicabilityModel> applies,
       @Nullable AppearedModel appeared,
-      @Nullable NotApplyingModel notApplying) {
+      @Nullable NotApplyingModel notApplying,
+      List<CellAttributionModel> cells) {
 
     DifferenceSummary {
       tags = List.copyOf(tags);
       earlierTags = List.copyOf(earlierTags);
       amendments = List.copyOf(amendments);
       applies = List.copyOf(applies);
+      cells = List.copyOf(cells);
     }
 
     static DifferenceSummary of(Act act, Attributed attributed, Amended amended) {
@@ -413,7 +417,10 @@ class ApiComparisonController {
           appeared == null ? null : AppearedModel.of(act, appeared),
           notApplying == null
               ? null
-              : new NotApplyingModel(ActModel.of(act, notApplying.act()), notApplying.day()));
+              : new NotApplyingModel(ActModel.of(act, notApplying.act()), notApplying.day()),
+          attributed.cells().stream()
+              .map(cell -> CellAttributionModel.of(act, cell, difference))
+              .toList());
     }
   }
 
@@ -650,6 +657,56 @@ class ApiComparisonController {
    * @param day the later day of the law
    */
   record NotApplyingModel(ActModel act, LocalDate day) {}
+
+  /**
+   * Attribution of one changed cell or whole row in a differing table, as the API shows it.
+   *
+   * @param rowId shared-text row id ({@code t{t}-r{r}} or {@code del-t{t}-r{r}})
+   * @param cellId shared-text cell or row id matching {@code cell} on the shown table element
+   * @param column resolved column header wording, or null if none (for example, whole row)
+   * @param change {@code cell}, {@code value}, or {@code wholeRow}
+   * @param madeBy who made the change(s) to this cell or row
+   * @param applies from when the change of each act applies
+   * @param appeared the text where an unmarked change first appears, or null
+   * @param notApplying prospective act not applying on the day yet, or null
+   */
+  record CellAttributionModel(
+      String rowId,
+      String cellId,
+      @Nullable String column,
+      String change,
+      AttributionModel madeBy,
+      List<ApplicabilityModel> applies,
+      @Nullable AppearedModel appeared,
+      @Nullable NotApplyingModel notApplying) {
+
+    CellAttributionModel {
+      applies = List.copyOf(applies);
+    }
+
+    static CellAttributionModel of(
+        Act act, Attributed.CellAttribution cell, Difference difference) {
+      var appeared = cell.appeared();
+      var notApplying = cell.notApplying();
+      var changeWord =
+          switch (cell.change()) {
+            case CELL -> "cell";
+            case VALUE -> "value";
+            case WHOLE_ROW -> "wholeRow";
+          };
+      return new CellAttributionModel(
+          cell.rowId(),
+          cell.cellId(),
+          cell.column(),
+          changeWord,
+          AttributionModel.of(act, cell.attribution(), difference),
+          cell.applies().stream().map(ApplicabilityModel::of).toList(),
+          appeared == null ? null : AppearedModel.of(act, appeared),
+          notApplying == null
+              ? null
+              : new NotApplyingModel(ActModel.of(act, notApplying.act()), notApplying.day()));
+    }
+  }
 
   /**
    * A difference whole, as the API shows it.

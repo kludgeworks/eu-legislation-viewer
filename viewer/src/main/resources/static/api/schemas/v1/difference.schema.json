@@ -35,6 +35,11 @@
       "description": "The change at the occurrence that does not apply on the later day of the law yet. Null where each change applies.",
       "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/notApplying" }]
     },
+    "cells": {
+      "description": "Per-cell and per-row attributions for differing tables in this difference, in table, row and column order. Empty when the difference has no table changes.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/cellAttribution" }
+    },
     "before": { "type": "string", "description": "The plain text of the occurrence before the change." },
     "after": { "type": "string", "description": "The plain text of the occurrence after the change." },
     "runs": {
@@ -47,7 +52,7 @@
       "description": "The occurrence, with its edits. In its HTML, inserted words are in ins and deleted words are in del. Its plain text is the text after the change."
     }
   },
-  "required": ["_links", "eId", "kind", "occurrenceKind", "num", "inserted", "deleted", "tags", "earlierTags", "amendments", "madeBy", "applies", "appeared", "notApplying", "before", "after", "runs", "shown"],
+  "required": ["_links", "eId", "kind", "occurrenceKind", "num", "inserted", "deleted", "tags", "earlierTags", "amendments", "madeBy", "applies", "appeared", "notApplying", "cells", "before", "after", "runs", "shown"],
   "$defs": {
     "tags": {
       "type": "array",
@@ -164,6 +169,24 @@
         "day": { "type": "string", "format": "date", "description": "The later day of the law." }
       },
       "required": ["act", "day"]
+    },
+    "cellAttribution": {
+      "description": "Attribution for one changed cell or whole row in a differing table.",
+      "type": "object",
+      "properties": {
+        "rowId": { "type": "string", "description": "Shared-text row identifier (for example, t0-r4 or del-t0-r2)." },
+        "cellId": { "type": "string", "description": "Shared-text cell or row identifier matching the cell field on the shown table row or cell." },
+        "column": { "type": ["string", "null"], "description": "Resolved column header wording, or null for whole rows or tables without header rows." },
+        "change": { "enum": ["cell", "value", "wholeRow"], "description": "How the cell or row changed: cell wording or added/removed column cell, value added or removed from a blank cell, or wholeRow inserted or deleted." },
+        "madeBy": { "$ref": "#/$defs/attribution" },
+        "applies": {
+          "type": "array",
+          "items": { "oneOf": [{ "$ref": "#/$defs/applies" }, { "$ref": "#/$defs/corrects" }] }
+        },
+        "appeared": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/appeared" }] },
+        "notApplying": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/notApplying" }] }
+      },
+      "required": ["rowId", "cellId", "column", "change", "madeBy", "applies", "appeared", "notApplying"]
     },
     "run": {
       "description": "A run of words, and what the comparison found of it.",

@@ -16,6 +16,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -108,6 +110,37 @@ class ComparisonService implements Comparisons {
                     comparison.differences().stream()
                         .map(Difference::eId)
                         .collect(Collectors.toSet())));
+  }
+
+  @Override
+  public List<WhoMadeAChange.StepTables> tableSteps(
+      Timeline timeline, Map<Version, Text> texts, Version from, Version to) {
+    if (timeline.predecessor(to).filter(from::equals).isPresent()) {
+      return List.of();
+    }
+    var steps = new ArrayList<WhoMadeAChange.StepTables>();
+    var previous = from;
+    for (var version : timeline.versions()) {
+      if (!version.date().isAfter(from.date()) || version.date().isAfter(to.date())) {
+        continue;
+      }
+      if (!(texts.get(previous) instanceof Text.Ready earlier)
+          || !(texts.get(version) instanceof Text.Ready later)) {
+        continue;
+      }
+      var tables =
+          comparisons
+              .findTables(earlier.text(), later.text(), DifferVersion.value())
+              .or(() -> between(earlier.text(), later.text()).map(Comparison::tables));
+      Version stepFrom = previous;
+      tables.ifPresent(list -> {
+        var byEId =
+            list.stream().collect(Collectors.toMap(Difference.OccurrenceTables::eId, each -> each));
+        steps.add(new WhoMadeAChange.StepTables(stepFrom, version, byEId));
+      });
+      previous = version;
+    }
+    return List.copyOf(steps);
   }
 
   @Override

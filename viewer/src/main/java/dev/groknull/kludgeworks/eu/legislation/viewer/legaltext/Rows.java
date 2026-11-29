@@ -175,7 +175,13 @@ final class Rows {
     rows.put("tableGroup", block("div", "table-group"));
     rows.put("table/caption", tag("caption", Body.CHILDREN));
     rows.put("table/footnotes", block("aside", "footnotes table-footnotes"));
-    rows.put("tr", tag("tr", Body.CHILDREN, new Copied("data-header", "header")));
+    rows.put(
+        "tr",
+        tag(
+            "tr",
+            Body.CHILDREN,
+            new Copied("data-header", "header"),
+            new Copied("data-cell", "cell")));
     rows.put("figure/caption", tag("figcaption", Body.CHILDREN));
     rows.put("caption", block("div", "caption"));
     rows.put("description", block("div", "description"));

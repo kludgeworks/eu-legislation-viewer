@@ -132,7 +132,8 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
             .list(is.list())
             .section(is.section())
             .tags(Tags.of(is, after))
-            .earlierTags(Tags.of(was, before));
+            .earlierTags(Tags.of(was, before))
+            .tables(editing.tables());
     var node = ComparedOccurrence.of(is, false, difference, editing, occurrences);
     difference.shown(ShownOccurrence.of(node, false));
     return node;
@@ -170,7 +171,8 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
         .list(occurrence.list())
         .section(occurrence.section())
         .tags(List.of())
-        .earlierTags(List.of());
+        .earlierTags(List.of())
+        .tables(List.of());
   }
 
   /** Returns {@code element} with every word in it shown inserted, or shown deleted. */

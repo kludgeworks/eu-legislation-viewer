@@ -11,15 +11,20 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -71,17 +76,58 @@ public record SidenoteView(
     Attribution attribution,
     List<Message> dates,
     @Nullable String published,
-    @Nullable Message prospective) {
+    @Nullable Message prospective,
+    List<CellNote> cells) {
 
   private static final String ACT = "act";
   private static final String ACTS = "acts";
   private static final String DAY = "day";
   private static final String DID = "did";
+  private static final String FORM = "form";
+  private static final String COLUMN = "column";
+  private static final String MADE = "made";
   private static final String LINE = "line";
   private static final String CLAUSE = "clause";
 
+  /** Grammatical form for step messages in {@code words_en.properties}. */
+  enum Form {
+    VERBOSE,
+    PLAIN
+  }
+
+  /**
+   * One per-cell or per-row table sidenote line.
+   *
+   * @param cellId shared-text cell or row id matching {@code data-cell}
+   * @param made the column-prefixed or act-only message (with EUR-Lex act links)
+   * @param dates applicability date lines for this cell or row
+   * @param published hover tooltip showing Official Journal references of its acts
+   * @param prospective prospective-change note if the cell does not apply yet
+   */
+  public record CellNote(
+      String cellId,
+      Message made,
+      List<Message> dates,
+      @Nullable String published,
+      @Nullable Message prospective) {
+    public CellNote {
+      dates = List.copyOf(dates);
+    }
+  }
+
   public SidenoteView {
     dates = List.copyOf(dates);
+    cells = List.copyOf(cells);
+  }
+
+  /** Returns a sidenote with no per-cell table breakdown. */
+  public SidenoteView(
+      @Nullable Message made,
+      Attribution attribution,
+      List<Message> dates,
+      @Nullable String published,
+      @Nullable Message prospective) {
+    this(made, attribution, dates, published, prospective, List.of());
   }
 
   /**
@@ -98,54 +144,126 @@ public record SidenoteView(
       @Nullable ActIdentifier only,
       LocalDate today,
       Language language) {
-    var sidenote = said(act, attributed, only, language);
-    var notApplying = attributed.notApplying();
-    return notApplying == null ? sidenote : sidenote.notApplying(act, notApplying, today);
-  }
-
-  /**
-   * Returns this sidenote with the words for a change that does not apply on the later day of the
-   * comparison yet. {@code today} gives the tense.
-   */
-  private SidenoteView notApplying(Act act, Attributed.NotApplying notApplying, LocalDate today) {
-    var day = notApplying.day();
-    return new SidenoteView(
-        made,
-        attribution,
-        dates,
-        published,
-        Message.of(day.isBefore(today) ? "sidenote.notApplying.past" : "sidenote.notApplying")
-            .with(ACT, act.cited(notApplying.act()))
-            .with(DAY, day));
-  }
-
-  private static SidenoteView said(
-      Act act, Attributed attributed, @Nullable ActIdentifier only, Language language) {
-    var appeared = attributed.appeared();
-    if (appeared != null) {
-      return appeared(act, appeared, attributed.difference());
+    var cells = cellNotes(act, attributed, only, today, language);
+    if (!cells.isEmpty() && !attributed.difference().proseEdited()) {
+      return new SidenoteView(null, attributed.attribution(), List.of(), null, null, cells);
     }
-    var attribution = attributed.attribution();
+    var entry =
+        entry(
+            act,
+            attributed.attribution(),
+            attributed.applies(),
+            attributed.appeared(),
+            attributed.difference().modificationWithoutAnAct(),
+            only,
+            language,
+            Form.VERBOSE,
+            true);
+    var notApplying = attributed.notApplying();
+    var prospective = notApplying == null ? null : prospectiveMessage(act, notApplying, today);
+    return new SidenoteView(
+        entry.made(),
+        attributed.appeared() != null ? Attribution.NONE : entry.attribution(),
+        entry.dates(),
+        entry.published(),
+        prospective,
+        cells);
+  }
+
+  private static Message prospectiveMessage(
+      Act act, Attributed.NotApplying notApplying, LocalDate today) {
+    var day = notApplying.day();
+    return Message.of(day.isBefore(today) ? "sidenote.notApplying.past" : "sidenote.notApplying")
+        .with(ACT, act.cited(notApplying.act()))
+        .with(DAY, day);
+  }
+
+  private static List<CellNote> cellNotes(
+      Act act,
+      Attributed attributed,
+      @Nullable ActIdentifier only,
+      LocalDate today,
+      Language language) {
+    if (attributed.cells().isEmpty()) {
+      return List.of();
+    }
+    var actsByRow = new HashMap<String, Set<ActIdentifier>>();
+    for (var cell : attributed.cells()) {
+      actsByRow
+          .computeIfAbsent(cell.rowId(), _ -> new LinkedHashSet<>())
+          .addAll(cell.attribution().acts());
+    }
+    var modWithoutAct = attributed.difference().modificationWithoutAnAct();
+    var out = new ArrayList<CellNote>(attributed.cells().size());
+    for (var cell : attributed.cells()) {
+      boolean withColumn =
+          cell.column() != null
+              && (cell.change() == Difference.CellChange.CELL
+                  || (cell.change() == Difference.CellChange.VALUE
+                      && actsByRow.getOrDefault(cell.rowId(), Set.of()).size() > 1));
+      var entry =
+          entry(
+              act,
+              cell.attribution(),
+              cell.applies(),
+              cell.appeared(),
+              modWithoutAct,
+              only,
+              language,
+              Form.PLAIN,
+              !withColumn);
+      Message line =
+          withColumn
+              ? Message.of("sidenote.cell")
+                  .with(COLUMN, Objects.requireNonNull(cell.column()))
+                  .with(MADE, entry.made())
+              : entry.made();
+      var notApplying = cell.notApplying();
+      var prospective = notApplying == null ? null : prospectiveMessage(act, notApplying, today);
+      out.add(new CellNote(cell.cellId(), line, entry.dates(), entry.published(), prospective));
+    }
+    return List.copyOf(out);
+  }
+
+  private record Entry(
+      Message made, Attribution attribution, List<Message> dates, @Nullable String published) {}
+
+  private static Entry entry(
+      Act act,
+      Attribution attribution,
+      List<Applicability> appliesList,
+      Attributed.@Nullable Appeared appeared,
+      Modification modificationWithoutAct,
+      @Nullable ActIdentifier only,
+      Language language,
+      Form form,
+      boolean capitalized) {
+    if (appeared != null) {
+      return appearedEntry(act, appeared, modificationWithoutAct, language, form, capitalized);
+    }
     var dates =
-        attributed.applies().stream()
+        appliesList.stream()
             .map(applicability -> applies(act, applicability, language, true))
             .toList();
     if (attribution.steps().isEmpty()) {
-      return unknown(act, attribution, dates, attributed.difference(), language);
+      return unknownEntry(act, attribution, dates, modificationWithoutAct, language, form);
     }
     Message chain = null;
     for (var step : attribution.steps()) {
       var did =
           Message.of(chain == null ? "modification.first" : "modification")
               .with("modification", step.modification());
-      var made = step(act, did, step.acts(), only);
+      var made = step(act, did, step.acts(), only, language, form);
       chain =
           chain == null
               ? made
               : Message.of("sidenote.then").with("before", chain).with("next", made);
     }
-    return new SidenoteView(
-        chain, attribution, dates, act.citations(attribution.acts(), language), null);
+    return new Entry(
+        Objects.requireNonNull(chain),
+        attribution,
+        dates,
+        act.citations(attribution.acts(), language));
   }
 
   /**
@@ -154,73 +272,80 @@ public record SidenoteView(
    * one of two or more acts of the step, the step names it first.
    */
   private static Message step(
-      Act act, Message did, List<ActIdentifier> acts, @Nullable ActIdentifier only) {
+      Act act,
+      Message did,
+      List<ActIdentifier> acts,
+      @Nullable ActIdentifier only,
+      Language language,
+      Form form) {
+    var cited = form == Form.PLAIN ? links(act, acts, language) : names(act, acts);
     if (acts.size() == 1) {
-      return Message.of("sidenote.made").with(DID, did).with(ACTS, names(act, acts));
+      return Message.of("sidenote.made").with(FORM, form).with(DID, did).with(ACTS, cited);
     }
     if (only != null && acts.contains(only)) {
       var others = acts.stream().filter(each -> !each.equals(only)).toList();
       return Message.of("sidenote.made.with")
+          .with(FORM, form)
           .with(DID, did)
-          .with(ACT, act.cited(only))
-          .with(ACTS, names(act, others));
+          .with(ACT, form == Form.PLAIN ? link(act, only, language) : act.cited(only))
+          .with(ACTS, form == Form.PLAIN ? links(act, others, language) : names(act, others));
     }
-    return Message.of("sidenote.made.together").with(DID, did).with(ACTS, names(act, acts));
+    return Message.of("sidenote.made.together").with(FORM, form).with(DID, did).with(ACTS, cited);
   }
 
-  /**
-   * Returns the sidenote of a difference for which no act is named. Where {@code attribution} has
-   * the acts of which one made it ({@link WhoMadeAChange#noActNamed}), it names them, but not which
-   * one made it. If not, it does not say who made it.
-   */
-  private static SidenoteView unknown(
+  private static Entry unknownEntry(
       Act act,
       Attribution attribution,
       List<Message> dates,
-      Difference difference,
-      Language language) {
-    var did =
-        Message.of("modification").with("modification", difference.modificationWithoutAnAct());
+      Modification modificationWithoutAct,
+      Language language,
+      Form form) {
+    var did = Message.of("modification").with("modification", modificationWithoutAct);
     var candidates = attribution.candidates();
     if (candidates.isEmpty()) {
-      return new SidenoteView(
-          Message.of("sidenote.unsaid").with(DID, did), Attribution.NONE, List.of(), null, null);
+      return new Entry(
+          Message.of("sidenote.unsaid").with(DID, did), Attribution.NONE, List.of(), null);
     }
-    return new SidenoteView(
-        Message.of("sidenote.unsaid.candidates")
-            .with(DID, did)
-            .with(ACTS, new Alternatives(names(act, candidates))),
+    var alt =
+        form == Form.PLAIN
+            ? new Alternatives(links(act, candidates, language))
+            : new Alternatives(names(act, candidates));
+    return new Entry(
+        Message.of("sidenote.unsaid.candidates").with(DID, did).with(ACTS, alt),
         attribution,
         dates,
-        act.citations(candidates, language),
-        null);
+        act.citations(candidates, language));
   }
 
-  /**
-   * Returns the sidenote of {@code difference}, which no tag and no amendment in Cellar attributes,
-   * where {@code appeared} is the text where the change first appears. It names that text and what
-   * it consolidates, and no act as the one that made the change. The page says "text", not
-   * "version". For example, "Deleted in the text of 22 March 2026, which consolidates 2026/449 and
-   * Corrigendum 1 to 2026/449". If the text consolidates no act, it names the text only.
-   */
-  private static SidenoteView appeared(
-      Act act, Attributed.Appeared appeared, Difference difference) {
+  private static Entry appearedEntry(
+      Act act,
+      Attributed.Appeared appeared,
+      Modification modificationWithoutAct,
+      Language language,
+      Form form,
+      boolean capitalized) {
     var did =
-        Message.of("modification.first")
-            .with("modification", difference.modificationWithoutAnAct());
+        Message.of(capitalized ? "modification.first" : "modification")
+            .with("modification", modificationWithoutAct);
     var consolidates = appeared.consolidates();
     var day = appeared.version().date();
-    return new SidenoteView(
+    var made =
         consolidates.isEmpty()
             ? Message.of("sidenote.appeared").with(DID, did).with(DAY, day)
             : Message.of("sidenote.appeared.consolidates")
                 .with(DID, did)
                 .with(DAY, day)
-                .with(ACTS, names(act, consolidates)),
-        Attribution.NONE,
-        List.of(),
-        null,
-        null);
+                .with(
+                    ACTS,
+                    form == Form.PLAIN
+                        ? links(act, consolidates, language)
+                        : names(act, consolidates));
+    return new Entry(made, Attribution.NONE, List.of(), null);
+  }
+
+  /** Returns link arguments to EUR-Lex for each act, in order. */
+  private static List<Link> links(Act act, Collection<ActIdentifier> acts, Language language) {
+    return acts.stream().map(each -> link(act, each, language)).toList();
   }
 
   /** Returns the numbers of the acts, as the pages name them. A message shows them as a list. */

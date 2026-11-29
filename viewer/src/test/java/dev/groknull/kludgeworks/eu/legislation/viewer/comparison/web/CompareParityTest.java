@@ -276,6 +276,66 @@ class CompareParityTest {
     assertThat(named).isPositive();
   }
 
+  @Test
+  void theApiGivesPerCellTableAttributionsMatchingTheAttributedDifference() {
+    var versions = AVSEC.timeline().in(Language.ENG).orElseThrow().versions();
+    var from = versions.get(0);
+    var to = versions.get(1);
+    var act = LISTED.between(from, to).getFirst();
+    var tableDiff =
+        new Difference(
+            "anx_I",
+            Kind.CHANGED,
+            new Sibling("anx_I", "annex", ""),
+            new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            List.of(),
+            List.of(),
+            List.of(),
+            null,
+            null,
+            List.of(
+                new Difference.Table(
+                    0,
+                    0,
+                    -1,
+                    List.of(),
+                    List.of(
+                        new Difference.TableRow(
+                            2,
+                            2,
+                            Kind.CHANGED,
+                            -1,
+                            List.of(),
+                            List.of(),
+                            List.of(
+                                new Difference.TableCell(
+                                    1,
+                                    1,
+                                    -1,
+                                    Kind.CHANGED,
+                                    Difference.CellChange.VALUE,
+                                    "Ethephon",
+                                    List.of(new Tag(act.celex(), Modification.REPLACED, null)),
+                                    List.of())))))));
+    var attributed = Attributed.of(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of());
+    var given = DifferenceSummary.of(AVSEC, attributed, NONE);
+
+    assertThat(given.cells()).hasSameSizeAs(attributed.cells());
+    var cell = given.cells().getFirst();
+    var expected = attributed.cells().getFirst();
+    assertThat(cell.rowId()).isEqualTo(expected.rowId());
+    assertThat(cell.cellId()).isEqualTo(expected.cellId());
+    assertThat(cell.column()).isEqualTo("Ethephon");
+    assertThat(cell.change()).isEqualTo("value");
+    assertThat(cell.madeBy().acts()).containsExactly(ActModel.of(AVSEC, act));
+  }
+
   private static DifferenceSummary model(Made made) {
     return DifferenceSummary.of(AVSEC, made.attributed(), NONE);
   }
