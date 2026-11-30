@@ -35,13 +35,27 @@ def _cpd_test_impl(ctx):
         launcher,
         """#!/usr/bin/env bash
 set -euo pipefail
-exec "{pmd}" cpd \\
+if [ ! -s "{listed}" ]; then
+  echo "CPD analyzed zero files: {listed} is empty" >&2
+  exit 1
+fi
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+status=0
+"{pmd}" cpd \\
   --minimum-tokens {tokens} \\
   --file-list "{listed}" \\
   --language java \\
   --ignore-annotations \\
   --fail-on-violation \\
-  --no-fail-on-error
+  2>&1 | tee "$log" || status=${{PIPESTATUS[0]}}
+if [ "$status" -ne 0 ]; then
+  exit "$status"
+fi
+if grep -Fq "No files to analyze" "$log"; then
+  echo "CPD analyzed zero files" >&2
+  exit 1
+fi
 """.format(
             pmd = ctx.executable._pmd.short_path,
             tokens = ctx.attr.minimum_tokens,

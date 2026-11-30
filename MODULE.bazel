@@ -214,9 +214,9 @@ maven.artifact(
 maven.install(
     name = "pmd_maven",
     artifacts = [
-        "net.sourceforge.pmd:pmd-dist:7.28.0",
+        "net.sourceforge.pmd:pmd-dist:7.30.0",
         "net.sf.saxon:Saxon-HE:12.10",
-        "org.slf4j:slf4j-jdk14:2.0.17",
+        "org.slf4j:slf4j-simple:2.0.17",
     ],
     repositories = ["https://repo1.maven.org/maven2"],
 )
