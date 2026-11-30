@@ -173,6 +173,53 @@ class PmdCliTest {
         .hasMessageContaining("Empty --file-list");
   }
 
+  @Test
+  void refusesResolvedPathWithComma(@TempDir Path temp) throws IOException {
+    var workspace = Files.createDirectories(temp.resolve("work,space"));
+    var realFile = writeFile(workspace.resolve("a/Foo.java"), "class Foo {}");
+    var runfiles = Files.createDirectories(temp.resolve("runfiles"));
+    symlinkRelative(runfiles, "a/Foo.java", realFile);
+    var fileList = temp.resolve("srcs.txt");
+    Files.writeString(fileList, "a/Foo.java", StandardCharsets.UTF_8);
+    var outTmp = Files.createDirectories(temp.resolve("tmp"));
+
+    assertThatThrownBy(() -> PmdCli.rewriteFileList(fileList, runfiles, List.of(workspace), outTmp))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("comma")
+        .hasMessageContaining(realFile.toRealPath().toString());
+  }
+
+  @Test
+  void refusesResolvedPathWithTrailingSpace(@TempDir Path temp) throws IOException {
+    var workspace = Files.createDirectories(temp.resolve("workspace"));
+    var realFile = writeFile(workspace.resolve("a/Foo.java "), "class Foo {}");
+    var runfiles = Files.createDirectories(temp.resolve("runfiles"));
+    symlinkRelative(runfiles, "a/Foo.java ", realFile);
+    var fileList = temp.resolve("srcs.txt");
+    Files.writeString(fileList, "a/Foo.java \n", StandardCharsets.UTF_8);
+    var outTmp = Files.createDirectories(temp.resolve("tmp"));
+
+    assertThatThrownBy(() -> PmdCli.rewriteFileList(fileList, runfiles, List.of(workspace), outTmp))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("space at an end")
+        .hasMessageContaining(realFile.toRealPath().toString());
+  }
+
+  @Test
+  void keepsPathWithSpaceInMiddleUnchanged(@TempDir Path temp) throws IOException {
+    var workspace = Files.createDirectories(temp.resolve("my project"));
+    var realFile = writeFile(workspace.resolve("a/Foo.java"), "class Foo {}");
+    var runfiles = Files.createDirectories(temp.resolve("runfiles"));
+    symlinkRelative(runfiles, "a/Foo.java", realFile);
+    var fileList = temp.resolve("srcs.txt");
+    Files.writeString(fileList, "a/Foo.java", StandardCharsets.UTF_8);
+    var outTmp = Files.createDirectories(temp.resolve("tmp"));
+
+    var rewrittenList = PmdCli.rewriteFileList(fileList, runfiles, List.of(workspace), outTmp);
+
+    assertThat(Files.readAllLines(rewrittenList)).containsExactly(realFile.toRealPath().toString());
+  }
+
   private static Path symlinkRelative(Path root, String relativePath, Path target)
       throws IOException {
     var link = root.resolve(relativePath);

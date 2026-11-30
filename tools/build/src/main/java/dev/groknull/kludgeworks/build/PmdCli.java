@@ -18,8 +18,10 @@ import java.util.Set;
  *
  * <p>Each path in a {@code --file-list} file is resolved with {@link Path#toRealPath}. It is
  * accepted only if the resolved path ends with the given relative path and stays inside the
- * workspace root or the Bazel output tree. An empty {@code --file-list} fails so PMD and CPD cannot
- * pass without checking any files.
+ * workspace root or the Bazel output tree. PMD splits file list entries on commas and trims
+ * whitespace from both ends, so resolved paths that contain commas, line breaks, or outer spaces
+ * are refused. An empty {@code --file-list} fails so PMD and CPD cannot pass without checking any
+ * files.
  */
 public final class PmdCli {
   private static final String FILE_LIST_FLAG = "--file-list";
@@ -83,11 +85,10 @@ public final class PmdCli {
     var content = Files.readString(fileList, StandardCharsets.UTF_8);
     var resolvedPaths = new ArrayList<String>();
     for (var token : content.split("[\\r\\n,]+")) {
-      var trimmed = token.trim();
-      if (trimmed.isEmpty()) {
+      if (token.isBlank()) {
         continue;
       }
-      var rawPath = Path.of(trimmed);
+      var rawPath = Path.of(token);
       var normalized = rawPath.normalize();
       var source = normalized.isAbsolute() ? normalized : workingDir.resolve(normalized);
       if (!Files.exists(source)) {
@@ -111,7 +112,16 @@ public final class PmdCli {
       if (!Files.isReadable(resolved)) {
         throw new IllegalArgumentException("Unreadable file: " + resolved);
       }
-      resolvedPaths.add(resolved.toString());
+      var resolvedText = resolved.toString();
+      if (resolvedText.indexOf(',') >= 0
+          || resolvedText.indexOf('\r') >= 0
+          || resolvedText.indexOf('\n') >= 0
+          || !resolvedText.equals(resolvedText.trim())) {
+        throw new IllegalArgumentException(
+            "PMD cannot read this path from a file list (it has a comma or a space at an end): "
+                + resolvedText);
+      }
+      resolvedPaths.add(resolvedText);
     }
     if (resolvedPaths.isEmpty()) {
       throw new IllegalArgumentException("Empty --file-list: " + fileList);
