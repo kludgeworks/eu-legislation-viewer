@@ -10,6 +10,6 @@
     "name" : "Content-Type",
     "value" : "application/problem+json"
   } ],
-  "body" : "{\n  \"detail\" : \"The text of 32015R1998 first applies on 2015-11-30.\",\n  \"instance\" : \"/api/acts/32015R1998/on/1999-01-01\",\n  \"status\" : 404,\n  \"title\" : \"Before the first version\",\n  \"type\" : \"https://eu-law.groknull.dev/api/docs#before-first-version\",\n  \"day\" : \"1999-01-01\",\n  \"dateOfDocument\" : \"2015-11-09\",\n  \"firstApplies\" : \"2015-11-30\",\n  \"firstVersion\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/versions/oj\"\n}",
+  "body" : "{\n  \"detail\" : \"The text of 32015R1998 first applies on 2015-11-30.\",\n  \"status\" : 404,\n  \"title\" : \"Before the first version\",\n  \"type\" : \"https://eu-law.groknull.dev/api/docs#before-first-version\",\n  \"day\" : \"1999-01-01\",\n  \"dateOfDocument\" : \"2015-11-09\",\n  \"firstApplies\" : \"2015-11-30\",\n  \"firstVersion\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/versions/oj\"\n}",
   "curl" : "curl 'https://eu-law.groknull.dev/api/acts/32015R1998/on/1999-01-01' -i -X GET \\\n    -H 'Accept: application/hal+json'"
 }

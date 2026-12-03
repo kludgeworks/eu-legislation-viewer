@@ -120,7 +120,7 @@ class ApiPreparationControllerTests {
     assertThat(result).hasStatusOk();
     var body = result.getResponse().getContentAsString();
     assertThat(body)
-        .startsWith("event:settled\ndata:{")
+        .startsWith("event:settled\ndata: {")
         .contains("\"ready\":1")
         .doesNotContain("_links");
   }

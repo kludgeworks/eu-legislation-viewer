@@ -10,6 +10,6 @@
     "name" : "Content-Type",
     "value" : "application/problem+json"
   } ],
-  "body" : "{\n  \"detail\" : \"The text of 32015R1998 in English could not be built.\",\n  \"instance\" : \"/api/acts/32015R1998/versions/oj/texts/eng\",\n  \"status\" : 404,\n  \"title\" : \"The text could not be built\",\n  \"type\" : \"https://eu-law.groknull.dev/api/docs#text-failed\",\n  \"failure\" : \"no-formex\",\n  \"retryable\" : false,\n  \"preparation\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/preparations/eng\"\n}",
+  "body" : "{\n  \"detail\" : \"The text of 32015R1998 in English could not be built.\",\n  \"status\" : 404,\n  \"title\" : \"The text could not be built\",\n  \"type\" : \"https://eu-law.groknull.dev/api/docs#text-failed\",\n  \"failure\" : \"no-formex\",\n  \"retryable\" : false,\n  \"preparation\" : \"https://eu-law.groknull.dev/api/acts/32015R1998/preparations/eng\"\n}",
   "curl" : "curl 'https://eu-law.groknull.dev/api/acts/32015R1998/versions/oj/texts/eng' -i -X GET \\\n    -H 'Accept: application/hal+json'"
 }
