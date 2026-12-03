@@ -1,18 +1,22 @@
 # SPDX-License-Identifier: MIT
-# MISE description="Plan updates to mise tools, Bazel dependencies and GitHub Actions, or apply a selected plan"
+# MISE description="Plan updates to mise tools, npm packages, Bazel dependencies and GitHub Actions, or apply a selected plan"
 """The plan command reads open PR branch names and emits a GitHub Actions job matrix.
 The apply command updates the selected pins and refreshes their lockfiles in this checkout.
 """
 
 import argparse
+import calendar
 import hashlib
 import json
 import os
 import re
 import subprocess
+import time
+from fnmatch import fnmatchcase
 from functools import cache
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 from xml.etree import ElementTree  # nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
 
 # Node tracks Bazel, hk and oxlint track config URLs, and Java tracks Temurin 25.
@@ -111,8 +115,45 @@ def mise_tools():
     return {name: pin if isinstance(pin, str) else pin["version"] for name, pin in tools.items()}
 
 
+def npm_packages():
+    manifest = Path("package.json")
+    if not manifest.is_file():
+        return {}
+    data = json.loads(manifest.read_text())
+    packages = {}
+    for section in ("dependencies", "devDependencies"):
+        packages.update(data.get(section, {}))
+    return packages
+
+
 def bazel_name(match):
     return match["module"] or match["maven"]
+
+
+@cache
+def npm_release_policy():
+    def config(key):
+        raw = subprocess.check_output(["pnpm", "config", "get", key, "--json"], text=True).strip()
+        return json.loads(raw) if raw else None
+
+    return (config("minimumReleaseAge") or 0), tuple(config("minimumReleaseAgeExclude") or ())
+
+
+def _release_age_excluded(name, version, patterns):
+    for pattern in patterns:
+        # Patterns with a version suffix match name@version; others match the package name.
+        target = f"{name}@{version}" if "@" in pattern.lstrip("@") else name
+        if fnmatchcase(target, pattern):
+            return True
+    return False
+
+
+def _released_before(timestamp, cutoff):
+    # Bazel's macOS bats sandbox runs /usr/bin/python3 (3.9), whose fromisoformat rejects "Z".
+    return (
+        bool(timestamp)
+        and calendar.timegm(time.strptime(timestamp[:19], "%Y-%m-%dT%H:%M:%S")) <= cutoff
+    )
 
 
 @cache
@@ -122,6 +163,29 @@ def releases(ecosystem, name):
     if ecosystem == "mise":
         result = subprocess.check_output(["mise", "ls-remote", name], text=True)
         return result.splitlines()
+    if ecosystem == "npm":
+        min_age, excluded = npm_release_policy()
+        name_patterns = [pattern for pattern in excluded if "@" not in pattern.lstrip("@")]
+        use_age = min_age > 0 and not _release_age_excluded(name, "", name_patterns)
+        # Abbreviated metadata (vnd.npm.install-v1+json) omits "time", so drop Accept when age is checked.
+        headers = {} if use_age else {"Accept": "application/vnd.npm.install-v1+json"}
+        url = f"https://registry.npmjs.org/{quote(name, safe='@/')}"
+        request = Request(url, headers=headers)
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+        with urlopen(request, timeout=30) as response:
+            metadata = json.load(response)
+        cutoff = time.time() - min_age * 60 if use_age else None
+        times = metadata.get("time", {})
+        return [
+            version
+            for version, details in metadata.get("versions", {}).items()
+            if not details.get("deprecated")
+            and (
+                cutoff is None
+                or _release_age_excluded(name, version, excluded)
+                or _released_before(times.get(version), cutoff)
+            )
+        ]
     if ":" in name:
         group, artifact = name.split(":")
         url = f"https://repo.maven.apache.org/maven2/{group.replace('.', '/')}/{artifact}"
@@ -178,10 +242,13 @@ def discover():
             (f"Bazel {bazel_version.read_text().strip()}", "Bazel runtime is maintained separately")
         )
     pins.update(("mise", n, v) for n, v in tools.items() if n not in COORDINATED_TOOLS)
+    pins.update(("npm", n, v) for n, v in npm_packages().items())
     for path in action_files():
         pins.update(
             ("action", m["repo"], m["version"]) for m in ACTION_PIN.finditer(path.read_text())
         )
+    node_pin = tools.get("node", "")
+    node_major = numbers(node_pin)[0] if RELEASE.fullmatch(node_pin) else None
     minor = []
     majors = {}
     for ecosystem, name, current in sorted(pins):
@@ -193,6 +260,14 @@ def discover():
             if ecosystem == "mise":
                 v = v.removeprefix("v")
             if not RELEASE.fullmatch(v) or numbers(v) <= numbers(current):
+                continue
+            # @types/node tracks Node's major in mise.toml: behind catches up, never above.
+            if (
+                ecosystem == "npm"
+                and name == "@types/node"
+                and node_major is not None
+                and numbers(v)[0] != node_major
+            ):
                 continue
             if version_scheme(v) != version_scheme(current):
                 skipped.append((f"{name}@{v}", f"different version scheme from {current}"))
@@ -257,6 +332,17 @@ def pr_body(changes):
                     "Review the resolved Bazel module graph and Maven transitive version changes. "
                     "The verifier checks the Bazel lockfile format and rejects Maven checksum or "
                     "repository changes for artifacts that retain their version."
+                ),
+            ]
+        )
+    if any(kind == "npm" for kind, *_ in changes):
+        rows.extend(
+            [
+                "",
+                (
+                    "Review any transitive version changes in `pnpm-lock.yaml`. The verifier "
+                    "rejects registry source or integrity changes for packages that retain their "
+                    "version."
                 ),
             ]
         )
@@ -350,6 +436,26 @@ def updated_mise(source, targets):
     return "".join(lines)
 
 
+def updated_package_json(source, targets):
+    """Return package.json text with only the planned direct dependency pins updated."""
+    # Relies on package.json using 2-space indent, multi-line objects, and ASCII keys/values.
+    data = json.loads(source)
+    pending = targets.copy()
+    for section in ("dependencies", "devDependencies"):
+        deps = data.get(section)
+        if not isinstance(deps, dict):
+            continue
+        for name, current in deps.items():
+            if name in pending:
+                old, new = pending.pop(name)
+                if current != old:
+                    raise ValueError(f"Stale npm pin for {name}")
+                deps[name] = new
+    if pending:
+        raise ValueError(f"Missing npm packages: {sorted(pending)}")
+    return json.dumps(data, indent=2) + "\n"
+
+
 def apply(changes):
     upgrade_actions(changes)
     mise = {name: (old, new) for kind, name, old, new in changes if kind == "mise"}
@@ -372,6 +478,12 @@ def apply(changes):
         config.write_text(planned_config)
         subprocess.run(["mise", "install", "--locked"], check=True)
         subprocess.run(["taplo", "fmt", "mise.toml"], check=True)
+
+    npm = {name: (old, new) for kind, name, old, new in changes if kind == "npm"}
+    if npm:
+        manifest = Path("package.json")
+        manifest.write_text(updated_package_json(manifest.read_text(), npm))
+        subprocess.run(["pnpm", "install", "--lockfile-only"], stdin=subprocess.DEVNULL, check=True)
 
     bazel = {(name, old): new for kind, name, old, new in changes if kind == "bazel"}
     if bazel:

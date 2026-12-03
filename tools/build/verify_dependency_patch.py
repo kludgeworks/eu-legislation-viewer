@@ -8,7 +8,14 @@ import sys
 from functools import cache
 from pathlib import Path
 
-from upgrade_dependencies import ACTION_PIN, action_files, action_tags, updated_mise, updated_module
+from upgrade_dependencies import (
+    ACTION_PIN,
+    action_files,
+    action_tags,
+    updated_mise,
+    updated_module,
+    updated_package_json,
+)
 
 
 def git(*args):
@@ -81,8 +88,99 @@ def verify_maven_lock(before, after):
             raise ValueError(f"Immutable Maven artifact changed: {coordinate}:{old['version']}")
 
 
+ALLOWED_PNPM_SECTIONS = {"lockfileVersion", "settings", "importers", "packages", "snapshots"}
+REGISTRY_RESOLUTION = re.compile(r"resolution: \{integrity: sha(?:256|512)-[A-Za-z0-9+/=]+\}")
+
+
+def _parse_pnpm_lock(text):
+    """Extract top-level header, importers, and packages blocks from pnpm-lock.yaml v9."""
+    sections = {}
+    current_section = None
+    for line in text.splitlines():
+        if not line or line.lstrip().startswith("#"):
+            continue
+        if not line.startswith(" "):
+            key = line.split(":", 1)[0]
+            if key not in ALLOWED_PNPM_SECTIONS:
+                raise ValueError(f"Unexpected top-level pnpm lock section: {key}")
+            current_section = key
+            sections.setdefault(key, []).append(line)
+        elif current_section is not None:
+            sections[current_section].append(line)
+
+    importers = {}
+    importer = group = pkg = None
+    for line in sections.get("importers", [])[1:]:
+        indent = len(line) - len(line.lstrip())
+        stripped = line.strip()
+        if indent == 2 and stripped.endswith(":"):
+            importer = stripped[:-1].strip("'\"")
+            importers[importer] = {}
+            group = pkg = None
+        elif indent == 4 and stripped.endswith(":") and importer is not None:
+            group = stripped[:-1].strip("'\"")
+            importers[importer][group] = {}
+            pkg = None
+        elif indent == 6 and stripped.endswith(":") and group is not None:
+            pkg = stripped[:-1].strip("'\"")
+            importers[importer][group][pkg] = {}
+        elif indent == 8 and ":" in stripped and pkg is not None:
+            k, v = stripped.split(":", 1)
+            importers[importer][group][pkg][k.strip()] = v.strip().strip("'\"")
+
+    packages = {}
+    cur = None
+    for line in sections.get("packages", [])[1:]:
+        indent = len(line) - len(line.lstrip())
+        if indent == 2 and line.strip().endswith(":"):
+            cur = line.strip()[:-1]
+            packages[cur] = []
+        elif indent > 2 and cur is not None:
+            packages[cur].append(line.strip())
+
+    header = (sections.get("lockfileVersion", []), sections.get("settings", []))
+    # snapshots is ignored because every package it points to must be in packages with registry integrity.
+    return header, importers, packages
+
+
+def verify_pnpm_lock(before_text, after_text, planned):
+    """Ensure pnpm-lock.yaml updates only planned direct pins and keeps existing packages intact."""
+    before_header, before_imp, before_pkgs = _parse_pnpm_lock(before_text)
+    after_header, after_imp, after_pkgs = _parse_pnpm_lock(after_text)
+    if after_header != before_header:
+        raise ValueError("Unexpected pnpm lock version or settings change")
+    if after_imp.keys() != before_imp.keys():
+        raise ValueError("Unexpected pnpm importer change")
+    for importer, before_groups in before_imp.items():
+        after_groups = after_imp[importer]
+        if after_groups.keys() != before_groups.keys():
+            raise ValueError(f"Unexpected pnpm dependency groups for {importer}")
+        for group, before_deps in before_groups.items():
+            after_deps = after_groups[group]
+            if after_deps.keys() != before_deps.keys():
+                raise ValueError(f"Unexpected pnpm package inventory in {group}")
+            for name, entry in after_deps.items():
+                spec, ver = entry.get("specifier", ""), entry.get("version", "")
+                before_spec = before_deps[name].get("specifier", "")
+                if name in planned:
+                    old, new = planned[name]
+                    if before_spec != old or spec != new:
+                        raise ValueError(f"Unexpected pnpm specifier for {name}: {spec}")
+                elif spec != before_spec:
+                    raise ValueError(f"Unplanned pnpm specifier change for {name}: {spec}")
+                if not (ver == spec or ver.startswith(spec + "(")):
+                    raise ValueError(f"Mismatched pnpm resolved version for {name}: {ver}")
+    for key, lines in after_pkgs.items():
+        resolutions = [line for line in lines if line.startswith("resolution:")]
+        if len(resolutions) != 1 or not REGISTRY_RESOLUTION.fullmatch(resolutions[0]):
+            raise ValueError(f"Unexpected pnpm package resolution for {key}")
+        if key in before_pkgs and lines != before_pkgs[key]:
+            raise ValueError(f"Immutable npm package changed: {key}")
+
+
 def verify_patch(patch, changes, warnings=None):
     mise = {n: (o, v) for kind, n, o, v in changes if kind == "mise"}
+    npm = {n: (o, v) for kind, n, o, v in changes if kind == "npm"}
     bazel = {(n, o): v for kind, n, o, v in changes if kind == "bazel"}
     actions = {(n, o): v for kind, n, o, v in changes if kind == "action"}
     expected = {}
@@ -90,6 +188,9 @@ def verify_patch(patch, changes, warnings=None):
     if mise:
         expected["mise.toml"] = updated_mise(Path("mise.toml").read_text(), mise)
         lockfiles.add("mise.lock")
+    if npm:
+        expected["package.json"] = updated_package_json(Path("package.json").read_text(), npm)
+        lockfiles.add("pnpm-lock.yaml")
     if bazel:
         expected["MODULE.bazel"] = updated_module(Path("MODULE.bazel").read_text(), bazel)
         lockfiles.update(("MODULE.bazel.lock", "maven_install.json"))
@@ -120,6 +221,8 @@ def verify_patch(patch, changes, warnings=None):
         raise ValueError("Patch omits planned pin changes")
     if mise and "mise.lock" not in changed:
         raise ValueError("Patch omits the planned mise lock update")
+    if npm and "pnpm-lock.yaml" not in changed:
+        raise ValueError("Patch omits the planned pnpm lock update")
     for name in changed:
         path = Path(name)
         nested_lock = (
@@ -159,6 +262,8 @@ def verify_patch(patch, changes, warnings=None):
             )
         elif name == "maven_install.json":
             verify_maven_lock(json.loads(path.read_bytes()), json.loads(git("show", f":{name}")))
+        elif name == "pnpm-lock.yaml":
+            verify_pnpm_lock(path.read_text(), git("show", f":{name}").decode(), npm)
         elif name.endswith(".json") or name == "MODULE.bazel.lock":
             json.loads(git("show", f":{name}"))
         if name in expected:
