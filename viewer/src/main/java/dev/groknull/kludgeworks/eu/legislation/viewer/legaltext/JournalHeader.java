@@ -31,7 +31,7 @@ public record JournalHeader(String date, String language, String journal, String
    *   <li>a consolidated version
    *   <li>an act published before February 2003, when the Journal was the Journal of the
    *       Communities
-   *   <li>an act whose issue, page or date is not known
+   *   <li>an act whose series, issue, page or date is not known
    * </ul>
    */
   public static @Nullable JournalHeader of(Element text) {
@@ -40,17 +40,22 @@ public record JournalHeader(String date, String language, String journal, String
     if (!"original".equals(text.attribute("kind")) || publication == null || lang == null) {
       return null;
     }
+    var series = publication.attribute("series");
     var date = publication.attribute("date");
     var number = publication.attribute("number");
     var page = publication.attribute("page");
-    if (date == null || number == null || page == null || LocalDate.parse(date).isBefore(NICE)) {
+    if (series == null
+        || date == null
+        || number == null
+        || page == null
+        || LocalDate.parse(date).isBefore(NICE)) {
       return null;
     }
     return new JournalHeader(
         LocalDate.parse(date).format(DATE),
         lang.toUpperCase(Locale.ROOT),
         Language.ofIso(lang).journal(),
-        publication.attribute("series") + " " + number + "/" + page);
+        series + " " + number + "/" + page);
   }
 
   private static @Nullable Element child(@Nullable Element element, String name) {

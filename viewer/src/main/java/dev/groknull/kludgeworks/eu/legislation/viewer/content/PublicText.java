@@ -255,11 +255,19 @@ public record PublicText(
    * @param eId its identifier in the text. For example, {@code note_3}. The {@code href} of a
    *     footnote marker in the HTML is {@code #} and this eId.
    * @param marker its marker as printed. For example, {@code 3} or {@code *}.
+   * @param deletedBy the tags of the acts that deleted it, if it is a footnote of text that an act
+   *     deleted and the consolidated version keeps. Such a footnote is not in force. It is empty
+   *     for a footnote in force.
    * @param content what it says
    */
   @ValueObject
-  public record Footnote(String eId, String marker, List<Block> content) {
+  public record Footnote(
+      String eId,
+      String marker,
+      @JsonInclude(JsonInclude.Include.NON_EMPTY) List<Tag> deletedBy,
+      List<Block> content) {
     public Footnote {
+      deletedBy = List.copyOf(deletedBy);
       content = List.copyOf(content);
     }
   }

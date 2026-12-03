@@ -217,6 +217,10 @@
       "properties": {
         "eId": { "type": "string" },
         "marker": { "type": "string" },
+        "deletedBy": {
+          "description": "The tags of the acts that deleted it, if it is a footnote of text that an act deleted and the consolidated version keeps. Such a footnote is not in force. It is absent for a footnote in force.",
+          "$ref": "#/$defs/tags"
+        },
         "content": { "$ref": "#/$defs/blocks" }
       },
       "required": ["eId", "marker", "content"]
