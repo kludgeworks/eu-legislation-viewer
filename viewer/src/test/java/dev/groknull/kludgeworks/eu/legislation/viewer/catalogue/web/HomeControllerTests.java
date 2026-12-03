@@ -62,7 +62,13 @@ class HomeControllerTests {
     assertThat(page.select(".home-page h1").text())
         .isEqualTo("Read EU legislation as it stood on any day, and see what changed");
     assertThat(page.select(".home-page .foot a").eachAttr("href"))
-        .containsExactly("/about", "/about#privacy", "/api/docs");
+        .containsExactly(
+            "/about",
+            "/about#privacy",
+            "/api/docs",
+            "https://github.com/kludgeworks/eu-legislation-viewer/issues");
+    assertThat(page.select(".home-page .foot a[rel=external]").text())
+        .isEqualTo("Issues ↗ (opens GitHub)");
   }
 
   @Test
