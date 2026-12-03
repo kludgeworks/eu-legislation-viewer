@@ -139,13 +139,19 @@ def npm_release_policy():
     return (config("minimumReleaseAge") or 0), tuple(config("minimumReleaseAgeExclude") or ())
 
 
+def _name_excluded(name, patterns):
+    """Return True when a pattern without a version suffix excludes every version of name."""
+    return any(
+        "@" not in pattern.lstrip("@") and fnmatchcase(name, pattern) for pattern in patterns
+    )
+
+
 def _release_age_excluded(name, version, patterns):
-    for pattern in patterns:
-        # Patterns with a version suffix match name@version; others match the package name.
-        target = f"{name}@{version}" if "@" in pattern.lstrip("@") else name
-        if fnmatchcase(target, pattern):
-            return True
-    return False
+    """Return True when name or name@version matches a minimumReleaseAgeExclude pattern."""
+    return _name_excluded(name, patterns) or any(
+        "@" in pattern.lstrip("@") and fnmatchcase(f"{name}@{version}", pattern)
+        for pattern in patterns
+    )
 
 
 def _released_before(timestamp, cutoff):
@@ -165,8 +171,7 @@ def releases(ecosystem, name):
         return result.splitlines()
     if ecosystem == "npm":
         min_age, excluded = npm_release_policy()
-        name_patterns = [pattern for pattern in excluded if "@" not in pattern.lstrip("@")]
-        use_age = min_age > 0 and not _release_age_excluded(name, "", name_patterns)
+        use_age = min_age > 0 and not _name_excluded(name, excluded)
         # Abbreviated metadata (vnd.npm.install-v1+json) omits "time", so drop Accept when age is checked.
         headers = {} if use_age else {"Accept": "application/vnd.npm.install-v1+json"}
         url = f"https://registry.npmjs.org/{quote(name, safe='@/')}"
