@@ -25,25 +25,35 @@ import org.jspecify.annotations.Nullable;
  *     still tells where the act sets the date.
  * @param kind what happens on it
  * @param forPart whether it is for a part of the act only. Cellar's code is {@code MA/PART}.
+ * @param provisional whether the act applies provisionally from it, before it enters into force. An
+ *     international agreement can apply provisionally from a day that a Council decision or a
+ *     notice in the Official Journal sets, by Article 218(5) TFEU. For example, the Interim
+ *     Agreement on Trade with Mercosur, 2026/184, applies provisionally from 1 May 2026. Cellar's
+ *     code is {@code MA/PROV}.
  * @param clause what sets it
  * @param source which source settled {@link #date}
  */
 @ValueObject
 public record ActDate(
-    @Nullable LocalDate date, Kind kind, boolean forPart, Clause clause, Source source) {
+    @Nullable LocalDate date,
+    Kind kind,
+    boolean forPart,
+    boolean provisional,
+    Clause clause,
+    Source source) {
 
   public ActDate {
     Objects.requireNonNull(source, "source");
   }
 
-  /** Creates a date whose source is Cellar. */
+  /** Creates a date that is not provisional, whose source is Cellar. */
   public ActDate(@Nullable LocalDate date, Kind kind, boolean forPart, Clause clause) {
-    this(date, kind, forPart, clause, Source.CELLAR);
+    this(date, kind, forPart, false, clause, Source.CELLAR);
   }
 
   /** Returns a copy of this date with {@code resolvedDate} and {@code resolvedSource}. */
   public ActDate resolved(@Nullable LocalDate resolvedDate, Source resolvedSource) {
-    return new ActDate(resolvedDate, kind, forPart, clause, resolvedSource);
+    return new ActDate(resolvedDate, kind, forPart, provisional, clause, resolvedSource);
   }
 
   /**

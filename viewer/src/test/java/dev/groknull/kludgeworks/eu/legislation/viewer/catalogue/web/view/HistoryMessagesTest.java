@@ -76,10 +76,17 @@ class HistoryMessagesTest {
     var cellar = new ActDate(first, ActDate.Kind.APPLICATION, false, clause);
     var journal =
         new ActDate(
-            first, ActDate.Kind.ENTRY_INTO_FORCE, false, clause, ActDate.Source.CLAUSE_AND_JOURNAL);
-    var text = new ActDate(first, ActDate.Kind.APPLICATION, false, clause, ActDate.Source.TEXT);
+            first,
+            ActDate.Kind.ENTRY_INTO_FORCE,
+            false,
+            false,
+            clause,
+            ActDate.Source.CLAUSE_AND_JOURNAL);
+    var text =
+        new ActDate(first, ActDate.Kind.APPLICATION, false, false, clause, ActDate.Source.TEXT);
     var notConfirmed =
-        new ActDate(second, ActDate.Kind.APPLICATION, true, clause, ActDate.Source.NOT_CONFIRMED);
+        new ActDate(
+            second, ActDate.Kind.APPLICATION, true, false, clause, ActDate.Source.NOT_CONFIRMED);
 
     assertThat(dates(phased, new Applying.From(first, false, List.of(cellar))))
         .isEqualTo("From 1 August 2022 · Article 2 of 2022/1190");

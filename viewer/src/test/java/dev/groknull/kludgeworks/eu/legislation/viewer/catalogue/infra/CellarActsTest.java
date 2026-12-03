@@ -573,6 +573,35 @@ class CellarActsTest {
   }
 
   @Test
+  void readsAProvisionalApplicationAsProvisionalNotAsForAPart() {
+    var date =
+        CellarDates.date(
+                "2026-05-01",
+                "MA/PROV",
+                "{V|http://publications.europa.eu/resource/authority/fd_335/V}"
+                    + " {ART|http://publications.europa.eu/resource/authority/fd_335/ART} 23.3.2",
+                Set.of())
+            .orElseThrow();
+
+    assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
+    assertThat(date.provisional()).isTrue();
+    assertThat(date.forPart()).isFalse();
+  }
+
+  @Test
+  void readsAPartialApplicationAsForAPart() {
+    var date = CellarDates.date("2021-07-01", "MA/PART", "", Set.of()).orElseThrow();
+
+    assertThat(date.forPart()).isTrue();
+    assertThat(date.provisional()).isFalse();
+  }
+
+  @Test
+  void leavesOutATypeWithACodeAfterItThatItDoesNotKnow() {
+    assertThat(CellarDates.date("2021-07-01", "MA/XYZ", "", Set.of())).isEmpty();
+  }
+
+  @Test
   void readsDaysAfterPublicationWithoutPlusSign() {
     var date =
         CellarDates.date(

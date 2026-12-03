@@ -18,8 +18,8 @@
     <dl class="api-members">
       <dt class="name">inFull</dt>
       <dd class="meaning">The date from which the act applies in full, as in the dates of <span class="mono">amendments</span>:
-        <span class="mono">date</span>, <span class="mono">kind</span>, <span class="mono">forPart</span> and
-        <span class="mono">clause</span>.</dd>
+        <span class="mono">date</span>, <span class="mono">kind</span>, <span class="mono">forPart</span>,
+        <span class="mono">provisional</span> and <span class="mono">clause</span>.</dd>
       <dt class="name">partial</dt>
       <dd class="meaning">Whether a part of the act applies on the day already. For example, 2018/1862 on 1 August 2022.</dd>
       <dt class="name">languages</dt>

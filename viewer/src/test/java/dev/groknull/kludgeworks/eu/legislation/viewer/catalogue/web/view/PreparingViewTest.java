@@ -105,49 +105,29 @@ class PreparingViewTest {
             List.of(),
             "DATPUB +1 V ART 5");
     var dated =
-        new Act(
-            AVSEC.id(),
-            AVSEC.eli(),
-            AVSEC.type(),
-            AVSEC.titles(),
-            AVSEC.dateOfDocument(),
-            true,
-            null,
-            List.of(),
-            new Timeline(
-                List.of(
-                    new Version(
-                        Version.Kind.ORIGINAL,
-                        LocalDate.of(2020, 7, 2),
-                        AVSEC.id().celex(),
-                        false,
-                        List.of(),
-                        AVSEC.timeline().first().languages(),
-                        AVSEC.timeline().first().formex()))),
-            new ActDates(
-                AVSEC.id(),
-                List.of(
-                    new ActDate(
-                        LocalDate.of(2020, 7, 2),
-                        ActDate.Kind.ENTRY_INTO_FORCE,
-                        false,
-                        clause,
-                        ActDate.Source.CLAUSE_AND_JOURNAL),
-                    new ActDate(
-                        LocalDate.of(2020, 8, 1),
-                        ActDate.Kind.APPLICATION,
-                        false,
-                        clause,
-                        ActDate.Source.TEXT),
-                    new ActDate(
-                        LocalDate.of(2020, 9, 1),
-                        ActDate.Kind.TAKING_EFFECT,
-                        false,
-                        clause,
-                        ActDate.Source.NOT_CONFIRMED)),
-                Map.of()),
-            List.of(),
-            AVSEC.publications());
+        withDates(
+            List.of(
+                new ActDate(
+                    LocalDate.of(2020, 7, 2),
+                    ActDate.Kind.ENTRY_INTO_FORCE,
+                    false,
+                    false,
+                    clause,
+                    ActDate.Source.CLAUSE_AND_JOURNAL),
+                new ActDate(
+                    LocalDate.of(2020, 8, 1),
+                    ActDate.Kind.APPLICATION,
+                    false,
+                    false,
+                    clause,
+                    ActDate.Source.TEXT),
+                new ActDate(
+                    LocalDate.of(2020, 9, 1),
+                    ActDate.Kind.TAKING_EFFECT,
+                    false,
+                    false,
+                    clause,
+                    ActDate.Source.NOT_CONFIRMED)));
     var prep =
         new Preparation(
             dated.id(), Language.ENG, Instant.EPOCH, null, new LinkedHashMap<>(), List.of(), 0);
@@ -160,5 +140,62 @@ class PreparingViewTest {
             "from 2 July 2020 (from the Official Journal), Article 5",
             "from 1 August 2020 (from the enacted text), Article 5",
             "from 1 September 2020 (the sources do not agree), Article 5");
+  }
+
+  @Test
+  void writesADateOfProvisionalApplication() {
+    var clause =
+        new ActDate.Clause(
+            null,
+            null,
+            List.of(new ActDate.Provision(ActDate.Provision.Type.ARTICLE, "23.3.2")),
+            List.of(),
+            List.of(new ActIdentifier("22026X00868")),
+            "V ART 23.3.2 ET 22026X00868");
+    var dated =
+        withDates(
+            List.of(
+                new ActDate(
+                    LocalDate.of(2026, 5, 1),
+                    ActDate.Kind.APPLICATION,
+                    false,
+                    true,
+                    clause,
+                    ActDate.Source.CELLAR)));
+    var prep =
+        new Preparation(
+            dated.id(), Language.ENG, Instant.EPOCH, null, new LinkedHashMap<>(), List.of(), 0);
+
+    var view = PreparingView.reading(dated, prep, LocalDate.of(2026, 6, 1), "/self", Instant.EPOCH);
+
+    assertThat(view.known().stream().flatMap(fact -> fact.details().stream()))
+        .map(PreparingViewTest::said)
+        .contains("provisionally from 1 May 2026, Article 23.3.2");
+  }
+
+  /** Returns the act of AVSEC, with one original text and {@code dates} as its own dates. */
+  private static Act withDates(List<ActDate> dates) {
+    return new Act(
+        AVSEC.id(),
+        AVSEC.eli(),
+        AVSEC.type(),
+        AVSEC.titles(),
+        AVSEC.dateOfDocument(),
+        true,
+        null,
+        List.of(),
+        new Timeline(
+            List.of(
+                new Version(
+                    Version.Kind.ORIGINAL,
+                    LocalDate.of(2020, 7, 2),
+                    AVSEC.id().celex(),
+                    false,
+                    List.of(),
+                    AVSEC.timeline().first().languages(),
+                    AVSEC.timeline().first().formex()))),
+        new ActDates(AVSEC.id(), dates, Map.of()),
+        List.of(),
+        AVSEC.publications());
   }
 }

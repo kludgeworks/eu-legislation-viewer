@@ -28,6 +28,9 @@ Feature: When an act applies
     - EV: the act enters into force on the day.
     - MA: the act applies from the day.
     - /PART after the type: the date is for a part of the act only.
+    - /PROV after the type: the act applies provisionally from the day, before it enters into
+      force. For example, an international agreement can apply provisionally from a day that a
+      decision of the Council or a notice in the Official Journal gives.
 
     Cellar gives the days of transposition of a directive in a different way
     (a-day-the-member-states-apply-a-directive).
@@ -40,6 +43,11 @@ Feature: When an act applies
     Example: A date for a part
       Given the act 2015/1998 as Cellar has it
       Then 2021/255 has a date for a part on 15 March 2021
+
+    Example: A date of provisional application
+      Given the act 22026A00184 as Cellar has it
+      Then 22026A00184 applies provisionally from 1 May 2026
+      And 22026A00184 has no date for a part
 
   Rule: what-sets-a-date · The comment on a date tells what sets the date
     Cellar's comment on a date tells what sets the date:

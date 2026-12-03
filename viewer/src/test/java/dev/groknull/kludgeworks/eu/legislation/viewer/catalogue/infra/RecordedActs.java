@@ -14,9 +14,9 @@ import java.util.Objects;
  * viewer/src/test/resources/acts}, and the {@code SOURCE} file there lists them. The acts are
  * 2015/1998 (32015R1998), 185/2010 (32010R0185), Directive 76/207 (31976L0207), 917/2004
  * (32004R0917), Directive 2013/36 (32013L0036), 767/2008 (32008R0767), 2018/1862 (32018R1862),
- * 2016/679 (32016R0679) and 2020/1812 (32020R1812). This class reads them as {@link CellarActs}
- * reads Cellar's live answers, with the answer to {@code publications-of.rq} where an act sets a
- * day of a date (2018/1862 and 767/2008).
+ * 2016/679 (32016R0679), 2020/1812 (32020R1812) and the agreement 22026A00184. This class reads
+ * them as {@link CellarActs} reads Cellar's live answers, with the answer to {@code
+ * publications-of.rq} where an act sets a day of a date (2018/1862, 767/2008 and 22026A00184).
  */
 public final class RecordedActs {
   private RecordedActs() {}
