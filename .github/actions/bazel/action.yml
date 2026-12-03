@@ -1,29 +1,11 @@
 # SPDX-License-Identifier: MIT
 name: Bazel
-description: >
-  Bazel with the disk cache every workflow shares, and the homelab remote cache (bazel-remote) over
-  Tailscale when the run may reach it. The remote cache is optional: a run that can't reach it
-  builds with the disk cache alone.
+description: Bazel with the disk cache that every workflow shares.
 
 inputs:
   cache-save:
     description: Whether to save the disk cache at the end of the job
     default: "true"
-  remote-cache:
-    description: The remote cache's address (vars.BAZEL_REMOTE_CACHE); none, no remote cache
-    default: ""
-  tailscale-client-id:
-    description: The Tailscale OIDC client (vars.TS_OIDC_CLIENT_ID)
-    default: ""
-  tailscale-audience:
-    description: The Tailscale OIDC audience (vars.TS_OIDC_AUDIENCE)
-    default: ""
-  write-auth:
-    description: >
-      The Authorization header that lets the run write to the remote cache
-      (secrets.BAZEL_CACHE_WRITE_AUTH). Only pushes to main pass it: the repository is public, so a
-      pull request could poison the cache. None, the run reads only.
-    default: ""
 
 runs:
   using: composite
@@ -36,49 +18,10 @@ runs:
         repository-cache: true
         cache-save: ${{ inputs.cache-save }}
 
-    # setup-bazel writes ~/.bazelrc without a final newline: the lines appended below would join
+    # setup-bazel writes ~/.bazelrc without a final newline: the line appended below would join
     # its last line (common --repository_cache=...), and then apply to every command
     - shell: bash
       run: echo >>~/.bazelrc
-
-    # Only runs with an OIDC token reach the tailnet: pushes, releases (a workflow dispatch, which
-    # only those who may write the repository can start), and pull requests from this repository
-    # that Dependabot did not open. The ping fails the step if bazel-cache can't be reached, and
-    # then the run builds without it.
-    - id: tailscale
-      if: >-
-        inputs.remote-cache != '' && inputs.tailscale-client-id != '' &&
-        (github.event_name == 'push' || github.event_name == 'workflow_dispatch' ||
-         (github.event.pull_request.head.repo.full_name == github.repository &&
-          github.actor != 'dependabot[bot]'))
-      continue-on-error: true
-      uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
-      with:
-        oauth-client-id: ${{ inputs.tailscale-client-id }}
-        audience: ${{ inputs.tailscale-audience }}
-        tags: tag:ci
-        ping: bazel-cache
-
-    - if: steps.tailscale.outcome == 'success'
-      shell: bash
-      env:
-        REMOTE_CACHE: ${{ inputs.remote-cache }}
-        WRITE_AUTH: ${{ inputs.write-auth }}
-      run: |
-        set -euo pipefail
-        echo "common --remote_cache=$REMOTE_CACHE" >>~/.bazelrc
-        if [[ -n "$WRITE_AUTH" ]]; then
-          printf 'common "--remote_header=Authorization=%s"\n' "$WRITE_AUTH" >>~/.bazelrc
-          echo "Remote cache: $REMOTE_CACHE, read and write"
-        else
-          echo "common --noremote_upload_local_results" >>~/.bazelrc
-          echo "Remote cache: $REMOTE_CACHE, read only"
-        fi
-
-    - if: steps.tailscale.outcome != 'success'
-      shell: bash
-      run: |
-        echo "Remote cache not reachable from this run: the disk cache only"
 
     # CI stops at the first test that fails (.bazelrc, config ci). For bazel test only: the config
     # has only test options, and bazel build fails on a --config it has no lines for.
