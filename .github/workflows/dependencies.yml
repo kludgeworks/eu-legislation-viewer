@@ -10,6 +10,7 @@ on:
       - '.github/workflows/publish-dependency-update.yml'
       - '.mise/locks/**'
       - 'maven_install.json'
+      - 'pmd_maven_install.json'
       - 'mise.lock'
       - 'mise.toml'
       - 'MODULE.bazel'

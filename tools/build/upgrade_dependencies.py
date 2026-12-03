@@ -281,11 +281,24 @@ def discover():
         if same:
             minor.append([ecosystem, name, current, max(same, key=numbers)])
         # PMD uses its own Saxon 12 engine (MODULE.bazel).
-        if higher and not (name == "net.sf.saxon:Saxon-HE" and numbers(current)[0] == 12):
-            # A dependency can have multiple distinct pins. Propose one upgrade per PR.
-            majors.setdefault(
-                (ecosystem, name), [ecosystem, name, current, max(higher, key=numbers)]
-            )
+        if higher:
+            candidate = max(higher, key=numbers)
+            # rules_jvm_external 7.2 loads @compatibility_proxy from rules_java, removed in 10.0.0.
+            if (
+                ecosystem == "bazel"
+                and name == "rules_java"
+                and numbers(current)[0] < 10
+                and numbers(candidate)[0] >= 10
+            ):
+                skipped.append(
+                    (
+                        f"{name}@{candidate}",
+                        "incompatible with rules_jvm_external (@compatibility_proxy)",
+                    )
+                )
+            elif not (name == "net.sf.saxon:Saxon-HE" and numbers(current)[0] == 12):
+                # A dependency can have multiple distinct pins. Propose one upgrade per PR.
+                majors.setdefault((ecosystem, name), [ecosystem, name, current, candidate])
     report_skipped(skipped)
     return minor, majors
 
