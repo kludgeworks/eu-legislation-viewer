@@ -97,7 +97,7 @@ public final class PublicTexts {
           var referred = new LinkedHashSet<String>();
           references(occurrence, referred);
           var all = new LinkedHashMap<String, Footnote>();
-          new PublicTexts().allFootnotes(legalText, all);
+          new PublicTexts().allFootnotes(legalText, List.of(), all);
           return new OccurrenceWithFootnotes(
               occurrence(occurrence),
               referred.stream().map(all::get).filter(footnote -> footnote != null).toList());
@@ -157,20 +157,25 @@ public final class PublicTexts {
     var found = new ArrayList<Footnote>();
     for (var child : footnotes.children()) {
       if (child.name().equals("footnote")) {
-        found.add(footnote(child));
+        found.add(footnote(child, List.of()));
       } else {
-        // The footnotes of the text that an amendment deleted
+        // The footnotes of the text that an amendment deleted, under the tags of the acts that
+        // deleted them
+        var deletedBy = tags(child);
         child.children().stream()
             .filter(footnote -> footnote.name().equals("footnote"))
-            .forEach(footnote -> found.add(footnote(footnote)));
+            .forEach(footnote -> found.add(footnote(footnote, deletedBy)));
       }
     }
     return found;
   }
 
-  private Footnote footnote(Element footnote) {
+  private Footnote footnote(Element footnote, List<Tag> deletedBy) {
     return new Footnote(
-        attribute(footnote, "eId"), attribute(footnote, "marker"), blocks(footnote.children()));
+        attribute(footnote, "eId"),
+        attribute(footnote, "marker"),
+        deletedBy,
+        blocks(footnote.children()));
   }
 
   // ------------------------------------------------------------------------------------ blocks
@@ -363,12 +368,16 @@ public final class PublicTexts {
     element.children().forEach(child -> references(child, eIds));
   }
 
-  /** Adds every footnote of the text, wherever it is, by its eId. */
-  private void allFootnotes(Element element, Map<String, Footnote> footnotes) {
+  /**
+   * Adds every footnote of the text, wherever it is, by its eId. A footnote in a {@code deleted}
+   * group gets the tags of the acts that deleted it.
+   */
+  private void allFootnotes(Element element, List<Tag> deletedBy, Map<String, Footnote> footnotes) {
     if (element.name().equals("footnote")) {
-      footnotes.put(attribute(element, "eId"), footnote(element));
+      footnotes.put(attribute(element, "eId"), footnote(element, deletedBy));
       return;
     }
-    element.children().forEach(child -> allFootnotes(child, footnotes));
+    var inside = element.name().equals("deleted") ? tags(element) : deletedBy;
+    element.children().forEach(child -> allFootnotes(child, inside, footnotes));
   }
 }

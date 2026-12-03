@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
@@ -154,6 +155,40 @@ class PublicTextsTest {
     assertThat(extract.occurrence().num()).isEqualTo("Article 1");
     assertThat(extract.footnotes()).extracting(PublicText.Footnote::eId).containsExactly("note_2");
     assertThat(PublicTexts.occurrenceWithFootnotes(stored, "art_9")).isEmpty();
+  }
+
+  /**
+   * As in 02005R0635-20150227: 2015/183 deleted the text that refers to footnote 1, and the
+   * consolidated version keeps it.
+   */
+  @Test
+  void givesTheActsThatDeletedAFootnoteOfDeletedText() {
+    var stored =
+        LegalTexts.element(
+            LegalTexts.parse(
+                """
+                <legalText %s><body>
+                  <occurrence eId="art_1" kind="article"><num><t v="Article 1"/></num>
+                    <p><t v="In force"/><footnoteRef href="#note_1" marker="1"/></p>
+                    <deleted><tag amendingAct="32015R0183" modification="deleted"/>
+                      <p><t v="Deleted"/><footnoteRef href="#note_2" marker="2"/></p></deleted>
+                  </occurrence>
+                </body><footnotes>
+                  <footnote eId="note_1" marker="1"><p><t v="In force."/></p></footnote>
+                  <deleted><tag amendingAct="32015R0183" modification="deleted"/>
+                    <footnote eId="note_2" marker="2"><p><t v="Deleted."/></p></footnote>
+                  </deleted>
+                </footnotes></legalText>
+                """
+                    .formatted(NS)));
+    var deletedBy = List.of(new PublicText.Tag("32015R0183", "deleted"));
+
+    assertThat(PublicTexts.of(stored).footnotes())
+        .extracting(PublicText.Footnote::eId, PublicText.Footnote::deletedBy)
+        .containsExactly(tuple("note_1", List.of()), tuple("note_2", deletedBy));
+    assertThat(PublicTexts.occurrenceWithFootnotes(stored, "art_1").orElseThrow().footnotes())
+        .extracting(PublicText.Footnote::eId, PublicText.Footnote::deletedBy)
+        .containsExactly(tuple("note_1", List.of()), tuple("note_2", deletedBy));
   }
 
   @Test
