@@ -293,9 +293,11 @@ public record Attributed(
             deleted ? cell.earlierCell() : cell.cell(),
             deleted,
             cell.kind(),
+            // The tags of the cell and of its row do not tell who deleted the cell
+            // (who-deleted-an-occurrence): the table tells, else the occurrence.
             WhoMadeAChange.tagsOfACell(
                 deleted ? List.of() : cell.tags(),
-                row.tags(),
+                deleted ? List.of() : row.tags(),
                 table.index() < 0 ? List.of() : table.tags(),
                 difference.tags()),
             WhoMadeAChange.tagsOfACell(
@@ -349,8 +351,11 @@ public record Attributed(
     var whole =
         cellAttribution(facts, rowId, rowId, null, CellChange.WHOLE_ROW, row.kind(), rowSteps);
     resolved.add(whole);
-    // A cell with tags of its own has a line where they are not those of its row.
-    if (cellTags.isEmpty() || (row.tags().isEmpty() && cellTags.size() < 2)) {
+    // A cell with tags of its own has a line where they are not those of its row. In the two
+    // texts only, cells with the same tags are the row. With steps between the texts, an earlier
+    // step can name different acts for cells that have the same tags now.
+    boolean inSteps = !facts.tableSteps().isEmpty();
+    if (cellTags.isEmpty() || (!inSteps && row.tags().isEmpty() && cellTags.size() < 2)) {
       return;
     }
     for (var cell : row.cells()) {
@@ -428,7 +433,8 @@ public record Attributed(
       List<CellAttribution> cells, Inclusions included, Kind kind) {
     var byVersion = new LinkedHashMap<Version, Set<ActIdentifier>>();
     var partsByVersion = new LinkedHashMap<Version, Set<ActIdentifier>>();
-    var modsByVersion = new LinkedHashMap<Version, Modification>();
+    var modsByVersion = new LinkedHashMap<Version, Map<ActIdentifier, Modification>>();
+    var firstModByVersion = new LinkedHashMap<Version, Modification>();
     var candidates = new LinkedHashSet<ActIdentifier>();
     for (var cell : cells) {
       var a = cell.attribution();
@@ -437,7 +443,11 @@ public record Attributed(
         partsByVersion
             .computeIfAbsent(step.version(), _ -> new LinkedHashSet<>())
             .addAll(step.forPart());
-        modsByVersion.putIfAbsent(step.version(), ofTheOccurrence(kind, step.modification()));
+        var modification = ofTheOccurrence(kind, step.modification());
+        firstModByVersion.putIfAbsent(step.version(), modification);
+        var ofEachAct = modsByVersion.computeIfAbsent(step.version(), _ -> new LinkedHashMap<>());
+        // The modification of a step is that of its first act.
+        step.acts().stream().findFirst().ifPresent(act -> ofEachAct.putIfAbsent(act, modification));
       }
       candidates.addAll(a.candidates());
     }
@@ -445,13 +455,24 @@ public record Attributed(
       var merged = new ArrayList<Attribution.Step>();
       byVersion.entrySet().stream()
           .sorted(Map.Entry.comparingByKey(Comparator.comparing(Version::date)))
-          .forEach(entry ->
-              merged.add(
-                  new Attribution.Step(
-                      entry.getKey(),
-                      inTheOrderOf(included.of(entry.getKey()), entry.getValue()),
-                      Objects.requireNonNull(modsByVersion.get(entry.getKey())),
-                      Set.copyOf(partsByVersion.getOrDefault(entry.getKey(), Set.of())))));
+          .forEach(entry -> {
+            var version = entry.getKey();
+            var acts = inTheOrderOf(included.of(version), entry.getValue());
+            // The step says what its first act did, as the step of an occurrence does.
+            var first = firstModByVersion.get(version);
+            var modification =
+                acts.isEmpty()
+                    ? first
+                    : modsByVersion
+                        .getOrDefault(version, Map.of())
+                        .getOrDefault(acts.getFirst(), first);
+            merged.add(
+                new Attribution.Step(
+                    version,
+                    acts,
+                    Objects.requireNonNull(modification),
+                    Set.copyOf(partsByVersion.getOrDefault(version, Set.of()))));
+          });
       return Attribution.inSteps(merged);
     }
     if (!candidates.isEmpty()) {

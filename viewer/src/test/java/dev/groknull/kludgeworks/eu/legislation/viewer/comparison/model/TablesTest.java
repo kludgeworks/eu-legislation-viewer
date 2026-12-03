@@ -170,6 +170,47 @@ class TablesTest {
         .isEqualTo("Limit");
   }
 
+  @Test
+  void aSpanWiderThanTheNumberOfCellsKeepsItsColumns() {
+    var header = headerRow(headerCell("A", 8, 1), headerCell("B", 1, 1));
+    var before = new Element("tr", Map.of(), List.of(wide("x", 4), wide("y", 4), cell("1")), "");
+    var after = new Element("tr", Map.of(), List.of(wide("x", 4), wide("y", 4), cell("2")), "");
+
+    var difference =
+        Differ.differences(
+                legalText(occurrence("anx_I", table(header, before))),
+                legalText(occurrence("anx_I", table(header, after))))
+            .differences()
+            .getFirst();
+
+    assertThat(difference.tables().getFirst().rows().getFirst().cells())
+        .extracting(Difference.TableCell::column)
+        .containsExactly("B");
+  }
+
+  @Test
+  void theTagOfATableIsNotATagOfTheOccurrence() {
+    var tag =
+        new Element(
+            "tag", Map.of("amendingAct", "32026R0742", "modification", "replaced"), List.of(), "");
+    var before = occurrence("anx_I", table(row("A", "1")), table(row("B", "1")));
+    var after = occurrence("anx_I", table(tag, row("A", "2")), table(row("B", "2")));
+
+    var difference =
+        Differ.differences(legalText(before), legalText(after)).differences().getFirst();
+
+    assertThat(difference.tags()).isEmpty();
+    assertThat(difference.tables())
+        .extracting(Difference.Table::tags)
+        .containsExactly(
+            List.of(new Difference.Tag("32026R0742", Modification.REPLACED, null)), List.of());
+  }
+
+  private static Element wide(String text, int colspan) {
+    return new Element(
+        "td", Map.of("colspan", Integer.toString(colspan)), List.of(block("p", text)), "");
+  }
+
   private static Element caption(Element... blocks) {
     return new Element("caption", Map.of(), List.of(blocks), "");
   }

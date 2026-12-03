@@ -461,6 +461,7 @@ class CellarActsTest {
                 dateRow("32018D1269", "2018-09-20", "PE", "{DATNOT|x} {V|x} {ART|x} 2"),
                 dateRow("32021R0255", "2021-03-15", "MA/PART", "V ART 2.2(f) ET 2.2(g)"),
                 dateRow("32012R1064", "2012-11-17", "EV", "DATPUB + 3 VOIR ANN"),
+                dateRow("32014R0687", "2014-07-01", "MA/PART", "V ANN III ET V V ART 2"),
                 dateRow("32015R2426", "2015-02-29", "MA", "V ART 2"),
                 dateRow("32015R2426", "2016-01-11", "ECHLET", ""),
                 dateRow("02015R1998-20160229", "2016-02-29", "", "")));
@@ -490,13 +491,21 @@ class CellarActsTest {
     assertThat(dates.getOrDefault(new ActIdentifier("32012R1064"), List.of()).getFirst().clause())
         .extracting(Clause::from, Clause::days, Clause::provisions)
         .containsExactly(Anchor.PUBLICATION, 3, List.of(new Provision(Provision.Type.ANNEX, null)));
+    // An annex keeps its Roman number. V alone means "see", also after ET.
+    assertThat(
+            dates
+                .getOrDefault(new ActIdentifier("32014R0687"), List.of())
+                .getFirst()
+                .clause()
+                .provisions())
+        .containsExactly(new Provision(Provision.Type.ANNEX, "III"), article("2"));
     // A day that does not exist gives no date. A date of an unknown type is left out. A
     // consolidation is not an act.
     assertThat(dates.getOrDefault(new ActIdentifier("32015R2426"), List.of()))
         .singleElement()
         .extracting(ActDate::date, ActDate::kind)
         .containsExactly(null, Kind.APPLICATION);
-    assertThat(dates).hasSize(4);
+    assertThat(dates).hasSize(5);
   }
 
   @Test

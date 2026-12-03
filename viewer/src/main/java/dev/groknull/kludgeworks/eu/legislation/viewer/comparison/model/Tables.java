@@ -617,66 +617,87 @@ final class Tables {
     static HeaderGrid resolve(Element table) {
       var trs = new ArrayList<Element>();
       collectRows(table, trs);
-      // A span is at most the size of the table: a table has no more columns than cells. The
-      // schema puts no upper limit on a span.
-      int columns =
-          trs.stream().mapToInt(tr -> countCells(tr.children(), 0, tr.children().size())).sum();
-      int rows = trs.size();
       var result = new HashMap<Long, String>();
-      var activeHeaders = new HashMap<Integer, String>();
-      var spans = new HashMap<Integer, Integer>();
+      // The schema puts no upper limit on a span. A span is thus a range of columns, not a list of
+      // them: its size does not change the work.
+      var headers = new ArrayList<Columns>();
+      var spanned = new ArrayList<Columns>();
       boolean inHeaderBand = false;
 
       for (int r = 0; r < trs.size(); r++) {
         var tr = trs.get(r);
         boolean isHeaderRow = "true".equals(tr.attribute("header"));
         if (isHeaderRow && !inHeaderBand) {
-          activeHeaders.clear();
+          headers.clear();
         }
         inHeaderBand = isHeaderRow;
 
-        var rowSpansAtStart = Map.copyOf(spans);
-        spans.replaceAll((_, remaining) -> remaining - 1);
-        spans.values().removeIf(v -> v <= 0);
+        int row = r;
+        spanned.removeIf(each -> each.lastRow() < row);
+        var fromRowsAbove = List.copyOf(spanned);
 
-        int vc = 0;
+        long column = 0;
         int cellIdx = 0;
         for (var child : tr.children()) {
           if (!isCell(child)) {
             continue;
           }
-          while (rowSpansAtStart.getOrDefault(vc, 0) > 0) {
-            vc++;
-          }
-          int colspan = Math.min(span(child.attribute("colspan")), columns);
-          int rowspan = Math.min(span(child.attribute("rowspan")), rows);
+          column = firstFree(fromRowsAbove, column);
+          long end = column + span(child.attribute("colspan"));
+          int rowspan = span(child.attribute("rowspan"));
           if (isHeaderRow) {
             var text = cleanHeader(child);
-            for (int k = 0; k < colspan; k++) {
-              if (text != null) {
-                activeHeaders.put(vc + k, text);
-              }
+            if (text != null) {
+              headers.add(new Columns(column, end, r, text));
             }
-            String own = activeHeaders.get(vc);
-            if (own != null) {
-              result.put(key(r, cellIdx), own);
-            }
-          } else {
-            var col = activeHeaders.get(vc);
-            if (col != null) {
-              result.put(key(r, cellIdx), col);
-            }
+          }
+          var header = headerAt(headers, column);
+          if (header != null) {
+            result.put(key(r, cellIdx), header);
           }
           if (rowspan > 1) {
-            for (int k = 0; k < colspan; k++) {
-              spans.put(vc + k, Math.max(spans.getOrDefault(vc + k, 0), rowspan - 1));
-            }
+            spanned.add(new Columns(column, end, (int) Math.min(r + rowspan - 1L, trs.size()), ""));
           }
-          vc += colspan;
+          column = end;
           cellIdx++;
         }
       }
       return new HeaderGrid(result);
+    }
+
+    /**
+     * The columns {@code start} to {@code end}, without {@code end}, that a cell fills down to the
+     * row {@code lastRow}, with the words of a header cell.
+     */
+    private record Columns(long start, long end, int lastRow, String text) {
+      boolean has(long column) {
+        return start <= column && column < end;
+      }
+    }
+
+    /** The first column from {@code column} that no cell of a row above fills. */
+    private static long firstFree(List<Columns> fromRowsAbove, long column) {
+      long free = column;
+      for (boolean moved = true; moved; ) {
+        moved = false;
+        for (var each : fromRowsAbove) {
+          if (each.has(free)) {
+            free = each.end();
+            moved = true;
+          }
+        }
+      }
+      return free;
+    }
+
+    /** The words of the last header cell that fills {@code column}. */
+    private static @Nullable String headerAt(List<Columns> headers, long column) {
+      for (var each : headers.reversed()) {
+        if (each.has(column)) {
+          return each.text();
+        }
+      }
+      return null;
     }
 
     private static void collectRows(Element el, List<Element> trs) {

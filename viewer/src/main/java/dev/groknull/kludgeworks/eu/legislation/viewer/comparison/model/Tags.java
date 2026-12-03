@@ -107,9 +107,10 @@ final class Tags {
         continue;
       }
       if (outsideTables && "table".equals(child.name())) {
-        // A table and its rows have tags of their own. Its caption is words of the occurrence.
+        // A table and its rows have tags of their own: the tag of a table is its child. Its
+        // caption is words of the occurrence.
         for (var part : child.children()) {
-          if (!Difference.isRows(part)) {
+          if (!Difference.isRows(part) && !"tag".equals(part.name())) {
             tag(part, found);
             collect(part, found, true);
           }
