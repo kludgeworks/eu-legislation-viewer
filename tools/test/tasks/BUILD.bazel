@@ -2,10 +2,10 @@
 load("@bazel_lib//lib:bats.bzl", "bats_test")
 
 # The task scripts' tests: each runs its script in a throwaway git repository in its own
-# BATS_TEST_TMPDIR, with the tools the script calls (bazel, pack) replaced by stubs, so the only
-# tools they need from the machine are the ones in /usr/bin on Linux and macOS: git, awk, find,
-# grep, sed, perl, shasum, install, base64, jq. Here, not beside the scripts: mise takes any
-# executable file below tools/tasks for a task.
+# BATS_TEST_TMPDIR, with the tools the script calls (bazel, pack, osv-scanner, taplo) replaced
+# by stubs, so the only tools they need from the machine are the ones in /usr/bin on Linux and
+# macOS: git, awk, find, grep, sed, perl, shasum, install, base64, jq, python3. Here, not beside
+# the scripts: mise takes any executable file below tools/tasks for a task.
 
 bats_test(
     name = "release",
@@ -118,5 +118,16 @@ bats_test(
         "test_helper.bash",
         "//tools/lib:ui.bash",
         "//tools/tasks:rulesets/apply.bash",
+    ],
+)
+
+bats_test(
+    name = "lint_deps",
+    size = "small",
+    srcs = ["lint_deps.bats"],
+    data = [
+        "test_helper.bash",
+        "//tools/lib:ui.bash",
+        "//tools/tasks:lint/deps.bash",
     ],
 )

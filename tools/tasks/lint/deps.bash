@@ -65,4 +65,49 @@ fi
 args+=(-L "$tmp_pom")
 
 info "Running OSV-Scanner"
-osv-scanner "${args[@]}"
+status=0
+osv-scanner "${args[@]}" || status=$?
+
+if ((status <= 1)) && [[ -f "$config_file" ]]; then
+	configured_ids=$(
+		taplo get -o json -f "$config_file" |
+			jq -r '.IgnoredVulns // [] | map(.id | select(type == "string" and length > 0)) | unique | .[]'
+	)
+	if [[ -n "$configured_ids" ]]; then
+		empty_config="$tmp_dir/empty.toml"
+		: >"$empty_config"
+		json_out="$tmp_dir/osv.json"
+		json_err="$tmp_dir/osv.err"
+		json_status=0
+		osv-scanner scan source --no-resolve --format json --config "$empty_config" -r . -L "$tmp_pom" >"$json_out" 2>"$json_err" || json_status=$?
+		if ((json_status > 1)); then
+			cat "$json_err" >&2
+			die "OSV-Scanner JSON scan failed" exit_code "$json_status"
+		fi
+		if ! jq -e 'has("results") and (.results | type == "array")' "$json_out" >/dev/null 2>&1; then
+			cat "$json_err" >&2
+			die "Unexpected OSV-Scanner JSON output format"
+		fi
+		unused=$(
+			jq -rn --slurpfile report "$json_out" --arg ids "$configured_ids" '
+				[
+					$report[0].results[]?
+					| .packages[]?
+					| .vulnerabilities[]?
+					| .id, (.aliases[]? // empty)
+				] as $seen
+				| ($ids | split("\n") | map(select(. != "")))
+				| map(select(. as $id | ($seen | index($id)) | not))
+				| join(",")
+			'
+		)
+		if [[ -n "$unused" ]]; then
+			log error "Outdated exemptions in $config_file; remove them" ids "$unused"
+			if ((status == 0)); then
+				status=1
+			fi
+		fi
+	fi
+fi
+
+exit "$status"
