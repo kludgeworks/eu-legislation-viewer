@@ -24,6 +24,9 @@ on:
       artifact:
         required: true
         type: string
+    secrets:
+      KLUDGEBOT_PRIVATE_KEY:
+        required: true
 
 env:
   PYTHONDONTWRITEBYTECODE: "1"
