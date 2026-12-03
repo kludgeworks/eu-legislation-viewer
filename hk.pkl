@@ -31,6 +31,7 @@ local vendored =
 local generated =
   List(
     "maven_install.json",
+    "pmd_maven_install.json",
     "libs/formex-converter/src/test/resources/expected/**/*.xml",
     ".mise/locks/**",
   )
