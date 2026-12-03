@@ -1,0 +1,16 @@
+{
+  "stereotypes": {
+    "kludgeworks.BusinessRule": {
+      "displayName": "Business rule",
+      "assignments": ["@dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule"],
+      "groups": ["kludgeworks.rules"],
+      "priority": 0
+    }
+  },
+  "groups": {
+    "kludgeworks.rules": {
+      "displayName": "Business rules",
+      "type": "design"
+    }
+  }
+}

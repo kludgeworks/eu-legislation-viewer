@@ -37,6 +37,7 @@ path = [
   "viewer/src/main/resources/static/api/schemas/**/*.schema.json",
   "viewer/src/test/resources/restdocs/**/*.snippet",
   ".github/rulesets/*.json",
+  "**/META-INF/jmolecules-stereotypes.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The Project Contributors"

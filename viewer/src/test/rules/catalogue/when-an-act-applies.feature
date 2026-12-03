@@ -9,6 +9,72 @@ Feature: When an act applies
 
   A date can be for a part of the act only.
 
+  Some rules tell how the viewer reads Cellar's codes. The other rules are decisions of the viewer.
+
+  # How the viewer reads Cellar's dates
+
+  Rule: a-placeholder-is-no-day · A placeholder for a day is no day
+    Cellar writes a day that it does not know as a placeholder: a day before 1900, for example
+    1 January 1001. A placeholder is no day. The clause of the date still tells which provision
+    sets the day.
+
+    Example: A placeholder for the date of application
+      Given the act 2015/1998 as Cellar has it
+      Then the date of application of 2019/413 is a placeholder
+      And a change of 2019/413 applies from a day that Article 3 of 2019/413 sets
+
+  Rule: the-kind-of-a-date · The type of a date tells its kind
+    The type that Cellar gives a date tells its kind:
+    - EV: the act enters into force on the day.
+    - MA: the act applies from the day.
+    - /PART after the type: the date is for a part of the act only.
+
+    Cellar gives the days of transposition of a directive in a different way
+    (a-day-the-member-states-apply-a-directive).
+
+    Example: The entry into force and the application
+      Given the act 2016/679 as Cellar has it
+      Then 2016/679 enters into force on 24 May 2016
+      And 2016/679 has a date of application on 25 May 2018
+
+    Example: A date for a part
+      Given the act 2015/1998 as Cellar has it
+      Then 2021/255 has a date for a part on 15 March 2021
+
+  Rule: what-sets-a-date · The comment on a date tells what sets the date
+    Cellar's comment on a date tells what sets the date:
+    - DATPUB or DATNOT: the day that the date counts from, the publication or the notification of
+      the act. A number after it is the number of days after that day.
+    - ART and a number: an article. ANN: an annex. The number of an annex is in digits or in Roman
+      numerals.
+    - ET and a number: one more provision of the same type.
+    - ET and a CELEX number: a later act (a-later-act-amended-or-set-the-date).
+    - V: "see". It does not change what sets the date.
+
+    Example: Days after the publication
+      Given the act 2016/679 as Cellar has it
+      Then the date of 2016/679 on 24 May 2016 is 20 days after its publication
+      And "Article 99" sets a date of 2016/679
+
+    Example: The day of the notification
+      Given the act Directive 1976/207 as Cellar has it
+      Then the date of Directive 1976/207 on 12 February 1976 is on the day of its notification
+
+    Example: One more provision of the same type
+      Given the act 767/2008 as Cellar has it
+      Then "Article 51.2 and Article 48.1" set a date of 767/2008
+
+    Example: An annex with a number in Roman numerals
+      Given the act 767/2008 as Cellar has it
+      Then a date of 610/2013 names "Annex I"
+
+    @known-bug @ISS-313
+    Example: A range of provisions
+      Given the act 767/2008 as Cellar has it
+      Then a date of 610/2013 names "Annex II"
+
+  # The decisions of the viewer
+
   Rule: whole-act-applies-from · The day from which a whole act applies
     An act applies from its date of application, or of taking effect, that is not for a part. If it
     has none, a directive applies from the day from which the Member States apply it, if Cellar
@@ -80,6 +146,41 @@ Feature: When an act applies
       Given the act 2015/1998 as Cellar has it
       Then 2019/413 enters into force on 16 March 2019
       But a provision of 2019/413 cannot apply from 16 March 2019
+
+  Rule: a-day-the-member-states-apply-a-directive · The days of transposition that are dates of the directive
+    Cellar gives the days of transposition of a directive with a code that tells what the Member
+    States do by the day:
+    - APPLICATION: they apply their measures from the day. The day is a date of the directive.
+    - ADOPTION: they adopt their measures by the day. The day is not a date of the directive.
+    - No such code: Cellar does not tell. The day is not a date of the directive.
+
+    Example: Days from which the Member States apply a directive
+      Given the act Directive 2013/36 as Cellar has it
+      Then the Member States apply Directive 2019/2034 from 26 March 2020 and 26 June 2021
+
+    Example: A day by which the Member States adopt their measures
+      Given the act Directive 2013/36 as Cellar has it
+      Then Directive 2018/843 has no date on 10 January 2020
+
+    Example: A day without a code
+      Given the act Directive 2013/36 as Cellar has it
+      Then the only date of Directive 2015/2366 is its entry into force, on 12 January 2016
+
+  Rule: a-corrected-date-moves-its-amendments · The amendments of an act move with its corrected date
+    The check against the text can correct a date of an act (a-date-checked-against-the-text).
+    Then the amendments of the act that Cellar dates from the day of that date apply from the
+    corrected day. The dates of the act on that day can get different corrected days. Then the
+    amendments keep the day of Cellar, because nothing tells which day is theirs.
+
+    Example: One corrected day
+      Given Cellar dates the amendments of an act from 6 July 2020
+      And the check against the text gives 2 July 2020 for the dates of the act on that day
+      Then the amendments apply from 2 July 2020
+
+    Example: Different corrected days
+      Given Cellar dates the amendments of an act from 6 July 2020
+      And the check against the text gives 2 July 2020 and 3 July 2020 for the dates of the act on that day
+      Then the amendments apply from 6 July 2020
 
   @revision-2
   Rule: a-later-act-amended-or-set-the-date · Dates that a later act amended or set are current

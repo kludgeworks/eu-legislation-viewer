@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
+import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Anchor;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Clause;
@@ -43,7 +45,9 @@ import org.slf4j.LoggerFactory;
  *       Member States do: {@code APPLICATION} or {@code ADOPTION}.
  * </ul>
  *
- * <p>It reads the codes that it knows. It keeps the comment as it is.
+ * <p>It reads the codes that it knows. It keeps the comment as it is. It translates Cellar's codes
+ * into the types of the domain, and the rules of how it reads them are marked here: the domain does
+ * not know Cellar's codes.
  */
 final class CellarDates {
   private static final Logger LOG = LoggerFactory.getLogger(CellarDates.class);
@@ -69,10 +73,13 @@ final class CellarDates {
   private static final String TRANSPOSITION = "directive_date_transposition";
 
   /**
-   * The code that starts the comment on a date of transposition from which the Member States apply
-   * their measures.
+   * The codes from the authority table {@code fd_361} that start the comment on a date of
+   * transposition: the Member States apply their measures from the day, or adopt them by it.
    */
-  private static final String APPLY_FROM = "APPLICATION";
+  private static final Map<String, WhenAnActApplies.Transposition> TRANSPOSITION_CODES =
+      Map.of(
+          "APPLICATION", WhenAnActApplies.Transposition.APPLY,
+          "ADOPTION", WhenAnActApplies.Transposition.ADOPT);
 
   private CellarDates() {}
 
@@ -83,8 +90,8 @@ final class CellarDates {
    *   <li>It leaves out consolidations, because their dates are not typed.
    *   <li>It leaves out dates of entry into force of a type that it does not know, and logs a
    *       warning for them.
-   *   <li>Of the dates of transposition, it keeps the dates from which the Member States apply
-   *       their measures. It leaves out the others, for example the day by which they adopt them.
+   *   <li>Of the dates of transposition, it keeps the dates of the directive ({@link
+   *       WhenAnActApplies#isADateOfTheDirective}).
    * </ul>
    */
   static Map<ActIdentifier, List<ActDate>> byAct(ActIdentifier base, SparqlResult answer) {
@@ -195,6 +202,7 @@ final class CellarDates {
     checked.put(act, list);
     var actCorrections = new LinkedHashMap<LocalDate, Optional<LocalDate>>();
     targetsByRaw.forEach((rawDay, resolvedDays) -> {
+      var target = WhenAnActApplies.dayOfTheAmendments(rawDay, resolvedDays);
       if (resolvedDays.size() > 1) {
         LOG.info(
             "{}: raw date {} resolved to several days ({}); leaving matching amendments alone",
@@ -202,11 +210,8 @@ final class CellarDates {
             rawDay,
             resolvedDays);
         actCorrections.put(rawDay, Optional.empty());
-      } else if (resolvedDays.size() == 1) {
-        var target = resolvedDays.iterator().next();
-        if (!target.equals(rawDay)) {
-          actCorrections.put(rawDay, Optional.of(target));
-        }
+      } else if (!target.equals(rawDay)) {
+        actCorrections.put(rawDay, Optional.of(target));
       }
     });
     if (!actCorrections.isEmpty()) {
@@ -266,6 +271,7 @@ final class CellarDates {
    * {@code /PART}. For any other type, it returns none. {@code amending} are the acts that amend
    * the act of the date ({@link #clause}).
    */
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-kind-of-a-date")
   static Optional<ActDate> date(
       String value, String type, String comment, Set<ActIdentifier> amending) {
     var split = type.split("/", 2);
@@ -286,15 +292,20 @@ final class CellarDates {
   }
 
   /**
-   * Reads one date of transposition. It returns the date if the Member States apply their measures
-   * from it: its comment starts with {@code APPLICATION}. For any other date of transposition, it
-   * returns none. The date is for the whole directive. {@code amending} are the acts that amend the
-   * directive ({@link #clause}).
+   * Reads one date of transposition. The first code of its comment tells what the Member States do
+   * by the day: {@code APPLICATION}, they apply their measures from it, and {@code ADOPTION}, they
+   * adopt them by it. Without one of these codes, Cellar does not tell. It returns the date if it
+   * is a date of the directive ({@link WhenAnActApplies#isADateOfTheDirective}), else none. The
+   * date is for the whole directive. {@code amending} are the acts that amend the directive ({@link
+   * #clause}).
    */
   static Optional<ActDate> transposition(
       String value, String comment, Set<ActIdentifier> amending) {
     var text = CODE.matcher(comment).replaceAll("$1").strip();
-    if (!text.equals(APPLY_FROM) && !text.startsWith(APPLY_FROM + " ")) {
+    var step =
+        TRANSPOSITION_CODES.getOrDefault(
+            text.split("\\s+", 2)[0], WhenAnActApplies.Transposition.NOT_TOLD);
+    if (!WhenAnActApplies.isADateOfTheDirective(step)) {
       return Optional.empty();
     }
     return Optional.of(new ActDate(day(value), Kind.TRANSPOSITION, false, clause(text, amending)));
@@ -304,6 +315,7 @@ final class CellarDates {
    * Reads the day. It returns none for a placeholder, or for a day that does not exist, for example
    * 2015-02-29.
    */
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-placeholder-is-no-day")
   static @Nullable LocalDate day(String value) {
     try {
       var day = LocalDate.parse(value.length() > 10 ? value.substring(0, 10) : value);
@@ -330,6 +342,7 @@ final class CellarDates {
    * acts that amend the act of the date. {@code ET} followed by a number adds a provision. It skips
    * {@code V} and {@code VOIR}, which mean "see", and a repeat of the type.
    */
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "what-sets-a-date")
   static Clause clause(String text, Set<ActIdentifier> amending) {
     Anchor from = null;
     Integer days = null;
@@ -414,6 +427,7 @@ final class CellarDates {
    * The number of an annex is also a Roman numeral, for example III. {@code V} alone is not a
    * number. It means "see".
    */
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "what-sets-a-date")
   private static boolean isNumber(Provision.Type type, String token) {
     return Character.isDigit(token.charAt(0))
         || (type == Provision.Type.ANNEX && !token.equals("V") && ROMAN.matcher(token).matches());

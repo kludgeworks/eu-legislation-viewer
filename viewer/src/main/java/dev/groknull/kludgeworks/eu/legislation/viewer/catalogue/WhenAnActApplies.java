@@ -14,10 +14,19 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "When an act applies": one function for each of its rules, in the order of the
- * feature. A rule reads facts and gives one new fact. It does not call another rule: {@link
- * DatedAct} applies the rules in order. The rule a-later-act-amended-or-set-the-date is applied
- * when the dates are read from Cellar's comments.
+ * The feature "When an act applies": one function for each of its rules that is a decision of the
+ * viewer, in the order of the feature. A rule reads facts and gives one new fact. It does not call
+ * another rule: {@link DatedAct} applies the rules in order. These rules are applied when the dates
+ * are read from Cellar:
+ *
+ * <ul>
+ *   <li>a-later-act-amended-or-set-the-date
+ *   <li>a-day-the-member-states-apply-a-directive
+ *   <li>a-corrected-date-moves-its-amendments
+ * </ul>
+ *
+ * <p>The rules about how the viewer reads Cellar's dates are in the infra that reads them ({@code
+ * CellarDates}). The domain gets only its own types from there.
  */
 public final class WhenAnActApplies {
 
@@ -77,6 +86,50 @@ public final class WhenAnActApplies {
       amendedBy = List.copyOf(amendedBy);
       setBy = List.copyOf(setBy);
     }
+  }
+
+  /** What the Member States do by a day of transposition of a directive, as Cellar tells it. */
+  public enum Transposition {
+    /** They apply their measures from the day. */
+    APPLY,
+    /** They adopt their measures by the day. */
+    ADOPT,
+    /** Cellar does not tell. */
+    NOT_TOLD
+  }
+
+  /**
+   * Of the days of transposition of a directive, only a day from which the Member States apply
+   * their measures is a date of the directive. For example, they apply 2019/2034 from 26 March 2020
+   * and 26 June 2021. The day by which they adopt their measures is not a date of the directive,
+   * and nor is a day whose purpose Cellar does not tell.
+   *
+   * @param day what the Member States do by the day
+   * @return whether the day is a date of the directive
+   */
+  @BusinessRule(
+      group = RuleGroup.WHEN_AN_ACT_APPLIES,
+      name = "a-day-the-member-states-apply-a-directive")
+  public static boolean isADateOfTheDirective(Transposition day) {
+    return day == Transposition.APPLY;
+  }
+
+  /**
+   * When the check against the text corrects a date of an act, the amendments of the act that
+   * Cellar dates from the day of that date apply from the corrected day. If the dates of the act on
+   * that day get different corrected days, the amendments keep Cellar's day: nothing tells which
+   * day is theirs.
+   *
+   * @param cellarDay the day from which Cellar dates the amendments
+   * @param checkedDays the days, after the check, of the act's dates that Cellar has on {@code
+   *     cellarDay}
+   * @return the day from which the amendments apply
+   */
+  @BusinessRule(
+      group = RuleGroup.WHEN_AN_ACT_APPLIES,
+      name = "a-corrected-date-moves-its-amendments")
+  public static LocalDate dayOfTheAmendments(LocalDate cellarDay, Set<LocalDate> checkedDays) {
+    return checkedDays.size() == 1 ? checkedDays.iterator().next() : cellarDay;
   }
 
   /**
