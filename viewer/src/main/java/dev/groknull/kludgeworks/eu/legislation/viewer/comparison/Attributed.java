@@ -185,7 +185,7 @@ public record Attributed(
       return new Attributed(difference, attribution, applies, null, null, cells);
     }
 
-    var aggregated = aggregateCellAttribution(cells);
+    var aggregated = aggregateCellAttribution(cells, included, difference.kind());
     if (!aggregated.steps().isEmpty() || !aggregated.candidates().isEmpty()) {
       var applies = appliesFor(act, included, from, to, aggregated, List.of());
       return new Attributed(difference, aggregated, applies, null, null, cells);
@@ -197,6 +197,27 @@ public record Attributed(
             .min(Comparator.comparing(a -> a.version().date()))
             .orElse(null);
     return new Attributed(difference, Attribution.NONE, List.of(), earliestAppeared, null, cells);
+  }
+
+  /**
+   * Returns what a step did to an occurrence of {@code kind}, from what it did to a cell or a row
+   * of it. A cell or a row that a step inserted in, or deleted from, an occurrence that is still
+   * there amended the occurrence.
+   */
+  private static Modification ofTheOccurrence(Kind kind, Modification ofAPart) {
+    return kind == Kind.CHANGED
+            && (ofAPart == Modification.INSERTED || ofAPart == Modification.DELETED)
+        ? Modification.AMENDED
+        : ofAPart;
+  }
+
+  /** Returns {@code acts} in the order of {@code listed}, then the others as they come. */
+  private static List<ActIdentifier> inTheOrderOf(
+      List<ActIdentifier> listed, Set<ActIdentifier> acts) {
+    var ordered = new ArrayList<ActIdentifier>(acts.size());
+    listed.stream().filter(acts::contains).forEach(ordered::add);
+    acts.stream().filter(each -> !ordered.contains(each)).forEach(ordered::add);
+    return List.copyOf(ordered);
   }
 
   private static List<Applicability> appliesFor(
@@ -306,20 +327,8 @@ public record Attributed(
     int rowIdx = deleted ? row.earlierRow() : row.row();
     // The earlier text tags a deleted row with the acts that made it, not with the act that deleted
     // it: that act is in the later text (who-deleted-an-occurrence).
-    var cellTags =
-        deleted
-            ? List.<List<Difference.Tag>>of()
-            : row.cells().stream()
-                .map(TableCell::tags)
-                .filter(tags -> !tags.isEmpty())
-                .distinct()
-                .toList();
-    var ownTags =
-        deleted
-            ? List.<Difference.Tag>of()
-            : !row.tags().isEmpty()
-                ? row.tags()
-                : cellTags.size() == 1 ? cellTags.getFirst() : List.<Difference.Tag>of();
+    var cellTags = deleted ? List.<List<Difference.Tag>>of() : WhoMadeAChange.cellTagsOf(row);
+    var ownTags = deleted ? List.<Difference.Tag>of() : WhoMadeAChange.tagsOfARow(row);
     var rowTags =
         WhoMadeAChange.tagsOfACell(
             List.of(), ownTags, table.index() < 0 ? List.of() : table.tags(), difference.tags());
@@ -340,7 +349,8 @@ public record Attributed(
     var whole =
         cellAttribution(facts, rowId, rowId, null, CellChange.WHOLE_ROW, row.kind(), rowSteps);
     resolved.add(whole);
-    if (!row.tags().isEmpty() || cellTags.size() < 2) {
+    // A cell with tags of its own has a line where they are not those of its row.
+    if (cellTags.isEmpty() || (row.tags().isEmpty() && cellTags.size() < 2)) {
       return;
     }
     for (var cell : row.cells()) {
@@ -408,7 +418,14 @@ public record Attributed(
         rowId, cellId, column, change, kind, attribution, applies, appeared, null);
   }
 
-  private static Attribution aggregateCellAttribution(List<CellAttribution> cells) {
+  /**
+   * Returns who made a difference that changed only in its tables: the steps of its cells and rows,
+   * one step for each version. The acts of a step are in the order that the version lists them. A
+   * step says what it did to the occurrence (modification-of-each-step): a row that a step inserted
+   * in an occurrence that is still there amended the occurrence.
+   */
+  private static Attribution aggregateCellAttribution(
+      List<CellAttribution> cells, Inclusions included, Kind kind) {
     var byVersion = new LinkedHashMap<Version, Set<ActIdentifier>>();
     var partsByVersion = new LinkedHashMap<Version, Set<ActIdentifier>>();
     var modsByVersion = new LinkedHashMap<Version, Modification>();
@@ -420,7 +437,7 @@ public record Attributed(
         partsByVersion
             .computeIfAbsent(step.version(), _ -> new LinkedHashSet<>())
             .addAll(step.forPart());
-        modsByVersion.putIfAbsent(step.version(), step.modification());
+        modsByVersion.putIfAbsent(step.version(), ofTheOccurrence(kind, step.modification()));
       }
       candidates.addAll(a.candidates());
     }
@@ -432,7 +449,7 @@ public record Attributed(
               merged.add(
                   new Attribution.Step(
                       entry.getKey(),
-                      List.copyOf(entry.getValue()),
+                      inTheOrderOf(included.of(entry.getKey()), entry.getValue()),
                       Objects.requireNonNull(modsByVersion.get(entry.getKey())),
                       Set.copyOf(partsByVersion.getOrDefault(entry.getKey(), Set.of())))));
       return Attribution.inSteps(merged);

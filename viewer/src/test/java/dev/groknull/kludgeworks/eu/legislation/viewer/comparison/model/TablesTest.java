@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 class TablesTest {
 
@@ -112,6 +113,76 @@ class TablesTest {
     var diff = Differ.differences(from, to).differences().getFirst();
     assertThat(diff.proseEdited()).isTrue();
     assertThat(diff.tables()).hasSize(1);
+  }
+
+  @Test
+  void anEditOfTheCaptionOfATableIsAnEditOfTheWordsOfTheOccurrence() {
+    var before = table(caption(block("p", "Limits")), row("A", "1"));
+    var captionOnly = table(caption(taggedBlock("Maximum limits", "32026R0742")), row("A", "1"));
+    var withACell =
+        table(
+            caption(taggedBlock("Maximum limits", "32026R0742")),
+            taggedCellRow("A", taggedCell("2", "32026R0449", "replaced"), cell("")));
+
+    for (var after : List.of(captionOnly, withACell)) {
+      var difference =
+          Differ.differences(
+                  legalText(occurrence("anx_I", before)), legalText(occurrence("anx_I", after)))
+              .differences()
+              .getFirst();
+
+      assertThat(difference.proseEdited()).isTrue();
+      // The tag of the caption is a tag of the occurrence. The tag of the cell is not.
+      assertThat(difference.tags())
+          .containsExactly(new Difference.Tag("32026R0742", Modification.REPLACED, null));
+    }
+  }
+
+  @Test
+  void aCaptionAndARowWithTheSameWordsAreNotTheSamePartOfATable() {
+    var before = table(caption(block("p", "Limits")), row("A", "1"));
+    var after = table(row("Limits"), row("A", "2"));
+
+    var difference =
+        Differ.differences(
+                legalText(occurrence("anx_I", before)), legalText(occurrence("anx_I", after)))
+            .differences()
+            .getFirst();
+
+    assertThat(difference.tables().getFirst().rows())
+        .extracting(Difference.TableRow::kind)
+        .containsExactly(Kind.INSERTED, Kind.CHANGED);
+    assertThat(difference.proseEdited()).isTrue();
+  }
+
+  @Test
+  @Timeout(10)
+  void aSpanWiderThanTheTableDoesNotStopTheComparison() {
+    var header = headerRow(headerCell("Code", 1, 1), headerCell("Limit", Integer.MAX_VALUE, 1));
+    var difference =
+        Differ.differences(
+                legalText(occurrence("anx_I", table(header, row("010", "1")))),
+                legalText(occurrence("anx_I", table(header, row("010", "2")))))
+            .differences()
+            .getFirst();
+
+    assertThat(difference.tables().getFirst().rows().getFirst().cells().getFirst().column())
+        .isEqualTo("Limit");
+  }
+
+  private static Element caption(Element... blocks) {
+    return new Element("caption", Map.of(), List.of(blocks), "");
+  }
+
+  private static Element taggedBlock(String text, String act) {
+    return new Element(
+        "p",
+        Map.of(),
+        List.of(
+            new Element(
+                "tag", Map.of("amendingAct", act, "modification", "replaced"), List.of(), ""),
+            new Element("t", Map.of("v", text), List.of(), "")),
+        "");
   }
 
   private static Element legalText(Element... occurrences) {

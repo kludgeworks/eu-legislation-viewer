@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
@@ -41,8 +42,8 @@ final class Tags {
 
   /**
    * Returns the tags of {@code occurrence}, in {@code occurrences}, as {@link #of(Occurrence,
-   * Occurrences)} does. If {@code outsideTables} is true, the tags in its tables are not its own:
-   * the cells and the rows of a table that differs have their own tags ({@link
+   * Occurrences)} does. If {@code outsideTables} is true, the tags in the rows of its tables are
+   * not its own: the cells and the rows of a table that differs have their own tags ({@link
    * WhoMadeAChange#tagsOfAnOccurrence}).
    */
   @BusinessRule(
@@ -102,15 +103,29 @@ final class Tags {
 
   private static void collect(Element element, Set<Tag> found, boolean outsideTables) {
     for (var child : element.children()) {
-      if (Occurrences.eId(child) != null || (outsideTables && "table".equals(child.name()))) {
+      if (Occurrences.eId(child) != null) {
         continue;
       }
-      var act = child.attribute("amendingAct");
-      var modification = child.attribute("modification");
-      if (act != null && modification != null) {
-        found.add(new Tag(act, Modification.of(modification), null));
+      if (outsideTables && "table".equals(child.name())) {
+        // A table and its rows have tags of their own. Its caption is words of the occurrence.
+        for (var part : child.children()) {
+          if (!Difference.isRows(part)) {
+            tag(part, found);
+            collect(part, found, true);
+          }
+        }
+        continue;
       }
+      tag(child, found);
       collect(child, found, outsideTables);
+    }
+  }
+
+  private static void tag(Element element, Set<Tag> found) {
+    var act = element.attribute("amendingAct");
+    var modification = element.attribute("modification");
+    if (act != null && modification != null) {
+      found.add(new Tag(act, Modification.of(modification), null));
     }
   }
 }

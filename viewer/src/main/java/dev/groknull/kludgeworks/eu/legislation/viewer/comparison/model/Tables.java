@@ -520,8 +520,12 @@ final class Tables {
     return new GroupedEvents(changes, inserts, deletes);
   }
 
+  /**
+   * Returns what each of {@code elements} is matched on: its name and its {@link Wording#key}. A
+   * caption and a row with the same words are not the same part of a table.
+   */
   private static List<String> keys(List<Element> elements) {
-    return elements.stream().map(Wording::key).toList();
+    return elements.stream().map(element -> element.name() + ":" + Wording.key(element)).toList();
   }
 
   private static boolean isCell(Element el) {
@@ -613,6 +617,11 @@ final class Tables {
     static HeaderGrid resolve(Element table) {
       var trs = new ArrayList<Element>();
       collectRows(table, trs);
+      // A span is at most the size of the table: a table has no more columns than cells. The
+      // schema puts no upper limit on a span.
+      int columns =
+          trs.stream().mapToInt(tr -> countCells(tr.children(), 0, tr.children().size())).sum();
+      int rows = trs.size();
       var result = new HashMap<Long, String>();
       var activeHeaders = new HashMap<Integer, String>();
       var spans = new HashMap<Integer, Integer>();
@@ -639,8 +648,8 @@ final class Tables {
           while (rowSpansAtStart.getOrDefault(vc, 0) > 0) {
             vc++;
           }
-          int colspan = span(child.attribute("colspan"));
-          int rowspan = span(child.attribute("rowspan"));
+          int colspan = Math.min(span(child.attribute("colspan")), columns);
+          int rowspan = Math.min(span(child.attribute("rowspan")), rows);
           if (isHeaderRow) {
             var text = cleanHeader(child);
             for (int k = 0; k < colspan; k++) {

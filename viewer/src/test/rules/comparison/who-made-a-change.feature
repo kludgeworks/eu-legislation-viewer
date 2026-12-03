@@ -23,7 +23,7 @@ Feature: Who made a change, and from when
         | 21 May 2025   | amended      | 2025/920  |
       But the sidenote does not name 2019/413
 
-  @revision-3
+  @revision-4
   Rule: tags-of-an-occurrence · The tags of an occurrence
     An occurrence's tags are its own, each once and in order. An occurrence without tags takes
     those of the nearest occurrence around it that has some.
@@ -32,9 +32,10 @@ Feature: Who made a change, and from when
     - the occurrence of a difference
     - a neighbour of a difference, which the Synopsis shows
 
-    A cell or a row of a table that differs has tags too. Its own tags are the tags in the cell, or
-    on the row. A cell or a row without tags takes those of the nearest part around it that has
-    some. These parts are its row, its table, and then the occurrence that holds the table. The tags
+    A cell or a row of a table that differs has tags too. The own tags of a cell are the tags in the
+    cell. The own tags of a row are the tags on the row. A row without them takes the tags of its
+    cells, if each tagged cell has the same tags. A cell or a row without tags takes those of the
+    nearest part around it that has some. These parts are its row, its table, and then the occurrence that holds the table. The tags
     of that occurrence are those of its words outside its tables.
 
     Example: A point has a tag of its own

@@ -62,7 +62,7 @@ public final class WhoMadeAChange {
    * @param itsOwn the tags on the own content of the occurrence
    * @param ofTheOccurrencesAround the tags of each occurrence around it, the nearest first
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 3)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 4)
   public static List<Tag> tagsOfAnOccurrence(
       List<Tag> itsOwn, List<List<Tag>> ofTheOccurrencesAround) {
     if (!itsOwn.isEmpty()) {
@@ -493,7 +493,7 @@ public final class WhoMadeAChange {
    * @param table the tags on its table
    * @param occurrence the tags of the occurrence that holds the table
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 3)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 4)
   public static List<Difference.Tag> tagsOfACell(
       List<Difference.Tag> cell,
       List<Difference.Tag> row,
@@ -505,6 +505,29 @@ public final class WhoMadeAChange {
       }
     }
     return occurrence;
+  }
+
+  /**
+   * Returns the own tags of a row of a table: the tags on the row, else the tags that each of its
+   * tagged cells has, where they all have the same. Cells with different tags give the row no tags
+   * of its own: each of them has its own line.
+   */
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 4)
+  public static List<Difference.Tag> tagsOfARow(Difference.TableRow row) {
+    if (!row.tags().isEmpty()) {
+      return row.tags();
+    }
+    var shared = cellTagsOf(row);
+    return shared.size() == 1 ? shared.getFirst() : List.of();
+  }
+
+  /** Returns the distinct tags of the tagged cells of {@code row}, in the order of the cells. */
+  public static List<List<Difference.Tag>> cellTagsOf(Difference.TableRow row) {
+    return row.cells().stream()
+        .map(Difference.TableCell::tags)
+        .filter(tags -> !tags.isEmpty())
+        .distinct()
+        .toList();
   }
 
   /**
@@ -694,7 +717,10 @@ public final class WhoMadeAChange {
               step.from(),
               step.to(),
               foundCell.kind(),
-              pickTags(foundCell, foundRow, foundTable, occ),
+              // The earlier text tags a deleted cell with the acts that made it.
+              foundCell.kind() == Kind.DELETED
+                  ? deletedTags(foundTable, occ)
+                  : pickTags(foundCell, foundRow, foundTable, occ),
               foundCell.earlierTags()));
       if (foundCell.kind() == Kind.DELETED || foundCell.cell() < 0) {
         break;
@@ -723,7 +749,7 @@ public final class WhoMadeAChange {
       Difference.OccurrenceTables occurrence) {
     return tagsOfACell(
         cell == null ? List.of() : cell.tags(),
-        row == null ? List.of() : row.tags(),
+        row == null ? List.of() : cell == null ? tagsOfARow(row) : row.tags(),
         table.tags(),
         occurrence.tags());
   }

@@ -436,8 +436,8 @@ public record Difference(
   }
 
   /**
-   * Returns whether this changed occurrence also has edited text outside its tables (for example in
-   * its num, heading, paragraphs or footnotes).
+   * Returns whether this changed occurrence also has edited text outside the rows of its tables
+   * (for example in its num, heading, paragraphs, footnotes or the caption of a table).
    */
   public boolean proseEdited() {
     return kind == Kind.CHANGED && hasEditOutsideTable(shown);
@@ -445,7 +445,10 @@ public record Difference(
 
   private static boolean hasEditOutsideTable(Element element) {
     if ("table".equals(element.name())) {
-      return false;
+      // The rows of a table have lines of their own. Its caption is words of the occurrence.
+      return element.children().stream()
+          .filter(child -> !isRows(child))
+          .anyMatch(Difference::hasEditOutsideTable);
     }
     var name = element.name();
     if ("diff:ins".equals(name) || "diff:del".equals(name)) {
@@ -457,5 +460,10 @@ public record Difference(
       }
     }
     return false;
+  }
+
+  /** Returns whether {@code element} is a row or a group of rows of a table. */
+  public static boolean isRows(Element element) {
+    return "tr".equals(element.name()) || "rowGroup".equals(element.name());
   }
 }
