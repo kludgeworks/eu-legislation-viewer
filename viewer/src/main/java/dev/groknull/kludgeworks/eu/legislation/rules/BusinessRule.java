@@ -18,6 +18,20 @@ import java.lang.annotation.Target;
  * the rule. A rule can have more than one method, and a method can apply more than one rule: give
  * the mark once for each rule.
  *
+ * <p>There are two kinds of rule, and the kind tells where the method is:
+ *
+ * <ul>
+ *   <li>A decision of the viewer, for example which dates of an act count. Its method is in the
+ *       domain of a module.
+ *   <li>How the viewer reads a source, for example what a code of Cellar means. Its method is in
+ *       the {@code infra} of the module that reads the source: the translation stays there, and the
+ *       domain gets only its own types.
+ * </ul>
+ *
+ * <p>It is a jMolecules stereotype, {@code kludgeworks.BusinessRule}, which {@code
+ * META-INF/jmolecules-stereotypes.json} of this library declares. jMolecules' tooling, for example
+ * its support in the IDE, reads the file and shows the methods that have the mark.
+ *
  * <p>The rules check fails if a rule of a feature has no such method, if this mark names a rule
  * that no feature has, or if the revisions are not the same. The wiki shows the methods beside each
  * rule.

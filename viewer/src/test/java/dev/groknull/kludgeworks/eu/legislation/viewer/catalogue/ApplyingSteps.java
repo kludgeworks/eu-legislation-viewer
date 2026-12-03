@@ -6,17 +6,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The steps of the rules of when an act applies: the day from which a whole act applies ({@link
- * WhenAnActApplies#wholeActAppliesFrom}), the days from which a provision can apply ({@link
- * WhenAnActApplies#aDayTheActCanApplyFrom}), and the dates that a later act amended ({@link
- * ActDate.Clause#amendedBy}) or set ({@link ActDate.Clause#setBy}). They read the dates of the act
- * of the scenario ({@link TheAct}).
+ * The steps of the rules of when an act applies: how the dates are read from Cellar, the day from
+ * which a whole act applies ({@link WhenAnActApplies#wholeActAppliesFrom}), the days from which a
+ * provision can apply ({@link WhenAnActApplies#aDayTheActCanApplyFrom}), and the dates that a later
+ * act amended ({@link ActDate.Clause#amendedBy}) or set ({@link ActDate.Clause#setBy}). They read
+ * the dates of the act of the scenario ({@link TheAct}).
  */
 public class ApplyingSteps {
   private final TheAct the;
@@ -25,6 +27,8 @@ public class ApplyingSteps {
   private @Nullable ActDate rawDate;
   private @Nullable LocalDate publishedDay;
   private @Nullable ActDate resolvedDate;
+  private @Nullable LocalDate amendmentsDay;
+  private List<LocalDate> checkedDays = List.of();
 
   public ApplyingSteps(TheAct the) {
     this.the = the;
@@ -40,6 +44,76 @@ public class ApplyingSteps {
   @Then("{act} has no day from which the whole act applies")
   public void noDay(ActIdentifier act) {
     assertThat(the.dated(act).appliesFrom().from().map(ActDate::date)).as(act.cited()).isEmpty();
+  }
+
+  @Then("{act} has a date of application on {day}")
+  public void application(ActIdentifier act, LocalDate day) {
+    assertThat(the.act().dates().datesOf(act))
+        .as(act.cited())
+        .anySatisfy(date -> {
+          assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
+          assertThat(date.date()).isEqualTo(day);
+          assertThat(date.forPart()).isFalse();
+        });
+  }
+
+  @Then("{act} has no date on {day}")
+  public void noDate(ActIdentifier act, LocalDate day) {
+    assertThat(the.act().dates().datesOf(act))
+        .as(act.cited())
+        .noneMatch(date -> day.equals(date.date()));
+  }
+
+  @Then("the date of {act} on {day} is {int} days after its {word}")
+  public void daysAfter(ActIdentifier act, LocalDate day, int days, String anchor) {
+    assertThat(datesOn(act, day))
+        .anySatisfy(date -> {
+          assertThat(date.clause().from()).isEqualTo(anchor(anchor));
+          assertThat(date.clause().days()).isEqualTo(days);
+        });
+  }
+
+  @Then("the date of {act} on {day} is on the day of its {word}")
+  public void onTheDayOf(ActIdentifier act, LocalDate day, String anchor) {
+    assertThat(datesOn(act, day))
+        .anySatisfy(date -> {
+          assertThat(date.clause().from()).isEqualTo(anchor(anchor));
+          assertThat(date.clause().days()).isNull();
+        });
+  }
+
+  /**
+   * Returns the day that a date counts from, by its name in a step: publication or notification.
+   */
+  private static ActDate.Anchor anchor(String name) {
+    return ActDate.Anchor.valueOf(name.toUpperCase(Locale.ROOT));
+  }
+
+  @Then("{string} set(s) a date of {act}")
+  public void setByProvisions(String provisions, ActIdentifier act) {
+    assertThat(the.act().dates().datesOf(act))
+        .as(act.cited())
+        .anySatisfy(date -> assertThat(cited(date.clause().provisions())).isEqualTo(provisions));
+  }
+
+  @Then("a date of {act} names {string}")
+  public void namesProvision(ActIdentifier act, String provision) {
+    assertThat(the.act().dates().datesOf(act))
+        .as(act.cited())
+        .anySatisfy(date ->
+            assertThat(date.clause().provisions())
+                .extracting(ActDate.Provision::cited)
+                .contains(provision));
+  }
+
+  /** Returns how a step cites provisions: "Article 2", or "Article 2 and Article 3". */
+  private static String cited(List<ActDate.Provision> provisions) {
+    var names = new ArrayList<>(provisions.stream().map(ActDate.Provision::cited).toList());
+    if (names.size() < 2) {
+      return String.join("", names);
+    }
+    var last = names.removeLast();
+    return String.join(", ", names) + " and " + last;
   }
 
   @Then("{act} has a date for a part on {day}")
@@ -204,6 +278,25 @@ public class ApplyingSteps {
     var applying = the.dated(act).applying(days);
     assertThat(applying).as("when a change of %s applies", act.cited()).isPresent();
     return applying.orElseThrow();
+  }
+
+  @Given("Cellar dates the amendments of an act from {day}")
+  public void amendmentsFrom(LocalDate day) {
+    amendmentsDay = day;
+  }
+
+  @Given("the check against the text gives {days} for the dates of the act on that day")
+  public void checkedDays(List<LocalDate> days) {
+    checkedDays = days;
+  }
+
+  @Then("the amendments apply from {day}")
+  public void amendmentsApplyFrom(LocalDate day) {
+    assertThat(
+            WhenAnActApplies.dayOfTheAmendments(
+                Objects.requireNonNull(amendmentsDay, "no day of the amendments given"),
+                Set.copyOf(checkedDays)))
+        .isEqualTo(day);
   }
 
   @Given("Cellar gives {day} for {int} day(s) after publication on {day}")
