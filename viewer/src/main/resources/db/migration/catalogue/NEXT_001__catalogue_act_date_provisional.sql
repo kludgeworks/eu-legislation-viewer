@@ -11,7 +11,8 @@ comment on column act_date.provisional is
 
 -- Read every held act again, an hour from now, when the release that runs while this one deploys
 -- has stopped: an act read before this release has its dates of provisional application as dates
--- for a part
+-- for a part. Not earlier, also for an act that is due already: the old release would read it with
+-- the old reading, and the act would not be read again. An act due later keeps its time.
 insert into act_change (act, first_seen, due_at)
 select
   celex as act,
@@ -20,4 +21,4 @@ select
 from act
 on conflict (act) do update set
   first_seen = coalesce(act_change.first_seen, excluded.first_seen),
-  due_at = least(act_change.due_at, excluded.due_at);
+  due_at = greatest(act_change.due_at, excluded.due_at);

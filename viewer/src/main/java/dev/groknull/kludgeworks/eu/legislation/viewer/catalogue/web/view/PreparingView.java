@@ -147,12 +147,10 @@ public record PreparingView(
         day != null
             ? Message.of("preparing.date.from").with(DAY, Dated.day(day, date.source()))
             : relative(clause);
+    var provisional =
+        date.provisional() ? Message.of("preparing.date.provisional").with("when", when) : when;
     var part =
-        date.forPart()
-            ? Message.of("preparing.date.part").with("when", when)
-            : date.provisional()
-                ? Message.of("preparing.date.provisional").with("when", when)
-                : when;
+        date.forPart() ? Message.of("preparing.date.part").with("when", provisional) : provisional;
     var where =
         clause.provisions().stream()
             .map(ActDate.Provision::cited)

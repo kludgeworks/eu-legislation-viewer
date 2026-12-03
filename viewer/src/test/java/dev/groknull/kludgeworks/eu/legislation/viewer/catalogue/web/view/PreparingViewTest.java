@@ -143,7 +143,7 @@ class PreparingViewTest {
   }
 
   @Test
-  void writesADateOfProvisionalApplication() {
+  void writesADateOfProvisionalApplicationAlsoForAPart() {
     var clause =
         new ActDate.Clause(
             null,
@@ -161,6 +161,13 @@ class PreparingViewTest {
                     false,
                     true,
                     clause,
+                    ActDate.Source.CELLAR),
+                new ActDate(
+                    LocalDate.of(2026, 7, 1),
+                    ActDate.Kind.APPLICATION,
+                    true,
+                    true,
+                    clause,
                     ActDate.Source.CELLAR)));
     var prep =
         new Preparation(
@@ -170,7 +177,9 @@ class PreparingViewTest {
 
     assertThat(view.known().stream().flatMap(fact -> fact.details().stream()))
         .map(PreparingViewTest::said)
-        .contains("provisionally from 1 May 2026, Article 23.3.2");
+        .contains(
+            "provisionally from 1 May 2026, Article 23.3.2",
+            "a part provisionally from 1 July 2026, Article 23.3.2");
   }
 
   /** Returns the act of AVSEC, with one original text and {@code dates} as its own dates. */
