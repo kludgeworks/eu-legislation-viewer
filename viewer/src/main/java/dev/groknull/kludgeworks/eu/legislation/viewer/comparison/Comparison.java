@@ -32,6 +32,17 @@ public record Comparison(
     closing = List.copyOf(closing);
   }
 
+  /**
+   * Returns the compact table-diff summaries for all differences in this comparison that have
+   * differing tables.
+   */
+  public List<Difference.OccurrenceTables> tables() {
+    return differences.stream()
+        .filter(d -> !d.tables().isEmpty())
+        .map(d -> new Difference.OccurrenceTables(d.eId(), d.kind(), d.tags(), d.tables()))
+        .toList();
+  }
+
   /** One of the two texts compared. */
   public enum Side {
     /** The earlier text, the text of From. */

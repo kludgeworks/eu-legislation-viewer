@@ -362,10 +362,133 @@ class ApiComparisonControllerTests {
     assertThat(difference.at("/shown/content/0/html").asString())
         .isEqualTo("<ins>Screening.</ins>");
     assertThat(difference.at("/madeBy/acts/0/act").asString()).isEqualTo("32019R0103");
+    assertThat(difference.at("/cells").isArray()).isTrue();
+    assertThat(difference.at("/cells")).isEmpty();
     assertThat(difference.at("/_links/up/href").asString())
         .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng");
     assertThat(mvc.get().uri(COMPARISON + "/texts/eng/differences/art_99"))
         .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void saysWhatHappenedToARowThatNoActIsNamedFor() {
+    var row =
+        new Attributed.CellAttribution(
+            "t0-r3",
+            "t0-r3",
+            null,
+            Difference.CellChange.WHOLE_ROW,
+            Kind.INSERTED,
+            dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution.NONE,
+            List.of(),
+            null,
+            null);
+
+    var model =
+        ApiComparisonController.CellAttributionModel.of(org.mockito.Mockito.mock(Act.class), row);
+
+    assertThat(model.madeBy().modification()).isEqualTo("inserted");
+  }
+
+  @Test
+  void includesPerCellAttributionAndCellIdsOnTableDifferences()
+      throws UnsupportedEncodingException {
+    textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
+    var tableDiff =
+        new Difference(
+            "anx_I",
+            Kind.CHANGED,
+            new Sibling("anx_I", "annex", "ANNEX I"),
+            new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
+            1,
+            1,
+            null,
+            null,
+            null,
+            null,
+            List.of(),
+            List.of(),
+            List.of(),
+            null,
+            null,
+            List.of(
+                new Difference.Table(
+                    0,
+                    0,
+                    -1,
+                    List.of(),
+                    List.of(
+                        new Difference.TableRow(
+                            1,
+                            1,
+                            Kind.CHANGED,
+                            -1,
+                            List.of(),
+                            List.of(),
+                            List.of(
+                                new Difference.TableCell(
+                                    1,
+                                    1,
+                                    -1,
+                                    Kind.CHANGED,
+                                    Difference.CellChange.CELL,
+                                    "Ethephon",
+                                    List.of(new Tag("32019R0103", Modification.REPLACED, null)),
+                                    List.of())))))));
+    when(comparisons.difference(EARLIER, LATER, "anx_I")).thenReturn(Optional.of(tableDiff));
+    when(content.publicOccurrence(tableDiff.shown()))
+        .thenReturn(
+            new PublicText.Occurrence(
+                "anx_I",
+                "annex",
+                "ANNEX I",
+                null,
+                null,
+                List.of(),
+                List.of(
+                    new PublicText.Table(
+                        List.of(),
+                        List.of(
+                            new PublicText.Row(
+                                false,
+                                List.of(
+                                    new PublicText.Cell(false, null, null, List.of(), "t0-r1-c1")),
+                                null)),
+                        List.of(),
+                        List.of()))));
+    org.mockito.Mockito.doAnswer(
+            asked -> {
+              Act act = asked.getArgument(0);
+              Versions versions = asked.getArgument(1);
+              Version from = asked.getArgument(2);
+              Version to = asked.getArgument(3);
+              return Optional.of(
+                  new Attributions.Compared(
+                      new Comparison(EARLIER, LATER, List.of(tableDiff), List.of(), null),
+                      LATER,
+                      Outline.empty(),
+                      Outline.empty(),
+                      act.amended(from, to, List.of(), List.of(), versions.language()),
+                      List.of(
+                          Attributed.of(
+                              act,
+                              versions.included(),
+                              from,
+                              to,
+                              tableDiff,
+                              List.of(),
+                              List.of()))));
+            })
+        .when(attributions)
+        .of(any(), any(), any(), any(), any());
+
+    var json = json(mvc.get().uri(COMPARISON + "/texts/eng/differences/anx_I").exchange());
+
+    assertThat(json.at("/cells/0/cellId").asString()).isEqualTo("t0-r1-c1");
+    assertThat(json.at("/cells/0/column").asString()).isEqualTo("Ethephon");
+    assertThat(json.at("/cells/0/change").asString()).isEqualTo("cell");
+    assertThat(json.at("/cells/0/madeBy/acts/0/act").asString()).isEqualTo("32019R0103");
+    assertThat(json.at("/shown/content/0/rows/0/cells/0/cell").asString()).isEqualTo("t0-r1-c1");
   }
 
   @Test

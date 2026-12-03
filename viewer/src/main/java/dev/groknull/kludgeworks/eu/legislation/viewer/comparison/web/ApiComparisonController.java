@@ -17,7 +17,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.net.URI;
@@ -365,6 +367,8 @@ class ApiComparisonController {
    *     act is named, or where nothing shows where it appears.
    * @param notApplying the change at the occurrence that does not apply on the later day of the law
    *     yet. Null where each change applies.
+   * @param cells per-cell and per-row attributions for differing tables in this difference, in
+   *     order
    */
   record DifferenceSummary(
       String eId,
@@ -381,13 +385,15 @@ class ApiComparisonController {
       AttributionModel madeBy,
       List<ApplicabilityModel> applies,
       @Nullable AppearedModel appeared,
-      @Nullable NotApplyingModel notApplying) {
+      @Nullable NotApplyingModel notApplying,
+      List<CellAttributionModel> cells) {
 
     DifferenceSummary {
       tags = List.copyOf(tags);
       earlierTags = List.copyOf(earlierTags);
       amendments = List.copyOf(amendments);
       applies = List.copyOf(applies);
+      cells = List.copyOf(cells);
     }
 
     static DifferenceSummary of(Act act, Attributed attributed, Amended amended) {
@@ -413,7 +419,8 @@ class ApiComparisonController {
           appeared == null ? null : AppearedModel.of(act, appeared),
           notApplying == null
               ? null
-              : new NotApplyingModel(ActModel.of(act, notApplying.act()), notApplying.day()));
+              : new NotApplyingModel(ActModel.of(act, notApplying.act()), notApplying.day()),
+          attributed.cells().stream().map(cell -> CellAttributionModel.of(act, cell)).toList());
     }
   }
 
@@ -441,11 +448,19 @@ class ApiComparisonController {
     }
 
     static AttributionModel of(Act act, Attribution attribution, Difference difference) {
+      return of(act, attribution, difference.modificationWithoutAnAct());
+    }
+
+    /**
+     * Returns who made a change, where {@code withoutAnAct} is what happened if no act is named
+     * ({@link WhoMadeAChange#modificationWithoutAnAct}).
+     */
+    static AttributionModel of(Act act, Attribution attribution, Modification withoutAnAct) {
       return new AttributionModel(
           attribution.acts().stream().map(each -> ActModel.of(act, each)).toList(),
           attribution.candidates().stream().map(each -> ActModel.of(act, each)).toList(),
           attribution.steps().stream().map(StepModel::of).toList(),
-          attribution.acts().isEmpty() ? difference.modificationWithoutAnAct().word() : null);
+          attribution.acts().isEmpty() ? withoutAnAct.word() : null);
     }
   }
 
@@ -453,8 +468,9 @@ class ApiComparisonController {
    * One step of the changes of an occurrence, as the API shows it.
    *
    * @param text the first day of the version whose text first includes the acts of the step
-   * @param acts the CELEX numbers of the acts. Two or more acts in one step changed the occurrence
-   *     together, with one wording.
+   * @param acts the CELEX numbers of the acts that the text of the step first includes. Where the
+   *     acts tag the same occurrence or the same cell, they changed it together. In the line of an
+   *     occurrence with tables, the acts of one step can each have changed a different cell.
    * @param modification what the acts did to the occurrence. For example, {@code replaced}.
    * @param forPart the acts of the step that an earlier text included already: a part of each
    *     applies in the step
@@ -650,6 +666,56 @@ class ApiComparisonController {
    * @param day the later day of the law
    */
   record NotApplyingModel(ActModel act, LocalDate day) {}
+
+  /**
+   * Attribution of one changed cell or whole row in a differing table, as the API shows it.
+   *
+   * @param rowId shared-text row id ({@code t{t}-r{r}} or {@code del-t{t}-r{r}})
+   * @param cellId shared-text cell or row id matching {@code cell} on the shown table element
+   * @param column resolved column header wording, or null if none (for example, whole row)
+   * @param change {@code cell}, {@code value}, or {@code wholeRow}
+   * @param madeBy who made the change(s) to this cell or row
+   * @param applies from when the change of each act applies
+   * @param appeared the text where an unmarked change first appears, or null
+   * @param notApplying prospective act not applying on the day yet, or null
+   */
+  record CellAttributionModel(
+      String rowId,
+      String cellId,
+      @Nullable String column,
+      String change,
+      AttributionModel madeBy,
+      List<ApplicabilityModel> applies,
+      @Nullable AppearedModel appeared,
+      @Nullable NotApplyingModel notApplying) {
+
+    CellAttributionModel {
+      applies = List.copyOf(applies);
+    }
+
+    static CellAttributionModel of(Act act, Attributed.CellAttribution cell) {
+      var appeared = cell.appeared();
+      var notApplying = cell.notApplying();
+      var changeWord =
+          switch (cell.change()) {
+            case CELL -> "cell";
+            case VALUE -> "value";
+            case WHOLE_ROW -> "wholeRow";
+          };
+      return new CellAttributionModel(
+          cell.rowId(),
+          cell.cellId(),
+          cell.column(),
+          changeWord,
+          AttributionModel.of(
+              act, cell.attribution(), WhoMadeAChange.modificationWithoutAnAct(cell.kind())),
+          cell.applies().stream().map(ApplicabilityModel::of).toList(),
+          appeared == null ? null : AppearedModel.of(act, appeared),
+          notApplying == null
+              ? null
+              : new NotApplyingModel(ActModel.of(act, notApplying.act()), notApplying.day()));
+    }
+  }
 
   /**
    * A difference whole, as the API shows it.

@@ -14,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.time.LocalDate;
@@ -495,6 +496,612 @@ class AttributedTest {
     assertThat(in.notApplying(prospective).notApplying())
         .isEqualTo(new Attributed.NotApplying(act, day));
     assertThat(beside.notApplying(prospective).notApplying()).isNull();
+  }
+
+  @Test
+  void tracesTableCellsAcrossStepsEvenWhenRowsShiftAboveAndNeverLeaksCellarAmendments() {
+    var s0 = version("02015R1998-20200702");
+    var s1 = version("02015R1998-20210701");
+    var s2 = version("02015R1998-20211231");
+
+    var endpointTable =
+        new Table(
+            0,
+            0,
+            -1,
+            List.of(),
+            List.of(
+                new Difference.TableRow(1, -1, Kind.INSERTED, -1, List.of(), List.of(), List.of()),
+                new Difference.TableRow(
+                    3,
+                    2,
+                    Kind.CHANGED,
+                    -1,
+                    List.of(),
+                    List.of(),
+                    List.of(
+                        new Difference.TableCell(
+                            1,
+                            1,
+                            -1,
+                            Kind.CHANGED,
+                            Difference.CellChange.CELL,
+                            "Ethephon",
+                            List.of(new Tag("32019R1583", Modification.REPLACED, null)),
+                            List.of()),
+                        new Difference.TableCell(
+                            2,
+                            2,
+                            -1,
+                            Kind.CHANGED,
+                            Difference.CellChange.VALUE,
+                            "Picloram",
+                            List.of(),
+                            List.of())))));
+
+    var step1 =
+        new WhoMadeAChange.StepTables(
+            s0,
+            s1,
+            Map.of(
+                "anx_I",
+                new Difference.OccurrenceTables(
+                    "anx_I",
+                    Kind.CHANGED,
+                    List.of(),
+                    List.of(
+                        new Table(
+                            0,
+                            0,
+                            -1,
+                            List.of(),
+                            List.of(
+                                new Difference.TableRow(
+                                    2,
+                                    2,
+                                    Kind.CHANGED,
+                                    -1,
+                                    List.of(),
+                                    List.of(),
+                                    List.of(
+                                        new Difference.TableCell(
+                                            1,
+                                            1,
+                                            -1,
+                                            Kind.CHANGED,
+                                            Difference.CellChange.CELL,
+                                            "Ethephon",
+                                            List.of(
+                                                new Tag("32019R0413", Modification.REPLACED, null)),
+                                            List.of())))))))));
+    var step2 =
+        new WhoMadeAChange.StepTables(
+            s1,
+            s2,
+            Map.of(
+                "anx_I",
+                new Difference.OccurrenceTables(
+                    "anx_I",
+                    Kind.CHANGED,
+                    List.of(),
+                    List.of(
+                        new Table(
+                            0,
+                            0,
+                            -1,
+                            List.of(),
+                            List.of(
+                                // Row inserted above at row 1, shifting old row 2 -> row 3.
+                                new Difference.TableRow(
+                                    1, -1, Kind.INSERTED, -1, List.of(), List.of(), List.of()),
+                                new Difference.TableRow(
+                                    3,
+                                    2,
+                                    Kind.CHANGED,
+                                    -1,
+                                    List.of(),
+                                    List.of(),
+                                    List.of(
+                                        new Difference.TableCell(
+                                            1,
+                                            1,
+                                            -1,
+                                            Kind.CHANGED,
+                                            Difference.CellChange.CELL,
+                                            "Ethephon",
+                                            List.of(
+                                                new Tag("32019R1583", Modification.REPLACED, null)),
+                                            List.of()),
+                                        new Difference.TableCell(
+                                            2,
+                                            2,
+                                            -1,
+                                            Kind.CHANGED,
+                                            Difference.CellChange.VALUE,
+                                            "Picloram",
+                                            List.of(),
+                                            List.of())))))))));
+
+    var tableDiff =
+        new Difference(
+            "anx_I",
+            Kind.CHANGED,
+            new Sibling("anx_I", "annex", "ANNEX I"),
+            new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            List.of(),
+            List.of(),
+            List.of(),
+            null,
+            null,
+            List.of(endpointTable));
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            s0,
+            s2,
+            tableDiff,
+            amendmentsAt("AN CHA 3 APP 3-B TXT"),
+            List.of(),
+            List.of(step1, step2));
+
+    assertThat(attributed.cells()).hasSize(3);
+    var ethephon = attributed.cells().get(1);
+    assertThat(ethephon.cellId()).isEqualTo("t0-r3-c1");
+    assertThat(ethephon.column()).isEqualTo("Ethephon");
+    assertThat(ethephon.attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2019/413", "2019/1583");
+
+    var picloram = attributed.cells().get(2);
+    assertThat(picloram.cellId()).isEqualTo("t0-r3-c2");
+    assertThat(picloram.change()).isEqualTo(Difference.CellChange.VALUE);
+    // An unmarked cell takes no act from Cellar as the act that made it. Here Cellar names no act
+    // between the two texts, so the candidates of no-act-named apply.
+    assertThat(picloram.attribution().acts()).isEmpty();
+    assertThat(picloram.attribution().candidates())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2019/103", "2019/1583", "2020/910");
+  }
+
+  @Test
+  void aCellWithoutTagsNamesCellarsActsOnlyAsTheActsOfWhichOneMadeIt() {
+    var table =
+        new Table(0, 0, -1, List.of(), List.of(changedRow(2, cell(1, 1, Kind.CHANGED, List.of()))));
+    var between =
+        AVSEC.amendments().stream()
+            .filter(each -> each.act().equals(new ActIdentifier("32026R0449")))
+            .toList();
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            version("02015R1998-20260101"),
+            version("02015R1998-20260322"),
+            tableDifference(List.of(), table),
+            between,
+            List.of(),
+            List.of());
+
+    var line = attributed.cells().getFirst().attribution();
+    assertThat(line.steps()).isEmpty();
+    assertThat(line.candidates()).extracting(ActIdentifier::cited).containsExactly("2026/449");
+  }
+
+  @Test
+  void anInsertedRowWhoseCellsNameDifferentActsHasALineForEachTaggedCell() {
+    var row =
+        new Difference.TableRow(
+            1,
+            -1,
+            Kind.INSERTED,
+            -1,
+            List.of(),
+            List.of(),
+            List.of(
+                new Difference.TableCell(
+                    0,
+                    -1,
+                    -1,
+                    Kind.INSERTED,
+                    Difference.CellChange.WHOLE_ROW,
+                    "Substance",
+                    List.of(new Tag("32019R1583", Modification.INSERTED, null)),
+                    List.of()),
+                new Difference.TableCell(
+                    1,
+                    -1,
+                    -1,
+                    Kind.INSERTED,
+                    Difference.CellChange.WHOLE_ROW,
+                    "Limit",
+                    List.of(new Tag("32020R0910", Modification.INSERTED, null)),
+                    List.of())));
+    var table = new Table(0, 0, -1, List.of(), List.of(row));
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            version("02015R1998-20200702"),
+            version("02015R1998-20211231"),
+            tableDifference(List.of(), table),
+            List.of(),
+            List.of(),
+            List.of());
+
+    assertThat(attributed.cells())
+        .extracting(Attributed.CellAttribution::cellId)
+        .containsExactly("t0-r1", "t0-r1-c0", "t0-r1-c1");
+    assertThat(attributed.cells().get(1).attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2019/1583");
+    assertThat(attributed.cells().get(2).attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2020/910");
+  }
+
+  @Test
+  void aDeletedCellIsFoundByTheEarlierPlaceOfItsTable() {
+    var s0 = version("02015R1998-20200702");
+    var s1 = version("02015R1998-20210315");
+    var s2 = version("02015R1998-20211231");
+    var replaced = List.of(new Tag("32021R0255", Modification.REPLACED, null));
+    // A table inserted before this one moves it from place 0 to place 1.
+    var inserted = new Table(0, -1, -1, List.of(), List.of());
+    var moved =
+        new Table(
+            1, 0, -1, List.of(), List.of(changedRow(2, cell(-1, 1, Kind.DELETED, List.of()))));
+    var step1 =
+        new WhoMadeAChange.StepTables(
+            s0,
+            s1,
+            Map.of(
+                "anx_I",
+                new Difference.OccurrenceTables(
+                    "anx_I", Kind.CHANGED, replaced, List.of(inserted, moved))));
+    var step2 = new WhoMadeAChange.StepTables(s1, s2, Map.of());
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            s0,
+            s2,
+            // Only the step names the act: the trace must find the table at its earlier place.
+            tableDifference(List.of(), inserted, moved),
+            List.of(),
+            List.of(),
+            List.of(step1, step2));
+
+    var line =
+        attributed.cells().stream()
+            .filter(each -> each.cellId().equals("del-t0-r2-c1"))
+            .findFirst()
+            .orElseThrow();
+    assertThat(line.attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2021/255");
+    var step = line.attribution().steps().getFirst();
+    assertThat(step.version()).isEqualTo(s1);
+    assertThat(step.modification()).isEqualTo(Modification.DELETED);
+  }
+
+  @Test
+  void aDeletedCellOfARowThatStaysNamesTheActThatDeletedItNotTheActThatMadeIt() {
+    var s0 = version("02015R1998-20200702");
+    var s1 = version("02015R1998-20210315");
+    var s2 = version("02015R1998-20211231");
+    // The earlier text tags the cell with the act that inserted it.
+    var made = List.of(new Tag("32019R1583", Modification.INSERTED, null));
+    var deleted = List.of(new Tag("32021R0255", Modification.DELETED, null));
+    var table =
+        new Table(0, 0, -1, List.of(), List.of(changedRow(2, cell(-1, 1, Kind.DELETED, made))));
+    var step1 =
+        new WhoMadeAChange.StepTables(
+            s0,
+            s1,
+            Map.of(
+                "anx_I",
+                new Difference.OccurrenceTables("anx_I", Kind.CHANGED, deleted, List.of(table))));
+    var step2 = new WhoMadeAChange.StepTables(s1, s2, Map.of());
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            s0,
+            s2,
+            tableDifference(List.of(), table),
+            List.of(),
+            List.of(),
+            List.of(step1, step2));
+
+    assertThat(attributed.cells().getFirst().attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2021/255");
+  }
+
+  @Test
+  void aRowWhoseCellsAllNameOneActTakesItInEachStep() {
+    var s0 = version("02015R1998-20200702");
+    var s1 = version("02015R1998-20210315");
+    var s2 = version("02015R1998-20211231");
+    var inserted = List.of(new Tag("32021R0255", Modification.INSERTED, null));
+    var row =
+        insertedRow(1, insertedCell(0, "Substance", inserted), insertedCell(1, "Limit", inserted));
+    var table = new Table(0, 0, -1, List.of(), List.of(row));
+    var step1 =
+        new WhoMadeAChange.StepTables(
+            s0,
+            s1,
+            Map.of(
+                "anx_I",
+                new Difference.OccurrenceTables("anx_I", Kind.CHANGED, List.of(), List.of(table))));
+    var step2 = new WhoMadeAChange.StepTables(s1, s2, Map.of());
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            s0,
+            s2,
+            tableDifference(List.of(), table),
+            List.of(),
+            List.of(),
+            List.of(step1, step2));
+
+    assertThat(attributed.cells())
+        .extracting(Attributed.CellAttribution::cellId)
+        .containsExactly("t0-r1");
+    var step = attributed.cells().getFirst().attribution().steps().getFirst();
+    assertThat(step.version()).isEqualTo(s1);
+    assertThat(step.acts()).extracting(ActIdentifier::cited).containsExactly("2021/255");
+    assertThat(step.modification()).isEqualTo(Modification.INSERTED);
+  }
+
+  @Test
+  void aCellOfATaggedRowThatAnotherActTagsHasItsOwnLine() {
+    var row =
+        new Difference.TableRow(
+            1,
+            -1,
+            Kind.INSERTED,
+            -1,
+            List.of(new Tag("32019R1583", Modification.INSERTED, null)),
+            List.of(),
+            List.of(
+                insertedCell(
+                    0, "Substance", List.of(new Tag("32020R0910", Modification.REPLACED, null))),
+                insertedCell(1, "Limit", List.of())));
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            version("02015R1998-20200702"),
+            version("02015R1998-20211231"),
+            tableDifference(List.of(), new Table(0, 0, -1, List.of(), List.of(row))),
+            List.of(),
+            List.of(),
+            List.of());
+
+    assertThat(attributed.cells())
+        .extracting(Attributed.CellAttribution::cellId)
+        .containsExactly("t0-r1", "t0-r1-c0");
+    assertThat(attributed.cells().get(1).attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2020/910");
+  }
+
+  @Test
+  void aChangeOnlyInATableAmendsTheOccurrenceWithTheActsInTheOrderOfTheVersion() {
+    var later =
+        new Difference.TableRow(
+            1,
+            -1,
+            Kind.INSERTED,
+            -1,
+            List.of(new Tag("32019R1583", Modification.INSERTED, null)),
+            List.of(),
+            List.of());
+    var changed =
+        new Difference.TableRow(
+            3,
+            2,
+            Kind.CHANGED,
+            -1,
+            List.of(),
+            List.of(),
+            List.of(
+                new Difference.TableCell(
+                    1,
+                    1,
+                    -1,
+                    Kind.CHANGED,
+                    Difference.CellChange.CELL,
+                    "Limit",
+                    List.of(new Tag("32019R0103", Modification.REPLACED, null)),
+                    List.of())));
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            version("02015R1998-20210701"),
+            version("02015R1998-20211231"),
+            tableDifference(List.of(), new Table(0, 0, -1, List.of(), List.of(later, changed))),
+            List.of(),
+            List.of(),
+            List.of());
+
+    // The cells name 2019/1583 first. The version lists 2019/103 first: the step says what
+    // 2019/103 did.
+    assertThat(steps(attributed)).containsExactly("replaced 2019/103 and 2019/1583");
+  }
+
+  @Test
+  void aDeletedCellInTwoTextsOnlyNamesTheActOfItsTableNotTheActOfItsRow() {
+    var made = List.of(new Tag("32019R1583", Modification.INSERTED, null));
+    var row =
+        new Difference.TableRow(
+            2,
+            2,
+            Kind.CHANGED,
+            -1,
+            List.of(new Tag("32020R0910", Modification.REPLACED, null)),
+            List.of(),
+            List.of(cell(-1, 1, Kind.DELETED, made)));
+    var table =
+        new Table(
+            0, 0, -1, List.of(new Tag("32021R0255", Modification.REPLACED, null)), List.of(row));
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            version("02015R1998-20200702"),
+            version("02015R1998-20211231"),
+            tableDifference(List.of(), table),
+            List.of(),
+            List.of(),
+            List.of());
+
+    assertThat(attributed.cells().getFirst().attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2021/255");
+  }
+
+  @Test
+  void aCellOfAnInsertedRowKeepsTheActThatMadeItWhereALaterStepTagsEachCellTheSame() {
+    var s0 = version("02015R1998-20210701");
+    var s1 = version("02015R1998-20211231");
+    var s2 = version("02015R1998-20261001");
+    var later = List.of(new Tag("32023R0566", Modification.REPLACED, null));
+    var made =
+        new Table(
+            0,
+            0,
+            -1,
+            List.of(),
+            List.of(
+                insertedRow(
+                    1,
+                    insertedCell(
+                        0,
+                        "Substance",
+                        List.of(new Tag("32019R1583", Modification.INSERTED, null))),
+                    insertedCell(
+                        1, "Limit", List.of(new Tag("32020R0910", Modification.INSERTED, null))))));
+    var edited =
+        new Table(
+            0,
+            0,
+            -1,
+            List.of(),
+            List.of(
+                new Difference.TableRow(
+                    1,
+                    1,
+                    Kind.CHANGED,
+                    -1,
+                    List.of(),
+                    List.of(),
+                    List.of(cell(0, 0, Kind.CHANGED, later), cell(1, 1, Kind.CHANGED, later)))));
+    var endpoint =
+        new Table(
+            0,
+            0,
+            -1,
+            List.of(),
+            List.of(
+                insertedRow(
+                    1, insertedCell(0, "Substance", later), insertedCell(1, "Limit", later))));
+
+    var attributed =
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            s0,
+            s2,
+            tableDifference(List.of(), endpoint),
+            List.of(),
+            List.of(),
+            List.of(stepOf(s0, s1, made), stepOf(s1, s2, edited)));
+
+    assertThat(attributed.cells())
+        .extracting(Attributed.CellAttribution::cellId)
+        .containsExactly("t0-r1", "t0-r1-c0", "t0-r1-c1");
+    assertThat(attributed.cells().get(1).attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2019/1583", "2023/566");
+    assertThat(attributed.cells().get(2).attribution().acts())
+        .extracting(ActIdentifier::cited)
+        .containsExactly("2020/910", "2023/566");
+  }
+
+  private static WhoMadeAChange.StepTables stepOf(Version from, Version to, Table table) {
+    return new WhoMadeAChange.StepTables(
+        from,
+        to,
+        Map.of(
+            "anx_I",
+            new Difference.OccurrenceTables("anx_I", Kind.CHANGED, List.of(), List.of(table))));
+  }
+
+  private static Difference.TableRow insertedRow(int row, Difference.TableCell... cells) {
+    return new Difference.TableRow(
+        row, -1, Kind.INSERTED, -1, List.of(), List.of(), List.of(cells));
+  }
+
+  private static Difference.TableCell insertedCell(int at, String column, List<Tag> tags) {
+    return new Difference.TableCell(
+        at, -1, -1, Kind.INSERTED, Difference.CellChange.WHOLE_ROW, column, tags, List.of());
+  }
+
+  private static Difference.TableRow changedRow(int row, Difference.TableCell cell) {
+    return new Difference.TableRow(row, row, Kind.CHANGED, -1, List.of(), List.of(), List.of(cell));
+  }
+
+  private static Difference.TableCell cell(int at, int earlier, Kind kind, List<Tag> tags) {
+    return new Difference.TableCell(
+        at,
+        earlier,
+        kind == Kind.DELETED ? 1 : -1,
+        kind,
+        Difference.CellChange.CELL,
+        "Limit",
+        tags,
+        List.of());
+  }
+
+  /** A changed annex I with {@code tables}, whose words outside its tables have {@code tags}. */
+  private static Difference tableDifference(List<Tag> tags, Table... tables) {
+    return new Difference(
+        "anx_I",
+        Kind.CHANGED,
+        new Sibling("anx_I", "annex", "ANNEX I"),
+        new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
+        0,
+        0,
+        null,
+        null,
+        null,
+        null,
+        List.of(),
+        tags,
+        List.of(),
+        null,
+        null,
+        List.of(tables));
   }
 
   private static Attributed of(

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
@@ -34,8 +37,22 @@ final class Tags {
    * in {@code in}.
    */
   static List<Tag> of(Occurrence occurrence, Occurrences occurrences) {
+    return of(occurrence, occurrences, false);
+  }
+
+  /**
+   * Returns the tags of {@code occurrence}, in {@code occurrences}, as {@link #of(Occurrence,
+   * Occurrences)} does. If {@code outsideTables} is true, the tags in the rows of its tables are
+   * not its own: the cells and the rows of a table that differs have their own tags ({@link
+   * WhoMadeAChange#tagsOfAnOccurrence}).
+   */
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "amendments-around-and-inside",
+      revision = 2)
+  static List<Tag> of(Occurrence occurrence, Occurrences occurrences, boolean outsideTables) {
     var own = new LinkedHashSet<Tag>();
-    collect(occurrence.element(), own);
+    collect(occurrence.element(), own, outsideTables);
     var around = new ArrayList<List<Tag>>();
     for (var at = occurrence.parent(); at != null; ) {
       var enclosing = occurrences.get(at);
@@ -84,17 +101,32 @@ final class Tags {
     return List.copyOf(found);
   }
 
-  private static void collect(Element element, Set<Tag> found) {
+  private static void collect(Element element, Set<Tag> found, boolean outsideTables) {
     for (var child : element.children()) {
       if (Occurrences.eId(child) != null) {
         continue;
       }
-      var act = child.attribute("amendingAct");
-      var modification = child.attribute("modification");
-      if (act != null && modification != null) {
-        found.add(new Tag(act, Modification.of(modification), null));
+      if (outsideTables && "table".equals(child.name())) {
+        // A table and its rows have tags of their own: the tag of a table is its child. Its
+        // caption is words of the occurrence.
+        for (var part : child.children()) {
+          if (!Difference.isRows(part) && !"tag".equals(part.name())) {
+            tag(part, found);
+            collect(part, found, true);
+          }
+        }
+        continue;
       }
-      collect(child, found);
+      tag(child, found);
+      collect(child, found, outsideTables);
+    }
+  }
+
+  private static void tag(Element element, Set<Tag> found) {
+    var act = element.attribute("amendingAct");
+    var modification = element.attribute("modification");
+    if (act != null && modification != null) {
+      found.add(new Tag(act, Modification.of(modification), null));
     }
   }
 }

@@ -205,6 +205,14 @@
       color: var(--muted);
     }
 
+    /* The cell or the row of a sidenote line that the pointer or the focus is on
+     * (js/sidenotes.js). */
+    .is-pointed,
+    .is-focused {
+      outline: var(--border-medium) solid var(--accent);
+      outline-offset: calc(-1 * var(--border-medium));
+    }
+
     @supports (content-visibility: auto) {
       .ledger-row {
         contain-intrinsic-size: auto var(--height-guess);

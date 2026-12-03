@@ -44,6 +44,80 @@ class ComparisonServiceTest {
     assertThat(texts.reads).hasValue(2);
   }
 
+  @Test
+  void readsTableStepsFromCompactStoreWithoutDeserializingFullComparisons() {
+    var timeline =
+        dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs.act(
+                new dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier(
+                    "32015R1998"))
+            .timeline();
+    var versions = timeline.versions();
+    var s0 = versions.get(0);
+    var s1 = versions.get(1);
+    var s2 = versions.get(2);
+    var textsMap =
+        Map
+            .<dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version,
+                dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text>
+                of(
+                    s0,
+                    new dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text.Ready(
+                        new TextId(10)),
+                    s1,
+                    new dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text.Ready(
+                        new TextId(11)),
+                    s2,
+                    new dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text.Ready(
+                        new TextId(12)));
+    var findCalls = new AtomicInteger();
+    var findTablesCalls = new AtomicInteger();
+    var store =
+        new ComparisonStore() {
+          @Override
+          public Optional<Comparison> find(TextId from, TextId to, String version) {
+            findCalls.incrementAndGet();
+            return Optional.empty();
+          }
+
+          @Override
+          public Optional<
+                  List<
+                      dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference
+                          .OccurrenceTables>>
+              findTables(TextId from, TextId to, String version) {
+            findTablesCalls.incrementAndGet();
+            return Optional.of(List.of());
+          }
+
+          @Override
+          public Optional<Element> whole(TextId from, TextId to, String eId) {
+            return Optional.empty();
+          }
+
+          @Override
+          public Comparison add(Comparison comparison, String version) {
+            return comparison;
+          }
+
+          @Override
+          public int remove(TextId text) {
+            return 0;
+          }
+
+          @Override
+          public boolean remove(TextId from, TextId to) {
+            return false;
+          }
+        };
+    var service =
+        new ComparisonService(
+            new HeldTexts(), store, ObservationRegistry.NOOP, Thread.ofVirtual()::start);
+    var steps = service.tableSteps(timeline, textsMap, s0, s2);
+    assertThat(steps).hasSize(2);
+    assertThat(findTablesCalls).hasValue(2);
+    assertThat(findCalls).hasValue(0);
+  }
+
   /**
    * Gives the same empty {@code legalText} for each text. A read returns when {@link #held} is let
    * go.

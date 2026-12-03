@@ -166,6 +166,16 @@ public record Act(
   }
 
   /**
+   * Returns the address on EUR-Lex of {@code provision} of {@code each}, in {@code language}: the
+   * {@link #eurLex(ActIdentifier, Language) address of the act}, at the provision where EUR-Lex
+   * gives it an id. For example, {@code https://eur-lex.europa.eu/eli/reg/2018/1862/oj/eng#079.005}
+   * for Article 79(5) of 2018/1862.
+   */
+  public URI eurLex(ActIdentifier each, Language language, ActDate.Provision provision) {
+    return EurLex.at(eurLex(each, language), provision);
+  }
+
+  /**
    * Returns the acts that the versions after {@code from}, up to and including {@code to},
    * integrate, in the order of the versions. The acts include their corrigenda.
    */

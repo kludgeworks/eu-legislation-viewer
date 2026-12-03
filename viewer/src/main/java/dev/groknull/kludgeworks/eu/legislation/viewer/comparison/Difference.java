@@ -94,7 +94,8 @@ public record Difference(
     List<Tag> tags,
     List<Tag> earlierTags,
     @Nullable Whole whole,
-    @Nullable Standing stands) {
+    @Nullable Standing stands,
+    List<Table> tables) {
 
   /** The children of an annex that are its opening, as {@link #kept} keeps them. */
   private static final Set<String> OPENING = Set.of("tag", "num", "heading", "subheading");
@@ -103,6 +104,43 @@ public record Difference(
     context = List.copyOf(context);
     tags = List.copyOf(tags);
     earlierTags = List.copyOf(earlierTags);
+    tables = List.copyOf(tables);
+  }
+
+  /** Returns a difference with no per-table cell detail. */
+  public Difference(
+      String eId,
+      Kind kind,
+      Sibling occurrence,
+      Element shown,
+      int inserted,
+      int deleted,
+      @Nullable String parent,
+      @Nullable Element list,
+      @Nullable String section,
+      @Nullable Element lead,
+      List<Context> context,
+      List<Tag> tags,
+      List<Tag> earlierTags,
+      @Nullable Whole whole,
+      @Nullable Standing stands) {
+    this(
+        eId,
+        kind,
+        occurrence,
+        shown,
+        inserted,
+        deleted,
+        parent,
+        list,
+        section,
+        lead,
+        context,
+        tags,
+        earlierTags,
+        whole,
+        stands,
+        List.of());
   }
 
   /**
@@ -274,4 +312,158 @@ public record Difference(
    */
   @ValueObject
   public record Tag(String act, Modification modification, @Nullable String in) {}
+
+  /** How a cell or row of a table changed. */
+  public enum CellChange {
+    /** A cell's wording changed, or a column cell was added or removed in an existing row. */
+    CELL,
+    /** A blank cell gained a value, or a valued cell became blank. */
+    VALUE,
+    /** A whole row was inserted or deleted. */
+    WHOLE_ROW
+  }
+
+  /**
+   * One differing table in a changed occurrence, with its differing rows in order.
+   *
+   * @param index 0-based table index in the later occurrence ({@code -1} if deleted whole)
+   * @param earlierIndex 0-based table index in the earlier occurrence ({@code -1} if inserted
+   *     whole)
+   * @param standingBefore for a deleted table, the later table index before which it stood ({@code
+   *     -1} otherwise)
+   * @param tags tags on the table element itself in the later text (or earlier text if deleted)
+   * @param rows rows that changed, were inserted whole, or were deleted whole
+   */
+  @ValueObject
+  public record Table(
+      int index, int earlierIndex, int standingBefore, List<Tag> tags, List<TableRow> rows) {
+    public Table {
+      tags = List.copyOf(tags);
+      rows = List.copyOf(rows);
+    }
+
+    /**
+     * Returns the id prefix of a row in this table ({@code t{n}-r{r}} or {@code del-t{n}-r{r}}).
+     */
+    public String rowId(TableRow row) {
+      return row.kind() == Kind.DELETED
+          ? "del-t" + earlierIndex + "-r" + row.earlierRow()
+          : "t" + index + "-r" + row.row();
+    }
+
+    /** Returns the cell id of {@code cell} in {@code row}. */
+    public String cellId(TableRow row, TableCell cell) {
+      return row.kind() == Kind.DELETED || cell.kind() == Kind.DELETED
+          ? "del-t" + earlierIndex + "-r" + row.earlierRow() + "-c" + cell.earlierCell()
+          : "t" + index + "-r" + row.row() + "-c" + cell.cell();
+    }
+  }
+
+  /**
+   * Compact summary of the differing tables of one occurrence in a comparison, kept separately from
+   * the full shown occurrences so step attribution can trace cell positions across steps without
+   * deserializing the whole comparison.
+   *
+   * @param tags the tags of the occurrence outside its tables, or else those of the nearest
+   *     occurrence around it: a cell without tags of its own falls back to them
+   */
+  @ValueObject
+  public record OccurrenceTables(String eId, Kind kind, List<Tag> tags, List<Table> tables) {
+    public OccurrenceTables {
+      tags = List.copyOf(tags);
+      tables = List.copyOf(tables);
+    }
+  }
+
+  /**
+   * One differing row of a table. Unchanged rows are omitted; their earlier index is implied by the
+   * cumulative insertions and deletions before them.
+   *
+   * @param row 0-based {@code tr} index in the later table ({@code -1} if deleted)
+   * @param earlierRow 0-based {@code tr} index in the earlier table ({@code -1} if inserted)
+   * @param kind how the row differs ({@code CHANGED}, {@code INSERTED} whole, {@code DELETED}
+   *     whole)
+   * @param standingBefore for a deleted row, the 0-based {@code tr} index in the later table before
+   *     which it stood ({@code -1} otherwise)
+   * @param tags tags directly on the {@code tr} in the later text (or earlier text if deleted)
+   * @param earlierTags tags directly on the {@code tr} in the earlier text
+   * @param cells differing cells of a {@code CHANGED} row, or all cells of an {@code INSERTED} or
+   *     {@code DELETED} row that hold content or tags
+   */
+  @ValueObject
+  public record TableRow(
+      int row,
+      int earlierRow,
+      Kind kind,
+      int standingBefore,
+      List<Tag> tags,
+      List<Tag> earlierTags,
+      List<TableCell> cells) {
+    public TableRow {
+      tags = List.copyOf(tags);
+      earlierTags = List.copyOf(earlierTags);
+      cells = List.copyOf(cells);
+    }
+  }
+
+  /**
+   * One differing or tracked cell in a differing row.
+   *
+   * @param cell 0-based cell index within the {@code tr} in the later text ({@code -1} if deleted)
+   * @param earlierCell 0-based cell index within the {@code tr} in the earlier text ({@code -1} if
+   *     inserted)
+   * @param kind how the cell differs within the row
+   * @param change whether it is a cell change, a blank-to-value / value-to-blank change, or part of
+   *     a whole row
+   * @param column resolved column header wording from {@code tr[header="true"]}, or null if none
+   * @param tags local tags inside the cell in the later text (or earlier text if deleted)
+   * @param earlierTags local tags inside the cell in the earlier text
+   */
+  @ValueObject
+  public record TableCell(
+      int cell,
+      int earlierCell,
+      int standingBefore,
+      Kind kind,
+      CellChange change,
+      @Nullable String column,
+      List<Tag> tags,
+      List<Tag> earlierTags) {
+    public TableCell {
+      tags = List.copyOf(tags);
+      earlierTags = List.copyOf(earlierTags);
+    }
+  }
+
+  /**
+   * Returns whether this changed occurrence also has edited text outside the rows of its tables
+   * (for example in its num, heading, paragraphs, footnotes or the caption of a table).
+   */
+  public boolean proseEdited() {
+    return kind == Kind.CHANGED && hasEditOutsideTable(shown);
+  }
+
+  private static boolean hasEditOutsideTable(Element element) {
+    if ("table".equals(element.name())) {
+      // The rows of a table have lines of their own. Its caption is words of the occurrence.
+      return element.children().stream()
+          .filter(child -> !isRows(child))
+          .anyMatch(Difference::hasEditOutsideTable);
+    }
+    var name = element.name();
+    if ("diff:ins".equals(name) || "diff:del".equals(name)) {
+      return true;
+    }
+    for (var child : element.children()) {
+      if (hasEditOutsideTable(child)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Returns whether {@code element} is a row or a group of rows of a table. */
+  public static boolean isRows(Element element) {
+    return "tr".equals(element.name()) || "rowGroup".equals(element.name());
+  }
 }

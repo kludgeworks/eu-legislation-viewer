@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -57,6 +58,11 @@ class AttributionService implements Attributions {
     var before = content.outline(earlier.text()).orElseGet(Outline::empty);
     var outline = content.outline(later.text()).orElseGet(Outline::empty);
     var amended = act.amended(from, to, before.eIds(), outline.eIds(), language);
+    var anyTables = comparison.get().differences().stream().anyMatch(d -> !d.tables().isEmpty());
+    var tableSteps =
+        anyTables
+            ? comparisons.tableSteps(versions.timeline(), preparation.texts(), from, to)
+            : List.<WhoMadeAChange.StepTables>of();
     var found = new ArrayList<Attributed>();
     for (var difference : comparison.get().differences()) {
       found.add(
@@ -67,7 +73,8 @@ class AttributionService implements Attributions {
               to,
               difference,
               WhoMadeAChange.amendmentsAroundAndInside(amended, difference),
-              Attribution.removalsOf(amended, difference)));
+              Attribution.removalsOf(amended, difference),
+              tableSteps));
     }
     var unattributed =
         found.stream()

@@ -57,6 +57,7 @@ final class CellarDates {
   private static final Pattern PLUS_DAYS = Pattern.compile("\\+(\\d+)");
   private static final Pattern PLAIN_DAYS = Pattern.compile("\\d{1,3}");
   private static final Pattern DIGITS = Pattern.compile("\\d+");
+  private static final Pattern ROMAN = Pattern.compile("[IVXLC]+");
 
   /**
    * The first year of a real date. Cellar writes a date that it does not know as 1001-01-01 or
@@ -320,6 +321,7 @@ final class CellarDates {
    *   <li>{@code MA/PART V ART 2 ET 32020R0910}
    *   <li>{@code DATNOT}
    *   <li>{@code V ART 2.2(f) ET 2.2(g)}
+   *   <li>{@code V ANN III}
    * </ul>
    *
    * <p>{@code ET} followed by a CELEX number names a later act. Cellar's comment is the same for an
@@ -367,7 +369,7 @@ final class CellarDates {
         }
         case "ART", "ANN" -> {
           last = token.equals("ART") ? Provision.Type.ARTICLE : Provision.Type.ANNEX;
-          if (next != null && isNumber(next)) {
+          if (next != null && isNumber(last, next)) {
             provisions.add(new Provision(last, next));
             i++;
           } else {
@@ -378,7 +380,7 @@ final class CellarDates {
           if (next != null && ActIdentifier.isCelex(next) && next.matches("\\d{5}[A-Z].*")) {
             named.add(new ActIdentifier(next));
             i++;
-          } else if (next != null && last != null && isNumber(next)) {
+          } else if (next != null && last != null && isNumber(last, next)) {
             provisions.add(new Provision(last, next));
             i++;
           }
@@ -408,11 +410,13 @@ final class CellarDates {
   }
 
   /**
-   * Returns whether a token is the number of a provision, for example 2 or 2.2(f). {@code V} is not
-   * a number. It means "see".
+   * Returns whether a token is the number of a provision of {@code type}, for example 2 or 2.2(f).
+   * The number of an annex is also a Roman numeral, for example III. {@code V} alone is not a
+   * number. It means "see".
    */
-  private static boolean isNumber(String token) {
-    return Character.isDigit(token.charAt(0));
+  private static boolean isNumber(Provision.Type type, String token) {
+    return Character.isDigit(token.charAt(0))
+        || (type == Provision.Type.ANNEX && !token.equals("V") && ROMAN.matcher(token).matches());
   }
 
   /**

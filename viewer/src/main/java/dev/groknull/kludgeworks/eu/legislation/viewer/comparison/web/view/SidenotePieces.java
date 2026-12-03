@@ -34,17 +34,21 @@ public final class SidenotePieces {
   public static SidenotePieces of(Collection<SidenoteView> sidenotes) {
     var pieces = new SidenotePieces();
     for (var sidenote : sidenotes) {
-      var hover = sidenote.published();
-      if (hover != null) {
-        pieces.published.computeIfAbsent(
-            hover, each -> "published-" + (pieces.published.size() + 1));
-      }
-      if (sidenote.dates().size() >= FOLDED) {
-        pieces.dates.computeIfAbsent(
-            sidenote.dates(), each -> "dates-" + (pieces.dates.size() + 1));
+      pieces.record(sidenote.published(), sidenote.dates());
+      for (var cell : sidenote.cells()) {
+        pieces.record(cell.published(), cell.dates());
       }
     }
     return pieces;
+  }
+
+  private void record(@Nullable String hover, List<Message> dateList) {
+    if (hover != null) {
+      published.computeIfAbsent(hover, each -> "published-" + (published.size() + 1));
+    }
+    if (dateList.size() >= FOLDED) {
+      dates.computeIfAbsent(dateList, each -> "dates-" + (dates.size() + 1));
+    }
   }
 
   /** Returns the hover texts of who made the differences, each by its id. */
@@ -67,8 +71,19 @@ public final class SidenotePieces {
     return hover == null ? null : published.get(hover);
   }
 
+  /** Returns the id of the hover text of {@code cell}, or null if it has none. */
+  public @Nullable String published(SidenoteView.CellNote cell) {
+    var hover = cell.published();
+    return hover == null ? null : published.get(hover);
+  }
+
   /** Returns the id of the dates of {@code sidenote}, or null if they are too few to fold. */
   public @Nullable String dates(SidenoteView sidenote) {
     return dates.get(sidenote.dates());
+  }
+
+  /** Returns the id of the dates of {@code cell}, or null if they are too few to fold. */
+  public @Nullable String dates(SidenoteView.CellNote cell) {
+    return dates.get(cell.dates());
   }
 }

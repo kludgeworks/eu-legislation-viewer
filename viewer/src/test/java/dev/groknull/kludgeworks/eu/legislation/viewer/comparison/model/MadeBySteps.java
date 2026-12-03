@@ -10,9 +10,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -43,6 +46,7 @@ public class MadeBySteps {
   private List<Amendment> amendments = List.of();
   private List<Amendment> removals = List.of();
   private Attribution attribution = Attribution.NONE;
+  private @Nullable Attributed attributed;
 
   public MadeBySteps(Comparing comparing) {
     this.comparing = comparing;
@@ -210,5 +214,123 @@ public class MadeBySteps {
                 assertThat(applies.applying())
                     .isInstanceOfSatisfying(
                         Applying.From.class, from -> assertThat(from.day()).isEqualTo(day)));
+  }
+
+  @When("the reader asks which acts made each cell and row")
+  public void whoMadeEachCell() {
+    var found = Objects.requireNonNull(difference, "no difference given");
+    attributed =
+        Attributed.of(
+            comparing.act(),
+            Inclusions.listed(comparing.act().timeline()),
+            comparing.from(),
+            comparing.to(),
+            found,
+            amendments,
+            removals,
+            tableSteps());
+  }
+
+  @Then("the line of the occurrence shows these steps")
+  public void occurrenceLine(List<Types.StepRow> rows) {
+    assertStepRows(attributed().attribution(), rows);
+  }
+
+  @Then("the line of the occurrence does not name {act}")
+  public void occurrenceLineDoesNotName(ActIdentifier act) {
+    assertThat(attributed().attribution().acts()).doesNotContain(act);
+  }
+
+  @Then("the cell in row {int}, column {int} shows these steps")
+  public void cellShows(int row, int column, List<Types.StepRow> rows) {
+    assertStepRows(line("t0-r" + (row - 1) + "-c" + (column - 1)).attribution(), rows);
+  }
+
+  @Then("the cell in row {int}, column {int} of table {int} shows these steps")
+  public void cellOfTableShows(int row, int column, int table, List<Types.StepRow> rows) {
+    assertStepRows(
+        line("t" + (table - 1) + "-r" + (row - 1) + "-c" + (column - 1)).attribution(), rows);
+  }
+
+  @Then("row {int} shows these steps")
+  public void rowShows(int row, List<Types.StepRow> rows) {
+    assertStepRows(line("t0-r" + (row - 1)).attribution(), rows);
+  }
+
+  @Then("row {int} of table {int} shows these steps")
+  public void rowOfTableShows(int row, int table, List<Types.StepRow> rows) {
+    assertStepRows(line("t" + (table - 1) + "-r" + (row - 1)).attribution(), rows);
+  }
+
+  @Then("the deleted row {int} of table {int} shows these steps")
+  public void deletedRowShows(int row, int table, List<Types.StepRow> rows) {
+    assertStepRows(line("del-t" + (table - 1) + "-r" + (row - 1)).attribution(), rows);
+  }
+
+  @Then("the row has no line for a cell")
+  public void noCellLines() {
+    assertThat(attributed().cells())
+        .extracting(Attributed.CellAttribution::change)
+        .containsOnly(CellChange.WHOLE_ROW);
+  }
+
+  private Attributed attributed() {
+    return Objects.requireNonNull(attributed, "no cells attributed");
+  }
+
+  /** The line of the cell or the row {@code id} ({@code t0-r3-c1}, {@code t0-r3}). */
+  private Attributed.CellAttribution line(String id) {
+    var cells = attributed().cells();
+    return cells.stream()
+        .filter(each -> each.cellId().equals(id))
+        .findFirst()
+        .orElseThrow(() ->
+            new AssertionError(
+                "No line for "
+                    + id
+                    + ". The lines are "
+                    + cells.stream().map(Attributed.CellAttribution::cellId).toList()));
+  }
+
+  /**
+   * The tables of each step between the two texts: one step for each pair of consecutive texts that
+   * the converter has, as the viewer compares them. Two consecutive versions have no steps.
+   */
+  private List<WhoMadeAChange.StepTables> tableSteps() {
+    var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
+    if (timeline.predecessor(comparing.to()).filter(comparing.from()::equals).isPresent()) {
+      return List.of();
+    }
+    var steps = new java.util.ArrayList<WhoMadeAChange.StepTables>();
+    var previous = comparing.from();
+    for (var version : timeline.versions()) {
+      if (!version.date().isAfter(comparing.from().date())
+          || version.date().isAfter(comparing.to().date())
+          || !Comparing.hasText(version)) {
+        continue;
+      }
+      var byEId =
+          Differ.differences(Comparing.text(previous), Comparing.text(version))
+              .differences()
+              .stream()
+              .filter(each -> !each.tables().isEmpty())
+              .collect(
+                  Collectors.toMap(
+                      Difference::eId,
+                      each ->
+                          new OccurrenceTables(
+                              each.eId(), each.kind(), each.tags(), each.tables())));
+      steps.add(new WhoMadeAChange.StepTables(previous, version, byEId));
+      previous = version;
+    }
+    return List.copyOf(steps);
+  }
+
+  private static void assertStepRows(Attribution actual, List<Types.StepRow> rows) {
+    assertThat(
+            actual.steps().stream()
+                .map(s -> new Types.StepRow(s.version().date(), s.modification(), s.acts()))
+                .toList())
+        .containsExactlyElementsOf(rows);
   }
 }

@@ -61,6 +61,27 @@ class JooqComparisonStore implements ComparisonStore {
   }
 
   @Override
+  public Optional<List<Difference.OccurrenceTables>> findTables(
+      TextId from, TextId to, String version) {
+    var row =
+        db.select(TEXT_COMPARISON.TABLES)
+            .from(TEXT_COMPARISON)
+            .where(
+                TEXT_COMPARISON.FROM_TEXT.eq(from),
+                TEXT_COMPARISON.TO_TEXT.eq(to),
+                TEXT_COMPARISON.DIFFER_VERSION.eq(version))
+            .fetchOptional();
+    if (row.isEmpty()) {
+      return Optional.empty();
+    }
+    var bytes = row.get().value1();
+    if (bytes == null) {
+      return find(from, to, version).map(Comparison::tables);
+    }
+    return Optional.of(List.of(json.readValue(bytes, Difference.OccurrenceTables[].class)));
+  }
+
+  @Override
   public Optional<Element> whole(TextId from, TextId to, String eId) {
     return db.select(TEXT_COMPARISON_WHOLE.SHOWN)
         .from(TEXT_COMPARISON_WHOLE)
@@ -105,6 +126,7 @@ class JooqComparisonStore implements ComparisonStore {
             .set(TEXT_COMPARISON.TO_TEXT, stored.to())
             .set(TEXT_COMPARISON.DIFFER_VERSION, version)
             .set(TEXT_COMPARISON.KEPT, json.writeValueAsBytes(Kept.of(stored)))
+            .set(TEXT_COMPARISON.TABLES, json.writeValueAsBytes(stored.tables()))
             .set(
                 TEXT_COMPARISON.WITHOUT_PREAMBLE,
                 withoutPreamble == null ? null : withoutPreamble.name())

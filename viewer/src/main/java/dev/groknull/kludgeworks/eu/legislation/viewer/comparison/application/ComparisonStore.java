@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonKept;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -20,6 +21,15 @@ public interface ComparisonStore {
    * Difference#kept}).
    */
   Optional<Comparison> find(TextId from, TextId to, String version);
+
+  /**
+   * Returns the compact differing-table summaries of {@code from} to {@code to}, if kept and worked
+   * out under {@code version}.
+   */
+  default Optional<List<Difference.OccurrenceTables>> findTables(
+      TextId from, TextId to, String version) {
+    return find(from, to, version).map(Comparison::tables);
+  }
 
   /**
    * Returns the occurrence of the difference at {@code eId} in the comparison of {@code from} with

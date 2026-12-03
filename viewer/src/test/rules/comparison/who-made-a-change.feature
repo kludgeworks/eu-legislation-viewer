@@ -23,7 +23,7 @@ Feature: Who made a change, and from when
         | 21 May 2025   | amended      | 2025/920  |
       But the sidenote does not name 2019/413
 
-  @revision-2
+  @revision-4
   Rule: tags-of-an-occurrence · The tags of an occurrence
     An occurrence's tags are its own, each once and in order. An occurrence without tags takes
     those of the nearest occurrence around it that has some.
@@ -31,6 +31,12 @@ Feature: Who made a change, and from when
     The viewer finds the tags in this way for each occurrence whose tags it reads:
     - the occurrence of a difference
     - a neighbour of a difference, which the Synopsis shows
+
+    A cell or a row of a table that differs has tags too. The own tags of a cell are the tags in the
+    cell. The own tags of a row are the tags on the row. A row without them takes the tags of its
+    cells, if each tagged cell has the same tags. A cell or a row without tags takes those of the
+    nearest part around it that has some. These parts are its row, its table, and then the occurrence that holds the table. The tags
+    of that occurrence are those of its words outside its tables.
 
     Example: A point has a tag of its own
       Given the consolidated version of 2015/1998 of 1 October 2026
@@ -61,6 +67,31 @@ Feature: Who made a change, and from when
         | act      | modification | taken from    |
         | 2026/449 | replaced     | point 1.2.2.3 |
 
+    Example: A cell has a tag of its own
+      Given the comparison of the texts of 2018/2019 of 20 February 2025 and of 23 June 2025
+      And the difference at the changed annex point 1
+      When the reader asks which acts made each cell and row
+      Then the cell in row 5, column 2 shows these steps
+        | text of      | modification | acts      |
+        | 23 June 2025 | replaced     | 2025/1088 |
+
+    Example: A row without tags takes the tag of its table
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      And the difference at the changed annex I appendix 6 point 1
+      When the reader asks which acts made each cell and row
+      Then row 27 shows these steps
+        | text of      | modification | acts     |
+        | 5 March 2014 | inserted     | 136/2014 |
+
+    Example: A cell without tags takes the tag of the occurrence that holds the table
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      And the difference at the changed annex I point 2.4.1
+      When the reader asks which acts made each cell and row
+      Then the cell in row 3, column 2 shows these steps
+        | text of      | modification | acts     |
+        | 5 March 2014 | replaced     | 136/2014 |
+
+  @revision-2
   Rule: who-deleted-an-occurrence · Who deleted an occurrence
     The later text does not have a deleted occurrence, so the occurrence has no tags of its own that
     tell which act deleted it. Other tags can tell it:
@@ -70,6 +101,10 @@ Feature: Who made a change, and from when
       deleted it with the rest.
 
     If neither applies, no tag names the act.
+
+    The same applies to a deleted row or cell of a table. The earlier text tags it with the acts that
+    made it, not with the act that deleted it. The tags of its table and of its occurrence in the
+    later text tell which act deleted it.
 
     Example: The later text keeps the deleted point, under the tag of the act that deleted it
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -90,9 +125,23 @@ Feature: Who made a change, and from when
       And the difference at the deleted article 23 paragraph 1 point (a)
       Then the difference has no tags
 
+    Example: An act replaced the point around a deleted table whole
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      And the difference at the changed annex XII point 3.3
+      When the reader asks which acts made each cell and row
+      Then the deleted row 1 of table 1 shows these steps
+        | text of      | modification | acts     |
+        | 5 March 2014 | deleted      | 136/2014 |
+
+  @revision-2
   Rule: tags-else-cellar · The tags, else Cellar, name the acts
     For each text, the tags decide which acts the sidenote names. Cellar names the acts of a text
     only if no tag names an act of that text.
+
+    A cell or a row of a table takes no act from Cellar as the act that made its change. Cellar
+    records an amendment for an occurrence, never for a cell. A tag can name no act for a cell or a
+    row. Then Cellar's acts for the occurrence are only the acts of which one made the change
+    (no-act-named).
 
     Example: Cellar also names an act of the text that the tag names
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 1 October 2026
@@ -120,9 +169,13 @@ Feature: Who made a change, and from when
         | 1 July 2022 | replaced     | 2022/1174 |
         | 26 May 2024 | deleted      | 2024/1255 |
 
+  @revision-2
   Rule: acts-changed-together · Acts that changed an occurrence together
     Acts whose tags say that they replaced the same occurrence changed it together. They are one
     step, in the first text that includes all of them.
+
+    The same applies to a cell of a table. Acts that tag different cells in one text each changed
+    their own cell.
 
     Example: Two acts replaced a point together
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 31 December 2021
@@ -132,6 +185,17 @@ Feature: Who made a change, and from when
         | text of          | modification | acts                  |
         | 2 July 2020      | replaced     | 2020/910              |
         | 31 December 2021 | replaced     | 2019/103 and 2019/1583 |
+
+    Example: Two acts change different cells of one table in one text
+      Given the comparison of the texts of 2018/2019 of 20 February 2025 and of 23 June 2025
+      And the difference at the changed annex point 1
+      When the reader asks which acts made each cell and row
+      Then the cell in row 5, column 2 shows these steps
+        | text of      | modification | acts      |
+        | 23 June 2025 | replaced     | 2025/1088 |
+      And the cell in row 29, column 2 shows these steps
+        | text of      | modification | acts      |
+        | 23 June 2025 | replaced     | 2025/1091 |
 
   Rule: no-act-named · If no data names the act
     This rule applies if no tag and no amendment in Cellar names an act for a difference. The
@@ -188,6 +252,7 @@ Feature: Who made a change, and from when
       When the reader asks where the change first appears
       Then it first appears in the text of 22 March 2026, which consolidates 2026/449 and Corrigendum 1 to 2026/449
 
+  @revision-2
   Rule: amendments-around-and-inside · Amendments of the occurrences around and inside
     The amendments of an occurrence in Cellar include those of an occurrence around it. If the
     comparison shows the whole occurrence as inserted or deleted, they also include those of the
@@ -196,6 +261,10 @@ Feature: Who made a change, and from when
 
     A point can have a number under another point while the text keeps it beside that point. That
     point counts as in the other point.
+
+    In the same way, the line of an occurrence names only the acts that changed its own words. An
+    act that changed only a cell or a row of its tables is on the line of that cell or row. An act
+    that changed both is on both lines.
 
     Example: A point takes the amendment of the point around it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
@@ -232,6 +301,19 @@ Feature: Who made a change, and from when
         | 16 February 2020 | replaced     | 2020/111 |
       But the sidenote does not name 2019/103
 
+    Example: The line of a point does not name the act that changed only rows of its table
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 1 January 2016
+      And the difference at the changed annex I point 2.4.1
+      When the reader asks which acts made each cell and row
+      Then the line of the occurrence shows these steps
+        | text of        | modification | acts     |
+        | 1 January 2014 | amended      | 143/2013 |
+        | 5 March 2014   | replaced     | 136/2014 |
+      And the line of the occurrence does not name 2016/427
+      And row 8 shows these steps
+        | text of        | modification | acts     |
+        | 1 January 2016 | inserted     | 2016/427 |
+
   Rule: corrigendum-corrects · A corrigendum corrects
     A difference that only corrigenda made is a correction, not an amendment. A difference that an
     amending act made, alone or together with a corrigendum, is not a correction. Nor is a
@@ -249,8 +331,10 @@ Feature: Who made a change, and from when
         | An amending act made it                      | 2019/103                                                | is not |
         | No known act made it                         | no known act                                            | is not |
 
+  @revision-2
   Rule: one-step-for-each-text · One step for each text
     The acts are in steps, one step for each text that first includes them, oldest first.
+    The same applies to a cell and a row of a table.
 
     Example: A point that one act inserted and another act replaced
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 1 October 2026
@@ -265,6 +349,9 @@ Feature: Who made a change, and from when
     The act that the tags name was the last act to change the occurrence. So it comes after the
     acts that only Cellar names, even if an earlier text includes it.
 
+    A cell or a row of a table takes no act from Cellar (tags-else-cellar). So this rule does not
+    apply to it.
+
     Example: The tagged act comes after an act that only Cellar names
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
       And the difference at the changed point 4.0.3
@@ -274,6 +361,7 @@ Feature: Who made a change, and from when
         | 15 March 2021    | replaced     | 2019/413 |
         | 31 December 2021 | replaced     | 2019/103 |
 
+  @revision-2
   Rule: modification-of-each-step · The modification of each step
     A sidenote names each act with what the act did to the occurrence in its step: its
     modification. The first item that applies to the step gives its modification:
@@ -283,6 +371,9 @@ Feature: Who made a change, and from when
     4. replaced or renumbered: another step, as the act's tag says
     5. amended: another step. The act inserted words in an occurrence that is still there, or
        deleted words from it.
+
+    The same applies to a cell and a row of a table. The first step of an inserted cell or row is
+    "inserted". The last step of a deleted cell or row is "deleted".
 
     Scenario Outline: <case>
       Given a difference where the later text <kind> the occurrence
@@ -303,6 +394,7 @@ Feature: Who made a change, and from when
         | A corrigendum corrected the occurrence                | changed  | a corrigendum | replaced   | only     | corrected    |
         | A corrigendum, even in the first step of an insertion | inserted | a corrigendum | inserted   | first    | corrected    |
 
+  @revision-2
   Rule: modification-without-an-act · The modification if the data names no act
     If the data names no act for a difference, the modification tells what happened to the
     occurrence:
@@ -311,6 +403,9 @@ Feature: Who made a change, and from when
     - Both texts have the occurrence, with different words: the modification is "amended".
 
     The sidenote that names the first version with the change uses the same word.
+
+    The same applies to a cell and a row of a table. An inserted row is "inserted" and a deleted
+    row is "deleted", also in an occurrence that both texts have.
 
     Scenario Outline: The later text <kind> the occurrence
       Given a difference where the later text <kind> the occurrence
@@ -349,6 +444,9 @@ Feature: Who made a change, and from when
     - a deletion or a repeal deleted it
     - an amendment amended it
 
+    A cell or a row of a table takes no act from Cellar (tags-else-cellar). So this rule does not
+    apply to it.
+
     Scenario Outline: Cellar's code <code>
       When Cellar types the amendment with the code <code>
       Then the modification is <modification>
@@ -373,6 +471,9 @@ Feature: Who made a change, and from when
     A consolidated text can still print an occurrence that an act deleted. For example, the texts
     of 2015/1998 from 2020 to 2021 print points 6.5.5 and 6.5.6, which 2017/815 deleted.
 
+    A cell or a row of a table takes no act from Cellar (tags-else-cellar). So this rule does not
+    apply to it.
+
     Example: A point that an act deleted takes no later amendment of the point around it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
       And the difference at the deleted point 6.5.5
@@ -380,3 +481,24 @@ Feature: Who made a change, and from when
       Then the sidenote shows these steps
         | text of     | modification | acts     |
         | 7 June 2017 | deleted      | 2017/815 |
+
+  Rule: the-same-cell-in-each-text · The same cell in each text
+    A difference between two texts that are not consecutive can show a cell that changed in more
+    than one step. To find the steps of a cell, the viewer finds the same cell in each pair of
+    consecutive texts:
+    - A row keeps its place, except for the rows that a step inserted or deleted before it.
+    - A cell keeps its column while its row has the same number of cells, also when the words of
+      the column change. An act that changes the words of a column does not take the earlier
+      changes from its cells.
+    - A cell that a step inserted in its row has no steps before that step.
+
+    Example: A cell keeps its place when a later text inserts rows above it
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 1 January 2016
+      And the difference at the changed annex I point 2.4.1
+      When the reader asks which acts made each cell and row
+      Then the cell in row 12, column 11 shows these steps
+        | text of      | modification | acts     |
+        | 5 March 2014 | replaced     | 136/2014 |
+      And row 8 shows these steps
+        | text of        | modification | acts     |
+        | 1 January 2016 | inserted     | 2016/427 |

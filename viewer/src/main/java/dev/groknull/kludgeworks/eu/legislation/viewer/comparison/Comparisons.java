@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -38,4 +39,14 @@ public interface Comparisons {
    */
   Map<String, Version> appeared(
       Timeline timeline, Map<Version, Text> texts, Version from, Version to, Set<String> eIds);
+
+  /**
+   * Returns the compact table-diff summaries of each consecutive pair of built texts between {@code
+   * from} and {@code to}, in chronological order. Pairs whose stored comparison has not been worked
+   * out yet are worked out and kept. Pairs where either text is missing are omitted.
+   */
+  default List<WhoMadeAChange.StepTables> tableSteps(
+      Timeline timeline, Map<Version, Text> texts, Version from, Version to) {
+    return List.of();
+  }
 }

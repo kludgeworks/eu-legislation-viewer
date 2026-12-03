@@ -94,11 +94,81 @@ final class ComponentFixtures {
             "In the Synopsis, which names the occurrence in its own column",
             attributed(Kind.CHANGED, replaced, applies),
             false),
+        sidenote(
+            "A table difference with per-cell and whole-row lines", tableAttributed(false), true),
+        sidenote("Prose and table changes together", tableAttributed(true), true),
         new Fixture(
             MODULE,
             "annexFold",
             "An annex that an act inserted whole",
             Map.of("shown", DifferencesView.Shown.alone(annex()), "page", PAGE)));
+  }
+
+  private static Attributed tableAttributed(boolean withProse) {
+    var step = step(Modification.REPLACED);
+    var applies = from(LocalDate.of(2026, 3, 22));
+    var diff =
+        new Difference(
+            "anx/pnt_8.1.2.3",
+            Kind.CHANGED,
+            new Sibling("anx/pnt_8.1.2.3", "point", "8.1.2.3"),
+            withProse
+                ? new Element(
+                    "occurrence",
+                    Map.of("eId", "anx/pnt_8.1.2.3"),
+                    List.of(
+                        new Element(
+                            "p",
+                            Map.of(),
+                            List.of(
+                                new Element(
+                                    "diff:ins",
+                                    Map.of(),
+                                    List.of(
+                                        new Element(
+                                            "t", Map.of("v", "Changed intro"), List.of(), "")),
+                                    "")),
+                            "")),
+                    "")
+                : new Element("occurrence", Map.of("eId", "anx/pnt_8.1.2.3"), List.of(), ""),
+            withProse ? 2 : 0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            List.of(),
+            List.of(),
+            List.of(),
+            null,
+            null);
+    return new Attributed(
+        diff,
+        Attribution.inSteps(List.of(step)),
+        List.of(applies),
+        null,
+        null,
+        List.of(
+            new Attributed.CellAttribution(
+                "t0-r2",
+                "t0-r2-c1",
+                "Ethephon",
+                Difference.CellChange.CELL,
+                Difference.Kind.CHANGED,
+                Attribution.inSteps(List.of(step)),
+                List.of(applies),
+                null,
+                null),
+            new Attributed.CellAttribution(
+                "t0-r3",
+                "t0-r3",
+                null,
+                Difference.CellChange.WHOLE_ROW,
+                Difference.Kind.INSERTED,
+                Attribution.inSteps(List.of(step)),
+                List.of(),
+                null,
+                null)));
   }
 
   private static Fixture controls(

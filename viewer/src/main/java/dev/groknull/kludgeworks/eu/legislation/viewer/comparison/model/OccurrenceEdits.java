@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.FigureComparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -17,8 +18,9 @@ import org.jspecify.annotations.Nullable;
  *     stood. It counts the edited words of the blocks and of the footnotes.
  * @param footnotes its footnotes, with their edits against the footnotes that it had, with the
  *     deleted footnotes where they stood. Null if the footnotes say the same.
+ * @param tables differing tables of the occurrence's own blocks, in order
  */
-record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes) {
+record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Table> tables) {
 
   /**
    * Returns how {@code to} differs from {@code from}. Returns null if the two occurrences say the
@@ -33,21 +35,73 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes) {
       return null;
     }
     var blocks = new Pieces.Shown();
-    for (var each : Pieces.differing(from.blocks(), to.blocks(), from.keys(), to.keys())) {
-      switch (each) {
-        case Pieces.Changed(int at, Element was, Element is) -> {
-          if (WhatCountsAsADifference.imageShowsBeforeAndAfter(was, is)
-              == FigureComparison.BEFORE_AND_AFTER) {
-            blocks.delete(at, WhatCountsAsADifference.whatTheEditsShow(was, null));
-            blocks.replace(at, WhatCountsAsADifference.whatTheEditsShow(null, is));
-          } else {
-            blocks.replace(at, WhatCountsAsADifference.whatTheEditsShow(was, is));
-          }
+    var tables = new ArrayList<Table>();
+    var before = from.blocks();
+    var after = to.blocks();
+    var differing = Pieces.differing(before, after, from.keys(), to.keys());
+    var grouped = Tables.groupByAt(differing);
+    var changes = grouped.changes();
+    var inserts = grouped.inserts();
+    var deletes = grouped.deletes();
+    int earlierTable = 0;
+    int laterTable = 0;
+    int b = 0;
+    for (int a = 0; a <= after.size(); a++) {
+      for (var _ : deletes.getOrDefault(a, List.of())) {
+        var was = before.get(b++);
+        if ("table".equals(was.name())) {
+          var diffed = Tables.deleted(earlierTable++, laterTable, was);
+          blocks.delete(a, diffed.edited());
+          tables.add(diffed.table());
+        } else {
+          blocks.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
         }
-        case Pieces.Inserted(int at, Element is) ->
-            blocks.replace(at, WhatCountsAsADifference.whatTheEditsShow(null, is));
-        case Pieces.Deleted(int at, Element was) ->
-            blocks.delete(at, WhatCountsAsADifference.whatTheEditsShow(was, null));
+      }
+      if (a == after.size()) {
+        break;
+      }
+      var is = after.get(a);
+      var ch = changes.get(a);
+      var ins = inserts.get(a);
+      if (ins != null) {
+        if ("table".equals(is.name())) {
+          var diffed = Tables.inserted(laterTable++, is);
+          blocks.replace(a, diffed.edited());
+          tables.add(diffed.table());
+        } else {
+          blocks.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+        }
+      } else if (ch != null) {
+        var was = before.get(b++);
+        if ("table".equals(was.name()) && "table".equals(is.name())) {
+          var diffed = Tables.diff(laterTable++, earlierTable++, was, is);
+          blocks.replace(a, diffed.edited());
+          tables.add(diffed.table());
+        } else if ("table".equals(was.name()) || "table".equals(is.name())) {
+          if ("table".equals(was.name())) {
+            var d = Tables.deleted(earlierTable++, laterTable, was);
+            blocks.delete(a, d.edited());
+          } else {
+            blocks.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
+          }
+          if ("table".equals(is.name())) {
+            var d = Tables.inserted(laterTable++, is);
+            blocks.replace(a, d.edited());
+            tables.add(d.table());
+          } else {
+            blocks.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+          }
+        } else if (WhatCountsAsADifference.imageShowsBeforeAndAfter(was, is)
+            == FigureComparison.BEFORE_AND_AFTER) {
+          blocks.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
+          blocks.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+        } else {
+          blocks.replace(a, WhatCountsAsADifference.whatTheEditsShow(was, is));
+        }
+      } else {
+        var was = before.get(b++);
+        if ("table".equals(was.name())) earlierTable++;
+        if ("table".equals(is.name())) laterTable++;
       }
     }
     @Nullable Element footnotes = null;
@@ -59,7 +113,7 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes) {
       footnotes = edited.element();
       blocks.count(edited);
     }
-    return new OccurrenceEdits(blocks, footnotes);
+    return new OccurrenceEdits(blocks, footnotes, tables);
   }
 
   /**

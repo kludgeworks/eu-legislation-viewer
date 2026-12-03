@@ -158,6 +158,7 @@ public class Types {
         .context(List.of())
         .tags(List.of())
         .earlierTags(List.of())
+        .tables(List.of())
         .build();
   }
 
