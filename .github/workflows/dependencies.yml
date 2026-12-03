@@ -88,3 +88,7 @@ jobs:
       title: ${{ matrix.title }}
       body: ${{ matrix.body }}
       artifact: ${{ format('dependency-update-{0}', strategy.job-index) }}
+    # The key is a secret of the kludgebot environment. The called workflow's jobs that are in that
+    # environment get it only if it is passed here, by its name
+    secrets:
+      KLUDGEBOT_PRIVATE_KEY: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
