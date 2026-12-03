@@ -116,6 +116,22 @@ public class ApplyingSteps {
     return String.join(", ", names) + " and " + last;
   }
 
+  @Then("{act} applies provisionally from {day}")
+  public void provisionally(ActIdentifier act, LocalDate day) {
+    assertThat(the.act().dates().datesOf(act))
+        .as(act.cited())
+        .anySatisfy(date -> {
+          assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
+          assertThat(date.date()).isEqualTo(day);
+          assertThat(date.provisional()).isTrue();
+        });
+  }
+
+  @Then("{act} has no date for a part")
+  public void noDateForAPart(ActIdentifier act) {
+    assertThat(the.act().dates().datesOf(act)).as(act.cited()).noneMatch(ActDate::forPart);
+  }
+
   @Then("{act} has a date for a part on {day}")
   public void forPart(ActIdentifier act, LocalDate day) {
     assertThat(the.act().dates().datesOf(act))

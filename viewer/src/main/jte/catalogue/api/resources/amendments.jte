@@ -41,6 +41,10 @@
         Member States apply a directive.</dd>
       <dt class="name">forPart</dt>
       <dd class="meaning">Whether it is for a part of the act only.</dd>
+      <dt class="name">provisional</dt>
+      <dd class="meaning">Whether the act applies provisionally from it, before it enters into force. For
+        example, an international agreement that applies from a day that a notice in the Official Journal
+        gives.</dd>
       <dt class="name">clause</dt>
       <dd class="meaning">What sets it, as the Publications Office writes it. For example, <span class="mono">DATPUB +20 V ART 2</span>.</dd>
       <dt class="name">source</dt>

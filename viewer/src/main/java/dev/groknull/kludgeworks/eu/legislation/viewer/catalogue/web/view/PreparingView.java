@@ -136,7 +136,10 @@ public record PreparingView(
     return known;
   }
 
-  /** Returns one date of the act: from when, for which part, and the provisions that set it. */
+  /**
+   * Returns one date of the act: from when, for which part or provisionally, and the provisions
+   * that set it.
+   */
   private static Message date(ActDate date) {
     var clause = date.clause();
     var day = date.date();
@@ -144,7 +147,12 @@ public record PreparingView(
         day != null
             ? Message.of("preparing.date.from").with(DAY, Dated.day(day, date.source()))
             : relative(clause);
-    var part = date.forPart() ? Message.of("preparing.date.part").with("when", when) : when;
+    var part =
+        date.forPart()
+            ? Message.of("preparing.date.part").with("when", when)
+            : date.provisional()
+                ? Message.of("preparing.date.provisional").with("when", when)
+                : when;
     var where =
         clause.provisions().stream()
             .map(ActDate.Provision::cited)

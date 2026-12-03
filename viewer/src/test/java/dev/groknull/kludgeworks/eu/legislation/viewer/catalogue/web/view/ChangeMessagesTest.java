@@ -78,9 +78,15 @@ class ChangeMessagesTest {
   void givesTheSourceOfEachDayThatCellarDidNotGiveAndTheClause() {
     var fromJournal =
         new ActDate(
-            FIRST, ActDate.Kind.ENTRY_INTO_FORCE, false, CLAUSE, ActDate.Source.CLAUSE_AND_JOURNAL);
+            FIRST,
+            ActDate.Kind.ENTRY_INTO_FORCE,
+            false,
+            false,
+            CLAUSE,
+            ActDate.Source.CLAUSE_AND_JOURNAL);
     var notConfirmed =
-        new ActDate(SECOND, ActDate.Kind.APPLICATION, true, CLAUSE, ActDate.Source.NOT_CONFIRMED);
+        new ActDate(
+            SECOND, ActDate.Kind.APPLICATION, true, false, CLAUSE, ActDate.Source.NOT_CONFIRMED);
     var parts =
         new Applying.FromMoreThanOneDay(
             List.of(new Applying.Start(FIRST, true, true), new Applying.Start(SECOND, false, true)),

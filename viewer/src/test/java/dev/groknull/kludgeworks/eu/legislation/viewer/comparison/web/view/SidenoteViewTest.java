@@ -93,9 +93,15 @@ class SidenoteViewTest {
             "DATPUB +1 V ART 2");
     var fromJournal =
         new ActDate(
-            day1, ActDate.Kind.ENTRY_INTO_FORCE, false, clause, ActDate.Source.CLAUSE_AND_JOURNAL);
+            day1,
+            ActDate.Kind.ENTRY_INTO_FORCE,
+            false,
+            false,
+            clause,
+            ActDate.Source.CLAUSE_AND_JOURNAL);
     var notConfirmed =
-        new ActDate(day2, ActDate.Kind.APPLICATION, true, clause, ActDate.Source.NOT_CONFIRMED);
+        new ActDate(
+            day2, ActDate.Kind.APPLICATION, true, false, clause, ActDate.Source.NOT_CONFIRMED);
 
     var oneDay =
         sidenote(
