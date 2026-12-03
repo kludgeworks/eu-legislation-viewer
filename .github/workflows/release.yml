@@ -207,6 +207,9 @@ jobs:
     needs: [prepare, manifest]
     runs-on: ubuntu-26.04
     timeout-minutes: 15
+    # The App's key is a secret of this environment, which only main may use: a workflow on another
+    # branch cannot read it
+    environment: kludgebot
     permissions:
       contents: read
     steps:

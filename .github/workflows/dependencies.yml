@@ -88,5 +88,3 @@ jobs:
       title: ${{ matrix.title }}
       body: ${{ matrix.body }}
       artifact: ${{ format('dependency-update-{0}', strategy.job-index) }}
-    secrets:
-      app_private_key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}

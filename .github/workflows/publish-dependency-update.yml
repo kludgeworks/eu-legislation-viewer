@@ -24,9 +24,6 @@ on:
       artifact:
         required: true
         type: string
-    secrets:
-      app_private_key:
-        required: true
 
 env:
   PYTHONDONTWRITEBYTECODE: "1"
@@ -146,6 +143,9 @@ jobs:
     if: failure() && fromJSON(inputs.changes)[0] != null
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+    # The App's key is a secret of this environment, which only main may use: a workflow on another
+    # branch cannot read it
+    environment: kludgebot
     permissions:
       contents: read
     steps:
@@ -172,7 +172,7 @@ jobs:
         with:
           # Public client ID from github.com/apps/kludgebot.
           client-id: Iv23liYVAElUC3TAzSSx
-          private-key: ${{ secrets.app_private_key }}
+          private-key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
           # Omit owner and repositories to scope the token to this repository.
           permission-issues: write
 
@@ -203,6 +203,9 @@ jobs:
     needs: apply
     runs-on: ubuntu-26.04
     timeout-minutes: 10
+    # The App's key is a secret of this environment, which only main may use: a workflow on another
+    # branch cannot read it
+    environment: kludgebot
     permissions:
       contents: read
     steps:
@@ -241,7 +244,7 @@ jobs:
         with:
           # Public client ID from github.com/apps/kludgebot.
           client-id: Iv23liYVAElUC3TAzSSx
-          private-key: ${{ secrets.app_private_key }}
+          private-key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
           # Omit owner and repositories to scope the token to this repository.
           permission-contents: write
           permission-pull-requests: write
@@ -293,7 +296,7 @@ jobs:
         with:
           # Public client ID from github.com/apps/kludgebot.
           client-id: Iv23liYVAElUC3TAzSSx
-          private-key: ${{ secrets.app_private_key }}
+          private-key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
           # Omit owner and repositories to scope the token to this repository.
           permission-issues: write
 
