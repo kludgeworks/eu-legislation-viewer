@@ -16,6 +16,6 @@
     "stylelint-plugin-logical-css": "2.1.1",
     "stylelint-plugin-use-baseline": "1.5.0",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }
