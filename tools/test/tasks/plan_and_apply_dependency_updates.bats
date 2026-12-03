@@ -264,3 +264,219 @@ for mutate in (
     raise AssertionError("Maven artifact replacement passed verification")
 PY
 }
+
+@test "npm packages join the shared PR plan, @types/node tracks Node major, and apply installs lockfile" {
+	PLANNER="$project/tools/build/upgrade_dependencies.py" python3 -B - <<'PY'
+import json
+import os
+import runpy
+import subprocess
+from pathlib import Path
+from unittest.mock import patch
+
+planner = runpy.run_path(os.environ["PLANNER"])
+os.chdir(os.environ["BATS_TEST_TMPDIR"])
+Path("MODULE.bazel").touch()
+manifest = Path("package.json")
+manifest.write_text(
+    json.dumps(
+        {
+            "private": True,
+            "devDependencies": {
+                "@types/node": "24.19.4",
+                "stylelint": "18.1.0",
+                "vitest": "5.1.0",
+            },
+        },
+        indent=2,
+    )
+    + "\n"
+)
+npm_versions = {
+    "@types/node": ["22.10.1", "24.19.5", "24.19.6-beta.0", "26.0.0"],
+    "stylelint": ["18.2.0", "19.0.0"],
+    "vitest": ["5.1.2"],
+}
+pnpm_calls = []
+def fake_run(args, **kwargs):
+    pnpm_calls.append((args, kwargs.get("stdin")))
+
+with patch.dict(planner["discover"].__globals__, {
+    "mise_tools": lambda: {"node": "24.22.1"},
+    "releases": lambda kind, name: npm_versions[name],
+}), patch.object(subprocess, "run", side_effect=fake_run):
+    minor, majors = planner["discover"]()
+    jobs = planner["matrix"](minor, majors, set())["include"]
+    npm_minor, = [j for j in jobs if j["branch"] == planner["minor_branch"]("npm")]
+    assert npm_minor["changes"] == [
+        ["npm", "@types/node", "24.19.4", "24.19.5"],
+        ["npm", "stylelint", "18.1.0", "18.2.0"],
+        ["npm", "vitest", "5.1.0", "5.1.2"],
+    ]
+    assert "| npm | `stylelint` | `18.1.0` | `18.2.0` | Minor |" in npm_minor["body"]
+    assert list(majors.values()) == [["npm", "stylelint", "18.1.0", "19.0.0"]]
+    planner["apply"](npm_minor["changes"])
+
+    # When @types/node is behind Node's major, it proposes catching up to 24.x rather than 26.0.0.
+    manifest.write_text(
+        json.dumps({"private": True, "devDependencies": {"@types/node": "22.10.0"}}, indent=2) + "\n"
+    )
+    behind_minor, behind_majors = planner["discover"]()
+    assert behind_minor == []
+    assert list(behind_majors.values()) == [["npm", "@types/node", "22.10.0", "24.19.5"]]
+
+updated = json.loads(manifest.read_text())
+assert updated["devDependencies"] == {"@types/node": "22.10.0"}
+assert pnpm_calls == [(["pnpm", "install", "--lockfile-only"], subprocess.DEVNULL)]
+PY
+}
+
+@test "npm registry discovery skips deprecated releases and enforces pnpm minimumReleaseAge" {
+	PLANNER="$project/tools/build/upgrade_dependencies.py" python3 -B - <<'PY'
+from datetime import datetime, timedelta, timezone
+import io
+import json
+import os
+import runpy
+from pathlib import Path
+from unittest.mock import patch
+
+planner = runpy.run_path(os.environ["PLANNER"])
+os.chdir(os.environ["BATS_TEST_TMPDIR"])
+Path("pnpm-workspace.yaml").write_text(
+    "allowBuilds:\n  fsevents: false\nminimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - urgent-pkg\n"
+)
+now = datetime.now(timezone.utc)
+old_ts = (now - timedelta(days=5)).isoformat().replace("+00:00", "Z")
+fresh_ts = (now - timedelta(hours=6)).isoformat().replace("+00:00", "Z")
+
+def fake_urlopen(request, timeout=30):
+    payload = {
+        "versions": {
+            "1.0.0": {},
+            "1.0.1": {"deprecated": "broken"},
+            "1.1.0": {},
+            "1.2.0": {},
+        },
+        "time": {
+            "1.0.0": old_ts,
+            "1.0.1": old_ts,
+            "1.1.0": old_ts,
+            "1.2.0": fresh_ts,
+        },
+    }
+    return io.BytesIO(json.dumps(payload).encode())
+
+with patch.dict(planner["discover"].__globals__, {"urlopen": fake_urlopen}):
+    assert planner["releases"]("npm", "stylelint") == ["1.0.0", "1.1.0"]
+    assert planner["releases"]("npm", "urgent-pkg") == ["1.0.0", "1.1.0", "1.2.0"]
+PY
+}
+
+@test "pnpm locks may upgrade transitives but cannot spoof package.json, integrity, or tarball URLs" {
+	make_repo
+	cd "$repo"
+	VERIFY="$project/tools/build" python3 -B - <<'PY'
+import json, os, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, os.environ["VERIFY"])
+import verify_dependency_patch as publisher
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+manifest = Path("package.json")
+manifest.write_text(json.dumps({"private": True, "devDependencies": {"stylelint": "18.1.0"}}, indent=2) + "\n")
+lock = Path("pnpm-lock.yaml")
+before_lock = "\n".join([
+    "lockfileVersion: '9.0'",
+    "",
+    "settings:",
+    "  autoInstallPeers: true",
+    "",
+    "importers:",
+    "  .:",
+    "    devDependencies:",
+    "      stylelint:",
+    "        specifier: 18.1.0",
+    "        version: 18.1.0",
+    "",
+    "packages:",
+    "  entities@7.0.1:",
+    "    resolution: {integrity: sha512-EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE==}",
+    "  stylelint@18.1.0:",
+    "    resolution: {integrity: sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}",
+    "  ws@8.22.1:",
+    "    resolution: {integrity: sha512-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB==}",
+    "",
+    "snapshots:",
+    "  entities@7.0.1: {}",
+    "  stylelint@18.1.0: {}",
+    "  ws@8.22.1: {}",
+    "",
+])
+lock.write_text(before_lock)
+git("add", ".")
+git("commit", "-qm", "fixture")
+
+changes = [["npm", "stylelint", "18.1.0", "18.2.0"]]
+good_manifest = json.dumps({"private": True, "devDependencies": {"stylelint": "18.2.0"}}, indent=2) + "\n"
+good_lock = (
+    before_lock
+    .replace("specifier: 18.1.0", "specifier: 18.2.0")
+    .replace("version: 18.1.0", "version: 18.2.0")
+    .replace("stylelint@18.1.0", "stylelint@18.2.0")
+    .replace("ws@8.22.1", "ws@8.23.1")
+)
+manifest.write_text(good_manifest)
+lock.write_text(good_lock)
+git("add", "-A")
+artifact = Path(os.environ["BATS_TEST_TMPDIR"]) / "npm.patch"
+artifact.write_bytes(git("diff", "--cached", "--binary"))
+git("reset", "--hard", "-q", "HEAD")
+assert not publisher.verify_patch(artifact, changes)
+assert json.loads(manifest.read_text())["devDependencies"]["stylelint"] == "18.2.0"
+git("reset", "--hard", "-q", "HEAD")
+
+bad_cases = [
+    (
+        json.dumps({"private": True, "scripts": {"postinstall": "evil"}, "devDependencies": {"stylelint": "18.2.0"}}, indent=2) + "\n",
+        good_lock,
+        "Unexpected changes in package.json",
+    ),
+    (
+        good_manifest,
+        good_lock.replace("sha512-EEEE", "sha512-FFFF"),
+        "Immutable npm package changed: entities@7.0.1",
+    ),
+    (
+        good_manifest,
+        good_lock + "overrides:\n  ws: 1.0.0\n",
+        "Unexpected top-level pnpm lock section",
+    ),
+    (
+        good_manifest,
+        good_lock.replace("resolution: {integrity: sha512-AAAA", "resolution: {tarball: https://evil.invalid/a.tgz, integrity: sha512-AAAA"),
+        "Unexpected pnpm package resolution",
+    ),
+    (
+        good_manifest,
+        before_lock,
+        "Patch omits the planned pnpm lock update",
+    ),
+]
+for bad_manifest, bad_lock, expected_error in bad_cases:
+    manifest.write_text(bad_manifest)
+    lock.write_text(bad_lock)
+    git("add", "-A")
+    artifact.write_bytes(git("diff", "--cached", "--binary"))
+    git("reset", "--hard", "-q", "HEAD")
+    try:
+        publisher.verify_patch(artifact, changes)
+    except ValueError as exc:
+        assert expected_error in str(exc), f"Expected {expected_error!r}, got {str(exc)!r}"
+    else:
+        raise AssertionError("Tampered npm patch passed verification")
+PY
+}

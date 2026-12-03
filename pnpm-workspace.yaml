@@ -2,3 +2,5 @@
 # The npm packages that may run install scripts. None needs to: fsevents ships built.
 allowBuilds:
   fsevents: false
+# Wait 3 days (4320 minutes) after release before installing newly published npm packages.
+minimumReleaseAge: 4320
