@@ -338,38 +338,54 @@ import io
 import json
 import os
 import runpy
-from pathlib import Path
+import subprocess
 from unittest.mock import patch
 
 planner = runpy.run_path(os.environ["PLANNER"])
 os.chdir(os.environ["BATS_TEST_TMPDIR"])
-Path("pnpm-workspace.yaml").write_text(
-    "allowBuilds:\n  fsevents: false\nminimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - urgent-pkg\n"
-)
 now = datetime.now(timezone.utc)
 old_ts = (now - timedelta(days=5)).isoformat().replace("+00:00", "Z")
 fresh_ts = (now - timedelta(hours=6)).isoformat().replace("+00:00", "Z")
+config_calls = []
+headers_seen = {}
+
+def fake_config(args, **kwargs):
+    assert args[:3] == ["pnpm", "config", "get"] and args[4:] == ["--json"]
+    config_calls.append(args[3])
+    return "4320\n" if args[3] == "minimumReleaseAge" else '["@types/*", "pinned-pkg@1.2.0"]\n'
 
 def fake_urlopen(request, timeout=30):
+    name = request.full_url.removeprefix("https://registry.npmjs.org/")
+    headers_seen[name] = dict(request.header_items())
     payload = {
         "versions": {
             "1.0.0": {},
             "1.0.1": {"deprecated": "broken"},
             "1.1.0": {},
             "1.2.0": {},
+            "1.3.0": {},
         },
         "time": {
             "1.0.0": old_ts,
             "1.0.1": old_ts,
             "1.1.0": old_ts,
             "1.2.0": fresh_ts,
+            "1.3.0": fresh_ts,
         },
     }
     return io.BytesIO(json.dumps(payload).encode())
 
-with patch.dict(planner["discover"].__globals__, {"urlopen": fake_urlopen}):
+with patch.dict(planner["discover"].__globals__, {"urlopen": fake_urlopen}), patch.object(
+    subprocess, "check_output", side_effect=fake_config
+):
     assert planner["releases"]("npm", "stylelint") == ["1.0.0", "1.1.0"]
-    assert planner["releases"]("npm", "urgent-pkg") == ["1.0.0", "1.1.0", "1.2.0"]
+    assert planner["releases"]("npm", "@types/node") == ["1.0.0", "1.1.0", "1.2.0", "1.3.0"]
+    assert planner["releases"]("npm", "pinned-pkg") == ["1.0.0", "1.1.0", "1.2.0"]
+
+assert config_calls == ["minimumReleaseAge", "minimumReleaseAgeExclude"]
+assert "Accept" not in headers_seen["stylelint"]
+assert "Accept" not in headers_seen["pinned-pkg"]
+assert headers_seen["@types/node"]["Accept"] == "application/vnd.npm.install-v1+json"
 PY
 }
 

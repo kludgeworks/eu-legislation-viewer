@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import time
+from fnmatch import fnmatchcase
 from functools import cache
 from pathlib import Path
 from urllib.parse import quote
@@ -129,29 +130,26 @@ def bazel_name(match):
     return match["module"] or match["maven"]
 
 
+@cache
 def npm_release_policy():
-    workspace = Path("pnpm-workspace.yaml")
-    if not workspace.is_file():
-        return 0, set()
-    minutes = 0
-    excluded = set()
-    in_exclude = False
-    for raw in workspace.read_text().splitlines():
-        stripped = raw.split("#", 1)[0].strip()
-        if not stripped:
-            continue
-        if in_exclude and raw.startswith((" ", "\t")) and stripped.startswith("- "):
-            excluded.add(stripped[2:].strip().strip("'\""))
-            continue
-        in_exclude = False
-        if stripped.startswith("minimumReleaseAge:"):
-            minutes = int(stripped.split(":", 1)[1].strip())
-        elif stripped == "minimumReleaseAgeExclude:":
-            in_exclude = True
-    return minutes, excluded
+    def config(key):
+        raw = subprocess.check_output(["pnpm", "config", "get", key, "--json"], text=True).strip()
+        return json.loads(raw) if raw else None
+
+    return (config("minimumReleaseAge") or 0), tuple(config("minimumReleaseAgeExclude") or ())
+
+
+def _release_age_excluded(name, version, patterns):
+    for pattern in patterns:
+        # Patterns with a version suffix match name@version; others match the package name.
+        target = f"{name}@{version}" if "@" in pattern.lstrip("@") else name
+        if fnmatchcase(target, pattern):
+            return True
+    return False
 
 
 def _released_before(timestamp, cutoff):
+    # Bazel's macOS bats sandbox runs /usr/bin/python3 (3.9), whose fromisoformat rejects "Z".
     return (
         bool(timestamp)
         and calendar.timegm(time.strptime(timestamp[:19], "%Y-%m-%dT%H:%M:%S")) <= cutoff
@@ -167,7 +165,9 @@ def releases(ecosystem, name):
         return result.splitlines()
     if ecosystem == "npm":
         min_age, excluded = npm_release_policy()
-        use_age = min_age > 0 and name not in excluded
+        name_patterns = [pattern for pattern in excluded if "@" not in pattern.lstrip("@")]
+        use_age = min_age > 0 and not _release_age_excluded(name, "", name_patterns)
+        # Abbreviated metadata (vnd.npm.install-v1+json) omits "time", so drop Accept when age is checked.
         headers = {} if use_age else {"Accept": "application/vnd.npm.install-v1+json"}
         url = f"https://registry.npmjs.org/{quote(name, safe='@/')}"
         request = Request(url, headers=headers)
@@ -180,7 +180,11 @@ def releases(ecosystem, name):
             version
             for version, details in metadata.get("versions", {}).items()
             if not details.get("deprecated")
-            and (cutoff is None or _released_before(times.get(version), cutoff))
+            and (
+                cutoff is None
+                or _release_age_excluded(name, version, excluded)
+                or _released_before(times.get(version), cutoff)
+            )
         ]
     if ":" in name:
         group, artifact = name.split(":")
