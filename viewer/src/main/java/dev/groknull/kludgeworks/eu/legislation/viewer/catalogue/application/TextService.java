@@ -42,6 +42,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -169,7 +170,15 @@ class TextService implements Texts {
     return tags;
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>It reads the texts, the preparation and its entries in one snapshot of the database. In
+   * separate snapshots, a text that fails between the reads shows as converting in a preparation
+   * that has settled with its failure.
+   */
   @Override
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public Preparation preparation(Act act, Language language) {
     var versions = versions(act, language);
     var celexes = versions.stream().map(Version::celex).toList();
