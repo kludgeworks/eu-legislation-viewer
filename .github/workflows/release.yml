@@ -55,14 +55,11 @@ jobs:
         run: |
           echo "Nothing to release: nothing changed since the latest release." >> "$GITHUB_STEP_SUMMARY"
 
-      # main's disk cache, which CI saves, and the remote cache to read: a release only reads it
+      # main's disk cache, which CI saves: a release only reads it
       - if: steps.prepare.outputs.tag != ''
         uses: ./.github/actions/bazel
         with:
           cache-save: false
-          remote-cache: ${{ vars.BAZEL_REMOTE_CACHE }}
-          tailscale-client-id: ${{ vars.TS_OIDC_CLIENT_ID }}
-          tailscale-audience: ${{ vars.TS_OIDC_AUDIENCE }}
 
       # every check on the prepared tree, but not hk's check of the pending migrations: they are
       # named released now, by a version not tagged yet. The next step checks them as released.
