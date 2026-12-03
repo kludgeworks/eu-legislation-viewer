@@ -425,7 +425,8 @@ class JooqActStore implements ActStore {
         clause.text(),
         date.forPart(),
         clause.setBy().stream().map(ActIdentifier::celex).toArray(String[]::new),
-        date.source());
+        date.source(),
+        date.provisional());
   }
 
   private static Act act(
@@ -468,6 +469,7 @@ class JooqActStore implements ActStore {
         date.getFallsOn(),
         date.getKind(),
         date.getForPart(),
+        date.getProvisional(),
         new Clause(
             date.getAnchor(),
             date.getDaysAfter(),

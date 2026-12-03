@@ -29,6 +29,12 @@ public final class Cited {
   /** A directive, by its number. For example, "Directive 2019/878". */
   private static final Pattern DIRECTIVE = Pattern.compile("Directive (\\d{4})/(\\d+)");
 
+  /**
+   * An international agreement, by its CELEX number, as the pages cite it. For example,
+   * 22026A00184.
+   */
+  private static final Pattern AGREEMENT = Pattern.compile("2\\d{4}A\\d{5}");
+
   /** A decision, by its number. For example, "Decision 2022/2319". */
   private static final Pattern DECISION = Pattern.compile("Decision (\\d{4})/(\\d+)");
 
@@ -39,9 +45,12 @@ public final class Cited {
 
   /**
    * Returns the act cited as {@code cited}: "2015/1998", "917/2004", "Directive 2002/73", "Decision
-   * 2022/2319" or "Corrigendum 1 to 2017/815".
+   * 2022/2319", "Corrigendum 1 to 2017/815" or the agreement "22026A00184".
    */
   public static ActIdentifier act(String cited) {
+    if (AGREEMENT.matcher(cited).matches()) {
+      return new ActIdentifier(cited);
+    }
     var decision = DECISION.matcher(cited);
     if (decision.matches()) {
       return new ActIdentifier(

@@ -139,6 +139,7 @@ final class ApiActResources {
    * @param date the day, or null where Cellar has a placeholder or an impossible date
    * @param kind {@code entry_into_force}, {@code application} or {@code taking_effect}
    * @param forPart whether it is for a part of the act only
+   * @param provisional whether the act applies provisionally from it, before it enters into force
    * @param clause what sets it, as Cellar writes it. For example, {@code DATPUB +20 V ART 2}.
    * @param source which source settled {@code date}: {@code cellar}, {@code clause_and_journal},
    *     {@code text} or {@code not_confirmed}
@@ -153,6 +154,7 @@ final class ApiActResources {
       @Nullable LocalDate date,
       String kind,
       boolean forPart,
+      boolean provisional,
       String clause,
       String source,
       List<ProvisionModel> provisions,
@@ -168,6 +170,7 @@ final class ApiActResources {
           date.date(),
           code(date.kind().name()),
           date.forPart(),
+          date.provisional(),
           clause.text(),
           code(date.source().name()),
           clause.provisions().stream().map(ProvisionModel::of).toList(),

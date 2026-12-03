@@ -22,7 +22,7 @@ public class CatalogueTypes {
       DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK);
 
   /** An act, as the rules cite it: "2015/1998", "Directive 2022/2556" … ({@link Cited}). */
-  @ParameterType("\\d{1,4}/\\d{1,4}|Directive \\d{4}/\\d+|Decision \\d{4}/\\d+")
+  @ParameterType("\\d{1,4}/\\d{1,4}|Directive \\d{4}/\\d+|Decision \\d{4}/\\d+|2\\d{4}A\\d{5}")
   public ActIdentifier act(String cited) {
     return Cited.act(cited);
   }

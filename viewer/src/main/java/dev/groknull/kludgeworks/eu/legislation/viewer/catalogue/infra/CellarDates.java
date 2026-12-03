@@ -69,6 +69,12 @@ final class CellarDates {
    */
   private static final int FIRST_YEAR = 1900;
 
+  /** The code after a type of date, for a date for a part of the act: {@code MA/PART}. */
+  private static final String PART = "PART";
+
+  /** The code after a type of date, for a date of provisional application: {@code MA/PROV}. */
+  private static final String PROVISIONAL = "PROV";
+
   /** The end of the name of Cellar's property for a date of transposition of a directive. */
   private static final String TRANSPOSITION = "directive_date_transposition";
 
@@ -267,9 +273,11 @@ final class CellarDates {
   }
 
   /**
-   * Reads one date. The known types are {@code EV}, {@code MA} and {@code PE}, each also with
-   * {@code /PART}. For any other type, it returns none. {@code amending} are the acts that amend
-   * the act of the date ({@link #clause}).
+   * Reads one date. The known types are {@code EV}, {@code MA} and {@code PE}. After the type,
+   * {@code /PART} means that the date is for a part of the act, and {@code /PROV} that the act
+   * applies provisionally from it (the authority table {@code fd_335}: "Partial application",
+   * "Provisional application"). For any other type, it returns none. {@code amending} are the acts
+   * that amend the act of the date ({@link #clause}).
    */
   @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-kind-of-a-date")
   static Optional<ActDate> date(
@@ -282,13 +290,23 @@ final class CellarDates {
           case "PE" -> Kind.TAKING_EFFECT;
           default -> null;
         };
-    if (kind == null) {
+    var suffix = split.length > 1 ? split[1] : "";
+    if (kind == null || !(suffix.isEmpty() || suffix.equals(PART) || suffix.equals(PROVISIONAL))) {
       return Optional.empty();
     }
     var text = CODE.matcher(comment).replaceAll("$1").strip();
     var forPart =
-        split.length > 1 || text.startsWith(split[0] + "/PART") || text.startsWith("/PART");
-    return Optional.of(new ActDate(day(value), kind, forPart, clause(text, amending)));
+        suffix.equals(PART)
+            || text.startsWith(split[0] + "/" + PART)
+            || text.startsWith("/" + PART);
+    return Optional.of(
+        new ActDate(
+            day(value),
+            kind,
+            forPart,
+            suffix.equals(PROVISIONAL),
+            clause(text, amending),
+            ActDate.Source.CELLAR));
   }
 
   /**
