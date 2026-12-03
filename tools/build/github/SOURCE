@@ -1,0 +1,5 @@
+https://github.com/github/rest-api-description/blob/main/descriptions-next/api.github.com/dereferenced/api.github.com.deref.json
+OpenAPI 3.1.0, description version 1.1.4, read on 2026-12-03. The schema is the request body of
+"Create a repository ruleset":
+
+jq '.paths["/repos/{owner}/{repo}/rulesets"].post.requestBody.content["application/json"].schema' api.github.com.deref.json

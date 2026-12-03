@@ -93,3 +93,8 @@ load_discard() {
 	# shellcheck source=/dev/null # the task itself, checked on its own
 	source "$project/tools/tasks/release/discard.bash"
 }
+
+load_rulesets_apply() {
+	# shellcheck source=/dev/null # the task itself, checked on its own
+	REPO_ROOT="$repo" source "$project/tools/tasks/rulesets/apply.bash"
+}

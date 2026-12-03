@@ -109,3 +109,14 @@ bats_test(
         "//tools/build:verify_dependency_patch.py",
     ],
 )
+
+bats_test(
+    name = "rulesets_apply",
+    size = "small",
+    srcs = ["rulesets_apply.bats"],
+    data = [
+        "test_helper.bash",
+        "//tools/lib:ui.bash",
+        "//tools/tasks:rulesets/apply.bash",
+    ],
+)

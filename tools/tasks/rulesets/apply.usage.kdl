@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: MIT
+// apply.bash's arguments and help (mise run rulesets:apply --help). mise rewraps the help to
+// the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+
+long_about """
+    Make the repository's rulesets on GitHub those of .github/rulesets. The Rulesets workflow runs it, with the token of the GitHub App (kludgebot), when a ruleset changes on main.
+
+    A file is one ruleset, as GitHub's API takes it and as the repository's settings export it. For each file it:
+
+    1. finds the ruleset on GitHub that has the file's name
+    2. updates that ruleset, or creates one if no ruleset has the name
+
+    It deletes no ruleset. It warns of a ruleset on GitHub that has no file.
+
+    To rename a ruleset, change its name on GitHub first, then in its file: a new name makes a new ruleset.
+    """
+
+after_long_help "GH_TOKEN must be a token that may administer the repository: the App's, with the Administration permission."
+
+flag "--repo <repo>" env="GH_REPO" required=#true help="The GitHub repository: kludgeworks/eu-legislation-viewer"
+flag "--dir <dir>" default=".github/rulesets" help="The directory of the rulesets"
+
+example "mise run rulesets:apply --repo kludgeworks/eu-legislation-viewer" header="Apply the rulesets" help="As the Rulesets workflow does"

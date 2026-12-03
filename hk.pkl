@@ -16,7 +16,7 @@ local raw =
     "**/xslt/subdivision.rdf",
   )
 // vendored W3C schemas, under the W3C licence; patches, whose context lines must match exactly; the
-// licence texts, as SPDX publishes them; vale-ste's style for Vale
+// licence texts, as SPDX publishes them; vale-ste's style for Vale; GitHub's schema of a ruleset
 local vendored =
   List(
     "libs/formex-converter/src/test/resources/mathml3/**",
@@ -24,6 +24,7 @@ local vendored =
     "**/*.patch",
     "LICENSES/**",
     "tools/vale/styles/ste/**",
+    "tools/build/github/ruleset.schema.json",
   )
 // written by tools, never edited by hand: the Maven lock file (bazel run @maven//:pin), the
 // converter's expected output (mise run expected), the pipx tools' dependency locks (mise lock)
@@ -135,6 +136,15 @@ local linters = new Mapping<String, Step> {
     glob = List("**/*.usage.kdl")
     check =
       "status=0; for file in {{files}}; do usage lint -W \"$file\" || status=1; done; exit $status"
+  }
+  // the repository's rulesets, against GitHub's schema of a ruleset (see its SOURCE). The schema knows
+  // the types of rule and their parameters. GitHub checks the rest when the Rulesets workflow applies
+  // a ruleset: the id of an App, the name of a status check
+  ["rulesets"] = new Step {
+    glob = List(".github/rulesets/*.json")
+    batch = true
+    check =
+      "jsonschema validate --default-dialect https://json-schema.org/draft/2020-12/schema tools/build/github/ruleset.schema.json {{files}}"
   }
   ["jactionlint"] = Builtins.jactionlint
   ["pinact"] = Builtins.pinact

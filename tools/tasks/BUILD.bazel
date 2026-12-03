@@ -11,6 +11,7 @@ exports_files(
         "release/notes.bash",
         "release/prepare.bash",
         "release/publish.bash",
+        "rulesets/apply.bash",
     ],
     visibility = ["//tools/test/tasks:__pkg__"],
 )

@@ -14,7 +14,8 @@ SPDX-FileCopyrightText = "The Project Contributors"
 
 # Ours, without room for a header: versions, lock files, the source notes of the recorded files, the
 # viewer's icons, the API's documentation and REST Docs' templates of its examples, which a page
-# shows as they are, and the JSON Schema of its text, which JSON has no comment for
+# shows as they are, and the JSON Schema of its text and the repository's rulesets, which JSON has
+# no comment for
 [[annotations]]
 path = [
   ".bazelversion",
@@ -35,6 +36,7 @@ path = [
   "viewer/src/main/resources/api/**",
   "viewer/src/main/resources/static/api/schemas/**/*.schema.json",
   "viewer/src/test/resources/restdocs/**/*.snippet",
+  ".github/rulesets/*.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The Project Contributors"
@@ -97,6 +99,13 @@ path = "libs/formex-converter/src/test/resources/mathml3/*.xsd"
 precedence = "override"
 SPDX-FileCopyrightText = "World Wide Web Consortium"
 SPDX-License-Identifier = "W3C-20150513"
+
+# GitHub's schema of a ruleset, from its OpenAPI description, unchanged (see its SOURCE)
+[[annotations]]
+path = "tools/build/github/ruleset.schema.json"
+precedence = "override"
+SPDX-FileCopyrightText = "GitHub"
+SPDX-License-Identifier = "MIT"
 
 # Our patch to xslt-quality (github.com/mricaud/xslt-quality), which carries its context lines
 [[annotations]]

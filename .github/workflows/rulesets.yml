@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: MIT
+name: Rulesets
+
+# Makes the repository's rulesets on GitHub those of .github/rulesets (mise run rulesets:apply). A
+# ruleset changes as every file does: in a pull request, where hk checks it against GitHub's schema
+# of a ruleset. This applies it once it is on main. Started by hand (the Actions tab) on main, it
+# applies them all again: the first time, and after a change made in the repository's settings.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/rulesets/**'
+      - '.github/workflows/rulesets.yml'
+      - 'tools/tasks/rulesets/**'
+  workflow_dispatch:
+
+permissions: {}
+
+# One run at a time, each to its end: a run that is cancelled could leave some rulesets applied
+concurrency:
+  group: rulesets
+  cancel-in-progress: false
+
+env:
+  # The mise every job runs, the one mise.toml's min_version asks of everyone: mise-action
+  # otherwise takes the newest, whose lockfile may differ from the one committed
+  MISE_VERSION: 2026.11.6
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    # The App's key is a secret of this environment, which only main may use: a workflow on another
+    # branch cannot read it
+    environment: kludgebot
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install: false
+          cache: false
+
+      - name: Mint Kludgebot token to administer the repository's rulesets
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          # Public client ID from github.com/apps/kludgebot.
+          client-id: Iv23liYVAElUC3TAzSSx
+          private-key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
+          # Omit owner and repositories to scope the token to this repository.
+          permission-administration: write
+
+      - env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        run: mise run rulesets:apply
