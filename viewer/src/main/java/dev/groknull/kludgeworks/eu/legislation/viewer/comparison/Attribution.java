@@ -53,8 +53,9 @@ public record Attribution(
    * includes, and what the first of them did.
    *
    * @param version the version whose text first includes the acts of the step
-   * @param acts the acts, in the order that the version lists them. Two or more acts in one step
-   *     changed the occurrence together, with one wording.
+   * @param acts the acts, in the order that the version lists them. Where they tag the same
+   *     occurrence or the same cell, they changed it together (acts-changed-together). In the line
+   *     of an occurrence with tables, the acts of one step can each have changed a different cell.
    * @param modification what the acts of the step did to the occurrence
    * @param forPart the acts of the step that an earlier text included already. A part of each
    *     applies in the step.

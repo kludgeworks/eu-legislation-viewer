@@ -363,10 +363,14 @@ public record Difference(
    * Compact summary of the differing tables of one occurrence in a comparison, kept separately from
    * the full shown occurrences so step attribution can trace cell positions across steps without
    * deserializing the whole comparison.
+   *
+   * @param tags the tags of the occurrence outside its tables, or else those of the nearest
+   *     occurrence around it: a cell without tags of its own falls back to them
    */
   @ValueObject
-  public record OccurrenceTables(String eId, Kind kind, List<Table> tables) {
+  public record OccurrenceTables(String eId, Kind kind, List<Tag> tags, List<Table> tables) {
     public OccurrenceTables {
+      tags = List.copyOf(tags);
       tables = List.copyOf(tables);
     }
   }

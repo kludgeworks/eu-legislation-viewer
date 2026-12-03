@@ -39,7 +39,7 @@ public record Comparison(
   public List<Difference.OccurrenceTables> tables() {
     return differences.stream()
         .filter(d -> !d.tables().isEmpty())
-        .map(d -> new Difference.OccurrenceTables(d.eId(), d.kind(), d.tables()))
+        .map(d -> new Difference.OccurrenceTables(d.eId(), d.kind(), d.tags(), d.tables()))
         .toList();
   }
 

@@ -77,11 +77,12 @@
     }
 
     .cell-note {
-      border-radius: var(--radius-xs);
+      border-radius: var(--radius-s);
     }
 
-    .cell-note.is-highlighted {
-      outline: var(--border-medium) solid var(--accent-line);
+    /* The pointer or the focus is on the line or on its cell (js/sidenotes.js). */
+    .cell-note:is(.is-pointed, .is-focused) {
+      outline: var(--border-medium) solid var(--accent);
       outline-offset: var(--space-1);
     }
   }

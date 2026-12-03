@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link;
@@ -20,6 +21,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -79,6 +81,9 @@ public record SidenoteView(
     @Nullable Message prospective,
     List<CellNote> cells) {
 
+  /** Up to this many cells, a line of a table names their columns. */
+  private static final int NAMED = 3;
+
   private static final String ACT = "act";
   private static final String ACTS = "acts";
   private static final String DAY = "day";
@@ -98,21 +103,31 @@ public record SidenoteView(
   /**
    * One per-cell or per-row table sidenote line.
    *
-   * @param cellId shared-text cell or row id matching {@code data-cell}
+   * @param cellIds the shared-text cell or row ids of the line, each matching a {@code data-cell}.
+   *     Cells and rows whose lines say the same thing share one line.
    * @param made the column-prefixed or act-only message (with EUR-Lex act links)
    * @param dates applicability date lines for this cell or row
    * @param published hover tooltip showing Official Journal references of its acts
    * @param prospective prospective-change note if the cell does not apply yet
    */
   public record CellNote(
-      String cellId,
+      List<String> cellIds,
       Message made,
       List<Message> dates,
       @Nullable String published,
       @Nullable Message prospective) {
     public CellNote {
+      cellIds = List.copyOf(cellIds);
       dates = List.copyOf(dates);
     }
+  }
+
+  /**
+   * Returns whether a change of the difference does not apply on the later day of the comparison
+   * yet: in the difference, or in one of its cells or rows. The sidenote then has the amber bar.
+   */
+  public boolean warns() {
+    return prospective != null || cells.stream().anyMatch(cell -> cell.prospective() != null);
   }
 
   public SidenoteView {
@@ -146,7 +161,14 @@ public record SidenoteView(
       Language language) {
     var cells = cellNotes(act, attributed, only, today, language);
     if (!cells.isEmpty() && !attributed.difference().proseEdited()) {
-      return new SidenoteView(null, attributed.attribution(), List.of(), null, null, cells);
+      // The cell lines say which change does not apply yet. The top line says it only where no
+      // cell line does.
+      var notApplying = attributed.notApplying();
+      var prospective =
+          notApplying == null || cells.stream().anyMatch(cell -> cell.prospective() != null)
+              ? null
+              : prospectiveMessage(act, notApplying, today);
+      return new SidenoteView(null, attributed.attribution(), List.of(), null, prospective, cells);
     }
     var entry =
         entry(
@@ -193,37 +215,124 @@ public record SidenoteView(
           .computeIfAbsent(cell.rowId(), _ -> new LinkedHashSet<>())
           .addAll(cell.attribution().acts());
     }
-    var modWithoutAct = attributed.difference().modificationWithoutAnAct();
-    var out = new ArrayList<CellNote>(attributed.cells().size());
+    var lines = new LinkedHashMap<Line, Places>();
     for (var cell : attributed.cells()) {
       boolean withColumn =
           cell.column() != null
               && (cell.change() == Difference.CellChange.CELL
                   || (cell.change() == Difference.CellChange.VALUE
                       && actsByRow.getOrDefault(cell.rowId(), Set.of()).size() > 1));
-      var entry =
-          entry(
-              act,
-              cell.attribution(),
-              cell.applies(),
-              cell.appeared(),
-              modWithoutAct,
-              only,
-              language,
-              Form.PLAIN,
-              !withColumn);
-      Message line =
-          withColumn
-              ? Message.of("sidenote.cell")
-                  .with(COLUMN, Objects.requireNonNull(cell.column()))
-                  .with(MADE, entry.made())
-              : entry.made();
+      var entry = cellEntry(act, cell, only, language, true);
       var notApplying = cell.notApplying();
       var prospective = notApplying == null ? null : prospectiveMessage(act, notApplying, today);
-      out.add(new CellNote(cell.cellId(), line, entry.dates(), entry.published(), prospective));
+      // A plain line names only the acts. So the same acts in the same steps say the same thing,
+      // whatever each act did. A line with no act known says what happened: all of it must match.
+      Object who =
+          cell.attribution().steps().isEmpty() || cell.appeared() != null
+              ? entry.made()
+              : cell.attribution().steps().stream().map(Attribution.Step::acts).toList();
+      lines
+          .computeIfAbsent(
+              new Line(who, entry.dates(), entry.published(), prospective),
+              _ ->
+                  new Places(
+                      entry.made(),
+                      cellEntry(act, cell, only, language, false).made(),
+                      new ArrayList<>()))
+          .places()
+          .add(
+              new Place(
+                  cell.cellId(), cell.kind(), cell.change(), withColumn ? cell.column() : null));
     }
+    var out = new ArrayList<CellNote>(lines.size());
+    lines.forEach((line, places) ->
+        out.add(
+            new CellNote(
+                places.places().stream().map(Place::cellId).toList(),
+                places.said(),
+                line.dates(),
+                line.published(),
+                line.prospective())));
     return List.copyOf(out);
   }
+
+  private static Entry cellEntry(
+      Act act,
+      Attributed.CellAttribution cell,
+      @Nullable ActIdentifier only,
+      Language language,
+      boolean capitalized) {
+    return entry(
+        act,
+        cell.attribution(),
+        cell.applies(),
+        cell.appeared(),
+        WhoMadeAChange.modificationWithoutAnAct(cell.kind()),
+        only,
+        language,
+        Form.PLAIN,
+        capitalized);
+  }
+
+  /**
+   * What a line of a table says: who made the change, from when it applies, and whether it does not
+   * apply yet. The cells and rows of one difference whose lines say the same share one line.
+   */
+  private record Line(
+      Object who, List<Message> dates, @Nullable String published, @Nullable Message prospective) {}
+
+  /**
+   * The cells and rows of one line.
+   *
+   * @param made who made them, at the start of the line
+   * @param madeAfter who made them, after the names of the columns
+   */
+  private record Places(Message made, Message madeAfter, List<Place> places) {
+
+    /**
+     * Returns the words of the line. One place says who made it, after the name of its column if it
+     * has one. Up to {@value SidenoteView#NAMED} cells, each in a different column, say the names
+     * of their columns. More places, or rows, say how many of each changed.
+     */
+    Message said() {
+      var columns = places.stream().map(Place::column).filter(Objects::nonNull).distinct().toList();
+      if (columns.size() == places.size() && columns.size() <= NAMED) {
+        return Message.of("sidenote.cell")
+            .with(COLUMN, String.join(", ", columns))
+            .with(MADE, madeAfter);
+      }
+      if (places.size() == 1) {
+        return made;
+      }
+      var counted =
+          places.stream()
+              .collect(
+                  Collectors.groupingBy(
+                      place ->
+                          new Counted(
+                              place.kind(), place.change() == Difference.CellChange.WHOLE_ROW),
+                      LinkedHashMap::new,
+                      Collectors.counting()))
+              .entrySet()
+              .stream()
+              .map(count ->
+                  Message.of(
+                          count.getKey().row() ? "sidenote.places.rows" : "sidenote.places.cells")
+                      .with("count", count.getValue())
+                      .with("kind", count.getKey().kind()))
+              .reduce((before, next) ->
+                  Message.of("sidenote.places.and").with("before", before).with("next", next))
+              .orElseThrow();
+      return Message.of("sidenote.cells").with("places", counted).with(MADE, made);
+    }
+  }
+
+  /** One cell or row of a line, and the name of its column if the line names it. */
+  private record Place(
+      String cellId, Difference.Kind kind, Difference.CellChange change, @Nullable String column) {}
+
+  /** What a line counts: rows or cells, and what happened to them. */
+  private record Counted(Difference.Kind kind, boolean row) {}
 
   private record Entry(
       Message made, Attribution attribution, List<Message> dates, @Nullable String published) {}
@@ -437,7 +546,8 @@ public record SidenoteView(
   /**
    * Returns the clause that sets the dates of an act, linked to EUR-Lex, with the later acts that
    * amended it and those that set the day that it left to them. Returns empty where the data names
-   * no provision. For example, "Article 2 of 2019/103, as amended by 2020/910".
+   * no provision. For example, "Article 2 of 2019/103, as amended by 2020/910". The link opens the
+   * act at its first provision.
    */
   private static Optional<Message> clause(
       Act act, Applicability.Applies applies, Language language) {
@@ -450,7 +560,7 @@ public record SidenoteView(
             .with(
                 CLAUSE,
                 Link.saying(
-                        act.eurLex(amending, language).toString(),
+                        act.eurLex(amending, language, applies.clause().getFirst()).toString(),
                         Message.of(CLAUSE)
                             .with(
                                 "provisions",

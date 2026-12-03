@@ -131,8 +131,8 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
             .parent(is.parent())
             .list(is.list())
             .section(is.section())
-            .tags(Tags.of(is, after))
-            .earlierTags(Tags.of(was, before))
+            .tags(Tags.of(is, after, !editing.tables().isEmpty()))
+            .earlierTags(Tags.of(was, before, !editing.tables().isEmpty()))
             .tables(editing.tables());
     var node = ComparedOccurrence.of(is, false, difference, editing, occurrences);
     difference.shown(ShownOccurrence.of(node, false));

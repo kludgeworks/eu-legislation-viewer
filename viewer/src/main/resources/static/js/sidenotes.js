@@ -60,7 +60,9 @@ export class SharedDates extends HTMLElement {
     if (!details?.open || !dates || details.querySelector(".applies")) {
       return;
     }
-    details.append(...Array.from(dates.childNodes, (node) => node.cloneNode(true)));
+    details.append(
+      ...Array.from(dates.childNodes, (node) => node.cloneNode(true)),
+    );
   }
 }
 
@@ -71,7 +73,13 @@ if (!customElements.get("shared-dates")) {
   customElements.define("shared-dates", SharedDates);
 }
 
-const HIGHLIGHT = "is-highlighted";
+/**
+ * The classes of a pair of a cell and its sidenote line: one while the pointer is on the pair, and
+ * one while the act link of the line has the focus. Each has its own class, so that the pointer
+ * that leaves the pair does not remove the highlight that the focus gives, and the reverse.
+ */
+const POINTED = "is-pointed";
+const FOCUSED = "is-focused";
 
 /**
  * Resolves the active `data-cell` identifier within `scope` for a hovered or focused element.
@@ -97,7 +105,7 @@ const activeCell = (scope, target) => {
   if (holder.closest(".sidenote")) {
     return id;
   }
-  if (scope.querySelector(`.sidenote [data-cell="${CSS.escape(id)}"]`)) {
+  if (scope.querySelector(`.sidenote [data-cell~="${CSS.escape(id)}"]`)) {
     return id;
   }
   const row = holder.parentElement?.closest("tr[data-cell]");
@@ -108,19 +116,23 @@ const activeCell = (scope, target) => {
 };
 
 /**
- * Toggles paired highlight on every element matching `cellId` within `scope`.
+ * Toggles `kind`, the class of a highlight, on each element within `scope` that has one of the ids
+ * of `cellIds`. A sidenote line can name many cells and rows: its `data-cell` is a list of ids,
+ * separated by spaces. A cell has one id, and the line that names it has the same highlight.
  *
  * @param {Element} scope
- * @param {string | null} cellId
+ * @param {string | null} cellIds
+ * @param {string} kind
  * @param {boolean} on
  */
-const setHighlight = (scope, cellId, on) => {
-  if (!cellId) {
+const setHighlight = (scope, cellIds, kind, on) => {
+  if (!cellIds) {
     return;
   }
-  const selector = `[data-cell="${CSS.escape(cellId)}"]`;
-  for (const el of scope.querySelectorAll(selector)) {
-    el.classList.toggle(HIGHLIGHT, on);
+  for (const id of cellIds.split(" ").filter(Boolean)) {
+    for (const el of scope.querySelectorAll(`[data-cell~="${CSS.escape(id)}"]`)) {
+      el.classList.toggle(kind, on);
+    }
   }
 };
 
@@ -134,7 +146,7 @@ const onOver = (event) => {
   if (!scope) {
     return;
   }
-  setHighlight(scope, activeCell(scope, target), true);
+  setHighlight(scope, activeCell(scope, target), POINTED, true);
 };
 
 /** @param {Event} event */
@@ -153,7 +165,7 @@ const onOut = (event) => {
   const cellId = activeCell(scope, target);
   const next = activeCell(scope, event.relatedTarget);
   if (cellId && cellId !== next) {
-    setHighlight(scope, cellId, false);
+    setHighlight(scope, cellId, POINTED, false);
   }
 };
 
@@ -166,7 +178,7 @@ const onFocusIn = (event) => {
   const note = target.closest(".sidenote [data-cell]");
   const scope = note?.closest(".difference, .ledger-row");
   if (note instanceof HTMLElement && scope && note.dataset.cell) {
-    setHighlight(scope, note.dataset.cell, true);
+    setHighlight(scope, note.dataset.cell, FOCUSED, true);
   }
 };
 
@@ -186,7 +198,7 @@ const onFocusOut = (event) => {
     if (related instanceof Element && note.contains(related)) {
       return;
     }
-    setHighlight(scope, note.dataset.cell, false);
+    setHighlight(scope, note.dataset.cell, FOCUSED, false);
   }
 };
 

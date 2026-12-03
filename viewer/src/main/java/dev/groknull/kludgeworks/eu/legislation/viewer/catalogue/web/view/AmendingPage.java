@@ -178,26 +178,15 @@ public record AmendingPage(
                   set.dates().stream()
                       .flatMap(date -> date.clause().provisions().stream())
                       .filter(each -> each.type() == ActDate.Provision.Type.ARTICLE)
-                      .filter(each -> !article(each).isEmpty())
                       .findFirst()
                       .map(each ->
                           new Clause(
                               Message.of("amending.clause").with("provision", each.cited()),
-                              act.eurLex(amending, language) + "#art_" + article(each)));
+                              act.eurLex(amending, language, each).toString()));
               case Applying.From _, Applying.FromMoreThanOneDay _, Applying.InForce _ ->
                   Optional.<Clause>empty();
             })
         .orElse(null);
-  }
-
-  /** Returns the number of the article of {@code provision}: 2 for Article 2.2(f). */
-  private static String article(ActDate.Provision provision) {
-    var number = provision.number() == null ? "" : provision.number();
-    var end = 0;
-    while (end < number.length() && Character.isDigit(number.charAt(end))) {
-      end++;
-    }
-    return number.substring(0, end);
   }
 
   /** Returns the label of the group of the changes that apply from {@code from}. */

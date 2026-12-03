@@ -114,8 +114,11 @@
       margin-block-start: var(--space-3);
     }
 
-    .table .is-highlighted {
-      outline: var(--border-medium) solid var(--accent-line);
+    /* The cell or the row of a sidenote line that the pointer or the focus is on
+     * (js/sidenotes.js). */
+    .is-pointed,
+    .is-focused {
+      outline: var(--border-medium) solid var(--accent);
       outline-offset: calc(-1 * var(--border-medium));
     }
 

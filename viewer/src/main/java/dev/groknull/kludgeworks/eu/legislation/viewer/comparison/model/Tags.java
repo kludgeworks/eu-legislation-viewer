@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
@@ -34,8 +36,22 @@ final class Tags {
    * in {@code in}.
    */
   static List<Tag> of(Occurrence occurrence, Occurrences occurrences) {
+    return of(occurrence, occurrences, false);
+  }
+
+  /**
+   * Returns the tags of {@code occurrence}, in {@code occurrences}, as {@link #of(Occurrence,
+   * Occurrences)} does. If {@code outsideTables} is true, the tags in its tables are not its own:
+   * the cells and the rows of a table that differs have their own tags ({@link
+   * WhoMadeAChange#tagsOfAnOccurrence}).
+   */
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "amendments-around-and-inside",
+      revision = 2)
+  static List<Tag> of(Occurrence occurrence, Occurrences occurrences, boolean outsideTables) {
     var own = new LinkedHashSet<Tag>();
-    collect(occurrence.element(), own);
+    collect(occurrence.element(), own, outsideTables);
     var around = new ArrayList<List<Tag>>();
     for (var at = occurrence.parent(); at != null; ) {
       var enclosing = occurrences.get(at);
@@ -84,9 +100,9 @@ final class Tags {
     return List.copyOf(found);
   }
 
-  private static void collect(Element element, Set<Tag> found) {
+  private static void collect(Element element, Set<Tag> found, boolean outsideTables) {
     for (var child : element.children()) {
-      if (Occurrences.eId(child) != null) {
+      if (Occurrences.eId(child) != null || (outsideTables && "table".equals(child.name()))) {
         continue;
       }
       var act = child.attribute("amendingAct");
@@ -94,7 +110,7 @@ final class Tags {
       if (act != null && modification != null) {
         found.add(new Tag(act, Modification.of(modification), null));
       }
-      collect(child, found);
+      collect(child, found, outsideTables);
     }
   }
 }

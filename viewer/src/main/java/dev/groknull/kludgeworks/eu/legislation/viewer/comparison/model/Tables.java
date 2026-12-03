@@ -34,7 +34,8 @@ final class Tables {
     var laterHeaders = HeaderGrid.resolve(is);
     var walker = new DiffWalker(tableIndex, earlierTableIndex, earlierHeaders, laterHeaders);
     var edited = walker.diffContainer(was, is);
-    var table = new Table(tableIndex, earlierTableIndex, -1, ownTags(is), List.copyOf(walker.rows));
+    var table =
+        new Table(tableIndex, earlierTableIndex, -1, tableTags(is), List.copyOf(walker.rows));
     return new Diffed(edited, table);
   }
 
@@ -44,7 +45,7 @@ final class Tables {
     var rows = new ArrayList<TableRow>();
     var stamped = stampWholeTable(is, tableIndex, false, -1, headers, rows);
     var edited = WhatCountsAsADifference.whatTheEditsShow(null, stamped);
-    return new Diffed(edited, new Table(tableIndex, -1, -1, ownTags(is), rows));
+    return new Diffed(edited, new Table(tableIndex, -1, -1, tableTags(is), rows));
   }
 
   /** Marks a deleted whole table in {@code was}, recording all non-header rows as deleted. */
@@ -53,7 +54,8 @@ final class Tables {
     var rows = new ArrayList<TableRow>();
     var stamped = stampWholeTable(was, earlierTableIndex, true, standingBefore, headers, rows);
     var edited = WhatCountsAsADifference.whatTheEditsShow(stamped, null);
-    return new Diffed(edited, new Table(-1, earlierTableIndex, standingBefore, ownTags(was), rows));
+    return new Diffed(
+        edited, new Table(-1, earlierTableIndex, standingBefore, tableTags(was), rows));
   }
 
   private static Element stampWholeTable(
@@ -305,6 +307,9 @@ final class Tables {
       int rLater = laterRow++;
       var before = wasRow.children();
       var after = isRow.children();
+      if (countCells(before, 0, before.size()) == countCells(after, 0, after.size())) {
+        return changedCellsInPlace(wasRow, isRow, rEarlier, rLater);
+      }
       var differing = Pieces.differing(before, after, keys(before), keys(after));
       var byAt = groupByAt(differing);
       var shown = new Pieces.Shown();
@@ -372,29 +377,7 @@ final class Tables {
           int bi = b++;
           var was = before.get(bi);
           if (isCell(was) && isCell(is)) {
-            int ec = beforeCellIdx[bi];
-            int lc = afterCellIdx[a];
-            String cellId = "t" + tableIndex + "-r" + rLater + "-c" + lc;
-            var rawEdited = WhatCountsAsADifference.whatTheEditsShow(was, is);
-            var stamped =
-                new Edited(
-                    withAttr(rawEdited.element(), "cell", cellId),
-                    rawEdited.inserted(),
-                    rawEdited.deleted());
-            shown.replace(a, stamped);
-            boolean wasBlank = Wording.key(was).isBlank();
-            boolean isBlank = Wording.key(is).isBlank();
-            var change = (wasBlank != isBlank) ? CellChange.VALUE : CellChange.CELL;
-            rowCells.add(
-                new TableCell(
-                    lc,
-                    ec,
-                    -1,
-                    Kind.CHANGED,
-                    change,
-                    laterHeaders.column(rLater, lc),
-                    ownTags(is),
-                    ownTags(was)));
+            changedCell(was, is, beforeCellIdx[bi], afterCellIdx[a], rLater, a, shown, rowCells);
           } else {
             shown.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
             shown.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
@@ -403,6 +386,74 @@ final class Tables {
           b++;
         }
       }
+      return changedRowOf(wasRow, isRow, rEarlier, rLater, shown, rowCells);
+    }
+
+    /**
+     * Compares the cells of two rows that have the same number of cells, cell by cell in their
+     * order. A cell keeps its column, also when its words change completely: a column that an act
+     * gives new words keeps its earlier changes ({@link
+     * dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange#tableCellSteps}).
+     */
+    private Edited changedCellsInPlace(Element wasRow, Element isRow, int rEarlier, int rLater) {
+      var before = wasRow.children();
+      var after = isRow.children();
+      var wasCells = before.stream().filter(Tables::isCell).toList();
+      var shown = new Pieces.Shown();
+      var rowCells = new ArrayList<TableCell>();
+      int c = 0;
+      for (int a = 0; a < after.size(); a++) {
+        var is = after.get(a);
+        if (!isCell(is)) {
+          continue;
+        }
+        int lc = c++;
+        var was = wasCells.get(lc);
+        if (!Wording.key(was).equals(Wording.key(is))) {
+          changedCell(was, is, lc, lc, rLater, a, shown, rowCells);
+        }
+      }
+      return changedRowOf(wasRow, isRow, rEarlier, rLater, shown, rowCells);
+    }
+
+    private void changedCell(
+        Element was,
+        Element is,
+        int ec,
+        int lc,
+        int rLater,
+        int at,
+        Pieces.Shown shown,
+        List<TableCell> rowCells) {
+      String cellId = "t" + tableIndex + "-r" + rLater + "-c" + lc;
+      var rawEdited = WhatCountsAsADifference.whatTheEditsShow(was, is);
+      shown.replace(
+          at,
+          new Edited(
+              withAttr(rawEdited.element(), "cell", cellId),
+              rawEdited.inserted(),
+              rawEdited.deleted()));
+      boolean wasBlank = Wording.key(was).isBlank();
+      boolean isBlank = Wording.key(is).isBlank();
+      rowCells.add(
+          new TableCell(
+              lc,
+              ec,
+              -1,
+              Kind.CHANGED,
+              wasBlank != isBlank ? CellChange.VALUE : CellChange.CELL,
+              laterHeaders.column(rLater, lc),
+              ownTags(is),
+              ownTags(was)));
+    }
+
+    private Edited changedRowOf(
+        Element wasRow,
+        Element isRow,
+        int rEarlier,
+        int rLater,
+        Pieces.Shown shown,
+        List<TableCell> rowCells) {
       if (!rowCells.isEmpty() || !directTags(isRow).equals(directTags(wasRow))) {
         rows.add(
             new TableRow(
@@ -414,7 +465,8 @@ final class Tables {
                 directTags(wasRow),
                 rowCells));
       }
-      return new Edited(Differ.copy(isRow, shown.of(after)), shown.inserted(), shown.deleted());
+      return new Edited(
+          Differ.copy(isRow, shown.of(isRow.children())), shown.inserted(), shown.deleted());
     }
   }
 
@@ -496,7 +548,24 @@ final class Tables {
     return List.copyOf(tags);
   }
 
-  /** Local tags anywhere inside a cell or table element, excluding nested occurrences. */
+  /**
+   * The tags of a table element itself: those on the table and on its row groups, not those in its
+   * rows or its cells.
+   */
+  static List<Tag> tableTags(Element table) {
+    var tags = new ArrayList<Tag>();
+    for (var child : table.children()) {
+      var n = child.name();
+      if ("tag".equals(n)) {
+        addTagElement(child, tags);
+      } else if ("rowGroup".equals(n)) {
+        tags.addAll(tableTags(child));
+      }
+    }
+    return List.copyOf(tags);
+  }
+
+  /** Local tags anywhere inside a cell, excluding nested occurrences. */
   static List<Tag> ownTags(Element element) {
     var tags = new ArrayList<Tag>();
     collectTags(element, tags);

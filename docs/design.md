@@ -123,8 +123,10 @@ its module.
 
 The date line of a sidenote says from when the change of each act applies (the rules of "From when a
 change applies"). It names the act, its Official Journal reference, the date, and the clause that
-sets the date. The clause links to EUR-Lex. A later act that amended the date follows the clause
-with "as amended by". A later act that set a day that the clause left to it follows the clause with
+sets the date. The clause links to EUR-Lex, at its provision: "#art_2" for Article 2, "#079.005"
+for Article 79(5), "#anx_I" for Annex I (`Act.eurLex`). The page of an act that has no Formex has no
+ids, and the link opens it at its start. A later act that amended the date follows the clause with
+"as amended by". A later act that set a day that the clause left to it follows the clause with
 "on the day set by" (`a-later-act-amended-or-set-the-date`). The forms:
 
 | Case                                               | Words                                                                                                                                                                                             |
@@ -168,16 +170,30 @@ Cellar names a chapter of an annex that the text keeps flat (`chapter-the-annex-
 change shows as the differences in the points and the attachments of the chapter, under the words
 "The text tags these changes in this part of the annex with 2019/413."
 
-For a table change, the sidenote lists one line per changed cell or whole row instead of a verb
-summary at the top. Each act links to EUR-Lex. Where prose in the same occurrence also changed,
-the prose line comes first and the cell lines follow it. Hover on a cell or focus on a line's act
-link outlines both the line and its paired cell or row with `--accent-line`.
+For a table change, the sidenote has lines for the changed cells and rows, in place of the line at
+the top. Each act links to EUR-Lex. Where the words of the occurrence outside its tables also
+changed, their line comes first and the cell lines follow it. That line names only the acts that
+changed those words.
 
-| Table case | Words |
-| --- | --- |
-| Changed column cell | "Ethephon · 2024/2609, then 2026/742" |
-| Whole row or single-act blank value | "2024/2609" (act only) |
-| Blank values by more than one act in one row | "Ethephon · 2024/2609" |
+The changed cells and rows of one difference share one line when the line says the same thing for
+each of them: the same acts in the same steps, the same dates and the same warning. What happened to
+each cell, its column and its place in the table do not split a line. The table shows them. For
+example, a table that 2017/815 replaced has one line for its 87 rows, not 87 lines. A line names the
+columns of up to three cells, each in a different column. A line of more places, or of rows, counts
+them.
+
+A pointer on a cell or a row outlines it and its line with `--accent`, the green of selection. A
+pointer on a line, or the focus on its act link, outlines the line and each cell or row that it
+names. Where a change of a cell does not apply yet, the line of the cell says so and the sidenote
+has the amber bar.
+
+| Table case                                       | Words                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------- |
+| One changed column cell                          | "Ethephon · 2024/2609, then 2026/742"                               |
+| One whole row, or a single-act blank value       | "2024/2609" (act only)                                              |
+| Blank values by more than one act in one row     | "Ethephon · 2024/2609"                                              |
+| Up to three cells in different columns, one line | "Position of contact person, Date of visit or interview · 2017/815" |
+| More places, one line                            | "48 rows deleted, 39 rows inserted · 2017/815"                      |
 
 Where a change does not apply on the later day of a comparison yet, a prospective amendment, the
 difference has the amber bar, and its sidenote also says "2026/449 does not apply yet on 1 October

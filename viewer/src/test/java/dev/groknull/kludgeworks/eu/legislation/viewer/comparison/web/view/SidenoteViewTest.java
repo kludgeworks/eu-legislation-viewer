@@ -74,9 +74,9 @@ class SidenoteViewTest {
     // The clause leaves the viewer: it has the arrow, and the words for a reader who cannot see it.
     assertThat(html(line))
         .contains(
-            "<a href=\"https://eur-lex.europa.eu/eli/reg_impl/2026/449/oj/eng\" rel=\"external\">"
-                + "Article 2 of 2026/449<span aria-hidden=\"true\"> ↗</span>"
-                + "<span class=\"visually-hidden\"> (opens EUR-Lex)</span></a>");
+            "<a href=\"https://eur-lex.europa.eu/eli/reg_impl/2026/449/oj/eng#art_2\""
+                + " rel=\"external\">Article 2 of 2026/449<span aria-hidden=\"true\"> ↗</span><span"
+                + " class=\"visually-hidden\"> (opens EUR-Lex)</span></a>");
   }
 
   @Test
@@ -381,6 +381,7 @@ class SidenoteViewTest {
             "t0-r2-c1",
             "Ethephon",
             Difference.CellChange.CELL,
+            Difference.Kind.CHANGED,
             Attribution.inSteps(List.of(step1, step2)),
             List.of(from(A2019_1583, LocalDate.of(2021, 12, 31), false, List.of())),
             null,
@@ -391,6 +392,7 @@ class SidenoteViewTest {
             "t0-r3-c1",
             "Picloram",
             Difference.CellChange.VALUE,
+            Difference.Kind.CHANGED,
             Attribution.inSteps(List.of(step1)),
             List.of(),
             null,
@@ -401,6 +403,7 @@ class SidenoteViewTest {
             "t0-r4-c1",
             "Ethephon",
             Difference.CellChange.VALUE,
+            Difference.Kind.CHANGED,
             Attribution.inSteps(List.of(step1)),
             List.of(),
             null,
@@ -411,6 +414,7 @@ class SidenoteViewTest {
             "t0-r4-c2",
             "Picloram",
             Difference.CellChange.VALUE,
+            Difference.Kind.CHANGED,
             Attribution.inSteps(List.of(step2)),
             List.of(),
             null,
@@ -421,6 +425,7 @@ class SidenoteViewTest {
             "t0-r5",
             null,
             Difference.CellChange.WHOLE_ROW,
+            Difference.Kind.INSERTED,
             Attribution.inSteps(List.of(step1)),
             List.of(),
             null,
@@ -439,19 +444,20 @@ class SidenoteViewTest {
 
     // Table-only difference omits redundant occurrence-wide made line.
     assertThat(sidenote.made()).isNull();
-    assertThat(sidenote.cells()).hasSize(5);
+    assertThat(sidenote.cells()).hasSize(3);
+    assertThat(sidenote.cells().get(0).cellIds()).containsExactly("t0-r2-c1");
     assertThat(text(sidenote.cells().get(0).made()))
         .isEqualTo("Ethephon · 2019/413, then 2019/1583");
     assertThat(links(sidenote.cells().get(0).made()))
         .extracting(a -> a.attr("href"))
         .allSatisfy(href -> assertThat(href).startsWith("https://eur-lex.europa.eu/"));
-    // Single-act blank value change displays act only.
-    assertThat(text(sidenote.cells().get(1).made())).isEqualTo("2019/413");
-    // Multi-act blank value row includes column name before act.
-    assertThat(text(sidenote.cells().get(2).made())).isEqualTo("Ethephon · 2019/413");
-    assertThat(text(sidenote.cells().get(3).made())).isEqualTo("Picloram · 2019/1583");
-    // Whole row displays act only.
-    assertThat(text(sidenote.cells().get(4).made())).isEqualTo("2019/413");
+    // The cells and the row that 2019/413 alone made share one line, which counts them.
+    assertThat(sidenote.cells().get(1).cellIds()).containsExactly("t0-r3-c1", "t0-r4-c1", "t0-r5");
+    assertThat(text(sidenote.cells().get(1).made()))
+        .isEqualTo("2 cells changed, 1 row inserted · 2019/413");
+    // Row 4 has two acts: the cell of the other act names its column.
+    assertThat(sidenote.cells().get(2).cellIds()).containsExactly("t0-r4-c2");
+    assertThat(text(sidenote.cells().get(2).made())).isEqualTo("Picloram · 2019/1583");
   }
 
   @Test
@@ -494,6 +500,7 @@ class SidenoteViewTest {
             "t0-r1-c1",
             "Ethephon",
             Difference.CellChange.CELL,
+            Difference.Kind.CHANGED,
             Attribution.inSteps(List.of(proseStep)),
             List.of(),
             null,
@@ -512,6 +519,206 @@ class SidenoteViewTest {
     assertThat(text(sidenote.made())).isEqualTo("Amended by 2026/449");
     assertThat(sidenote.cells()).hasSize(1);
     assertThat(text(sidenote.cells().getFirst().made())).isEqualTo("Ethephon · 2026/449");
+  }
+
+  @Test
+  void aTableChangeThatDoesNotApplyYetGivesTheSidenoteItsWarningOnTheCellLine() {
+    var cell =
+        cellLine(
+            Difference.Kind.CHANGED,
+            Attribution.inSteps(List.of(step(Modification.REPLACED, A2026_449))));
+    var attributed =
+        new Attributed(
+                difference(Kind.CHANGED),
+                Attribution.inSteps(List.of(step(Modification.REPLACED, A2026_449))),
+                List.of(),
+                null,
+                null,
+                List.of(cell))
+            .notApplyingYet(A2026_449, LocalDate.of(2026, 12, 1));
+
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+
+    assertThat(sidenote.warns()).isTrue();
+    assertThat(sidenote.prospective()).isNull();
+    assertThat(text(sidenote.cells().getFirst().prospective()))
+        .isEqualTo("2026/449 does not apply yet on 1 December 2026");
+  }
+
+  @Test
+  void aTableChangeWhoseActIsOnNoCellLineSaysItOnTheTopLine() {
+    var cell =
+        cellLine(
+            Difference.Kind.CHANGED,
+            Attribution.inSteps(List.of(step(Modification.REPLACED, A2019_1583))));
+    var attributed =
+        new Attributed(
+                difference(Kind.CHANGED),
+                Attribution.inSteps(List.of(step(Modification.REPLACED, A2019_1583))),
+                List.of(),
+                null,
+                null,
+                List.of(cell))
+            .notApplyingYet(A2026_449, LocalDate.of(2026, 12, 1));
+
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+
+    assertThat(sidenote.warns()).isTrue();
+    assertThat(text(sidenote.prospective()))
+        .isEqualTo("2026/449 does not apply yet on 1 December 2026");
+  }
+
+  @Test
+  void aRowThatNoActIsNamedForSaysWhatHappenedToTheRow() {
+    var row = cellLine(Difference.Kind.INSERTED, Attribution.NONE);
+    var attributed =
+        new Attributed(
+            difference(Kind.CHANGED), Attribution.NONE, List.of(), null, null, List.of(row));
+
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+
+    assertThat(text(sidenote.cells().getFirst().made()))
+        .contains("inserted")
+        .doesNotContain("amended");
+  }
+
+  @Test
+  void oneLineCountsTheRowsThatTheSameActsMade() {
+    var replaced = Attribution.inSteps(List.of(step(Modification.REPLACED, A2017_815)));
+    var sidenote =
+        tableSidenote(
+            place(
+                "t0-r1", null, Difference.CellChange.WHOLE_ROW, Kind.DELETED, replaced, List.of()),
+            place(
+                "t0-r2", null, Difference.CellChange.WHOLE_ROW, Kind.DELETED, replaced, List.of()),
+            place(
+                "t0-r3",
+                null,
+                Difference.CellChange.WHOLE_ROW,
+                Kind.INSERTED,
+                replaced,
+                List.of()));
+
+    assertThat(sidenote.cells()).hasSize(1);
+    assertThat(sidenote.cells().getFirst().cellIds()).containsExactly("t0-r1", "t0-r2", "t0-r3");
+    assertThat(text(sidenote.cells().getFirst().made()))
+        .isEqualTo("2 rows deleted, 1 row inserted · 2017/815");
+  }
+
+  @Test
+  void oneLineNamesTheColumnsOfUpToThreeCellsAndCountsMore() {
+    var replaced = Attribution.inSteps(List.of(step(Modification.REPLACED, A2017_815)));
+    var a = place("t0-r1-c1", "A", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of());
+    var b = place("t0-r1-c2", "B", Difference.CellChange.CELL, Kind.INSERTED, replaced, List.of());
+    var c = place("t0-r2-c3", "C", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of());
+    var d = place("t0-r2-c4", "D", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of());
+
+    assertThat(text(tableSidenote(a, b, c).cells().getFirst().made()))
+        .isEqualTo("A, B, C · 2017/815");
+    assertThat(text(tableSidenote(a, b, c, d).cells().getFirst().made()))
+        .isEqualTo("3 cells changed, 1 cell inserted · 2017/815");
+  }
+
+  @Test
+  void cellsOfTheSameColumnAreCountedNotNamed() {
+    var replaced = Attribution.inSteps(List.of(step(Modification.REPLACED, A2017_815)));
+    var sidenote =
+        tableSidenote(
+            place("t0-r1-c1", "A", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of()),
+            place("t0-r2-c1", "A", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of()));
+
+    assertThat(text(sidenote.cells().getFirst().made())).isEqualTo("2 cells changed · 2017/815");
+  }
+
+  @Test
+  void keepsALineForEachDayFromWhichTheSameActApplies() {
+    var replaced = Attribution.inSteps(List.of(step(Modification.REPLACED, A2017_815)));
+    var june = List.of(from(A2017_815, LocalDate.of(2017, 6, 1), false, List.of()));
+    var september = List.of(from(A2017_815, LocalDate.of(2017, 9, 1), false, List.of()));
+    var sidenote =
+        tableSidenote(
+            place("t0-r1", null, Difference.CellChange.WHOLE_ROW, Kind.INSERTED, replaced, june),
+            place("t0-r2", null, Difference.CellChange.WHOLE_ROW, Kind.INSERTED, replaced, june),
+            place(
+                "t0-r3",
+                null,
+                Difference.CellChange.WHOLE_ROW,
+                Kind.INSERTED,
+                replaced,
+                september));
+
+    assertThat(sidenote.cells())
+        .extracting(SidenoteView.CellNote::cellIds)
+        .containsExactly(List.of("t0-r1", "t0-r2"), List.of("t0-r3"));
+  }
+
+  @Test
+  void keepsALineForTheCellThatDoesNotApplyYet() {
+    var replaced = Attribution.inSteps(List.of(step(Modification.REPLACED, A2026_449)));
+    var applying =
+        place("t0-r1-c1", "A", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of());
+    var later =
+        new Attributed.CellAttribution(
+            "t0-r2",
+            "t0-r2-c1",
+            "A",
+            Difference.CellChange.CELL,
+            Kind.CHANGED,
+            replaced,
+            List.of(),
+            null,
+            new Attributed.NotApplying(A2026_449, LocalDate.of(2026, 12, 1)));
+
+    var sidenote = tableSidenote(applying, later);
+
+    assertThat(sidenote.cells()).hasSize(2);
+    assertThat(sidenote.cells().get(0).prospective()).isNull();
+    assertThat(text(sidenote.cells().get(1).prospective()))
+        .isEqualTo("2026/449 does not apply yet on 1 December 2026");
+  }
+
+  /** Returns the sidenote of a difference that changed only in a table, in {@code places}. */
+  private static SidenoteView tableSidenote(Attributed.CellAttribution... places) {
+    return SidenoteView.of(
+        AVSEC,
+        new Attributed(
+            difference(Kind.CHANGED),
+            Attribution.NONE,
+            List.of(),
+            null,
+            null,
+            Arrays.asList(places)),
+        null,
+        TODAY,
+        Language.ENG);
+  }
+
+  /** A changed cell or row of a table, with who made it and from when it applies. */
+  private static Attributed.CellAttribution place(
+      String id,
+      @Nullable String column,
+      Difference.CellChange change,
+      Kind kind,
+      Attribution attribution,
+      List<Applicability> applies) {
+    var row = id.contains("-c") ? id.substring(0, id.lastIndexOf("-c")) : id;
+    return new Attributed.CellAttribution(
+        row, id, column, change, kind, attribution, applies, null, null);
+  }
+
+  /** A line of a whole row of a table, with the kind of its change and who made it. */
+  private static Attributed.CellAttribution cellLine(
+      Difference.Kind kind, Attribution attribution) {
+    return new Attributed.CellAttribution(
+        "t0-r3",
+        "t0-r3",
+        null,
+        Difference.CellChange.WHOLE_ROW,
+        kind,
+        attribution,
+        List.of(),
+        null,
+        null);
   }
 
   /** Returns the sidenote of a changed difference that the acts of {@code attribution} made. */

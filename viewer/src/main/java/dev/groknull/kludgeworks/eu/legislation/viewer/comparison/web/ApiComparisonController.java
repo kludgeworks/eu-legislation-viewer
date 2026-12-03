@@ -17,7 +17,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.net.URI;
@@ -418,9 +420,7 @@ class ApiComparisonController {
           notApplying == null
               ? null
               : new NotApplyingModel(ActModel.of(act, notApplying.act()), notApplying.day()),
-          attributed.cells().stream()
-              .map(cell -> CellAttributionModel.of(act, cell, difference))
-              .toList());
+          attributed.cells().stream().map(cell -> CellAttributionModel.of(act, cell)).toList());
     }
   }
 
@@ -448,11 +448,19 @@ class ApiComparisonController {
     }
 
     static AttributionModel of(Act act, Attribution attribution, Difference difference) {
+      return of(act, attribution, difference.modificationWithoutAnAct());
+    }
+
+    /**
+     * Returns who made a change, where {@code withoutAnAct} is what happened if no act is named
+     * ({@link WhoMadeAChange#modificationWithoutAnAct}).
+     */
+    static AttributionModel of(Act act, Attribution attribution, Modification withoutAnAct) {
       return new AttributionModel(
           attribution.acts().stream().map(each -> ActModel.of(act, each)).toList(),
           attribution.candidates().stream().map(each -> ActModel.of(act, each)).toList(),
           attribution.steps().stream().map(StepModel::of).toList(),
-          attribution.acts().isEmpty() ? difference.modificationWithoutAnAct().word() : null);
+          attribution.acts().isEmpty() ? withoutAnAct.word() : null);
     }
   }
 
@@ -460,8 +468,9 @@ class ApiComparisonController {
    * One step of the changes of an occurrence, as the API shows it.
    *
    * @param text the first day of the version whose text first includes the acts of the step
-   * @param acts the CELEX numbers of the acts. Two or more acts in one step changed the occurrence
-   *     together, with one wording.
+   * @param acts the CELEX numbers of the acts that the text of the step first includes. Where the
+   *     acts tag the same occurrence or the same cell, they changed it together. In the line of an
+   *     occurrence with tables, the acts of one step can each have changed a different cell.
    * @param modification what the acts did to the occurrence. For example, {@code replaced}.
    * @param forPart the acts of the step that an earlier text included already: a part of each
    *     applies in the step
@@ -684,8 +693,7 @@ class ApiComparisonController {
       applies = List.copyOf(applies);
     }
 
-    static CellAttributionModel of(
-        Act act, Attributed.CellAttribution cell, Difference difference) {
+    static CellAttributionModel of(Act act, Attributed.CellAttribution cell) {
       var appeared = cell.appeared();
       var notApplying = cell.notApplying();
       var changeWord =
@@ -699,7 +707,8 @@ class ApiComparisonController {
           cell.cellId(),
           cell.column(),
           changeWord,
-          AttributionModel.of(act, cell.attribution(), difference),
+          AttributionModel.of(
+              act, cell.attribution(), WhoMadeAChange.modificationWithoutAnAct(cell.kind())),
           cell.applies().stream().map(ApplicabilityModel::of).toList(),
           appeared == null ? null : AppearedModel.of(act, appeared),
           notApplying == null

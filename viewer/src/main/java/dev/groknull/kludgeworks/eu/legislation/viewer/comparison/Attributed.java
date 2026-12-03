@@ -81,6 +81,7 @@ public record Attributed(
    *     {@code del-t{t}-r{r}-c{c}}, {@code t{t}-r{r}}, or {@code del-t{t}-r{r}})
    * @param column resolved column header wording, or null if none (for example, whole row)
    * @param change whether it is a cell change, blank-value change, or whole row
+   * @param kind whether the later text inserted the cell or the row, deleted it, or changed it
    * @param attribution who made the change(s) to this cell or row
    * @param applies applicability dates for each act of {@code attribution}
    * @param appeared version where an unmarked cell/row change first appears, if unattributed
@@ -92,6 +93,7 @@ public record Attributed(
       String cellId,
       @Nullable String column,
       CellChange change,
+      Kind kind,
       Attribution attribution,
       List<Applicability> applies,
       @Nullable Appeared appeared,
@@ -102,7 +104,15 @@ public record Attributed(
 
     CellAttribution notApplyingYet(ActIdentifier act, LocalDate day) {
       return new CellAttribution(
-          rowId, cellId, column, change, attribution, applies, appeared, new NotApplying(act, day));
+          rowId,
+          cellId,
+          column,
+          change,
+          kind,
+          attribution,
+          applies,
+          appeared,
+          new NotApplying(act, day));
     }
   }
 
@@ -167,7 +177,7 @@ public record Attributed(
     var cells =
         difference.tables().isEmpty()
             ? List.<CellAttribution>of()
-            : resolveCells(act, included, from, to, difference, tableSteps);
+            : resolveCells(act, included, from, to, difference, amendments, tableSteps);
 
     if (difference.tables().isEmpty() || difference.proseEdited()) {
       var attribution = Attribution.of(act, included, from, to, difference, amendments, removals);
@@ -212,59 +222,36 @@ public record Attributed(
     return applies;
   }
 
+  /**
+   * The facts that the cells of one difference share: the comparison, the occurrence, Cellar's
+   * amendments of the occurrence and the steps of its tables.
+   */
+  private record CellFacts(
+      Act act,
+      Inclusions included,
+      Version from,
+      Version to,
+      Difference difference,
+      List<Amendment> amendments,
+      List<StepTables> tableSteps) {}
+
   private static List<CellAttribution> resolveCells(
       Act act,
       Inclusions included,
       Version from,
       Version to,
       Difference difference,
+      List<Amendment> amendments,
       List<StepTables> tableSteps) {
+    var facts = new CellFacts(act, included, from, to, difference, amendments, tableSteps);
     var resolved = new ArrayList<CellAttribution>();
-    String eId = difference.eId();
     for (var table : difference.tables()) {
-      int tableIdx = table.index() >= 0 ? table.index() : table.earlierIndex();
       for (var row : table.rows()) {
-        String rowId = table.rowId(row);
         if (row.kind() == Kind.INSERTED || row.kind() == Kind.DELETED) {
-          resolveWholeRow(
-              act, included, from, to, eId, table, tableIdx, row, rowId, tableSteps, resolved);
+          resolveWholeRow(facts, table, row, resolved);
         } else {
           for (var cell : row.cells()) {
-            boolean deleted = cell.kind() == Kind.DELETED;
-            int rowIdx = deleted ? row.earlierRow() : row.row();
-            int cellIdx = deleted ? cell.earlierCell() : cell.cell();
-            var fallbackTags =
-                !cell.tags().isEmpty()
-                    ? cell.tags()
-                    : (!row.tags().isEmpty() ? row.tags() : table.tags());
-            var fallbackEarlier =
-                !cell.earlierTags().isEmpty() ? cell.earlierTags() : row.earlierTags();
-            var steps =
-                WhoMadeAChange.tableCellSteps(
-                    eId,
-                    tableIdx,
-                    rowIdx,
-                    cellIdx,
-                    deleted,
-                    cell.kind(),
-                    fallbackTags,
-                    fallbackEarlier,
-                    tableSteps,
-                    from,
-                    to);
-            var cellId = table.cellId(row, cell);
-            resolved.add(
-                buildCellAttribution(
-                    act,
-                    included,
-                    from,
-                    to,
-                    eId,
-                    rowId,
-                    cellId,
-                    cell.column(),
-                    cell.change(),
-                    steps));
+            resolved.add(changedCell(facts, table, row, cell));
           }
         }
       }
@@ -272,140 +259,167 @@ public record Attributed(
     return List.copyOf(resolved);
   }
 
+  /** Who made a cell of a row that both texts have. */
+  private static CellAttribution changedCell(
+      CellFacts facts, Table table, TableRow row, TableCell cell) {
+    boolean deleted = cell.kind() == Kind.DELETED;
+    var difference = facts.difference();
+    var steps =
+        WhoMadeAChange.tableCellSteps(
+            difference.eId(),
+            deleted ? table.earlierIndex() : table.index(),
+            deleted ? row.earlierRow() : row.row(),
+            deleted ? cell.earlierCell() : cell.cell(),
+            deleted,
+            cell.kind(),
+            WhoMadeAChange.tagsOfACell(
+                deleted ? List.of() : cell.tags(),
+                row.tags(),
+                table.index() < 0 ? List.of() : table.tags(),
+                difference.tags()),
+            WhoMadeAChange.tagsOfACell(
+                cell.earlierTags(), row.earlierTags(), List.of(), difference.earlierTags()),
+            facts.tableSteps(),
+            facts.from(),
+            facts.to());
+    return cellAttribution(
+        facts,
+        table.rowId(row),
+        table.cellId(row, cell),
+        cell.column(),
+        cell.change(),
+        cell.kind(),
+        steps);
+  }
+
+  /**
+   * Who made a row that the later text inserted or deleted whole. A row without tags of its own
+   * takes the tags of its cells if all its tagged cells name the same acts. If its cells name
+   * different acts, the row takes the tags around it, and each cell with tags of its own gets a
+   * line of its own.
+   */
   private static void resolveWholeRow(
-      Act act,
-      Inclusions included,
-      Version from,
-      Version to,
-      String eId,
-      Table table,
-      int tableIdx,
-      TableRow row,
-      String rowId,
-      List<StepTables> tableSteps,
-      List<CellAttribution> resolved) {
+      CellFacts facts, Table table, TableRow row, List<CellAttribution> resolved) {
     boolean deleted = row.kind() == Kind.DELETED;
+    var difference = facts.difference();
+    int tableIdx = deleted ? table.earlierIndex() : table.index();
     int rowIdx = deleted ? row.earlierRow() : row.row();
-    var firstCellTags =
-        row.cells().stream()
-            .filter(c -> !c.tags().isEmpty())
-            .findFirst()
-            .map(TableCell::tags)
-            .orElseGet(List::of);
-    var rowFallbackTags =
-        !row.tags().isEmpty()
-            ? row.tags()
-            : (!firstCellTags.isEmpty() ? firstCellTags : table.tags());
+    // The earlier text tags a deleted row with the acts that made it, not with the act that deleted
+    // it: that act is in the later text (who-deleted-an-occurrence).
+    var cellTags =
+        deleted
+            ? List.<List<Difference.Tag>>of()
+            : row.cells().stream()
+                .map(TableCell::tags)
+                .filter(tags -> !tags.isEmpty())
+                .distinct()
+                .toList();
+    var ownTags =
+        deleted
+            ? List.<Difference.Tag>of()
+            : !row.tags().isEmpty()
+                ? row.tags()
+                : cellTags.size() == 1 ? cellTags.getFirst() : List.<Difference.Tag>of();
+    var rowTags =
+        WhoMadeAChange.tagsOfACell(
+            List.of(), ownTags, table.index() < 0 ? List.of() : table.tags(), difference.tags());
     var rowSteps =
         WhoMadeAChange.tableCellSteps(
-            eId,
+            difference.eId(),
             tableIdx,
             rowIdx,
             -1,
             deleted,
             row.kind(),
-            rowFallbackTags,
+            rowTags,
             row.earlierTags(),
-            tableSteps,
-            from,
-            to);
-    var base =
-        buildCellAttribution(
-            act, included, from, to, eId, rowId, rowId, null, CellChange.WHOLE_ROW, rowSteps);
-
-    if (row.cells().isEmpty() || tableSteps.size() <= 1) {
-      resolved.add(base);
+            facts.tableSteps(),
+            facts.from(),
+            facts.to());
+    var rowId = table.rowId(row);
+    var whole =
+        cellAttribution(facts, rowId, rowId, null, CellChange.WHOLE_ROW, row.kind(), rowSteps);
+    resolved.add(whole);
+    if (!row.tags().isEmpty() || cellTags.size() < 2) {
       return;
     }
-    // Check if individual cells in this inserted/deleted row changed separately across steps.
-    var perCell = new ArrayList<CellAttribution>();
-    boolean anyDiverged = false;
-    CellAttribution preferredWhole = base;
     for (var cell : row.cells()) {
-      int cellIdx = deleted ? cell.earlierCell() : cell.cell();
-      var fallbackTags = !cell.tags().isEmpty() ? cell.tags() : rowFallbackTags;
+      if (cell.tags().isEmpty()) {
+        continue;
+      }
       var steps =
           WhoMadeAChange.tableCellSteps(
-              eId,
+              difference.eId(),
               tableIdx,
               rowIdx,
-              cellIdx,
+              deleted ? cell.earlierCell() : cell.cell(),
               deleted,
               row.kind(),
-              fallbackTags,
+              cell.tags(),
               cell.earlierTags(),
-              tableSteps,
-              from,
-              to);
-      var cellAttr =
-          buildCellAttribution(
-              act,
-              included,
-              from,
-              to,
-              eId,
+              facts.tableSteps(),
+              facts.from(),
+              facts.to());
+      var each =
+          cellAttribution(
+              facts,
               rowId,
               table.cellId(row, cell),
               cell.column(),
               CellChange.CELL,
+              row.kind(),
               steps);
-      perCell.add(cellAttr);
-      if (preferredWhole.attribution().unattributed() && !cellAttr.attribution().unattributed()) {
-        preferredWhole =
-            new CellAttribution(
-                rowId,
-                rowId,
-                null,
-                CellChange.WHOLE_ROW,
-                cellAttr.attribution(),
-                cellAttr.applies(),
-                cellAttr.appeared(),
-                null);
-      } else if (!cellAttr.attribution().equals(preferredWhole.attribution())
-          && !cellAttr.attribution().unattributed()) {
-        anyDiverged = true;
-      }
-    }
-    resolved.add(preferredWhole);
-    if (anyDiverged) {
-      for (var c : perCell) {
-        if (!c.attribution().equals(preferredWhole.attribution())
-            && !c.attribution().unattributed()) {
-          resolved.add(c);
-        }
+      if (!each.attribution().equals(whole.attribution())) {
+        resolved.add(each);
       }
     }
   }
 
-  private static CellAttribution buildCellAttribution(
-      Act act,
-      Inclusions included,
-      Version from,
-      Version to,
-      String eId,
+  /**
+   * Who made a cell or a row in its steps ({@link WhoMadeAChange#actsOfATableCell}). If the steps
+   * name no act, Cellar's amendments of the occurrence name the acts of which one made the change:
+   * Cellar does not say which cell an act changed.
+   */
+  private static CellAttribution cellAttribution(
+      CellFacts facts,
       String rowId,
       String cellId,
       @Nullable String column,
       CellChange change,
+      Kind kind,
       List<CellStep> steps) {
-    var result = WhoMadeAChange.actsOfATableCell(act, included, eId, steps);
+    var result =
+        WhoMadeAChange.actsOfATableCell(
+            facts.act(),
+            facts.included(),
+            facts.difference().eId(),
+            facts.from(),
+            facts.to(),
+            steps,
+            facts.amendments());
     var attribution = result.attribution();
-    var applies = appliesFor(act, included, from, to, attribution, List.of());
+    var applies =
+        appliesFor(facts.act(), facts.included(), facts.from(), facts.to(), attribution, List.of());
     Appeared appeared =
         result.appeared() == null
             ? null
-            : new Appeared(result.appeared(), included.of(result.appeared()));
-    return new CellAttribution(rowId, cellId, column, change, attribution, applies, appeared, null);
+            : new Appeared(result.appeared(), facts.included().of(result.appeared()));
+    return new CellAttribution(
+        rowId, cellId, column, change, kind, attribution, applies, appeared, null);
   }
 
   private static Attribution aggregateCellAttribution(List<CellAttribution> cells) {
     var byVersion = new LinkedHashMap<Version, Set<ActIdentifier>>();
+    var partsByVersion = new LinkedHashMap<Version, Set<ActIdentifier>>();
     var modsByVersion = new LinkedHashMap<Version, Modification>();
     var candidates = new LinkedHashSet<ActIdentifier>();
     for (var cell : cells) {
       var a = cell.attribution();
       for (var step : a.steps()) {
         byVersion.computeIfAbsent(step.version(), _ -> new LinkedHashSet<>()).addAll(step.acts());
+        partsByVersion
+            .computeIfAbsent(step.version(), _ -> new LinkedHashSet<>())
+            .addAll(step.forPart());
         modsByVersion.putIfAbsent(step.version(), step.modification());
       }
       candidates.addAll(a.candidates());
@@ -420,7 +434,7 @@ public record Attributed(
                       entry.getKey(),
                       List.copyOf(entry.getValue()),
                       Objects.requireNonNull(modsByVersion.get(entry.getKey())),
-                      Set.of())));
+                      Set.copyOf(partsByVersion.getOrDefault(entry.getKey(), Set.of())))));
       return Attribution.inSteps(merged);
     }
     if (!candidates.isEmpty()) {

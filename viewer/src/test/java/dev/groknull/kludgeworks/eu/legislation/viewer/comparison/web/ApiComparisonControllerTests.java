@@ -371,6 +371,26 @@ class ApiComparisonControllerTests {
   }
 
   @Test
+  void saysWhatHappenedToARowThatNoActIsNamedFor() {
+    var row =
+        new Attributed.CellAttribution(
+            "t0-r3",
+            "t0-r3",
+            null,
+            Difference.CellChange.WHOLE_ROW,
+            Kind.INSERTED,
+            dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution.NONE,
+            List.of(),
+            null,
+            null);
+
+    var model =
+        ApiComparisonController.CellAttributionModel.of(org.mockito.Mockito.mock(Act.class), row);
+
+    assertThat(model.madeBy().modification()).isEqualTo("inserted");
+  }
+
+  @Test
   void includesPerCellAttributionAndCellIdsOnTableDifferences()
       throws UnsupportedEncodingException {
     textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
