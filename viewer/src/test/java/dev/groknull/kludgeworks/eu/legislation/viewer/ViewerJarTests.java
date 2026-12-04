@@ -30,8 +30,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * which {@code SpringBootJar} puts together. The jar has its own layout, names and loader. The
  * tests on Bazel's classpath never see these.
  *
- * <p>The jar runs as deployed, with the profile {@code prod}. Its store is Postgres in a container.
- * The jar migrates the store when it starts, and the test checks that every migration is applied.
+ * <p>The jar runs as deployed, with logs as JSON lines. Its store is Postgres in a container. The
+ * jar migrates the store when it starts, and the test checks that every migration is applied.
  * {@code ViewerApplicationTests} tests that the started app works, with its web server and
  * Actuator.
  *
@@ -84,7 +84,7 @@ class ViewerJarTests {
       command.addAll(
           List.of(
               "--server.port=0",
-              "--spring.profiles.active=prod",
+              "--logging.structured.format.console=ecs",
               "--spring.datasource.url=" + postgres.getJdbcUrl(),
               "--spring.datasource.username=" + postgres.getUsername(),
               "--spring.datasource.password=" + postgres.getPassword(),
