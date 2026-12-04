@@ -49,18 +49,23 @@ class ApiPreparationController {
 
   private static final String PREPARATION = ApiActResources.ACT + "/preparations/{language}";
 
-  private final PreparationStreams streams = new PreparationStreams(this::send);
+  private final PreparationStreams streams;
   private final Acts acts;
   private final Catalogued catalogued;
   private final Texts texts;
   private final PreparationModelAssembler assembler;
 
   ApiPreparationController(
-      Acts acts, Catalogued catalogued, Texts texts, PreparationModelAssembler assembler) {
+      Acts acts,
+      Catalogued catalogued,
+      Texts texts,
+      PreparationModelAssembler assembler,
+      OpenStreams open) {
     this.acts = acts;
     this.catalogued = catalogued;
     this.texts = texts;
     this.assembler = assembler;
+    this.streams = new PreparationStreams(open, this::send);
   }
 
   /**

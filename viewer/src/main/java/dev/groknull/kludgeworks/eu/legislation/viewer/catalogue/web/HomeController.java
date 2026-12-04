@@ -69,11 +69,13 @@ class HomeController {
   private final NamedActs named;
   private final Searches search;
   private final Templates templates;
+  private final OpenStreams open;
 
-  HomeController(NamedActs named, Searches search, Templates templates) {
+  HomeController(NamedActs named, Searches search, Templates templates, OpenStreams open) {
     this.named = named;
     this.search = search;
     this.templates = templates;
+    this.open = open;
   }
 
   /**
@@ -174,7 +176,7 @@ class HomeController {
     var words = q.strip();
     var running = named.lookingUp(words).orElseThrow(Requests::notFound);
     var unanswered = HomePage.unanswered(words, running.name());
-    var emitter = new SseEmitter(STREAM.toMillis());
+    var emitter = open.open(STREAM);
     running
         .found()
         .whenComplete((found, failure) -> {
@@ -189,7 +191,7 @@ class HomeController {
                       : templates.catalogueLookupEnded(unanswered, frame.words(), null);
               emitter.send(SseEmitter.event().data(ended.render()));
             }
-            emitter.complete();
+            open.end(emitter);
           } catch (IOException | IllegalStateException e) {
             // The page went away, so its stream is no longer necessary.
             LOG.debug("A lookup's stream closed: {}", e.toString());

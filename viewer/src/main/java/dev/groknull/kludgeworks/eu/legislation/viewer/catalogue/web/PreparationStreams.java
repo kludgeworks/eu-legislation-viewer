@@ -31,15 +31,17 @@ final class PreparationStreams {
   private static final Duration LASTS = Duration.ofMinutes(10);
 
   private final Set<Stream> streams = new CopyOnWriteArraySet<>();
+  private final OpenStreams open;
   private final Sender sender;
 
-  PreparationStreams(Sender sender) {
+  PreparationStreams(OpenStreams open, Sender sender) {
+    this.open = open;
     this.sender = sender;
   }
 
   /** Opens a stream of the preparation of the act in the language, and sends its state. */
   SseEmitter open(ActIdentifier act, Language language) {
-    var stream = new Stream(new SseEmitter(LASTS.toMillis()), act, language);
+    var stream = new Stream(open.open(LASTS), act, language);
     stream.emitter().onCompletion(() -> streams.remove(stream));
     stream.emitter().onTimeout(() -> streams.remove(stream));
     stream.emitter().onError(e -> streams.remove(stream));
@@ -60,7 +62,7 @@ final class PreparationStreams {
   private void send(Stream stream) {
     try {
       if (sender.send(stream.emitter(), stream.act(), stream.language())) {
-        stream.emitter().complete();
+        open.end(stream.emitter());
         streams.remove(stream);
       }
     } catch (IOException | IllegalStateException e) {

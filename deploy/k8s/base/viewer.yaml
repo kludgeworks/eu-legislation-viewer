@@ -52,9 +52,10 @@ spec:
             - name: http
               containerPort: 8080
           env:
-            # JSON logs (application.yaml's profile group)
-            - name: SPRING_PROFILES_ACTIVE
-              value: prod
+            # logs as JSON lines (Elastic Common Schema) with the trace and span ids, for a log
+            # collector. Without it (tests, running locally) logs are plain text
+            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+              value: ecs
             # one conversion at a time on each viewer (application.yaml: two), two across both, so each
             # fits its memory
             - name: VIEWER_INGEST_MAXCONVERSIONS

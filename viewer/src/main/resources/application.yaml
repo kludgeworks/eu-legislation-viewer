@@ -12,13 +12,6 @@ spring:
   application:
     # the service in logs, traces and metrics
     name: viewer
-  profiles:
-    # one profile per concern (application-<profile>.yaml), grouped by where the app runs; without a
-    # profile (tests, running locally) logs are plain text
-    group:
-      # a deployment: SPRING_PROFILES_ACTIVE=prod
-      prod:
-        - json-logs
   # requests and conversions on virtual threads: they mostly wait on Cellar
   threads:
     virtual:
