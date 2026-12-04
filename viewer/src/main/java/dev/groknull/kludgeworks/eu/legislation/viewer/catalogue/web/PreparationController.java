@@ -40,13 +40,14 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @SuppressWarnings("RequestMappingAnnotation")
 @Controller
 class PreparationController {
-  private final PreparationStreams streams = new PreparationStreams(this::send);
+  private final PreparationStreams streams;
   private final Acts acts;
   private final Texts texts;
 
-  PreparationController(Acts acts, Texts texts) {
+  PreparationController(Acts acts, Texts texts, OpenStreams open) {
     this.acts = acts;
     this.texts = texts;
+    this.streams = new PreparationStreams(open, this::send);
   }
 
   /** Returns the stream of the preparation of the act in the language. */

@@ -47,10 +47,12 @@ class ActLookupController {
 
   private final Lookups lookups;
   private final Templates templates;
+  private final OpenStreams open;
 
-  ActLookupController(Lookups lookups, Templates templates) {
+  ActLookupController(Lookups lookups, Templates templates, OpenStreams open) {
     this.lookups = lookups;
     this.templates = templates;
+    this.open = open;
   }
 
   /**
@@ -66,7 +68,7 @@ class ActLookupController {
       throw Requests.notFound();
     }
     var lookup = ActLookupPage.of(eli, page);
-    var emitter = new SseEmitter(LASTS.toMillis());
+    var emitter = open.open(LASTS);
     lookups
         .lookUp(eli)
         .whenComplete((act, failure) -> {

@@ -26,6 +26,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -56,10 +57,28 @@ class ActLookupControllerTests {
   private static final String STREAM = "/eli/reg_impl/2015/1998/lookup/events?page=" + PAGE;
 
   @Autowired MockMvcTester mvc;
+  @Autowired OpenStreams streams;
   @MockitoBean Lookups lookups;
   @MockitoBean Acts acts;
   @MockitoBean Texts texts;
   @MockitoBean Content content;
+
+  @Test
+  // The viewer stops for this test only: the next test gets a context that runs.
+  @DirtiesContext
+  void endsTheStreamOfALookupWhenTheViewerStops() throws Exception {
+    when(lookups.lookUp(OneActCellar.ELI)).thenReturn(new CompletableFuture<>());
+    var result = mvc.get().uri(STREAM).asyncExchange().getMvcResult();
+    assertThat(result.getRequest().isAsyncStarted()).isTrue();
+
+    streams.stop();
+
+    // The stream ends at once, so the page connects again, to a viewer that runs.
+    assertThat(result.getAsyncResult(1_000)).isNull();
+    // A stream that opens while the viewer stops ends at once too.
+    var late = mvc.get().uri(STREAM).asyncExchange().getMvcResult();
+    assertThat(late.getAsyncResult(1_000)).isNull();
+  }
 
   @Test
   void waitsAtTheAddressAskedForWhileItLooksTheActUp() {

@@ -62,10 +62,12 @@ class NoticeController {
   private final Set<Stream> streams = new CopyOnWriteArraySet<>();
   private final Acts acts;
   private final Templates templates;
+  private final OpenStreams open;
 
-  NoticeController(Acts acts, Templates templates) {
+  NoticeController(Acts acts, Templates templates, OpenStreams open) {
     this.acts = acts;
     this.templates = templates;
+    this.open = open;
   }
 
   /** Returns the stream of notices of the act in the language. */
@@ -75,7 +77,7 @@ class NoticeController {
   SseEmitter events(ActAddress address, Frame frame) {
     var language = address.language();
     var act = acts.catalogued(address.eli()).orElseThrow(Requests::notFound);
-    var stream = new Stream(new SseEmitter(LASTS.toMillis()), act.id(), language, frame.words());
+    var stream = new Stream(open.open(LASTS), act.id(), language, frame.words());
     stream.emitter().onCompletion(() -> streams.remove(stream));
     stream.emitter().onTimeout(() -> streams.remove(stream));
     stream.emitter().onError(e -> streams.remove(stream));

@@ -17,12 +17,13 @@ import org.springframework.context.annotation.Import;
 
 /**
  * Gives a controller test of an act's pages, with {@code @WebMvcTest}, what it needs beside the
- * controller and its mocked modules. That is the templates of the pages, as the app has them. In
- * the app, {@code PagesConfiguration} gives them, but the test slice leaves it out. The tests of
- * the catalogue's pages use it.
+ * controller and its mocked modules. That is the templates of the pages, as the app has them, and
+ * the open streams of the pages. In the app, {@code PagesConfiguration} gives the templates, but
+ * the test slice leaves them out, and it leaves out each component. The tests of the catalogue's
+ * pages use it.
  */
 @TestConfiguration(proxyBeanMethods = false)
-@Import(CataloguedTesting.class)
+@Import({CataloguedTesting.class, OpenStreams.class})
 public class ControllerTesting {
   @Bean
   Templates templates() {
