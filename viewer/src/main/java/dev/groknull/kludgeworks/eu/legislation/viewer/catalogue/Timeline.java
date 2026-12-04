@@ -139,15 +139,15 @@ public final class Timeline {
   }
 
   /**
-   * Returns the versions in {@code language}, as a timeline of their own. {@link Version#languages}
-   * tells which languages a version is in.
+   * Returns the versions in {@code language}, as a timeline of their own. {@link
+   * TheVersionsOfAnAct#inALanguage} tells which versions are in the language.
    *
    * <p>A reader of that language moves through this timeline: its first version, its latest
    * version, and the versions either side of a version. A version without the language is passed
    * over. Returns empty if no version is in the language.
    */
   public Optional<Timeline> in(Language language) {
-    var inLanguage = versions.stream().filter(v -> v.languages().contains(language)).toList();
+    var inLanguage = TheVersionsOfAnAct.inALanguage(versions, language);
     return inLanguage.isEmpty() ? Optional.empty() : Optional.of(new Timeline(inLanguage));
   }
 

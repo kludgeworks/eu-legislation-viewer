@@ -51,12 +51,14 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "The Project Contributors"
 SPDX-License-Identifier = "MIT"
 
-# EU legal documents in Formex as Cellar serves them: the fixtures, and a package recorded from Cellar
+# EU legal documents in Formex as Cellar serves them: the fixtures, a package recorded from Cellar,
+# and extracts of Formex that Cellar files under the number of another document
 [[annotations]]
 path = [
   "libs/formex-converter/src/test/resources/fixtures/**/*.xml",
   "viewer/src/test/resources/acts/*.xml",
   "viewer/src/test/resources/cellar/*.xml",
+  "viewer/src/test/resources/formex/**/*.xml",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "European Union, https://eur-lex.europa.eu"

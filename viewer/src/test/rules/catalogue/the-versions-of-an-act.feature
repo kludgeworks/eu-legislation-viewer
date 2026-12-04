@@ -2,7 +2,7 @@
 Feature: The versions of an act
   The versions of an act in a language: its original text, as the Official Journal published it,
   and its consolidations, in date order. Each version starts on its date and applies until the next
-  version starts.
+  version starts. The feature "The text of a version" tells which text a version has.
 
   @revision-2
   Rule: the-original-text-of-an-act · The original text of an act
@@ -31,6 +31,24 @@ Feature: The versions of an act
       Given the act 22021A0430(01) as Cellar has it
       Then in English, the first version is the original text of 1 January 2021
       And the next version is the consolidation of 1 December 2021
+
+  Rule: no-other-language-takes-its-place · No other language takes the place of a missing language
+    Each language version of an act is authentic by itself. So the text in one language is not the
+    text in another language.
+
+    A version is in a language only if Cellar has the Formex of the version in that language. If
+    Cellar has no Formex of a version in the language of the reader, the viewer has no text of that
+    version in that language. The viewer does not show the text in another language. In that
+    language, the reader goes from the version before it to the version after it.
+
+    Example: An act without Irish
+      Given the act 2015/1998 as Cellar has it
+      Then in Irish, the act has no version
+
+    Example: Consolidations without Croatian
+      Given the act 185/2010 as Cellar has it
+      Then in Croatian, the first version is the original text of 25 March 2010
+      And the next version is the consolidation of 1 March 2015
 
   Rule: today-is-the-day-in-brussels · Today is the day in Brussels
     The viewer takes today as the date in Brussels: the EU adopts its acts there, and the Official

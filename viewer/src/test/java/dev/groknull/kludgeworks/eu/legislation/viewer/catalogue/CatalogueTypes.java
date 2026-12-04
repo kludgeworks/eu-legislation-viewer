@@ -93,7 +93,7 @@ public class CatalogueTypes {
   }
 
   /** A language, by its name in English. For example, "German". */
-  @ParameterType("English|German|Swedish|Polish|Croatian")
+  @ParameterType("English|German|Swedish|Polish|Croatian|Irish")
   public Language language(String name) {
     return switch (name) {
       case "English" -> Language.ENG;
@@ -101,6 +101,7 @@ public class CatalogueTypes {
       case "Swedish" -> Language.SWE;
       case "Polish" -> Language.POL;
       case "Croatian" -> Language.HRV;
+      case "Irish" -> Language.GLE;
       default -> throw new IllegalArgumentException("Not a language of the rules: " + name);
     };
   }

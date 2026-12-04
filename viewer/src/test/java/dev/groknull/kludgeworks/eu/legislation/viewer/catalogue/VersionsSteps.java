@@ -14,8 +14,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules of the versions of an act: its timeline in a language, as {@link
- * Act#timeline} gives it, version by version from the first; and today, by a clock that shows a
- * time in UTC.
+ * Act#timeline} gives it, version by version from the first, or none; and today, by a clock that
+ * shows a time in UTC.
  */
 public class VersionsSteps {
   private final TheAct the;
@@ -34,6 +34,11 @@ public class VersionsSteps {
     assertThat(versions).as("the versions").isNotEmpty();
     assertThat(versions.getFirst().kind()).as("the first version").isEqualTo(Version.Kind.ORIGINAL);
     assertThat(versions.getFirst().date()).as("the first version").isEqualTo(day);
+  }
+
+  @Then("in {language}, the act has no version")
+  public void none(Language language) {
+    assertThat(the.act().timeline(language)).as("the versions in %s", language).isEmpty();
   }
 
   @Then("the next version is the consolidation of {day}")

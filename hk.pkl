@@ -7,12 +7,14 @@ amends "package://github.com/jdx/hk/releases/download/v2.9.0/hk@2.9.0#/Config.pk
 import "package://github.com/jdx/hk/releases/download/v2.9.0/hk@2.9.0#/Builtins.pkl"
 
 // Cellar's responses as it serves them (Formex, recorded replies, the EU subdivision table): byte-identical,
-// excluded from every fixer
+// excluded from every fixer. The extracts of Formex in viewer/src/test/resources/formex only leave
+// whole elements out
 local raw =
   List(
     "libs/formex-converter/src/test/resources/fixtures/**",
     "viewer/src/test/resources/acts/**",
     "viewer/src/test/resources/cellar/**",
+    "viewer/src/test/resources/formex/**",
     "**/xslt/subdivision.rdf",
   )
 // vendored W3C schemas, under the W3C licence; patches, whose context lines must match exactly; the
