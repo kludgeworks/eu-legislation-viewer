@@ -756,6 +756,27 @@ text that the viewer prepares does the same.
 - An act with one version: 2016/679.
 - A language that a version does not have: Irish for 2015/1998 on 31 December 2021.
 
+## The header of the Official Journal
+
+**Convention.** The text of an act as published starts with the head of its page in the Official
+Journal, as EUR-Lex prints it (`oj-hd-*`, `JournalHeader`, `legaltext/shared/journalHeader.jte`).
+It is legal text. It is one row with a rule under it, and it has four cells: the date, the
+language, the name of the Journal, and the reference of the act. The reference has one of two
+forms:
+
+- An act in an issue, until 30 September 2023: the series, the issue and the page. For example,
+  "14.11.2015 EN Official Journal of the European Union L 299/1" for 2015/1998.
+- An act that the Journal published on its own, from 1 October 2023: the name of the series and
+  the number of the act in the series. For example, "6.9.2024 EN Official Journal of the European
+  Union L series 2024/2181". In the C series, the number starts with "C/": "C series
+  C/2024/4016". The name of the series is in the language of the text, as EUR-Lex prints it
+  (`Language.series`).
+
+EUR-Lex prints the second form in two rows, with the flag of the EU and a line break in the name
+of the Journal. The viewer uses one row for the two forms. The flag and the layout have no legal
+effect. A text of the Journal of the Communities, before 1 February 2003, and a consolidated
+version have no header.
+
 ## Images
 
 **Convention.** On Read and Compare, each figure whose Formex image file is saved shows its preview
