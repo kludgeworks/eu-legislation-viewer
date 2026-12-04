@@ -86,3 +86,76 @@ GH
 	[[ "$output" = *"could not read the rulesets of the repository repo=kludgeworks/viewer"* ]] || false
 	run ! grep -q "PUT\|POST" "$BATS_TEST_TMPDIR/gh.calls"
 }
+
+@test "rejects a ruleset file with an empty name" {
+	write ".github/rulesets/empty.json" '{"name": ""}'
+
+	run main
+
+	[ "$status" -ne 0 ]
+	[[ "$output" = *"a ruleset has no name"* ]] || false
+	run ! grep -q "PUT\|POST" "$BATS_TEST_TMPDIR/gh.calls"
+}
+
+@test "has_name matches exact full lines literally and ignores empty inputs" {
+	local names=$'main: history\na.*b[1]\n'
+
+	run has_name "$names" "main: history"
+	[ "$status" -eq 0 ]
+
+	run has_name "$names" "a.*b[1]"
+	[ "$status" -eq 0 ]
+
+	run has_name "$names" "main"
+	[ "$status" -ne 0 ]
+
+	run has_name "$names" "aXb1"
+	[ "$status" -ne 0 ]
+
+	run has_name "$names" ""
+	[ "$status" -ne 0 ]
+
+	run has_name "" "main: history"
+	[ "$status" -ne 0 ]
+
+	run has_name "" ""
+	[ "$status" -ne 0 ]
+}
+
+large_rulesets() {
+	local count=$1 padding i
+	padding=$(printf '%08192d' 0)
+	rm -f "$repo/.github/rulesets/"*.json
+	for ((i = 1; i <= count; i++)); do
+		write ".github/rulesets/$(printf '%02d' "$i").json" "{\"name\": \"ruleset-$i-$padding\"}"
+	done
+}
+
+@test "detects a duplicate ruleset name when accumulated names exceed the pipe buffer" {
+	large_rulesets 12
+	cp "$repo/.github/rulesets/01.json" "$repo/.github/rulesets/99-duplicate.json"
+
+	run env REPO_ROOT="$repo" usage_repo=kludgeworks/viewer usage_dir=.github/rulesets \
+		"$project/tools/tasks/rulesets/apply.bash"
+
+	[ "$status" -ne 0 ]
+	[[ "$output" = *"two rulesets have one name"* ]] || false
+	run ! grep -q "PUT\|POST" "$BATS_TEST_TMPDIR/gh.calls"
+}
+
+@test "updates and warns cleanly when rulesets and existing entries exceed the pipe buffer" {
+	large_rulesets 12
+	local padding existing_list="" i
+	padding=$(printf '%08192d' 0)
+	for ((i = 1; i <= 12; i++)); do
+		existing_list+="$((100 + i))"$'\t'"ruleset-$i-$padding"$'\n'
+	done
+
+	rulesets="$existing_list" run env REPO_ROOT="$repo" usage_repo=kludgeworks/viewer usage_dir=.github/rulesets \
+		"$project/tools/tasks/rulesets/apply.bash"
+
+	[ "$status" -eq 0 ]
+	[[ "$output" = *"Applied rulesets=12"* ]] || false
+	[[ "$output" != *"has no file"* ]] || false
+	grep -qx "api -X PUT repos/kludgeworks/viewer/rulesets/101 --input .github/rulesets/01.json" "$BATS_TEST_TMPDIR/gh.calls"
+}
