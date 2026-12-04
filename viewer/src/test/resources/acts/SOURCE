@@ -190,3 +190,10 @@ Protocol for the accession of Croatia: Articles 3 and 4 apply provisionally from
 (MA/PART, with MA/PROV at the start of the comment, V ART 7.2), and the protocol enters into force
 on 1 March 2016 (EV, V ART 7.1 ET 22016X0330(01)). Three of its changes, to Protocol 1, apply from 1
 July 2013. The setting acts are 22004X0430(01) and 22016X0330(01).
+
+The dates-*.json of every act above were recorded again on 2026-12-04, when dates.rq stopped
+giving the consolidations that a consolidation integrates. The other rows are the same as before.
+The rows of consolidations left 8 files: dates-32004R0917.json (6 rows), dates-32008R0692.json
+(9), dates-32008R0767.json (7), dates-32010R0185.json (15), dates-32013L0036.json (8),
+dates-32015R1998.json (10), dates-32018R1862.json (2) and dates-32018R2019.json (23). The 9
+files without these rows are the same.

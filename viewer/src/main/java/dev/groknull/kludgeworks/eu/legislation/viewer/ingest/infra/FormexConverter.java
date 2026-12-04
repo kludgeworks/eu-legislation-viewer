@@ -132,10 +132,14 @@ final class FormexConverter {
    * <ol>
    *   <li>the CONS.ACT or CONS.OTH file of a consolidation
    *   <li>the package descriptor (DOC)
-   *   <li>the largest XML file
+   *   <li>the only XML file of the package
    * </ol>
    *
-   * <p>The other files are the files that the document refers to.
+   * <p>The other files are the files that the document refers to. A package with more than one XML
+   * file and no file of the first two kinds holds more than one document. It does not say which
+   * document is the text. Thus the converter refuses it. For example, Cellar files all of OJ C
+   * 326/2012 under the Treaty on European Union (12012M/TXT) and under the Treaty on the
+   * Functioning of the European Union (12012E/TXT).
    *
    * @param documents the parsed XML files of the package
    * @param celex the CELEX number of the document, as Cellar has it. For an OJ act, Formex does not
@@ -143,7 +147,8 @@ final class FormexConverter {
    *     document must be the one that the number names. It is null if the number is not known.
    * @return the legal-text document
    * @throws OutOfScopeException if the document is not a legal act. For example, notices, case law
-   *     or the tables of contents of the OJ.
+   *     or the tables of contents of the OJ. It is also thrown if the package does not say which
+   *     document is the text.
    * @throws MisfiledFormexException if the document is not the one that {@code celex} names
    * @throws UnsupportedFormexException if it uses Formex that the converter does not handle yet
    * @throws ConversionException if it cannot be converted for another reason. For example, no file
@@ -185,6 +190,9 @@ final class FormexConverter {
   /**
    * Returns the document to convert. It looks only at the files that are XML, in the order of their
    * names.
+   *
+   * @throws OutOfScopeException if the package has more than one XML file, and none of them is a
+   *     consolidation or a package descriptor
    */
   private static XdmNode main(List<Document> documents) {
     var parsed =
@@ -201,9 +209,19 @@ final class FormexConverter {
     var main =
         first(parsed, root -> root.startsWith("CONS."))
             .or(() -> first(parsed, "DOC"::equals))
-            .orElseGet(
-                () -> parsed.stream().max(Comparator.comparingLong(Document::size)).orElseThrow());
+            .orElseGet(() -> only(parsed));
     return Objects.requireNonNull(main.tree());
+  }
+
+  private static Document only(List<Document> parsed) {
+    if (parsed.size() > 1) {
+      throw new OutOfScopeException(
+          "The package has "
+              + parsed.size()
+              + " XML files and no CONS.ACT, CONS.OTH or DOC file. It does not say which file is"
+              + " the text.");
+    }
+    return parsed.getFirst();
   }
 
   private static Optional<Document> first(List<Document> documents, Predicate<String> root) {

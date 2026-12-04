@@ -93,7 +93,6 @@ final class CellarDates {
    * Returns the dates of each act in the answer, by act, in date order.
    *
    * <ul>
-   *   <li>It leaves out consolidations, because their dates are not typed.
    *   <li>It leaves out dates of entry into force of a type that it does not know, and logs a
    *       warning for them.
    *   <li>Of the dates of transposition, it keeps the dates of the directive ({@link
@@ -105,9 +104,6 @@ final class CellarDates {
     var unknown = new TreeSet<String>();
     for (var row : answer.rows()) {
       var subject = row.get("subject");
-      if (!ActIdentifier.isCelex(subject)) {
-        continue;
-      }
       var comment = row.find("comment").orElse("");
       var amending = amending(row.find("amending").orElse(""));
       if (row.get("property").endsWith(TRANSPOSITION)) {
@@ -141,9 +137,6 @@ final class CellarDates {
   static Set<ActIdentifier> settingActs(SparqlResult answer) {
     var acts = new TreeSet<ActIdentifier>(Comparator.comparing(ActIdentifier::celex));
     for (var row : answer.rows()) {
-      if (!ActIdentifier.isCelex(row.get("subject"))) {
-        continue;
-      }
       var text = CODE.matcher(row.find("comment").orElse("")).replaceAll("$1").strip();
       acts.addAll(clause(text, amending(row.find("amending").orElse(""))).setBy());
     }

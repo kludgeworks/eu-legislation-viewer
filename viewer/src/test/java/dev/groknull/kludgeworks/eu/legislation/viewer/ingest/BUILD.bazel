@@ -95,3 +95,80 @@ java_test_suite(
         "@maven//:org_junit_jupiter_junit_jupiter_params",
     ],
 )
+
+# infra/ (the rules)
+# The glue of the rules: the steps, and the words of the rules for them
+INGEST_RULES_GLUE = [
+    "infra/ConversionSteps.java",
+    "infra/FormexExtracts.java",
+    "infra/IngestTypes.java",
+]
+
+# The business rules that ingest applies (viewer/src/test/rules/ingest), run by Cucumber. The
+# steps convert extracts of Cellar's Formex (viewer/src/test/resources/formex) with the module's
+# own adapter on the stylesheet, as an ingest job does. They depend on the ingest module only.
+java_junit5_test(
+    name = "rules",
+    size = "small",
+    srcs = INGEST_RULES_GLUE + ["infra/IngestRules.java"],
+    data = ["//viewer/src/test/resources/formex"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.IngestRules",
+    runtime_deps = [
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+        "//viewer/src/test/rules",
+        "@maven//:io_cucumber_cucumber_junit_platform_engine",
+        "@maven//:io_cucumber_cucumber_picocontainer",  # one instance of each step class a scenario
+        "@maven//:org_junit_jupiter_junit_jupiter_api",  # the runner checks for Jupiter
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+        "@maven//:org_junit_platform_junit_platform_suite_engine",
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:io_cucumber_cucumber_java",
+        "@maven//:io_cucumber_cucumber_junit_platform_engine",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_platform_junit_platform_suite_api",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+# infra/ (the known bugs)
+# The examples tagged @known-bug: what ingest should do, which a filed bug (@ISS-<n>) makes fail
+# today. The rules run leaves them out; this run checks that each still fails, and fails when one
+# passes: its bug is fixed, so the tag goes and the issue closes. Same glue, same deps
+java_junit5_test(
+    name = "known-bugs",
+    size = "small",
+    srcs = INGEST_RULES_GLUE + ["infra/IngestKnownBugs.java"],
+    data = ["//viewer/src/test/resources/formex"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.IngestKnownBugs",
+    runtime_deps = [
+        "//viewer/src/test/rules",
+        "@maven//:io_cucumber_cucumber_junit_platform_engine",
+        "@maven//:io_cucumber_cucumber_picocontainer",  # one instance of each step class a scenario
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+        "@maven//:org_junit_platform_junit_platform_suite_engine",
+    ],
+    deps = [
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:io_cucumber_cucumber_java",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@rules_java//java/runfiles",
+    ],
+)

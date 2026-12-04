@@ -40,7 +40,9 @@ public enum RuleGroup {
   /** Which act a citation that a reader types in the search names. */
   SEARCH,
   /** The versions of an act: its original text and its consolidations, and when each starts. */
-  THE_VERSIONS_OF_AN_ACT;
+  THE_VERSIONS_OF_AN_ACT,
+  /** The text of a version in a language: which Formex the viewer makes it from. */
+  THE_TEXT_OF_A_VERSION;
 
   /** Returns the name of the group's feature file, without its extension. */
   public String feature() {

@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+
+package(default_visibility = ["//viewer:__subpackages__"])
+
+# Extracts of the English Formex that Cellar files under a CELEX number, one folder for each number
+# (see the SOURCE of each folder), as files for the rules of ingest
+filegroup(
+    name = "formex",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ),
+)

@@ -60,6 +60,22 @@ class FormexConverterTest {
   }
 
   @Test
+  void refusesAPackageThatDoesNotSayWhichDocumentIsTheText() {
+    // Cellar files all of OJ C 326/2012 under the Treaty on European Union. The package has no
+    // descriptor. It has three acts: the TEU, the TFEU and a third one. It also has the protocols.
+    assertThatExceptionOfType(OutOfScopeException.class)
+        .isThrownBy(() ->
+            CONVERTER.convert(
+                List.of(
+                    file("C_2012326EN.01001301.xml", act("<ENACTING.TERMS/>")),
+                    file("C_2012326EN.01004701.xml", act("<ENACTING.TERMS/>")),
+                    file("C_2012326EN.01020101.xml", "<GENERAL/>"),
+                    file("C_2012326EN.01034001.xml", act("<ENACTING.TERMS/>"))),
+                "12012M/TXT"))
+        .withMessageContaining("4 XML files");
+  }
+
+  @Test
   void reportsFormexItDoesNotHandle() {
     assertThatExceptionOfType(UnsupportedFormexException.class)
         .isThrownBy(() ->

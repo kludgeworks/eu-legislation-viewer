@@ -81,6 +81,25 @@ public final class TheVersionsOfAnAct {
   }
 
   /**
+   * No other language takes the place of a missing language. Each language version of an act is
+   * authentic by itself, so the text in one language is not the text in another language. A version
+   * is in a language only if Cellar has the Formex of the version in that language ({@link
+   * Version#languages}). A version without the language is passed over: the reader goes from the
+   * version before it to the version after it. For example, the consolidations of 185/2010 before 1
+   * March 2015 have no Croatian.
+   *
+   * @param versions the versions of an act, in the order of their dates
+   * @param language the language of the reader
+   * @return the versions in {@code language}, in the same order. Empty if no version is in it.
+   */
+  @BusinessRule(
+      group = RuleGroup.THE_VERSIONS_OF_AN_ACT,
+      name = "no-other-language-takes-its-place")
+  public static List<Version> inALanguage(List<Version> versions, Language language) {
+    return versions.stream().filter(v -> v.languages().contains(language)).toList();
+  }
+
+  /**
    * Today is the day in Brussels: the EU adopts its acts there, and the Official Journal dates them
    * there. So near midnight, today can be another day for the reader.
    *

@@ -56,6 +56,10 @@ final class CorpusTests {
   }
 
   static void check(Manifestation manifestation, String celex) throws Exception {
+    if (manifestation.input().isEmpty()) {
+      // more than one document, and no file says which is the text: the viewer refuses it
+      abort("more than one XML file and no CONS.ACT, CONS.OTH or DOC file");
+    }
     XdmNode legalText;
     try {
       legalText = STYLESHEET.transform(manifestation.source(), Optional.of(celex));

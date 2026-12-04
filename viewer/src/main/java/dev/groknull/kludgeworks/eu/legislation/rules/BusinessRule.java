@@ -15,8 +15,10 @@ import java.lang.annotation.Target;
  * together}.
  *
  * <p>Put it on the method that decides the rule. Put it on a type only if the whole type applies
- * the rule. A rule can have more than one method, and a method can apply more than one rule: give
- * the mark once for each rule.
+ * the rule. Put it on a constant of an enum only if no method of the viewer decides the rule and
+ * the constant names the result, for example a refusal of the Formex converter. A rule can have
+ * more than one method, and a method can apply more than one rule: give the mark once for each
+ * rule.
  *
  * <p>There are two kinds of rule, and the kind tells where the method is:
  *
@@ -38,7 +40,7 @@ import java.lang.annotation.Target;
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
-@Target({ElementType.METHOD, ElementType.TYPE, ElementType.CONSTRUCTOR})
+@Target({ElementType.METHOD, ElementType.TYPE, ElementType.CONSTRUCTOR, ElementType.FIELD})
 @Repeatable(BusinessRules.class)
 public @interface BusinessRule {
   /** The feature that has the rule. */

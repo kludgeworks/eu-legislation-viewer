@@ -57,13 +57,13 @@ public final class RulesApplied {
   private RulesApplied() {}
 
   /**
-   * A method, a constructor or a type that applies a rule.
+   * A method, a constructor, a constant of an enum or a type that applies a rule.
    *
    * @param group the rule's group, as the enum names it: {@code WHO_MADE_A_CHANGE}
    * @param name the rule's name in its group: {@code tags-else-cellar}
    * @param revision the revision of the rule that it applies
    * @param type the binary name of the class, for example {@code ...comparison.Attribution}
-   * @param member the method's name, or empty for the type itself
+   * @param member the name of the method or of the constant, or empty for the type itself
    */
   public record Applied(String group, String name, int revision, String type, String member) {
 
@@ -127,6 +127,9 @@ public final class RulesApplied {
         }
         for (var constructor : type.getDeclaredConstructors()) {
           marks(constructor, name, "<init>", applied);
+        }
+        for (var field : type.getDeclaredFields()) {
+          marks(field, name, field.getName(), applied);
         }
       } catch (ClassNotFoundException | LinkageError e) {
         unread.add(name + ": " + e);

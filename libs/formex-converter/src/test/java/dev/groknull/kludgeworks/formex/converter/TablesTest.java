@@ -58,7 +58,7 @@ class TablesTest {
   }
 
   private static XdmNode convert(String row) throws IOException, Stylesheet.Failure {
-    var input = Manifestations.named("formex/05.22/02012D0478-20120817").input();
+    var input = Manifestations.named("formex/05.22/02012D0478-20120817").input().orElseThrow();
     var formex = Files.readString(input);
     assertThat(formex).containsOnlyOnce(ROW);
     return STYLESHEET.transform(
