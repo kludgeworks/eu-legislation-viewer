@@ -61,7 +61,7 @@ public class CatalogueTypes {
    * A place, as the pages name it, in EUR-Lex's words. For example, "article 79 paragraph 7" or
    * "annex appendix 8-B indent 1 point (b)". The words that follow it in the step end it.
    */
-  @ParameterType("(?:annex|article|appendix|chapter|part|point|section|title)(?: \\S+)*?")
+  @ParameterType("(?:annex|article|appendix|chapter|part|point|protocol|section|title)(?: \\S+)*?")
   public Place place(String words) {
     return new Place(words);
   }

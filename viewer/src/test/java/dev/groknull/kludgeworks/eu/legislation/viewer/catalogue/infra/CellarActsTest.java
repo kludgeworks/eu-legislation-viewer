@@ -589,6 +589,24 @@ class CellarActsTest {
   }
 
   @Test
+  void readsTheCodeOfProvisionalApplicationInTheComment() {
+    // 22015A0508(01): Article 7(2) applies Articles 3 and 4 from 1 July 2013.
+    var date =
+        CellarDates.date(
+                "2013-07-01",
+                "MA/PART",
+                "{MA/PROV|http://publications.europa.eu/resource/authority/fd_335/MA%2FPROV}"
+                    + " {V|http://publications.europa.eu/resource/authority/fd_335/V}"
+                    + " {ART|http://publications.europa.eu/resource/authority/fd_335/ART} 7.2",
+                Set.of())
+            .orElseThrow();
+
+    assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
+    assertThat(date.forPart()).isTrue();
+    assertThat(date.provisional()).isTrue();
+  }
+
+  @Test
   void readsAPartialApplicationAsForAPart() {
     var date = CellarDates.date("2021-07-01", "MA/PART", "", Set.of()).orElseThrow();
 

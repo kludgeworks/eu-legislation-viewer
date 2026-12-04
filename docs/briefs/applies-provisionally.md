@@ -79,6 +79,12 @@ provisionally from 1 May 2026. Cellar does not give its entry into force.
 9. An act can apply provisionally in part. If Cellar gives no day for the place of its change, the
    change has a state that is not known, with the reason `provisional_in_part`. Example: the changes of
    22014A0611(01) to Annex IX of the EEA Agreement, from 12 April 2014 until 19 February 2025.
+10. A change applies provisionally from a date for a part, if the act applies provisionally from
+    that date. 22015A0508(01) amends the agreement with South Africa, 21999A1204(02). Its Article
+    7(2) applies Articles 3 and 4 from 1 July 2013, and it enters into force on 1 March 2016.
+    `/api/acts/21999A1204(02)/history/texts/eng/on/2014-01-01/amending/22015A0508(01)` gives the
+    three changes to Protocol 1 as `applies_provisionally`, and the change to Article 108 as
+    `not_in_force`.
 
 ## 6. Assumptions
 
@@ -88,9 +94,14 @@ provisionally from 1 May 2026. Cellar does not give its entry into force.
   - From the entry into force, it applies.
 
   This is a rule of `the-state-on-a-day.feature`.
-- A part that applies provisionally (16 dates in Cellar, for example `22011A0618(01)`): a date for
+- A part that applies provisionally (19 dates in Cellar, for example `22011A0618(01)`): a date for
   a part does not decide the state of the whole act. This brief adds no state "applies in part
-  provisionally".
+  provisionally". A change applies provisionally from the date for the part, if Cellar gives that
+  day for its place (22015A0508(01)).
+- Cellar can put the code of provisional application at the start of the comment on a date, not in
+  the type of the date. For example, the type is `MA/PART` and the comment is `MA/PROV V ART 7.2`. 51
+  dates of 50 acts have this form. The viewer reads them as dates of provisional application
+  (`the-kind-of-a-date`, revision 2).
 - An act with more than one day of provisional application (for example 22005A0210(01): 1 May
   2004 and 16 December 2004) applies provisionally in part. A change applies provisionally from
   the day that Cellar gives for its place. The other provisions apply from the entry into force.

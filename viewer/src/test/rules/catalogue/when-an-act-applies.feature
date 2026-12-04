@@ -23,6 +23,7 @@ Feature: When an act applies
       Then the date of application of 2019/413 is a placeholder
       And a change of 2019/413 applies from a day that Article 3 of 2019/413 sets
 
+  @revision-2
   Rule: the-kind-of-a-date · The type of a date tells its kind
     The type that Cellar gives a date tells its kind:
     - EV: the act enters into force on the day.
@@ -31,6 +32,9 @@ Feature: When an act applies
     - /PROV after the type: the act applies provisionally from the day, before it enters into
       force. For example, an international agreement can apply provisionally from a day that a
       decision of the Council or a notice in the Official Journal gives.
+
+    Cellar's comment on the date can start with the type and one more code. For example, the type
+    is MA/PART and the comment starts with MA/PROV: the part applies provisionally from the day.
 
     Cellar gives the days of transposition of a directive in a different way
     (a-day-the-member-states-apply-a-directive).
@@ -48,6 +52,10 @@ Feature: When an act applies
       Given the act 22026A00184 as Cellar has it
       Then 22026A00184 applies provisionally from 1 May 2026
       And 22026A00184 has no date for a part
+
+    Example: A part that applies provisionally, with the code in the comment
+      Given the act 21999A1204(02) as Cellar has it
+      Then a part of 22015A0508(01) applies provisionally from 1 July 2013
 
   Rule: what-sets-a-date · The comment on a date tells what sets the date
     Cellar's comment on a date tells what sets the date:

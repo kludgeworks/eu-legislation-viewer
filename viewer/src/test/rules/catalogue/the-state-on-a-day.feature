@@ -108,9 +108,10 @@ Feature: The state on a day
     From that day until the entry into force, the act applies provisionally. It is not in force.
     If Cellar does not give the entry into force, the state has no end.
 
-    An act can apply provisionally in part, from more than one day. A change applies provisionally
-    from the day that Cellar gives for it, if the act applies provisionally from that day. If the
-    data does not tell the day of the change, the state of the change is not known (not-known).
+    An act can apply provisionally in part: from more than one day, or with a date for a part. A
+    change applies provisionally from the day that Cellar gives for it, if the act applies
+    provisionally from that day. The date can be for the whole act or for a part. If the data does
+    not tell the day of the change, the state of the change is not known (not-known).
 
     Example: An agreement whose entry into force Cellar does not give
       Given the act 22026A00184 as Cellar has it
@@ -129,6 +130,13 @@ Feature: The state on a day
       And Cellar gives 16 December 2004 for the change of 22005A0210(01) at annex III article 17 paragraph 4
       And on 16 December 2004, the change of 22005A0210(01) at annex III article 17 paragraph 4 applies provisionally
       And on 1 November 2005, the change of 22005A0210(01) at annex III article 17 paragraph 4 applies
+
+    Example: A change, from a date for a part from which the act applies provisionally
+      Given the act 21999A1204(02) as Cellar has it
+      Then Cellar gives 1 July 2013 for the change of 22015A0508(01) at protocol 1 annex IV
+      And on 1 June 2013, the change of 22015A0508(01) at protocol 1 annex IV is not in force
+      And on 1 January 2014, the change of 22015A0508(01) at protocol 1 annex IV applies provisionally
+      And on 1 March 2016, the change of 22015A0508(01) at protocol 1 annex IV applies
 
   Rule: does-not-apply-yet · In force, before the first day from which it can apply
     The act is in force, and the day is before the first day from which it can apply. For an act on

@@ -138,12 +138,15 @@ public record DatedAct(
       first = more.first();
       last = oneMoreDay ? null : more.starts().getLast().day();
     }
+    // The act itself applies provisionally from a date for the whole act. A change applies
+    // provisionally also from a date for a part: for example, Article 7(2) of 22015A0508(01).
     var provisionalDates =
-        forTheWholeAct.stream()
-            .filter(ActDate::provisional)
-            .filter(date -> date.date() != null)
-            .sorted(Comparator.comparing(date -> Objects.requireNonNull(date.date())))
-            .toList();
+        (itself ? forTheWholeAct : dates)
+            .stream()
+                .filter(ActDate::provisional)
+                .filter(date -> date.date() != null)
+                .sorted(Comparator.comparing(date -> Objects.requireNonNull(date.date())))
+                .toList();
     var provisional = provisionalDay(provisionalDates, applying, itself);
     var provisionalInPart =
         itself || provisionalDates.isEmpty() || applying instanceof Applying.From
@@ -220,9 +223,10 @@ public record DatedAct(
 
   /**
    * Returns the date from which the act itself, or one change, applies provisionally. The act
-   * itself applies provisionally from its first such date. A change applies provisionally from the
-   * day that Cellar gives for it, if the act applies provisionally from that day. Null if it does
-   * not, or if the data does not tell the day of the change.
+   * itself applies provisionally from its first such date for the whole act. A change applies
+   * provisionally from the day that Cellar gives for it, if the act applies provisionally from that
+   * day, for the whole act or for a part. Null if it does not, or if the data does not tell the day
+   * of the change.
    */
   private static @Nullable ActDate provisionalDay(
       List<ActDate> provisionalDates, @Nullable Applying applying, boolean itself) {

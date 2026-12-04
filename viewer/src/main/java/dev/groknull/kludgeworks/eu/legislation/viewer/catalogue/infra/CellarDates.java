@@ -276,10 +276,12 @@ final class CellarDates {
    * Reads one date. The known types are {@code EV}, {@code MA} and {@code PE}. After the type,
    * {@code /PART} means that the date is for a part of the act, and {@code /PROV} that the act
    * applies provisionally from it (the authority table {@code fd_335}: "Partial application",
-   * "Provisional application"). For any other type, it returns none. {@code amending} are the acts
-   * that amend the act of the date ({@link #clause}).
+   * "Provisional application"). The comment can start with the second code: for example, the type
+   * {@code MA/PART} and the comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type,
+   * it returns none. {@code amending} are the acts that amend the act of the date ({@link
+   * #clause}).
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-kind-of-a-date")
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-kind-of-a-date", revision = 2)
   static Optional<ActDate> date(
       String value, String type, String comment, Set<ActIdentifier> amending) {
     var split = type.split("/", 2);
@@ -295,18 +297,19 @@ final class CellarDates {
       return Optional.empty();
     }
     var text = CODE.matcher(comment).replaceAll("$1").strip();
-    var forPart =
-        suffix.equals(PART)
-            || text.startsWith(split[0] + "/" + PART)
-            || text.startsWith("/" + PART);
+    var forPart = suffix.equals(PART) || startsWithCode(text, split[0], PART);
+    var provisional = suffix.equals(PROVISIONAL) || startsWithCode(text, split[0], PROVISIONAL);
     return Optional.of(
         new ActDate(
-            day(value),
-            kind,
-            forPart,
-            suffix.equals(PROVISIONAL),
-            clause(text, amending),
-            ActDate.Source.CELLAR));
+            day(value), kind, forPart, provisional, clause(text, amending), ActDate.Source.CELLAR));
+  }
+
+  /**
+   * Whether Cellar's comment {@code text} starts with {@code code} after the type {@code type}: for
+   * example, {@code MA/PROV} or {@code /PROV}.
+   */
+  private static boolean startsWithCode(String text, String type, String code) {
+    return text.startsWith(type + "/" + code) || text.startsWith("/" + code);
   }
 
   /**
