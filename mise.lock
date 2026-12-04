@@ -937,10 +937,10 @@ uv = { path = ".mise/locks/pipx-reuse/6.3.0~068c1fb0", digest = "sha256:0c27f748
 extras = "charset-normalizer"
 
 [[tools."pipx:semgrep"]]
-version = "1.187.0"
+version = "1.188.0"
 backend = "pipx:semgrep"
-specifiers = ["1.187.0"]
-uv = { path = ".mise/locks/pipx-semgrep/1.187.0", digest = "sha256:0099b55e244df50f521c0c68ab3aeca22a56dfc91540c05c99b5b1b07eabb13b" }
+specifiers = ["1.188.0"]
+uv = { path = ".mise/locks/pipx-semgrep/1.188.0", digest = "sha256:b20aed4e99b028c5a66d2b1ef0df10738d5ccdcb617bf14953de4b9e5a2eb1ae" }
 
 [[tools."pipx:sqlfluff"]]
 version = "4.5.0"
