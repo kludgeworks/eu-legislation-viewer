@@ -17,26 +17,15 @@ reason = "Semgrep CLI dependency: MCP session accumulation not reachable in CLI 
 id = "GHSA-rwrf-2pqf-9j8j"
 reason = "Semgrep CLI dependency: MCP ref fetching not reachable in CLI static analysis"
 
-# mcp 1.30.0 fixes it, but was published on 19 November 2026, after the lock's exclude-newer
-# cooldown. Upgrade mcp in .mise/locks/pipx-semgrep when the cooldown allows; until then, it expires
+# Fixed in mcp 1.30.0. Semgrep, up to 1.188.0, pins mcp==1.29.0: remove this when a Semgrep
+# release moves up.
 [[IgnoredVulns]]
 id = "GHSA-qx49-fqc8-xw99"
-ignoreUntil = 2026-12-04T00:00:00Z
 reason = "Semgrep CLI dependency: MCP OAuth client credentials not reachable in CLI static analysis, which makes no MCP OAuth connection"
 
 [[IgnoredVulns]]
 id = "GHSA-w4fh-qvv9-3v23"
 reason = "Semgrep CLI dependency: MCP server auth not reachable in CLI static analysis"
-
-[[IgnoredVulns]]
-id = "GHSA-xcq7-p3pf-p88h"
-reason = "Semgrep CLI dependency: OpenTelemetry Python tracestate DoS not reachable in CLI static analysis"
-
-# Fixed in opentelemetry-api 1.45.2. Semgrep, up to 1.185.0, asks for ~=1.37.0: remove this when a
-# Semgrep release moves up.
-[[IgnoredVulns]]
-id = "GHSA-mf5v-w3w3-f6cg"
-reason = "Semgrep CLI dependency: OpenTelemetry Python traceparent ReDoS needs a traceparent from an untrusted carrier, which CLI static analysis never reads"
 
 # Fixed in wcmatch 11.2. Semgrep, up to 1.186.0, asks for wcmatch~=8.3: remove this when a Semgrep
 # release moves up.
