@@ -62,7 +62,7 @@ final class PreparationStreams {
   private void send(Stream stream) {
     try {
       if (sender.send(stream.emitter(), stream.act(), stream.language())) {
-        stream.emitter().complete();
+        open.end(stream.emitter());
         streams.remove(stream);
       }
     } catch (IOException | IllegalStateException e) {

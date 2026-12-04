@@ -38,9 +38,25 @@ class OpenStreams {
     emitter.onError(e -> open.remove(emitter));
     open.add(emitter);
     if (stopping.get()) {
-      emitter.complete();
+      end(emitter);
     }
     return emitter;
+  }
+
+  /**
+   * Ends a stream. The code that ends a stream uses this method, not {@link SseEmitter#complete()}.
+   * Spring does not call the callbacks of a stream that ends before its response starts, so the
+   * callbacks alone do not remove such a stream. For example, the stream of a preparation that is
+   * ready ends before the controller returns it.
+   */
+  void end(SseEmitter emitter) {
+    emitter.complete();
+    open.remove(emitter);
+  }
+
+  /** Returns the number of streams that are open. */
+  int count() {
+    return open.size();
   }
 
   /** Ends each open stream. The context publishes the event before the web server stops. */
@@ -48,7 +64,7 @@ class OpenStreams {
   void stop() {
     stopping.set(true);
     var count = open.size();
-    open.forEach(SseEmitter::complete);
+    open.forEach(this::end);
     LOG.info("Ended {} open streams, because the viewer stops", count);
   }
 }

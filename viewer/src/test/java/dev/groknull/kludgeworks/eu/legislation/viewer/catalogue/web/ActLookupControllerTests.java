@@ -81,6 +81,18 @@ class ActLookupControllerTests {
   }
 
   @Test
+  void forgetsAStreamThatEndsBeforeItsResponseStarts() throws Exception {
+    // The lookup has its answer, so the controller ends the stream before it returns it.
+    when(lookups.lookUp(OneActCellar.ELI))
+        .thenReturn(CompletableFuture.completedFuture(Optional.of(OneActCellar.ACT)));
+
+    var result = mvc.get().uri(STREAM).asyncExchange().getMvcResult();
+
+    assertThat(result.getAsyncResult(1_000)).isNull();
+    assertThat(streams.count()).isZero();
+  }
+
+  @Test
   void waitsAtTheAddressAskedForWhileItLooksTheActUp() {
     when(lookups.lookUp(OneActCellar.ELI)).thenReturn(new CompletableFuture<>());
 

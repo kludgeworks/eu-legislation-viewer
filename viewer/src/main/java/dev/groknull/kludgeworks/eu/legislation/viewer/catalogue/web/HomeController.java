@@ -191,7 +191,7 @@ class HomeController {
                       : templates.catalogueLookupEnded(unanswered, frame.words(), null);
               emitter.send(SseEmitter.event().data(ended.render()));
             }
-            emitter.complete();
+            open.end(emitter);
           } catch (IOException | IllegalStateException e) {
             // The page went away, so its stream is no longer necessary.
             LOG.debug("A lookup's stream closed: {}", e.toString());
