@@ -113,12 +113,12 @@ public sealed interface ReadPage {
     var title = ReadingCard.title(act, day);
     var masthead = MastheadView.reading(overTime, reading.version(), day);
     return switch (reading) {
-      case Reading.BeforeTheAct _ ->
+      case Reading.BeforeTheAct before ->
           new Prepared(
               title,
               masthead,
               ReadingCard.before(overTime, day),
-              new TextRegion.Failed(FailureView.before(act, day, language)),
+              new TextRegion.Failed(FailureView.before(act, day, before.today(), language)),
               null,
               null,
               self,

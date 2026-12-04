@@ -65,7 +65,8 @@ final class ReadFixtures {
             FailureView.missing(AVSEC, version, Language.GLE, SELF)),
         panel(
             "A day before the first text of the act",
-            FailureView.before(AVSEC, LocalDate.of(2015, 1, 1), Language.ENG)));
+            FailureView.before(
+                AVSEC, LocalDate.of(2015, 1, 1), LocalDate.of(2026, 12, 4), Language.ENG)));
   }
 
   private static Version starting(LocalDate day) {

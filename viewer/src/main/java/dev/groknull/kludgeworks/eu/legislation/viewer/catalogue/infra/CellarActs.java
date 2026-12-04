@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersionsOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ActSource;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.CellarException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.Sparql;
@@ -35,6 +36,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
@@ -341,7 +343,17 @@ class CellarActs implements ActSource {
     if (originalFrom == null) {
       throw new IllegalArgumentException("neither an entry into force nor a date of document");
     }
-    var timeline = timeline(id, originalFrom, dateOfDocument, consolidations, formex);
+    var provisionallyFrom =
+        type.equals(TREATY)
+            ? null
+            : WhenAnActApplies.dateForAPart(dates.getOrDefault(id, List.of())).stream()
+                .filter(ActDate::provisional)
+                .map(ActDate::date)
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .orElse(null);
+    var timeline =
+        timeline(id, originalFrom, provisionallyFrom, dateOfDocument, consolidations, formex);
     // The acts that the versions integrate, and the acts that amend the act. An act that amends it
     // can be in no version yet.
     var amending = new HashSet<ActIdentifier>();
@@ -437,6 +449,7 @@ class CellarActs implements ActSource {
   static Timeline timeline(
       ActIdentifier id,
       LocalDate originalFrom,
+      @Nullable LocalDate provisionallyFrom,
       @Nullable LocalDate dateOfDocument,
       SparqlResult consolidations,
       Map<String, Map<Language, Version.Formex>> formex) {
@@ -467,7 +480,12 @@ class CellarActs implements ActSource {
     }
     versions.sort(Comparator.comparing(Version::date));
     TheVersionsOfAnAct.theOriginalTextOfAnAct(
-            id, originalFrom, dateOfDocument, versions, formex.getOrDefault(id.celex(), Map.of()))
+            id,
+            originalFrom,
+            provisionallyFrom,
+            dateOfDocument,
+            versions,
+            formex.getOrDefault(id.celex(), Map.of()))
         .ifPresent(versions::add);
     return new Timeline(versions);
   }

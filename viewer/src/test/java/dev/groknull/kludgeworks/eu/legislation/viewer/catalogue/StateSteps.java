@@ -52,6 +52,13 @@ public class StateSteps {
         .isEqualTo(state);
   }
 
+  @Then("on {day}, a change of {act} for which Cellar gives no day {state}")
+  public void stateOfChangeWithNoDay(LocalDate day, ActIdentifier act, State state) {
+    assertThat(the.dated(act).state(Set.of()).on(day).state())
+        .as("a change of %s on %s", act.cited(), day)
+        .isEqualTo(state);
+  }
+
   @Then("Cellar gives {day} for the change of {act} at {place}")
   public void dayOfPlace(LocalDate day, ActIdentifier act, Place place) {
     assertThat(ActDates.days(change(act, place))).as(place.words()).containsExactly(day);

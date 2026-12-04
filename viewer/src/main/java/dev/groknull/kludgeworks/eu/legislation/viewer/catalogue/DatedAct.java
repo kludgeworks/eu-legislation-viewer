@@ -63,7 +63,7 @@ public record DatedAct(
    * for which Cellar gives {@code placeDays}.
    */
   public Periods<LegalState> state(Set<LocalDate> placeDays) {
-    return states(applying(placeDays).orElse(null), null, null, List.of());
+    return states(applying(placeDays).orElse(null), null, null, List.of(), false);
   }
 
   /**
@@ -75,7 +75,8 @@ public record DatedAct(
         applying(Set.of()).orElse(null),
         appliesFrom.from().orElse(null),
         itself.endOfValidity(),
-        itself.repealedBy());
+        itself.repealedBy(),
+        true);
   }
 
   /**
@@ -102,7 +103,8 @@ public record DatedAct(
       @Nullable Applying applying,
       @Nullable ActDate inFull,
       @Nullable LocalDate endOfValidity,
-      List<ActIdentifier> repealedBy) {
+      List<ActIdentifier> repealedBy,
+      boolean itself) {
     var oneMoreDay =
         dates.stream()
             .anyMatch(date -> date.kind() != ActDate.Kind.ENTRY_INTO_FORCE && date.date() == null);
@@ -136,12 +138,17 @@ public record DatedAct(
       first = more.first();
       last = oneMoreDay ? null : more.starts().getLast().day();
     }
-    var provisional =
+    var provisionalDates =
         forTheWholeAct.stream()
             .filter(ActDate::provisional)
             .filter(date -> date.date() != null)
-            .min(Comparator.comparing(date -> Objects.requireNonNull(date.date())))
-            .orElse(null);
+            .sorted(Comparator.comparing(date -> Objects.requireNonNull(date.date())))
+            .toList();
+    var provisional = provisionalDay(provisionalDates, applying, itself);
+    var provisionalInPart =
+        itself || provisionalDates.isEmpty() || applying instanceof Applying.From
+            ? null
+            : provisionalDates.getFirst().date();
     var days =
         new TheStateOnADay.Days(
             entryIntoForce,
@@ -149,7 +156,8 @@ public record DatedAct(
             first,
             last,
             part,
-            provisional == null ? null : provisional.date());
+            provisional == null ? null : provisional.date(),
+            provisionalInPart);
     var periods = new ArrayList<Periods.Period<LegalState>>();
     TheStateOnADay.notInForce(days)
         .ifPresent(span ->
@@ -189,7 +197,13 @@ public record DatedAct(
     TheStateOnADay.notKnown(days)
         .ifPresent(span ->
             periods.add(
-                period(span, new LegalState.NotKnown(why(applying, oneMoreDay), applying))));
+                period(
+                    span,
+                    new LegalState.NotKnown(
+                        provisionalInPart == null
+                            ? why(applying, oneMoreDay)
+                            : LegalState.Why.PROVISIONAL_IN_PART,
+                        applying))));
     periods.sort(
         Comparator.comparing(
             Periods.Period::from, Comparator.nullsFirst(Comparator.naturalOrder())));
@@ -202,6 +216,28 @@ public record DatedAct(
       }
     }
     return new Periods<>(periods);
+  }
+
+  /**
+   * Returns the date from which the act itself, or one change, applies provisionally. The act
+   * itself applies provisionally from its first such date. A change applies provisionally from the
+   * day that Cellar gives for it, if the act applies provisionally from that day. Null if it does
+   * not, or if the data does not tell the day of the change.
+   */
+  private static @Nullable ActDate provisionalDay(
+      List<ActDate> provisionalDates, @Nullable Applying applying, boolean itself) {
+    if (provisionalDates.isEmpty()) {
+      return null;
+    }
+    if (itself) {
+      return provisionalDates.getFirst();
+    }
+    return applying instanceof Applying.From one
+        ? provisionalDates.stream()
+            .filter(date -> one.day().equals(date.date()))
+            .findFirst()
+            .orElse(null)
+        : null;
   }
 
   private static Periods.Period<LegalState> period(TheStateOnADay.Span span, LegalState state) {

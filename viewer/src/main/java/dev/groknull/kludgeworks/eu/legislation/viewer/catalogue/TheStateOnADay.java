@@ -144,7 +144,12 @@ public final class TheStateOnADay {
       /** The act applies from more than one day, and Cellar does not tell the part. */
       BETWEEN_THE_PARTS,
       /** A clause sets one more day that Cellar does not give. */
-      ONE_MORE_DAY
+      ONE_MORE_DAY,
+      /**
+       * The act applies provisionally in part, and the data does not tell if the change is in that
+       * part.
+       */
+      PROVISIONAL_IN_PART
     }
   }
 
@@ -165,8 +170,13 @@ public final class TheStateOnADay {
    *     give.
    * @param part for an act on its own whose whole-act day the data tells: its first date for a part
    *     before that day. Else null.
-   * @param provisional the day from which the whole act applies provisionally, before it enters
-   *     into force, or null if it has none
+   * @param provisional the day from which it applies provisionally, before the act enters into
+   *     force, or null if it has none. For an act on its own, the first such day of the whole act.
+   *     For a change, the day that Cellar gives for it, if the act applies provisionally from that
+   *     day.
+   * @param provisionalInPart for a change of an act that applies provisionally, if the data does
+   *     not tell if the change applies provisionally: the first day from which the act applies
+   *     provisionally. Else null.
    */
   public record Days(
       @Nullable LocalDate entryIntoForce,
@@ -174,7 +184,8 @@ public final class TheStateOnADay {
       @Nullable LocalDate first,
       @Nullable LocalDate last,
       @Nullable LocalDate part,
-      @Nullable LocalDate provisional) {
+      @Nullable LocalDate provisional,
+      @Nullable LocalDate provisionalInPart) {
 
     /**
      * Returns the days on which the act is in force: not before its entry into force, and not after
@@ -182,7 +193,7 @@ public final class TheStateOnADay {
      * entry into force: the data gives no day on which it is in force.
      */
     public Optional<Span> inForce() {
-      return provisional != null && entryIntoForce == null
+      return (provisional != null || provisionalInPart != null) && entryIntoForce == null
           ? Optional.empty()
           : Optional.of(new Span(entryIntoForce, until()));
     }
@@ -229,21 +240,28 @@ public final class TheStateOnADay {
    * Before the entry into force of the act, the act is not in force. A change of the act is not in
    * force also. For example, 2016/679 on 1 May 2016. If the act applies provisionally before its
    * entry into force, this state ends on the day of the provisional application. For example,
-   * 22026A00184 on 1 April 2026.
+   * 22026A00184 on 1 April 2026. For a change, it ends on the day from which the change applies
+   * provisionally, or, if the data does not tell that day, on the first day from which the act
+   * applies provisionally.
    *
    * @return the days of the state. Empty if Cellar gives neither the entry into force nor a day of
    *     provisional application.
    */
   @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-in-force", revision = 2)
   public static Optional<Span> notInForce(Days days) {
-    var start = Span.earlier(days.entryIntoForce(), days.provisional());
+    var start =
+        Span.earlier(
+            Span.earlier(days.entryIntoForce(), days.provisional()), days.provisionalInPart());
     return start == null ? Optional.empty() : Span.of(null, Span.earlier(start, days.until()));
   }
 
   /**
    * From the day from which the whole act applies provisionally until its entry into force, the act
    * applies provisionally. It is not in force. If Cellar does not give the entry into force, the
-   * state has no end. For example, 22026A00184 from 1 May 2026.
+   * state has no end. For example, 22026A00184 from 1 May 2026. A change applies provisionally from
+   * the day that Cellar gives for it, if the act applies provisionally from that day. For example,
+   * the change of 22005A0210(01) at Article 17(4) of Annex III to 22002A1230(01), from 16 December
+   * 2004.
    *
    * @return the days of the state. Empty if the act does not apply provisionally before its entry
    *     into force.
@@ -330,17 +348,31 @@ public final class TheStateOnADay {
    *       first day.
    * </ul>
    *
+   * <p>A change of an act that applies provisionally in part has this state also if the data does
+   * not tell if the change applies provisionally. The state starts on the first day from which the
+   * act applies provisionally, before the act is in force. For example, the change of
+   * 22005A0210(01) at Part A of Annex VII to 22002A1230(01), from 1 May 2004 to 31 October 2005.
+   *
    * @return the days of the state. Empty if the data tells the state on each day.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-known")
+  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-known", revision = 2)
   public static Optional<Span> notKnown(Days days) {
-    return days.inForce()
-        .flatMap(inForce ->
-            days.first() == null
-                ? Span.of(inForce.from(), inForce.until())
-                : Span.of(
-                    Span.later(days.first(), inForce.from()),
-                    Span.earlier(days.last(), inForce.until())));
+    var inForce =
+        days.inForce()
+            .flatMap(span ->
+                days.first() == null
+                    ? Span.of(span.from(), span.until())
+                    : Span.of(
+                        Span.later(days.first(), span.from()),
+                        Span.earlier(days.last(), span.until())));
+    if (days.provisionalInPart() == null) {
+      return inForce;
+    }
+    var end =
+        inForce.isPresent()
+            ? inForce.get().until()
+            : Span.earlier(days.entryIntoForce(), days.until());
+    return Span.of(days.provisionalInPart(), end);
   }
 
   /**

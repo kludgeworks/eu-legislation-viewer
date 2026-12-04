@@ -34,8 +34,14 @@ provisionally from 1 May 2026. Cellar does not give its entry into force.
    yet. It does not say "It came into force on 1 May 2026". It says "It applies provisionally
    from 1 May 2026. Its entry into force is not known." The link to the text says "Read it from
    1 May 2026".
-6. On History, on the page of an amending act and on Compare, a change or an act in this state has
-   the label "Applies provisionally", or "Applied provisionally" for a past day.
+   If Cellar gives the entry into force, the page gives it too, in the tense of the day. On
+   `/eli/agree_internation/2021/689(1)/2020-12-31/eng` it says "It applied provisionally from 1
+   January 2021. It entered into force on 1 May 2021." The link says "Read it from 1 January 2021".
+   The original text starts on the first day of provisional application, so the reader can read
+   the text from that day (`…/2021-03-01/eng`).
+6. A change or an act in this state has the label "Applies provisionally", or "Applied
+   provisionally" for a past day. The label shows on History, on the page of an amending act and
+   on Compare.
 7. The API gives the state as `applies_provisionally` in the history. The law on a day has the
    member `provisionalApplication`, next to `deferredApplication`: that answer has no member
    `state`. Each date has `provisional` already.
@@ -65,6 +71,14 @@ provisionally from 1 May 2026. Cellar does not give its entry into force.
 5. The status line has no tone.
 6. `the-state-on-a-day.feature` has the rule, with examples on `22026A00184` on 1 April 2026 and
    on 1 June 2026.
+7. `/eli/agree_internation/2021/689(1)/2021-03-01/eng` shows the text of 1 January 2021, and
+   `…/2020-12-31/eng` uses the past tense.
+8. 22005A0210(01) is the protocol that amends the agreement with Chile, 22002A1230(01). On its
+   page for 1 June 2004, the change to Annex I applies provisionally, from 1 May 2004. The change
+   to Annex III, Article 17(4) is not in force: it applies provisionally from 16 December 2004.
+9. An act can apply provisionally in part. If Cellar gives no day for the place of its change, the
+   change has a state that is not known, with the reason `provisional_in_part`. Example: the changes of
+   22014A0611(01) to Annex IX of the EEA Agreement, from 12 April 2014 until 19 February 2025.
 
 ## 6. Assumptions
 
@@ -77,13 +91,23 @@ provisionally from 1 May 2026. Cellar does not give its entry into force.
 - A part that applies provisionally (16 dates in Cellar, for example `22011A0618(01)`): a date for
   a part does not decide the state of the whole act. This brief adds no state "applies in part
   provisionally".
+- An act with more than one day of provisional application (for example 22005A0210(01): 1 May
+  2004 and 16 December 2004) applies provisionally in part. A change applies provisionally from
+  the day that Cellar gives for its place. The other provisions apply from the entry into force.
+  A change with no day for its place has a state that is not known until the entry into force.
+  The rules are `not-known` and `a-day-the-act-can-apply-from`, each at revision 2. As a whole, the
+  act is not in force until its first day of provisional application, from the rule of how an
+  amending act stands.
+- The original text of an act starts on its first day of provisional application, if that day is
+  before the entry into force. The rule is `the-original-text-of-an-act`, revision 2. Example:
+  22021A0430(01) from 1 January 2021.
 - The builder decides the keys of the messages and the form of the new `LegalState`.
 
 ## 7. Changes to docs/design.md
 
 - The table of states: add `APPLIES_PROVISIONALLY`, "Applies provisionally".
-- The term "status line": a status line is about one act where the text of the day is not the law
-  on the day, or where the act applies provisionally.
+- The term "status line": a status line is about one act. It shows where the text of the day is
+  not the law on the day, or where the act applies provisionally.
 - The term "tone": a state that applies provisionally has no tone.
 - The review scenarios: add "Read, an act that applies provisionally",
   `/eli/agree_internation/2026/184/2026-06-01/eng`.

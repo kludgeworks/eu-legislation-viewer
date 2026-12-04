@@ -39,7 +39,9 @@ class FailureViewTest {
   void saysThatAnAgreementAppliesProvisionallyFromItsFirstTextNotThatItCameIntoForce() {
     var mercosur = RecordedActs.act(new ActIdentifier("22026A00184"));
 
-    var before = FailureView.before(mercosur, LocalDate.of(2026, 4, 1), Language.ENG);
+    var before =
+        FailureView.before(
+            mercosur, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 12, 4), Language.ENG);
 
     assertThat(said(before.heading())).isEqualTo("22026A00184 wasn’t in force yet on 1 April 2026");
     assertThat(said(before.words()))
@@ -50,6 +52,26 @@ class FailureViewTest {
         .extracting(action -> said(action.label()))
         .first()
         .isEqualTo("Read it from 1 May 2026");
+  }
+
+  @Test
+  void saysInThePastThatAnAgreementAppliedProvisionallyAndEnteredIntoForce() {
+    var tca = RecordedActs.act(new ActIdentifier("22021A0430(01)"));
+
+    var before =
+        FailureView.before(
+            tca, LocalDate.of(2020, 12, 31), LocalDate.of(2026, 12, 4), Language.ENG);
+
+    assertThat(said(before.heading()))
+        .isEqualTo("22021A0430(01) wasn’t in force yet on 31 December 2020");
+    assertThat(said(before.words()))
+        .isEqualTo(
+            "Its date of adoption is 30 December 2020. It applied provisionally from 1 January"
+                + " 2021. It entered into force on 1 May 2021.");
+    assertThat(before.actions())
+        .extracting(action -> said(action.label()))
+        .first()
+        .isEqualTo("Read it from 1 January 2021");
   }
 
   @Test

@@ -57,7 +57,8 @@ public class CompareService implements ComparedLaws {
     }
     if (timeline.startsAfter(days.from())) {
       return Optional.of(
-          new ComparedLaw.BeforeTheAct(overTime, days, timeline.endFromTheFirst(days.to())));
+          new ComparedLaw.BeforeTheAct(
+              overTime, days, timeline.endFromTheFirst(days.to()), today.today()));
     }
     var preparation = texts.prepare(act, language);
     if (preparation.preparing()) {
