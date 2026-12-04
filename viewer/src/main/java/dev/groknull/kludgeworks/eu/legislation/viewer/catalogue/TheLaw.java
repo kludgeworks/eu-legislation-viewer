@@ -19,6 +19,8 @@ import org.jspecify.annotations.Nullable;
  * @param deferred the deferred application of the act itself on {@code day}, or null if it applies
  *     in full
  * @param divergences where the text of the versions is not the law on {@code day}
+ * @param provisional the provisional application of the act itself on {@code day}, or null if it
+ *     does not apply provisionally on that day
  */
 public record TheLaw(
     Act act,
@@ -26,7 +28,8 @@ public record TheLaw(
     List<Version> applying,
     @Nullable LocalDate until,
     @Nullable Deferred deferred,
-    List<Diverged> divergences) {
+    List<Diverged> divergences,
+    TheStateOnADay.LegalState.@Nullable AppliesProvisionally provisional) {
 
   public TheLaw {
     applying = List.copyOf(applying);

@@ -156,6 +156,7 @@ public record AmendingPage(
       case NOT_IN_FORCE -> "act.state.notInForce";
       case NO_LONGER_IN_FORCE -> "act.state.noLongerInForce";
       case APPLIES -> "act.state.applies";
+      case APPLIES_PROVISIONALLY -> "act.state.appliesProvisionally";
       case IN_PART -> "act.state.inPart";
       case NOT_APPLYING -> "act.state.notApplying";
       case NOT_KNOWN -> "act.state.notKnown";
@@ -193,6 +194,8 @@ public record AmendingPage(
   private static Message label(State state, LocalDate from, Tense tense) {
     return switch (state) {
       case APPLIES -> Message.of("amending.group.applies").with(TENSE, tense).with(FROM, from);
+      case APPLIES_PROVISIONALLY ->
+          Message.of("amending.group.appliesProvisionally").with(TENSE, tense).with(FROM, from);
       case NOT_APPLYING ->
           Message.of("amending.group.notApplying").with(TENSE, tense).with(FROM, from);
       case NOT_IN_FORCE, NO_LONGER_IN_FORCE, IN_PART, NOT_KNOWN ->

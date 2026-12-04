@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,6 +33,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       counted again.
  *   <li>Cellar no longer lists the consolidation of 22 March 2026. The first read records it as
  *       missing. A second read 30 minutes later withdraws it, and its text is deleted.
+ *   <li>The original text starts one day earlier, as when a revision of a rule moves its start. The
+ *       read stores the new start.
  * </ol>
  *
  * <p>This test class runs on its own, so that no other test sees the act change.
@@ -106,6 +109,31 @@ class RefreshTests {
     await()
         .atMost(Duration.ofMinutes(1))
         .until(() -> content.texts(List.of(MARCH_2026), Language.ENG).isEmpty());
+
+    // The original text starts one day earlier.
+    var versions = acts.find(OneActCellar.CELEX).orElseThrow().timeline().versions();
+    var original = versions.getFirst();
+    var earlier = original.date().minusDays(1);
+    cellar.act =
+        OneActCellar.with(
+            Stream.concat(
+                    Stream.of(
+                        new Version(
+                            original.kind(),
+                            earlier,
+                            original.celex(),
+                            original.interim(),
+                            original.integrates(),
+                            original.languages(),
+                            original.formex())),
+                    versions.stream().skip(1))
+                .toList());
+    changed();
+    await()
+        .atMost(Duration.ofMinutes(1))
+        .until(
+            () -> acts.find(OneActCellar.CELEX).orElseThrow().timeline().versions().getFirst(),
+            first -> first.date().equals(earlier));
   }
 
   /** Publishes what the scan publishes once Cellar changed the act, and the act is quiet. */

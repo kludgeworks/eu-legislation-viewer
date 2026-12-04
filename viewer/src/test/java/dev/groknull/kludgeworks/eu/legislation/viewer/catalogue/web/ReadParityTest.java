@@ -115,7 +115,8 @@ class ReadParityTest {
             deferred == null ? null : new TheLaw.Deferred(deferred, List.of(Language.ENG)),
             law.divergences().stream()
                 .map(each -> new TheLaw.Diverged(each, List.of(Language.ENG)))
-                .toList()));
+                .toList(),
+            law.provisional()));
   }
 
   private static OnADay onADay(String celex, LocalDate day) {

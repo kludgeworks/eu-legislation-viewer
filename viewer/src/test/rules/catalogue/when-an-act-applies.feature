@@ -23,6 +23,7 @@ Feature: When an act applies
       Then the date of application of 2019/413 is a placeholder
       And a change of 2019/413 applies from a day that Article 3 of 2019/413 sets
 
+  @revision-2
   Rule: the-kind-of-a-date · The type of a date tells its kind
     The type that Cellar gives a date tells its kind:
     - EV: the act enters into force on the day.
@@ -31,6 +32,9 @@ Feature: When an act applies
     - /PROV after the type: the act applies provisionally from the day, before it enters into
       force. For example, an international agreement can apply provisionally from a day that a
       decision of the Council or a notice in the Official Journal gives.
+
+    Cellar's comment on the date can start with the type and one more code. For example, the type
+    is MA/PART and the comment starts with MA/PROV: the part applies provisionally from the day.
 
     Cellar gives the days of transposition of a directive in a different way
     (a-day-the-member-states-apply-a-directive).
@@ -48,6 +52,10 @@ Feature: When an act applies
       Given the act 22026A00184 as Cellar has it
       Then 22026A00184 applies provisionally from 1 May 2026
       And 22026A00184 has no date for a part
+
+    Example: A part that applies provisionally, with the code in the comment
+      Given the act 21999A1204(02) as Cellar has it
+      Then a part of 22015A0508(01) applies provisionally from 1 July 2013
 
   Rule: what-sets-a-date · The comment on a date tells what sets the date
     Cellar's comment on a date tells what sets the date:
@@ -133,10 +141,14 @@ Feature: When an act applies
       Then 2018/1862 has a date for a part on 28 December 2019
       And 2018/1862 applies from 7 March 2023
 
+  @revision-2
   Rule: a-day-the-act-can-apply-from · A provision applies only from a day that the act can apply from
     The act can apply from a day if the day is one of the dates of the act. The entry into force
     alone does not count if the whole act applies from another day, or from a day that Cellar does
     not give.
+
+    The entry into force counts if the act applies provisionally in part. The provisions that do
+    not apply provisionally apply from the entry into force.
 
     Example: One of the act's dates
       Given the act 2015/1998 as Cellar has it
@@ -154,6 +166,11 @@ Feature: When an act applies
       Given the act 2015/1998 as Cellar has it
       Then 2019/413 enters into force on 16 March 2019
       But a provision of 2019/413 cannot apply from 16 March 2019
+
+    Example: The entry into force of an act that applies provisionally in part
+      Given the act 22002A1230(01) as Cellar has it
+      Then 22005A0210(01) enters into force on 1 November 2005
+      And a provision of 22005A0210(01) can apply from 1 November 2005
 
   Rule: a-day-the-member-states-apply-a-directive · The days of transposition that are dates of the directive
     Cellar gives the days of transposition of a directive with a code that tells what the Member

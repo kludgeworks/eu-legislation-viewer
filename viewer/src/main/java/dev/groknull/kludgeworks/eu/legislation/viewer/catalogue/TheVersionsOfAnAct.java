@@ -23,7 +23,10 @@ public final class TheVersionsOfAnAct {
   private TheVersionsOfAnAct() {}
 
   /**
-   * The original text of an act is its first version. A consolidation that starts on the day of the
+   * The original text of an act is its first version. It starts on the entry into force of the act.
+   * If the whole act applies provisionally before it enters into force, it starts on the first day
+   * from which the act applies provisionally: from that day, the act binds the parties. For
+   * example, 22021A0430(01) from 1 January 2021. A consolidation that starts on the day of the
    * original text replaces it only in the languages that the consolidation has: for the other
    * languages, the act keeps its original text.
    *
@@ -33,19 +36,30 @@ public final class TheVersionsOfAnAct {
    * If not, the act has no original text.
    *
    * @param id the act
-   * @param originalFrom the day from which the original text starts
+   * @param entryIntoForce the day from which the original text starts, if the act does not apply
+   *     provisionally before it
+   * @param provisionallyFrom the first day from which the whole act applies provisionally, or null
+   *     if it does not
    * @param dateOfDocument the date of the document. Null if Cellar does not give it.
    * @param consolidations the consolidated versions of the act, in the order of their dates
    * @param texts the Formex of the act as published, by language
    * @return the original text as a version, or empty if the act has none
    */
-  @BusinessRule(group = RuleGroup.THE_VERSIONS_OF_AN_ACT, name = "the-original-text-of-an-act")
+  @BusinessRule(
+      group = RuleGroup.THE_VERSIONS_OF_AN_ACT,
+      name = "the-original-text-of-an-act",
+      revision = 2)
   public static Optional<Version> theOriginalTextOfAnAct(
       ActIdentifier id,
-      LocalDate originalFrom,
+      LocalDate entryIntoForce,
+      @Nullable LocalDate provisionallyFrom,
       @Nullable LocalDate dateOfDocument,
       List<Version> consolidations,
       Map<Language, Version.Formex> texts) {
+    var originalFrom =
+        provisionallyFrom != null && provisionallyFrom.isBefore(entryIntoForce)
+            ? provisionallyFrom
+            : entryIntoForce;
     var onTheDay = consolidations.stream().filter(v -> v.date().equals(originalFrom)).toList();
     if (!onTheDay.isEmpty()) {
       var remaining = new EnumMap<Language, Version.Formex>(Language.class);

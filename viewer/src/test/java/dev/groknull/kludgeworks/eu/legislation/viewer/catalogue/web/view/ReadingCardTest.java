@@ -211,6 +211,31 @@ class ReadingCardTest {
     assertThat(before.picker().on()).isEqualTo("2015-01-01");
   }
 
+  @Test
+  void saysThatAnAgreementAppliesProvisionallyAndIsNotInForce() {
+    var mercosur = RecordedActs.act(new ActIdentifier("22026A00184"));
+    var first = mercosur.timeline().versions().getFirst();
+    var asked = LocalDate.of(2026, 6, 1);
+
+    var card =
+        ReadingCard.of(
+            ActOverTime.of(mercosur, Language.ENG),
+            first,
+            asked,
+            asked,
+            List.of(),
+            LawOverTime.of(mercosur, Language.ENG, Map.of()).on(asked));
+
+    assertThat(lines(card))
+        .containsExactly(
+            new Line(
+                "22026A00184",
+                null,
+                "applies provisionally. It is not in force yet, and its entry into force is not"
+                    + " known. It applies provisionally from 1 May 2026 · Article 23.3.2 of"
+                    + " 22026A00184. 22026X00868 set the day."));
+  }
+
   /** The card of the version of {@code version}, asked for on {@code asked}, in English. */
   private static ReadingCard card(String version, String asked, LocalDate today) {
     return ReadingCard.of(

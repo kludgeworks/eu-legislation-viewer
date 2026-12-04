@@ -62,7 +62,7 @@ public class ReadService implements Readings {
     var act = CataloguedActs.act(lookups, eli);
     var overTime = histories.overTime(act, language);
     if (act.timeline().startsAfter(day)) {
-      return Optional.of(new Reading.BeforeTheAct(overTime, act.timeline().first()));
+      return Optional.of(new Reading.BeforeTheAct(overTime, act.timeline().first(), today.today()));
     }
     var applies = laws.versionOn(act, day, language);
     if (applies.isEmpty()) {

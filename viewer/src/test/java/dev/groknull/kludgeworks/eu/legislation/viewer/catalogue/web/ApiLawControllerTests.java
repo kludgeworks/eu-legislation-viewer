@@ -64,7 +64,7 @@ class ApiLawControllerTests {
         .thenReturn(
             Optional.of(
                 new TheLaw(
-                    act, day, List.of(version), LocalDate.of(2026, 3, 22), null, List.of())));
+                    act, day, List.of(version), LocalDate.of(2026, 3, 22), null, List.of(), null)));
 
     var law = json(mvc.get().uri("/api/acts/32015R1998/on/2022-02-14").exchange());
 

@@ -94,7 +94,8 @@ public record LawOverTime(
                 act.timeline(language).flatMap(each -> each.applicableOn(day)).orElse(null),
                 notTheLaw.divergences())
             .orElse(null),
-        notTheLaw);
+        notTheLaw,
+        DatedAct.of(act, act.id()).provisionallyOn(act, day).orElse(null));
   }
 
   /**

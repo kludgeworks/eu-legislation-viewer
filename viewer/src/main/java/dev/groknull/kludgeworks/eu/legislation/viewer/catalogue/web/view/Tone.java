@@ -26,7 +26,7 @@ final class Tone {
       case IN_PART, NOT_APPLYING -> WARN;
       case NOT_KNOWN -> UNKNOWN;
       case NOT_IN_FORCE, NO_LONGER_IN_FORCE -> NOT_IN_FORCE;
-      case APPLIES -> null;
+      case APPLIES, APPLIES_PROVISIONALLY -> null;
     };
   }
 }

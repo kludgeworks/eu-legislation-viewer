@@ -114,7 +114,11 @@ public sealed interface ComparePage {
               CompareView.before(before.overTime(), days.from(), days.to()),
               new Changes.Failed(
                   FailureView.comparingBefore(
-                      before.overTime().act(), days.from(), before.afterFirst(), language)),
+                      before.overTime().act(),
+                      days.from(),
+                      before.afterFirst(),
+                      before.today(),
+                      language)),
               null,
               false,
               view);

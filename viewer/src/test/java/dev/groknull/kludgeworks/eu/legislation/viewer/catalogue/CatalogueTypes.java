@@ -21,8 +21,13 @@ public class CatalogueTypes {
   private static final DateTimeFormatter DAY =
       DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK);
 
-  /** An act, as the rules cite it: "2015/1998", "Directive 2022/2556" … ({@link Cited}). */
-  @ParameterType("\\d{1,4}/\\d{1,4}|Directive \\d{4}/\\d+|Decision \\d{4}/\\d+|2\\d{4}A\\d{5}")
+  /**
+   * An act, as the rules cite it: "2015/1998", "Directive 2022/2556", "22021A0430(01)" … ({@link
+   * Cited}).
+   */
+  @ParameterType(
+      "\\d{1,4}/\\d{1,4}|Directive \\d{4}/\\d+|Decision"
+          + " \\d{4}/\\d+|2\\d{4}A(?:\\d{5}|\\d{4}\\(\\d{2}\\))")
   public ActIdentifier act(String cited) {
     return Cited.act(cited);
   }
@@ -56,7 +61,7 @@ public class CatalogueTypes {
    * A place, as the pages name it, in EUR-Lex's words. For example, "article 79 paragraph 7" or
    * "annex appendix 8-B indent 1 point (b)". The words that follow it in the step end it.
    */
-  @ParameterType("(?:annex|article|appendix|chapter|part|point|section|title)(?: \\S+)*?")
+  @ParameterType("(?:annex|article|appendix|chapter|part|point|protocol|section|title)(?: \\S+)*?")
   public Place place(String words) {
     return new Place(words);
   }
@@ -73,13 +78,14 @@ public class CatalogueTypes {
   /** The state of an act, or of one change, on a day, in the words of the rules. */
   @ParameterType(
       "is not in force|is no longer in force|is in force and does not apply yet|applies in"
-          + " part|applies|has a state that is not known")
+          + " part|applies provisionally|applies|has a state that is not known")
   public State state(String words) {
     return switch (words) {
       case "is not in force" -> State.NOT_IN_FORCE;
       case "is no longer in force" -> State.NO_LONGER_IN_FORCE;
       case "is in force and does not apply yet" -> State.NOT_APPLYING;
       case "applies in part" -> State.IN_PART;
+      case "applies provisionally" -> State.APPLIES_PROVISIONALLY;
       case "applies" -> State.APPLIES;
       case "has a state that is not known" -> State.NOT_KNOWN;
       default -> throw new IllegalArgumentException("Not a state: " + words);

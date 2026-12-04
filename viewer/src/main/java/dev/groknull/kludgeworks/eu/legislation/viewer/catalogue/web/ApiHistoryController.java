@@ -450,8 +450,11 @@ class ApiHistoryController {
    * @param state the state, for example {@code not_applying}
    * @param endOfValidity the end of validity, for an act that is no longer in force
    * @param repealedBy the acts that repealed it
-   * @param entryIntoForce its entry into force, for an act that is not in force yet
-   * @param appliesFrom the day from which it applies, if it applies from one day
+   * @param entryIntoForce its entry into force, for an act that is not in force yet. For an act
+   *     that applies provisionally, null if Cellar does not give it.
+   * @param appliesFrom the day from which it applies, if it applies from one day. For an act that
+   *     applies provisionally, or that is not in force yet and applies provisionally later, the day
+   *     from which it applies provisionally.
    * @param appliesInFullFrom the day from which the whole act applies, for an act that applies in
    *     part
    * @param notKnownBecause why the data does not tell the state
@@ -481,7 +484,25 @@ class ApiHistoryController {
                 null,
                 null);
         case LegalState.NotInForce before ->
-            new StateModel(name, null, List.of(), before.entryIntoForce(), null, null, null, null);
+            new StateModel(
+                name,
+                null,
+                List.of(),
+                before.entryIntoForce(),
+                before.provisionallyFrom(),
+                null,
+                null,
+                null);
+        case LegalState.AppliesProvisionally provisional ->
+            new StateModel(
+                name,
+                null,
+                List.of(),
+                provisional.entryIntoForce(),
+                provisional.day(),
+                null,
+                null,
+                null);
         case LegalState.NotApplying not ->
             new StateModel(
                 name,

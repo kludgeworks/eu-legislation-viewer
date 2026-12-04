@@ -217,6 +217,7 @@ class JooqActStore implements ActStore {
                         version(act, version)
                             .onConflict(VERSION.ACT, VERSION.CELEX)
                             .doUpdate()
+                            .set(VERSION.STARTS_ON, version.date())
                             .set(VERSION.KIND, version.kind())
                             .set(VERSION.INTERIM, version.interim())
                             .set(VERSION.INTEGRATES, integrates(version))

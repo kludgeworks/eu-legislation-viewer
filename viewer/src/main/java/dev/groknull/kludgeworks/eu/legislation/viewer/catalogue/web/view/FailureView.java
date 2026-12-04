@@ -2,9 +2,11 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
@@ -46,6 +48,7 @@ public record FailureView(
     @Nullable String reference) {
 
   private static final String DAY = "day";
+  private static final String TENSE = "tense";
   private static final String LANGUAGE = "language";
 
   public FailureView {
@@ -112,39 +115,48 @@ public record FailureView(
    * Returns the panel for the law on {@code asked}, a day before the first version of {@code act},
    * in {@code language}. Nothing moves the day: the panel says that the act didn't exist yet, or
    * wasn't in force yet if it was adopted by then, and when it was adopted and came into force. Its
-   * actions are the act as it first came into force, and the act in the Official Journal.
+   * actions are the act as it first came into force, and the act in the Official Journal. The tense
+   * of each day obeys {@code today}.
    */
-  public static FailureView before(Act act, LocalDate asked, Language language) {
+  public static FailureView before(Act act, LocalDate asked, LocalDate today, Language language) {
     var first = act.timeline().versions().getFirst().date();
+    var provisional = DatedAct.of(act, act.id()).provisionallyOn(act, first).isPresent();
     return before(
         act,
         asked,
+        today,
         language,
         Action.button(
-            Message.of("failure.action.readFirst"), Links.read(eli(act), first, language)));
+            provisional
+                ? Message.of("failure.action.readFrom").with(DAY, first)
+                : Message.of("failure.action.readFirst"),
+            Links.read(eli(act), first, language)));
   }
 
   /**
    * Returns the panel in place of the changes, when From, {@code asked}, is a day before the first
-   * version of {@code act}. It says what {@link #before(Act, LocalDate, Language)} says. Its first
-   * button compares from the day the act came into force with the law on {@code to}.
+   * version of {@code act}. It says what {@link #before(Act, LocalDate, LocalDate, Language)} says.
+   * Its first button compares from the day the act came into force with the law on {@code to}.
    */
   public static FailureView comparingBefore(
-      Act act, LocalDate asked, LocalDate to, Language language) {
+      Act act, LocalDate asked, LocalDate to, LocalDate today, Language language) {
     var first = act.timeline().versions().getFirst().date();
     return before(
         act,
         asked,
+        today,
         language,
         Action.button(
             Message.of("failure.action.compareFrom").with(DAY, first),
             Links.compare(eli(act), first, to, language)));
   }
 
-  private static FailureView before(Act act, LocalDate asked, Language language, Action instead) {
+  private static FailureView before(
+      Act act, LocalDate asked, LocalDate today, Language language, Action instead) {
     var first = act.timeline().versions().getFirst().date();
     var adopted = act.dateOfDocument();
     var cited = act.id().cited();
+    var provisional = DatedAct.of(act, act.id()).provisionallyOn(act, first);
     return new FailureView(
         false,
         Message.of(
@@ -153,9 +165,14 @@ public record FailureView(
                     : "failure.before.notExisting")
             .with("cited", cited)
             .with(DAY, asked),
-        adopted == null
-            ? Message.of("failure.before.cameIntoForce").with("first", first)
-            : Message.of("failure.before.adopted").with("adopted", adopted).with("first", first),
+        provisional
+            .map(each -> provisionally(each, adopted, first, today))
+            .orElseGet(() ->
+                adopted == null
+                    ? Message.of("failure.before.cameIntoForce").with("first", first)
+                    : Message.of("failure.before.adopted")
+                        .with("adopted", adopted)
+                        .with("first", first)),
         List.of(),
         null,
         List.of(
@@ -163,6 +180,41 @@ public record FailureView(
             Action.link(
                 Message.of("failure.action.journal"), act.id().eurLex(language).toString())),
         null);
+  }
+
+  /**
+   * Returns what the panel says of an act whose first version starts on {@code first}, the day from
+   * which it applies provisionally: when it was adopted, if the data gives it, and when it enters
+   * into force, or that the data does not give it. It applied provisionally if it entered into
+   * force on or before {@code today}.
+   */
+  private static Message provisionally(
+      LegalState.AppliesProvisionally provisional,
+      @Nullable LocalDate adopted,
+      LocalDate first,
+      LocalDate today) {
+    var entry = provisional.entryIntoForce();
+    var tense = entry != null && !entry.isAfter(today) ? Tense.PAST : Tense.PRESENT;
+    if (adopted == null) {
+      return entry == null
+          ? Message.of("failure.before.provisional").with(TENSE, tense).with("first", first)
+          : Message.of("failure.before.provisional.entersIntoForce")
+              .with(TENSE, tense)
+              .with("first", first)
+              .with("entryTense", Tense.of(entry, today))
+              .with("entry", entry);
+    }
+    return entry == null
+        ? Message.of("failure.before.provisional.adopted")
+            .with("adopted", adopted)
+            .with(TENSE, tense)
+            .with("first", first)
+        : Message.of("failure.before.provisional.adopted.entersIntoForce")
+            .with("adopted", adopted)
+            .with(TENSE, tense)
+            .with("first", first)
+            .with("entryTense", Tense.of(entry, today))
+            .with("entry", entry);
   }
 
   /**

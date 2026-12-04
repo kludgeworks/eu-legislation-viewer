@@ -25,8 +25,9 @@ public sealed interface ComparedLaw {
    *
    * @param overTime what the rules tell of the act for each day
    * @param afterFirst the day on which a comparison from the first version can end
+   * @param today today, for the tense of the words
    */
-  record BeforeTheAct(ActOverTime overTime, TwoDays days, LocalDate afterFirst)
+  record BeforeTheAct(ActOverTime overTime, TwoDays days, LocalDate afterFirst, LocalDate today)
       implements ComparedLaw {}
 
   /**

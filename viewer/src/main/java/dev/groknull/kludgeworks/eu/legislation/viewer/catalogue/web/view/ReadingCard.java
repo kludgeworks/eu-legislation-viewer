@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ShortDay;
@@ -172,6 +173,8 @@ public record ReadingCard(
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
     var asked = law.day();
     var all = new ArrayList<Line>();
+    Optional.ofNullable(law.provisional())
+        .ifPresent(provisional -> all.add(provisional(act, provisional, asked, today)));
     Optional.ofNullable(law.deferredApplication())
         .ifPresent(deferred -> all.add(deferred(act, deferred, asked, today)));
     law.divergences().stream()
@@ -196,6 +199,36 @@ public record ReadingCard(
             Message.of(deferred.partial() ? "status.applies.inFull" : "status.applies.from")
                 .with(TENSE, applies(deferred.day(), today))
                 .with(FROM, from)));
+  }
+
+  /**
+   * Returns the line of the act itself while it applies provisionally. For example, "22026A00184
+   * applies provisionally. It is not in force yet, and its entry into force is not known. It
+   * applies provisionally from 1 May 2026 · Article 23.3.2 of 22026A00184. 22026X00868 set the
+   * day."
+   */
+  private static Line provisional(
+      Act act, LegalState.AppliesProvisionally provisional, LocalDate asked, LocalDate today) {
+    var tense = Tense.of(asked, today);
+    var sentences = new ArrayList<Message>();
+    sentences.add(state(State.APPLIES_PROVISIONALLY, asked, today));
+    sentences.add(
+        provisional.entryIntoForce() == null
+            ? Message.of("act.state.provisionalNotInForce").with(TENSE, tense)
+            : Message.of("act.state.provisionalEntersIntoForce")
+                .with(TENSE, tense)
+                .with("day", provisional.entryIntoForce()));
+    sentences.add(
+        Message.of("status.provisional.from")
+            .with(TENSE, tense)
+            .with(FROM, dated(provisional.day(), act, provisional.from(), act.id())));
+    var setBy = provisional.from().clause().setBy();
+    if (!setBy.isEmpty()) {
+      sentences.add(
+          Message.of("act.state.provisionalSetBy")
+              .with("acts", setBy.stream().map(act::cited).toList()));
+    }
+    return new Line(act.cited(act.id()), null, sentences);
   }
 
   private static Line line(
@@ -265,6 +298,7 @@ public record ReadingCard(
     var key =
         switch (state) {
           case IN_PART -> "status.state.inPart";
+          case APPLIES_PROVISIONALLY -> "status.state.appliesProvisionally";
           case NOT_APPLYING -> "status.state.notApplying";
           case NOT_KNOWN -> "status.state.notKnown";
           case APPLIES, NOT_IN_FORCE, NO_LONGER_IN_FORCE ->

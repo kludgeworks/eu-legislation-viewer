@@ -23,8 +23,9 @@ public sealed interface Reading {
    * The day is before the first version of the act: it has no text.
    *
    * @param version the first version of the act
+   * @param today today, for the tense of the words
    */
-  record BeforeTheAct(ActOverTime overTime, Version version) implements Reading {}
+  record BeforeTheAct(ActOverTime overTime, Version version, LocalDate today) implements Reading {}
 
   /**
    * The act has no version in the language.

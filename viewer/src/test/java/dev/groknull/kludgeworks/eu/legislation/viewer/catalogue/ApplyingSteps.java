@@ -118,12 +118,22 @@ public class ApplyingSteps {
 
   @Then("{act} applies provisionally from {day}")
   public void provisionally(ActIdentifier act, LocalDate day) {
+    provisionally(act, day, false);
+  }
+
+  @Then("a part of {act} applies provisionally from {day}")
+  public void partProvisionally(ActIdentifier act, LocalDate day) {
+    provisionally(act, day, true);
+  }
+
+  private void provisionally(ActIdentifier act, LocalDate day, boolean forPart) {
     assertThat(the.act().dates().datesOf(act))
         .as(act.cited())
         .anySatisfy(date -> {
           assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
           assertThat(date.date()).isEqualTo(day);
           assertThat(date.provisional()).isTrue();
+          assertThat(date.forPart()).isEqualTo(forPart);
         });
   }
 
