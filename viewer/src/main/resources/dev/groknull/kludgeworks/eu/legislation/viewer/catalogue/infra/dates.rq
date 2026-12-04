@@ -16,8 +16,9 @@
 # - Each date of transposition of a directive. It has no type. Its comment starts with a code from
 #   the authority table fd_361: APPLICATION is the day from which the Member States apply their
 #   measures, and ADOPTION is the day by which they adopt them.
-# The consolidations also list earlier consolidations. These have dates but no annotations, and
-# CellarDates leaves them out.
+# The consolidations also list earlier consolidations as acts that they integrate. The only date of
+# a consolidation is its entry into force, which is the day of the consolidation, with no
+# annotations. The query leaves them out.
 # It uses consolidations with or without a CELEX number: internal production versions name acts
 # that a public consolidation left out. CellarActs retains only dates of acts that a version in the
 # act's timeline integrates, or that amend the act.
@@ -37,6 +38,7 @@ WHERE {
     ?act cdm:resource_legal_id_celex "{{celex}}"^^xsd:string .
     ?consolidation cdm:act_consolidated_based_on_resource_legal ?act ;
          cdm:act_consolidated_consolidates_resource_legal ?work .
+    FILTER NOT EXISTS { ?work cdm:act_consolidated_based_on_resource_legal [] }
   } UNION {
     ?act cdm:resource_legal_id_celex "{{celex}}"^^xsd:string .
     ?work cdm:resource_legal_amends_resource_legal ?act .

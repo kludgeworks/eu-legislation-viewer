@@ -463,8 +463,7 @@ class CellarActsTest {
                 dateRow("32012R1064", "2012-11-17", "EV", "DATPUB + 3 VOIR ANN"),
                 dateRow("32014R0687", "2014-07-01", "MA/PART", "V ANN III ET V V ART 2"),
                 dateRow("32015R2426", "2015-02-29", "MA", "V ART 2"),
-                dateRow("32015R2426", "2016-01-11", "ECHLET", ""),
-                dateRow("02015R1998-20160229", "2016-02-29", "", "")));
+                dateRow("32015R2426", "2016-01-11", "ECHLET", "")));
 
     assertThat(dates.getOrDefault(new ActIdentifier("32018D1269"), List.of()))
         .containsExactly(
@@ -499,8 +498,7 @@ class CellarActsTest {
                 .clause()
                 .provisions())
         .containsExactly(new Provision(Provision.Type.ANNEX, "III"), article("2"));
-    // A day that does not exist gives no date. A date of an unknown type is left out. A
-    // consolidation is not an act.
+    // A day that does not exist gives no date. A date of an unknown type is left out.
     assertThat(dates.getOrDefault(new ActIdentifier("32015R2426"), List.of()))
         .singleElement()
         .extracting(ActDate::date, ActDate::kind)
