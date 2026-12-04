@@ -2,9 +2,11 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
@@ -116,12 +118,16 @@ public record FailureView(
    */
   public static FailureView before(Act act, LocalDate asked, Language language) {
     var first = act.timeline().versions().getFirst().date();
+    var provisional = DatedAct.of(act, act.id()).provisionallyOn(act, first).isPresent();
     return before(
         act,
         asked,
         language,
         Action.button(
-            Message.of("failure.action.readFirst"), Links.read(eli(act), first, language)));
+            provisional
+                ? Message.of("failure.action.readFrom").with(DAY, first)
+                : Message.of("failure.action.readFirst"),
+            Links.read(eli(act), first, language)));
   }
 
   /**
@@ -145,6 +151,7 @@ public record FailureView(
     var first = act.timeline().versions().getFirst().date();
     var adopted = act.dateOfDocument();
     var cited = act.id().cited();
+    var provisional = DatedAct.of(act, act.id()).provisionallyOn(act, first);
     return new FailureView(
         false,
         Message.of(
@@ -153,9 +160,14 @@ public record FailureView(
                     : "failure.before.notExisting")
             .with("cited", cited)
             .with(DAY, asked),
-        adopted == null
-            ? Message.of("failure.before.cameIntoForce").with("first", first)
-            : Message.of("failure.before.adopted").with("adopted", adopted).with("first", first),
+        provisional
+            .map(each -> provisionally(each, adopted, first))
+            .orElseGet(() ->
+                adopted == null
+                    ? Message.of("failure.before.cameIntoForce").with("first", first)
+                    : Message.of("failure.before.adopted")
+                        .with("adopted", adopted)
+                        .with("first", first)),
         List.of(),
         null,
         List.of(
@@ -163,6 +175,31 @@ public record FailureView(
             Action.link(
                 Message.of("failure.action.journal"), act.id().eurLex(language).toString())),
         null);
+  }
+
+  /**
+   * Returns what the panel says of an act whose first version starts on {@code first}, the day from
+   * which it applies provisionally: when it was adopted, if the data gives it, and when it enters
+   * into force, or that the data does not give it.
+   */
+  private static Message provisionally(
+      LegalState.AppliesProvisionally provisional, @Nullable LocalDate adopted, LocalDate first) {
+    var entry = provisional.entryIntoForce();
+    if (adopted == null) {
+      return entry == null
+          ? Message.of("failure.before.provisional").with("first", first)
+          : Message.of("failure.before.provisional.entersIntoForce")
+              .with("first", first)
+              .with("entry", entry);
+    }
+    return entry == null
+        ? Message.of("failure.before.provisional.adopted")
+            .with("adopted", adopted)
+            .with("first", first)
+        : Message.of("failure.before.provisional.adopted.entersIntoForce")
+            .with("adopted", adopted)
+            .with("first", first)
+            .with("entry", entry);
   }
 
   /**

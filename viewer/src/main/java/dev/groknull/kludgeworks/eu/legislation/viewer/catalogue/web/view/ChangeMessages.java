@@ -57,6 +57,12 @@ final class ChangeMessages {
               : Message.of("change.applies")
                   .with(TENSE, tense)
                   .with(FROM, dated(act, amending, appliesFrom));
+      case APPLIES_PROVISIONALLY ->
+          appliesFrom == null
+              ? null
+              : Message.of("change.appliesProvisionally")
+                  .with(TENSE, tense)
+                  .with(FROM, dated(act, amending, appliesFrom));
       case NOT_APPLYING ->
           appliesFrom == null
               ? Message.of("change.notApplying").with(TENSE, tense)

@@ -52,11 +52,30 @@ final class HistoryMessages {
       }
       case LegalState.NotInForce before -> {
         sentences.add(stated("act.state.notInForce", history, tense));
-        sentences.add(Message.of("act.state.entryIntoForce").with(DAY, before.entryIntoForce()));
+        sentences.add(
+            before.entryIntoForce() == null
+                ? Message.of("act.state.entryIntoForceNotKnown")
+                : Message.of("act.state.entryIntoForce").with(DAY, before.entryIntoForce()));
+        if (before.provisionallyFrom() != null) {
+          sentences.add(
+              Message.of("act.state.provisionalFrom")
+                  .with(FROM, dated(history, before.provisionallyFrom())));
+        }
       }
       case LegalState.Applies applies -> {
         sentences.add(stated("act.state.applies", history, tense));
         from(history, applies.applying()).ifPresent(sentences::add);
+      }
+      case LegalState.AppliesProvisionally provisional -> {
+        sentences.add(stated("act.state.appliesProvisionally", history, tense));
+        sentences.add(
+            Message.of("act.state.provisionalFrom").with(FROM, dated(history, provisional.day())));
+        sentences.add(
+            provisional.entryIntoForce() == null
+                ? Message.of("act.state.provisionalNotInForce").with(TENSE, tense)
+                : Message.of("act.state.provisionalEntersIntoForce")
+                    .with(TENSE, tense)
+                    .with(DAY, provisional.entryIntoForce()));
       }
       case LegalState.NotApplying not -> {
         sentences.add(stated("act.state.notApplying", history, tense));
@@ -163,6 +182,7 @@ final class HistoryMessages {
           case NOT_IN_FORCE -> "state.label.notInForce";
           case NO_LONGER_IN_FORCE -> "state.label.noLongerInForce";
           case APPLIES -> "state.label.applies";
+          case APPLIES_PROVISIONALLY -> "state.label.appliesProvisionally";
           case IN_PART -> "state.label.inPart";
           case NOT_APPLYING -> "state.label.notApplying";
           case NOT_KNOWN -> dated ? "state.label.notKnown" : "state.label.noDates";

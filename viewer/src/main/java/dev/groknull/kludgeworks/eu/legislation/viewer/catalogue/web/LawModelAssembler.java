@@ -8,11 +8,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Deferred;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Diverged;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.DateModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.DeferredApplicationModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.DivergenceModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.LawModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.PlaceModel;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.ProvisionalApplicationModel;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.hateoas.RepresentationModel;
@@ -26,8 +28,8 @@ class LawModelAssembler implements RepresentationModelAssembler<TheLaw, Represen
 
   /**
    * Returns the representation of the law of an act on a day: the day asked, the day until which
-   * the versions apply, the deferred application of the act itself, and its divergences in each
-   * language, with the applying versions embedded, {@code self} and {@code up}.
+   * the versions apply, the deferred or the provisional application of the act itself, and its
+   * divergences in each language, with the applying versions embedded, {@code self} and {@code up}.
    */
   @Override
   public RepresentationModel<?> toModel(TheLaw law) {
@@ -51,7 +53,16 @@ class LawModelAssembler implements RepresentationModelAssembler<TheLaw, Represen
         law.day(),
         law.until(),
         deferredModel(law.deferred()),
+        provisionalModel(law.provisional()),
         divergenceModels(law.act(), law.divergences()));
+  }
+
+  private static @Nullable ProvisionalApplicationModel provisionalModel(
+      LegalState.@Nullable AppliesProvisionally provisional) {
+    return provisional == null
+        ? null
+        : new ProvisionalApplicationModel(
+            DateModel.of(provisional.from()), provisional.entryIntoForce());
   }
 
   private static @Nullable DeferredApplicationModel deferredModel(@Nullable Deferred deferred) {

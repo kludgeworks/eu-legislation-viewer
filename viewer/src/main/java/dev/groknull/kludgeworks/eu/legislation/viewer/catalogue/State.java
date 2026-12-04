@@ -21,6 +21,11 @@ public enum State {
   /** It applies on the day. */
   APPLIES,
   /**
+   * It applies provisionally on the day, before it enters into force. For example, an international
+   * agreement from the day that a notice in the Official Journal gives. It is not in force.
+   */
+  APPLIES_PROVISIONALLY,
+  /**
    * Some of the changes of the act apply on the day, and some do not apply yet. Only an act as a
    * whole is in this state, never one change.
    */

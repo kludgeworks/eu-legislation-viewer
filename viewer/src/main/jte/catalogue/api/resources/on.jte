@@ -26,6 +26,19 @@
       <dd class="meaning">The languages in which a version gives the text on the day.</dd>
     </dl>
   </dd>
+  <dt class="name">provisionalApplication</dt>
+  <dd class="meaning">
+    <p>The provisional application of the act itself: the act applies provisionally on the day, before it enters into
+      force, and it is not in force. For example, the agreement 22026A00184 on 1 June 2026. Null if the act does not
+      apply provisionally on the day. It has:</p>
+    <dl class="api-members">
+      <dt class="name">from</dt>
+      <dd class="meaning">The date from which the act applies provisionally, as in the dates of
+        <span class="mono">amendments</span>.</dd>
+      <dt class="name">entryIntoForce</dt>
+      <dd class="meaning">Its entry into force. Null if Cellar does not give it.</dd>
+    </dl>
+  </dd>
   <dt class="name">divergences</dt>
   <dd class="meaning">
     <p>Where the text of the versions is not the law on the day, because of a pending or a prospective amendment. The

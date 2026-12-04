@@ -5,6 +5,7 @@ Feature: The state on a day
   - not in force
   - in force and does not apply yet
   - applies
+  - applies provisionally
   - applies in part
   - no longer in force
   - not known
@@ -17,17 +18,22 @@ Feature: The state on a day
     (whole-act-applies-from). For a change, date-from-the-act gives one day, more than one day, or
     no day.
   - for an act on its own, its dates for a part (date-for-a-part)
+  - the day from which the whole act applies provisionally, before it enters into force
+    (the-kind-of-a-date)
 
   The act is in force on a day that is not before its entry into force and not after its end of
-  validity.
+  validity. An act that applies provisionally is not in force before its entry into force. If
+  Cellar does not give its entry into force, no day is a day on which it is in force.
 
   A change is an amendment that changes the words of the English text. These rules use only the
   catalogue: the dates of the acts and their amendments. They do not use the texts of the
   versions.
 
+  @revision-2
   Rule: not-in-force · Before the entry into force
     Before the entry into force of the act, the act is not in force. A change of the act is not in
-    force also.
+    force also. If the act applies provisionally before its entry into force, this state ends on
+    the day from which it applies provisionally (applies-provisionally).
 
     Example: An act before its entry into force
       Given the act 2016/679 as Cellar has it
@@ -40,6 +46,10 @@ Feature: The state on a day
     Example: A change of an amending act before its entry into force
       Given the act 2018/1862 as Cellar has it
       Then on 1 July 2022, the change of 2022/1190 at article 79 paragraph 7 is not in force
+
+    Example: An agreement before the day from which it applies provisionally
+      Given the act 22026A00184 as Cellar has it
+      Then on 1 April 2026, 22026A00184 is not in force
 
   Rule: no-longer-in-force · After the end of validity
     Cellar gives an end of validity for an act that a later act repealed, or that expired. After
@@ -80,6 +90,17 @@ Feature: The state on a day
     Example: A change with a day for the place that the act cannot apply from
       Given the act Directive 2013/36 as Cellar has it
       Then on 17 January 2025, the change of Directive 2022/2556 at article 85 paragraph 2 applies
+
+  Rule: applies-provisionally · From the day of provisional application until the entry into force
+    An act can apply provisionally before it enters into force. For example, an international
+    agreement can apply provisionally from a day that a notice in the Official Journal gives.
+    From that day until the entry into force, the act applies provisionally. It is not in force.
+    If Cellar does not give the entry into force, the state has no end.
+
+    Example: An agreement whose entry into force Cellar does not give
+      Given the act 22026A00184 as Cellar has it
+      Then on 1 May 2026, 22026A00184 applies provisionally
+      And on 1 June 2026, 22026A00184 applies provisionally
 
   Rule: does-not-apply-yet · In force, before the first day from which it can apply
     The act is in force, and the day is before the first day from which it can apply. For an act on
@@ -151,12 +172,16 @@ Feature: The state on a day
       And Cellar gives no day for the change of 2021/1134 at article 29
       And on 1 January 2024, the change of 2021/1134 at article 29 has a state that is not known
 
+  @revision-2
   Rule: how-an-amending-act-stands · How an amending act stands on a day
     An amending act stands as its changes stand. Before its entry into force, it is not in force.
     It applies if each change applies. It does not apply yet if each change does not apply yet. It
     applies in part if a change applies and a change does not apply yet. In each other mix, the
     state of the act is not known. An act for which Cellar lists no changed place counts as one
     change, with the state of the whole act.
+
+    A change that applies provisionally is a change that applies. The act applies provisionally if
+    each change that applies applies provisionally.
 
     Example: An act before its entry into force
       Given the act 2018/1862 as Cellar has it
@@ -186,6 +211,13 @@ Feature: The state on a day
       When the reader asks how 2021/1134 stands on 1 January 2024
       Then 34 of its changes apply, 0 do not apply yet and 126 have a state that is not known
       And as a whole it has a state that is not known
+
+    Example: An act that applies provisionally, for which Cellar lists no changed place
+      Given the act 22026A00184 as Cellar has it
+      Then Cellar lists no changed place for 22026A00184
+      When the reader asks how 22026A00184 stands on 1 June 2026
+      Then 1 of its changes apply, 0 do not apply yet and 0 have a state that is not known
+      And as a whole it applies provisionally
 
     Example: An act for which Cellar lists no changed place
       Given the act 917/2004 as Cellar has it

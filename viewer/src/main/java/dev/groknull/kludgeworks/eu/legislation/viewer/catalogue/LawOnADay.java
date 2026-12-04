@@ -19,13 +19,16 @@ import org.jspecify.annotations.Nullable;
  * @param shown the version whose text a comparison shows for the day, or null before the first
  *     version in the language
  * @param notTheLaw the acts for which the text of the day is not the law
+ * @param provisional the provisional application of the act itself on the day, or null if it does
+ *     not apply provisionally on the day
  */
 public record LawOnADay(
     LocalDate day,
     @Nullable Version version,
     List<ActIdentifier> madeBy,
     @Nullable Version shown,
-    NotTheLaw notTheLaw) {
+    NotTheLaw notTheLaw,
+    TheStateOnADay.LegalState.@Nullable AppliesProvisionally provisional) {
 
   public LawOnADay {
     madeBy = List.copyOf(madeBy);

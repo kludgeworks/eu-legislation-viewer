@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DeferredApplication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
@@ -79,7 +80,15 @@ public class LawService implements Laws {
     var until = timeline.nextStartAfter(day).orElse(null);
     var deferred = deferredApplication(act, applying, day);
     var divergences = divergences(act, applying, day);
-    return Optional.of(new TheLaw(act, day, applying, until, deferred, divergences));
+    return Optional.of(
+        new TheLaw(
+            act,
+            day,
+            applying,
+            until,
+            deferred,
+            divergences,
+            DatedAct.of(act, act.id()).provisionallyOn(act, day).orElse(null)));
   }
 
   private @Nullable Deferred deferredApplication(Act act, List<Version> applying, LocalDate date) {

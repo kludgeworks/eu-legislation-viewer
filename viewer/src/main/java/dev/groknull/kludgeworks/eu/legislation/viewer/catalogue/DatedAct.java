@@ -79,6 +79,17 @@ public record DatedAct(
   }
 
   /**
+   * Returns the provisional application of the act itself on {@code day}: the act applies
+   * provisionally, before it enters into force. Empty if it does not apply provisionally on that
+   * day.
+   */
+  public Optional<LegalState.AppliesProvisionally> provisionallyOn(Act itself, LocalDate day) {
+    return state(itself).on(day) instanceof LegalState.AppliesProvisionally provisional
+        ? Optional.of(provisional)
+        : Optional.empty();
+  }
+
+  /**
    * Applies the rules of the state on a day: one rule for each state. It finds the days that the
    * rules compare a day with, and puts the days of each state in order.
    *
@@ -125,12 +136,35 @@ public record DatedAct(
       first = more.first();
       last = oneMoreDay ? null : more.starts().getLast().day();
     }
-    var days = new TheStateOnADay.Days(entryIntoForce, endOfValidity, first, last, part);
+    var provisional =
+        forTheWholeAct.stream()
+            .filter(ActDate::provisional)
+            .filter(date -> date.date() != null)
+            .min(Comparator.comparing(date -> Objects.requireNonNull(date.date())))
+            .orElse(null);
+    var days =
+        new TheStateOnADay.Days(
+            entryIntoForce,
+            endOfValidity,
+            first,
+            last,
+            part,
+            provisional == null ? null : provisional.date());
     var periods = new ArrayList<Periods.Period<LegalState>>();
     TheStateOnADay.notInForce(days)
         .ifPresent(span ->
             periods.add(
-                period(span, new LegalState.NotInForce(Objects.requireNonNull(entryIntoForce)))));
+                period(
+                    span,
+                    new LegalState.NotInForce(
+                        entryIntoForce, provisional == null ? null : provisional.date()))));
+    TheStateOnADay.appliesProvisionally(days)
+        .ifPresent(span ->
+            periods.add(
+                period(
+                    span,
+                    new LegalState.AppliesProvisionally(
+                        Objects.requireNonNull(provisional), entryIntoForce))));
     TheStateOnADay.noLongerInForce(days)
         .ifPresent(span ->
             periods.add(

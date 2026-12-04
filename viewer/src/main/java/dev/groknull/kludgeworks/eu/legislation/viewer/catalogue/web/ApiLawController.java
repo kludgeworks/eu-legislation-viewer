@@ -75,6 +75,8 @@ class ApiLawController {
    * @param until the day the next version starts, or null if no version starts later
    * @param deferredApplication the deferred application of the act itself on the day, or null if it
    *     applies in full
+   * @param provisionalApplication the provisional application of the act itself on the day, or null
+   *     if it does not apply provisionally on the day
    * @param divergences where the text of the versions is not the law on the day: its pending and
    *     prospective amendments
    */
@@ -82,7 +84,18 @@ class ApiLawController {
       LocalDate day,
       @Nullable LocalDate until,
       @Nullable DeferredApplicationModel deferredApplication,
+      @Nullable ProvisionalApplicationModel provisionalApplication,
       List<DivergenceModel> divergences) {}
+
+  /**
+   * The provisional application of the act on the day, as the API shows it: the act applies
+   * provisionally, before it enters into force, and it is not in force. For example, 22026A00184 on
+   * 1 June 2026.
+   *
+   * @param from the date from which the act applies provisionally, with the clause that sets it
+   * @param entryIntoForce its entry into force, or null if Cellar does not give it
+   */
+  record ProvisionalApplicationModel(DateModel from, @Nullable LocalDate entryIntoForce) {}
 
   /**
    * The deferred application of the act on the day, as the API shows it: the act is in force, but
