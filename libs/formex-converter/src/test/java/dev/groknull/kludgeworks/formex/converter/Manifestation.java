@@ -9,7 +9,6 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -39,20 +38,25 @@ record Manifestation(String name, Path folder) {
 
   /**
    * The file to convert, one of the stylesheet's inputs: a consolidation's CONS.ACT or CONS.OTH
-   * file, else the package descriptor (DOC), else the largest file. The viewer chooses the same way
-   * (its FormexConverter.convert).
+   * file, else the package descriptor (DOC), else the only XML file. The viewer chooses the same
+   * way (its FormexConverter.convert). It is empty if the package has more than one XML file and
+   * none of those. Then the package does not say which document is the text, and the viewer refuses
+   * it as out of scope. For example, the treaties of OJ C 326/2012 (12012M/TXT and 12012E/TXT).
    */
-  Path input() {
+  Optional<Path> input() {
     var files = xmlFiles();
     return first(files, root -> root.startsWith("CONS."))
         .or(() -> first(files, "DOC"::equals))
-        .orElseGet(
-            () -> files.stream().max(Comparator.comparingLong(Manifestation::size)).orElseThrow());
+        .or(() -> files.size() == 1 ? Optional.of(files.getFirst()) : Optional.empty());
   }
 
   /** The input with its system id set, so the files it refers to resolve; unzipped if gzipped. */
   Source source() {
-    var input = input();
+    var input =
+        input()
+            .orElseThrow(() ->
+                new IllegalStateException(
+                    name + " has more than one XML file and no CONS.ACT, CONS.OTH or DOC file"));
     return gzipped(input)
         ? new StreamSource(new ByteArrayInputStream(unzipped(input)), input.toUri().toString())
         : new StreamSource(input.toFile());
@@ -115,14 +119,6 @@ record Manifestation(String name, Path folder) {
     try (InputStream in = open(file)) {
       var matcher = ROOT_ELEMENT.matcher(new String(in.readNBytes(4096), StandardCharsets.UTF_8));
       return matcher.find() ? matcher.group(1) : "";
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
-  }
-
-  private static long size(Path file) {
-    try {
-      return Files.size(file);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

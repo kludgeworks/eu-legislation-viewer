@@ -6,8 +6,9 @@ public enum Failure {
   /** Cellar has no Formex of it in the language. */
   NO_FORMEX,
   /**
-   * It is not a legal act. For example, it is a notice, case law or the table of contents of the
-   * OJ.
+   * It is not a legal act that the viewer shows. For example, it is a notice, case law or the table
+   * of contents of the OJ. Or its package holds more than one document and does not say which
+   * document is the text, as for the treaties in OJ C 326/2012.
    */
   OUT_OF_SCOPE,
   /**
