@@ -92,6 +92,14 @@ public class CoverSteps {
         .containsExactlyElementsOf(acts);
   }
 
+  @Then("the text of {day} tags {act} only at deleted provisions that it keeps")
+  public void tagsOnlyDeleted(LocalDate day, ActIdentifier act) {
+    var text = Objects.requireNonNull(the.texts().get(english().startingOn(day).orElseThrow()));
+    assertThat(text.occurrencesOf(act)).isEmpty();
+    assertThat(text.deletedOccurrencesOf(act)).isNotEmpty();
+    assertThat(text.names(act)).isTrue();
+  }
+
   @Then("the acts between the versions of {day} and of {day} include {acts}")
   public void between(LocalDate from, LocalDate to, List<ActIdentifier> acts) {
     assertThat(betweenActs(from, to)).containsAll(acts);

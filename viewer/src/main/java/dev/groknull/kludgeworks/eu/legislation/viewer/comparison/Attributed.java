@@ -14,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tabl
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableRow;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CellStep;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.StepTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;

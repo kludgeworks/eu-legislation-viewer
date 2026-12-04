@@ -27,12 +27,14 @@ Feature: The text and the law on a day
       Given the act 185/2010 as Cellar has it
       Then on 1 January 2020, the reader gets the version of 1 February 2016
 
+  @revision-2
   Rule: the-version-date-of-a-change · The place date and the version date of a change
     The place date is the day that Cellar gives for the changed place. The version date is the
     first day of the first version whose text newly tags the place with the amending act. An
-    occurrence tags the place if it is the occurrence of the place, or an occurrence in it. If no
-    version tags the place so, the first version that tags an occurrence around it gives the
-    version date.
+    occurrence tags the place if it is the occurrence of the place, or an occurrence in it. A
+    deleted provision that the text keeps at the place also tags the place with the act that
+    deleted it. If no version tags the place so, the first version that tags an occurrence around
+    it gives the version date.
 
     Example: A place that the text tags before Cellar's day
       Given the act 767/2008 as Cellar has it
@@ -41,7 +43,7 @@ Feature: The text and the law on a day
       And 2017/2226 is a prospective amendment from the version of 29 December 2017, until it applies on 12 October 2025
       And its divergence is at article 10 paragraph 1 point (da)
 
-    Example: A provision that an act deletes, which the text keeps until the deletion applies, and tags only around it
+    Example: A provision that an act deletes, which the text keeps as deleted before the deletion applies
       Given the act 2018/1862 as Cellar has it
       And the viewer builds its texts where the converter has a sample
       Then Cellar gives 15 October 2026 for the change of 2022/1190 at article 48 paragraph 9
@@ -98,7 +100,7 @@ Feature: The text and the law on a day
       Then Cellar gives 1 June 2017 for the change of 2017/815 at annex point 4.1.3.1
       And 2017/815 is a pending amendment from 1 June 2017, until the version of 7 June 2017 includes it
       And its divergence is at annex point 4.1.3.1
-      And its divergence is at 57 places
+      And its divergence is at 62 places
       And on 31 May 2017, 2017/815 does not make the text and the law differ
       And on 1 June 2017, 2017/815 makes the text and the law differ
       And on 6 June 2017, 2017/815 makes the text and the law differ

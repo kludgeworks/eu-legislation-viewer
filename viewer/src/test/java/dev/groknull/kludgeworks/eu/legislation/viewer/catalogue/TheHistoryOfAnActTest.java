@@ -158,11 +158,13 @@ class TheHistoryOfAnActTest {
               SIMPLE,
               Set.of("art_20/par_1", "art_22/par_1"),
               BASE,
-              Set.of("art_20/par_1")));
+              Set.of("art_20/par_1")),
+          Map.of(),
+          Set.of(PHASED, SIMPLE, BASE));
 
   @Test
   void theOccurrencesWithAChangeOfTheirOwnAreThePlacesThatTheTextHas() {
-    assertThat(TheHistoryOfAnAct.changedOccurrences(ACT, TEXT.eIds(), Language.ENG).keySet())
+    assertThat(TheHistoryOfAnAct.changedOccurrences(ACT, TEXT, Language.ENG).keySet())
         .containsExactly("art_3/pnt_8", "art_20/par_1");
   }
 }

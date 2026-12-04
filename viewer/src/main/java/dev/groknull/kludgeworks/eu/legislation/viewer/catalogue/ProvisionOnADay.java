@@ -152,7 +152,7 @@ public record ProvisionOnADay(
       return List.of();
     }
     var occurrences =
-        new ArrayList<>(TheHistoryOfAnAct.changedOccurrences(act, text.eIds(), language).keySet());
+        new ArrayList<>(TheHistoryOfAnAct.changedOccurrences(act, text, language).keySet());
     occurrences.addAll(
         TheHistoryOfAnAct.aProvisionTheDataNamesNoActFor(act, language, reading, texts));
     return occurrences;

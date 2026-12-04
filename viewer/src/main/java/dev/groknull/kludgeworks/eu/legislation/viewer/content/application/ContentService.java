@@ -200,11 +200,12 @@ class ContentService implements Content {
           var outline = Outlines.of(Decoder.element(json));
           store.outline(text, outline, OutlinesVersion.value());
           LOG.info(
-              "Outlined text {} again, by the outline rules {}: {} occurrences tagged, in {}"
-                  + " ms",
+              "Outlined text {} again, by the outline rules {}: {} occurrences tagged, {} deleted"
+                  + " occurrences kept, in {} ms",
               text,
               OutlinesVersion.value(),
-              outline.tags().size(),
+              outline.tags().occurrences().size(),
+              outline.tags().deletedOccurrences().size(),
               millis(start));
           return outline;
         });

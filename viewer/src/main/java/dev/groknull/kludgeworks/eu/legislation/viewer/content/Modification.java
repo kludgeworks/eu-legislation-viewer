@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
+package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
 import java.util.Locale;
 import org.jmolecules.ddd.annotation.ValueObject;

@@ -3,15 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeSet;
 
 /**
  * Makes the outline of a text, when the text is stored.
@@ -22,14 +20,10 @@ import java.util.TreeSet;
  * headings are read as plain text, without the footnotes that they cite and without the text that
  * an amendment deleted.
  *
- * <p>It also holds the tags of each occurrence: the acts that its {@code tag} elements name, and
- * the acts that its {@code changed} elements name. A {@code changed} element tags words that an act
- * changed inside a sentence. For example, in Article 15(1) of 767/2008 of 18 October 2013, "or
- * extend the visa" is tagged with 2009/810. A tag in a block that has no eId, such as a paragraph
- * or a deleted text, tags the nearest occurrence around it.
+ * <p>It also holds the tags of the text, as {@link Tagging#of} reads them.
  *
- * <p>{@link OutlinesVersion} is the version of these rules. A kept outline that other rules made is
- * made again.
+ * <p>{@link OutlinesVersion} is the version of these rules and of the rules of {@link Tagging}. A
+ * kept outline that other rules made is made again.
  */
 public final class Outlines {
 
@@ -47,7 +41,6 @@ public final class Outlines {
 
   private final List<Occurrence> outermost = new ArrayList<>();
   private final List<String> eIds = new ArrayList<>();
-  private final Map<String, Set<String>> tags = new LinkedHashMap<>();
   private final Deque<Occurrence> open = new ArrayDeque<>();
 
   private Outlines() {}
@@ -58,27 +51,10 @@ public final class Outlines {
   public static Outline of(Element text) {
     var outlines = new Outlines();
     outlines.walk(text);
-    outlines.tag(text, "");
     return new Outline(
-        outlines.outermost.stream().map(Occurrence::entry).toList(), outlines.eIds, outlines.tags);
-  }
-
-  /**
-   * Adds the acts that the {@code tag} and {@code changed} elements in {@code element} name to the
-   * tags of their occurrence. {@code occurrence} is the eId of the nearest occurrence around {@code
-   * element}, or empty for none.
-   */
-  private void tag(Element element, String occurrence) {
-    var eId = Objects.requireNonNullElse(element.attribute("eId"), occurrence);
-    if (element.name().equals("tag") || element.name().equals("changed")) {
-      var act = element.attribute("amendingAct");
-      if (act != null && !eId.isEmpty()) {
-        tags.computeIfAbsent(eId, each -> new TreeSet<>()).add(act);
-      }
-    }
-    if (!element.name().equals("tag")) {
-      element.children().forEach(child -> tag(child, eId));
-    }
+        outlines.outermost.stream().map(Occurrence::entry).toList(),
+        outlines.eIds,
+        Tagging.of(text));
   }
 
   /** Walks a container and the containers in it, in order. */

@@ -105,8 +105,10 @@ public final class WhatAComparisonCovers {
    * A version includes the acts that Cellar lists for it, and the acts that its own text tags
    * first: no earlier version includes them, by Cellar's list or by the tags of an earlier text
    * that the viewer builds. If the viewer does not build a text, only Cellar's list counts for it.
+   * The text tags an act at an occurrence, at a deleted occurrence that it keeps, at its title, or
+   * elsewhere in the text ({@link TextTags#named}).
    *
-   * <p>For example, the version of 767/2008 of 29 December 2017 tags 16 occurrences with 2017/2226,
+   * <p>For example, the version of 767/2008 of 29 December 2017 tags 17 occurrences with 2017/2226,
    * but Cellar lists 2017/2226 only from the version of 11 June 2019.
    *
    * @param versions the versions, in order
@@ -114,7 +116,10 @@ public final class WhatAComparisonCovers {
    * @return the acts that the text of each version tags first, by version. Cellar lists none of
    *     them for that version.
    */
-  @BusinessRule(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-a-version-includes")
+  @BusinessRule(
+      group = RuleGroup.WHAT_A_COMPARISON_COVERS,
+      name = "the-acts-a-version-includes",
+      revision = 2)
   public static Map<Version, List<ActIdentifier>> theActsAVersionIncludes(
       List<Version> versions, Map<Version, TextTags> texts) {
     var included = new HashSet<ActIdentifier>();
@@ -126,7 +131,7 @@ public final class WhatAComparisonCovers {
         continue;
       }
       var first =
-          text.byAct().keySet().stream()
+          text.named().stream()
               .filter(each -> !included.contains(each))
               .sorted(Comparator.comparing(ActIdentifier::celex))
               .toList();

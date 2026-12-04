@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -62,7 +63,9 @@ final class CompareFixtures {
                     latest,
                     new TextTags(
                         List.of("anx", "anx/pnt_4", "anx/pnt_4.1", "anx/pnt_4.1.3", POINT),
-                        Map.of()))),
+                        Map.of(),
+                        Map.of(),
+                        Set.of()))),
             LocalDate.of(2016, 3, 15),
             TODAY,
             POINT),

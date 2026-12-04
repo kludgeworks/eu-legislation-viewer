@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.jsoup.Jsoup;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -90,7 +91,7 @@ class CompareViewTest {
                 LATEST,
                 POINT,
                 TODAY,
-                Map.of(LATEST, new TextTags(OCCURRENCES, Map.of()))),
+                Map.of(LATEST, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of()))),
             FROM_DAY,
             TODAY,
             POINT,
