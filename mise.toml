@@ -32,10 +32,10 @@ google-java-format = "2.0.0"
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
 taplo = "0.10.0"
 typos = "1.53.0"
-shellcheck = "0.11.0"
+shellcheck = "0.12.0"
 # node: matches MODULE.bazel's node.toolchain(node_version = "24.22.1")
 node = "24.22.1"
-prettier = "3.10.1"
+prettier = "3.10.2"
 # the page scripts' linter (hk ox_lint): its JSDoc, unicorn, import and Vitest rules are built in
 oxlint = "1.92.0"
 # pnpm: the version that Bazel runs (aspect_rules_js). It installs the packages of package.json into
