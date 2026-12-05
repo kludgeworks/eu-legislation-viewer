@@ -9,6 +9,7 @@ java_library(
     srcs = glob(["*.java"]),
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
     deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "@maven//:com_fasterxml_jackson_core_jackson_annotations",
         "@maven//:net_sf_saxon_Saxon_HE",
@@ -95,12 +96,18 @@ java_library(
     ],
 )
 
-# The version of the outline rules, model.OutlinesVersion: the SHA-256 of Outlines, so that a change
-# to it outlines the kept texts again, the first time each is outlined, with no migration and
-# nothing to remember to change
+# The version of the outline rules, model.OutlinesVersion: the SHA-256 of Outlines and of the
+# reading of the tags that an outline holds (Tagging, Tag, Modification), so that a change to them
+# outlines the kept texts again, the first time each is outlined, with no migration and nothing to
+# remember to change
 genrule(
     name = "outlines_version",
-    srcs = ["model/Outlines.java"],
+    srcs = [
+        "Modification.java",
+        "Tag.java",
+        "Tagging.java",
+        "model/Outlines.java",
+    ],
     outs = ["model/OutlinesVersion.java"],
     cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
     tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],

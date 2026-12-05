@@ -15,7 +15,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.stream.Stream;
@@ -142,17 +141,20 @@ class ContentTests {
   }
 
   @Test
-  void keepsTheActsThatTagEachOccurrenceInTheOutline() {
+  void keepsTheTagsOfTheTextInTheOutline() {
     var id = content.store(CELEX, Language.ENG, "test", LegalTexts.sample(SAMPLE));
 
-    assertThat(content.outline(id).orElseThrow().tags())
-        // 6 of them only by tags of words inside a sentence
-        .hasSize(453)
-        .containsEntry("anx/pnt_4.1.3.3", Set.of("32017R0815"))
-        .containsEntry("anx/pnt_6.8.3.1", Set.of("32017R0815", "32022R1174"))
-        // A tag of words inside a sentence: "changed", not "tag"
-        .hasEntrySatisfying("anx/pnt_3.1.1.3", acts -> assertThat(acts).contains("32022R1174"))
+    var tags = content.outline(id).orElseThrow().tags();
+    assertThat(tags.occurrences())
+        .hasSize(435)
+        .containsEntry(
+            "anx/pnt_6.8.3.1",
+            List.of(
+                new Tag("32017R0815", Modification.REPLACED, true),
+                new Tag("32022R1174", Modification.DELETED, false)))
         .doesNotContainKey("art_1");
+    assertThat(tags.deletedOccurrences())
+        .containsEntry("anx/pnt_6.1.3", List.of(new Tag("32019R0103", Modification.DELETED, true)));
   }
 
   @Test

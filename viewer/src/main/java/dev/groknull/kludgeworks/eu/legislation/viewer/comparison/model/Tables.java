@@ -7,9 +7,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tabl
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableCell;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableRow;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Edits.Edited;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

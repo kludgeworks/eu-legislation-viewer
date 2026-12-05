@@ -122,7 +122,9 @@ class HistoryParityTest {
                             .collect(
                                 Collectors.toMap(
                                     Function.identity(),
-                                    version -> new TextTags(List.of("art_1"), Map.of()))))));
+                                    version ->
+                                        new TextTags(
+                                            List.of("art_1"), Map.of(), Map.of(), Set.of()))))));
   }
 
   @ParameterizedTest

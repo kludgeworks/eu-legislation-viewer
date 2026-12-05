@@ -76,13 +76,15 @@ Feature: What a comparison covers
       Then in Croatian, the version of 17 July 2013 is the original text
       And in English, the version of 17 July 2013 is the consolidation
 
+  @revision-2
   Rule: the-acts-a-version-includes · The acts that a version includes
     A version includes these acts:
     - the acts that Cellar lists for it
     - the acts that its own text tags first: no earlier version includes them, by Cellar's list or
       by the tags of an earlier text that the viewer builds
 
-    If the viewer does not build a text, only Cellar's list counts for it.
+    The text tags an act at a provision, at a deleted provision that it keeps, at its title, or
+    elsewhere in the text. If the viewer does not build a text, only Cellar's list counts for it.
 
     Example: An act that the text tags before Cellar lists it
       Given the act 767/2008 as Cellar has it
@@ -93,6 +95,11 @@ Feature: What a comparison covers
     Example: A text that the viewer does not build
       Given the act 767/2008 as Cellar has it
       Then the version of 29 December 2017 includes Corrigendum 5 to 767/2008
+
+    Example: An act that the text tags only at deleted provisions that it keeps
+      Given the act 2018/2019 as Cellar has it
+      And the viewer builds its texts where the converter has a sample
+      Then the text of 20 February 2025 tags 2019/2072 only at deleted provisions that it keeps
 
   @revision-2
   Rule: the-acts-between-two-versions · The acts between two versions

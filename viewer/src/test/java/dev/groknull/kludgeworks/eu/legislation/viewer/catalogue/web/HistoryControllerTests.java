@@ -221,9 +221,17 @@ class HistoryControllerTests {
         .thenReturn(
             Map.of(
                 ORIGINAL,
-                new TextTags(List.of("art_3", "art_3/pnt_8", "art_20", "art_20/par_1"), Map.of()),
+                new TextTags(
+                    List.of("art_3", "art_3/pnt_8", "art_20", "art_20/par_1"),
+                    Map.of(),
+                    Map.of(),
+                    Set.of()),
                 WITH_PHASED,
-                new TextTags(List.of("art_3", "art_3/pnt_8", "art_79", "art_79/par_7"), Map.of())));
+                new TextTags(
+                    List.of("art_3", "art_3/pnt_8", "art_79", "art_79/par_7"),
+                    Map.of(),
+                    Map.of(),
+                    Set.of())));
 
     var page = page(AMENDING + "?on=2022-08-01");
 

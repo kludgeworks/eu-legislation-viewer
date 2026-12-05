@@ -38,6 +38,28 @@ java_junit5_test(
     ],
 )
 
+# The tags of the converter's samples, by the part of the text that each tag is on
+java_test_suite(
+    name = "tagging",
+    size = "small",
+    srcs = ["TaggingTest.java"],
+    runner = "junit5",
+    runtime_deps = [
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":legal-texts",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+    ],
+)
+
 # model/
 # The legal texts the tests encode: the converter's expected output for its fixtures, and their
 # elements as the converter wrote them

@@ -2,8 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -17,28 +15,25 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * <p>It also holds the eIds of all its occurrences, with a title or not. These find an occurrence
  * for a {@code Location}.
  *
- * <p>It also holds the tags of the occurrences. A consolidated text tags the wording that an act
- * gave, with the act. For example, the version of 2015/1998 of 7 June 2017 tags point 4.1.3.3 of
- * its annex with 2017/815.
+ * <p>It also holds the tags of the text ({@link Tagging}). A consolidated text tags the wording
+ * that an act gave, with the act. For example, the version of 2015/1998 of 7 June 2017 tags point
+ * 4.1.3.3 of its annex with 2017/815.
  *
  * @param entries the outermost occurrences
  * @param eIds the eIds of all its occurrences and other containers that have one, in document order
- * @param tags the acts that each occurrence tags, by the eId of the occurrence. A tag is on the
- *     occurrence, or on a block in it that has no eId of its own. An act is its CELEX, for example
- *     {@code 32017R0815}. An occurrence without tags is left out.
+ * @param tags the tags of the text, by the part of the text that each tag is on
  */
 @ValueObject
-public record Outline(List<Entry> entries, List<String> eIds, Map<String, Set<String>> tags) {
+public record Outline(List<Entry> entries, List<String> eIds, Tagging tags) {
 
   public Outline {
     entries = List.copyOf(entries);
     eIds = List.copyOf(eIds);
-    tags = Map.copyOf(tags);
   }
 
   /** Returns the outline of a text that has no occurrences. */
   public static Outline empty() {
-    return new Outline(List.of(), List.of(), Map.of());
+    return new Outline(List.of(), List.of(), Tagging.none());
   }
 
   /**

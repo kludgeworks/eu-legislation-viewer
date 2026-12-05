@@ -116,10 +116,11 @@ public final class TheTextAndTheLawOnADay {
   /**
    * The version date of a change is the first day of the first version whose text newly tags the
    * changed place with the amending act. An occurrence tags the place if it is an occurrence of the
-   * place, or an occurrence in it. If no version tags it, it is the first version that tags an
-   * occurrence around the place: 2022/1190 deletes Article 48(9) of 2018/1862, and the text of 1
-   * August 2022 keeps the paragraph and tags Article 48. It is the version that starts on the place
-   * date instead, if that version also newly tags the place.
+   * place, or an occurrence in it. A deleted occurrence that the text keeps at the place, deleted
+   * by the amending act, also tags the place: 2022/1190 deletes Article 48(9) of 2018/1862, and the
+   * text of 1 August 2022 keeps the paragraph, deleted by 2022/1190. If no version tags the place,
+   * it is the first version that tags an occurrence around the place. It is the version that starts
+   * on the place date instead, if that version also newly tags the place.
    *
    * @param amending the amending act
    * @param place the change
@@ -133,7 +134,8 @@ public final class TheTextAndTheLawOnADay {
    */
   @BusinessRule(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "the-version-date-of-a-change")
+      name = "the-version-date-of-a-change",
+      revision = 2)
   static Optional<VersionDate> versionDateOfAChange(
       ActIdentifier amending,
       Amendment place,
@@ -165,7 +167,7 @@ public final class TheTextAndTheLawOnADay {
       var of = Set.copyOf(found);
       var holders = holders(found);
       var now = new HashSet<String>();
-      for (var tag : text.tagged(amending)) {
+      for (var tag : text.placesOf(amending)) {
         if (inOneOf(tag, of)) {
           now.add(tag);
         } else if (around == null && holders.contains(tag)) {

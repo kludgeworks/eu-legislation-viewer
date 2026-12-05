@@ -242,6 +242,30 @@ public class HistorySteps {
     assertThat(history.changes()).noneMatch(each -> each.act().equals(act));
   }
 
+  @Then("the text of {day} tags {place} with {act}")
+  public void tags(LocalDate day, Place place, ActIdentifier act) {
+    assertThat(text(day).tagging(occurrence(day, place))).contains(act);
+  }
+
+  @Then("the text of {day} keeps {place}, deleted by {act}")
+  public void keeps(LocalDate day, Place place, ActIdentifier act) {
+    assertThat(text(day).deletedOccurrencesOf(act)).contains(occurrence(day, place));
+  }
+
+  @Then("Cellar names a change of {act} at {place}")
+  public void cellarNames(ActIdentifier act, Place place) {
+    assertThat(the.act().amendments())
+        .anyMatch(each -> each.act().equals(act) && each.place().words().equals(place.words()));
+  }
+
+  @Then("in the text of {day}, the data names an act for {place}")
+  public void attributed(LocalDate day, Place place) {
+    assertThat(
+            TheHistoryOfAnAct.aProvisionTheDataNamesNoActFor(
+                the.act(), Language.ENG, version(day), the.texts()))
+        .doesNotContain(occurrence(day, place));
+  }
+
   @Then("in the text of {day}, the data names no act for {place} and {place}")
   public void unattributed(LocalDate day, Place first, Place second) {
     var occurrences = TextOccurrences.of(text(day).eIds());

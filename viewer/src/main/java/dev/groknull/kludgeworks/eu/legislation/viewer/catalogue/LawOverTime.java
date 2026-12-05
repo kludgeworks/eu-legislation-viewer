@@ -208,11 +208,11 @@ public record LawOverTime(
 
     /**
      * Returns whether {@code version} includes {@code amending}: the Publications Office lists it,
-     * or its text tags an occurrence with it.
+     * or its text tags it ({@link TextTags#names}).
      */
     private boolean includes(Version version, ActIdentifier amending) {
       var text = texts.get(version);
-      return version.integrates().contains(amending) || (text != null && text.tags(amending));
+      return version.integrates().contains(amending) || (text != null && text.names(amending));
     }
   }
 }

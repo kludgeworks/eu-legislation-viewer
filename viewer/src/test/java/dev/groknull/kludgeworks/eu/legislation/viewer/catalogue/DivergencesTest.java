@@ -254,9 +254,13 @@ class DivergencesTest {
       var tagged = each.tags();
       texts.put(
           versions.get(i),
-          new TextTags(each.occurrences(), tagged.isEmpty() ? Map.of() : Map.of(AMENDING, tagged)));
+          new TextTags(
+              each.occurrences(),
+              tagged.isEmpty() ? Map.of() : Map.of(AMENDING, tagged),
+              Map.of(),
+              tagged.isEmpty() ? Set.of() : Set.of(AMENDING)));
     }
-    texts.put(versions.getFirst(), new TextTags(OCCURRENCES, Map.of()));
+    texts.put(versions.getFirst(), new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of()));
     return texts;
   }
 
