@@ -943,10 +943,10 @@ specifiers = ["1.188.0"]
 uv = { path = ".mise/locks/pipx-semgrep/1.188.0", digest = "sha256:b20aed4e99b028c5a66d2b1ef0df10738d5ccdcb617bf14953de4b9e5a2eb1ae" }
 
 [[tools."pipx:sqlfluff"]]
-version = "4.5.0"
+version = "4.6.0"
 backend = "pipx:sqlfluff"
-specifiers = ["4.5.0"]
-uv = { path = ".mise/locks/pipx-sqlfluff/4.5.0", digest = "sha256:076cae04f38f2c2d019153961a2c2913d7e90f86f87440c227b235331cd8de55" }
+specifiers = ["4.6.0"]
+uv = { path = ".mise/locks/pipx-sqlfluff/4.6.0", digest = "sha256:d4d13e19791348d21a6203cbb51da6b4cbe5811b7b16e82119887e43621e099a" }
 
 [[tools.pkl]]
 version = "0.33.1"
