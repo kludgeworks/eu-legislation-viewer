@@ -46,8 +46,8 @@
     }
 
     /* The head of the OJ page on which an act as published starts, as EUR-Lex sets it (oj-hd-*). It is
- * one row with a rule under it. Its columns are the date, the language, the Journal, and the issue
- * and page. EUR-Lex makes them 10%, 10%, 60% and 20% wide. Here the first two are at least 10%, the
+ * one row with a rule under it. Its columns are the date, the language, the Journal, and the
+ * reference of the act in the Journal. EUR-Lex makes them 10%, 10%, 60% and 20% wide. Here the first two are at least 10%, the
  * last is at least 20%, and the Journal takes the rest. */
     .journal-header {
       display: grid;

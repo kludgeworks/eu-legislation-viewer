@@ -30,6 +30,13 @@ class LanguageTest {
   }
 
   @Test
+  void namesASeriesOfTheJournalAsItsHeaderPrintsIt() {
+    assertThat(Language.ENG.series("L")).isEqualTo("L series");
+    assertThat(Language.DAN.series("C")).isEqualTo("C-udgaven");
+    assertThat(Language.MLT.series("L")).isEqualTo("Is-serje L");
+  }
+
+  @Test
   void hasTheTwentyFourOfficialLanguages() {
     assertThat(Language.values()).hasSize(24);
   }
