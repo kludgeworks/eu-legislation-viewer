@@ -3,7 +3,7 @@
 <%-- The resource "Outline" in the documentation of the API: its members, its links and its examples. --%>
 <p>The outline of a text: the occurrences that have a title, in order. These are the articles, the annexes, the divisions,
   and the levels of an annex that have a heading. It does not list an occurrence that an act deleted and that the text keeps
-  as a kept deletion. It links to the text, <span class="mono">up</span>, and to an occurrence by
+  as a kept deletion. It does not list a level in a cell of a table. It links to the text, <span class="mono">up</span>, and to an occurrence by
   its eId, <a class="mono" href="#occurrence">av:occurrence</a>.</p>
 <h4 class="aspect">Members</h4>
 <dl class="api-members">

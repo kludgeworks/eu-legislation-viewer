@@ -257,7 +257,7 @@ of that act. A corrigendum is not named there. The forms:
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | summary      | The line above the differences of a comparison: "No provisions differ", "1 provision differs" or "6 provisions differ". If one act made every difference, it adds the act: "by 2026/449" (`act-that-made-every-difference`). |
 | fold         | A group that the page hides until the reader opens it: provisions, the rows of a table, or a list of dates.                                                                                                                  |
-| outline      | The list of the parts of the text, beside the text. It does not list a kept deletion, and its titles have the words that the page prints. With no entries, it says "This version has no provisions to list."                 |
+| outline      | The list of the parts of the text, beside the text. It does not list a kept deletion or a level in a cell of a table, and its titles have the words that the page prints. With no entries, it says "This version has no provisions to list."                 |
 | consolidates | The page word for "includes": "the text of 22 March 2026, which consolidates 2026/449". "text" is the page word for "version" in the same way.                                                                               |
 
 ### Catalogue (module `catalogue`)
