@@ -61,10 +61,10 @@ public class MadeBySteps {
     var eId = Comparing.eId(place, expected == Kind.DELETED ? earlier : later);
     var found =
         Differ.differences(comparing.earlier(), comparing.later()).differences().stream()
-            .filter(each -> each.eId().equals(eId))
+            .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
-            .orElseThrow(() -> new AssertionError("No difference at " + place.words()));
-    assertThat(found.kind()).as(place.words()).isEqualTo(expected);
+            .orElseThrow(
+                () -> new AssertionError("No " + kind + " difference at " + place.words()));
     difference = found;
     var amended =
         comparing
@@ -75,7 +75,9 @@ public class MadeBySteps {
                 TextTags.of(Outlines.of(comparing.earlier())),
                 TextTags.of(Outlines.of(comparing.later())),
                 Language.ENG);
-    amendments = WhoMadeAChange.amendmentsAroundAndInside(amended, found);
+    amendments =
+        WhoMadeAChange.amendmentsAroundAndInside(
+            amended, found, TextTags.of(Outlines.of(comparing.later())));
     removals = Attribution.removalsOf(amended, found);
   }
 

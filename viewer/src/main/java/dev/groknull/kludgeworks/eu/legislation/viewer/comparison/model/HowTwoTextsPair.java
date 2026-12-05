@@ -17,9 +17,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "How the occurrences of two texts pair": one function for each of its rules about
- * occurrences. A rule reads facts and gives one new fact: the pairs that it makes. It does not call
- * another rule: {@link Pairing} applies the rules about occurrences in order, and {@link Edits} the
- * rule about tables. {@link Pieces} applies the rule about blocks.
+ * occurrences. A rule reads facts and gives one new fact: the pairs that it makes, or the
+ * occurrences that pair with a kept deletion. It does not call another rule: {@link Pairing}
+ * applies the rules about occurrences in order, and {@link Edits} the rule about tables. {@link
+ * Pieces} applies the rule about blocks.
  */
 final class HowTwoTextsPair {
   private static final Set<String> TITLES = Set.of("num", "heading", "subheading");
@@ -95,6 +96,34 @@ final class HowTwoTextsPair {
   }
 
   /**
+   * A later text can keep an occurrence that an act deleted, and have a live occurrence with the
+   * same eId. The occurrence of the earlier text with that eId pairs with the kept deletion, not
+   * with the live occurrence. A kept deletion is not an occurrence of the text, so the earlier
+   * occurrence pairs with no occurrence of the later text, and the comparison shows it as deleted.
+   * For example, the text of 2015/1998 of 1 January 2026 keeps point 6.1.3, deleted by 2019/103,
+   * before the point 6.1.3 that 2022/1174 inserted.
+   *
+   * <p>This rule is not for an earlier text that keeps the deletion too. Its live occurrence with
+   * that eId is the live occurrence of the later text.
+   *
+   * @param before the occurrences of the earlier text
+   * @param after the occurrences of the later text
+   * @return the eIds of the occurrences of the earlier text that pair with a kept deletion
+   */
+  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "kept-deletion-pairs-first")
+  static Set<String> keptDeletionPairsFirst(Occurrences before, Occurrences after) {
+    var found = new HashSet<String>();
+    for (var eId : after.tags().deletedOccurrences().keySet()) {
+      if (after.get(eId) != null
+          && before.get(eId) != null
+          && !before.tags().deletedOccurrences().containsKey(eId)) {
+        found.add(eId);
+      }
+    }
+    return Set.copyOf(found);
+  }
+
+  /**
    * An occurrence that an act newly renumbered pairs with the earlier occurrence that it was. That
    * occurrence has another eId, and says the same or is alike from {@link Likeness#MINIMUM},
    * without its num and its headings. Renumbering keeps the order of the occurrences, so these
@@ -147,7 +176,8 @@ final class HowTwoTextsPair {
   /**
    * Among siblings, an occurrence pairs with the earlier sibling of the same eId: by its place in
    * the occurrence around it. This rule is not for an occurrence that an act newly renumbered, nor
-   * for an earlier sibling that pairs with one.
+   * for an earlier sibling that pairs with one. {@link Pairing} also leaves out an earlier sibling
+   * that pairs with a kept deletion ({@link #keptDeletionPairsFirst}).
    *
    * <ul>
    *   <li>The place of the occurrence around it does not count. Thus the occurrences in a
@@ -159,7 +189,7 @@ final class HowTwoTextsPair {
    * @param siblings the occurrences in two occurrences that pair
    * @param renumbered the pairs of the renumbered occurrences among them
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "place-among-siblings", revision = 2)
+  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "place-among-siblings", revision = 3)
   static List<Pair> placeAmongSiblings(Siblings siblings, List<Pair> renumbered) {
     var taken = new HashSet<String>();
     for (var pair : renumbered) {

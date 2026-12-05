@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -222,15 +223,32 @@ public final class WhoMadeAChange {
    * by the act that deleted it, is not an amendment of a live provision with the same number
    * ({@link dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act#amended}).
    *
+   * <p>{@code amended} has the amendments by eId. A deletion is at the occurrence of the earlier
+   * text, so the deletion of a kept provision is also at the eId of a live provision of the later
+   * text with the same number. The live provision does not take it. For example, Cellar names a
+   * deletion of 2019/103 at point 6.1.3 of the annex of 2015/1998. The text of 1 January 2026 keeps
+   * that point, deleted by 2019/103, before the point 6.1.3 that 2022/1174 inserted.
+   *
    * @param amended Cellar's amendments that count, by occurrence
    * @param difference the difference of the occurrence
+   * @param later the tags of the later text
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "amendments-around-and-inside",
       revision = 3)
-  public static List<Amendment> amendmentsAroundAndInside(Amended amended, Difference difference) {
-    return amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
+  public static List<Amendment> amendmentsAroundAndInside(
+      Amended amended, Difference difference, TextTags later) {
+    var found = amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
+    if (difference.kind() == Kind.DELETED) {
+      return found;
+    }
+    var atTheNumber = amended.byOccurrence().getOrDefault(difference.eId(), List.of());
+    return found.stream()
+        .filter(each ->
+            !atTheNumber.contains(each)
+                || !later.deletedOccurrencesOf(each.act()).contains(difference.eId()))
+        .toList();
   }
 
   /**

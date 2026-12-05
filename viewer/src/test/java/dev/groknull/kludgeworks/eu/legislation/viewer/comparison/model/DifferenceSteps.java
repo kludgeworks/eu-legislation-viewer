@@ -63,10 +63,10 @@ public class DifferenceSteps {
             Occurrences.of(expected == Kind.DELETED ? comparing.earlier() : comparing.later()));
     difference =
         compared().differences().stream()
-            .filter(each -> each.eId().equals(eId))
+            .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
-            .orElseThrow(() -> new AssertionError("No difference at " + place.words()));
-    assertThat(difference().kind()).as(place.words()).isEqualTo(expected);
+            .orElseThrow(
+                () -> new AssertionError("No " + kind + " difference at " + place.words()));
   }
 
   @Then("it does not edit {string}")

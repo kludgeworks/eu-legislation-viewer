@@ -58,7 +58,8 @@ class AttributionService implements Attributions {
     }
     var before = content.outline(earlier.text()).orElseGet(Outline::empty);
     var outline = content.outline(later.text()).orElseGet(Outline::empty);
-    var amended = act.amended(from, to, TextTags.of(before), TextTags.of(outline), language);
+    var laterTags = TextTags.of(outline);
+    var amended = act.amended(from, to, TextTags.of(before), laterTags, language);
     var anyTables = comparison.get().differences().stream().anyMatch(d -> !d.tables().isEmpty());
     var tableSteps =
         anyTables
@@ -73,7 +74,7 @@ class AttributionService implements Attributions {
               from,
               to,
               difference,
-              WhoMadeAChange.amendmentsAroundAndInside(amended, difference),
+              WhoMadeAChange.amendmentsAroundAndInside(amended, difference, laterTags),
               Attribution.removalsOf(amended, difference),
               tableSteps));
     }

@@ -318,6 +318,14 @@ Feature: Who made a change, and from when
         | 15 March 2021 | inserted     | 2021/255 |
         | 1 April 2023  | amended      | 2023/566 |
 
+    Example: A live point does not take the deletion of a kept point with the same number
+      Given the comparison of the texts of 2015/1998 of 15 March 2021 and of 1 January 2026
+      And the difference at the inserted point 6.1.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of     | modification | acts      |
+        | 1 July 2022 | inserted     | 2022/1174 |
+
     Example: A changed point does not take the amendments of the points in it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
       And the difference at the changed point 12.0
@@ -517,6 +525,14 @@ Feature: Who made a change, and from when
       Then the sidenote shows these steps
         | text of     | modification | acts     |
         | 7 June 2017 | deleted      | 2017/815 |
+
+    Example: A deleted point takes no amendment of a later point with the same number
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
+      And the difference at the deleted point 6.1.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of         | modification | acts     |
+        | 1 February 2019 | deleted      | 2019/103 |
 
   Rule: the-same-cell-in-each-text · The same cell in each text
     A difference between two texts that are not consecutive can show a cell that changed in more

@@ -5,11 +5,12 @@ Feature: How the occurrences of two texts pair
   pairs with none as inserted. It shows an occurrence of the earlier text that pairs with none as
   deleted.
 
-  @revision-2
+  @revision-3
   Rule: place-among-siblings · Occurrences pair by their place in the occurrence around them
     Two occurrences pair with their siblings: the occurrences in two occurrences that pair. Among
     siblings, an occurrence pairs by its place in the occurrence around it. This rule is not for an
-    occurrence that a tag of a renumbering gave a new number.
+    occurrence that a tag of a renumbering gave a new number. It is also not for an occurrence of
+    the earlier text that pairs with a kept deletion (kept-deletion-pairs-first).
 
     The place of the occurrence around it does not count. So the occurrences in a renumbered
     occurrence, or in an occurrence that moved, still pair.
@@ -26,6 +27,25 @@ Feature: How the occurrences of two texts pair
       When the reader looks at the difference at the changed point 9.1.3.1
       Then the point has the same place in both texts
       And its tags name 2026/449, which replaced it
+
+  Rule: kept-deletion-pairs-first · A kept deletion pairs first
+    A later text can keep an occurrence that an act deleted, and also have a live occurrence with
+    the same number. The occurrence of the earlier text with that number pairs with the kept
+    deletion, not with the live occurrence. So the comparison shows the occurrence of the earlier
+    text as deleted. If no other rule pairs the live occurrence, the comparison shows it as
+    inserted.
+
+    This rule is not for an earlier text that also keeps the deletion. Then the live occurrence of
+    the earlier text pairs with the live occurrence of the later text.
+
+    Example: A point that an act deleted, and a point with the same number that a later act inserted
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
+      Then point 6.1.3 of the earlier text has no pair in the later text
+      And point 6.1.3 of the later text has no pair in the earlier text
+
+    Example: The two texts keep the deletion
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      Then point 6.1.3 of the later text pairs with point 6.1.3 of the earlier text
 
   Rule: renumbered-occurrence · A renumbered occurrence pairs by its words
     A tag of a renumbering can give an occurrence a new number. That occurrence pairs with the
