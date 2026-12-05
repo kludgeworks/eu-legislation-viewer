@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# The IntelliJ Bazel plugin's project view: what the IDE imports, watches and indexes.
+# For more options, see https://www.jetbrains.com/help/idea/bazel-project-view.html
+
+derive_targets_from_directories: true
+
+# Everything but the trees the IDE has no use for, each of which it would otherwise rescan on
+# every change: Claude Code's worktrees (whole copies of the repository, each with bazel-* links
+# into its own output base), corpus:fetch's mirror of Cellar, pnpm's packages and Playwright's
+# snapshots
+directories:
+  .
+  -.claude
+  -formex-corpus
+  -node_modules
+  -.playwright-mcp
