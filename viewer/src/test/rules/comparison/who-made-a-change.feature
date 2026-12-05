@@ -358,6 +358,15 @@ Feature: Who made a change, and from when
         | text of        | modification | acts     |
         | 1 January 2016 | inserted     | 2016/427 |
 
+    @known-bug @ISS-326
+    Example: A record for the text of a chapter is not an amendment of a point in the chapter
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
+      And the difference at the changed point 4.0.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of         | modification | acts     |
+        | 1 February 2019 | replaced     | 2019/103 |
+
   Rule: corrigendum-corrects · A corrigendum corrects
     A difference that only corrigenda made is a correction, not an amendment. A difference that an
     amending act made, alone or together with a corrigendum, is not a correction. Nor is a
@@ -533,6 +542,20 @@ Feature: Who made a change, and from when
       Then the sidenote shows these steps
         | text of         | modification | acts     |
         | 1 February 2019 | deleted      | 2019/103 |
+
+  Rule: live-provision-starts-at-its-insertion · A live provision starts at its insertion
+    A number can be the number of a deleted provision that the later text keeps, and of a live
+    provision after it. An act changes the live provision only from the act that inserted it. An
+    act that a text includes before the first text with the inserting act did not change the live
+    provision.
+
+    Example: A live point takes no amendment from before its insertion
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
+      And the difference at the inserted point 6.1.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of     | modification | acts      |
+        | 1 July 2022 | inserted     | 2022/1174 |
 
   Rule: the-same-cell-in-each-text · The same cell in each text
     A difference between two texts that are not consecutive can show a cell that changed in more

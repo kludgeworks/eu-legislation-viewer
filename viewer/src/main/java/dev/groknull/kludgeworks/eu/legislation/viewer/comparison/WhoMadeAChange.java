@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -229,26 +230,89 @@ public final class WhoMadeAChange {
    * deletion of 2019/103 at point 6.1.3 of the annex of 2015/1998. The text of 1 January 2026 keeps
    * that point, deleted by 2019/103, before the point 6.1.3 that 2022/1174 inserted.
    *
+   * <p>At such a number, an act that came before the live provision did not change it ({@link
+   * #liveProvisionStartsAtItsInsertion}).
+   *
    * @param amended Cellar's amendments that count, by occurrence
    * @param difference the difference of the occurrence
    * @param later the tags of the later text
+   * @param included the acts that each version includes
+   * @param from the version of the earlier text
+   * @param to the version of the later text
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "amendments-around-and-inside",
       revision = 3)
   public static List<Amendment> amendmentsAroundAndInside(
-      Amended amended, Difference difference, TextTags later) {
+      Amended amended,
+      Difference difference,
+      TextTags later,
+      Inclusions included,
+      Version from,
+      Version to) {
     var found = amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
     if (difference.kind() == Kind.DELETED) {
       return found;
     }
     var atTheNumber = amended.byOccurrence().getOrDefault(difference.eId(), List.of());
+    var texts =
+        included.timeline().versions().stream()
+            .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
+            .toList();
+    Function<ActIdentifier, @Nullable LocalDate> firstIncluded =
+        act ->
+            texts.stream()
+                .filter(v -> included.includes(v, act))
+                .findFirst()
+                .map(Version::date)
+                .orElse(null);
+    var keptDeletion =
+        later.deletedOccurrences().values().stream()
+            .anyMatch(eIds -> eIds.contains(difference.eId()));
+    var inserted =
+        keptDeletion
+            ? difference.tags().stream()
+                .filter(tag -> tag.modification() == Modification.INSERTED)
+                .map(tag -> firstIncluded.apply(new ActIdentifier(tag.act())))
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .orElse(null)
+            : null;
     return found.stream()
         .filter(each ->
             !atTheNumber.contains(each)
                 || !later.deletedOccurrencesOf(each.act()).contains(difference.eId()))
+        .filter(
+            each -> liveProvisionStartsAtItsInsertion(firstIncluded.apply(each.act()), inserted))
         .toList();
+  }
+
+  /**
+   * A number can be the number of a deleted provision that the later text keeps, and of a live
+   * provision after it. An act changes the live provision only from the act that inserted it. An
+   * act that a text includes before the first text with the inserting act changed the deleted
+   * provision, or the provisions around it, not the live provision. For example, the text of 1
+   * January 2026 of 2015/1998 keeps point 6.1.3, deleted by 2019/103, before the point 6.1.3 that
+   * 2022/1174 inserted. Cellar names 2019/413 at chapter 6, and the text of 15 March 2021 first
+   * includes 2019/413. The text of 1 July 2022 first includes 2022/1174. So 2019/413 did not change
+   * the live point 6.1.3.
+   *
+   * @param firstIncluded the date of the first text between the two texts that includes the act.
+   *     Null if none does.
+   * @param insertionFirstIncluded the same date for the act that inserted the live provision. Null
+   *     if the later text keeps no deleted provision with its number, or if no text between the two
+   *     texts includes an act that the tags of the provision name as inserting it.
+   * @return whether the act can have changed the live provision
+   */
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "live-provision-starts-at-its-insertion")
+  public static boolean liveProvisionStartsAtItsInsertion(
+      @Nullable LocalDate firstIncluded, @Nullable LocalDate insertionFirstIncluded) {
+    return insertionFirstIncluded == null
+        || firstIncluded == null
+        || !firstIncluded.isBefore(insertionFirstIncluded);
   }
 
   /**

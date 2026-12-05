@@ -77,7 +77,12 @@ public class MadeBySteps {
                 Language.ENG);
     amendments =
         WhoMadeAChange.amendmentsAroundAndInside(
-            amended, found, TextTags.of(Outlines.of(comparing.later())));
+            amended,
+            found,
+            TextTags.of(Outlines.of(comparing.later())),
+            Inclusions.listed(comparing.act().timeline()),
+            comparing.from(),
+            comparing.to());
     removals = Attribution.removalsOf(amended, found);
   }
 

@@ -181,7 +181,7 @@ public class OneActSteps {
                     to,
                     difference,
                     WhoMadeAChange.amendmentsAroundAndInside(
-                        amended, difference, TextTags.of(Outlines.of(later))),
+                        amended, difference, TextTags.of(Outlines.of(later)), included, from, to),
                     Attribution.removalsOf(amended, difference))))
         .toList();
   }

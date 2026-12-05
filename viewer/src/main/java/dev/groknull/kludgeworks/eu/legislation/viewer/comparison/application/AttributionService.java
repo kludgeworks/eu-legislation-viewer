@@ -74,7 +74,8 @@ class AttributionService implements Attributions {
               from,
               to,
               difference,
-              WhoMadeAChange.amendmentsAroundAndInside(amended, difference, laterTags),
+              WhoMadeAChange.amendmentsAroundAndInside(
+                  amended, difference, laterTags, included, from, to),
               Attribution.removalsOf(amended, difference),
               tableSteps));
     }
