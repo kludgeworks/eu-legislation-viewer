@@ -20,7 +20,9 @@
   <dt class="name">parent</dt>
   <dd class="meaning">The eId of the occurrence that holds the occurrence. Null for an outermost occurrence.</dd>
   <dt class="name">section</dt>
-  <dd class="meaning">The eId of the occurrence with a title that holds the occurrence, as the <a href="#outline">outline</a> has them.</dd>
+  <dd class="meaning">The eId of the occurrence with a title that holds the occurrence, as the <a href="#outline">outline</a> has them.
+    A deleted occurrence with a title that the later text keeps as a kept deletion is not in the outline: its section is
+    the section of the later text where it stood.</dd>
   <dt class="name">tags, earlierTags</dt>
   <dd class="meaning">The tags of the later text and of the earlier text: which acts gave the occurrence its form, and how.</dd>
   <dt class="name">amendments</dt>

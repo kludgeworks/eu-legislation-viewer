@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -31,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * <p>What a consolidation keeps of a deletion is not part of the text. This is the legal-text
  * {@code deleted}: a kept deletion, the words or occurrences that an act deleted, marked as deleted
  * under its tag. An occurrence in it is not one of the occurrences, and its words are not in the
- * blocks of an occurrence. The act that deleted each occurrence is kept.
+ * blocks of an occurrence.
  *
  * <p>An occurrence holds the footnotes that its own blocks refer to. These are the footnotes of the
  * text, at its end. A footnote is matched through the reference to it, not by its eId. The eId of a
@@ -41,14 +40,15 @@ import org.jspecify.annotations.Nullable;
  *
  * @param byEId the occurrences, by eId, in document order
  * @param outermost the eIds of the occurrences that are in no other occurrence, in order
- * @param keptDeletions the tags of the kept deletions that hold an occurrence, by the eId of the
- *     occurrence. For example, "deleted by 2019/103".
+ * @param tags the tags of the text, as the content module reads them. A kept deletion is not a part
+ *     of the occurrence around it: the tags of the act that deleted an occurrence are those of the
+ *     deleted occurrence. For example, "deleted by 2019/103".
  * @param footnotes the footnotes of the text, at its end, by eId
  */
 public record Occurrences(
     SequencedMap<String, Occurrence> byEId,
     List<String> outermost,
-    Map<String, List<Tag>> keptDeletions,
+    Tagging tags,
     Map<String, Element> footnotes) {
 
   /**
@@ -80,10 +80,9 @@ public record Occurrences(
   public static Occurrences of(Element text) {
     var occurrences = new LinkedHashMap<String, Occurrence>();
     var outermost = new ArrayList<String>();
-    var keptDeletions = new HashMap<String, List<Tag>>();
     var footnotes = footnotes(text);
-    collect(text, null, null, outermost, occurrences, new ArrayDeque<>(), keptDeletions, footnotes);
-    return new Occurrences(occurrences, outermost, keptDeletions, footnotes);
+    collect(text, null, null, outermost, occurrences, new ArrayDeque<>(), footnotes);
+    return new Occurrences(occurrences, outermost, Tagging.of(text), footnotes);
   }
 
   /**
@@ -177,13 +176,8 @@ public record Occurrences(
       List<String> siblings,
       Map<String, Occurrence> occurrences,
       Deque<Ranked> ranked,
-      Map<String, List<Tag>> keptDeletions,
       Map<String, Element> footnotes) {
-    if (element.name().equals("deleted")) {
-      keptDeletion(element, tags(element), keptDeletions);
-      return;
-    }
-    if (block(element)) {
+    if (element.name().equals("deleted") || block(element)) {
       return;
     }
     var eId = eId(element);
@@ -204,14 +198,14 @@ public record Occurrences(
       siblings.add(eId);
       var inside = new ArrayList<String>();
       for (var child : element.children()) {
-        collect(child, eId, element, inside, occurrences, ranked, keptDeletions, footnotes);
+        collect(child, eId, element, inside, occurrences, ranked, footnotes);
       }
       occurrences.put(
           eId, new Occurrence(eId, parent, section, element, blocks, ownFootnotes, inside, list));
       return;
     }
     for (var child : element.children()) {
-      collect(child, parent, element, siblings, occurrences, ranked, keptDeletions, footnotes);
+      collect(child, parent, element, siblings, occurrences, ranked, footnotes);
     }
   }
 
@@ -253,35 +247,6 @@ public record Occurrences(
     return container == null || !container.name().equals("list")
         ? null
         : new Element(container.name(), container.attributes(), List.of(), container.text());
-  }
-
-  /**
-   * Returns the deletion tags among the children of {@code deletion}. For example, "deleted by
-   * 2019/103".
-   */
-  private static List<Tag> tags(Element deletion) {
-    var tags = new ArrayList<Tag>();
-    for (var child : deletion.children()) {
-      var act = child.attribute("amendingAct");
-      var modification = child.attribute("modification");
-      if (child.name().equals("tag") && act != null && modification != null) {
-        tags.add(new Tag(act, Modification.of(modification), null));
-      }
-    }
-    return List.copyOf(tags);
-  }
-
-  /** Records the outermost occurrences in {@code element} as kept deletions by {@code tags}. */
-  private static void keptDeletion(
-      Element element, List<Tag> tags, Map<String, List<Tag>> keptDeletions) {
-    for (var child : element.children()) {
-      var eId = eId(child);
-      if (eId != null) {
-        keptDeletions.putIfAbsent(eId, tags);
-      } else {
-        keptDeletion(child, tags, keptDeletions);
-      }
-    }
   }
 
   /** An occurrence with a rank that is still open for the occurrences after it. */

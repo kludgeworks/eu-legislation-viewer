@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -71,8 +72,8 @@ public class MadeBySteps {
             .amended(
                 comparing.from(),
                 comparing.to(),
-                Outlines.of(comparing.earlier()).eIds(),
-                Outlines.of(comparing.later()).eIds(),
+                TextTags.of(Outlines.of(comparing.earlier())),
+                TextTags.of(Outlines.of(comparing.later())),
                 Language.ENG);
     amendments = WhoMadeAChange.amendmentsAroundAndInside(amended, found);
     removals = Attribution.removalsOf(amended, found);

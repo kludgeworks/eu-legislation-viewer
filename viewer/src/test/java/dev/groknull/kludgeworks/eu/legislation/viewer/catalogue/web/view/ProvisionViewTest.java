@@ -53,7 +53,9 @@ class ProvisionViewTest {
   @Test
   void listsTheActsThatChangedTheProvisionNewestFirstWithALinkToEachChange() {
     var view =
-        history(POINT, Map.of(READING, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of())));
+        history(
+            POINT,
+            Map.of(READING, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of())));
 
     assertThat(said(view.heading())).startsWith("History of ").doesNotContain("this provision");
     assertThat(said(view.count())).endsWith(" amending acts changed it");
@@ -72,7 +74,9 @@ class ProvisionViewTest {
   @Test
   void offersTheComparisonOfTheWordingIfTwoActsChangedTheProvision() {
     var view =
-        history(POINT, Map.of(READING, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of())));
+        history(
+            POINT,
+            Map.of(READING, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of())));
 
     assertThat(view.compare())
         .startsWith("/eli/reg_impl/2015/1998/eng/compare?from=2016-02-29&to=2026-10-01")
@@ -89,10 +93,12 @@ class ProvisionViewTest {
                 READING,
                 POINT,
                 Objects.requireNonNull(
-                    Map.of(READING, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of()))
+                    Map.of(
+                            READING,
+                            new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of()))
                         .get(READING)),
                 day,
-                Map.of(READING, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of()))),
+                Map.of(READING, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of()))),
             TODAY);
 
     var oldest =
@@ -114,7 +120,11 @@ class ProvisionViewTest {
             Map.of(
                 READING,
                 new TextTags(
-                    OCCURRENCES, Map.of(tagged, Set.of(ARTICLE)), Map.of(), Set.of(tagged))));
+                    OCCURRENCES,
+                    Map.of(tagged, Set.of(ARTICLE)),
+                    Map.of(),
+                    Set.of(tagged),
+                    Map.of())));
 
     assertThat(said(view.heading())).isEqualTo("History of this provision");
     assertThat(said(view.count())).isEqualTo("1 amending act changed it");
@@ -130,7 +140,8 @@ class ProvisionViewTest {
     var texts =
         Map.of(
             READING,
-            new TextTags(OCCURRENCES, Map.of(tagged, Set.of(ARTICLE)), Map.of(), Set.of(tagged)));
+            new TextTags(
+                OCCURRENCES, Map.of(tagged, Set.of(ARTICLE)), Map.of(), Set.of(tagged), Map.of()));
     var view =
         ProvisionView.of(
             ProvisionOnADay.of(
@@ -157,9 +168,9 @@ class ProvisionViewTest {
             ARTICLE,
             Map.of(
                 first,
-                new TextTags(OCCURRENCES.subList(0, 5), Map.of(), Map.of(), Set.of()),
+                new TextTags(OCCURRENCES.subList(0, 5), Map.of(), Map.of(), Set.of(), Map.of()),
                 READING,
-                new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of())));
+                new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of())));
 
     assertThat(view.lines()).isEmpty();
     assertThat(view.count()).isNull();
@@ -183,9 +194,9 @@ class ProvisionViewTest {
             READING,
             Map.of(
                 first,
-                new TextTags(OCCURRENCES.subList(0, 5), Map.of(), Map.of(), Set.of()),
+                new TextTags(OCCURRENCES.subList(0, 5), Map.of(), Map.of(), Set.of(), Map.of()),
                 READING,
-                new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of())));
+                new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of())));
 
     assertThat(occurrences).contains(POINT, ARTICLE);
   }

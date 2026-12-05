@@ -15,15 +15,20 @@ import java.util.Set;
  * Makes the outline of a text, when the text is stored.
  *
  * <p>The outline holds the occurrences that have a rank, in the order in which a reader meets them.
- * Each occurrence is under the last occurrence of a higher rank before it. The outline also holds
- * the eId of every container: an element that holds elements and is not a block. The labels and
- * headings are read as plain text, without the footnotes that they cite and without the text that
- * an amendment deleted.
+ * Each occurrence is under the last occurrence of a higher rank before it. It does not hold an
+ * occurrence in a kept deletion: a kept deletion is not in force, and the page shows only the mark
+ * of the deletion there. The labels and headings are the plain text of the running text ({@link
+ * RunningText#text(List)}), as the page prints them: with their quotation marks and formulas,
+ * without the footnotes that they cite and without the words that an amendment deleted.
+ *
+ * <p>The outline also holds the eId of every container: an element that holds elements and is not a
+ * block. These include the occurrences in kept deletions, so that a place that Cellar names at a
+ * deleted provision finds it.
  *
  * <p>It also holds the tags of the text, as {@link Tagging#of} reads them.
  *
- * <p>{@link OutlinesVersion} is the version of these rules and of the rules of {@link Tagging}. A
- * kept outline that other rules made is made again.
+ * <p>{@link OutlinesVersion} is the version of these rules, of the rules of {@link RunningText} and
+ * of the rules of {@link Tagging}. A kept outline that other rules made is made again.
  */
 public final class Outlines {
 
@@ -33,11 +38,6 @@ public final class Outlines {
    */
   private static final Set<String> BLOCKS =
       Set.of("p", "heading", "tr", "footnote", "longTitle", "num", "docTitle");
-
-  /**
-   * What the text of a title leaves out: footnote references, deleted text, images and formulas.
-   */
-  private static final Set<String> UNREAD = Set.of("footnoteRef", "deleted", "img", "m:math");
 
   private final List<Occurrence> outermost = new ArrayList<>();
   private final List<String> eIds = new ArrayList<>();
@@ -50,26 +50,29 @@ public final class Outlines {
    */
   public static Outline of(Element text) {
     var outlines = new Outlines();
-    outlines.walk(text);
+    outlines.walk(text, false);
     return new Outline(
         outlines.outermost.stream().map(Occurrence::entry).toList(),
         outlines.eIds,
         Tagging.of(text));
   }
 
-  /** Walks a container and the containers in it, in order. */
-  private void walk(Element container) {
+  /**
+   * Walks a container and the containers in it, in order. {@code deleted} is true in a kept
+   * deletion: its occurrences have an eId in the outline, but no entry.
+   */
+  private void walk(Element container, boolean deleted) {
     var eId = container.attribute("eId");
     if (eId != null) {
       eIds.add(eId);
     }
     var rank = container.attribute("rank");
-    if (container.name().equals("occurrence") && rank != null) {
+    if (!deleted && container.name().equals("occurrence") && rank != null) {
       add(container, Integer.parseInt(rank));
     }
     for (var child : container.children()) {
       if (!BLOCKS.contains(child.name()) && !child.children().isEmpty()) {
-        walk(child);
+        walk(child, deleted || child.name().equals("deleted"));
       }
     }
   }
@@ -91,32 +94,13 @@ public final class Outlines {
   }
 
   /**
-   * Returns the text of the child {@code name} of the occurrence, for example its num or its
-   * heading. Returns an empty string if the occurrence has no such child.
+   * Returns the plain text of the child {@code name} of the occurrence, for example its num or its
+   * heading, on one line. Returns an empty string if the occurrence has no such child.
    */
   private static String title(Element occurrence, String name) {
-    for (var child : occurrence.children()) {
-      if (child.name().equals(name)) {
-        var text = new StringBuilder();
-        read(child, text);
-        return text.toString().replaceAll("\\s+", " ").strip();
-      }
-    }
-    return "";
-  }
-
-  private static void read(Element element, StringBuilder text) {
-    var name = element.name();
-    if (UNREAD.contains(name)) {
-      return;
-    }
-    var value = element.attribute("v");
-    if (name.equals("eol")) {
-      text.append(' ');
-    } else if (value != null) {
-      text.append(value);
-    }
-    element.children().forEach(child -> read(child, text));
+    return LegalText.child(occurrence, name)
+        .map(child -> RunningText.text(child.children()).replaceAll("\\s+", " ").strip())
+        .orElse("");
   }
 
   /**

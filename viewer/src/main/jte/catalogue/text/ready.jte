@@ -3,7 +3,8 @@
 @param dev.groknull.kludgeworks.eu.legislation.viewer.site.Words words
 <%-- Shows the built text with its outline beside it. htmx loads the text from the content module.
      The outline follows the reader (js/outline.js): it marks the section in view and names it in
-     its head. Without the script, the head names nothing. The outline is the outline of the text,
+     its head. Without the script, the head names nothing. An outline with no entries shows one
+     status line in place of the list. The outline is the outline of the text,
      so the page keeps it with the text (hx-preserve): the entries that the reader opened stay
      open when the day changes.
      The tags are in the text, which the content module renders without the act. The
@@ -24,7 +25,11 @@
       <p class="outline-head">${words.say("outline.label")}</p>
       <p class="outline-follow" hidden><span class="where"></span></p>
     </div>
-    @template.catalogue.outline(entries = ready.outline().entries(), open = true, words = words)
+    @if(ready.outline().entries().isEmpty())
+      <p class="status">${words.say("outline.none")}</p>
+    @else
+      @template.catalogue.outline(entries = ready.outline().entries(), open = true, words = words)
+    @endif
   </nav>
   </act-outline>
   <div class="tags" hidden>

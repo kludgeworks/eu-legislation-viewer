@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -57,7 +58,7 @@ class AttributionService implements Attributions {
     }
     var before = content.outline(earlier.text()).orElseGet(Outline::empty);
     var outline = content.outline(later.text()).orElseGet(Outline::empty);
-    var amended = act.amended(from, to, before.eIds(), outline.eIds(), language);
+    var amended = act.amended(from, to, TextTags.of(before), TextTags.of(outline), language);
     var anyTables = comparison.get().differences().stream().anyMatch(d -> !d.tables().isEmpty());
     var tableSteps =
         anyTables

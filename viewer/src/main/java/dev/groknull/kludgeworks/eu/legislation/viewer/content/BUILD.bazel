@@ -96,10 +96,21 @@ java_library(
     ],
 )
 
-# The version of the outline rules, model.OutlinesVersion: the SHA-256 of Outlines and of the
-# reading of the tags that an outline holds (Tagging, Tag, Modification), so that a change to them
-# outlines the kept texts again, the first time each is outlined, with no migration and nothing to
-# remember to change
+# The reading of the tags of a text, for the version of the rules of a comparison too
+# (comparison:differ_version): the comparison gives an occurrence its tags from this reading
+exports_files(
+    [
+        "Modification.java",
+        "Tag.java",
+        "Tagging.java",
+    ],
+    visibility = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:__pkg__"],
+)
+
+# The version of the outline rules, model.OutlinesVersion: the SHA-256 of Outlines, of the wording
+# of its titles (RunningText) and of the reading of the tags that an outline holds (Tagging, Tag,
+# Modification), so that a change to them outlines the kept texts again, the first time each is
+# outlined, with no migration and nothing to remember to change
 genrule(
     name = "outlines_version",
     srcs = [
@@ -107,6 +118,7 @@ genrule(
         "Tag.java",
         "Tagging.java",
         "model/Outlines.java",
+        "model/RunningText.java",
     ],
     outs = ["model/OutlinesVersion.java"],
     cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",

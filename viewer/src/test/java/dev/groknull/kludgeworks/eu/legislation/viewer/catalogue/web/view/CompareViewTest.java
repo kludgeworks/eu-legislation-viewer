@@ -91,7 +91,7 @@ class CompareViewTest {
                 LATEST,
                 POINT,
                 TODAY,
-                Map.of(LATEST, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of()))),
+                Map.of(LATEST, new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of()))),
             FROM_DAY,
             TODAY,
             POINT,

@@ -137,7 +137,7 @@ class ContentTests {
             tuple("anx/pnt_1.1.1", "Boundaries"),
             tuple("anx/pnt_1.1.2", "Security restricted areas"),
             tuple("anx/pnt_1.1.3", "Critical parts of security restricted areas"));
-    assertThat(all(outline.entries())).hasSize(355);
+    assertThat(all(outline.entries())).hasSize(341);
   }
 
   @Test
@@ -150,11 +150,12 @@ class ContentTests {
         .containsEntry(
             "anx/pnt_6.8.3.1",
             List.of(
-                new Tag("32017R0815", Modification.REPLACED, true),
-                new Tag("32022R1174", Modification.DELETED, false)))
+                new Tag("32017R0815", Modification.REPLACED, Tag.On.WHOLE),
+                new Tag("32022R1174", Modification.DELETED, Tag.On.PART)))
         .doesNotContainKey("art_1");
     assertThat(tags.deletedOccurrences())
-        .containsEntry("anx/pnt_6.1.3", List.of(new Tag("32019R0103", Modification.DELETED, true)));
+        .containsEntry(
+            "anx/pnt_6.1.3", List.of(new Tag("32019R0103", Modification.DELETED, Tag.On.WHOLE)));
   }
 
   @Test

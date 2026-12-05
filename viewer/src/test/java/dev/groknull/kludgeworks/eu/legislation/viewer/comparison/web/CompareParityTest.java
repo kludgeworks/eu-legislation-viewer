@@ -13,6 +13,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
@@ -65,8 +66,8 @@ class CompareParityTest {
       AVSEC.amended(
           AVSEC.timeline().versions().getFirst(),
           AVSEC.timeline().versions().getFirst(),
-          List.of(),
-          List.of(),
+          TextTags.of(Outline.empty()),
+          TextTags.of(Outline.empty()),
           Language.ENG);
 
   /** A difference of a comparison of two versions in sequence, with who made it. */

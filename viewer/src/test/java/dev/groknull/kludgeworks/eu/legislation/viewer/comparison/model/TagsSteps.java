@@ -67,6 +67,16 @@ public class TagsSteps {
                 .toList());
   }
 
+  @Then("the tags do not name {act}")
+  public void theTagsDoNotName(ActIdentifier act) {
+    assertThat(tags).extracting(Tag::act).doesNotContain(act.celex());
+  }
+
+  @Then("there are no tags")
+  public void thereAreNoTags() {
+    assertThat(tags).isEmpty();
+  }
+
   private Occurrences text() {
     return Objects.requireNonNull(occurrences, "no consolidated version given");
   }

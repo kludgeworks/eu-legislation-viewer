@@ -71,6 +71,12 @@
       padding-inline-start: var(--space-5);
     }
 
+    /* The line that an outline with no entries shows in place of the list. */
+    .status {
+      margin: 0;
+      padding: var(--space-4) var(--space-5);
+    }
+
     .branch {
       position: relative;
     }

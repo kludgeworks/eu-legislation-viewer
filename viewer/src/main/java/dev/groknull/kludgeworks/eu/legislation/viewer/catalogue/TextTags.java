@@ -27,19 +27,24 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *     deletions, by their eIds
  * @param named the acts that the text tags anywhere: at an occurrence, at a deleted occurrence, at
  *     its title or elsewhere
+ * @param takenFromAround the occurrences without tags of their own that take the tags of each act
+ *     from an occurrence around them ({@link
+ *     dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}), by their eIds
  */
 @ValueObject
 public record TextTags(
     List<String> eIds,
     Map<ActIdentifier, Set<String>> occurrences,
     Map<ActIdentifier, Set<String>> deletedOccurrences,
-    Set<ActIdentifier> named) {
+    Set<ActIdentifier> named,
+    Map<ActIdentifier, Set<String>> takenFromAround) {
 
   public TextTags {
     eIds = List.copyOf(eIds);
     occurrences = copy(occurrences);
     deletedOccurrences = copy(deletedOccurrences);
     named = Set.copyOf(named);
+    takenFromAround = copy(takenFromAround);
   }
 
   /**
@@ -58,7 +63,20 @@ public record TextTags(
     var deletedOccurrences = byAct(tagging.deletedOccurrences());
     named.addAll(occurrences.keySet());
     named.addAll(deletedOccurrences.keySet());
-    return new TextTags(outline.eIds(), occurrences, deletedOccurrences, named);
+    var takenFromAround = new HashMap<ActIdentifier, Set<String>>();
+    for (var eId : outline.eIds()) {
+      var tags = tagging.tagsOf(eId);
+      if (tags.takenFrom() != null) {
+        tags.tags().stream()
+            .map(Tag::act)
+            .filter(ActIdentifier::isCelex)
+            .forEach(act ->
+                takenFromAround
+                    .computeIfAbsent(new ActIdentifier(act), _ -> new HashSet<>())
+                    .add(eId));
+      }
+    }
+    return new TextTags(outline.eIds(), occurrences, deletedOccurrences, named, takenFromAround);
   }
 
   /** Returns the eIds of the occurrences that {@code act} tags. */
@@ -83,9 +101,23 @@ public record TextTags(
     return places;
   }
 
-  /** Returns the acts that tag the occurrence {@code eId}. */
+  /** Returns the acts that tag the occurrence {@code eId} itself: its own tags. */
   public Set<ActIdentifier> tagging(String eId) {
-    return occurrences.entrySet().stream()
+    return acts(occurrences, eId);
+  }
+
+  /**
+   * Returns the acts of the tags of the occurrence {@code eId}: its own tags, else the tags that it
+   * takes from the nearest occurrence around it that an act put in its form whole ({@link
+   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
+   */
+  public Set<ActIdentifier> tagsOf(String eId) {
+    var own = tagging(eId);
+    return own.isEmpty() ? acts(takenFromAround, eId) : own;
+  }
+
+  private static Set<ActIdentifier> acts(Map<ActIdentifier, Set<String>> byAct, String eId) {
+    return byAct.entrySet().stream()
         .filter(each -> each.getValue().contains(eId))
         .map(Map.Entry::getKey)
         .collect(Collectors.toUnmodifiableSet());

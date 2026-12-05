@@ -48,7 +48,9 @@ import org.jspecify.annotations.Nullable;
  *     Null if the occurrence is in no list.
  * @param section the eId of the occurrence with a rank that it is in, as the outline of the text
  *     nests them. For example, {@code anx/pnt_8.1.2} for {@code anx/pnt_8.1.2.3/pnt_c}. It is the
- *     occurrence itself if the occurrence has a rank. Null if it is in no such occurrence.
+ *     occurrence itself if the occurrence has a rank, except for a deleted occurrence that the
+ *     later text keeps as a kept deletion: its section is that of the later occurrence that holds
+ *     it. Null if it is in no such occurrence.
  * @param lead the opening of the occurrence that it is in: its num, heading and first block,
  *     without edits. Null for an outermost occurrence.
  * @param context what the later text has before this difference and after the previous one, in
@@ -59,7 +61,8 @@ import org.jspecify.annotations.Nullable;
  * @param tags the tags that tell which acts put the occurrence in its form in the later text, and
  *     how.
  *     <ul>
- *       <li>Usually these are the tags on the own content of the occurrence in the later text.
+ *       <li>Usually these are the tags on the own content of the occurrence in the later text. A
+ *           deleted occurrence that the text keeps in it is not its own content.
  *       <li>If it has none, these are the tags on the nearest occurrence that it is in that an act
  *           put in its form whole.
  *       <li>For a deleted occurrence, these are the tags of the act that deleted it. This is the

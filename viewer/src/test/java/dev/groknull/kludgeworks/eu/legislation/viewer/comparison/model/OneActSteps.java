@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -163,7 +164,11 @@ public class OneActSteps {
         comparing
             .act()
             .amended(
-                from, to, Outlines.of(earlier).eIds(), Outlines.of(later).eIds(), Language.ENG);
+                from,
+                to,
+                TextTags.of(Outlines.of(earlier)),
+                TextTags.of(Outlines.of(later)),
+                Language.ENG);
     var included = Inclusions.listed(comparing.act().timeline());
     return Differ.differences(earlier, later).differences().stream()
         .map(difference ->

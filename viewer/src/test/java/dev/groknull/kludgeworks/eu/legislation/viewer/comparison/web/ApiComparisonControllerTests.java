@@ -17,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -150,7 +151,12 @@ class ApiComparisonControllerTests {
                   LATER,
                   Outline.empty(),
                   Outline.empty(),
-                  act.amended(from, to, List.of(), List.of(), versions.language()),
+                  act.amended(
+                      from,
+                      to,
+                      TextTags.of(Outline.empty()),
+                      TextTags.of(Outline.empty()),
+                      versions.language()),
                   List.of(
                       Attributed.of(
                           act, versions.included(), from, to, difference, List.of(), List.of()))));
@@ -468,7 +474,12 @@ class ApiComparisonControllerTests {
                       LATER,
                       Outline.empty(),
                       Outline.empty(),
-                      act.amended(from, to, List.of(), List.of(), versions.language()),
+                      act.amended(
+                          from,
+                          to,
+                          TextTags.of(Outline.empty()),
+                          TextTags.of(Outline.empty()),
+                          versions.language()),
                       List.of(
                           Attributed.of(
                               act,

@@ -58,6 +58,54 @@ class TaggingTest {
   }
 
   @Test
+  void aTagInATableIsOnTheTableAndATagInTheWordsIsNot() {
+    assertThat(tagging("05.22/02008R0692-20130319.xml").occurrences())
+        .containsEntry(
+            "anx/anx_III/pnt_3/pnt_3.4",
+            List.of(
+                table("32011R0566", Modification.INSERTED),
+                table("32012R0630", Modification.INSERTED),
+                part("32012R0630", Modification.INSERTED)));
+  }
+
+  @Test
+  void anOccurrenceWithoutTagsTakesTheTagsOfTheOccurrenceAroundItThatAnActReplacedWhole() {
+    var tagging = tagging("06.02.1/02015R1998-20260322.xml");
+
+    assertThat(tagging.tagsOf("anx/pnt_1.2.2.3/pnt_a"))
+        .isEqualTo(
+            new Tagging.TagsOf(
+                List.of(whole("32026R0449", Modification.REPLACED)), "anx/pnt_1.2.2.3"));
+    assertThat(tagging.tagsOf("anx/pnt_6.8.3.1"))
+        .isEqualTo(
+            new Tagging.TagsOf(
+                List.of(
+                    whole("32017R0815", Modification.REPLACED),
+                    part("32022R1174", Modification.DELETED)),
+                null));
+  }
+
+  @Test
+  void anOccurrenceTakesTheTagsOfTheOccurrenceAroundItAndNotOfAnotherWithTheSameEId() {
+    // The text keeps two sections I: the section I that 2024/1619 inserted, and the section I
+    // before it, which holds Article 112.
+    var tagging = tagging("06.02.4/02013L0036-20260111.xml");
+
+    assertThat(tagging.tagsOf("art_110a").takenFrom()).isEqualTo("tis_VII/cpt_3/sct_I");
+    assertThat(tagging.tagsOf("art_112").tags()).isEmpty();
+  }
+
+  @Test
+  void anOccurrenceWhoseOnlyTagsAreInItsTablesTakesTheTagsAroundItWhenTheTablesDoNotCount() {
+    var tagging = tagging("05.22/02008R0692-20130319.xml");
+
+    assertThat(tagging.tagsOf("anx/anx_I/pnt_2.4.1").tags())
+        .containsExactly(table("32012R0630", Modification.REPLACED));
+    assertThat(tagging.tagsOf("anx/anx_I/pnt_2.4.1", tag -> tag.on() != Tag.On.TABLE).tags())
+        .doesNotContain(table("32012R0630", Modification.REPLACED));
+  }
+
+  @Test
   void theTitleAndADeletedOccurrenceOutsideAnyOccurrenceHaveTheirTags() {
     var tagging = tagging("06.02.4/02013L0036-20260111.xml");
 
@@ -116,7 +164,7 @@ class TaggingTest {
       var deletion = one("(ancestor::*:deleted[.//*:occurrence[@eId]])[1]", element);
       if (deletion != null) {
         if (!(name(element).equals("tag") && deletion.equals(parent))) {
-          elsewhere.add(tag(element, onAnOccurrence(element)));
+          elsewhere.add(tag(element, onAnOccurrence(element) ? Tag.On.WHOLE : Tag.On.PART));
         }
         return;
       }
@@ -124,11 +172,11 @@ class TaggingTest {
       if (occurrence != null) {
         occurrences
             .computeIfAbsent(occurrence.attribute("eId"), _ -> new HashSet<>())
-            .add(tag(element, onAnOccurrence(element)));
+            .add(tag(element, on(element)));
       } else if (one("ancestor::*:preface", element) != null) {
-        title.add(tag(element, false));
+        title.add(tag(element, on(element)));
       } else {
-        elsewhere.add(tag(element, false));
+        elsewhere.add(tag(element, on(element)));
       }
     }
 
@@ -138,7 +186,7 @@ class TaggingTest {
     void keptDeletion(XdmNode deletion) throws SaxonApiException {
       var tags = new HashSet<Tag>();
       for (var item : select("*:tag[@amendingAct]", deletion)) {
-        tags.add(tag((XdmNode) item, true));
+        tags.add(tag((XdmNode) item, Tag.On.WHOLE));
       }
       var depth = depth(deletion);
       for (var item : select(".//*:occurrence[@eId]", deletion)) {
@@ -156,6 +204,27 @@ class TaggingTest {
       return ((XdmAtomicValue) selector.evaluateSingle()).getDecimalValue().intValue();
     }
 
+    /**
+     * Returns the part of its occurrence that {@code element} is on. It is in a table of the
+     * occurrence if it, or a part around it, is a tag, a group of rows or a row of a table, with no
+     * occurrence between that part and {@code element}.
+     */
+    private static Tag.On on(XdmNode element) throws SaxonApiException {
+      if (onAnOccurrence(element)) {
+        return Tag.On.WHOLE;
+      }
+      var depth = depth(element);
+      for (var item :
+          select(
+              "ancestor-or-self::*[self::*:tag or self::*:rowGroup or self::*:tr][parent::*:table]",
+              element)) {
+        if (depth((XdmNode) item) == depth) {
+          return Tag.On.TABLE;
+        }
+      }
+      return Tag.On.PART;
+    }
+
     private static boolean onAnOccurrence(XdmNode element) {
       var parent = element.getParent();
       return name(element).equals("tag")
@@ -164,11 +233,9 @@ class TaggingTest {
     }
   }
 
-  private static Tag tag(XdmNode element, boolean whole) {
+  private static Tag tag(XdmNode element, Tag.On on) {
     return new Tag(
-        element.attribute("amendingAct"),
-        Modification.of(element.attribute("modification")),
-        whole);
+        element.attribute("amendingAct"), Modification.of(element.attribute("modification")), on);
   }
 
   private static String name(XdmNode element) {
@@ -202,10 +269,14 @@ class TaggingTest {
   }
 
   private static Tag whole(String act, Modification modification) {
-    return new Tag(act, modification, true);
+    return new Tag(act, modification, Tag.On.WHOLE);
+  }
+
+  private static Tag table(String act, Modification modification) {
+    return new Tag(act, modification, Tag.On.TABLE);
   }
 
   private static Tag part(String act, Modification modification) {
-    return new Tag(act, modification, false);
+    return new Tag(act, modification, Tag.On.PART);
   }
 }

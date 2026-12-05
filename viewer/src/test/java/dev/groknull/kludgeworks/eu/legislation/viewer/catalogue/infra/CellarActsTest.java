@@ -21,6 +21,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.CellarException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
@@ -1256,8 +1257,8 @@ class CellarActsTest {
         act.amended(
             from,
             to,
-            List.of("anx", "anx/pnt_6.8.1", "anx/pnt_6.8.1.8", "anx/pnt_8.1.2.3/pnt_c"),
-            List.of("anx", "anx/pnt_6.8.1", "anx/pnt_8.1.2.3/pnt_c", "anx/pnt_8.1.4.8"),
+            untagged("anx", "anx/pnt_6.8.1", "anx/pnt_6.8.1.8", "anx/pnt_8.1.2.3/pnt_c"),
+            untagged("anx", "anx/pnt_6.8.1", "anx/pnt_8.1.2.3/pnt_c", "anx/pnt_8.1.4.8"),
             Language.ENG);
 
     // A deletion is found at the occurrence of the earlier text. An addition is found at the
@@ -1280,10 +1281,15 @@ class CellarActsTest {
     assertThat(amended.of("anx/pnt_8.1.2.3/pnt_c", false)).isEmpty();
   }
 
+  /** Returns the occurrences {@code eIds} of a text that tags none of them. */
+  private static TextTags untagged(String... eIds) {
+    return new TextTags(List.of(eIds), Map.of(), Map.of(), Set.of(), Map.of());
+  }
+
   @Test
   void findsNoAmendmentOfALanguageVersionInAnother() {
     var act = act(AVSEC);
-    var occurrences = List.of("anx", "anx/pnt_8.3.1");
+    var occurrences = untagged("anx", "anx/pnt_8.3.1");
 
     var from = version(act.timeline().versions(), "02015R1998-20160229");
     var to = version(act.timeline().versions(), "02015R1998-20170607");

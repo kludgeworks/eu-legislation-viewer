@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline.Entry;
+import java.util.List;
+import java.util.stream.Stream;
+import net.sf.saxon.s9api.QName;
+import net.sf.saxon.s9api.SaxonApiException;
+import net.sf.saxon.s9api.XdmAtomicValue;
+import net.sf.saxon.s9api.XdmNode;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+/** Checks the outlines that {@link Outlines} makes of the converter's samples. */
+class OutlinesTest {
+
+  @Test
+  void doesNotListADeletedArticleOrAnnexThatTheTextKeeps() {
+    var outline = outline("06.02.1/02018R2019-20250623.xml");
+
+    assertThat(all(outline.entries()))
+        .extracting(Entry::eId)
+        .containsExactly("art_1", "art_3", "anx", "anx/level_1");
+  }
+
+  @Test
+  void keepsTheEIdsOfTheOccurrencesInAKeptDeletion() {
+    assertThat(outline("06.02.1/02018R2019-20250623.xml").eIds())
+        .contains("art_2", "art_2/unp_1", "anx_II", "anx_II/level_1");
+    assertThat(outline("06.02.1/02015R1998-20260322.xml").eIds())
+        .contains("anx/level_ATTACHMENT-6D", "anx/pnt_12.7.3");
+  }
+
+  @Test
+  void doesNotListADeletedPointOrAttachmentThatTheTextKeeps() {
+    assertThat(all(outline("06.02.1/02015R1998-20260322.xml").entries()))
+        .extracting(Entry::eId)
+        .contains("anx/pnt_12.7.2", "anx/pnt_12.8")
+        .doesNotContain("anx/pnt_12.7.3")
+        .noneMatch(eId -> eId.startsWith("anx/level_ATTACHMENT-6D"));
+  }
+
+  @Test
+  void aTitleHasTheQuotationMarksThatThePagePrints() {
+    var point =
+        all(outline("06.02.1/02015R1998-20260322.xml").entries()).stream()
+            .filter(entry -> entry.eId().equals("anx/pnt_11.6.5"))
+            .findFirst()
+            .orElseThrow();
+
+    assertThat(point.heading())
+        .isEqualTo("EU aviation security validation report (‘the validation report’)");
+  }
+
+  /** Each entry of the outline is an occurrence that the text has, and not a kept deletion. */
+  @ParameterizedTest
+  @MethodSource("samples")
+  void eachEntryIsAnOccurrenceThatIsNotInAKeptDeletion(String sample) throws SaxonApiException {
+    var text = LegalTexts.sample(sample);
+
+    for (var entry : all(Outlines.of(LegalTexts.element(text)).entries())) {
+      assertThat(live(text, entry.eId())).as(entry.eId()).isTrue();
+    }
+  }
+
+  static Stream<String> samples() {
+    return LegalTexts.samples();
+  }
+
+  /** Returns whether the text has an occurrence {@code eId} that no kept deletion holds. */
+  private static boolean live(XdmNode text, String eId) throws SaxonApiException {
+    var compiler = LegalTexts.SAXON.newXPathCompiler();
+    compiler.declareVariable(new QName("eId"));
+    var selector =
+        compiler.compile("exists(//*:occurrence[@eId = $eId][not(ancestor::*:deleted)])").load();
+    selector.setContextItem(text);
+    selector.setVariable(new QName("eId"), new XdmAtomicValue(eId));
+    return ((XdmAtomicValue) selector.evaluateSingle()).getBooleanValue();
+  }
+
+  private static Outline outline(String sample) {
+    return Outlines.of(LegalTexts.element(LegalTexts.sample(sample)));
+  }
+
+  /** The entries and all the entries under them, in order. */
+  private static List<Entry> all(List<Entry> entries) {
+    return entries.stream()
+        .flatMap(entry -> Stream.concat(Stream.of(entry), all(entry.entries()).stream()))
+        .toList();
+  }
+}

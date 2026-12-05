@@ -56,26 +56,6 @@ public final class WhoMadeAChange {
   }
 
   /**
-   * An occurrence's tags are its own, each once and in order. An occurrence without tags takes
-   * those of the nearest occurrence around it that has some. The viewer finds the tags in this way
-   * for the occurrence of a difference, and for a neighbour of a difference.
-   *
-   * @param itsOwn the tags on the own content of the occurrence
-   * @param ofTheOccurrencesAround the tags of each occurrence around it, the nearest first
-   */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 4)
-  public static List<Tag> tagsOfAnOccurrence(
-      List<Tag> itsOwn, List<List<Tag>> ofTheOccurrencesAround) {
-    if (!itsOwn.isEmpty()) {
-      return itsOwn;
-    }
-    return ofTheOccurrencesAround.stream()
-        .filter(tags -> !tags.isEmpty())
-        .findFirst()
-        .orElseGet(List::of);
-  }
-
-  /**
    * The later text does not have a deleted occurrence, so the occurrence has no tags of its own
    * that tell which act deleted it. Other tags can tell it:
    *
@@ -238,7 +218,9 @@ public final class WhoMadeAChange {
    * The amendments of an occurrence in Cellar include those of an occurrence around it. If the
    * comparison shows the whole occurrence as inserted or deleted, they also include those of the
    * occurrences in it. A point numbered under a point, which the text keeps beside it, counts as in
-   * it ({@link Amended#of}).
+   * it ({@link Amended#of}). An amendment at the number of a deleted provision that a text keeps,
+   * by the act that deleted it, is not an amendment of a live provision with the same number
+   * ({@link dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act#amended}).
    *
    * @param amended Cellar's amendments that count, by occurrence
    * @param difference the difference of the occurrence
@@ -246,7 +228,7 @@ public final class WhoMadeAChange {
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "amendments-around-and-inside",
-      revision = 2)
+      revision = 3)
   public static List<Amendment> amendmentsAroundAndInside(Amended amended, Difference difference) {
     return amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
   }
@@ -487,14 +469,15 @@ public final class WhoMadeAChange {
    * Returns the tags of a cell or a row of a table. A cell or a row without tags of its own takes
    * the tags of the nearest part around it that has some: its row, its table, and then the
    * occurrence that holds the table. The tags of that occurrence are those of its words outside its
-   * tables, or else those of the nearest occurrence around it ({@link #tagsOfAnOccurrence}).
+   * tables, or else those of the nearest occurrence around it ({@link
+   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
    *
    * @param cell the tags in the cell
    * @param row the tags on its row
    * @param table the tags on its table
    * @param occurrence the tags of the occurrence that holds the table
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 4)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
   public static List<Difference.Tag> tagsOfACell(
       List<Difference.Tag> cell,
       List<Difference.Tag> row,
@@ -513,7 +496,7 @@ public final class WhoMadeAChange {
    * tagged cells has, where they all have the same. Cells with different tags give the row no tags
    * of its own: each of them has its own line.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 4)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
   public static List<Difference.Tag> tagsOfARow(Difference.TableRow row) {
     if (!row.tags().isEmpty()) {
       return row.tags();

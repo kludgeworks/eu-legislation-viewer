@@ -83,10 +83,28 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
       Occurrence occurrence, @Nullable Occurrence in, @Nullable Standing stands) {
     var difference =
         whole(occurrence, before, Kind.DELETED, in == null ? null : in.eId())
+            .section(deletedSection(occurrence, in))
             .earlierTags(Tags.of(occurrence, before))
             .tags(Tags.deleted(occurrence, after, in))
             .stands(stands);
     return ComparedOccurrence.of(occurrence, true, difference, null, List.of());
+  }
+
+  /**
+   * Returns the section of the deleted occurrence {@code occurrence}, which was in the later
+   * occurrence {@code in}. A deleted occurrence with a rank is its own section in the earlier text.
+   * If the later text keeps it as a kept deletion, the outline of the later text does not list it,
+   * so its section is the section of {@code in}: where it stood in the later text. For example, the
+   * comparison of 2015/1998 of 31 December 2021 and of 1 January 2026 counts Attachment 6-D,
+   * deleted by 2022/1174, under the annex. Any other deleted occurrence keeps its section in the
+   * earlier text.
+   */
+  private @Nullable String deletedSection(Occurrence occurrence, @Nullable Occurrence in) {
+    if (occurrence.element().attribute("rank") == null
+        || !after.tags().deletedOccurrences().containsKey(occurrence.eId())) {
+      return occurrence.section();
+    }
+    return in == null ? null : in.section();
   }
 
   /**

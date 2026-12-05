@@ -217,7 +217,11 @@ every provision of the later text as it reads, with the edits of each difference
 Beside the differences, the outline of the later text shows each branch that leads to
 differences. Each branch has its count of differences, its share of them as a bar,
 and a link to its first difference, down to the section of the difference. A difference that is
-in no section, such as a recital, is in no branch. Under a provision, the outline lists the
+in no section, such as a recital, is in no branch. The outline of the later text does not list a
+kept deletion. So a deleted provision with a rank that the later text keeps as a kept deletion is
+in the section of the later text where it stood. For example, Attachment 6-D of 2015/1998 counts
+under the annex. A deleted provision with a rank that the later text does not keep is its own
+section, and so it is in no branch. Under a provision, the outline lists the
 differences in its points by their own number, "(c)", or else by their position, "Art. 9, 2nd
 subpara.". A provision with more than 12 such differences lists none: its count is
 enough.
@@ -253,7 +257,7 @@ of that act. A corrigendum is not named there. The forms:
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | summary      | The line above the differences of a comparison: "No provisions differ", "1 provision differs" or "6 provisions differ". If one act made every difference, it adds the act: "by 2026/449" (`act-that-made-every-difference`). |
 | fold         | A group that the page hides until the reader opens it: provisions, the rows of a table, or a list of dates.                                                                                                                  |
-| outline      | The list of the parts of the text, beside the text.                                                                                                                                                                          |
+| outline      | The list of the parts of the text, beside the text. It does not list a kept deletion, and its titles have the words that the page prints. With no entries, it says "This version has no provisions to list."                 |
 | consolidates | The page word for "includes": "the text of 22 March 2026, which consolidates 2026/449". "text" is the page word for "version" in the same way.                                                                               |
 
 ### Catalogue (module `catalogue`)

@@ -355,7 +355,9 @@ class ApiComparisonController {
    * @param inserted how many words it inserted
    * @param deleted how many words it deleted
    * @param parent the eId of the occurrence that it is in, or null for an outermost occurrence
-   * @param section the eId of the occurrence with a rank that it is in, as the outline nests them
+   * @param section the eId of the occurrence with a rank that it is in, as the outline nests them.
+   *     For a deleted occurrence with a rank that the later text keeps as a kept deletion, the
+   *     section of the later text where it stood.
    * @param tags the tags of the later text that tell which acts put the occurrence in its form, and
    *     how
    * @param earlierTags the same, in the earlier text

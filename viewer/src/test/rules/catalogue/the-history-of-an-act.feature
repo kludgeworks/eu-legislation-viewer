@@ -172,13 +172,17 @@ Feature: The history of an act
       Given the act 2018/1862 as Cellar has it
       Then the other acts of the first version with 2022/1190 are none
 
-  @revision-2
+  @revision-3
   Rule: the-history-of-a-provision · The acts that changed one provision
     A change at the occurrence of the provision is a change of the provision. So is a change at a
     part of it that the text does not number, and a change at an occurrence that holds the
     provision. A change at an occurrence in the provision is not in its history: that occurrence
     has its own history. An act that the text tags the occurrence with changed the provision, also
     if Cellar annotates no change of it there. The newest act is first.
+
+    The tags of the occurrence are the tags that a comparison gives it. An occurrence without tags
+    of its own takes the tags on the nearest occurrence around it that an act replaced or inserted
+    whole. That act gave the wording of all that is in that occurrence.
 
     Words that an act deleted in the provision are a change of the provision. A provision that an
     act deleted, and that the text keeps, is not a part of the provision around it. Its act did not
@@ -208,6 +212,13 @@ Feature: The history of an act
       And the viewer builds its texts where the converter has a sample
       Then in the text of 12 October 2025, the acts that changed article 10 paragraph 1 point (k) include 2017/2226
       And the text tags it with 2017/2226, which Cellar names no change of there
+
+    Example: A provision without tags takes the tag of the chapter that an act inserted whole
+      Given the act Directive 2013/36 as Cellar has it
+      And the viewer builds its texts where the converter has a sample
+      Then the text of 11 January 2026 tags title III chapter 3 with Directive 2024/1619
+      And in the text of 11 January 2026, the acts that changed article 27a include Directive 2024/1619
+      And the text tags it with Directive 2024/1619, which Cellar names no change of there
 
     Example: Words that an act deleted in the provision
       Given the act Directive 2013/36 as Cellar has it

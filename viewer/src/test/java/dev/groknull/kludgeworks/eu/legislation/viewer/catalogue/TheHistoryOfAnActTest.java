@@ -160,7 +160,8 @@ class TheHistoryOfAnActTest {
               BASE,
               Set.of("art_20/par_1")),
           Map.of(),
-          Set.of(PHASED, SIMPLE, BASE));
+          Set.of(PHASED, SIMPLE, BASE),
+          Map.of());
 
   @Test
   void theOccurrencesWithAChangeOfTheirOwnAreThePlacesThatTheTextHas() {
