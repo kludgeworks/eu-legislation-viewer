@@ -1,8 +1,10 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ProvisionView
 @param ProvisionView provision
 @param dev.groknull.kludgeworks.eu.legislation.viewer.site.Words words
-<%-- Shows the history of one provision: the acts that changed it. ProvisionView supplies the data.
-     js/tags.js loads it into the text of the Read page, below the provision. One line is for one
+<%-- Shows the history of one provision: the acts that changed it. The provision is a provision of
+     the text, a deleted provision that the text keeps, or the title of the act. ProvisionView
+     supplies the data. js/tags.js loads it into the text of the Read page, below the provision,
+     below the block of the deleted provision, or below the title. One line is for one
      change, newest act first: the act as a link to its page, what it did, the state of the change
      on the day with the date and the clause, and a link to the change on the page of the act. A
      change that does not apply on the day has an amber bar. Where the data names no act, the box

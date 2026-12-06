@@ -546,8 +546,9 @@
 
     /* The ▼ tag that shows what amended an occurrence. It is in the margin beside the number of the occurrence.
  * Its hover shows the act and what it did. A click opens the change in Compare. Read does not show
- * the change itself. */
-    :scope .occurrence {
+ * the change itself. A sign of the title of the act goes in the same margin, beside the title. */
+    :scope .occurrence,
+    :scope .preface {
       position: relative;
     }
 

@@ -8,8 +8,10 @@ import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.BrusselsToday;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
@@ -23,6 +25,9 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.BeforeEach;
@@ -138,8 +143,57 @@ class VersionControllerTests {
 
   @Test
   void findsNoHistoryOfAProvisionWhileTheTextIsNotBuilt() {
-    assertThat(mvc.get().uri(PAGE + "/provision?occurrence=anx").accept(MediaType.TEXT_HTML))
+    assertThat(mvc.get().uri(PAGE + "/provision/anx").accept(MediaType.TEXT_HTML))
         .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void showsTheHistoryOfADeletedProvisionThatTheTextKeepsAtItsOwnAddress() {
+    built();
+
+    var history =
+        page(mvc.get().uri(PAGE + "/provision/deleted/anx/pnt_6.1.3").accept(MediaType.TEXT_HTML));
+    assertThat(history.select(".provision-change").eachText())
+        .singleElement()
+        .asString()
+        .startsWith("2019/103 deleted it.");
+    assertThat(mvc.get().uri(PAGE + "/provision/anx/pnt_6.1.3").accept(MediaType.TEXT_HTML))
+        .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void showsTheHistoryOfTheTitle() {
+    built();
+
+    var history = page(mvc.get().uri(PAGE + "/provision/title").accept(MediaType.TEXT_HTML));
+    assertThat(history.select(".provision-head b").text()).isEqualTo("History of the title");
+    assertThat(history.select(".provision-change").eachText())
+        .singleElement()
+        .asString()
+        .startsWith("2019/103 changed it.");
+  }
+
+  /**
+   * Makes each text of the act built, with the tags of a text that keeps point 6.1.3 of the annex,
+   * deleted by 2019/103, has no live point 6.1.3, and tags its title with 2019/103.
+   */
+  private void built() {
+    var deleting = new ActIdentifier("32019R0103");
+    var text =
+        new TextTags(
+            List.of("anx", "anx/pnt_6", "anx/pnt_6.1", "anx/pnt_6.1.3"),
+            Map.of(),
+            Map.of(deleting, Set.of("anx/pnt_6.1.3")),
+            Set.of(deleting),
+            Map.of(),
+            Map.of(),
+            Set.of(deleting));
+    when(texts.preparation(any(), any()))
+        .thenAnswer(asked -> ControllerTesting.preparing(asked.getArgument(1)));
+    when(texts.tags(any()))
+        .thenReturn(
+            OneActCellar.ACT.timeline().versions().stream()
+                .collect(Collectors.toMap(Function.identity(), _ -> text)));
   }
 
   @Test

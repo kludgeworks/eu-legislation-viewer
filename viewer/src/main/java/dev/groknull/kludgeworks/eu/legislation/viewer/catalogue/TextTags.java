@@ -4,13 +4,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -36,6 +36,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *     whole. An occurrence takes a tag from around it only if it has no tags of its own. Thus an
  *     occurrence with a tag of its own, in an occurrence that an act inserted whole, is not here
  *     for that act. A tag of words that an act inserted in the occurrence is not one.
+ * @param title the acts that the text tags in the title of the act
  */
 @ValueObject
 public record TextTags(
@@ -44,7 +45,8 @@ public record TextTags(
     Map<ActIdentifier, Set<String>> deletedOccurrences,
     Set<ActIdentifier> named,
     Map<ActIdentifier, Set<String>> takenFromAround,
-    Map<ActIdentifier, Set<String>> insertedWhole) {
+    Map<ActIdentifier, Set<String>> insertedWhole,
+    Set<ActIdentifier> title) {
 
   public TextTags {
     eIds = List.copyOf(eIds);
@@ -53,6 +55,7 @@ public record TextTags(
     named = Set.copyOf(named);
     takenFromAround = copy(takenFromAround);
     insertedWhole = copy(insertedWhole);
+    title = Set.copyOf(title);
   }
 
   /**
@@ -61,12 +64,9 @@ public record TextTags(
    */
   public static TextTags of(Outline outline) {
     var tagging = outline.tags();
-    var named = new HashSet<ActIdentifier>();
-    Stream.of(tagging.title(), tagging.elsewhere())
-        .flatMap(List::stream)
-        .map(Tag::act)
-        .filter(ActIdentifier::isCelex)
-        .forEach(act -> named.add(new ActIdentifier(act)));
+    var title = acts(tagging.title());
+    var named = new HashSet<>(title);
+    named.addAll(acts(tagging.elsewhere()));
     var occurrences = byAct(tagging.occurrences());
     var deletedOccurrences = byAct(tagging.deletedOccurrences());
     named.addAll(occurrences.keySet());
@@ -92,7 +92,25 @@ public record TextTags(
       }
     }
     return new TextTags(
-        outline.eIds(), occurrences, deletedOccurrences, named, takenFromAround, insertedWhole);
+        outline.eIds(),
+        occurrences,
+        deletedOccurrences,
+        named,
+        takenFromAround,
+        insertedWhole,
+        title);
+  }
+
+  /**
+   * Returns the acts of {@code tags}, each one time. A tag whose act is not a CELEX number is left
+   * out.
+   */
+  private static Set<ActIdentifier> acts(List<Tag> tags) {
+    return tags.stream()
+        .map(Tag::act)
+        .filter(ActIdentifier::isCelex)
+        .map(ActIdentifier::new)
+        .collect(Collectors.toUnmodifiableSet());
   }
 
   /** Returns the eIds of the occurrences that {@code act} tags. */
@@ -115,6 +133,47 @@ public record TextTags(
     var places = new HashSet<>(occurrencesOf(act));
     places.addAll(deletedOccurrencesOf(act));
     return places;
+  }
+
+  /**
+   * Returns whether the text keeps a deleted provision at {@code eId}: an act deleted the
+   * occurrence, and the text keeps it as a kept deletion with the tag of that act.
+   */
+  public boolean keeps(String eId) {
+    return deletedOccurrences.values().stream().anyMatch(each -> each.contains(eId));
+  }
+
+  /**
+   * Returns whether the text has the live occurrence {@code eId}: an occurrence that is not a
+   * deleted provision that the text keeps, and that is not in one. The eIds of the text are also
+   * those of its kept deletions. A live occurrence with the eId of a kept deletion came after the
+   * deletion, so the act that inserted it tags it ({@link #tagging}). For example, the text of
+   * 2015/1998 of 22 March 2026 keeps point 6.1.3 of its annex, deleted by 2019/103, and has the
+   * point 6.1.3 that 2022/1174 inserted. The text of 2018/2019 of 23 June 2025 keeps Article 2,
+   * deleted by 2019/2072, and has no live Article 2.
+   */
+  public boolean live(String eId) {
+    if (!eIds.contains(eId)) {
+      return false;
+    }
+    var holders = new ArrayList<String>();
+    holders.add(eId);
+    for (var at = eId.lastIndexOf('/'); at > 0; at = eId.lastIndexOf('/', at - 1)) {
+      holders.add(eId.substring(0, at));
+    }
+    return holders.stream().noneMatch(each -> keeps(each) && tagging(each).isEmpty());
+  }
+
+  /**
+   * Returns whether the text has {@code provision}: a live occurrence ({@link #live}), a deleted
+   * provision that it keeps ({@link #keeps}), or the title, which each text has.
+   */
+  public boolean has(ProvisionId provision) {
+    return switch (provision) {
+      case ProvisionId.Occurrence(var eId) -> live(eId);
+      case ProvisionId.Deleted(var eId) -> keeps(eId);
+      case ProvisionId.Title _ -> true;
+    };
   }
 
   /** Returns the acts that tag the occurrence {@code eId} itself: its own tags. */

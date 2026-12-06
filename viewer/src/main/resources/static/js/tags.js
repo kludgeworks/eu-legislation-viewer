@@ -6,11 +6,13 @@
  * The hover text of each `<text-tag>` says what happened, which act did it and when that act
  * applies: "Replaced by 2026/449 · applies from 1 October 2026 · Article 2 of 2026/449". A click
  * on a tag, or Enter, opens the history of the provision of the tag, under the provision: the
- * acts that changed it. A second click closes it.
+ * acts that changed it. A second click closes it. The tag of a deleted provision that the text
+ * keeps opens the history of that provision below its block, not the history of the provision
+ * around it. A tag in the title opens the history of the title, below the title.
  *
  * The text is rendered without the act, so the page lists what it knows of each amending act in
  * `.tags`: a `span` with `data-act` and `data-applies`. `<provision-links>` has the address of
- * the histories (`data-href`), and lists the provisions that have a history (`data-occurrence`). A
+ * the histories (`data-href`), and lists the provisions that have a history (`data-provision`). A
  * listed provision that has no tag of its own gets a hollow sign, ▽, in the place of the tag. It
  * opens the history as a tag does.
  *
@@ -87,78 +89,145 @@ export const occurrenceOf = (tag) => {
 };
 
 /**
- * Returns the address of the history of the provision that is `occurrence`, or null if the page does not
- * give the address of the histories.
+ * A provision that has a history on the page: the element that its history goes after, and the
+ * path of the provision in the address of the history. The path is the eId of an occurrence,
+ * `deleted/` and the eId of a deleted provision that the text keeps, or `title`.
+ *
+ * @typedef {{ at: HTMLElement, path: string }} Provision
+ */
+
+/**
+ * Returns the provision that is `occurrence`.
  *
  * @param {HTMLElement} occurrence
+ * @returns {Provision}
+ */
+export const ofOccurrence = (occurrence) => ({ at: occurrence, path: occurrence.id });
+
+/**
+ * Returns the title of the act in `content`, or null if the text has no title.
+ *
+ * @param {ParentNode} content
+ * @returns {HTMLElement | null}
+ */
+const titleIn = (content) => {
+  const title = content.querySelector(".preface .long-title");
+  return title instanceof HTMLElement ? title : null;
+};
+
+/**
+ * Returns the provisions whose history `tag` opens:
+ *
+ * - The tag of a kept deletion that holds occurrences: each deleted provision in it (`data-deleted`).
+ *   Its history goes below the block of the kept deletion.
+ * - A tag in the title of the act: the title.
+ * - Any other tag: the occurrence that it is on.
+ *
+ * @param {Element} tag
+ * @returns {Provision[]}
+ */
+export const provisionsOf = (tag) => {
+  const deletion = tag.closest(".deleted[data-deleted]");
+  if (deletion instanceof HTMLElement && deletion.dataset.deleted) {
+    const block = deletion;
+    return deletion.dataset.deleted
+      .split(" ")
+      .filter(Boolean)
+      .map((eId) => ({ at: block, path: `deleted/${eId}` }));
+  }
+  const preface = tag.closest(".preface");
+  if (preface) {
+    const title = titleIn(preface);
+    return title ? [{ at: title, path: "title" }] : [];
+  }
+  const occurrence = occurrenceOf(tag);
+  return occurrence ? [ofOccurrence(occurrence)] : [];
+};
+
+/**
+ * Returns the address of the history of `provision`, or null if the page does not give the address
+ * of the histories.
+ *
+ * @param {Provision} provision
  * @returns {string | null}
  */
-export const history = (occurrence) => {
-  const links = occurrence.ownerDocument.querySelector("provision-links");
+export const history = (provision) => {
+  const links = provision.at.ownerDocument.querySelector("provision-links");
   if (!(links instanceof HTMLElement) || !links.dataset.href) {
     return null;
   }
-  return `${links.dataset.href}?occurrence=${encodeURIComponent(occurrence.id)}`;
+  return `${links.dataset.href}/${provision.path.split("/").map(encodeURIComponent).join("/")}`;
 };
 
 /**
- * Returns the history of the provision that is `occurrence`, if it is open. The history of an occurrence with a
- * heading is after the heading. The history of any other occurrence is after the occurrence, below its words.
- * Each history has the eId of its occurrence in `data-occurrence`, because the history of an occurrence without a
- * heading is in the occurrence that holds it.
+ * Returns the element that the histories of `provision` follow: the heading of an occurrence with
+ * a heading, or else the element of the provision.
  *
- * @param {HTMLElement} occurrence
- * @returns {Element | null}
+ * @param {Provision} provision
+ * @returns {Element}
  */
-const opened = (occurrence) =>
-  [occurrence.querySelector(":scope > .title + .provision-history"), occurrence.nextElementSibling].find(
-    (each) => each instanceof HTMLElement && each.dataset.occurrence === occurrence.id,
-  ) ?? null;
+const anchor = (provision) => provision.at.querySelector(":scope > .title") ?? provision.at;
 
 /**
- * Puts `box`, the history of the provision that is `occurrence`, on the page: after the heading of the
- * occurrence, or after an occurrence that has no heading. Then the words of the occurrence stay together, and the
- * history is below them.
+ * Returns the histories that follow `after`, one after the other.
  *
- * @param {HTMLElement} occurrence
+ * @param {Element} after
+ * @returns {HTMLElement[]}
+ */
+const following = (after) => {
+  const found = [];
+  for (let next = after.nextElementSibling; next instanceof HTMLElement; next = next.nextElementSibling) {
+    if (!next.classList.contains("provision-history")) {
+      break;
+    }
+    found.push(next);
+  }
+  return found;
+};
+
+/**
+ * Returns the history of `provision`, if it is open. The history of an occurrence with a heading
+ * is after the heading. The history of any other provision is after its element, below its words.
+ * Each history has the path of its provision in `data-provision`, because the histories of the
+ * deleted provisions of one kept deletion follow one another.
+ *
+ * @param {Provision} provision
+ * @returns {HTMLElement | null}
+ */
+const opened = (provision) =>
+  following(anchor(provision)).find((each) => each.dataset.provision === provision.path) ?? null;
+
+/**
+ * Puts `box`, the history of `provision`, on the page: after the heading of an occurrence, or after
+ * the element of any other provision, and after the histories that are there. Then the words of
+ * the provision stay together, and the history is below them.
+ *
+ * @param {Provision} provision
  * @param {Element} box
  */
-const place = (occurrence, box) => {
-  const heading = occurrence.querySelector(":scope > .title");
-  if (heading) {
-    heading.after(box);
-  } else {
-    occurrence.after(box);
-  }
+const place = (provision, box) => {
+  const after = anchor(provision);
+  const run = following(after);
+  (run[run.length - 1] ?? after).after(box);
 };
 
 /**
- * Opens the history of the provision that is `occurrence` below it, or closes it if it is open. A
- * history that is below the window comes into view. `from`
- * is the tag or the link that the reader used. It says if the history is open (`aria-expanded`).
+ * Opens the history of `provision` below it.
  *
- * @param {HTMLElement} occurrence
- * @param {HTMLElement} from
+ * @param {Provision} provision
  * @returns {Promise<void>}
  */
-export const toggle = async (occurrence, from) => {
-  const open = opened(occurrence);
-  if (open) {
-    open.remove();
-    from.setAttribute("aria-expanded", "false");
-    return;
-  }
-  const href = history(occurrence);
+const load = async (provision) => {
+  const href = history(provision);
   if (!href) {
     return;
   }
-  const box = occurrence.ownerDocument.createElement("div");
+  const box = provision.at.ownerDocument.createElement("div");
   box.className = "provision-history";
-  box.dataset.occurrence = occurrence.id;
+  box.dataset.provision = provision.path;
   box.setAttribute("role", "status");
   box.textContent = say("history.loading");
-  place(occurrence, box);
-  from.setAttribute("aria-expanded", "true");
+  place(provision, box);
   try {
     const response = await fetch(href, { headers: { Accept: "text/html" } });
     if (!response.ok) {
@@ -169,12 +238,38 @@ export const toggle = async (occurrence, from) => {
     if (!(loaded instanceof HTMLElement)) {
       throw new Error("no history");
     }
-    loaded.dataset.occurrence = occurrence.id;
+    loaded.dataset.provision = provision.path;
     box.replaceWith(loaded);
     loaded.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   } catch {
     box.textContent = say("history.failed");
   }
+};
+
+/**
+ * Opens the histories of `provisions` below them, or closes them if one is open. A history that is
+ * below the window comes into view. `from` is the tag or the link that the reader used. It says if
+ * the histories are open (`aria-expanded`).
+ *
+ * @param {Provision[]} provisions
+ * @param {HTMLElement} from
+ * @returns {Promise<void>}
+ */
+export const toggle = async (provisions, from) => {
+  const open = provisions.map(opened).filter((each) => each !== null);
+  if (open.length > 0) {
+    for (const each of open) {
+      each.remove();
+    }
+    from.setAttribute("aria-expanded", "false");
+    return;
+  }
+  const first = provisions[0];
+  if (!first || !history(first)) {
+    return;
+  }
+  from.setAttribute("aria-expanded", "true");
+  await Promise.all(provisions.map(load));
 };
 
 /**
@@ -215,9 +310,9 @@ export class TextTag extends HTMLElement {
    * Opens the history of the provision of this tag, or closes it.
    */
   open() {
-    const occurrence = occurrenceOf(this);
-    if (occurrence) {
-      void toggle(occurrence, this);
+    const provisions = provisionsOf(this);
+    if (provisions.length > 0) {
+      void toggle(provisions, this);
     }
   }
 }
@@ -228,6 +323,10 @@ export class TextTag extends HTMLElement {
  * text is not there yet, or has these links already. A text that has the links of a different day
  * loses them first, with each history that is open: the text can stay when the day of the page
  * changes.
+ *
+ * Each listed provision has its path in `data-provision`: the eId of an occurrence, or `title` for
+ * the title of the act. The sign of the title is at the start of the head of the text, and the
+ * title has no tag of its own if no tag is in that head.
  *
  * @param {HTMLElement} links
  * @param {HTMLElement} content
@@ -247,32 +346,69 @@ export const link = (links, content) => {
     tag.removeAttribute("aria-expanded");
   }
   content.dataset.provisionLinks = wanted;
-  for (const each of links.querySelectorAll("[data-occurrence]")) {
-    if (!(each instanceof HTMLElement) || !each.dataset.occurrence) {
+  for (const each of links.querySelectorAll("[data-provision]")) {
+    if (!(each instanceof HTMLElement) || !each.dataset.provision) {
       continue;
     }
-    const occurrence = content.ownerDocument.getElementById(each.dataset.occurrence);
-    if (!occurrence || !content.contains(occurrence)) {
+    const sign = each.dataset.provision === "title" ? titleSign(content) : occurrenceSign(content, each.dataset.provision);
+    if (!sign) {
       continue;
     }
-    const tagged = [...occurrence.querySelectorAll("text-tag")].some(
-      (tag) => occurrenceOf(tag) === occurrence,
-    );
-    if (tagged) {
-      continue;
-    }
+    const { provision, host, label } = sign;
     const made = content.ownerDocument.createElement("button");
     made.type = "button";
     made.className = "provision-link";
     made.textContent = "▽";
-    made.title = say("history.label");
-    made.setAttribute("aria-label", say("history.label"));
+    made.title = label;
+    made.setAttribute("aria-label", label);
     made.setAttribute("aria-expanded", "false");
     made.addEventListener("click", () => {
-      void toggle(occurrence, made);
+      void toggle([provision], made);
     });
-    occurrence.prepend(made);
+    host.prepend(made);
   }
+};
+
+/**
+ * Where the sign ▽ of a provision goes: the provision, the element that holds the sign, and the
+ * words of the sign.
+ *
+ * @typedef {{ provision: Provision, host: HTMLElement, label: string }} Sign
+ */
+
+/**
+ * Returns the sign of the occurrence `eId` of `content`, or null if it is not there or has a tag of
+ * its own.
+ *
+ * @param {HTMLElement} content
+ * @param {string} eId
+ * @returns {Sign | null}
+ */
+const occurrenceSign = (content, eId) => {
+  const occurrence = content.ownerDocument.getElementById(eId);
+  if (!occurrence || !content.contains(occurrence)) {
+    return null;
+  }
+  const tagged = [...occurrence.querySelectorAll("text-tag")].some((tag) =>
+    provisionsOf(tag).some((each) => each.path === eId),
+  );
+  return tagged ? null : { provision: ofOccurrence(occurrence), host: occurrence, label: say("history.label") };
+};
+
+/**
+ * Returns the sign of the title of the act in `content`, or null if the text has no title or a tag
+ * is in the head of the text.
+ *
+ * @param {HTMLElement} content
+ * @returns {Sign | null}
+ */
+const titleSign = (content) => {
+  const title = titleIn(content);
+  const head = title?.closest(".preface");
+  if (!title || !(head instanceof HTMLElement) || head.querySelector("text-tag")) {
+    return null;
+  }
+  return { provision: { at: title, path: "title" }, host: head, label: say("history.title") };
 };
 
 /**

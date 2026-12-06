@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
@@ -90,18 +91,28 @@ public class HistoryService implements Histories {
 
   @Override
   public Optional<ProvisionOnADay> provision(
-      ActOverTime overTime,
-      Version reading,
-      String occurrence,
-      LocalDate day,
-      Map<Version, TextTags> texts) {
-    return Optional.ofNullable(texts.get(reading))
-        .filter(text -> text.eIds().contains(occurrence))
-        .map(text -> ProvisionOnADay.of(overTime, reading, occurrence, text, day, texts));
+      Act act, Language language, LocalDate day, ProvisionId provision) {
+    if (act.timeline().startsAfter(day)) {
+      return Optional.empty();
+    }
+    var texts = built(act, language);
+    return laws.versionOn(act, day, language)
+        .flatMap(reading ->
+            Optional.ofNullable(texts.get(reading))
+                .filter(text -> text.has(provision))
+                .map(text ->
+                    ProvisionOnADay.of(
+                        overTime(act, language), reading, provision, text, day, texts)));
   }
 
   @Override
-  public List<String> provisionsWithAHistory(
+  public Optional<ProvisionOnADay> provision(
+      ActIdentifier id, Language language, LocalDate day, ProvisionId provision) {
+    return provision(CataloguedActs.act(lookups, id), language, day, provision);
+  }
+
+  @Override
+  public List<ProvisionId> provisionsWithAHistory(
       ActOverTime overTime, Version reading, Map<Version, TextTags> texts) {
     return ProvisionOnADay.withAHistory(overTime.act(), overTime.language(), reading, texts);
   }

@@ -57,7 +57,7 @@ public sealed interface Reading {
    *     does not, for a version for which the Publications Office lists no acts
    * @param text the tags of the text of the version, or null if it is not built
    * @param outline the outline of the text of the version, or null if it is not built
-   * @param provisions the occurrences of the text that have a history to show, by their eIds
+   * @param provisions the provisions of the text that have a history to show
    * @param today today, for the tense of the words and the links
    */
   record Prepared(
@@ -68,7 +68,7 @@ public sealed interface Reading {
       List<ActIdentifier> named,
       @Nullable TextTags text,
       @Nullable Outline outline,
-      List<String> provisions,
+      List<ProvisionId> provisions,
       LocalDate today)
       implements Reading {
 

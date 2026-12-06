@@ -5,15 +5,20 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiAc
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.code;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.DateModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.ProvisionModel;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.time.LocalDate;
 import java.util.List;
@@ -46,16 +51,19 @@ class ApiHistoryController {
   private final HistoryModelAssembler assembler;
   private final OverTimeModelAssembler overTimeAssembler;
   private final AmendingHistoryModelAssembler amendingAssembler;
+  private final ProvisionHistoryModelAssembler provisionAssembler;
 
   ApiHistoryController(
       Histories histories,
       HistoryModelAssembler assembler,
       OverTimeModelAssembler overTimeAssembler,
-      AmendingHistoryModelAssembler amendingAssembler) {
+      AmendingHistoryModelAssembler amendingAssembler,
+      ProvisionHistoryModelAssembler provisionAssembler) {
     this.histories = histories;
     this.assembler = assembler;
     this.overTimeAssembler = overTimeAssembler;
     this.amendingAssembler = amendingAssembler;
+    this.provisionAssembler = provisionAssembler;
   }
 
   /** Returns the history of the act on {@code day}, by its changes to the text in a language. */
@@ -79,6 +87,25 @@ class ApiHistoryController {
     return histories
         .amending(address.act(), amending, address.language(), day)
         .map(amendingAssembler::toModel)
+        .orElseThrow(Requests::notFound);
+  }
+
+  /**
+   * Returns the history of one provision of the text of the act on {@code day}: the acts that
+   * changed it, each with the state of its change on the day. It is what the history of the
+   * provision on the Read page shows. The rest of the path names the provision: its eId, {@code
+   * deleted/} and the eId of a deleted provision that the text keeps, or {@code title}. For
+   * example, {@code /api/acts/32018R2019/history/texts/eng/on/2025-06-23/provisions/deleted/art_2}.
+   * It answers 404 if the text of the day is not built, or does not have the provision.
+   */
+  @GetMapping(HISTORY + "/on/{day}/provisions/{*provision}")
+  EntityModel<ProvisionHistoryModel> provision(
+      ApiActAddress address,
+      @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day,
+      @PathVariable("provision") String path) {
+    return histories
+        .provision(address.act(), address.language(), day, ProvisionId.ofPath(path.substring(1)))
+        .map(provisionAssembler::toModel)
         .orElseThrow(Requests::notFound);
   }
 
@@ -233,6 +260,148 @@ class ApiHistoryController {
           history.parts().stream().map(PartModel::of).toList(),
           history.otherActs().stream().map(ActIdentifier::celex).toList(),
           history.corrigenda().stream().map(CorrigendumModel::of).toList());
+    }
+  }
+
+  /**
+   * The history of one provision of a text on a day, as the API shows it. It gives each fact that
+   * the history of the provision on the Read page shows.
+   *
+   * @param day the day
+   * @param provision the path of the provision: its eId, {@code deleted/} and the eId of a deleted
+   *     provision that the text keeps, or {@code title}
+   * @param text the date of the version whose text has the provision
+   * @param name the provision, as a change of it names it. Null if no change names it.
+   * @param changes each change that Cellar annotates at the provision, newest act first
+   * @param deletedBy each act that deleted a deleted provision that the text keeps, where Cellar
+   *     has no change of the act at it, newest first. The tag of the kept deletion names the act.
+   * @param tagged each act that the text tags the provision with and that has no change, newest
+   *     first. The data does not say what it did.
+   * @param firstText the date of the first built text that has the provision, where the data names
+   *     no act. Null if no built text has it, or if the data names an act.
+   * @param integrating the dates of the first version that integrates each amending act of the
+   *     history, in their order
+   */
+  record ProvisionHistoryModel(
+      LocalDate day,
+      String provision,
+      LocalDate text,
+      @Nullable String name,
+      List<ProvisionChangeModel> changes,
+      List<DeletionModel> deletedBy,
+      List<TaggedModel> tagged,
+      @Nullable LocalDate firstText,
+      List<LocalDate> integrating) {
+
+    static ProvisionHistoryModel of(ProvisionOnADay history) {
+      var act = history.overTime().act();
+      var language = history.overTime().language();
+      var first = history.firstText();
+      return new ProvisionHistoryModel(
+          history.day(),
+          history.provision().path(),
+          history.reading().date(),
+          history.name(),
+          history.changes().stream()
+              .map(change -> ProvisionChangeModel.of(act, language, change))
+              .toList(),
+          history.deletions().stream()
+              .map(deletion -> DeletionModel.of(act, language, deletion))
+              .toList(),
+          history.tagging().stream().map(tagged -> TaggedModel.of(act, language, tagged)).toList(),
+          history.history().acts().isEmpty() && first != null ? first.date() : null,
+          history.integrating().stream().map(Version::date).toList());
+    }
+  }
+
+  /**
+   * One change of a provision, on a day.
+   *
+   * @param act how the act that made it is cited and where it was published
+   * @param place where, in words, as EUR-Lex names it. Empty where the data has no name.
+   * @param location where, as Cellar codes it
+   * @param role what the act did, as for a change of an amending act
+   * @param from the day it applies from, as Cellar has it, or null where Cellar has none
+   * @param until the day it ends, for a change that lapses, or null for the others
+   * @param appliesFrom the day from which it applies, as the dates of the act tell. Null if the
+   *     data does not give one day.
+   * @param state its state on the day
+   * @param applying when the act applies as a whole. Null if Cellar has no dates of it.
+   */
+  record ProvisionChangeModel(
+      ReferenceModel act,
+      String place,
+      String location,
+      String role,
+      @Nullable LocalDate from,
+      @Nullable LocalDate until,
+      @Nullable LocalDate appliesFrom,
+      StateModel state,
+      @Nullable ApplyingModel applying) {
+
+    static ProvisionChangeModel of(Act act, Language language, ProvisionOnADay.Change change) {
+      var amendment = change.change();
+      var applying = change.whole();
+      return new ProvisionChangeModel(
+          ReferenceModel.of(History.Reference.of(act, amendment.act(), language)),
+          amendment.place().words(),
+          amendment.location().code(),
+          code(amendment.role().name()),
+          amendment.from(),
+          amendment.until(),
+          change.appliesFrom(),
+          StateModel.of(change.state()),
+          applying == null ? null : ApplyingModel.of(applying));
+    }
+  }
+
+  /**
+   * An act that deleted a deleted provision that the text keeps, where Cellar has no change of the
+   * act at the provision, on a day.
+   *
+   * @param act how the act is cited and where it was published
+   * @param appliesFrom the day from which the deletion applies: the day of the changes of the act
+   *     at the provisions that hold the deleted provision. Null if the data does not give one day.
+   * @param state the state of the deletion on the day
+   * @param applying when the act applies as a whole. Null if Cellar has no dates of it.
+   */
+  record DeletionModel(
+      ReferenceModel act,
+      @Nullable LocalDate appliesFrom,
+      StateModel state,
+      @Nullable ApplyingModel applying) {
+
+    static DeletionModel of(Act act, Language language, ProvisionOnADay.Deletion deletion) {
+      var applying = deletion.whole();
+      return new DeletionModel(
+          ReferenceModel.of(History.Reference.of(act, deletion.act(), language)),
+          deletion.appliesFrom(),
+          StateModel.of(deletion.state()),
+          applying == null ? null : ApplyingModel.of(applying));
+    }
+  }
+
+  /**
+   * An act that the text tags a provision with, and that has no change at it, on a day.
+   *
+   * @param act how the act is cited and where it was published
+   * @param appliesFrom the day from which the act applies. Null if the data does not give one day.
+   * @param state the state of the act on the day
+   * @param applying when the act applies as a whole. Null if Cellar has no dates of it.
+   */
+  record TaggedModel(
+      ReferenceModel act,
+      @Nullable LocalDate appliesFrom,
+      StateModel state,
+      @Nullable ApplyingModel applying) {
+
+    static TaggedModel of(Act act, Language language, ProvisionOnADay.Tagging tagged) {
+      var applying = tagged.whole();
+      return new TaggedModel(
+          ReferenceModel.of(History.Reference.of(act, tagged.act(), language)),
+          tagged.appliesFrom(),
+          StateModel.of(tagged.state()),
+          applying == null ? null : ApplyingModel.of(applying));
     }
   }
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Reading;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
@@ -70,7 +71,7 @@ public sealed interface ReadPage {
      * @param tags when each act of a tag applies
      * @param divergenceNotes the divergence notes, where the text is not the law on the day
      * @param provision the address of the history of a provision
-     * @param provisions the provisions that have a history and can have no tag
+     * @param provisions the paths of the provisions that have a history and can have no tag
      * @param self the address of the page, for Try again
      * @param eurLex the address of the version on EUR-Lex
      */
@@ -191,7 +192,7 @@ public sealed interface ReadPage {
               TagsView.of(overTime, version),
               DivergenceNotesView.of(act, ready.law(), ready.text(), language, ready.today()),
               self + "/provision",
-              ready.provisions(),
+              ready.provisions().stream().map(ProvisionId::path).toList(),
               self,
               version.eurLex(language).toString());
       case Text.Waiting _, Text.Converting _ -> new TextRegion.Arriving();

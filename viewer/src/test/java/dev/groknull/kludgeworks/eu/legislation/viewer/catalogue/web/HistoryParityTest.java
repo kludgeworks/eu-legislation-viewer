@@ -6,11 +6,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.AmendingHistoryModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.HistoryModel;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.ProvisionHistoryModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
@@ -30,9 +35,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Tests that the API gives each fact of the history of an act, and of one amending act in it. The
- * History page reads only {@link History}, and the page of an amending act reads only {@link
- * AmendingHistory}. Thus a fact that a page shows and the API does not give makes this test fail.
+ * Tests that the API gives each fact of the history of an act, of one amending act in it, and of
+ * one provision. The History page reads only {@link History}, the page of an amending act reads
+ * only {@link AmendingHistory}, and the history of a provision on the Read page reads only {@link
+ * ProvisionOnADay}. Thus a fact that a page shows and the API does not give makes this test fail.
  *
  * <p>The test reads each component of a history and of its parts, and looks for its value in the
  * answer of the API. It does not look for a number of the type {@code int} or for a {@code
@@ -59,6 +65,15 @@ class HistoryParityTest {
    *       inTheOrderOfTheText} gives.
    *   <li>{@code AmendingHistory.texts}: the page reads only the dates of the two versions, which
    *       {@link #givesTheDaysOfTheTwoTextsThatShowTheWording} tests.
+   *   <li>{@code ProvisionOnADay.overTime}: as that of a history. The resource {@code up} is the
+   *       history of the act on the day.
+   *   <li>{@code ProvisionOnADay.provision}, {@code reading}, {@code firstText} and {@code
+   *       integrating}: the page reads the path of the provision and the dates of the versions
+   *       only, which {@link #givesThePathAndTheDaysOfTheHistoryOfAProvision} tests.
+   *   <li>{@code ProvisionOnADay.history}: it is the acts of {@code changes}, {@code deletions} and
+   *       {@code tagging}, which the answer gives.
+   *   <li>{@code Amendment.languages}: the history of a provision does not show the languages of a
+   *       change. The answer is in the language of its address.
    * </ul>
    */
   private static final Map<Class<?>, Set<String>> NOT_AS_THEY_ARE =
@@ -66,7 +81,10 @@ class HistoryParityTest {
           History.class, Set.of("act", "language", "today", "overTime"),
           History.AmendingAct.class, Set.of("changes"),
           History.Corrigendum.class, Set.of("changes"),
-          AmendingHistory.class, Set.of("act", "language", "today", "latest", "texts", "overTime"));
+          AmendingHistory.class, Set.of("act", "language", "today", "latest", "texts", "overTime"),
+          ProvisionOnADay.class,
+              Set.of("overTime", "provision", "reading", "firstText", "integrating", "history"),
+          Amendment.class, Set.of("languages"));
 
   static Stream<History> histories() {
     return Stream.of(
@@ -129,7 +147,8 @@ class HistoryParityTest {
                                             Map.of(),
                                             Set.of(),
                                             Map.of(),
-                                            Map.of()))))));
+                                            Map.of(),
+                                            Set.of()))))));
   }
 
   @ParameterizedTest
@@ -156,6 +175,105 @@ class HistoryParityTest {
       assertThat(wording.from()).isEqualTo(texts.earlier().date());
       assertThat(wording.to()).isEqualTo(texts.later().date());
     }
+  }
+
+  /**
+   * The histories of the provisions of the acceptance criteria of the history of a deleted
+   * provision and of the title: Article 2 of 2018/2019, which the text keeps deleted; the deleted
+   * and the live point 6.1.3 of 2015/1998; the deleted point (b) of Article 4(1) of 767/2008; and
+   * the title of 2013/36. The tags of each text are those of its sample, in short.
+   */
+  static Stream<ProvisionOnADay> provisionHistories() {
+    var repealing = new ActIdentifier("32019R2072");
+    var deleting = new ActIdentifier("32019R0103");
+    var inserting = new ActIdentifier("32022R1174");
+    var visas = new ActIdentifier("32009R0810");
+    var replacing = new ActIdentifier("32019L2034");
+    var point = "anx/pnt_6.1.3";
+    var aviation =
+        new TextTags(
+            List.of("anx", "anx/pnt_6", "anx/pnt_6.1", point),
+            Map.of(inserting, Set.of(point)),
+            Map.of(deleting, Set.of(point)),
+            Set.of(deleting, inserting),
+            Map.of(),
+            Map.of(),
+            Set.of());
+    return Stream.of(
+        provision(
+            "32018R2019",
+            LocalDate.of(2025, 6, 23),
+            new ProvisionId.Deleted("art_2"),
+            new TextTags(
+                List.of("art_1", "art_2", "art_3"),
+                Map.of(),
+                Map.of(repealing, Set.of("art_2")),
+                Set.of(repealing),
+                Map.of(),
+                Map.of(),
+                Set.of())),
+        provision(
+            "32015R1998", LocalDate.of(2026, 3, 22), new ProvisionId.Deleted(point), aviation),
+        provision(
+            "32015R1998", LocalDate.of(2026, 3, 22), new ProvisionId.Occurrence(point), aviation),
+        provision(
+            "32008R0767",
+            LocalDate.of(2025, 10, 12),
+            new ProvisionId.Deleted("art_4/pnt_1/pnt_b"),
+            new TextTags(
+                List.of("art_4", "art_4/pnt_1", "art_4/pnt_1/pnt_a", "art_4/pnt_1/pnt_b"),
+                Map.of(),
+                Map.of(visas, Set.of("art_4/pnt_1/pnt_b")),
+                Set.of(visas),
+                Map.of(),
+                Map.of(),
+                Set.of())),
+        provision(
+            "32013L0036",
+            LocalDate.of(2026, 1, 11),
+            new ProvisionId.Title(),
+            new TextTags(
+                List.of("art_1"),
+                Map.of(),
+                Map.of(),
+                Set.of(replacing),
+                Map.of(),
+                Map.of(),
+                Set.of(replacing))));
+  }
+
+  @ParameterizedTest
+  @MethodSource("provisionHistories")
+  void theApiGivesEachFactOfTheHistoryOfAProvision(ProvisionOnADay history) {
+    var given = values(JsonMapper.shared().valueToTree(ProvisionHistoryModel.of(history)));
+    var facts = new TreeSet<String>();
+    facts(history, facts);
+
+    assertThat(history.history().acts()).isNotEmpty();
+    assertThat(facts.stream().filter(fact -> !given.contains(fact))).isEmpty();
+  }
+
+  @ParameterizedTest
+  @MethodSource("provisionHistories")
+  void givesThePathAndTheDaysOfTheHistoryOfAProvision(ProvisionOnADay history) {
+    var model = ProvisionHistoryModel.of(history);
+
+    assertThat(model.provision()).isEqualTo(history.provision().path());
+    assertThat(model.text()).isEqualTo(history.reading().date());
+    assertThat(model.integrating())
+        .containsExactlyElementsOf(history.integrating().stream().map(Version::date).toList());
+  }
+
+  /**
+   * Returns the history of {@code provision} on {@code day}, in the text of {@code celex} on that
+   * day, whose only built text is {@code text}.
+   */
+  private static ProvisionOnADay provision(
+      String celex, LocalDate day, ProvisionId provision, TextTags text) {
+    var act = RecordedActs.act(new ActIdentifier(celex));
+    var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
+    return ProvisionOnADay.of(
+        ActOverTime.of(act, Language.ENG), reading, provision, text, day, Map.of(reading, text));
   }
 
   private static History history(String celex, LocalDate day) {

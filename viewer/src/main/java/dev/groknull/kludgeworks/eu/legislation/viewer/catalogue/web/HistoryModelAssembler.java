@@ -20,7 +20,8 @@ class HistoryModelAssembler
    * Returns the representation of an act's history on a day, or of two days: its state and each
    * amending act as it stands on that day, linked with {@code self} and {@code up}, the history of
    * the act for each day. The history on one day also has {@code av:amending}, one amending act
-   * with each of its changes.
+   * with each of its changes, and {@code av:provision}, the history of one provision of the text of
+   * the day.
    */
   @Override
   public EntityModel<HistoryModel> toModel(History history) {
@@ -38,7 +39,9 @@ class HistoryModelAssembler
             .withRel(IanaLinkRelations.UP);
     var model = EntityModel.of(HistoryModel.of(history), self, up);
     return first == null
-        ? model.add(ApiLinks.template(self, "/amending/{amending}", Relation.AMENDING.rel()))
+        ? model.add(
+            ApiLinks.template(self, "/amending/{amending}", Relation.AMENDING.rel()),
+            ApiLinks.template(self, "/provisions/{+provision}", Relation.PROVISION.rel()))
         : model;
   }
 }

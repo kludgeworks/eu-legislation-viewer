@@ -76,6 +76,27 @@ class LegalRendererTest {
     assertThat(wrong).isEmpty();
   }
 
+  @Test
+  void aKeptDeletionOfProvisionsHasTheirEIdsAndAKeptDeletionOfWordsHasNone() {
+    var regulation =
+        Jsoup.parse(
+            render(
+                Decoder.element(
+                    Encoder.encode(LegalTexts.sample("06.02.1/02018R2019-20250623.xml")))));
+    var visas =
+        Jsoup.parse(
+            render(
+                Decoder.element(
+                    Encoder.encode(LegalTexts.sample("06.02.1/02008R0767-20251012.xml")))));
+
+    assertThat(regulation.select("div.deleted[data-deleted]").eachAttr("data-deleted"))
+        .contains("art_2", "anx_II");
+    assertThat(visas.select("div.deleted[data-deleted]").eachAttr("data-deleted"))
+        .contains("art_4/pnt_1/pnt_b");
+    assertThat(visas.select("div.deleted[data-deleted] div.deleted")).isEmpty();
+    assertThat(visas.select("span.deleted[data-deleted]")).isEmpty();
+  }
+
   private static String render(Element element) {
     var out = new StringOutput();
     HTML.element(element).writeTo(out);

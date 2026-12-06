@@ -101,7 +101,7 @@ public record Tagging(
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-history-of-a-provision",
-      revision = 3)
+      revision = 4)
   public TagsOf tagsOf(String eId, Predicate<Tag> own) {
     var itsOwn = occurrences.getOrDefault(eId, List.of()).stream().filter(own).toList();
     return itsOwn.isEmpty()
@@ -117,7 +117,7 @@ public record Tagging(
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-history-of-a-provision",
-      revision = 3)
+      revision = 4)
   @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
   public static Tagging of(Element text) {
     var reading = new Reading();
