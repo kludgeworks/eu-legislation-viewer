@@ -5,6 +5,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiC
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.ComparisonModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceSummary;
@@ -28,7 +29,8 @@ class ComparisonModelAssembler {
 
   /**
    * Returns the representation of a comparison whole: each difference embedded as {@code item},
-   * {@code self}, {@code up} (the act), and {@code av:difference} (URI template).
+   * {@code self}, {@code up} (the act), and {@code av:difference} (URI template, by the path of a
+   * difference: {@link DifferenceId#path}).
    *
    * @param between the amending acts between the two texts
    */
@@ -45,7 +47,9 @@ class ComparisonModelAssembler {
                 .map(each ->
                     EntityModel.of(DifferenceSummary.of(ends.act(), each, attributed.amended()))
                         .add(
-                            Link.of(ComparisonLinks.differenceHref(self, each.difference().eId()))))
+                            Link.of(
+                                ComparisonLinks.differenceHref(
+                                    self, DifferenceId.of(each.difference())))))
                 .toList(),
             IanaLinkRelations.ITEM)
         .link(self)

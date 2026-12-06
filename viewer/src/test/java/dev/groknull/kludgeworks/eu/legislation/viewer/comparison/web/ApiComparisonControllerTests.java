@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration;
@@ -28,6 +29,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
@@ -86,6 +88,9 @@ class ApiComparisonControllerTests {
   private static final String ACT = "http://localhost/api/acts/32015R1998";
   private static final String COMPARISON =
       "/api/acts/32015R1998/comparisons/2021-03-15..2021-12-31";
+  private static final String DELETED_POINT =
+      COMPARISON + "/texts/eng/differences/deleted/anx/pnt_6.1.3";
+  private static final String INSERTED_POINT = COMPARISON + "/texts/eng/differences/anx/pnt_6.1.3";
   private static final TextId EARLIER = new TextId(1);
   private static final TextId LATER = new TextId(2);
   private static final PublicText.Occurrence SHOWN =
@@ -138,7 +143,8 @@ class ApiComparisonControllerTests {
     when(comparisons.between(EARLIER, LATER))
         .thenReturn(
             Optional.of(new Comparison(EARLIER, LATER, List.of(difference), List.of(), null)));
-    when(comparisons.difference(EARLIER, LATER, "anx/pnt_1.2")).thenReturn(Optional.of(difference));
+    when(comparisons.difference(EARLIER, LATER, new DifferenceId(false, "anx/pnt_1.2")))
+        .thenReturn(Optional.of(difference));
     when(attributions.of(any(), any(), any(), any(), any()))
         .thenAnswer(asked -> {
           Act act = asked.getArgument(0);
@@ -229,7 +235,7 @@ class ApiComparisonControllerTests {
         .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng/differences/anx/pnt_1.2");
     assertThat(comparison.at("/_links/up/href").asString()).isEqualTo(ACT);
     assertThat(comparison.at("/_links/av:difference/href").asString())
-        .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng/differences/{+eId}");
+        .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng/differences/{+difference}");
   }
 
   @Test
@@ -333,7 +339,7 @@ class ApiComparisonControllerTests {
     assertThat(comparison.at("/_links/av:difference/href").asString())
         .isEqualTo(
             ACT
-                + "/comparisons/2021-03-15..2021-12-31/texts/eng/differences/{+eId}?amendingAct=32019R0103");
+                + "/comparisons/2021-03-15..2021-12-31/texts/eng/differences/{+difference}?amendingAct=32019R0103");
 
     var difference =
         json(
@@ -374,6 +380,65 @@ class ApiComparisonControllerTests {
         .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng");
     assertThat(mvc.get().uri(COMPARISON + "/texts/eng/differences/art_99"))
         .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void linksEachOfTwoDifferencesAtOneEIdToItself() throws UnsupportedEncodingException {
+    // As from 15 November 2015 to 1 January 2026: the later text keeps point 6.1.3, which
+    // 2019/103 deleted, and has the point 6.1.3 that 2022/1174 inserted.
+    textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
+    var deleted = pointSixOneThree(Kind.DELETED, new Tag("32019R0103", Modification.DELETED, null));
+    var inserted =
+        pointSixOneThree(Kind.INSERTED, new Tag("32022R1174", Modification.INSERTED, null));
+    var both = new Comparison(EARLIER, LATER, List.of(deleted, inserted), List.of(), null);
+    when(comparisons.between(EARLIER, LATER)).thenReturn(Optional.of(both));
+    when(comparisons.difference(EARLIER, LATER, DifferenceId.of(deleted)))
+        .thenReturn(Optional.of(deleted));
+    when(comparisons.difference(EARLIER, LATER, DifferenceId.of(inserted)))
+        .thenReturn(Optional.of(inserted));
+    doAnswer(
+            asked -> {
+              Act act = asked.getArgument(0);
+              Versions versions = asked.getArgument(1);
+              Version from = asked.getArgument(2);
+              Version to = asked.getArgument(3);
+              return Optional.of(
+                  new Attributions.Compared(
+                      both,
+                      LATER,
+                      Outline.empty(),
+                      Outline.empty(),
+                      act.amended(
+                          from,
+                          to,
+                          TextTags.of(Outline.empty()),
+                          TextTags.of(Outline.empty()),
+                          versions.language()),
+                      both.differences().stream()
+                          .map(each ->
+                              Attributed.of(
+                                  act, versions.included(), from, to, each, List.of(), List.of()))
+                          .toList()));
+            })
+        .when(attributions)
+        .of(any(), any(), any(), any(), any());
+
+    var comparison = json(mvc.get().uri(COMPARISON + "/texts/eng").exchange());
+
+    assertThat(comparison.at("/_embedded/item/0/_links/self/href").asString())
+        .isEqualTo("http://localhost" + DELETED_POINT);
+    assertThat(comparison.at("/_embedded/item/1/_links/self/href").asString())
+        .isEqualTo("http://localhost" + INSERTED_POINT);
+    var first = json(mvc.get().uri(DELETED_POINT).exchange());
+    assertThat(first.at("/kind").asString()).isEqualTo("deleted");
+    assertThat(first.at("/tags/0/act").asString()).isEqualTo("32019R0103");
+    assertThat(first.at("/_links/self/href").asString())
+        .isEqualTo("http://localhost" + DELETED_POINT);
+    var second = json(mvc.get().uri(INSERTED_POINT).exchange());
+    assertThat(second.at("/kind").asString()).isEqualTo("inserted");
+    assertThat(second.at("/tags/0/act").asString()).isEqualTo("32022R1174");
+    assertThat(second.at("/_links/self/href").asString())
+        .isEqualTo("http://localhost" + INSERTED_POINT);
   }
 
   @Test
@@ -441,7 +506,8 @@ class ApiComparisonControllerTests {
                                     "Ethephon",
                                     List.of(new Tag("32019R0103", Modification.REPLACED, null)),
                                     List.of())))))));
-    when(comparisons.difference(EARLIER, LATER, "anx_I")).thenReturn(Optional.of(tableDiff));
+    when(comparisons.difference(EARLIER, LATER, new DifferenceId(false, "anx_I")))
+        .thenReturn(Optional.of(tableDiff));
     when(content.publicOccurrence(tableDiff.shown()))
         .thenReturn(
             new PublicText.Occurrence(
@@ -527,6 +593,27 @@ class ApiComparisonControllerTests {
                 held,
                 List.of(),
                 0));
+  }
+
+  /** Point 6.1.3 of the annex, of {@code kind}, with the tag {@code tag}. */
+  private static Difference pointSixOneThree(Kind kind, Tag tag) {
+    var eId = "anx/pnt_6.1.3";
+    return new Difference(
+        eId,
+        kind,
+        new Sibling(eId, "point", "6.1.3"),
+        new Element("occurrence", Map.of("eId", eId), List.of(), ""),
+        kind == Kind.INSERTED ? 5 : 0,
+        kind == Kind.DELETED ? 5 : 0,
+        "anx/pnt_6.1",
+        null,
+        "anx/pnt_6.1",
+        null,
+        List.of(),
+        List.of(tag),
+        List.of(),
+        null,
+        null);
   }
 
   private static Difference difference() {

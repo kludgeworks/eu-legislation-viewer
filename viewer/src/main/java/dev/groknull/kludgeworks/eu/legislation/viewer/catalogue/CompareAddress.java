@@ -96,6 +96,13 @@ public record CompareAddress(
   /** The path of the fragment with one difference. */
   public static final String DIFFERENCE_PATH = PATH + "/" + DIFFERENCE;
 
+  /**
+   * The field that says that a difference is a deleted occurrence, at its eId in the earlier text.
+   * Without it, the difference is at its eId in the later text. The later text can keep a deleted
+   * occurrence, and have a live occurrence with the same eId.
+   */
+  public static final String DELETED = "deleted";
+
   /** The field of the first day of the version at the From end. For example, 2026-03-22. */
   public static final String FROM = "from";
 
@@ -213,10 +220,21 @@ public record CompareAddress(
 
   /**
    * Returns the address of the difference at the occurrence {@code eId}, with the page's query but
-   * not its view. For example, {@code …/compare/difference?from=…&to=…&eId=anx_I}.
+   * not its view. For example, {@code …/compare/difference?from=…&to=…&eId=anx_I}. A deleted
+   * difference is at its eId in the earlier text, and its address says so ({@link #DELETED}):
+   * {@code …/compare/difference?from=…&to=…&eId=anx%2Fpnt_6.1.3&deleted=true}.
    */
-  public String difference(String eId) {
-    return path + "/" + DIFFERENCE + query(from, to) + act(act) + "&" + EID + "=" + encode(eId);
+  public String difference(String eId, boolean deleted) {
+    return path
+        + "/"
+        + DIFFERENCE
+        + query(from, to)
+        + act(act)
+        + "&"
+        + EID
+        + "="
+        + encode(eId)
+        + (deleted ? "&" + DELETED + "=true" : "");
   }
 
   /**
@@ -249,10 +267,11 @@ public record CompareAddress(
 
   /**
    * Returns the address of the outline of the difference at the occurrence {@code eId}: the
-   * occurrences in it, without their text. An annex inserted whole shows it.
+   * occurrences in it, without their text. An annex inserted whole shows it, so the difference is
+   * not deleted.
    */
   public String outline(String eId) {
-    return difference(eId) + "&" + OUTLINE + "=true";
+    return difference(eId, false) + "&" + OUTLINE + "=true";
   }
 
   /**

@@ -66,6 +66,7 @@ final class CompareFixtures {
                         Map.of(),
                         Map.of(),
                         Set.of(),
+                        Map.of(),
                         Map.of()))),
             LocalDate.of(2016, 3, 15),
             TODAY,

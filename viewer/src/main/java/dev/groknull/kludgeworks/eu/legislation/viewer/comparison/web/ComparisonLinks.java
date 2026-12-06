@@ -5,6 +5,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
@@ -53,22 +54,29 @@ class ComparisonLinks {
     return links.linkToItemResource(Act.class, celex).withRel(IanaLinkRelations.UP);
   }
 
-  /** Returns the template of a difference of a comparison. */
+  /**
+   * Returns the template of a difference of a comparison. Its variable {@code difference} is the
+   * path of the difference ({@link DifferenceId#path}).
+   */
   static UriTemplate differenceTemplate(Link comparison) {
     var href = comparison.getHref();
     var query = href.indexOf('?');
     var path = query < 0 ? href : href.substring(0, query);
-    return UriTemplate.of(path + "/differences/{+eId}" + (query < 0 ? "" : href.substring(query)));
+    return UriTemplate.of(
+        path + "/differences/{+difference}" + (query < 0 ? "" : href.substring(query)));
   }
 
-  /** Returns the address of the difference at {@code eId} of a comparison. Its {@code /} stays. */
-  static String differenceHref(Link comparison, String eId) {
+  /**
+   * Returns the address of the difference {@code id} of a comparison: its path under {@code
+   * differences} ({@link DifferenceId#path}). The {@code /} of the path stays.
+   */
+  static String differenceHref(Link comparison, DifferenceId id) {
     var href = comparison.getHref();
     var query = href.indexOf('?');
     var path = query < 0 ? href : href.substring(0, query);
     return path
         + "/differences/"
-        + Arrays.stream(eId.split("/", -1))
+        + Arrays.stream(id.path().split("/", -1))
             .map(segment -> UriUtils.encodePathSegment(segment, StandardCharsets.UTF_8))
             .collect(Collectors.joining("/"))
         + (query < 0 ? "" : href.substring(query));

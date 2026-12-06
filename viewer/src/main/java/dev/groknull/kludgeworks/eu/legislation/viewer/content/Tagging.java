@@ -198,12 +198,19 @@ public record Tagging(
       }
     }
 
-    /** Returns the tags on the occurrence {@code occurrence} itself, in order: its whole tags. */
+    /**
+     * Returns the tags by which an act replaced or inserted the occurrence {@code occurrence}
+     * whole, in order. The occurrences in it take these tags. A tag by which an act renumbered or
+     * deleted the occurrence is not one of them: the act did not put the occurrences in it in their
+     * form.
+     */
     private static List<Tag> whole(Element occurrence) {
       var tags = new LinkedHashSet<Tag>();
       for (var child : occurrence.children()) {
         var tag = child.name().equals("tag") ? tag(child, true, false) : null;
-        if (tag != null) {
+        if (tag != null
+            && (tag.modification() == Modification.REPLACED
+                || tag.modification() == Modification.INSERTED)) {
           tags.add(tag);
         }
       }

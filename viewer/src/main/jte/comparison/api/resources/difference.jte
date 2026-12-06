@@ -2,8 +2,9 @@
 @param ApiExamples examples
 <%-- The resource "Difference" in the documentation of the API: its members, its links and its examples. --%>
 <p>An occurrence of the text that changed between the two versions of a comparison. Its JSON Schema is
-  <a class="mono" href="/api/schemas/v1/difference.schema.json">difference.schema.json</a>. If the comparison has no
-  difference at the occurrence, the status is <span class="mono">404 Not Found</span>.</p>
+  <a class="mono" href="/api/schemas/v1/difference.schema.json">difference.schema.json</a>. The address of a deleted
+  difference has <span class="mono">deleted/</span> before the eId: the eId is that of the earlier text. If the comparison
+  has no such difference, the status is <span class="mono">404 Not Found</span>.</p>
 <h4 class="aspect">Members</h4>
 <dl class="api-members">
   <dt class="name">eId</dt>

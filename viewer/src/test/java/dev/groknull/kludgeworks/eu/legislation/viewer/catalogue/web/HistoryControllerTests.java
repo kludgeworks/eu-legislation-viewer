@@ -226,6 +226,7 @@ class HistoryControllerTests {
                     Map.of(),
                     Map.of(),
                     Set.of(),
+                    Map.of(),
                     Map.of()),
                 WITH_PHASED,
                 new TextTags(
@@ -233,6 +234,7 @@ class HistoryControllerTests {
                     Map.of(),
                     Map.of(),
                     Set.of(),
+                    Map.of(),
                     Map.of())));
 
     var page = page(AMENDING + "?on=2022-08-01");

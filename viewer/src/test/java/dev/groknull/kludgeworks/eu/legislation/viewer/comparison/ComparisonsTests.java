@@ -136,7 +136,7 @@ class ComparisonsTests {
             .filter(each -> each.eId().equals("anx"))
             .findFirst()
             .orElseThrow();
-    var whole = comparisons.difference(from, to, "anx").orElseThrow();
+    var whole = comparisons.difference(from, to, new DifferenceId(false, "anx")).orElseThrow();
 
     // The comparison has its opening and size, and the annex is a row of its own
     assertThat(annex.annexInserted()).isTrue();
@@ -154,7 +154,7 @@ class ComparisonsTests {
                 .query(Long.class)
                 .single())
         .isOne();
-    assertThat(comparisons.difference(from, to, "art_1")).isEmpty();
+    assertThat(comparisons.difference(from, to, new DifferenceId(false, "art_1"))).isEmpty();
   }
 
   /** Returns {@code text} without its occurrence {@code eId}. */

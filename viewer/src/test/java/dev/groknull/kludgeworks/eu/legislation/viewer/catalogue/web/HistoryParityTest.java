@@ -128,6 +128,7 @@ class HistoryParityTest {
                                             Map.of(),
                                             Map.of(),
                                             Set.of(),
+                                            Map.of(),
                                             Map.of()))))));
   }
 

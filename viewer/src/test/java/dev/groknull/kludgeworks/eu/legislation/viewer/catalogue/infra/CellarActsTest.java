@@ -1283,7 +1283,7 @@ class CellarActsTest {
 
   /** Returns the occurrences {@code eIds} of a text that tags none of them. */
   private static TextTags untagged(String... eIds) {
-    return new TextTags(List.of(eIds), Map.of(), Map.of(), Set.of(), Map.of());
+    return new TextTags(List.of(eIds), Map.of(), Map.of(), Set.of(), Map.of(), Map.of());
   }
 
   @Test

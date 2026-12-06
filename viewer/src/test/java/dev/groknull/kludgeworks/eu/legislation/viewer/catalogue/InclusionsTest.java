@@ -71,7 +71,7 @@ class InclusionsTest {
     for (var each : acts) {
       byAct.put(each, Set.of("art_10"));
     }
-    return new TextTags(List.of("art_10"), byAct, Map.of(), Set.of(acts), Map.of());
+    return new TextTags(List.of("art_10"), byAct, Map.of(), Set.of(acts), Map.of(), Map.of());
   }
 
   private static Version version(String date, ActIdentifier... integrates) {

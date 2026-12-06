@@ -173,32 +173,36 @@ public final class WhoMadeAChange {
   /**
    * If the sidenote names no act for a difference ({@link #noActNamed}), it names the first text
    * that has the change. That text is the later text of the first pair of neighbouring texts, after
-   * the earlier text and up to the later text, whose comparison has a difference at the occurrence.
-   * A pair whose texts are not both built is passed over.
+   * the earlier text and up to the later text, whose comparison has a difference with the same
+   * identity: a deletion of the occurrence, or another change of the occurrence of the later text
+   * ({@link DifferenceId}). A pair whose texts are not both built is passed over.
    *
    * @param timeline the versions of the act in the language
    * @param from the version of the earlier text
    * @param to the version of the later text
-   * @param eIds the eIds of the occurrences of the changes
-   * @param differing for a version, the eIds of the differences between the text of the version
-   *     before it and its own text, or empty if the two texts are not both built
-   * @return the version whose text first has each change, by the eId of its occurrence. A change
-   *     that no pair has is not in the result.
+   * @param changes the identities of the differences of the changes
+   * @param differing for a version, the identities of the differences between the text of the
+   *     version before it and its own text, or empty if the two texts are not both built
+   * @return the version whose text first has each change, by the identity of its difference. A
+   *     change that no pair has is not in the result.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "first-text-with-the-change")
-  public static Map<String, Version> firstTextWithTheChange(
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "first-text-with-the-change",
+      revision = 2)
+  public static Map<DifferenceId, Version> firstTextWithTheChange(
       Timeline timeline,
       Version from,
       Version to,
-      Set<String> eIds,
-      Function<Version, Optional<Set<String>>> differing) {
-    var found = new HashMap<String, Version>();
-    if (eIds.isEmpty()) {
+      Set<DifferenceId> changes,
+      Function<Version, Optional<Set<DifferenceId>>> differing) {
+    var found = new HashMap<DifferenceId, Version>();
+    if (changes.isEmpty()) {
       return found;
     }
     // The comparison itself is the only pair: each of its changes appears in the later text.
     if (timeline.predecessor(to).filter(from::equals).isPresent()) {
-      eIds.forEach(eId -> found.put(eId, to));
+      changes.forEach(change -> found.put(change, to));
       return found;
     }
     for (var version : timeline.versions()) {
@@ -207,9 +211,9 @@ public final class WhoMadeAChange {
       }
       differing.apply(version).stream()
           .flatMap(Set::stream)
-          .filter(eIds::contains)
-          .forEach(eId -> found.putIfAbsent(eId, version));
-      if (found.size() == eIds.size()) {
+          .filter(changes::contains)
+          .forEach(change -> found.putIfAbsent(change, version));
+      if (found.size() == changes.size()) {
         break;
       }
     }
@@ -272,9 +276,8 @@ public final class WhoMadeAChange {
             .anyMatch(eIds -> eIds.contains(difference.eId()));
     var inserted =
         keptDeletion
-            ? difference.tags().stream()
-                .filter(tag -> tag.modification() == Modification.INSERTED)
-                .map(tag -> firstIncluded.apply(new ActIdentifier(tag.act())))
+            ? later.insertedWhole(difference.eId()).stream()
+                .map(firstIncluded)
                 .filter(Objects::nonNull)
                 .min(Comparator.naturalOrder())
                 .orElse(null)

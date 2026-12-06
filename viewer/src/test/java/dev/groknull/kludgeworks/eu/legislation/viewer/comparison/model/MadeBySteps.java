@@ -17,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -137,15 +138,15 @@ public class MadeBySteps {
 
   @When("the reader asks where the change first appears")
   public void whereItAppears() {
-    var eId = Objects.requireNonNull(difference, "no difference given").eId();
+    var id = DifferenceId.of(Objects.requireNonNull(difference, "no difference given"));
     appeared =
         WhoMadeAChange.firstTextWithTheChange(
                 comparing.act().timeline(),
                 comparing.from(),
                 comparing.to(),
-                Set.of(eId),
+                Set.of(id),
                 this::differing)
-            .get(eId);
+            .get(id);
   }
 
   @Then("the sidenote names no act")
@@ -169,11 +170,11 @@ public class MadeBySteps {
   }
 
   /**
-   * Returns the eIds of the differences between the text of the version before {@code version} and
-   * its own text, or empty if the two texts are not both built. A text is built if the converter
-   * has its sample text, and if the scenario does not limit the built texts to others.
+   * Returns the identities of the differences between the text of the version before {@code
+   * version} and its own text, or empty if the two texts are not both built. A text is built if the
+   * converter has its sample text, and if the scenario does not limit the built texts to others.
    */
-  private Optional<Set<String>> differing(Version version) {
+  private Optional<Set<DifferenceId>> differing(Version version) {
     return comparing
         .act()
         .timeline()
@@ -184,7 +185,7 @@ public class MadeBySteps {
             Differ.differences(Comparing.text(before), Comparing.text(version))
                 .differences()
                 .stream()
-                .map(Difference::eId)
+                .map(DifferenceId::of)
                 .collect(Collectors.toSet()));
   }
 

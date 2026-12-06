@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
@@ -90,7 +91,7 @@ class ComparisonServiceTest {
           }
 
           @Override
-          public Optional<Element> whole(TextId from, TextId to, String eId) {
+          public Optional<Element> whole(TextId from, TextId to, DifferenceId id) {
             return Optional.empty();
           }
 
@@ -187,7 +188,7 @@ class ComparisonServiceTest {
     }
 
     @Override
-    public Optional<Element> whole(TextId from, TextId to, String eId) {
+    public Optional<Element> whole(TextId from, TextId to, DifferenceId id) {
       return Optional.empty();
     }
 

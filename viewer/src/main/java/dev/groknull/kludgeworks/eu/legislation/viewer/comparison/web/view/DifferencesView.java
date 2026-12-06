@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
@@ -566,7 +567,8 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
      * page}. An annex inserted whole loads from it when the reader opens it.
      */
     public String fragment(CompareAddress page) {
-      return page.difference(difference.eId());
+      var id = DifferenceId.of(difference);
+      return page.difference(id.eId(), id.deleted());
     }
 
     /**

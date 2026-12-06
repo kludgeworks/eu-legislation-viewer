@@ -239,6 +239,7 @@ Feature: Who made a change, and from when
       When the reader asks which acts made the differences that the data names no act for
       Then the sidenote names no act for any of them
 
+  @revision-2
   Rule: first-text-with-the-change · The first text that has a change of no named act
     The sidenote can name no act for a difference (no-act-named). It then names the first text
     that has the change, and the acts that this text consolidates. To find this text:
@@ -247,6 +248,10 @@ Feature: Who made a change, and from when
     3. Skip a pair if the viewer did not build both texts of the pair.
     4. Stop at the first pair whose comparison has the difference. Its later text is the first
        text that has the change.
+    A difference is the same if it has the same side and the same eId. A deleted difference is
+    at its eId in the earlier text. Each other difference is at its eId in the later text. Thus
+    the deletion of an occurrence is not the same difference as a live occurrence with the same
+    eId.
 
     Example: The later text follows the earlier text
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026

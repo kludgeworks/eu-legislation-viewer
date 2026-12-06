@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
@@ -163,7 +164,8 @@ class ApiComparisonController {
    *   <li>{@code item}: each difference, embedded, in the order of the later text, with who made it
    *       and from when each change applies. Each links to the difference whole.
    *   <li>{@code up}: the act.
-   *   <li>{@code av:difference}: a difference by the eId of its occurrence, a URI template.
+   *   <li>{@code av:difference}: a difference by its path ({@link DifferenceId#path}), a URI
+   *       template.
    * </ul>
    *
    * <p>Returns 404 if the dates are not the first days of two versions in the language, in order,
@@ -200,17 +202,18 @@ class ApiComparisonController {
   }
 
   /**
-   * Returns the difference of the comparison at the occurrence {@code eId}, with its occurrence
-   * whole and with its edits. Its eId is the rest of the path, for example {@code anx/pnt_1.2}.
-   * Returns 404 if the comparison has no difference there. It links to the comparison, {@code up},
-   * and to its JSON Schema, {@code describedby}.
+   * Returns the difference of the comparison that the rest of the path names, with its occurrence
+   * whole and with its edits. The rest of the path is the path of the difference ({@link
+   * DifferenceId#path}): the eId of its occurrence, for example {@code anx/pnt_1.2}, after {@code
+   * deleted/} for a deleted occurrence. Returns 404 if the comparison has no such difference. It
+   * links to the comparison, {@code up}, and to its JSON Schema, {@code describedby}.
    */
-  @GetMapping(COMPARISON + "/differences/{*eId}")
+  @GetMapping(COMPARISON + "/differences/{*difference}")
   RepresentationModel<?> difference(
       ApiComparisonAddress address,
-      @PathVariable("eId") String path,
+      @PathVariable("difference") String path,
       @RequestParam(required = false) @Nullable String amendingAct) {
-    var eId = path.substring(1);
+    var id = DifferenceId.ofPath(path.substring(1));
     var prepared = compared.prepared(ends(address, amendingAct));
     if (!(prepared.texts() instanceof Ends.Built built)) {
       throw Requests.notFound();
@@ -219,12 +222,12 @@ class ApiComparisonController {
         compared.attributed(prepared, day(address, prepared)).orElseThrow(Requests::notFound);
     var difference =
         attributed.each().stream()
-            .filter(each -> each.difference().eId().equals(eId))
+            .filter(each -> id.identifies(each.difference()))
             .findFirst()
             .orElseThrow(Requests::notFound);
     // The comparison keeps an annex inserted whole apart: the difference by itself has it whole.
     var whole =
-        comparisons.difference(built.before(), built.after(), eId).orElseThrow(Requests::notFound);
+        comparisons.difference(built.before(), built.after(), id).orElseThrow(Requests::notFound);
     return differenceAssembler.toModel(
         address, amendingAct, prepared, difference, whole, attributed.amended());
   }

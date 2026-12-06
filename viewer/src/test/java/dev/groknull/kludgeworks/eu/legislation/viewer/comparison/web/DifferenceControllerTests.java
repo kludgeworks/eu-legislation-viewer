@@ -10,16 +10,20 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.DifferVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
 import java.io.UnsupportedEncodingException;
+import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.jsoup.Jsoup;
@@ -88,7 +92,29 @@ class DifferenceControllerTests {
     var stale = "W/\"2026.11.5-1-7-" + DifferVersion.value() + "\"";
     mvc.get().uri(DIFFERENCE).header(HttpHeaders.IF_NONE_MATCH, stale).exchange();
 
-    verify(comparisons).difference(new TextId(1), new TextId(2), "art_1");
+    verify(comparisons).difference(new TextId(1), new TextId(2), new DifferenceId(false, "art_1"));
+  }
+
+  @Test
+  void asksForEachOfTwoDifferencesAtOneEIdByItsOwnIdentity() {
+    // As from 15 November 2015 to 1 January 2026: the later text keeps point 6.1.3, which
+    // 2019/103 deleted, and has the point 6.1.3 that 2022/1174 inserted.
+    when(texts.preparation(any(), any())).thenAnswer(asked -> built(asked.getArgument(1)));
+    var page =
+        CompareAddress.ofFragment(
+            ACT + "eng/compare/differences",
+            LocalDate.of(2026, 3, 22),
+            LocalDate.of(2026, 10, 1),
+            null,
+            null);
+
+    mvc.get().uri(URI.create(page.difference("anx/pnt_6.1.3", true))).exchange();
+    mvc.get().uri(URI.create(page.difference("anx/pnt_6.1.3", false))).exchange();
+
+    verify(comparisons)
+        .difference(new TextId(1), new TextId(2), new DifferenceId(true, "anx/pnt_6.1.3"));
+    verify(comparisons)
+        .difference(new TextId(1), new TextId(2), new DifferenceId(false, "anx/pnt_6.1.3"));
   }
 
   @Test
