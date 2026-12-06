@@ -10,6 +10,8 @@ import gg.jte.TemplateEngine;
 import gg.jte.TemplateOutput;
 import gg.jte.html.HtmlTemplateOutput;
 import gg.jte.html.OwaspHtmlTemplateOutput;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -291,6 +293,29 @@ public class LegalRenderer {
   public boolean has(Element element, String... names) {
     var named = Set.of(names);
     return element.children().stream().anyMatch(child -> named.contains(child.name()));
+  }
+
+  /**
+   * Returns the eIds of the outermost occurrences in {@code deletion}, a kept deletion, in the
+   * order of the text, separated by spaces. An eId has no space. Empty if it holds no occurrence:
+   * it is a kept deletion of words. For example, {@code art_2} for the deleted Article 2 of
+   * 2018/2019.
+   */
+  public String deletedOccurrences(Element deletion) {
+    var eIds = new ArrayList<String>();
+    outermost(deletion, eIds);
+    return String.join(" ", eIds);
+  }
+
+  private static void outermost(Element element, List<String> eIds) {
+    for (var child : element.children()) {
+      var eId = child.name().equals("occurrence") ? child.attribute("eId") : null;
+      if (eId != null) {
+        eIds.add(eId);
+      } else {
+        outermost(child, eIds);
+      }
+    }
   }
 
   private void render(Element element, @Nullable String parent, TemplateOutput out) {

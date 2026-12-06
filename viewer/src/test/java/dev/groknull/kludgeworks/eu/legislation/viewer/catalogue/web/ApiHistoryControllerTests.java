@@ -10,10 +10,16 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -128,6 +134,83 @@ class ApiHistoryControllerTests {
         .extractingPath("$._links.av:amending.href")
         .asString()
         .endsWith("/history/texts/eng/on/2021-06-01/amending/{amending}");
+  }
+
+  @Test
+  void linksTheHistoryOnADayToOneProvision() {
+    assertThat(mvc.get().uri("/api/acts/32015R1998/history/texts/eng/on/2021-06-01"))
+        .hasStatusOk()
+        .bodyJson()
+        .extractingPath("$._links.av:provision.href")
+        .asString()
+        .endsWith("/history/texts/eng/on/2021-06-01/provisions/{+provision}");
+  }
+
+  @Test
+  void givesTheHistoryOfADeletedProvisionThatTheTextKeepsByItsPath() {
+    built();
+
+    var history =
+        assertThat(
+                mvc.get()
+                    .uri(
+                        "/api/acts/32015R1998/history/texts/eng/on/2021-06-01/provisions/deleted/anx/pnt_6.1.3"))
+            .hasStatusOk()
+            .bodyJson();
+    history.extractingPath("$.provision").isEqualTo("deleted/anx/pnt_6.1.3");
+    history.extractingPath("$..act.celex").asArray().contains("32019R0103");
+    history
+        .extractingPath("$._links.self.href")
+        .asString()
+        .endsWith("/history/texts/eng/on/2021-06-01/provisions/deleted/anx/pnt_6.1.3");
+    history
+        .extractingPath("$._links.up.href")
+        .asString()
+        .endsWith("/history/texts/eng/on/2021-06-01");
+  }
+
+  @Test
+  void answersNotFoundForAProvisionThatTheTextDoesNotHave() {
+    built();
+
+    assertThat(
+            mvc.get()
+                .uri("/api/acts/32015R1998/history/texts/eng/on/2021-06-01/provisions/deleted/anx"))
+        .hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(
+            mvc.get()
+                .uri(
+                    "/api/acts/32015R1998/history/texts/eng/on/2021-06-01/provisions/anx/pnt_6.1.3"))
+        .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void answersNotFoundForTheHistoryOfAProvisionWhileTheTextIsNotBuilt() {
+    assertThat(mvc.get().uri("/api/acts/32015R1998/history/texts/eng/on/2021-06-01/provisions/anx"))
+        .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  /**
+   * Makes each text of the act built, with the tags of a text that keeps point 6.1.3 of the annex,
+   * deleted by 2019/103, and has no live point 6.1.3.
+   */
+  private void built() {
+    var deleting = new ActIdentifier("32019R0103");
+    var text =
+        new TextTags(
+            List.of("anx", "anx/pnt_6", "anx/pnt_6.1", "anx/pnt_6.1.3"),
+            Map.of(),
+            Map.of(deleting, Set.of("anx/pnt_6.1.3")),
+            Set.of(deleting),
+            Map.of(),
+            Map.of(),
+            Set.of());
+    when(texts.preparation(any(), any()))
+        .thenAnswer(asked -> ControllerTesting.preparing(asked.getArgument(1)));
+    when(texts.tags(any()))
+        .thenReturn(
+            OneActCellar.ACT.timeline().versions().stream()
+                .collect(Collectors.toMap(Function.identity(), _ -> text)));
   }
 
   @Test

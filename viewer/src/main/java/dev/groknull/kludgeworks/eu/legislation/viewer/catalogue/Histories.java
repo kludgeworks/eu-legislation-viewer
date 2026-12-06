@@ -52,23 +52,26 @@ public interface Histories {
   ActOverTime overTime(Act act, Language language);
 
   /**
-   * Returns the history of the occurrence {@code occurrence} of the text of {@code reading}, on
-   * {@code day}. Empty if the text is not built, or if it does not have the occurrence.
-   *
-   * @param texts the tags of the built texts in the language, by version
+   * Returns the history of the provision {@code provision} of the text of {@code act} on {@code
+   * day}, in {@code language}, on that day. Empty on a day before the act, if the text is not
+   * built, or if it does not have the provision.
    */
   Optional<ProvisionOnADay> provision(
-      ActOverTime overTime,
-      Version reading,
-      String occurrence,
-      LocalDate day,
-      Map<Version, TextTags> texts);
+      Act act, Language language, LocalDate day, ProvisionId provision);
 
   /**
-   * Returns the occurrences of the text of {@code reading} that have a history to show, by their
-   * eIds. Empty if the text is not built.
+   * Returns the history of the provision {@code provision} of the text of the act with the CELEX
+   * number {@code act} on {@code day}, as {@link #provision(Act, Language, LocalDate, ProvisionId)}
+   * does.
    */
-  List<String> provisionsWithAHistory(
+  Optional<ProvisionOnADay> provision(
+      ActIdentifier act, Language language, LocalDate day, ProvisionId provision);
+
+  /**
+   * Returns the provisions of the text of {@code reading} that have a history to show. Empty if the
+   * text is not built.
+   */
+  List<ProvisionId> provisionsWithAHistory(
       ActOverTime overTime, Version reading, Map<Version, TextTags> texts);
 
   /**

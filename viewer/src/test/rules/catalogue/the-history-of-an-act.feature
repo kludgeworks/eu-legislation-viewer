@@ -172,7 +172,7 @@ Feature: The history of an act
       Given the act 2018/1862 as Cellar has it
       Then the other acts of the first version with 2022/1190 are none
 
-  @revision-3
+  @revision-4
   Rule: the-history-of-a-provision · The acts that changed one provision
     A change at the occurrence of the provision is a change of the provision. So is a change at a
     part of it that the text does not number, and a change at an occurrence that holds the
@@ -188,6 +188,19 @@ Feature: The history of an act
     act deleted, and that the text keeps, is not a part of the provision around it. Its act did not
     change a provision with the same number. This is also true where Cellar names the change of
     that act at that number.
+
+    A deleted provision that the text keeps has a history of its own. A change that Cellar
+    annotates at its number is in the history of the deleted provision if one of these conditions
+    is true:
+    - The text has only the deleted provision at that number.
+    - The act of the change deleted the provision.
+    Each other change at that number is in the history of the provision of the text. Thus a change
+    is not in the two histories. The act that the tag of the kept deletion names deleted the
+    provision. Cellar can annotate no change of that act at the deleted provision. Then the change
+    of that act at the provision that holds it gives the day of the deletion.
+
+    The title of the act also has a history. It is each change that Cellar annotates at the title
+    of the act, and each act that the text tags in the title.
 
     Example: The changes of a provision and of the occurrence that holds it
       Given the act 767/2008 as Cellar has it
@@ -246,6 +259,31 @@ Feature: The history of an act
       And Cellar names a change of 2019/103 at annex point 6.1.3
       And in the text of 22 March 2026, the acts that changed annex point 6.1.3 are, newest first, 2022/1174
       And in the text of 22 March 2026, 2019/103 did not change annex
+      And in the text of 22 March 2026, the acts that changed the deleted annex point 6.1.3 are, newest first, 2019/103
+      And 2019/103 changed it at annex point 6.1.3
+
+    Example: A deleted article that the text keeps, and no article with its number
+      Given the act 2018/2019 as Cellar has it
+      And the viewer builds its texts where the converter has a sample
+      Then the text of 23 June 2025 keeps article 2, deleted by 2019/2072
+      And the text of 23 June 2025 has only the deleted article 2
+      And in the text of 23 June 2025, the acts that changed the deleted article 2 are, newest first, 2019/2072
+      And 2019/2072 changed it at article 2
+
+    Example: A deleted provision with no change of its act at it
+      Given the act 767/2008 as Cellar has it
+      And the viewer builds its texts where the converter has a sample
+      Then the text of 12 October 2025 keeps article 4 point 1 point (b), deleted by 810/2009
+      And in the text of 12 October 2025, the acts that changed the deleted article 4 point 1 point (b) are, newest first, 810/2009
+      And the text tags it with 810/2009, which deleted it, and Cellar names no change of that act there
+      And the deletion applies from 5 April 2010, the day of the change of 810/2009 at article 4.1
+
+    Example: The title of the act
+      Given the act Directive 2013/36 as Cellar has it
+      And the viewer builds its texts where the converter has a sample
+      Then the text of 11 January 2026 tags the title of the act with Directive 2019/2034
+      And in the text of 11 January 2026, the acts that changed the title of the act are, newest first, Directive 2019/2034
+      And Directive 2019/2034 changed it at title
 
   @revision-2
   Rule: a-provision-the-data-names-no-act-for · A provision that the data names no act for

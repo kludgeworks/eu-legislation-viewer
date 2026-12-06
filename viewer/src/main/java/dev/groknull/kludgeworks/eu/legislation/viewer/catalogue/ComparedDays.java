@@ -47,7 +47,9 @@ public record ComparedDays(
     if (text == null || occurrence == null) {
       return new ComparedDays(overTime, between, null);
     }
-    var provision = ProvisionOnADay.of(overTime, to, occurrence, text, toDay, texts);
+    var provision =
+        ProvisionOnADay.of(
+            overTime, to, new ProvisionId.Occurrence(occurrence), text, toDay, texts);
     return new ComparedDays(
         overTime,
         TheHistoryOfAnAct.actsOfAProvisionBetweenTwoDays(provision.history(), between).reversed(),

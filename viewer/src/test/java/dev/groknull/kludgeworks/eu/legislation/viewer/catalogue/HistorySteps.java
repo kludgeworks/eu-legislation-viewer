@@ -30,7 +30,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class HistorySteps {
   private final TheAct the;
-  private ProvisionHistory history = new ProvisionHistory("", List.of(), List.of());
+  private ProvisionHistory history =
+      new ProvisionHistory(new ProvisionId.Title(), List.of(), List.of(), List.of());
+  private @Nullable LocalDate historyDay;
   private @Nullable LocalDate from;
   private @Nullable LocalDate to;
 
@@ -219,6 +221,66 @@ public class HistorySteps {
     assertThat(history.acts()).containsExactlyElementsOf(acts);
   }
 
+  @Then("in the text of {day}, the acts that changed the deleted {place} are, newest first, {acts}")
+  public void historyOfADeletedProvision(LocalDate day, Place place, List<ActIdentifier> acts) {
+    history = historyOf(day, new ProvisionId.Deleted(occurrence(day, place)));
+    assertThat(history.acts()).containsExactlyElementsOf(acts);
+  }
+
+  @Then(
+      "in the text of {day}, the acts that changed the title of the act are, newest first, {acts}")
+  public void historyOfTheTitle(LocalDate day, List<ActIdentifier> acts) {
+    history = historyOf(day, new ProvisionId.Title());
+    assertThat(history.acts()).containsExactlyElementsOf(acts);
+  }
+
+  @Then("in the text of {day}, the title of the act has no history")
+  public void noHistoryOfTheTitle(LocalDate day) {
+    assertThat(historyOf(day, new ProvisionId.Title()).acts()).isEmpty();
+  }
+
+  @Then("the text of {day} has only the deleted {place}")
+  public void noLive(LocalDate day, Place place) {
+    assertThat(text(day).live(occurrence(day, place))).isFalse();
+  }
+
+  @Then("the text of {day} tags the title of the act with {act}")
+  public void tagsTheTitle(LocalDate day, ActIdentifier act) {
+    assertThat(text(day).title()).contains(act);
+  }
+
+  @Then(
+      "the text tags it with {act}, which deleted it, and Cellar names no change of that act there")
+  public void deletedBy(ActIdentifier act) {
+    assertThat(history.deletions()).anyMatch(each -> each.act().equals(act));
+    assertThat(history.changes()).noneMatch(each -> each.act().equals(act));
+  }
+
+  @Then("the deletion applies from {day}, the day of the change of {act} at {place}")
+  public void deletionAppliesFrom(LocalDate from, ActIdentifier act, Place place) {
+    var day = Objects.requireNonNull(historyDay, "No history of a provision");
+    var deletion =
+        history.deletions().stream()
+            .filter(each -> each.act().equals(act))
+            .findFirst()
+            .orElseThrow(() -> new AssertionError(act.cited() + " deleted no provision here"));
+    assertThat(deletion.around())
+        .anyMatch(each -> each.place().words().equals(place.words()) && from.equals(each.from()));
+    var onTheDay =
+        ProvisionOnADay.of(
+            the.overTime(Language.ENG),
+            version(day),
+            history.provision(),
+            text(day),
+            day,
+            the.texts());
+    assertThat(onTheDay.deletions())
+        .filteredOn(each -> each.act().equals(act))
+        .singleElement()
+        .extracting(ProvisionOnADay.Deletion::appliesFrom)
+        .isEqualTo(from);
+  }
+
   @Then("in the text of {day}, the acts that changed {place} include {act}")
   public void historyIncludes(LocalDate day, Place place, ActIdentifier act) {
     history = historyOf(day, place);
@@ -363,10 +425,16 @@ public class HistorySteps {
 
   /** Returns the history of the provision that {@code place} names in the text of {@code day}. */
   private ProvisionHistory historyOf(LocalDate day, Place place) {
+    return historyOf(day, new ProvisionId.Occurrence(occurrence(day, place)));
+  }
+
+  /** Returns the history of {@code provision} in the text of {@code day}. */
+  private ProvisionHistory historyOf(LocalDate day, ProvisionId provision) {
+    historyDay = day;
     return TheHistoryOfAnAct.historyOfAProvision(
         the.act(),
         Language.ENG,
-        occurrence(day, place),
+        provision,
         text(day),
         TheHistoryOfAnAct.orderOfTheAmendingActs(the.act(), Language.ENG));
   }

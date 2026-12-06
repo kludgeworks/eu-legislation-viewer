@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -43,7 +44,7 @@ class ProvisionViewTest {
         ProvisionOnADay.of(
             ActOverTime.of(AVSEC, Language.ENG),
             READING,
-            occurrence,
+            new ProvisionId.Occurrence(occurrence),
             Objects.requireNonNull(texts.get(READING)),
             TODAY,
             texts),
@@ -57,7 +58,8 @@ class ProvisionViewTest {
             POINT,
             Map.of(
                 READING,
-                new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of())));
+                new TextTags(
+                    OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
 
     assertThat(said(view.heading())).startsWith("History of ").doesNotContain("this provision");
     assertThat(said(view.count())).endsWith(" amending acts changed it");
@@ -80,7 +82,8 @@ class ProvisionViewTest {
             POINT,
             Map.of(
                 READING,
-                new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of())));
+                new TextTags(
+                    OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
 
     assertThat(view.compare())
         .startsWith("/eli/reg_impl/2015/1998/eng/compare?from=2016-02-29&to=2026-10-01")
@@ -95,17 +98,24 @@ class ProvisionViewTest {
             ProvisionOnADay.of(
                 ActOverTime.of(AVSEC, Language.ENG),
                 READING,
-                POINT,
+                new ProvisionId.Occurrence(POINT),
                 Objects.requireNonNull(
                     Map.of(
                             READING,
                             new TextTags(
-                                OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of()))
+                                OCCURRENCES,
+                                Map.of(),
+                                Map.of(),
+                                Set.of(),
+                                Map.of(),
+                                Map.of(),
+                                Set.of()))
                         .get(READING)),
                 day,
                 Map.of(
                     READING,
-                    new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of()))),
+                    new TextTags(
+                        OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of()))),
             TODAY);
 
     var oldest =
@@ -132,7 +142,8 @@ class ProvisionViewTest {
                     Map.of(),
                     Set.of(tagged),
                     Map.of(),
-                    Map.of())));
+                    Map.of(),
+                    Set.of())));
 
     assertThat(said(view.heading())).isEqualTo("History of this provision");
     assertThat(said(view.count())).isEqualTo("1 amending act changed it");
@@ -154,13 +165,14 @@ class ProvisionViewTest {
                 Map.of(),
                 Set.of(tagged),
                 Map.of(),
-                Map.of()));
+                Map.of(),
+                Set.of()));
     var view =
         ProvisionView.of(
             ProvisionOnADay.of(
                 ActOverTime.of(AVSEC, Language.ENG),
                 READING,
-                ARTICLE,
+                new ProvisionId.Occurrence(ARTICLE),
                 Objects.requireNonNull(texts.get(READING)),
                 READING.date(),
                 texts),
@@ -182,9 +194,16 @@ class ProvisionViewTest {
             Map.of(
                 first,
                 new TextTags(
-                    OCCURRENCES.subList(0, 5), Map.of(), Map.of(), Set.of(), Map.of(), Map.of()),
+                    OCCURRENCES.subList(0, 5),
+                    Map.of(),
+                    Map.of(),
+                    Set.of(),
+                    Map.of(),
+                    Map.of(),
+                    Set.of()),
                 READING,
-                new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of())));
+                new TextTags(
+                    OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
 
     assertThat(view.lines()).isEmpty();
     assertThat(view.count()).isNull();
@@ -209,11 +228,123 @@ class ProvisionViewTest {
             Map.of(
                 first,
                 new TextTags(
-                    OCCURRENCES.subList(0, 5), Map.of(), Map.of(), Set.of(), Map.of(), Map.of()),
+                    OCCURRENCES.subList(0, 5),
+                    Map.of(),
+                    Map.of(),
+                    Set.of(),
+                    Map.of(),
+                    Map.of(),
+                    Set.of()),
                 READING,
-                new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of())));
+                new TextTags(
+                    OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
 
-    assertThat(occurrences).contains(POINT, ARTICLE);
+    assertThat(occurrences)
+        .contains(new ProvisionId.Occurrence(POINT), new ProvisionId.Occurrence(ARTICLE));
+  }
+
+  /**
+   * Returns the history of {@code provision} on {@code day} in the text of {@code act} on that day,
+   * whose only built text is {@code text}. The act is recorded.
+   */
+  private static ProvisionView history(
+      String celex, LocalDate day, ProvisionId provision, TextTags text) {
+    var act = RecordedActs.act(new ActIdentifier(celex));
+    var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
+    return ProvisionView.of(
+        ProvisionOnADay.of(
+            ActOverTime.of(act, Language.ENG),
+            reading,
+            provision,
+            text,
+            day,
+            Map.of(reading, text)),
+        TODAY);
+  }
+
+  @Test
+  void aDeletedArticleThatTheTextKeepsHasTheChangeOfTheActThatRepealedIt() {
+    var repealing = new ActIdentifier("32019R2072");
+    var view =
+        history(
+            "32018R2019",
+            LocalDate.of(2025, 6, 23),
+            new ProvisionId.Deleted("art_2"),
+            new TextTags(
+                List.of("art_1", "art_2", "art_3"),
+                Map.of(),
+                Map.of(repealing, Set.of("art_2")),
+                Set.of(repealing),
+                Map.of(),
+                Map.of(),
+                Set.of()));
+
+    assertThat(said(view.heading())).isEqualToIgnoringCase("History of Article 2");
+    assertThat(said(view.count())).isEqualTo("1 amending act changed it");
+    assertThat(view.lines())
+        .singleElement()
+        .satisfies(line -> {
+          assertThat(line.act()).isEqualTo("2019/2072");
+          assertThat(said(line.words())).isEqualTo("repealed it.");
+          assertThat(said(line.statement())).startsWith("Applied from 14 December 2019");
+          assertThat(line.change()).contains("#at-AR_2");
+        });
+    assertThat(view.compare()).isNull();
+  }
+
+  @Test
+  void aDeletedPointWithNoChangeOfItsActAtItHasTheDayOfTheChangeAtThePointThatHoldsIt() {
+    var deleting = new ActIdentifier("32009R0810");
+    var view =
+        history(
+            "32008R0767",
+            LocalDate.of(2025, 10, 12),
+            new ProvisionId.Deleted("art_4/pnt_1/pnt_b"),
+            new TextTags(
+                List.of("art_4", "art_4/pnt_1", "art_4/pnt_1/pnt_a", "art_4/pnt_1/pnt_b"),
+                Map.of(),
+                Map.of(deleting, Set.of("art_4/pnt_1/pnt_b")),
+                Set.of(deleting),
+                Map.of(),
+                Map.of(),
+                Set.of()));
+
+    assertThat(view.lines())
+        .singleElement()
+        .satisfies(line -> {
+          assertThat(line.act()).endsWith(" 810/2009");
+          assertThat(said(line.words())).isEqualTo("deleted it.");
+          assertThat(said(line.statement())).startsWith("Applied from 5 April 2010");
+          assertThat(line.change()).isNull();
+        });
+  }
+
+  @Test
+  void theTitleHasTheChangeOfTheActThatReplacedIt() {
+    var replacing = new ActIdentifier("32019L2034");
+    var view =
+        history(
+            "32013L0036",
+            LocalDate.of(2026, 1, 11),
+            new ProvisionId.Title(),
+            new TextTags(
+                List.of("art_1"),
+                Map.of(),
+                Map.of(),
+                Set.of(replacing),
+                Map.of(),
+                Map.of(),
+                Set.of(replacing)));
+
+    assertThat(said(view.heading())).isEqualTo("History of the title");
+    assertThat(view.lines())
+        .singleElement()
+        .satisfies(line -> {
+          assertThat(line.act()).isEqualTo("2019/2034");
+          assertThat(said(line.words())).isEqualTo("replaced it.");
+          assertThat(line.change()).endsWith("#at-TIT");
+        });
+    assertThat(view.compare()).isNull();
   }
 
   /** Returns {@code message} as the English bundle says it, or null for no message. */

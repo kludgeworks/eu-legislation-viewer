@@ -56,6 +56,7 @@ final class ApiActTesting {
     AmendmentsModelAssembler.class,
     HistoryModelAssembler.class,
     AmendingHistoryModelAssembler.class,
+    ProvisionHistoryModelAssembler.class,
     OverTimeModelAssembler.class,
     LawModelAssembler.class,
     PreparationModelAssembler.class,

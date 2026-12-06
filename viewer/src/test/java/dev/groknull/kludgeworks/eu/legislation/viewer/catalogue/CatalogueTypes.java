@@ -34,10 +34,11 @@ public class CatalogueTypes {
 
   /**
    * Acts, as the rules cite them, separated by commas. For example, "Corrigendum 2 to 2015/1998,
-   * 2015/2426".
+   * 2015/2426", or "Directive 2019/2034".
    */
   @ParameterType(
-      "(?:Corrigendum \\d+ to )?\\d{1,4}/\\d{1,4}(?:, (?:Corrigendum \\d+ to )?\\d{1,4}/\\d{1,4})*")
+      "(?:Corrigendum \\d+ to |Directive |Decision )?\\d{1,4}/\\d{1,4}"
+          + "(?:, (?:Corrigendum \\d+ to |Directive |Decision )?\\d{1,4}/\\d{1,4})*")
   public List<ActIdentifier> acts(String cited) {
     return Arrays.stream(cited.split(", ")).map(Cited::act).toList();
   }

@@ -113,6 +113,15 @@ public record Location(String code) {
   }
 
   /**
+   * Returns whether it is the title of the act: the code {@code TIT} alone. {@code TIT} with a
+   * number is a title of the act's divisions, for example {@code TIT III}. A {@code TIT} after
+   * other codes is the title of a provision, for example {@code AR 78 TIT}.
+   */
+  public boolean isTheTitle() {
+    return tokens().equals(List.of("TIT"));
+  }
+
+  /**
    * Returns its codes and numbers. Codes that Cellar runs together are split. For example, {@code
    * AR 11.5} becomes {@code AR 11 PA 5}.
    */
