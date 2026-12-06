@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView.Branch;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView.Row;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
@@ -80,6 +81,34 @@ class OutlineViewTest {
     var general = find(MARCH_TO_OCTOBER.entries(), "8.1.1 Security controls — general provisions");
     assertThat(general.count()).isZero();
     assertThat(general.href()).isNull();
+  }
+
+  /**
+   * 2022/1174 deleted Attachment 6-D and point 12.7.3 of the annex, and the text of 1 January 2026
+   * keeps them as kept deletions. Its outline does not list them, so their 14 differences count
+   * under the annex, where they stood.
+   */
+  @Test
+  void countsADeletionThatTheLaterTextKeepsUnderTheSectionWhereItStood() {
+    var later = text("06.02.1/02015R1998-20260101.xml");
+    var differences =
+        Differ.differences(text("05.59/02015R1998-20211231.xml"), later).differences();
+
+    assertThat(differences)
+        .filteredOn(difference ->
+            difference.eId().startsWith("anx/level_ATTACHMENT-6D")
+                || difference.eId().equals("anx/pnt_12.7.3"))
+        .hasSize(14)
+        .allSatisfy(difference -> assertThat(difference.section()).isEqualTo("anx"));
+    assertThat(
+            OutlineView.of(Outlines.of(later), differences).entries().stream()
+                .mapToInt(Branch::count)
+                .sum())
+        .isEqualTo(218);
+  }
+
+  private static Element text(String sample) {
+    return Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
   }
 
   /** The label and count of each branch with differences, depth first. */

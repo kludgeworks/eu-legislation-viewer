@@ -59,12 +59,13 @@ public interface Attributions {
     }
 
     /**
-     * Returns {@code difference}, a difference of the comparison, with who made it. A comparison
-     * has one difference for each occurrence, so the eId of its occurrence finds it.
+     * Returns {@code difference}, a difference of the comparison, with who made it. Its identity
+     * finds it ({@link DifferenceId}).
      */
     public Attributed of(Difference difference) {
+      var id = DifferenceId.of(difference);
       for (var attributed : each) {
-        if (attributed.difference().eId().equals(difference.eId())) {
+        if (id.identifies(attributed.difference())) {
           return attributed;
         }
       }

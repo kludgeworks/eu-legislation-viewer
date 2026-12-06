@@ -24,21 +24,25 @@ public interface Comparisons {
   Optional<Comparison> between(TextId from, TextId to);
 
   /**
-   * Returns the difference at {@code eId} in the comparison of {@code from} with {@code to}, with
-   * its occurrence whole. An annex inserted whole is in {@link #between} with only its opening,
-   * because the store keeps it apart. Returns none if there is no such difference.
+   * Returns the difference {@code id} in the comparison of {@code from} with {@code to}, with its
+   * occurrence whole. An annex inserted whole is in {@link #between} with only its opening, because
+   * the store keeps it apart. Returns none if there is no such difference.
    */
-  Optional<Difference> difference(TextId from, TextId to, String eId);
+  Optional<Difference> difference(TextId from, TextId to, DifferenceId id);
 
   /**
-   * Returns the version whose text first has each change of {@code eIds}, by the eId of its
-   * occurrence, from the kept comparisons of the neighbouring versions ({@link
+   * Returns the version whose text first has each change of {@code changes}, by the identity of its
+   * difference, from the kept comparisons of the neighbouring versions ({@link
    * WhoMadeAChange#firstTextWithTheChange}). The comparison of {@code from} with {@code to} has
    * these changes. {@code texts} are the texts of the versions, as their preparation has them: a
    * pair whose texts are not both ready is passed over.
    */
-  Map<String, Version> appeared(
-      Timeline timeline, Map<Version, Text> texts, Version from, Version to, Set<String> eIds);
+  Map<DifferenceId, Version> appeared(
+      Timeline timeline,
+      Map<Version, Text> texts,
+      Version from,
+      Version to,
+      Set<DifferenceId> changes);
 
   /**
    * Returns the compact table-diff summaries of each consecutive pair of built texts between {@code

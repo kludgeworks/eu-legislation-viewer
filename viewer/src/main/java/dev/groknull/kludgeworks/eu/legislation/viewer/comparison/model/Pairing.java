@@ -22,6 +22,10 @@ import org.jspecify.annotations.Nullable;
  * function of the two texts and the pairs so far, and gives the pairs that it finds. A stage pairs
  * only occurrences that pair with none yet.
  *
+ * <p>Before the stages, an occurrence of the earlier text can pair with a kept deletion of the
+ * later text ({@link HowTwoTextsPair#keptDeletionPairsFirst}). A kept deletion is not an
+ * occurrence, so that occurrence pairs with none, and no stage pairs it.
+ *
  * <ol>
  *   <li><b>Among siblings.</b> The occurrences in two occurrences that pair, then the occurrences
  *       in each of those pairs, to the innermost. Among siblings, the renumbered occurrences pair
@@ -36,25 +40,31 @@ import org.jspecify.annotations.Nullable;
  * again for them, until no stage finds a pair.
  */
 final class Pairing {
-  private static final Pairing NONE = new Pairing(Map.of(), Map.of());
-
   private final Map<String, Occurrence> earlierOf;
   private final Map<String, Occurrence> laterOf;
+  private final Set<String> withKeptDeletions;
 
-  private Pairing(Map<String, Occurrence> earlierOf, Map<String, Occurrence> laterOf) {
+  private Pairing(
+      Map<String, Occurrence> earlierOf,
+      Map<String, Occurrence> laterOf,
+      Set<String> withKeptDeletions) {
     this.earlierOf = earlierOf;
     this.laterOf = laterOf;
+    this.withKeptDeletions = withKeptDeletions;
   }
 
   /**
    * Pairs the occurrences of {@code after}, the later text, with the occurrences of {@code before}.
    */
   static Pairing of(Occurrences before, Occurrences after) {
-    var pairing = settled(before, after, NONE, amongSiblings(before, after, null));
+    var none =
+        new Pairing(Map.of(), Map.of(), HowTwoTextsPair.keptDeletionPairsFirst(before, after));
+    var pairing = settled(before, after, none, none.amongSiblings(before, after, null));
     for (var further = movedFurther(before, after, pairing);
         !further.isEmpty();
         further = movedFurther(before, after, pairing)) {
-      pairing = settled(before, after, pairing.with(further), within(before, after, further));
+      pairing =
+          settled(before, after, pairing.with(further), pairing.within(before, after, further));
     }
     return pairing;
   }
@@ -69,14 +79,14 @@ final class Pairing {
     var open = pairs;
     while (!open.isEmpty()) {
       var moved = movedIntoOrOutOf(before, after, found, open);
-      open = within(before, after, moved);
+      open = found.within(before, after, moved);
       found = found.with(moved).with(open.stream().map(Among::pair).toList());
     }
     return found;
   }
 
   /** Returns what stage 1 finds in each of {@code pairs}. */
-  private static List<Among> within(Occurrences before, Occurrences after, List<Pair> pairs) {
+  private List<Among> within(Occurrences before, Occurrences after, List<Pair> pairs) {
     var found = new ArrayList<Among>();
     for (var pair : pairs) {
       amongSiblings(before, after, pair, found);
@@ -95,7 +105,7 @@ final class Pairing {
       earlier.put(pair.is().eId(), pair.was());
       later.put(pair.was().eId(), pair.is());
     }
-    return new Pairing(earlier, later);
+    return new Pairing(earlier, later, withKeptDeletions);
   }
 
   /**
@@ -136,9 +146,12 @@ final class Pairing {
       later.add(pair.is().eId());
     }
 
-    /** Returns whether {@code occurrence} of the earlier text pairs. */
+    /**
+     * Returns whether {@code occurrence} of the earlier text pairs, with an occurrence or with a
+     * kept deletion.
+     */
     boolean pairsEarlier(Occurrence occurrence) {
-      return is(occurrence) != null || earlier.contains(occurrence.eId());
+      return paired(occurrence) || earlier.contains(occurrence.eId());
     }
 
     /** Returns whether {@code occurrence} of the later text pairs. */
@@ -148,24 +161,34 @@ final class Pairing {
   }
 
   /**
+   * Returns whether {@code earlier}, an occurrence of the earlier text, pairs with an occurrence or
+   * with a kept deletion.
+   */
+  private boolean paired(Occurrence earlier) {
+    return is(earlier) != null || withKeptDeletions.contains(earlier.eId());
+  }
+
+  /**
    * Stage 1. Pairs the occurrences in the two occurrences of {@code within}, and the occurrences in
    * each pair in turn. If {@code within} is null, pairs the outermost occurrences of the two texts.
-   * None of these occurrences pairs yet. Returns the pairs, the innermost first.
+   * None of these occurrences pairs yet. An occurrence of the earlier text that pairs with a kept
+   * deletion is not among them. Returns the pairs, the innermost first.
    */
-  private static List<Among> amongSiblings(
-      Occurrences before, Occurrences after, @Nullable Pair within) {
+  private List<Among> amongSiblings(Occurrences before, Occurrences after, @Nullable Pair within) {
     var found = new ArrayList<Among>();
     amongSiblings(before, after, within, found);
     return found;
   }
 
-  private static void amongSiblings(
+  private void amongSiblings(
       Occurrences before, Occurrences after, @Nullable Pair within, List<Among> found) {
     var was = within == null ? null : within.was();
     var is = within == null ? null : within.is();
     var siblings =
         new Siblings(
-            in(before, was),
+            in(before, was).stream()
+                .filter(occurrence -> !withKeptDeletions.contains(occurrence.eId()))
+                .toList(),
             in(after, is),
             was == null ? null : was.eId(),
             is == null ? null : is.eId());
@@ -319,7 +342,7 @@ final class Pairing {
   private Map<String, List<Occurrence>> alone(Occurrences occurrences, boolean earlier) {
     var found = new LinkedHashMap<String, List<Occurrence>>();
     for (var occurrence : occurrences.byEId().values()) {
-      if ((earlier ? is(occurrence) : was(occurrence)) == null) {
+      if (earlier ? !paired(occurrence) : was(occurrence) == null) {
         found.computeIfAbsent(segment(occurrence.eId()), each -> new ArrayList<>()).add(occurrence);
       }
     }

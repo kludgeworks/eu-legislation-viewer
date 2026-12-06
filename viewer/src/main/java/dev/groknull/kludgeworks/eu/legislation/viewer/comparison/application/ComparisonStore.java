@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonKept;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import java.util.List;
@@ -32,11 +33,11 @@ public interface ComparisonStore {
   }
 
   /**
-   * Returns the occurrence of the difference at {@code eId} in the comparison of {@code from} with
+   * Returns the occurrence of the difference {@code id} in the comparison of {@code from} with
    * {@code to} whole, as the view shows it, if the store keeps it apart. It keeps it apart if the
    * comparison has it cut down ({@link Difference#kept}).
    */
-  Optional<Element> whole(TextId from, TextId to, String eId);
+  Optional<Element> whole(TextId from, TextId to, DifferenceId id);
 
   /**
    * Keeps the comparison that the rules of {@code version} worked out, in place of one of another

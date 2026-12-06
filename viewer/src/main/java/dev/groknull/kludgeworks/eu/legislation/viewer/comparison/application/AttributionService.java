@@ -4,12 +4,14 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
@@ -57,7 +59,8 @@ class AttributionService implements Attributions {
     }
     var before = content.outline(earlier.text()).orElseGet(Outline::empty);
     var outline = content.outline(later.text()).orElseGet(Outline::empty);
-    var amended = act.amended(from, to, before.eIds(), outline.eIds(), language);
+    var laterTags = TextTags.of(outline);
+    var amended = act.amended(from, to, TextTags.of(before), laterTags, language);
     var anyTables = comparison.get().differences().stream().anyMatch(d -> !d.tables().isEmpty());
     var tableSteps =
         anyTables
@@ -72,14 +75,15 @@ class AttributionService implements Attributions {
               from,
               to,
               difference,
-              WhoMadeAChange.amendmentsAroundAndInside(amended, difference),
+              WhoMadeAChange.amendmentsAroundAndInside(
+                  amended, difference, laterTags, included, from, to),
               Attribution.removalsOf(amended, difference),
               tableSteps));
     }
     var unattributed =
         found.stream()
             .filter(each -> each.attribution().unattributed())
-            .map(each -> each.difference().eId())
+            .map(each -> DifferenceId.of(each.difference()))
             .collect(Collectors.toSet());
     var appeared =
         comparisons.appeared(versions.timeline(), preparation.texts(), from, to, unattributed);
@@ -89,8 +93,10 @@ class AttributionService implements Attributions {
             : laws.of(act, language, texts.tags(preparation)).changesThatDoNotApplyYet(to, day);
     var each = new ArrayList<Attributed>();
     for (var attributed : found) {
-      var eId = attributed.difference().eId();
-      var version = attributed.attribution().unattributed() ? appeared.get(eId) : null;
+      var version =
+          attributed.attribution().unattributed()
+              ? appeared.get(DifferenceId.of(attributed.difference()))
+              : null;
       var placed = version == null ? attributed : attributed.appearedIn(version, included);
       each.add(prospective == null ? placed : placed.notApplying(prospective));
     }

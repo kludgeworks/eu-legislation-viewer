@@ -70,6 +70,17 @@ public class PairingSteps {
         .isNull();
   }
 
+  @Then("{place} of the earlier text has no pair in the later text")
+  public void earlierPairsWithNone(Place was) {
+    var before = Occurrences.of(comparing.earlier());
+    var after = Occurrences.of(comparing.later());
+    assertThat(
+            Pairing.of(before, after)
+                .is(Objects.requireNonNull(before.get(Comparing.eId(was, before)))))
+        .as(was.words())
+        .isNull();
+  }
+
   @When("the reader looks at the difference at the {word} {place}")
   public void difference(String kind, Place place) {
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
@@ -77,10 +88,10 @@ public class PairingSteps {
     var eId = Comparing.eId(place, text);
     difference =
         Differ.differences(comparing.earlier(), comparing.later()).differences().stream()
-            .filter(each -> each.eId().equals(eId))
+            .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
-            .orElseThrow(() -> new AssertionError("No difference at " + place.words()));
-    assertThat(Objects.requireNonNull(difference).kind()).as(place.words()).isEqualTo(expected);
+            .orElseThrow(
+                () -> new AssertionError("No " + kind + " difference at " + place.words()));
   }
 
   @Then("the point has the same place in both texts")

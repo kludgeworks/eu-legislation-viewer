@@ -9,9 +9,33 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *
  * @param act the amending act, as its CELEX. For example, {@code 32017R0815}.
  * @param modification what the act did
- * @param whole true if the tag is on a whole occurrence: it is a {@code tag} child of the
- *     occurrence, or of a kept deletion that holds occurrences. False if the tag is on a part of an
- *     occurrence, for example a row, a paragraph without a number or some words.
+ * @param on the part of the occurrence that the tag is on
  */
 @ValueObject
-public record Tag(String act, Modification modification, boolean whole) {}
+public record Tag(String act, Modification modification, On on) {
+
+  /** Returns whether the tag is on a whole occurrence ({@link On#WHOLE}). */
+  public boolean whole() {
+    return on == On.WHOLE;
+  }
+
+  /** The part of an occurrence that a tag is on. */
+  public enum On {
+    /**
+     * The whole occurrence: the tag is a {@code tag} child of the occurrence, or of a kept deletion
+     * that holds occurrences. The act replaced, inserted or deleted the occurrence with all that is
+     * in it.
+     */
+    WHOLE,
+    /**
+     * A table of the occurrence: the table itself, a group of its rows, a row or a cell. A caption
+     * is not a part of the table here: it is words of the occurrence.
+     */
+    TABLE,
+    /**
+     * Another part of the occurrence that has no eId: a block, a paragraph without a number, some
+     * words, or a kept deletion of words.
+     */
+    PART
+  }
+}

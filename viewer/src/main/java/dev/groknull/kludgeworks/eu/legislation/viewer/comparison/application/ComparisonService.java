@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.DifferVersion;
@@ -91,13 +92,17 @@ class ComparisonService implements Comparisons {
   }
 
   @Override
-  public Map<String, Version> appeared(
-      Timeline timeline, Map<Version, Text> texts, Version from, Version to, Set<String> eIds) {
+  public Map<DifferenceId, Version> appeared(
+      Timeline timeline,
+      Map<Version, Text> texts,
+      Version from,
+      Version to,
+      Set<DifferenceId> changes) {
     return WhoMadeAChange.firstTextWithTheChange(
         timeline,
         from,
         to,
-        eIds,
+        changes,
         version ->
             timeline
                 .predecessor(version)
@@ -108,7 +113,7 @@ class ComparisonService implements Comparisons {
                         : Optional.empty())
                 .map(comparison ->
                     comparison.differences().stream()
-                        .map(Difference::eId)
+                        .map(DifferenceId::of)
                         .collect(Collectors.toSet())));
   }
 
@@ -144,13 +149,12 @@ class ComparisonService implements Comparisons {
   }
 
   @Override
-  public Optional<Difference> difference(TextId from, TextId to, String eId) {
+  public Optional<Difference> difference(TextId from, TextId to, DifferenceId id) {
     return between(from, to)
-        .flatMap(comparison ->
-            comparison.differences().stream().filter(each -> each.eId().equals(eId)).findFirst())
+        .flatMap(comparison -> comparison.differences().stream().filter(id::identifies).findFirst())
         .flatMap(difference ->
             comparisons
-                .whole(from, to, eId)
+                .whole(from, to, id)
                 .map(
                     whole -> DifferenceBuilder.builder(difference).shown(whole).whole(null).build())
                 // Not cut down, or an annex whose whole occurrence is lost

@@ -23,10 +23,18 @@ Feature: Who made a change, and from when
         | 21 May 2025   | amended      | 2025/920  |
       But the sidenote does not name 2019/413
 
-  @revision-4
+  @revision-5
   Rule: tags-of-an-occurrence · The tags of an occurrence
     An occurrence's tags are its own, each once and in order. An occurrence without tags takes
-    those of the nearest occurrence around it that has some.
+    the tags on the nearest occurrence around it that an act put in its form whole. That act
+    replaced or inserted the occurrence with all that is in it. The history of a provision uses
+    the same tags.
+
+    The own tags of an occurrence are the tags on it and on its parts that have no number. These
+    parts are its words, its paragraphs without a number, its tables, and the words that an act
+    deleted in it.
+    A deleted provision that the text keeps is not a part of the occurrence around it. Its tag
+    tells only which act deleted that provision (who-deleted-an-occurrence).
 
     The viewer finds the tags in this way for each occurrence whose tags it reads:
     - the occurrence of a difference
@@ -52,6 +60,19 @@ Feature: Who made a change, and from when
         | act       | modification | taken from |
         | 2017/815  | replaced     |            |
         | 2022/1174 | deleted      |            |
+
+    Example: A deleted point that the text keeps is not a part of the point around it
+      Given the consolidated version of 2015/1998 of 22 March 2026
+      When the reader asks for the tags of point 6.3.2.6 point (e)
+      Then the tags are
+        | act      | modification | taken from |
+        | 2017/815 | replaced     |            |
+      But the tags do not name 2022/1174
+
+    Example: Deleted points that the text keeps do not tag the paragraph around them
+      Given the consolidated version of Directive 2013/36 of 11 January 2026
+      When the reader asks for the tags of article 67 paragraph 1
+      Then there are no tags
 
     Example: A point without tags takes the tag of the point that an act replaced whole
       Given the consolidated version of 2015/1998 of 22 March 2026
@@ -218,6 +239,7 @@ Feature: Who made a change, and from when
       When the reader asks which acts made the differences that the data names no act for
       Then the sidenote names no act for any of them
 
+  @revision-2
   Rule: first-text-with-the-change · The first text that has a change of no named act
     The sidenote can name no act for a difference (no-act-named). It then names the first text
     that has the change, and the acts that this text consolidates. To find this text:
@@ -226,6 +248,10 @@ Feature: Who made a change, and from when
     3. Skip a pair if the viewer did not build both texts of the pair.
     4. Stop at the first pair whose comparison has the difference. Its later text is the first
        text that has the change.
+    A difference is the same if it has the same side and the same eId. A deleted difference is
+    at its eId in the earlier text. Each other difference is at its eId in the later text. Thus
+    the deletion of an occurrence is not the same difference as a live occurrence with the same
+    eId.
 
     Example: The later text follows the earlier text
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
@@ -252,7 +278,7 @@ Feature: Who made a change, and from when
       When the reader asks where the change first appears
       Then it first appears in the text of 22 March 2026, which consolidates 2026/449 and Corrigendum 1 to 2026/449
 
-  @revision-2
+  @revision-3
   Rule: amendments-around-and-inside · Amendments of the occurrences around and inside
     The amendments of an occurrence in Cellar include those of an occurrence around it. If the
     comparison shows the whole occurrence as inserted or deleted, they also include those of the
@@ -262,9 +288,14 @@ Feature: Who made a change, and from when
     A point can have a number under another point while the text keeps it beside that point. That
     point counts as in the other point.
 
+    A text can keep a deleted provision and have a live provision with the same number. If the
+    act of an amendment at that number deleted the kept provision, the amendment is an amendment
+    of the deleted provision. It is not an amendment of the live provision.
+
     In the same way, the line of an occurrence names only the acts that changed its own words. An
     act that changed only a cell or a row of its tables is on the line of that cell or row. An act
-    that changed both is on both lines.
+    that changed both is on both lines. A deleted provision that the text keeps is not a part of
+    the occurrence around it. The act that deleted it is not on the line of that occurrence.
 
     Example: A point takes the amendment of the point around it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
@@ -292,6 +323,14 @@ Feature: Who made a change, and from when
         | 15 March 2021 | inserted     | 2021/255 |
         | 1 April 2023  | amended      | 2023/566 |
 
+    Example: A live point does not take the deletion of a kept point with the same number
+      Given the comparison of the texts of 2015/1998 of 15 March 2021 and of 1 January 2026
+      And the difference at the inserted point 6.1.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of     | modification | acts      |
+        | 1 July 2022 | inserted     | 2022/1174 |
+
     Example: A changed point does not take the amendments of the points in it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
       And the difference at the changed point 12.0
@@ -300,6 +339,16 @@ Feature: Who made a change, and from when
         | text of          | modification | acts     |
         | 16 February 2020 | replaced     | 2020/111 |
       But the sidenote does not name 2019/103
+
+    Example: The line of a point does not name the act that deleted a point in it
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
+      And the difference at the changed point 6.3.2.6 point (e)
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of       | modification | acts                  |
+        | 7 June 2017   | replaced     | 2017/815              |
+        | 15 March 2021 | replaced     | 2019/413 and 2021/255 |
+      But the sidenote does not name 2022/1174
 
     Example: The line of a point does not name the act that changed only rows of its table
       Given the comparison of the texts of 692/2008 of 1 July 2013 and of 1 January 2016
@@ -313,6 +362,15 @@ Feature: Who made a change, and from when
       And row 8 shows these steps
         | text of        | modification | acts     |
         | 1 January 2016 | inserted     | 2016/427 |
+
+    @known-bug @ISS-326
+    Example: A record for the text of a chapter is not an amendment of a point in the chapter
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
+      And the difference at the changed point 4.0.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of         | modification | acts     |
+        | 1 February 2019 | replaced     | 2019/103 |
 
   Rule: corrigendum-corrects · A corrigendum corrects
     A difference that only corrigenda made is a correction, not an amendment. A difference that an
@@ -481,6 +539,28 @@ Feature: Who made a change, and from when
       Then the sidenote shows these steps
         | text of     | modification | acts     |
         | 7 June 2017 | deleted      | 2017/815 |
+
+    Example: A deleted point takes no amendment of a later point with the same number
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
+      And the difference at the deleted point 6.1.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of         | modification | acts     |
+        | 1 February 2019 | deleted      | 2019/103 |
+
+  Rule: live-provision-starts-at-its-insertion · A live provision starts at its insertion
+    A number can be the number of a deleted provision that the later text keeps, and of a live
+    provision after it. An act changes the live provision only from the act that inserted it. An
+    act that a text includes before the first text with the inserting act did not change the live
+    provision.
+
+    Example: A live point takes no amendment from before its insertion
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
+      And the difference at the inserted point 6.1.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of     | modification | acts      |
+        | 1 July 2022 | inserted     | 2022/1174 |
 
   Rule: the-same-cell-in-each-text · The same cell in each text
     A difference between two texts that are not consecutive can show a cell that changed in more

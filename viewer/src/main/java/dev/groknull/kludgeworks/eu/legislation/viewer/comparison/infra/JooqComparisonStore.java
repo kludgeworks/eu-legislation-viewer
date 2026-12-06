@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonKept;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -82,13 +83,14 @@ class JooqComparisonStore implements ComparisonStore {
   }
 
   @Override
-  public Optional<Element> whole(TextId from, TextId to, String eId) {
+  public Optional<Element> whole(TextId from, TextId to, DifferenceId id) {
     return db.select(TEXT_COMPARISON_WHOLE.SHOWN)
         .from(TEXT_COMPARISON_WHOLE)
         .where(
             TEXT_COMPARISON_WHOLE.FROM_TEXT.eq(from),
             TEXT_COMPARISON_WHOLE.TO_TEXT.eq(to),
-            TEXT_COMPARISON_WHOLE.E_ID.eq(eId))
+            TEXT_COMPARISON_WHOLE.DELETED.eq(id.deleted()),
+            TEXT_COMPARISON_WHOLE.E_ID.eq(id.eId()))
         .fetchOptional()
         .map(row -> json.readValue(row.value1(), Element.class));
   }
@@ -141,6 +143,7 @@ class JooqComparisonStore implements ComparisonStore {
       db.insertInto(TEXT_COMPARISON_WHOLE)
           .set(TEXT_COMPARISON_WHOLE.FROM_TEXT, stored.from())
           .set(TEXT_COMPARISON_WHOLE.TO_TEXT, stored.to())
+          .set(TEXT_COMPARISON_WHOLE.DELETED, DifferenceId.of(each).deleted())
           .set(TEXT_COMPARISON_WHOLE.E_ID, each.eId())
           .set(TEXT_COMPARISON_WHOLE.SHOWN, json.writeValueAsBytes(each.shown()))
           .execute();

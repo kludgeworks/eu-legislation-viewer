@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Alternatives;
@@ -174,8 +175,8 @@ public class ComparedTextService implements ComparedTexts {
             .amended(
                 built.earlier(),
                 built.later(),
-                content.outline(built.before()).orElseGet(Outline::empty).eIds(),
-                content.outline(built.after()).orElseGet(Outline::empty).eIds(),
+                TextTags.of(content.outline(built.before()).orElseGet(Outline::empty)),
+                TextTags.of(content.outline(built.after()).orElseGet(Outline::empty)),
                 ends.language()));
   }
 

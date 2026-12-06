@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.RowFolds;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView;
@@ -100,10 +101,11 @@ class DifferenceController {
 
   /**
    * Returns one difference of the comparison, the one at the occurrence {@code eId}, as the views
-   * show it. With {@code table} and {@code rows}, it returns only those rows of that table of the
-   * occurrence, as they read ({@link RowFolds}). The views load it when the reader opens an annex
-   * inserted whole or a fold of rows, so that a long comparison does not send them until they are
-   * asked for.
+   * show it. With {@code deleted}, it is the deleted occurrence at {@code eId} in the earlier text
+   * ({@link DifferenceId}). With {@code table} and {@code rows}, it returns only those rows of that
+   * table of the occurrence, as they read ({@link RowFolds}). The views load it when the reader
+   * opens an annex inserted whole or a fold of rows, so that a long comparison does not send them
+   * until they are asked for.
    *
    * <p>If the comparison is limited to the changes of one act, the difference is that of the act's
    * own comparison, as for the differences.
@@ -155,7 +157,12 @@ class DifferenceController {
       return templates.comparisonAnnexoutline(frame.words(), entry.entries(), page).render();
     }
     var difference =
-        comparisons.difference(pair.before(), pair.after(), eId).orElseThrow(Requests::notFound);
+        comparisons
+            .difference(
+                pair.before(),
+                pair.after(),
+                new DifferenceId(Boolean.TRUE.equals(asked.deleted()), eId))
+            .orElseThrow(Requests::notFound);
     var deleted = difference.kind() == Kind.DELETED;
     if (table == null && rows == null) {
       var html =
@@ -333,6 +340,8 @@ class DifferenceController {
    * @param to the first day of the later version
    * @param act the CELEX number of the act that the comparison is limited to, or null
    * @param eId the eId of the occurrence of the difference
+   * @param deleted true if the difference is a deleted occurrence, at {@code eId} in the earlier
+   *     text, or null. Otherwise it is at {@code eId} in the later text ({@link DifferenceId}).
    * @param table the number of the table whose rows the address asks for, or null
    * @param rows the rows of the table, or null. For example, {@code 10-40}.
    * @param outline true if the answer has the outline of the difference, or null
@@ -342,6 +351,7 @@ class DifferenceController {
       @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @Nullable String act,
       @NotNull String eId,
+      @Nullable Boolean deleted,
       @Nullable Integer table,
       @Nullable String rows,
       @Nullable Boolean outline) {}

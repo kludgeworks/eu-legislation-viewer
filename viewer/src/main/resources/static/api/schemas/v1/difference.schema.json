@@ -6,7 +6,7 @@
   "type": "object",
   "properties": {
     "_links": { "$ref": "text.schema.json#/$defs/links" },
-    "eId": { "type": "string", "description": "The eId of its occurrence." },
+    "eId": { "type": "string", "description": "The eId of its occurrence: in the earlier text for a deleted difference, else in the later text." },
     "kind": { "enum": ["inserted", "deleted", "changed"] },
     "occurrenceKind": { "type": "string", "description": "The kind of its occurrence. For example, article." },
     "num": { "type": "string", "description": "The label of its occurrence as printed. For example, (a). Empty if it has none." },

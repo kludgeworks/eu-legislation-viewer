@@ -461,8 +461,7 @@ public class HistorySteps {
   /** Returns Cellar's amendments that count between the two texts, at their occurrences. */
   private Amended amended() {
     return the.act()
-        .amended(
-            version(from()), version(to()), text(from()).eIds(), text(to()).eIds(), Language.ENG);
+        .amended(version(from()), version(to()), text(from()), text(to()), Language.ENG);
   }
 
   private LocalDate from() {

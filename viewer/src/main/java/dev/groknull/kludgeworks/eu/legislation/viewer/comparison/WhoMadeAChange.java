@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -21,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -53,26 +55,6 @@ public final class WhoMadeAChange {
   @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "only-acts-between-the-texts")
   public static boolean onlyActsBetweenTheTexts(boolean betweenTheTexts, boolean namedForAPart) {
     return betweenTheTexts || namedForAPart;
-  }
-
-  /**
-   * An occurrence's tags are its own, each once and in order. An occurrence without tags takes
-   * those of the nearest occurrence around it that has some. The viewer finds the tags in this way
-   * for the occurrence of a difference, and for a neighbour of a difference.
-   *
-   * @param itsOwn the tags on the own content of the occurrence
-   * @param ofTheOccurrencesAround the tags of each occurrence around it, the nearest first
-   */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 4)
-  public static List<Tag> tagsOfAnOccurrence(
-      List<Tag> itsOwn, List<List<Tag>> ofTheOccurrencesAround) {
-    if (!itsOwn.isEmpty()) {
-      return itsOwn;
-    }
-    return ofTheOccurrencesAround.stream()
-        .filter(tags -> !tags.isEmpty())
-        .findFirst()
-        .orElseGet(List::of);
   }
 
   /**
@@ -191,32 +173,36 @@ public final class WhoMadeAChange {
   /**
    * If the sidenote names no act for a difference ({@link #noActNamed}), it names the first text
    * that has the change. That text is the later text of the first pair of neighbouring texts, after
-   * the earlier text and up to the later text, whose comparison has a difference at the occurrence.
-   * A pair whose texts are not both built is passed over.
+   * the earlier text and up to the later text, whose comparison has a difference with the same
+   * identity: a deletion of the occurrence, or another change of the occurrence of the later text
+   * ({@link DifferenceId}). A pair whose texts are not both built is passed over.
    *
    * @param timeline the versions of the act in the language
    * @param from the version of the earlier text
    * @param to the version of the later text
-   * @param eIds the eIds of the occurrences of the changes
-   * @param differing for a version, the eIds of the differences between the text of the version
-   *     before it and its own text, or empty if the two texts are not both built
-   * @return the version whose text first has each change, by the eId of its occurrence. A change
-   *     that no pair has is not in the result.
+   * @param changes the identities of the differences of the changes
+   * @param differing for a version, the identities of the differences between the text of the
+   *     version before it and its own text, or empty if the two texts are not both built
+   * @return the version whose text first has each change, by the identity of its difference. A
+   *     change that no pair has is not in the result.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "first-text-with-the-change")
-  public static Map<String, Version> firstTextWithTheChange(
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "first-text-with-the-change",
+      revision = 2)
+  public static Map<DifferenceId, Version> firstTextWithTheChange(
       Timeline timeline,
       Version from,
       Version to,
-      Set<String> eIds,
-      Function<Version, Optional<Set<String>>> differing) {
-    var found = new HashMap<String, Version>();
-    if (eIds.isEmpty()) {
+      Set<DifferenceId> changes,
+      Function<Version, Optional<Set<DifferenceId>>> differing) {
+    var found = new HashMap<DifferenceId, Version>();
+    if (changes.isEmpty()) {
       return found;
     }
     // The comparison itself is the only pair: each of its changes appears in the later text.
     if (timeline.predecessor(to).filter(from::equals).isPresent()) {
-      eIds.forEach(eId -> found.put(eId, to));
+      changes.forEach(change -> found.put(change, to));
       return found;
     }
     for (var version : timeline.versions()) {
@@ -225,9 +211,9 @@ public final class WhoMadeAChange {
       }
       differing.apply(version).stream()
           .flatMap(Set::stream)
-          .filter(eIds::contains)
-          .forEach(eId -> found.putIfAbsent(eId, version));
-      if (found.size() == eIds.size()) {
+          .filter(changes::contains)
+          .forEach(change -> found.putIfAbsent(change, version));
+      if (found.size() == changes.size()) {
         break;
       }
     }
@@ -238,17 +224,98 @@ public final class WhoMadeAChange {
    * The amendments of an occurrence in Cellar include those of an occurrence around it. If the
    * comparison shows the whole occurrence as inserted or deleted, they also include those of the
    * occurrences in it. A point numbered under a point, which the text keeps beside it, counts as in
-   * it ({@link Amended#of}).
+   * it ({@link Amended#of}). An amendment at the number of a deleted provision that a text keeps,
+   * by the act that deleted it, is not an amendment of a live provision with the same number
+   * ({@link dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act#amended}).
+   *
+   * <p>{@code amended} has the amendments by eId. A deletion is at the occurrence of the earlier
+   * text, so the deletion of a kept provision is also at the eId of a live provision of the later
+   * text with the same number. The live provision does not take it. For example, Cellar names a
+   * deletion of 2019/103 at point 6.1.3 of the annex of 2015/1998. The text of 1 January 2026 keeps
+   * that point, deleted by 2019/103, before the point 6.1.3 that 2022/1174 inserted.
+   *
+   * <p>At such a number, an act that came before the live provision did not change it ({@link
+   * #liveProvisionStartsAtItsInsertion}).
    *
    * @param amended Cellar's amendments that count, by occurrence
    * @param difference the difference of the occurrence
+   * @param later the tags of the later text
+   * @param included the acts that each version includes
+   * @param from the version of the earlier text
+   * @param to the version of the later text
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "amendments-around-and-inside",
-      revision = 2)
-  public static List<Amendment> amendmentsAroundAndInside(Amended amended, Difference difference) {
-    return amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
+      revision = 3)
+  public static List<Amendment> amendmentsAroundAndInside(
+      Amended amended,
+      Difference difference,
+      TextTags later,
+      Inclusions included,
+      Version from,
+      Version to) {
+    var found = amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
+    if (difference.kind() == Kind.DELETED) {
+      return found;
+    }
+    var atTheNumber = amended.byOccurrence().getOrDefault(difference.eId(), List.of());
+    var texts =
+        included.timeline().versions().stream()
+            .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
+            .toList();
+    Function<ActIdentifier, @Nullable LocalDate> firstIncluded =
+        act ->
+            texts.stream()
+                .filter(v -> included.includes(v, act))
+                .findFirst()
+                .map(Version::date)
+                .orElse(null);
+    var keptDeletion =
+        later.deletedOccurrences().values().stream()
+            .anyMatch(eIds -> eIds.contains(difference.eId()));
+    var inserted =
+        keptDeletion
+            ? later.insertedWhole(difference.eId()).stream()
+                .map(firstIncluded)
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .orElse(null)
+            : null;
+    return found.stream()
+        .filter(each ->
+            !atTheNumber.contains(each)
+                || !later.deletedOccurrencesOf(each.act()).contains(difference.eId()))
+        .filter(
+            each -> liveProvisionStartsAtItsInsertion(firstIncluded.apply(each.act()), inserted))
+        .toList();
+  }
+
+  /**
+   * A number can be the number of a deleted provision that the later text keeps, and of a live
+   * provision after it. An act changes the live provision only from the act that inserted it. An
+   * act that a text includes before the first text with the inserting act changed the deleted
+   * provision, or the provisions around it, not the live provision. For example, the text of 1
+   * January 2026 of 2015/1998 keeps point 6.1.3, deleted by 2019/103, before the point 6.1.3 that
+   * 2022/1174 inserted. Cellar names 2019/413 at chapter 6, and the text of 15 March 2021 first
+   * includes 2019/413. The text of 1 July 2022 first includes 2022/1174. So 2019/413 did not change
+   * the live point 6.1.3.
+   *
+   * @param firstIncluded the date of the first text between the two texts that includes the act.
+   *     Null if none does.
+   * @param insertionFirstIncluded the same date for the act that inserted the live provision. Null
+   *     if the later text keeps no deleted provision with its number, or if no text between the two
+   *     texts includes an act that the tags of the provision name as inserting it.
+   * @return whether the act can have changed the live provision
+   */
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "live-provision-starts-at-its-insertion")
+  public static boolean liveProvisionStartsAtItsInsertion(
+      @Nullable LocalDate firstIncluded, @Nullable LocalDate insertionFirstIncluded) {
+    return insertionFirstIncluded == null
+        || firstIncluded == null
+        || !firstIncluded.isBefore(insertionFirstIncluded);
   }
 
   /**
@@ -487,14 +554,15 @@ public final class WhoMadeAChange {
    * Returns the tags of a cell or a row of a table. A cell or a row without tags of its own takes
    * the tags of the nearest part around it that has some: its row, its table, and then the
    * occurrence that holds the table. The tags of that occurrence are those of its words outside its
-   * tables, or else those of the nearest occurrence around it ({@link #tagsOfAnOccurrence}).
+   * tables, or else those of the nearest occurrence around it ({@link
+   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
    *
    * @param cell the tags in the cell
    * @param row the tags on its row
    * @param table the tags on its table
    * @param occurrence the tags of the occurrence that holds the table
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 4)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
   public static List<Difference.Tag> tagsOfACell(
       List<Difference.Tag> cell,
       List<Difference.Tag> row,
@@ -513,7 +581,7 @@ public final class WhoMadeAChange {
    * tagged cells has, where they all have the same. Cells with different tags give the row no tags
    * of its own: each of them has its own line.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 4)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
   public static List<Difference.Tag> tagsOfARow(Difference.TableRow row) {
     if (!row.tags().isEmpty()) {
       return row.tags();

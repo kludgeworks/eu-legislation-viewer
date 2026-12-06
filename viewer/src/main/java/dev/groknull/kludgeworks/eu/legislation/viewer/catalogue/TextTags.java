@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import java.util.HashMap;
@@ -27,19 +28,31 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *     deletions, by their eIds
  * @param named the acts that the text tags anywhere: at an occurrence, at a deleted occurrence, at
  *     its title or elsewhere
+ * @param takenFromAround the occurrences without tags of their own that take the tags of each act
+ *     from an occurrence around them ({@link
+ *     dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}), by their eIds
+ * @param insertedWhole the occurrences that each act inserted whole, by their eIds: a tag on the
+ *     occurrence itself, or a tag that it takes from an occurrence around it that the act inserted
+ *     whole. An occurrence takes a tag from around it only if it has no tags of its own. Thus an
+ *     occurrence with a tag of its own, in an occurrence that an act inserted whole, is not here
+ *     for that act. A tag of words that an act inserted in the occurrence is not one.
  */
 @ValueObject
 public record TextTags(
     List<String> eIds,
     Map<ActIdentifier, Set<String>> occurrences,
     Map<ActIdentifier, Set<String>> deletedOccurrences,
-    Set<ActIdentifier> named) {
+    Set<ActIdentifier> named,
+    Map<ActIdentifier, Set<String>> takenFromAround,
+    Map<ActIdentifier, Set<String>> insertedWhole) {
 
   public TextTags {
     eIds = List.copyOf(eIds);
     occurrences = copy(occurrences);
     deletedOccurrences = copy(deletedOccurrences);
     named = Set.copyOf(named);
+    takenFromAround = copy(takenFromAround);
+    insertedWhole = copy(insertedWhole);
   }
 
   /**
@@ -58,7 +71,28 @@ public record TextTags(
     var deletedOccurrences = byAct(tagging.deletedOccurrences());
     named.addAll(occurrences.keySet());
     named.addAll(deletedOccurrences.keySet());
-    return new TextTags(outline.eIds(), occurrences, deletedOccurrences, named);
+    var takenFromAround = new HashMap<ActIdentifier, Set<String>>();
+    var insertedWhole = new HashMap<ActIdentifier, Set<String>>();
+    for (var eId : outline.eIds()) {
+      var tags = tagging.tagsOf(eId);
+      tags.tags().stream()
+          .filter(tag -> tag.whole() && tag.modification() == Modification.INSERTED)
+          .map(Tag::act)
+          .filter(ActIdentifier::isCelex)
+          .forEach(act ->
+              insertedWhole.computeIfAbsent(new ActIdentifier(act), _ -> new HashSet<>()).add(eId));
+      if (tags.takenFrom() != null) {
+        tags.tags().stream()
+            .map(Tag::act)
+            .filter(ActIdentifier::isCelex)
+            .forEach(act ->
+                takenFromAround
+                    .computeIfAbsent(new ActIdentifier(act), _ -> new HashSet<>())
+                    .add(eId));
+      }
+    }
+    return new TextTags(
+        outline.eIds(), occurrences, deletedOccurrences, named, takenFromAround, insertedWhole);
   }
 
   /** Returns the eIds of the occurrences that {@code act} tags. */
@@ -83,12 +117,31 @@ public record TextTags(
     return places;
   }
 
-  /** Returns the acts that tag the occurrence {@code eId}. */
+  /** Returns the acts that tag the occurrence {@code eId} itself: its own tags. */
   public Set<ActIdentifier> tagging(String eId) {
-    return occurrences.entrySet().stream()
+    return acts(occurrences, eId);
+  }
+
+  /**
+   * Returns the acts of the tags of the occurrence {@code eId}: its own tags, else the tags that it
+   * takes from the nearest occurrence around it that an act put in its form whole ({@link
+   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
+   */
+  public Set<ActIdentifier> tagsOf(String eId) {
+    var own = tagging(eId);
+    return own.isEmpty() ? acts(takenFromAround, eId) : own;
+  }
+
+  private static Set<ActIdentifier> acts(Map<ActIdentifier, Set<String>> byAct, String eId) {
+    return byAct.entrySet().stream()
         .filter(each -> each.getValue().contains(eId))
         .map(Map.Entry::getKey)
         .collect(Collectors.toUnmodifiableSet());
+  }
+
+  /** Returns the acts that inserted the occurrence {@code eId} whole ({@link #insertedWhole}). */
+  public Set<ActIdentifier> insertedWhole(String eId) {
+    return acts(insertedWhole, eId);
   }
 
   /** Returns whether the text tags {@code act} anywhere. */

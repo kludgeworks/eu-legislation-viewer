@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * The feature "The neighbours of a difference": one function for each of its rules. A rule reads
  * facts and gives one new fact. It does not call another rule. A neighbour is an occurrence near a
  * difference that is the same in both texts. It has its tags as each occurrence does ({@link
- * WhoMadeAChange#tagsOfAnOccurrence}).
+ * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
  */
 public final class Neighbours {
 

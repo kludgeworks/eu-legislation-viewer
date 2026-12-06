@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceSummary;
@@ -50,7 +51,7 @@ class DifferenceModelAssembler {
             DifferenceSummary.of(ends.act(), attributed, amended),
             content.publicWording(whole.shown()),
             content.publicOccurrence(whole.shown())),
-        Link.of(ComparisonLinks.differenceHref(comparison, whole.eId())),
+        Link.of(ComparisonLinks.differenceHref(comparison, DifferenceId.of(whole))),
         comparison,
         ApiLinks.schema(DIFFERENCE_SCHEMA));
   }

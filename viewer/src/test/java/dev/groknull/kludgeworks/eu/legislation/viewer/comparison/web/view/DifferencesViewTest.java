@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
@@ -18,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -183,6 +185,29 @@ class DifferencesViewTest {
         .isEqualTo(DifferencesView.of(compared).passages());
   }
 
+  @Test
+  void givesEachOfTwoDifferencesAtOneEIdTheAddressOfItsOwnFragment() {
+    // From 15 November 2015 to 1 January 2026, the later text keeps point 6.1.3, which 2019/103
+    // deleted, and has the point 6.1.3 that 2022/1174 inserted.
+    var compared = Differ.differences(sample("32015R1998"), sample("02015R1998-20260101"));
+    var page =
+        CompareAddress.ofFragment(
+            "/eli/reg_impl/2015/1998/eng/compare/differences",
+            LocalDate.of(2015, 11, 15),
+            LocalDate.of(2026, 1, 1),
+            null,
+            null);
+
+    assertThat(compared.differences())
+        .filteredOn(difference -> difference.eId().equals("anx/pnt_6.1.3"))
+        .extracting(difference -> difference.kind() + " " + Shown.alone(difference).fragment(page))
+        .containsExactly(
+            "DELETED /eli/reg_impl/2015/1998/eng/compare/difference?from=2015-11-15&to=2026-01-01"
+                + "&eId=anx%2Fpnt_6.1.3&deleted=true",
+            "INSERTED /eli/reg_impl/2015/1998/eng/compare/difference?from=2015-11-15&to=2026-01-01"
+                + "&eId=anx%2Fpnt_6.1.3");
+  }
+
   private static String text(Message message) {
     return Words.in(Locale.UK).text(message);
   }
@@ -215,6 +240,16 @@ class DifferencesViewTest {
         compared.differences(),
         compared.closing(),
         compared.withoutPreamble());
+  }
+
+  /** The sample text {@code celex}, in whichever folder of the converter's samples it is. */
+  private static Element sample(String celex) {
+    var path =
+        LegalTexts.samples()
+            .filter(each -> each.endsWith("/" + celex + ".xml"))
+            .findFirst()
+            .orElseThrow();
+    return Decoder.element(Encoder.encode(LegalTexts.sample(path)));
   }
 
   private static Element text(String celex) {

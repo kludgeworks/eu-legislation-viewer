@@ -192,20 +192,22 @@ public record Act(
   /**
    * Returns Cellar's amendments of this act's provisions that count for two texts, placed at the
    * occurrences of the texts. The rule {@link TheHistoryOfAnAct#cellarsAmendmentsThatCount} tells
-   * which amendments count, and at which occurrences each is.
+   * which amendments count, and at which occurrences each is. An amendment at the number of a
+   * deleted provision that a text keeps, and of a live provision, is at the deleted provision, not
+   * at the live one ({@link TheHistoryOfAnAct#liveOccurrencesOfAChange}).
    *
    * @param from the version of the earlier text
    * @param to the version of the later text
-   * @param earlier the eIds of the earlier text's occurrences, in document order, with its kept
+   * @param earlier the tags of the earlier text, with the eIds of its occurrences and of its kept
    *     deletions
    * @param later the same for the later text
    * @param language the language of the two texts
    */
   public Amended amended(
-      Version from, Version to, List<String> earlier, List<String> later, Language language) {
+      Version from, Version to, TextTags earlier, TextTags later, Language language) {
     var between = integratedBetween(from, to);
-    var before = TextOccurrences.of(earlier);
-    var after = TextOccurrences.of(later);
+    var before = TextOccurrences.of(earlier.eIds());
+    var after = TextOccurrences.of(later.eIds());
     var byOccurrence = new LinkedHashMap<String, List<Amendment>>();
     var unplaced = 0;
     for (var amendment : amendments) {
@@ -215,8 +217,8 @@ public record Act(
               between.contains(amendment.act()),
               language,
               to.date(),
-              amendment.location().in(before).orElse(null),
-              amendment.location().in(after).orElse(null));
+              live(amendment, before, earlier),
+              live(amendment, after, later));
       if (counts.isEmpty()) {
         continue;
       }
@@ -228,6 +230,22 @@ public record Act(
       }
     }
     return new Amended(byOccurrence, unplaced);
+  }
+
+  /**
+   * Returns where the location of {@code amendment} is in a text, without the live provisions that
+   * share the number of a deleted provision that the amendment is at. Null if the text does not
+   * have the location.
+   */
+  private static Location.@Nullable Found live(
+      Amendment amendment, TextOccurrences occurrences, TextTags text) {
+    return amendment
+        .location()
+        .in(occurrences)
+        .map(found ->
+            new Location.Found(
+                TheHistoryOfAnAct.liveOccurrencesOfAChange(amendment, found, text), found.within()))
+        .orElse(null);
   }
 
   /**

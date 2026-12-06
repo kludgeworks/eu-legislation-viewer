@@ -20,6 +20,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -67,7 +68,7 @@ class AttributionServiceTest {
         .thenReturn(
             Optional.of(new Comparison(EARLIER, LATER, List.of(NAMED, UNNAMED), List.of(), null)));
     when(comparisons.appeared(any(), any(), any(), any(), any()))
-        .thenReturn(Map.of(UNNAMED.eId(), TO));
+        .thenReturn(Map.of(DifferenceId.of(UNNAMED), TO));
 
     var compared = service.of(AVSEC, versions(built()), FROM, TO, null).orElseThrow();
 
@@ -81,6 +82,61 @@ class AttributionServiceTest {
     assertThat(appeared.version()).isEqualTo(TO);
     assertThat(appeared.consolidates()).isEqualTo(LISTED.of(TO));
     assertThat(compared.each()).extracting(each -> each.notApplying()).containsOnlyNulls();
+  }
+
+  @Test
+  void findsWhoMadeEachOfTwoDifferencesAtOneEIdApart() {
+    // From 15 November 2015 to 1 January 2026, the later text keeps point 6.1.3, which 2019/103
+    // deleted, and has the point 6.1.3 that 2022/1174 inserted.
+    var from = version("32015R1998");
+    var to = version("02015R1998-20260101");
+    var deleted =
+        of(
+            "anx/pnt_6.1.3",
+            Kind.DELETED,
+            List.of(new Tag("32019R0103", Modification.DELETED, null)));
+    var inserted =
+        of(
+            "anx/pnt_6.1.3",
+            Kind.INSERTED,
+            List.of(new Tag("32022R1174", Modification.INSERTED, null)));
+    when(comparisons.between(EARLIER, LATER))
+        .thenReturn(
+            Optional.of(
+                new Comparison(EARLIER, LATER, List.of(deleted, inserted), List.of(), null)));
+
+    var compared = service.of(AVSEC, versions(built(from, to)), from, to, null).orElseThrow();
+
+    assertThat(compared.of(deleted).difference()).isSameAs(deleted);
+    assertThat(compared.of(deleted).attribution().acts())
+        .containsExactly(new ActIdentifier("32019R0103"));
+    assertThat(compared.of(inserted).difference()).isSameAs(inserted);
+    assertThat(compared.of(inserted).attribution().acts())
+        .containsExactly(new ActIdentifier("32022R1174"));
+  }
+
+  @Test
+  void findsWhereEachOfTwoUnnamedChangesAtOneEIdFirstAppears() {
+    var from = version("32015R1998");
+    var to = version("02015R1998-20260101");
+    var deleted = of("anx/pnt_6.1.3", Kind.DELETED, List.of());
+    var inserted = of("anx/pnt_6.1.3", Kind.INSERTED, List.of());
+    var deletedIn = version("02015R1998-20190201");
+    var insertedIn = version("02015R1998-20220701");
+    when(comparisons.between(EARLIER, LATER))
+        .thenReturn(
+            Optional.of(
+                new Comparison(EARLIER, LATER, List.of(deleted, inserted), List.of(), null)));
+    when(comparisons.appeared(any(), any(), any(), any(), any()))
+        .thenReturn(
+            Map.of(DifferenceId.of(deleted), deletedIn, DifferenceId.of(inserted), insertedIn));
+
+    var compared = service.of(AVSEC, versions(built(from, to)), from, to, null).orElseThrow();
+
+    assertThat(Objects.requireNonNull(compared.of(deleted).appeared()).version())
+        .isEqualTo(deletedIn);
+    assertThat(Objects.requireNonNull(compared.of(inserted).appeared()).version())
+        .isEqualTo(insertedIn);
   }
 
   @Test
@@ -98,12 +154,17 @@ class AttributionServiceTest {
 
   /** The preparation of 2015/1998 with its texts built: From as text 1, To as text 2. */
   private static Preparation built() {
+    return built(FROM, TO);
+  }
+
+  /** The preparation of 2015/1998 with its texts built: {@code from} as text 1, {@code to} as 2. */
+  private static Preparation built(Version from, Version to) {
     var built = new LinkedHashMap<Version, Text>();
     for (var version : AVSEC.timeline().versions()) {
       built.put(
           version,
           new Text.Ready(
-              version.equals(FROM) ? EARLIER : version.equals(TO) ? LATER : new TextId(9)));
+              version.equals(from) ? EARLIER : version.equals(to) ? LATER : new TextId(9)));
     }
     return preparation(built);
   }
@@ -114,9 +175,14 @@ class AttributionServiceTest {
   }
 
   private static Difference changed(String eId, Tag tag) {
+    return of(eId, Kind.CHANGED, List.of(tag));
+  }
+
+  /** A difference at {@code eId}, of {@code kind}, with the tags {@code tags}. */
+  private static Difference of(String eId, Kind kind, List<Tag> tags) {
     return new Difference(
         eId,
-        Kind.CHANGED,
+        kind,
         new Sibling(eId, "point", ""),
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,
@@ -126,7 +192,7 @@ class AttributionServiceTest {
         null,
         null,
         List.of(),
-        List.of(tag),
+        tags,
         List.of(),
         null,
         null);

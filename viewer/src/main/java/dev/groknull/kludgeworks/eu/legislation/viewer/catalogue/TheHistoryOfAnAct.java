@@ -207,11 +207,12 @@ public final class TheHistoryOfAnAct {
    * newest act is first.
    *
    * <p>The tags of the provision are those that {@link
-   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging} gives it: the tags on it and on
-   * its parts that the text does not number, words that an act deleted in it among them. A
-   * provision that an act deleted, and that the text keeps, is not a part of the provision around
-   * it. Its act did not change a provision with the same number ({@link
-   * #liveOccurrencesOfAChange}).
+   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf} gives it, as a
+   * comparison does: the tags on it and on its parts that the text does not number, words that an
+   * act deleted in it among them. A provision without tags of its own takes the tags on the nearest
+   * provision around it that an act replaced or inserted whole. A provision that an act deleted,
+   * and that the text keeps, is not a part of the provision around it. Its act did not change a
+   * provision with the same number ({@link #liveOccurrencesOfAChange}).
    *
    * @param occurrence the provision, as an occurrence of {@code text}
    * @param text the tags of the text that the reader reads
@@ -220,7 +221,7 @@ public final class TheHistoryOfAnAct {
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-history-of-a-provision",
-      revision = 2)
+      revision = 3)
   public static ProvisionHistory historyOfAProvision(
       Act act,
       Language language,
@@ -246,7 +247,7 @@ public final class TheHistoryOfAnAct {
             .toList();
     var named = changes.stream().map(Amendment::act).collect(Collectors.toUnmodifiableSet());
     var tagging =
-        text.tagging(occurrence).stream()
+        text.tagsOf(occurrence).stream()
             .filter(each -> !each.equals(act.id()) && !named.contains(each))
             .sorted(newestFirst)
             .toList();
@@ -271,7 +272,11 @@ public final class TheHistoryOfAnAct {
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-history-of-a-provision",
-      revision = 2)
+      revision = 3)
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "amendments-around-and-inside",
+      revision = 3)
   public static List<String> liveOccurrencesOfAChange(
       Amendment change, Found found, TextTags text) {
     var deleted = text.deletedOccurrencesOf(change.act());

@@ -44,7 +44,10 @@
   <dt class="name">up</dt>
   <dd class="meaning">The act.</dd>
   <dt class="name">av:difference</dt>
-  <dd class="meaning">A <a href="#difference">difference</a>, by the eId of its occurrence. A template with one variable,
-    <span class="mono">eId</span>.</dd>
+  <dd class="meaning">A <a href="#difference">difference</a>, by its path. A template with one variable,
+    <span class="mono">difference</span>: the eId of the occurrence, for example <span class="mono">anx/pnt_6.1.3</span>.
+    For a deleted occurrence, <span class="mono">deleted/</span> comes before the eId, for example
+    <span class="mono">deleted/anx/pnt_6.1.3</span>. The later text can keep a deleted occurrence and have a live occurrence
+    with the same eId: these are two differences.</dd>
 </dl>
 @template.site.apiExample(example = examples.of("comparisons/comparison"))
