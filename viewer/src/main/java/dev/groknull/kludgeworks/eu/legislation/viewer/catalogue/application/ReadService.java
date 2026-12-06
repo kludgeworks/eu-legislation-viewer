@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Reading;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Readings;
@@ -106,15 +107,8 @@ public class ReadService implements Readings {
 
   @Override
   public Optional<ProvisionOnADay> provision(
-      Eli eli, Language language, LocalDate day, String occurrence) {
-    var act = CataloguedActs.act(lookups, eli);
-    if (act.timeline().startsAfter(day)) {
-      return Optional.empty();
-    }
-    var tags = texts.tags(texts.preparation(act, language));
-    return laws.versionOn(act, day, language)
-        .flatMap(version ->
-            histories.provision(histories.overTime(act, language), version, occurrence, day, tags));
+      Eli eli, Language language, LocalDate day, ProvisionId provision) {
+    return histories.provision(CataloguedActs.act(lookups, eli), language, day, provision);
   }
 
   @Override

@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -18,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param overTime what the rules tell of the act for each day
  * @param reading the version whose text has the provision
- * @param occurrence the eId of the occurrence of the text that is the provision
+ * @param provision the provision in the text
  * @param day the day
  * @param history the acts that changed the provision
  * @param name the name of the provision, as a change of it names it. For example, "Article 6(2)".
@@ -26,6 +27,8 @@ import org.jspecify.annotations.Nullable;
  * @param changes each change that Cellar annotates at the provision, newest act first
  * @param tagging each act that the text tags the provision with and that has no change, newest
  *     first
+ * @param deletions each act that deleted a deleted provision that the text keeps and that has no
+ *     change at it, newest first
  * @param firstText the first built text that has the provision. Null if no built text has it.
  * @param integrating the first version that integrates each amending act of the history, in date
  *     order
@@ -33,18 +36,20 @@ import org.jspecify.annotations.Nullable;
 public record ProvisionOnADay(
     ActOverTime overTime,
     Version reading,
-    String occurrence,
+    ProvisionId provision,
     LocalDate day,
     ProvisionHistory history,
     @Nullable String name,
     List<Change> changes,
     List<Tagging> tagging,
+    List<Deletion> deletions,
     @Nullable Version firstText,
     List<Version> integrating) {
 
   public ProvisionOnADay {
     changes = List.copyOf(changes);
     tagging = List.copyOf(tagging);
+    deletions = List.copyOf(deletions);
     integrating = List.copyOf(integrating);
   }
 
@@ -77,7 +82,23 @@ public record ProvisionOnADay(
       @Nullable Applying whole) {}
 
   /**
-   * Returns the history of the occurrence {@code occurrence} of {@code text}, the text of {@code
+   * An act that deleted a deleted provision that the text keeps, on the day, where Cellar has no
+   * change of the act at the provision. Its day is the day of the changes of the act at the
+   * provisions that hold the deleted provision.
+   *
+   * @param act the act
+   * @param appliesFrom the day from which the deletion applies. Null if the data gives no one day.
+   * @param state the state of the deletion on the day
+   * @param whole when the act applies as a whole. Null if Cellar has no dates of it.
+   */
+  public record Deletion(
+      ActIdentifier act,
+      @Nullable LocalDate appliesFrom,
+      LegalState state,
+      @Nullable Applying whole) {}
+
+  /**
+   * Returns the history of the provision {@code provision} of {@code text}, the text of {@code
    * reading}, a version of the act of {@code overTime}, on {@code day}.
    *
    * @param texts the tags of the built texts in the language, by version
@@ -85,7 +106,7 @@ public record ProvisionOnADay(
   public static ProvisionOnADay of(
       ActOverTime overTime,
       Version reading,
-      String occurrence,
+      ProvisionId provision,
       TextTags text,
       LocalDate day,
       Map<Version, TextTags> texts) {
@@ -95,20 +116,21 @@ public record ProvisionOnADay(
         TheHistoryOfAnAct.historyOfAProvision(
             act,
             language,
-            occurrence,
+            provision,
             text,
             TheHistoryOfAnAct.orderOfTheAmendingActs(act, language));
-    var changes = new ArrayList<Change>();
-    for (var change : history.changes()) {
-      var dated = DatedAct.of(act, change.act());
-      var days = ActDates.days(change);
-      changes.add(
-          new Change(
-              change,
-              act.dates().changeAppliesFrom(change.act(), days).orElse(null),
-              dated.state(days).on(day),
-              dated.applying(Set.of()).orElse(null)));
-    }
+    var changes =
+        history.changes().stream()
+            .map(change -> {
+              var dated = DatedAct.of(act, change.act());
+              var days = ActDates.days(change);
+              return new Change(
+                  change,
+                  act.dates().changeAppliesFrom(change.act(), days).orElse(null),
+                  dated.state(days).on(day),
+                  dated.applying(Set.of()).orElse(null));
+            })
+            .toList();
     var tagging =
         history.tagging().stream()
             .map(each -> {
@@ -120,16 +142,35 @@ public record ProvisionOnADay(
                   dated.applying(Set.of()).orElse(null));
             })
             .toList();
+    var deletions =
+        history.deletions().stream()
+            .map(each -> {
+              var dated = DatedAct.of(act, each.act());
+              var days =
+                  each.around().stream()
+                      .flatMap(change -> ActDates.days(change).stream())
+                      .collect(Collectors.toUnmodifiableSet());
+              return new Deletion(
+                  each.act(),
+                  act.dates().changeAppliesFrom(each.act(), days).orElse(null),
+                  dated.state(days).on(day),
+                  dated.applying(Set.of()).orElse(null));
+            })
+            .toList();
     return new ProvisionOnADay(
         overTime,
         reading,
-        occurrence,
+        provision,
         day,
         history,
-        name(history, occurrence, text),
+        name(history, provision, text),
         changes,
         tagging,
-        TheHistoryOfAnAct.firstTextWithTheProvision(act, language, occurrence, texts).orElse(null),
+        deletions,
+        provision instanceof ProvisionId.Occurrence(var occurrence)
+            ? TheHistoryOfAnAct.firstTextWithTheProvision(act, language, occurrence, texts)
+                .orElse(null)
+            : null,
         history.acts().stream()
             .filter(each -> !each.corrigendum())
             .flatMap(each ->
@@ -141,21 +182,30 @@ public record ProvisionOnADay(
   }
 
   /**
-   * Returns the occurrences of the text of {@code reading} that have a history to show, by their
-   * eIds: the occurrences with a change of their own, and the occurrences that the data names no
-   * act for. Empty if the text of {@code reading} is not built.
+   * Returns the provisions of the text of {@code reading} that have a history to show: the live
+   * occurrences with a change of their own, the occurrences that the data names no act for, and the
+   * title of the act if it has a history. Empty if the text of {@code reading} is not built.
    */
-  public static List<String> withAHistory(
+  public static List<ProvisionId> withAHistory(
       Act act, Language language, Version reading, Map<Version, TextTags> texts) {
     var text = texts.get(reading);
     if (text == null) {
       return List.of();
     }
-    var occurrences =
-        new ArrayList<>(TheHistoryOfAnAct.changedOccurrences(act, text, language).keySet());
-    occurrences.addAll(
-        TheHistoryOfAnAct.aProvisionTheDataNamesNoActFor(act, language, reading, texts));
-    return occurrences;
+    var provisions = new ArrayList<ProvisionId>();
+    TheHistoryOfAnAct.changedOccurrences(act, text, language).keySet().stream()
+        .filter(text::live)
+        .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
+    TheHistoryOfAnAct.aProvisionTheDataNamesNoActFor(act, language, reading, texts)
+        .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
+    var title = new ProvisionId.Title();
+    if (!TheHistoryOfAnAct.historyOfAProvision(
+            act, language, title, text, TheHistoryOfAnAct.orderOfTheAmendingActs(act, language))
+        .acts()
+        .isEmpty()) {
+      provisions.add(title);
+    }
+    return provisions;
   }
 
   /** Returns the amending acts of the history, without its corrigenda. The newest is first. */
@@ -163,17 +213,31 @@ public record ProvisionOnADay(
     return history.acts().stream().filter(each -> !each.corrigendum()).toList();
   }
 
-  private static @Nullable String name(ProvisionHistory history, String occurrence, TextTags text) {
+  /**
+   * Returns the name of {@code provision}, as a change at it names it. Each change in the history
+   * of the title is at the title, so the first change names it.
+   */
+  private static @Nullable String name(
+      ProvisionHistory history, ProvisionId provision, TextTags text) {
     return history.changes().stream()
         .filter(change ->
-            change
-                .location()
-                .in(text.eIds())
-                .filter(found -> !found.within() && found.eIds().equals(List.of(occurrence)))
-                .isPresent())
+            switch (provision) {
+              case ProvisionId.Occurrence(var eId) -> isAt(change, eId, text);
+              case ProvisionId.Deleted(var eId) -> isAt(change, eId, text);
+              case ProvisionId.Title _ -> true;
+            })
         .map(change -> change.place().words())
         .filter(each -> !each.isEmpty())
         .findFirst()
         .orElse(null);
+  }
+
+  /** Returns whether Cellar annotates {@code change} at the occurrence {@code eId} itself. */
+  private static boolean isAt(Amendment change, String eId, TextTags text) {
+    return change
+        .location()
+        .in(text.eIds())
+        .filter(found -> !found.within() && found.eIds().equals(List.of(eId)))
+        .isPresent();
   }
 }

@@ -31,11 +31,12 @@ public interface Readings {
   FirstPage first(Eli act, Language language, @Nullable LocalDate on);
 
   /**
-   * Returns the history of the occurrence {@code occurrence} of the text that the reader gets on
+   * Returns the history of the provision {@code provision} of the text that the reader gets on
    * {@code day}. Empty on a day before the act, if the text is not built, or if it does not have
-   * the occurrence.
+   * the provision.
    */
-  Optional<ProvisionOnADay> provision(Eli act, Language language, LocalDate day, String occurrence);
+  Optional<ProvisionOnADay> provision(
+      Eli act, Language language, LocalDate day, ProvisionId provision);
 
   /** Tries again to build the texts of the act that failed where a new try may help. */
   void retry(Eli act, Language language);

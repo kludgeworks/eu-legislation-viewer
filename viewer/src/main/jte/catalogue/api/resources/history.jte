@@ -139,6 +139,10 @@
   <dd class="meaning">One amending act in the history on the day, with each of its changes. A template with one variable,
     <span class="mono">amending</span>: the CELEX number of the amending act. For example,
     <span class="mono">32019R0103</span>. The history of two days does not have this link.</dd>
+  <dt class="name" id="provision">av:provision</dt>
+  <dd class="meaning">The history of one provision of the text of the day. A template with one variable,
+    <span class="mono">provision</span>: the path of the provision. For example, <span class="mono">art_6/par_2</span>.
+    The history of two days does not have this link.</dd>
 </dl>
 @template.site.apiExample(example = examples.of("act/history-on"))
 <h4 class="aspect">The history of two days</h4>
@@ -204,3 +208,57 @@
   <dd class="meaning">The corrigenda of the amending act, as the corrigenda of the act above.</dd>
 </dl>
 @template.site.apiExample(example = examples.of("act/history-amending"))
+<h4 class="aspect">The history of one provision on a day</h4>
+<p>The acts that changed one provision of the text of the day, each with the state of its change on the day. It links
+  to the history on the day, <span class="mono">up</span>. It gives each fact that the history of the provision on the
+  Read page shows. The path of the provision is one of these:</p>
+<ul>
+  <li>The eId of a provision of the text. For example, <span class="mono">art_6/par_2</span>.</li>
+  <li><span class="mono">deleted/</span> and the eId of a deleted provision that the text keeps. For example,
+    <span class="mono">deleted/anx/pnt_6.1.3</span>. The text can also have a provision with the same eId that an act
+    inserted after the deletion. Each of the two has its own history, and a change is not in the two histories.</li>
+  <li><span class="mono">title</span>: the title of the act.</li>
+</ul>
+<p>A path that the text of the day does not have answers 404. A text that is not prepared answers 404.</p>
+<dl class="api-members">
+  <dt class="name">day</dt>
+  <dd class="meaning">The day asked.</dd>
+  <dt class="name">provision</dt>
+  <dd class="meaning">The path of the provision.</dd>
+  <dt class="name">text</dt>
+  <dd class="meaning">The date of the version whose text has the provision.</dd>
+  <dt class="name">name</dt>
+  <dd class="meaning">The provision, as a change of it names it. For example, <span class="mono">article 6 paragraph 2</span>.
+    Null if no change names it.</dd>
+  <dt class="name">changes</dt>
+  <dd class="meaning">
+    <p>Each change that Cellar annotates at the provision, newest act first. Each has:</p>
+    <dl class="api-members">
+      <dt class="name">act</dt>
+      <dd class="meaning">How the act that made it is cited and where it was published, with the members of
+        <span class="mono">act</span> above.</dd>
+      <dt class="name">place, location, role, from, until</dt>
+      <dd class="meaning">As the members of a change of an amending act.</dd>
+      <dt class="name">appliesFrom, state</dt>
+      <dd class="meaning">As the members of a change of an amending act.</dd>
+      <dt class="name">applying</dt>
+      <dd class="meaning">When its act applies, as the member of an amending act in the history on a day.</dd>
+    </dl>
+  </dd>
+  <dt class="name">deletedBy</dt>
+  <dd class="meaning">For a deleted provision that the text keeps: each act that deleted it, where Cellar has no change
+    of that act at it, newest first. The tag of the kept deletion names the act. Each has <span class="mono">act</span>,
+    <span class="mono">appliesFrom</span>, <span class="mono">state</span> and <span class="mono">applying</span>, as a
+    change has them. The day is from the change of the act at the provision that holds the deleted provision. Empty
+    for any other provision.</dd>
+  <dt class="name">tagged</dt>
+  <dd class="meaning">Each act that the text tags the provision with, and that has no change in
+    <span class="mono">changes</span>, newest first. The data does not say what it did. Each has the members of a
+    deletion.</dd>
+  <dt class="name">firstText</dt>
+  <dd class="meaning">The date of the first prepared text that has the provision, where the data names no act for it.
+    Null if the data names an act.</dd>
+  <dt class="name">integrating</dt>
+  <dd class="meaning">The date of the first version with each amending act of the history, in their order.</dd>
+</dl>
+@template.site.apiExample(example = examples.of("act/history-provision"))

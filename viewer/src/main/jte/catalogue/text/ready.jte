@@ -10,9 +10,11 @@
      The tags are in the text, which the content module renders without the act. The
      hidden list holds, for each amending act, when it applies; js/tags.js reads it for each
      tag's hover. A click on a tag opens the history of its provision under the provision: the
-     acts that changed it. <provision-links> has the address of that history, and lists the
-     provisions that have a history and can have no tag; js/tags.js gives each of these a
-     hollow sign, ▽, in the place of the tag.
+     acts that changed it. The tag of a deleted provision that the text keeps opens the history of
+     that provision below its block, and a tag in the title opens the history of the title.
+     <provision-links> has the address of that history, and lists the provisions that have a
+     history and can have no tag, by their paths: the eId, or "title"; js/tags.js gives each of
+     these a hollow sign, ▽, in the place of the tag.
      Where the text is not the law on the day, <divergence-notes> lists the divergence notes, and
      js/divergence-notes.js puts them on the text when it arrives. A prospective amendment, a change
      that does not apply on the day, gets an amber bar and a short divergence note with the act. A pending
@@ -38,8 +40,8 @@
     @endfor
   </div>
   <provision-links hidden data-href="${ready.provision()}">
-    @for(var occurrence : ready.provisions())
-      <span data-occurrence="${occurrence}"></span>
+    @for(var provision : ready.provisions())
+      <span data-provision="${provision}"></span>
     @endfor
   </provision-links>
   <divergence-notes class="declared" hidden>

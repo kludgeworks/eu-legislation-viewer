@@ -99,6 +99,18 @@ class ApiDocumentationTests {
   }
 
   @Test
+  void showsTheHistoryOfADeletedProvisionThatTheTextKeeps() {
+    // The text of 22 March 2026 keeps point 6.1.3 of the annex, deleted by 2019/103
+    var provision = ACT + "/history/texts/eng/on/2026-04-01/provisions/deleted/anx/pnt_6.1.3";
+    get(ACT + "/versions/2026-03-22/texts/eng");
+    await()
+        .atMost(Duration.ofSeconds(60))
+        .until(() -> get(provision).getResponse().getStatus() == HttpStatus.OK.value());
+
+    assertThat(documented("act/history-provision", provision)).hasStatusOk();
+  }
+
+  @Test
   void showsAnOccurrenceOfAText() {
     var occurrence = ACT + "/versions/2026-10-01/texts/eng/occurrences/art_1";
     await()

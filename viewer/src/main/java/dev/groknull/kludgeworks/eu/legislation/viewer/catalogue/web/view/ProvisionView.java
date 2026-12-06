@@ -3,8 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -24,13 +26,14 @@ import org.jspecify.annotations.Nullable;
  * changed it, with the state of each change on the day, and a link to each change. {@link
  * ProvisionOnADay} has what the rules give. This view puts it into words.
  *
- * @param heading the heading. For example, "History of Article 6(2)".
+ * @param heading the heading. For example, "History of Article 6(2)", or "History of the title".
  * @param count how many amending acts changed the provision, in words. Null if the data names no
  *     act.
  * @param lines one line for each change, newest act first
  * @param unknown what the page says where the data names no act. Null if it names one.
  * @param compare the address of the Compare page of the provision, for two days. Null if fewer than
- *     two amending acts changed it.
+ *     two amending acts changed it, and for a deleted provision or the title: Compare limits a
+ *     comparison to a provision of the text only.
  */
 public record ProvisionView(
     Message heading,
@@ -53,13 +56,17 @@ public record ProvisionView(
     var lines = lines(provision, today, each -> true);
     var acts = provision.amendingActs();
     return new ProvisionView(
-        name == null
-            ? Message.of("provision.history.this")
-            : Message.of("provision.history").with("name", name),
+        provision.provision() instanceof ProvisionId.Title
+            ? Message.of("provision.history.title")
+            : name == null
+                ? Message.of("provision.history.this")
+                : Message.of("provision.history").with("name", name),
         lines.isEmpty() ? null : Message.of("provision.count").with("count", acts.size()),
         lines,
         lines.isEmpty() ? unknown(provision) : null,
-        acts.size() < 2 ? null : compare(provision));
+        acts.size() < 2 || !(provision.provision() instanceof ProvisionId.Occurrence(var eId))
+            ? null
+            : compare(provision, eId));
   }
 
   /**
@@ -106,6 +113,20 @@ public record ProvisionView(
                       + URLEncoder.encode(AmendingPage.anchor(change), StandardCharsets.UTF_8)
                   : null));
     }
+    for (var each : provision.deletions()) {
+      if (!kept.test(each.act())) {
+        continue;
+      }
+      lines.add(
+          new Line(
+              act.cited(each.act()),
+              href(eli, each.act(), on, language, amending),
+              ChangeMessages.did(Amendment.Role.DELETION, null),
+              ChangeMessages.statement(
+                  act, each.act(), each.appliesFrom(), each.state().state(), each.whole(), tense),
+              Tone.of(each.state().state()),
+              null));
+    }
     for (var each : provision.tagging()) {
       if (!kept.test(each.act())) {
         continue;
@@ -131,7 +152,6 @@ public record ProvisionView(
     return lines;
   }
 
-  /** Returns {@code statement} with a full stop at its end, if it has none. */
   /**
    * Returns the address of the page that shows what {@code each} did: the page of an amending act,
    * or the list of the corrigenda in the history. Null for any other act.
@@ -170,8 +190,10 @@ public record ProvisionView(
    * integrates one of the acts. It ends at the last version that integrates one of them, or at
    * {@code reading} if that is later. Null if no version integrates an act, or if no version is
    * before it.
+   *
+   * @param occurrence the eId of the provision in the text
    */
-  private static @Nullable String compare(ProvisionOnADay provision) {
+  private static @Nullable String compare(ProvisionOnADay provision, String occurrence) {
     var reading = provision.reading();
     var act = provision.overTime().act();
     var language = provision.overTime().language();
@@ -186,7 +208,7 @@ public record ProvisionView(
     return from.filter(each -> each.date().isBefore(to.date()))
         .map(each ->
             new CompareAddress(Links.compare(eli, language), each.date(), to.date(), null, null)
-                .href(provision.occurrence()))
+                .href(occurrence))
         .orElse(null);
   }
 

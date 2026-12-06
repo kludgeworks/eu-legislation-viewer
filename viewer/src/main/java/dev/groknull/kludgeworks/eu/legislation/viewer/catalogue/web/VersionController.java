@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.FirstPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Readings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Links;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -106,15 +108,25 @@ class VersionController {
 
   /**
    * Returns the history of one provision of the text of the version: the acts that changed it, with
-   * the state of each change on the date. {@code occurrence} is the eId of the occurrence of the
-   * text. The Read page loads it under the provision. For example, {@code
-   * /eli/reg/2008/767/2026-11-17/eng/provision?occurrence=art_6/par_2}.
+   * the state of each change on the date. The rest of the path names the provision ({@link
+   * ProvisionId#path}). The Read page loads it under the provision. For example:
+   *
+   * <ul>
+   *   <li>{@code /eli/reg/2008/767/2026-11-17/eng/provision/art_6/par_2}: Article 6(2).
+   *   <li>{@code /eli/reg_impl/2018/2019/2025-06-23/eng/provision/deleted/art_2}: the deleted
+   *       Article 2 that the text keeps.
+   *   <li>{@code /eli/dir/2013/36/2026-01-11/eng/provision/title}: the title of the act.
+   * </ul>
    */
-  @GetMapping(path = PATH + "/provision", produces = MediaType.TEXT_HTML_VALUE)
+  @GetMapping(path = PATH + "/provision/{*provision}", produces = MediaType.TEXT_HTML_VALUE)
   @ResponseBody
-  String provision(ActAddress act, @Valid @ModelAttribute ProvisionRequest asked, Frame frame) {
+  String provision(
+      ActAddress act,
+      @Valid @ModelAttribute ProvisionRequest asked,
+      @PathVariable("provision") String path,
+      Frame frame) {
     return readings
-        .provision(act.eli(), act.language(), asked.date(), asked.occurrence())
+        .provision(act.eli(), act.language(), asked.date(), ProvisionId.ofPath(path.substring(1)))
         .map(provision ->
             templates
                 .catalogueProvision(ProvisionView.of(provision, today.today()), frame.words())
@@ -153,14 +165,12 @@ class VersionController {
       @Nullable Boolean prepared) {}
 
   /**
-   * What the address of the history of one provision asks for, beside the act and the language.
+   * What the address of the history of one provision asks for, beside the act, the language and the
+   * provision.
    *
    * @param date the day of the text, from the path
-   * @param occurrence the eId of the occurrence of the text
    */
-  record ProvisionRequest(
-      @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-      @NotNull String occurrence) {}
+  record ProvisionRequest(@NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {}
 
   /** Answers a page whose act the catalogue does not have yet with the page that waits for it. */
   @ExceptionHandler(NotCatalogued.class)
