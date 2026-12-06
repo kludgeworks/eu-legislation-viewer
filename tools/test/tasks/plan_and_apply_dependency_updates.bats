@@ -496,3 +496,64 @@ for bad_manifest, bad_lock, expected_error in bad_cases:
         raise AssertionError("Tampered npm patch passed verification")
 PY
 }
+
+@test "verifier accepts pmd_maven_install.json updates and rejects checksum tampering" {
+	VERIFY="$project/tools/build" python3 -B - <<'PY'
+import json, os, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, os.environ["VERIFY"])
+import verify_dependency_patch as publisher
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+repo = Path(os.environ["BATS_TEST_TMPDIR"]) / "repo"
+repo.mkdir()
+os.chdir(repo)
+git("init", "-q", "-b", "main")
+git("config", "user.email", "tests@example.invalid")
+git("config", "user.name", "Task tests")
+
+module = repo / "MODULE.bazel"
+module.write_text('    "org.slf4j:slf4j-simple:2.0.17",\n')
+pmd_lock = repo / "pmd_maven_install.json"
+before_lock = {
+    "version": "3",
+    "artifacts": {
+        "net.sf.saxon:Saxon-HE": {"version": "12.10", "shasums": {"jar": "old-saxon"}},
+        "org.slf4j:slf4j-simple": {"version": "2.0.17", "shasums": {"jar": "old-slf4j"}},
+    },
+    "repositories": {"https://repo1.maven.org/maven2/": ["net.sf.saxon:Saxon-HE", "org.slf4j:slf4j-simple"]},
+}
+pmd_lock.write_text(json.dumps(before_lock, indent=2) + "\n")
+git("add", ".")
+git("commit", "-qm", "fixture")
+
+changes = [["bazel", "org.slf4j:slf4j-simple", "2.0.17", "2.0.20"]]
+good_lock = json.loads(json.dumps(before_lock))
+good_lock["artifacts"]["org.slf4j:slf4j-simple"] = {"version": "2.0.20", "shasums": {"jar": "new-slf4j"}}
+module.write_text('    "org.slf4j:slf4j-simple:2.0.20",\n')
+pmd_lock.write_text(json.dumps(good_lock, indent=2) + "\n")
+git("add", "-A")
+patch = Path(os.environ["BATS_TEST_TMPDIR"]) / "pmd.patch"
+patch.write_bytes(git("diff", "--cached", "--binary"))
+git("reset", "--hard", "-q", "HEAD")
+assert not publisher.verify_patch(patch, changes)
+git("reset", "--hard", "-q", "HEAD")
+
+bad_lock = json.loads(json.dumps(good_lock))
+bad_lock["artifacts"]["net.sf.saxon:Saxon-HE"]["shasums"]["jar"] = "tampered"
+module.write_text('    "org.slf4j:slf4j-simple:2.0.20",\n')
+pmd_lock.write_text(json.dumps(bad_lock, indent=2) + "\n")
+git("add", "-A")
+patch.write_bytes(git("diff", "--cached", "--binary"))
+git("reset", "--hard", "-q", "HEAD")
+try:
+    publisher.verify_patch(patch, changes)
+except ValueError as exc:
+    assert "Immutable Maven artifact changed: net.sf.saxon:Saxon-HE:12.10" in str(exc)
+else:
+    raise AssertionError("Tampered pmd_maven_install.json passed verification")
+PY
+}

@@ -38,7 +38,7 @@ run = "bazel run //viewer/src/test/db:diagram"
 
 [pin]
 description = "Pin the Maven dependencies after changing them in MODULE.bazel"
-run = "REPIN=1 bazel run @maven//:pin"
+run = "REPIN=1 bazel run @maven//:pin && REPIN=1 bazel run @pmd_maven//:pin"
 
 [packages]
 description = "Install the packages of package.json into node_modules: stylelint and its plugins"
