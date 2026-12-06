@@ -193,7 +193,7 @@ def verify_patch(patch, changes, warnings=None):
         lockfiles.add("pnpm-lock.yaml")
     if bazel:
         expected["MODULE.bazel"] = updated_module(Path("MODULE.bazel").read_text(), bazel)
-        lockfiles.update(("MODULE.bazel.lock", "maven_install.json"))
+        lockfiles.update(("MODULE.bazel.lock", "maven_install.json", "pmd_maven_install.json"))
 
     found = set()
 
@@ -260,7 +260,7 @@ def verify_patch(patch, changes, warnings=None):
                 tomllib.loads(git("show", f":{name}").decode()),
                 mise,
             )
-        elif name == "maven_install.json":
+        elif name in {"maven_install.json", "pmd_maven_install.json"}:
             verify_maven_lock(json.loads(path.read_bytes()), json.loads(git("show", f":{name}")))
         elif name == "pnpm-lock.yaml":
             verify_pnpm_lock(path.read_text(), git("show", f":{name}").decode(), npm)

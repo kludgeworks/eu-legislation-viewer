@@ -218,6 +218,7 @@ maven.install(
         "net.sf.saxon:Saxon-HE:12.10",
         "org.slf4j:slf4j-simple:2.0.20",
     ],
+    lock_file = "//:pmd_maven_install.json",
     repositories = ["https://repo1.maven.org/maven2"],
 )
 use_repo(maven, "maven", "pmd_maven")
