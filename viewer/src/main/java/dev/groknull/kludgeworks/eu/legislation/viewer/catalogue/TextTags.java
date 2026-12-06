@@ -33,7 +33,9 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *     dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}), by their eIds
  * @param insertedWhole the occurrences that each act inserted whole, by their eIds: a tag on the
  *     occurrence itself, or a tag that it takes from an occurrence around it that the act inserted
- *     whole. A tag of words that an act inserted in the occurrence is not one.
+ *     whole. An occurrence takes a tag from around it only if it has no tags of its own. Thus an
+ *     occurrence with a tag of its own, in an occurrence that an act inserted whole, is not here
+ *     for that act. A tag of words that an act inserted in the occurrence is not one.
  */
 @ValueObject
 public record TextTags(
