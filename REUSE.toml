@@ -21,6 +21,7 @@ path = [
   ".bazelversion",
   "MODULE.bazel.lock",
   "maven_install.json",
+  "pmd_maven_install.json",
   "mise.lock",
   "package.json",
   ".oxlintrc.json",
