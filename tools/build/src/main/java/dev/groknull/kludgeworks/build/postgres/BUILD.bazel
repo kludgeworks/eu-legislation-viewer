@@ -1,19 +1,16 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
-# The Postgres the build and the tests run on: production's image, in Docker (Testcontainers)
+# The Postgres the build and the tests run on: real Postgres 18.7 binaries, without Docker.
+# Rules supply binaries via //tools/bzl/toolchains:postgresql_toolchain_type; standalone JUnit
+# tests attach //tools/build:postgresql in their data attribute.
 java_library(
     name = "postgres",
     srcs = glob(["*.java"]),
-    visibility = [
-        "//tools/build:__subpackages__",
-        "//viewer:__subpackages__",
-    ],
-    exports = ["@maven//:org_testcontainers_testcontainers_postgresql"],
+    visibility = ["//tools/build:__subpackages__"],
     deps = [
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_postgresql_postgresql",
-        "@maven//:org_testcontainers_testcontainers",
-        "@maven//:org_testcontainers_testcontainers_postgresql",
+        "@rules_java//java/runfiles",
     ],
 )

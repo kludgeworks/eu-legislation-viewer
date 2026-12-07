@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Build macros for the amendment viewer."""
 
-load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library")
+load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test")
+load("@rules_java//java:java_library.bzl", "java_library")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("//tools/bzl/rules:jooq_sources.bzl", "jooq_sources")
 load("//tools/bzl/rules:jte_sources.bzl", "jte_sources")
@@ -236,80 +237,116 @@ def sparql_terms_test(
         **kwargs
     )
 
-def jooq_tables(name, migrations, package, config, deps = [], **kwargs):
-    """A module's tables as jOOQ classes, generated from its Flyway migrations: a java_library.
+def _clean_kwargs(kwargs):
+    return {k: v for k, v in kwargs.items() if v != None}
 
-    The migrations run on Postgres in Docker (production's image, by Testcontainers), and jOOQ's
-    generator reads the schema they make (JooqCodegen). The generated code is jOOQ's, so it is left out of our
-    checks. Each of its packages is in the infrastructure ring of the sliced onion, so the
-    architecture rules do check how it is used.
-
-    Args:
-      name: the java_library.
-      migrations: the module's migrations: the filegroup of its db/migration/<module>/*.sql, pending
-        ones (NEXT_001__description.sql) included, which JooqCodegen runs after the released ones.
-      package: the Java package the classes are generated into: the module's infra.jooq.
-      config: jOOQ's generator configuration: what to generate (forced types and the like).
-      deps: what the generated classes refer to: the types of forced types and their converters.
-      **kwargs: passed to the java_library.
-    """
+def _jooq_tables_impl(name, visibility, migrations, package, config, deps, **kwargs):
+    sources = name + "_sources"
     jooq_sources(
-        name = name + "_sources",
+        name = sources,
         config = config,
         migrations = migrations,
         package = package,
     )
     java_library(
         name = name,
-        srcs = [":" + name + "_sources"],
+        srcs = [":" + sources],
         # jOOQ's code, not ours: no Error Prone, doclint or lint warnings
         javacopts = ["-XepDisableAllChecks", "-Xdoclint:none", "-Xlint:none"],
         # the onion ring that JooqCodegen puts each generated package in
-        deps = deps + ["@maven//:org_jmolecules_jmolecules_onion_architecture", "@maven//:org_jooq_jooq"],
-        **kwargs
+        deps = (deps or []) + [
+            "@maven//:org_jmolecules_jmolecules_onion_architecture",
+            "@maven//:org_jooq_jooq",
+        ],
+        visibility = visibility,
+        **_clean_kwargs(kwargs)
     )
 
-def jte_library(name, srcs, root, models_exclude = None, deps = [], **kwargs):
-    """Templates, precompiled: a java_library of their classes and jte-models' typed facade.
+jooq_tables = macro(
+    implementation = _jooq_tables_impl,
+    inherit_attrs = "common",
+    doc = """A module's tables as jOOQ classes, generated from its Flyway migrations: a java_library.
+
+    The migrations run on ephemeral Postgres (theseus-rs/postgresql-binaries via the postgresql
+    toolchain), and jOOQ's generator reads the schema they make (JooqCodegen). The generated code
+    is jOOQ's, so it is left out of our checks. Each of its packages is in the infrastructure ring
+    of the sliced onion, so the architecture rules do check how it is used.
+    """,
+    attrs = {
+        "config": attr.label(
+            allow_single_file = [".xml"],
+            configurable = False,
+            doc = "Optional module-specific jOOQ XML configuration (forced types and overrides).",
+        ),
+        "deps": attr.label_list(
+            doc = "Targets that the generated classes refer to: forced types and their converters.",
+        ),
+        "migrations": attr.label_list(
+            allow_files = [".sql"],
+            configurable = False,
+            mandatory = True,
+            doc = "Ordered migration targets or SQL files; distinct directories run in order, pending ones (NEXT_001__description.sql) included.",
+        ),
+        "package": attr.string(
+            configurable = False,
+            mandatory = True,
+            doc = "The Java package the classes are generated into: the module's infra.jooq.",
+        ),
+    },
+)
+
+def _jte_library_impl(name, visibility, srcs, root, models_exclude, deps, **kwargs):
+    sources = name + "_sources"
+    jte_sources(
+        name = sources,
+        srcs = srcs,
+        root = root,
+        models_exclude = models_exclude,
+    )
+    java_library(
+        name = name,
+        srcs = [":" + sources],
+        # jte's code, not ours: no Error Prone, doclint or lint warnings
+        javacopts = ["-XepDisableAllChecks", "-Xdoclint:none", "-Xlint:none"],
+        deps = (deps or []) + [
+            "@maven//:gg_jte_jte_runtime",
+            "@maven//:gg_jte_jte_models",
+            "@maven//:gg_jte_jte_models_runtime",
+            "@maven//:org_jspecify_jspecify",
+        ],
+        visibility = visibility,
+        **_clean_kwargs(kwargs)
+    )
+
+jte_library = macro(
+    implementation = _jte_library_impl,
+    inherit_attrs = "common",
+    doc = """Templates, precompiled: a java_library of their classes and jte-models' typed facade.
 
     jte generates the templates' Java (JteGenerate), as its Maven and Gradle plugins do, into the
     package TemplateEngine.createPrecompiled loads from; so the app runs them without jte's
     compiler (gg.jte.use-precompiled-templates). The facade (Templates, StaticTemplates,
     DynamicTemplates) calls each template by its path: site/page.jte is sitePage(…). The
     generated code is jte's, so it is left out of our checks.
-
-    Args:
-      name: the java_library.
-      srcs: the templates, all below root.
-      root: the templates' root directory, relative to this package: template names are paths below
-        it.
-      models_exclude: a pattern of the templates the facade leaves out, those only ever rendered by
-        name: of their classes' names, as jte-models matches them
-        (gg.jte.generated.precompiled.legaltext.JtepGenerated for legaltext/p.jte).
-      deps: what the templates refer to: the types of their @params and imports.
-      **kwargs: passed to the java_library.
-    """
-    jte_sources(
-        name = name + "_sources",
-        srcs = srcs,
-        root = _path(root),
-        models_exclude = models_exclude,
-    )
-    java_library(
-        name = name,
-        srcs = [":" + name + "_sources"],
-        # jte's code, not ours: no Error Prone, doclint or lint warnings
-        javacopts = ["-XepDisableAllChecks", "-Xdoclint:none", "-Xlint:none"],
-        deps = deps + [
-            "@maven//:gg_jte_jte_runtime",
-            "@maven//:gg_jte_jte_models",
-            "@maven//:gg_jte_jte_models_runtime",
-            "@maven//:org_jspecify_jspecify",
-        ],
-        **kwargs
-    )
-
-def _path(directory):
-    """A directory of this package's sources, from the execution root, where source files are."""
-    package = native.package_name()
-    return package if directory == "." else package + "/" + directory
+    """,
+    attrs = {
+        "deps": attr.label_list(
+            doc = "What the templates refer to: the types of their @params and imports.",
+        ),
+        "models_exclude": attr.string(
+            configurable = False,
+            doc = "Pattern of templates omitted from the facade, matched against generated class names.",
+        ),
+        "root": attr.string(
+            configurable = False,
+            default = ".",
+            doc = "Templates' root directory relative to this package (defaults to the package directory).",
+        ),
+        "srcs": attr.label_list(
+            allow_files = [".jte"],
+            configurable = False,
+            mandatory = True,
+            doc = "The .jte templates, all below root.",
+        ),
+    },
+)

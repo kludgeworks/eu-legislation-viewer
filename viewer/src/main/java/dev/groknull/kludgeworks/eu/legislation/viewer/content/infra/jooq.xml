@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: MIT -->
-<!-- What jOOQ generates of the content module's table (jooq_tables, in BUILD.bazel, which sets
-     the database and the target): the id as TextId, the language as Language, the time as an
-     Instant. The digest and the body stay bytes. -->
+<!-- Module-specific type mappings for content (TextId, Language); JooqCodegen supplies shared
+     defaults and timestamptz -> Instant. -->
 <configuration xmlns="http://www.jooq.org/xsd/jooq-codegen-3.21.0.xsd">
-  <logging>WARN</logging>
   <generator>
     <database>
       <forcedTypes>
@@ -21,23 +19,7 @@
           <enumConverter>true</enumConverter>
           <includeExpression>text\.language_code</includeExpression>
         </forcedType>
-        <forcedType>
-          <userType>java.time.Instant</userType>
-          <lambdaConverter>
-            <from>java.time.OffsetDateTime::toInstant</from>
-            <to>instant -> instant.atOffset(java.time.ZoneOffset.UTC)</to>
-          </lambdaConverter>
-          <includeTypes>(?i:timestamptz|timestamp\ with\ time\ zone)</includeTypes>
-        </forcedType>
       </forcedTypes>
     </database>
-    <generate>
-      <records>true</records>
-      <pojos>false</pojos>
-      <daos>false</daos>
-      <javaTimeTypes>true</javaTimeTypes>
-      <globalObjectReferences>true</globalObjectReferences>
-      <comments>false</comments>
-    </generate>
   </generator>
 </configuration>

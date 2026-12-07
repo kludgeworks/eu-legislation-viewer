@@ -101,7 +101,7 @@ java_library(
 jooq_tables(
     name = "jooq",
     config = "infra/jooq.xml",
-    migrations = "//viewer/src/main/resources:image_migrations",
+    migrations = ["//viewer/src/main/resources:image_migrations"],
     package = "dev.groknull.kludgeworks.eu.legislation.viewer.image.infra.jooq",
     deps = [
         ":image",

@@ -141,6 +141,16 @@
   </Match>
 
   <!--
+    SECCI (Command Injection), SECUSS (Unencrypted ServerSocket), SECHCP (Hardcoded Password):
+    Postgres runs initdb and pg_ctl binaries resolved from Bazel runfiles on a temporary loopback
+    port allocated via ServerSocket with local trust authentication for build and test databases.
+  -->
+  <Match>
+    <Class name="dev.groknull.kludgeworks.build.postgres.Postgres" />
+    <Bug code="SECCI,SECUSS,SECHCP" />
+  </Match>
+
+  <!--
     CE (Class Envy): CompareView.Card builds card view data from Act models.
   -->
   <Match>
