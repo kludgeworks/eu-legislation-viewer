@@ -998,9 +998,9 @@ public final class WhoMadeAChange {
                       "t", Map.of(), List.of(), ""))
               .inserted(0)
               .deleted(0)
-              .context(List.of())
-              .tags(step.tags())
-              .earlierTags(step.earlierTags())
+              .where(Difference.Where.outermost())
+              .before(Difference.Before.nothing())
+              .tags(new Difference.Tags(step.tags(), step.earlierTags()))
               .tables(List.of())
               .build();
       var stepAttr =

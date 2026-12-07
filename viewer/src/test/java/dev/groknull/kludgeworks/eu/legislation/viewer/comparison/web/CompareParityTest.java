@@ -291,14 +291,9 @@ class CompareParityTest {
             new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
             0,
             0,
-            null,
-            null,
-            null,
-            null,
-            List.of(),
-            List.of(),
-            List.of(),
-            null,
+            Difference.Where.outermost(),
+            Difference.Before.nothing(),
+            Difference.Tags.none(),
             null,
             List.of(
                 new Difference.Table(
@@ -410,14 +405,10 @@ class CompareParityTest {
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,
         0,
+        Difference.Where.outermost(),
+        Difference.Before.nothing(),
+        new Difference.Tags(List.of(tags), List.of()),
         null,
-        null,
-        null,
-        null,
-        List.of(),
-        List.of(tags),
-        List.of(),
-        null,
-        null);
+        List.of());
   }
 }

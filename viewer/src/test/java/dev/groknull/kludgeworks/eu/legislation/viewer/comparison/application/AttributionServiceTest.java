@@ -187,15 +187,11 @@ class AttributionServiceTest {
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,
         0,
+        Difference.Where.outermost(),
+        Difference.Before.nothing(),
+        new Difference.Tags(tags, List.of()),
         null,
-        null,
-        null,
-        null,
-        List.of(),
-        tags,
-        List.of(),
-        null,
-        null);
+        List.of());
   }
 
   private static Version version(String celex) {

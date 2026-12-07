@@ -187,14 +187,15 @@ class JooqComparisonStore implements ComparisonStore {
       var differences =
           comparison.differences().stream()
               .map(each -> {
-                var lead = openings.name(each.parent(), each.lead());
+                var before = each.before();
+                var lead = openings.name(each.where().parent(), before.lead());
                 return new KeptDifference(
                     DifferenceBuilder.builder(each)
-                        .lead(lead == null ? each.lead() : null)
-                        .context(List.of())
+                        .before(
+                            new Difference.Before(lead == null ? before.lead() : null, List.of()))
                         .build(),
                     lead,
-                    each.context().stream().map(openings::kept).toList());
+                    before.context().stream().map(openings::kept).toList());
               })
               .toList();
       var closing = comparison.closing().stream().map(openings::kept).toList();
@@ -207,8 +208,12 @@ class JooqComparisonStore implements ComparisonStore {
               .map(each -> {
                 var difference = each.difference();
                 return DifferenceBuilder.builder(difference)
-                    .lead(each.lead() == null ? difference.lead() : openings.get(each.lead()))
-                    .context(each.context().stream().map(this::context).toList())
+                    .before(
+                        new Difference.Before(
+                            each.lead() == null
+                                ? difference.before().lead()
+                                : openings.get(each.lead()),
+                            each.context().stream().map(this::context).toList()))
                     .build();
               })
               .toList();

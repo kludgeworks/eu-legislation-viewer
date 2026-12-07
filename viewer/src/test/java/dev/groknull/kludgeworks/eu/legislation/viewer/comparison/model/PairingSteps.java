@@ -120,7 +120,7 @@ public class PairingSteps {
 
   @Then("its tags name {act}, which {modification} it")
   public void tagged(ActIdentifier act, Modification modification) {
-    assertThat(Objects.requireNonNull(difference, "no difference given").tags())
+    assertThat(Objects.requireNonNull(difference, "no difference given").tags().later())
         .extracting(Difference.Tag::act, Difference.Tag::modification)
         .contains(org.assertj.core.groups.Tuple.tuple(act.celex(), modification));
   }

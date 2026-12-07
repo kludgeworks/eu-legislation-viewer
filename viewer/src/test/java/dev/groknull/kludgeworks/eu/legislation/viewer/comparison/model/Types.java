@@ -155,9 +155,9 @@ public class Types {
         .shown(new Element("occurrence", Map.of("eId", "art_1"), List.of(), ""))
         .inserted(inserted)
         .deleted(deleted)
-        .context(List.of())
-        .tags(List.of())
-        .earlierTags(List.of())
+        .where(Difference.Where.outermost())
+        .before(Difference.Before.nothing())
+        .tags(Difference.Tags.none())
         .tables(List.of())
         .build();
   }

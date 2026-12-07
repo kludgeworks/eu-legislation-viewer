@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Standing;
@@ -82,11 +83,16 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
   private ComparedOccurrence deleted(
       Occurrence occurrence, @Nullable Occurrence in, @Nullable Standing stands) {
     var difference =
-        whole(occurrence, before, Kind.DELETED, in == null ? null : in.eId())
-            .section(deletedSection(occurrence, in))
-            .earlierTags(Tags.of(occurrence, before))
-            .tags(Tags.deleted(occurrence, after, in))
-            .stands(stands);
+        whole(
+            occurrence,
+            before,
+            Kind.DELETED,
+            new Difference.Where(
+                in == null ? null : in.eId(),
+                occurrence.list(),
+                deletedSection(occurrence, in),
+                stands),
+            new Difference.Tags(Tags.deleted(occurrence, after, in), Tags.of(occurrence, before)));
     return ComparedOccurrence.of(occurrence, true, difference, null, List.of());
   }
 
@@ -128,8 +134,13 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
   /** Returns the occurrence {@code occurrence} of only the later text. */
   private ComparedOccurrence inserted(Occurrence occurrence) {
     var difference =
-        whole(occurrence, after, Kind.INSERTED, occurrence.parent())
-            .tags(Tags.of(occurrence, after));
+        whole(
+            occurrence,
+            after,
+            Kind.INSERTED,
+            new Difference.Where(
+                occurrence.parent(), occurrence.list(), occurrence.section(), null),
+            new Difference.Tags(Tags.of(occurrence, after), List.of()));
     return ComparedOccurrence.of(occurrence, false, difference, null, List.of());
   }
 
@@ -146,11 +157,11 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
             .occurrence(sibling(is))
             .inserted(editing.blocks().inserted())
             .deleted(editing.blocks().deleted())
-            .parent(is.parent())
-            .list(is.list())
-            .section(is.section())
-            .tags(Tags.of(is, after, !editing.tables().isEmpty()))
-            .earlierTags(Tags.of(was, before, !editing.tables().isEmpty()))
+            .where(new Difference.Where(is.parent(), is.list(), is.section(), null))
+            .tags(
+                new Difference.Tags(
+                    Tags.of(is, after, !editing.tables().isEmpty()),
+                    Tags.of(was, before, !editing.tables().isEmpty())))
             .tables(editing.tables());
     var node = ComparedOccurrence.of(is, false, difference, editing, occurrences);
     difference.shown(ShownOccurrence.of(node, false));
@@ -159,11 +170,15 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
 
   /**
    * Returns {@code occurrence} of {@code occurrences} as a whole difference, with every word in it
-   * shown inserted or deleted, by its {@code kind}. The occurrence is in the occurrence {@code
-   * parent} of the later text.
+   * shown inserted or deleted, by its {@code kind}. The occurrence is {@code where} in the later
+   * text, and has the {@code tags}.
    */
   private static DifferenceBuilder whole(
-      Occurrence occurrence, Occurrences occurrences, Kind kind, @Nullable String parent) {
+      Occurrence occurrence,
+      Occurrences occurrences,
+      Kind kind,
+      Difference.Where where,
+      Difference.Tags tags) {
     var inserted = kind == Kind.INSERTED;
     var edited = edits(occurrence.element(), inserted);
     var shown = edited.element();
@@ -185,11 +200,8 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
         .shown(shown)
         .inserted(insertedWords)
         .deleted(deletedWords)
-        .parent(parent)
-        .list(occurrence.list())
-        .section(occurrence.section())
-        .tags(List.of())
-        .earlierTags(List.of())
+        .where(where)
+        .tags(tags)
         .tables(List.of());
   }
 

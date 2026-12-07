@@ -35,7 +35,7 @@ class ComparerTest {
   @Test
   void keepsTheListAPointIsAnItemOfWithoutItsItems() {
     var c = difference(compared(MARCH, OCTOBER), "anx/pnt_8.1.2.3/pnt_c", false);
-    var list = Objects.requireNonNull(c.list());
+    var list = Objects.requireNonNull(c.where().list());
     assertThat(list.name()).isEqualTo("list");
     assertThat(list.attribute("kind")).isNotBlank();
     assertThat(list.children()).isEmpty();
@@ -44,10 +44,11 @@ class ComparerTest {
   @Test
   void namesTheActsThatTagAnOccurrenceInEachText() {
     var c = difference(compared(MARCH, OCTOBER), "anx/pnt_8.1.2.3/pnt_c", false);
-    assertThat(c.tags()).containsExactly(new Tag("32026R0449", Modification.REPLACED, null));
+    assertThat(c.tags().later())
+        .containsExactly(new Tag("32026R0449", Modification.REPLACED, null));
     // In March the point has no tag, and it is in no occurrence that an act put in whole. So it is
     // as the act was published.
-    assertThat(c.earlierTags()).isEmpty();
+    assertThat(c.tags().earlier()).isEmpty();
   }
 
   @Test
@@ -57,8 +58,9 @@ class ComparerTest {
         difference(
             compared(articlesWithPoint(), articlesRenumbered("ActY")), "art_5/par_1/pnt_a", true);
     assertThat(deleted.kind()).isEqualTo(Kind.DELETED);
-    assertThat(deleted.parent()).isEqualTo("art_6/par_1");
-    assertThat(deleted.tags()).containsExactly(new Tag("ActX", Modification.REPLACED, "art_6"));
+    assertThat(deleted.where().parent()).isEqualTo("art_6/par_1");
+    assertThat(deleted.tags().later())
+        .containsExactly(new Tag("ActX", Modification.REPLACED, "art_6"));
   }
 
   @Test

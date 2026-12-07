@@ -473,14 +473,9 @@ class ApiComparisonControllerTests {
             new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
             1,
             1,
-            null,
-            null,
-            null,
-            null,
-            List.of(),
-            List.of(),
-            List.of(),
-            null,
+            Difference.Where.outermost(),
+            Difference.Before.nothing(),
+            Difference.Tags.none(),
             null,
             List.of(
                 new Difference.Table(
@@ -605,15 +600,11 @@ class ApiComparisonControllerTests {
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
         kind == Kind.INSERTED ? 5 : 0,
         kind == Kind.DELETED ? 5 : 0,
-        "anx/pnt_6.1",
+        new Difference.Where("anx/pnt_6.1", null, "anx/pnt_6.1", null),
+        Difference.Before.nothing(),
+        new Difference.Tags(List.of(tag), List.of()),
         null,
-        "anx/pnt_6.1",
-        null,
-        List.of(),
-        List.of(tag),
-        List.of(),
-        null,
-        null);
+        List.of());
   }
 
   private static Difference difference() {
@@ -625,15 +616,11 @@ class ApiComparisonControllerTests {
         occurrence,
         3,
         1,
-        "anx/pnt_1",
+        new Difference.Where("anx/pnt_1", null, "anx/pnt_1.2", null),
+        Difference.Before.nothing(),
+        new Difference.Tags(List.of(new Tag("32019R0103", Modification.REPLACED, null)), List.of()),
         null,
-        "anx/pnt_1.2",
-        null,
-        List.of(),
-        List.of(new Tag("32019R0103", Modification.REPLACED, null)),
-        List.of(),
-        null,
-        null);
+        List.of());
   }
 
   private static JsonNode json(MvcTestResult result) throws UnsupportedEncodingException {

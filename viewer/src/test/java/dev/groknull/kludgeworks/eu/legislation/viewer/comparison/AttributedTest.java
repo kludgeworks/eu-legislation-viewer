@@ -631,14 +631,9 @@ class AttributedTest {
             new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
             0,
             0,
-            null,
-            null,
-            null,
-            null,
-            List.of(),
-            List.of(),
-            List.of(),
-            null,
+            Difference.Where.outermost(),
+            Difference.Before.nothing(),
+            Difference.Tags.none(),
             null,
             List.of(endpointTable));
 
@@ -1093,14 +1088,9 @@ class AttributedTest {
         new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
         0,
         0,
-        null,
-        null,
-        null,
-        null,
-        List.of(),
-        tags,
-        List.of(),
-        null,
+        Difference.Where.outermost(),
+        Difference.Before.nothing(),
+        new Difference.Tags(tags, List.of()),
         null,
         List.of(tables));
   }
@@ -1165,15 +1155,11 @@ class AttributedTest {
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,
         0,
+        Difference.Where.outermost(),
+        Difference.Before.nothing(),
+        new Difference.Tags(tags, earlier),
         null,
-        null,
-        null,
-        null,
-        List.of(),
-        tags,
-        earlier,
-        null,
-        null);
+        List.of());
   }
 
   private static Version version(String celex) {

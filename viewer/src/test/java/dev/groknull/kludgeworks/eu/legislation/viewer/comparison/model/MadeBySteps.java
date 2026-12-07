@@ -103,7 +103,7 @@ public class MadeBySteps {
   @Then("the tags of the difference are")
   public void theTagsOfTheDifferenceAre(List<Types.TagRow> rows) {
     var later = Occurrences.of(comparing.later());
-    assertThat(Objects.requireNonNull(difference, "no difference given").tags())
+    assertThat(Objects.requireNonNull(difference, "no difference given").tags().later())
         .containsExactlyElementsOf(
             rows.stream()
                 .map(row ->
@@ -118,7 +118,7 @@ public class MadeBySteps {
 
   @Then("the difference has no tags")
   public void theDifferenceHasNoTags() {
-    assertThat(Objects.requireNonNull(difference, "no difference given").tags()).isEmpty();
+    assertThat(Objects.requireNonNull(difference, "no difference given").tags().later()).isEmpty();
   }
 
   @Then("the sidenote shows these steps")
@@ -328,7 +328,7 @@ public class MadeBySteps {
                       Difference::eId,
                       each ->
                           new OccurrenceTables(
-                              each.eId(), each.kind(), each.tags(), each.tables())));
+                              each.eId(), each.kind(), each.tags().later(), each.tables())));
       steps.add(new WhoMadeAChange.StepTables(previous, version, byEId));
       previous = version;
     }

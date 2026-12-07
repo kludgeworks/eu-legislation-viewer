@@ -25,8 +25,8 @@ class OrderingTest {
   @Test
   void leadsADifferenceWithTheOpeningOfTheOccurrenceItIsIn() {
     var c = ORDERED.placed().getFirst();
-    assertThat(c.parent()).isEqualTo("anx/pnt_8.1.2.3");
-    assertThat(Objects.requireNonNull(c.lead()).children())
+    assertThat(c.where().parent()).isEqualTo("anx/pnt_8.1.2.3");
+    assertThat(Objects.requireNonNull(c.before().lead()).children())
         .extracting(Wording::of)
         .containsExactly(
             "8.1.2.3",
@@ -37,10 +37,10 @@ class OrderingTest {
   @Test
   void foldsTheOccurrencesBetweenTwoDifferencesThatAreTheSame() {
     var differences = ORDERED.placed();
-    assertThat(differences.get(0).context().getLast().occurrences())
+    assertThat(differences.get(0).before().context().getLast().occurrences())
         .extracting(Sibling::num)
         .containsExactly("(a)", "(b)");
-    assertThat(differences.get(1).context())
+    assertThat(differences.get(1).before().context())
         .singleElement()
         .satisfies(fold -> assertThat(fold.opening()).isNull())
         .extracting(Context::occurrences)
@@ -53,7 +53,7 @@ class OrderingTest {
   void foldsTheOccurrencesAfterADifferenceToTheNextAndAfterTheLast() {
     // The folds hold the last point of 8.1.2.3, (g), then 8.1.2.4 up to 9.1.2.3. After the last
     // difference, 9.1.2.4 up to the end is folded.
-    var between = ORDERED.placed().get(3).context();
+    var between = ORDERED.placed().get(3).before().context();
     assertThat(between.getFirst().occurrences())
         .extracting(Sibling::eId)
         .first()

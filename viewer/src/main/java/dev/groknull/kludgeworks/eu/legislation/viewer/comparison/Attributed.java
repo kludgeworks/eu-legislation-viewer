@@ -300,9 +300,9 @@ public record Attributed(
                 deleted ? List.of() : cell.tags(),
                 deleted ? List.of() : row.tags(),
                 table.index() < 0 ? List.of() : table.tags(),
-                difference.tags()),
+                difference.tags().later()),
             WhoMadeAChange.tagsOfACell(
-                cell.earlierTags(), row.earlierTags(), List.of(), difference.earlierTags()),
+                cell.earlierTags(), row.earlierTags(), List.of(), difference.tags().earlier()),
             facts.tableSteps(),
             facts.from(),
             facts.to());
@@ -334,7 +334,10 @@ public record Attributed(
     var ownTags = deleted ? List.<Difference.Tag>of() : WhoMadeAChange.tagsOfARow(row);
     var rowTags =
         WhoMadeAChange.tagsOfACell(
-            List.of(), ownTags, table.index() < 0 ? List.of() : table.tags(), difference.tags());
+            List.of(),
+            ownTags,
+            table.index() < 0 ? List.of() : table.tags(),
+            difference.tags().later());
     var rowSteps =
         WhoMadeAChange.tableCellSteps(
             difference.eId(),

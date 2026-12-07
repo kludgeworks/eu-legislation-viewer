@@ -133,15 +133,11 @@ final class ComponentFixtures {
                 : new Element("occurrence", Map.of("eId", "anx/pnt_8.1.2.3"), List.of(), ""),
             withProse ? 2 : 0,
             0,
+            Difference.Where.outermost(),
+            Difference.Before.nothing(),
+            Difference.Tags.none(),
             null,
-            null,
-            null,
-            null,
-            List.of(),
-            List.of(),
-            List.of(),
-            null,
-            null);
+            List.of());
     return new Attributed(
         diff,
         Attribution.inSteps(List.of(step)),
@@ -232,15 +228,11 @@ final class ComponentFixtures {
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,
         0,
+        Difference.Where.outermost(),
+        Difference.Before.nothing(),
+        Difference.Tags.none(),
         null,
-        null,
-        null,
-        null,
-        List.of(),
-        List.of(),
-        List.of(),
-        null,
-        null);
+        List.of());
   }
 
   private static Version version(String celex) {

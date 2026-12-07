@@ -412,10 +412,10 @@ class ApiComparisonController {
           difference.occurrence().num(),
           difference.inserted(),
           difference.deleted(),
-          difference.parent(),
-          difference.section(),
-          difference.tags().stream().map(TagModel::of).toList(),
-          difference.earlierTags().stream().map(TagModel::of).toList(),
+          difference.where().parent(),
+          difference.where().section(),
+          difference.tags().later().stream().map(TagModel::of).toList(),
+          difference.tags().earlier().stream().map(TagModel::of).toList(),
           amended.of(difference.eId(), difference.kind() != Difference.Kind.CHANGED).stream()
               .map(amendment -> AmendmentModel.of(act, amendment))
               .toList(),

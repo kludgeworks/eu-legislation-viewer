@@ -202,7 +202,7 @@ public class DifferenceSteps {
     var occurrences = Occurrences.of(comparing.later());
     var placed = new ArrayList<String>();
     for (var each : compared().differences()) {
-      placed(each.context(), occurrences, placed);
+      placed(each.before().context(), occurrences, placed);
       if (each.kind() != Kind.DELETED) {
         placed.add(each.eId());
         if (Occurrences.holdsOccurrences(each.shown())) {
@@ -545,7 +545,8 @@ public class DifferenceSteps {
 
   @Then("it stands first in {place}")
   public void standsFirstIn(Place place) {
-    var stands = Objects.requireNonNull(difference().stands(), "it stands at the end of the text");
+    var stands =
+        Objects.requireNonNull(difference().where().stands(), "it stands at the end of the text");
     var later = Occurrences.of(comparing.later());
     assertThat(stands.after()).as("before the first occurrence in it").isFalse();
     assertThat(Objects.requireNonNull(later.byEId().get(stands.eId())).parent())
@@ -555,7 +556,8 @@ public class DifferenceSteps {
 
   @Then("it stands after {place}")
   public void standsAfter(Place place) {
-    var stands = Objects.requireNonNull(difference().stands(), "it stands at the end of the text");
+    var stands =
+        Objects.requireNonNull(difference().where().stands(), "it stands at the end of the text");
     assertThat(stands)
         .isEqualTo(
             new Difference.Standing(Comparing.eId(place, Occurrences.of(comparing.later())), true));
@@ -568,7 +570,7 @@ public class DifferenceSteps {
     assertThat(at + 1).as("a difference after it").isLessThan(differences.size());
     var after = differences.get(at + 1);
     assertThat(after.kind()).as(after.eId()).isEqualTo(Kind.INSERTED);
-    assertThat(after.parent())
+    assertThat(after.where().parent())
         .as(after.eId())
         .isEqualTo(Comparing.eId(place, Occurrences.of(comparing.later())));
   }

@@ -127,7 +127,7 @@ final class WhatCountsAsADifference {
   /** Returns the acts that made {@code difference}, from its tags. */
   private static Set<String> acts(DifferenceBuilder difference) {
     var acts = new HashSet<String>();
-    for (var tag : difference.tags()) {
+    for (var tag : difference.tags().later()) {
       acts.add(tag.act());
     }
     return acts;

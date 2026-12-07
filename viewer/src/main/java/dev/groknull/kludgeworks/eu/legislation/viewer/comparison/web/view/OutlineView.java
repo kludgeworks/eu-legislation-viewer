@@ -54,9 +54,9 @@ public record OutlineView(List<Branch> entries) {
     var bySection = new HashMap<String, List<Numbered>>();
     for (var i = 0; i < differences.size(); i++) {
       var difference = differences.get(i);
-      if (difference.section() != null) {
+      if (difference.where().section() != null) {
         bySection
-            .computeIfAbsent(difference.section(), section -> new ArrayList<>())
+            .computeIfAbsent(difference.where().section(), section -> new ArrayList<>())
             .add(new Numbered(i + 1, difference));
       }
     }
@@ -106,7 +106,7 @@ public record OutlineView(List<Branch> entries) {
    */
   private static Message row(Difference difference) {
     var num = num(difference.shown());
-    var lead = difference.lead();
+    var lead = difference.before().lead();
     var label = num.isEmpty() && lead != null ? num(lead) : num;
     var own = Message.of("outline.row.num").with("num", label);
     return label.isEmpty()

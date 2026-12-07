@@ -133,7 +133,7 @@ class TablesTest {
 
       assertThat(difference.proseEdited()).isTrue();
       // The tag of the caption is a tag of the occurrence. The tag of the cell is not.
-      assertThat(difference.tags())
+      assertThat(difference.tags().later())
           .containsExactly(new Difference.Tag("32026R0742", Modification.REPLACED, null));
     }
   }
@@ -199,7 +199,7 @@ class TablesTest {
     var difference =
         Differ.differences(legalText(before), legalText(after)).differences().getFirst();
 
-    assertThat(difference.tags()).isEmpty();
+    assertThat(difference.tags().later()).isEmpty();
     assertThat(difference.tables())
         .extracting(Difference.Table::tags)
         .containsExactly(

@@ -157,6 +157,7 @@ genrule(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Modification.java",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tag.java",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tagging.java",
+        "Difference.java",
         "WhoMadeAChange.java",
     ],
     outs = ["model/DifferVersion.java"],
