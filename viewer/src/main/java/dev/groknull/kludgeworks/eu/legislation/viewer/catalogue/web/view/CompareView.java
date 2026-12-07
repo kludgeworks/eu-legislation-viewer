@@ -15,18 +15,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The head of the Compare page: the two days of the comparison, and the amending acts between them.
- * The page shows days only. It does not name the versions that give the texts.
- *
- * <p>The head shows:
- *
- * <ul>
- *   <li>a heading: "767/2008 on two days", or "Article 6(2) of 767/2008 on two days" where the page
- *       is limited to one provision
- *   <li>the day control, with the two days
- *   <li>one line with the amending acts between the two days: "From 2 August 2021 to 17 November
- *       2026. 2 amending acts changed Article 6(2) between these days: 2021/1152 and 2024/1356."
- *       Each act is a link to its page.
- * </ul>
+ * The page shows days only. It does not name the versions that give the texts. It builds no
+ * sentence: the words are in the bundle.
  *
  * <p>The acts are the amending acts that the text of the To day includes and the text of the From
  * day does not, {@link Act#integratedBetween} and {@link TheHistoryOfAnAct#amendingActs}. For one
@@ -35,12 +25,10 @@ import org.jspecify.annotations.Nullable;
  * change only the text in other languages.
  *
  * <p>For one provision, the page also lists the steps between the two days, oldest first: one line
- * for each change, as the history of the provision on Read has it ({@link ProvisionView}). A link
- * opens the comparison of the whole act on the same two days.
+ * for each change, as the history of the provision on Read has it ({@link ProvisionView}).
  *
- * <p>It builds no sentence: the words are in the bundle.
- *
- * @param heading the heading of the page
+ * @param heading the heading of the page: "767/2008 on two days", or "Article 6(2) of 767/2008 on
+ *     two days" where the page is limited to one provision
  * @param days the two days: "From 2 August 2021 to 17 November 2026."
  * @param picker the day control, with the two days. It keeps the provision that the page is limited
  *     to. With one day, it goes to the history of the act.

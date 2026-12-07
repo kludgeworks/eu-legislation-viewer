@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+# The comments of a jte template, for Vale, which has no jte format: each comment as Markdown
+# paragraphs. Not the template around them.
+engine: textfsm
+template: |
+  Value List Comment (\S.*?)
+
+  Start
+    ^.*<%--\s*${Comment}\s*--%> -> Record
+    ^.*<%--\s*${Comment}\s*$$ -> InComment
+    ^.*<%--\s*$$ -> InComment
+
+  InComment
+    ^\s*--%> -> Record Start
+    ^\s*${Comment}\s*--%> -> Record Start
+    ^\s*${Comment}\s*$$
+scopes:
+  - name: comment
+    expr: Comment
+    type: md

@@ -28,32 +28,19 @@ import org.jspecify.annotations.Nullable;
  * </ol>
  *
  * <p>The occurrences of the two texts are in one order: the occurrences of the later text in their
- * order, and each deleted occurrence after the occurrence that it stood after. Thus a deleted
- * occurrence comes before the occurrences inserted in its place.
+ * order, and each deleted occurrence after the occurrence that it stood after.
  *
- * <p>The footnotes that an occurrence refers to are compared as part of it. A changed occurrence
- * shows its footnotes under it, with their edits, if they differ. An inserted or deleted occurrence
- * shows its footnotes, whole, as insertions or deletions. A footnote that only one text has, and
- * each reference to it, says so ({@link Edits#ONLY}).
+ * <p>The footnotes that an occurrence refers to are compared as part of it. A footnote that only
+ * one text has, and each reference to it, says so ({@link Edits#ONLY}).
  *
  * <p>The own blocks of a changed occurrence are matched by what they say ({@link Pieces}). {@link
  * Edits} shows the edits of a changed block word by word.
- *
- * <p>Each occurrence of the later text is placed once, as one of these:
- *
- * <ul>
- *   <li>a difference
- *   <li>the opening of an occurrence that holds differences
- *   <li>an occurrence that is the same in both texts, with its occurrences. It is folded in a run
- *       of such occurrences in the same occurrence.
- * </ul>
  *
  * <p>These rules decide what counts as one difference:
  *
  * <ul>
  *   <li>A changed occurrence and the occurrences in it that differ are one difference if the same
- *       acts made all of them. The difference shows whole, and each occurrence shows its edits
- *       where it differs. For example, 11.1.3 with its points (a) to (d), all from 2019/103.
+ *       acts made all of them.
  *   <li>If the num of an occurrence only gained or lost its full stop, no act changed it. Thus the
  *       occurrence does not differ. For example, "11.3" to "11.3.".
  * </ul>

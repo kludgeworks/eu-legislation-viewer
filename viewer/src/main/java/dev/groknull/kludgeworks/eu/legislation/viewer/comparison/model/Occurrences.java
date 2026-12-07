@@ -17,32 +17,27 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The occurrences of a text that have an eId, in document order. Examples are articles, points and
- * annexes.
+ * The occurrences of a text that have an eId, in document order.
  *
  * <p>Each occurrence holds the occurrence that it is in, the occurrences in it and its own blocks.
  * Its own blocks are its num, its heading and the blocks that are not in an occurrence of their
- * own. This is true even inside a list of its points, for example the opening words of a list. An
- * occurrence without an eId is part of the occurrence that it is in. If two occurrences have the
- * same eId, the first is kept. A converted text rarely has this. A table is one block of the
- * occurrence that it is in, with the occurrences in its cells.
+ * own. This is true even inside a list of its points. An occurrence without an eId is part of the
+ * occurrence that it is in. If two occurrences have the same eId, the first counts. A table is one
+ * block of the occurrence that it is in, with the occurrences in its cells.
  *
- * <p>What a consolidation keeps of a deletion is not part of the text. This is the legal-text
- * {@code deleted}: a kept deletion, the words or occurrences that an act deleted, marked as deleted
- * under its tag. An occurrence in it is not one of the occurrences, and its words are not in the
- * blocks of an occurrence.
+ * <p>What a consolidation keeps of a deletion is not part of the text: the legal-text {@code
+ * deleted}, a kept deletion. An occurrence in it is not one of the occurrences, and its words are
+ * not in the blocks of an occurrence.
  *
- * <p>An occurrence holds the footnotes that its own blocks refer to. These are the footnotes of the
- * text, at its end. A footnote is matched through the reference to it, not by its eId. The eId of a
- * footnote is its place, note_N, and it changes when a footnote before it comes or goes. The
- * footnotes of a table are in the table, and those of a file of an act as published are in its
- * occurrence. They are compared where they are, as blocks.
+ * <p>An occurrence holds the footnotes that its own blocks refer to. A footnote is matched through
+ * the reference to it, not by its eId. The eId of a footnote is its place, note_N, and it changes
+ * when a footnote before it comes or goes. The footnotes of a table are in the table, and those of
+ * a file of an act as published are in its occurrence. They are compared where they are, as blocks.
  *
  * @param byEId the occurrences, by eId, in document order
  * @param outermost the eIds of the occurrences that are in no other occurrence, in order
- * @param tags the tags of the text, as the content module reads them. A kept deletion is not a part
- *     of the occurrence around it: the tags of the act that deleted an occurrence are those of the
- *     deleted occurrence. For example, "deleted by 2019/103".
+ * @param tags the tags of the text, as the content module reads them. The tags of the act that
+ *     deleted an occurrence are those of the deleted occurrence, not of the occurrence around it.
  * @param footnotes the footnotes of the text, at its end, by eId
  */
 public record Occurrences(

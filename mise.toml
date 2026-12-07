@@ -62,4 +62,4 @@ osv-scanner = "2.7.1"
 vale = "3.30.0"                           # the business rules' words, in ASD-STE100 English (.vale.ini)
 
 [hooks]
-postinstall = "hk install --mise && pnpm install --frozen-lockfile"
+postinstall = "hk install --mise && pnpm install --frozen-lockfile && vale sync"

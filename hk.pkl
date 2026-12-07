@@ -130,7 +130,17 @@ local linters = new Mapping<String, Step> {
   ["pinact_update"] = Builtins.pinact_update
   // vale alone does not fail on a warning: here each alert fails
   ["vale"] = new Step {
-    glob = List("**/*.feature", "**/words_en.properties", "docs/design.md")
+    glob =
+      List(
+        "**/*.feature",
+        "**/words_en.properties",
+        "docs/design.md",
+        "**/*.java",
+        "**/*.jte",
+        "**/*.js",
+        "**/*.css",
+      )
+    exclude = verbatimCellarResponses + vendored + generated
     batch = true
     check =
       "alerts=$(vale --output=line {{files}}) || exit; [ -z \"$alerts\" ] || { echo \"$alerts\"; exit 1; }"

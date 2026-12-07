@@ -19,20 +19,14 @@ import org.jspecify.annotations.Nullable;
  * The tags of a text, by the part of the text that each tag is on. Each tag of the text is in one
  * of the four parts. In each part, each tag is there one time, in the order of the text.
  *
- * <p>A consolidated text tags the wording that an act gave, with the act. For example, the text of
- * 2015/1998 of 22 March 2026 tags point 6.8.3.1 of its annex with 2017/815, which replaced it, and
- * with 2022/1174, which deleted words in it.
- *
- * @param occurrences the own tags of each occurrence of the text that has an eId, by its eId. These
- *     are the tags on the occurrence and on its parts that have no eId: its blocks, its tables and
- *     their rows, its paragraphs without a number, its words, and its kept deletions of words. Each
- *     tag tells the part that it is on ({@link Tag.On}). The tags of an occurrence in it are not
- *     its own tags. A kept deletion that holds an occurrence is not a part of it. An occurrence
- *     without tags is left out.
+ * @param occurrences the own tags of each occurrence of the text that has an eId, by its eId: the
+ *     tags on the occurrence and on its parts that have no eId. Each tag tells the part that it is
+ *     on ({@link Tag.On}). The tags of an occurrence in it are not its own tags. A kept deletion
+ *     that holds an occurrence is not a part of it. An occurrence without tags is left out.
  * @param deletedOccurrences the tags of the kept deletions that hold occurrences, by the eId of
  *     each outermost occurrence in them. These are the tags of the act that deleted the occurrence.
  *     For example, the text of 2015/1998 of 22 March 2026 keeps point 6.1.3 of its annex, deleted
- *     by 2019/103, before the point 6.1.3 that 2022/1174 inserted.
+ *     by 2019/103.
  * @param title the tags in the title of the act
  * @param elsewhere the other tags of the text: the tags in a part that is not an occurrence and not
  *     the title, for example a deleted footnote or the conclusions, and the tags in an occurrence
@@ -40,9 +34,7 @@ import org.jspecify.annotations.Nullable;
  * @param fromAround the tags on the nearest occurrence around each occurrence that an act put in
  *     its form whole ({@link Tag.On#WHOLE}), with that occurrence, by the eId of the occurrence in
  *     it. An occurrence that no such occurrence holds, and an occurrence that a kept deletion
- *     holds, are left out. Where two occurrences have the same eId, the first counts. For example,
- *     the text of 2015/1998 of 22 March 2026 has point 1.2.2.3 point (a) in point 1.2.2.3, which
- *     2026/449 replaced.
+ *     holds, are left out. Where two occurrences have the same eId, the first counts.
  */
 @ValueObject
 public record Tagging(

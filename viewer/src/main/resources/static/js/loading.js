@@ -5,28 +5,27 @@
  *
  * When the request starts, `#page` gets the class `loading`, and the link or button that started
  * it gets `pressed`. CSS then shows a bar along the top of `#page` from 300ms, dims the page, and
- * from 1s shows the shape of the view that is coming in place of the text. The view is the
- * `data-view` of the link, or of the nearest element above it that has one: `#page` has its own.
- * The shape comes from `<template id="skeleton-{view}">` in the page. The text area is
- * `aria-busy`, and a polite status line says that the page is loading.
+ * from 1s shows the shape of the view that is coming in place of the text. The view is the `data-
+ * view` of the link, or of the nearest element above it that has one: `#page` has its own. The
+ * shape comes from `<template id="skeleton-{view}">` in the page. The text area is `aria-busy`,
+ * and a polite status line says that the page is loading.
  *
- * When the request ends, htmx has swapped in the new `#page`, which has none of this. If it failed,
- * the page is put back as it was.
+ * When the request ends, htmx has swapped in the new `#page`, which has none of this. If it
+ * failed, the page is put back as it was.
  *
  * A part of the page that loads with its own request, such as the text, shows its failure when the
  * request times out or its connection fails ({@link fail}).
  *
- * A page opened at a fragment, such as a link from the history of a provision on Read to an occurrence in Compare, often loads that
- * occurrence after the browser looked for it. When a swap brings the fragment's element, the page scrolls
- * to it, once.
+ * A page opened at a fragment often loads the element of the fragment after the browser looked for
+ * it. When a swap brings that element, the page scrolls to it, once.
  *
  * A page that changes its day can keep its text (`hx-preserve`). The reader then stays where they
  * were in the text.
  *
  * A jump to a fragment lands on its element exactly. The browser lays out the tables of a text and
- * the differences of a comparison only near the screen (content-visibility), and guesses the height
- * of the others. Thus its own jump can stop short of the element or pass it. The page scrolls to
- * the element again until it stays where it is.
+ * the differences of a comparison only near the screen (content-visibility), and guesses the
+ * height of the others, so its own jump can stop short of the element or pass it. The page scrolls
+ * to the element again until it stays where it is.
  */
 
 import { say } from "./words.js";
