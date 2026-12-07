@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+extends: existence
+message: "'%s': the design document does not name code. The class, the stylesheet or the test has this."
+level: error
+scope: raw
+nonword: true
+raw:
+  - '`[^`\n]+`'
