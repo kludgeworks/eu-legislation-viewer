@@ -27,8 +27,7 @@ Feature: Who made a change, and from when
   Rule: tags-of-an-occurrence · The tags of an occurrence
     An occurrence's tags are its own, each once and in order. An occurrence without tags takes
     the tags on the nearest occurrence around it that an act put in its form whole. That act
-    replaced or inserted the occurrence with all that is in it. The history of a provision uses
-    the same tags.
+    replaced or inserted the occurrence with all that is in it.
 
     The own tags of an occurrence are the tags on it and on its parts that have no number. These
     parts are its words, its paragraphs without a number, its tables, and the words that an act
@@ -39,12 +38,6 @@ Feature: Who made a change, and from when
     The viewer finds the tags in this way for each occurrence whose tags it reads:
     - the occurrence of a difference
     - a neighbour of a difference, which the Synopsis shows
-
-    A cell or a row of a table that differs has tags too. The own tags of a cell are the tags in the
-    cell. The own tags of a row are the tags on the row. A row without them takes the tags of its
-    cells, if each tagged cell has the same tags. A cell or a row without tags takes those of the
-    nearest part around it that has some. These parts are its row, its table, and then the occurrence that holds the table. The tags
-    of that occurrence are those of its words outside its tables.
 
     Example: A point has a tag of its own
       Given the consolidated version of 2015/1998 of 1 October 2026
@@ -88,6 +81,15 @@ Feature: Who made a change, and from when
         | act      | modification | taken from    |
         | 2026/449 | replaced     | point 1.2.2.3 |
 
+  Rule: tags-of-a-cell-and-a-row · The tags of a cell and of a row of a table
+    A cell or a row of a table that differs has tags. The own tags of a cell are the tags in the
+    cell. The own tags of a row are the tags on the row. A row without them takes the tags of its
+    cells, if each tagged cell has the same tags.
+
+    A cell or a row without tags takes those of the nearest part around it that has some. These
+    parts are its row, its table, and then the occurrence that holds the table. The tags of that
+    occurrence are those of its words outside its tables.
+
     Example: A cell has a tag of its own
       Given the comparison of the texts of 2018/2019 of 20 February 2025 and of 23 June 2025
       And the difference at the changed annex point 1
@@ -112,6 +114,8 @@ Feature: Who made a change, and from when
         | text of      | modification | acts     |
         | 5 March 2014 | replaced     | 136/2014 |
 
+  # Reason: the earlier text tags a deleted row or cell with the acts that made it, not with the act
+  # that deleted it.
   @revision-2
   Rule: who-deleted-an-occurrence · Who deleted an occurrence
     The later text does not have a deleted occurrence, so the occurrence has no tags of its own that
@@ -123,9 +127,8 @@ Feature: Who made a change, and from when
 
     If neither applies, no tag names the act.
 
-    The same applies to a deleted row or cell of a table. The earlier text tags it with the acts that
-    made it, not with the act that deleted it. The tags of its table and of its occurrence in the
-    later text tell which act deleted it.
+    The same applies to a deleted row or cell of a table. The tags of its table and of its
+    occurrence in the later text tell which act deleted it.
 
     Example: The later text keeps the deleted point, under the tag of the act that deleted it
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -269,7 +272,7 @@ Feature: Who made a change, and from when
       When the reader asks where the change first appears
       Then it first appears in the text of 22 March 2026, which consolidates 2026/449 and Corrigendum 1 to 2026/449
 
-    Example: The sidenote passes over a pair if the viewer did not build both of its texts
+    Example: The sidenote ignores a pair if the viewer did not build both of its texts
       Given the comparison of the texts of 2015/1998 of 31 December 2021 and of 22 March 2026
       And the viewer built only the texts of 31 December 2021, 1 January 2026 and 22 March 2026
       And the difference at the deleted point 12.9.3.14
@@ -291,11 +294,6 @@ Feature: Who made a change, and from when
     A text can keep a deleted provision and have a live provision with the same number. If the
     act of an amendment at that number deleted the kept provision, the amendment is an amendment
     of the deleted provision. It is not an amendment of the live provision.
-
-    In the same way, the line of an occurrence names only the acts that changed its own words. An
-    act that changed only a cell or a row of its tables is on the line of that cell or row. An act
-    that changed both is on both lines. A deleted provision that the text keeps is not a part of
-    the occurrence around it. The act that deleted it is not on the line of that occurrence.
 
     Example: A point takes the amendment of the point around it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
@@ -340,6 +338,21 @@ Feature: Who made a change, and from when
         | 16 February 2020 | replaced     | 2020/111 |
       But the sidenote does not name 2019/103
 
+    @known-bug @ISS-326
+    Example: A record for the text of a chapter is not an amendment of a point in the chapter
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
+      And the difference at the changed point 4.0.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of         | modification | acts     |
+        | 1 February 2019 | replaced     | 2019/103 |
+
+  Rule: the-line-of-an-occurrence · The acts on the line of an occurrence
+    The line of an occurrence names only the acts that changed its own words. An act that changed
+    only a cell or a row of its tables is on the line of that cell or row. An act that changed both
+    is on both lines. The act that deleted a provision that the text keeps is not on the line of the
+    occurrence around it.
+
     Example: The line of a point does not name the act that deleted a point in it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
       And the difference at the changed point 6.3.2.6 point (e)
@@ -362,15 +375,6 @@ Feature: Who made a change, and from when
       And row 8 shows these steps
         | text of        | modification | acts     |
         | 1 January 2016 | inserted     | 2016/427 |
-
-    @known-bug @ISS-326
-    Example: A record for the text of a chapter is not an amendment of a point in the chapter
-      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
-      And the difference at the changed point 4.0.3
-      When the reader asks which acts made the change
-      Then the sidenote shows these steps
-        | text of         | modification | acts     |
-        | 1 February 2019 | replaced     | 2019/103 |
 
   Rule: corrigendum-corrects · A corrigendum corrects
     A difference that only corrigenda made is a correction, not an amendment. A difference that an
@@ -406,9 +410,6 @@ Feature: Who made a change, and from when
   Rule: tagged-act-was-last · The act that the tags name was last
     The act that the tags name was the last act to change the occurrence. So it comes after the
     acts that only Cellar names, even if an earlier text includes it.
-
-    A cell or a row of a table takes no act from Cellar (tags-else-cellar). So this rule does not
-    apply to it.
 
     Example: The tagged act comes after an act that only Cellar names
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
@@ -521,16 +522,12 @@ Feature: Who made a change, and from when
         | AP     | partial repeal   | deleted      |
         | M      | amendment        | amended      |
 
+  # Reason: a consolidated text can still print an occurrence that an act deleted. For example, the
+  # texts of 2015/1998 from 2020 to 2021 print points 6.5.5 and 6.5.6, which 2017/815 deleted.
   Rule: act-changes-only-what-the-law-has · An act changes only what the law has
     An act can change an occurrence only while the law has the occurrence: up to the act that
-    deleted it, as Cellar records it. An act can change the occurrence around a deleted occurrence
-    after the deletion. That act did not change the deleted occurrence.
-
-    A consolidated text can still print an occurrence that an act deleted. For example, the texts
-    of 2015/1998 from 2020 to 2021 print points 6.5.5 and 6.5.6, which 2017/815 deleted.
-
-    A cell or a row of a table takes no act from Cellar (tags-else-cellar). So this rule does not
-    apply to it.
+    deleted it, as Cellar records it. An act that changes the occurrence around a deleted occurrence
+    after the deletion did not change the deleted occurrence.
 
     Example: A point that an act deleted takes no later amendment of the point around it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
@@ -549,10 +546,9 @@ Feature: Who made a change, and from when
         | 1 February 2019 | deleted      | 2019/103 |
 
   Rule: live-provision-starts-at-its-insertion · A live provision starts at its insertion
-    A number can be the number of a deleted provision that the later text keeps, and of a live
-    provision after it. An act changes the live provision only from the act that inserted it. An
-    act that a text includes before the first text with the inserting act did not change the live
-    provision.
+    An act changes a live provision only from the act that inserted it. This is also true if a
+    deleted provision that the later text keeps has the same number. An act that a text includes
+    before the first text with the inserting act did not change the live provision.
 
     Example: A live point takes no amendment from before its insertion
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026

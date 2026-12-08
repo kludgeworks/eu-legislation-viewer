@@ -32,10 +32,9 @@ Feature: The versions of an act
       Then in English, the first version is the original text of 1 January 2021
       And the next version is the consolidation of 1 December 2021
 
+  # Reason: each language version of an act is authentic by itself. So the text in one language is
+  # not the text in another language.
   Rule: no-other-language-takes-its-place · No other language takes the place of a missing language
-    Each language version of an act is authentic by itself. So the text in one language is not the
-    text in another language.
-
     A version is in a language only if Cellar has the Formex of the version in that language. If
     Cellar has no Formex of a version in the language of the reader, the viewer has no text of that
     version in that language. The viewer does not show the text in another language. In that

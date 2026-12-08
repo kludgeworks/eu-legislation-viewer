@@ -562,7 +562,7 @@ public final class WhoMadeAChange {
    * @param table the tags on its table
    * @param occurrence the tags of the occurrence that holds the table
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-a-cell-and-a-row")
   public static List<Difference.Tag> tagsOfACell(
       List<Difference.Tag> cell,
       List<Difference.Tag> row,
@@ -581,7 +581,7 @@ public final class WhoMadeAChange {
    * tagged cells has, where they all have the same. Cells with different tags give the row no tags
    * of its own: each of them has its own line.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-a-cell-and-a-row")
   public static List<Difference.Tag> tagsOfARow(Difference.TableRow row) {
     if (!row.tags().isEmpty()) {
       return row.tags();

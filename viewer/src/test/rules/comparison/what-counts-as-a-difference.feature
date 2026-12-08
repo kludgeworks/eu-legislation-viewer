@@ -39,9 +39,10 @@ Feature: What counts as a difference, and how its edits show
       When the reader reads the difference at the changed appendix 5-A
       Then it shows only its own content, and the occurrences in it that differ are differences of their own
 
+  # Reason: the Publications Office sets the full stop after a number.
   Rule: full-stop-after-a-number-is-no-change · A full stop after a number is no change
-    "11.3" and "11.3." are the same number. The Publications Office sets the full stop. An
-    occurrence whose number only gained or lost its full stop does not differ.
+    "11.3" and "11.3." are the same number. An occurrence whose number only gained or lost its full
+    stop does not differ.
 
     Example: A point whose number lost its full stop
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
@@ -61,8 +62,9 @@ Feature: What counts as a difference, and how its edits show
     whose only change is this form does not differ. In a changed occurrence, a word whose only
     change is its apostrophe has no edit. A quotation mark alone keeps its form, so an opening mark
     pairs only with an opening mark.
+
     A form blank is the same kind of thing: an ellipsis that stands alone as a word, where a form
-    leaves room to fill in. "Make: …" and "Make:" are the same.
+    leaves room for an answer. "Make: …" and "Make:" are the same.
 
     Example: A point whose only change is the form of its quotation marks
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -87,10 +89,11 @@ Feature: What counts as a difference, and how its edits show
       Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
       Then annex I point 1.13.3 does not differ
 
+  # Reason: the words that a consolidated text keeps with the mark of a deletion are not words of
+  # the law.
   Rule: kept-deletion-is-not-words · A kept deletion is not words of the law
-    A consolidated text can keep the words of a deletion, with the mark of a deletion. These words
-    are not words of the law. So the comparison shows a word that an act deleted as deleted, though
-    the text still keeps it.
+    The comparison shows a word that an act deleted as deleted, also if the consolidated text keeps
+    the word with the mark of a deletion.
 
     Example: A word deleted, which the later text keeps as a kept deletion
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026

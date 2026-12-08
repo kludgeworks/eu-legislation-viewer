@@ -4,9 +4,9 @@ Feature: The changes of one act
   them.
 
   Rule: one-act-is-one-step · The changes of one act are one step
-    Limited to one act, the changes are those between the first text that includes the act and
-    the text just before it. So the changes of two acts that one text first includes are the same
-    changes. The sidenotes tell them apart where they can (tags-else-cellar, acts-changed-together).
+    Limited to one act, the changes are those between the first text that includes the act and the
+    text just before it. So the changes of two acts that one text first includes are the same
+    changes.
 
     Example: The changes of an act are those of the text that first includes it
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 1 October 2026

@@ -111,6 +111,7 @@ public record Tagging(
       name = "the-history-of-a-provision",
       revision = 4)
   @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "a-deletion-in-a-provision")
   public static Tagging of(Element text) {
     var reading = new Reading();
     reading.read(text, null, null, false, false);

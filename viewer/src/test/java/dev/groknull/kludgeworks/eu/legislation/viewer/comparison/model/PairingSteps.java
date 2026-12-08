@@ -81,7 +81,7 @@ public class PairingSteps {
         .isNull();
   }
 
-  @When("the reader looks at the difference at the {word} {place}")
+  @When("the reader examines the difference at the {word} {place}")
   public void difference(String kind, Place place) {
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var text = Occurrences.of(expected == Kind.DELETED ? comparing.earlier() : comparing.later());

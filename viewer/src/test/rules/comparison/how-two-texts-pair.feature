@@ -24,7 +24,7 @@ Feature: How the occurrences of two texts pair
 
     Example: A point that an act replaced
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
-      When the reader looks at the difference at the changed point 9.1.3.1
+      When the reader examines the difference at the changed point 9.1.3.1
       Then the point has the same place in both texts
       And its tags name 2026/449, which replaced it
 
@@ -108,7 +108,7 @@ Feature: How the occurrences of two texts pair
 
     Example: Two blocks inserted before a changed block
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
-      When the reader looks at the difference at the changed point 9.1.3.1
+      When the reader examines the difference at the changed point 9.1.3.1
       Then its blocks show, in order: "the same, inserted, inserted, changed"
 
   Rule: table-row-by-row · A table compares row by row
@@ -117,5 +117,5 @@ Feature: How the occurrences of two texts pair
 
     Example: Rows of a table replaced
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020
-      When the reader looks at the difference at the changed appendix 6-C4 part 3
+      When the reader examines the difference at the changed appendix 6-C4 part 3
       Then its rows show, in order: "deleted, deleted, deleted, deleted, inserted, inserted, inserted"

@@ -26,6 +26,14 @@ Feature: The text a comparison shows
       And the viewer builds its texts where the converter has a sample
       Then for 8 June 2017, a comparison shows the text of 7 June 2017
 
+    Example: Two acts that apply before the first versions that include them
+      Given the act 185/2010 as Cellar has it
+      And the viewer builds its texts where the converter has a sample
+      Then on 15 December 2013, the reader gets the version of 11 July 2013
+      And 1103/2013 is a pending amendment from 8 November 2013, until the version of 9 April 2014 includes it
+      And 1116/2013 is a pending amendment from 29 November 2013, until the version of 31 January 2014 includes it
+      And for 15 December 2013, a comparison shows the text of 9 April 2014
+
     Example: An act that no version includes
       Given the act 2018/1862 as Cellar has it
       And the viewer builds its texts where the converter has a sample

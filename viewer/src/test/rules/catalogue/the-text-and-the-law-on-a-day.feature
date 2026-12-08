@@ -56,6 +56,12 @@ Feature: The text and the law on a day
     - It is only the entry into force of the act, and the whole act applies from another day.
     - It is not a date of the act.
 
+    Example: A place date that is a date of the act
+      Given the act 2015/1998 as Cellar has it
+      Then Cellar gives 1 June 2017 for the change of 2017/815 at annex point 4.1.3.1
+      And 2017/815 applies from 1 June 2017
+      And a provision of 2017/815 can apply from 1 June 2017
+
     Example: A place date that is only the entry into force
       Given the act 2015/1998 as Cellar has it
       And the viewer builds its texts where the converter has a sample
@@ -78,6 +84,14 @@ Feature: The text and the law on a day
       And the viewer builds its texts where the converter has a sample
       Then Cellar gives 5 April 2010 for the change of 810/2009 at article 12.2
       And 810/2009 makes no divergence
+
+    Example: A place date that does not count, and the version date stands
+      Given the act 2015/1998 as Cellar has it
+      And the viewer builds its texts where the converter has a sample
+      Then Cellar gives 11 January 2016 for the change of 2015/2426 at annex chapter 4 APP 4-B
+      And a provision of 2015/2426 cannot apply from 11 January 2016
+      And the text of 29 February 2016 tags annex chapter 4 APP 4-B with 2015/2426
+      And 2015/2426 makes no divergence
 
     Example: Two places of an act that apply from the day of the version that tags them
       Given the act 767/2008 as Cellar has it
