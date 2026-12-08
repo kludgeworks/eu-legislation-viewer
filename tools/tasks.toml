@@ -50,7 +50,11 @@ outputs = ["node_modules/.modules.yaml"]
 description = "Install the grammars with which Vale finds the comments of the code"
 run = "vale sync"
 sources = [".vale.ini"]
-outputs = ["tools/vale/styles/config/grammars/java.wasm"]
+outputs = [
+  "tools/vale/styles/config/grammars/java.wasm",
+  "tools/vale/styles/config/grammars/javascript.wasm",
+  "tools/vale/styles/config/grammars/css.wasm",
+]
 
 [check]
 description = "Run every hk check on every file"
