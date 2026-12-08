@@ -115,24 +115,34 @@ Feature: The history of an act
       Then the corrigenda of 2017/815 in English are none
       But the corrigenda of 2017/815 in German are Corrigendum 1 to 2017/815
 
-  Rule: the-two-texts-of-an-amending-act · The two texts that show the changes of an amending act
-    The later text is the text of the first version in the language that integrates the act. The
-    earlier text is the text of the version before it.
+  Rule: the-texts-of-an-amending-act · The texts that show the changes of an amending act
+    Each text that includes the act shows changes of the act, together with the text before it. An
+    act with parts that apply from different days has more than one such text. From each of these
+    texts, the page of the act shows only the differences that the act made.
 
-    Example: The texts of an act
+    Example: An act with one text
       Given the act 2018/1862 as Cellar has it
-      Then the changes of 2022/1190 show between the texts of 3 August 2021 and of 1 August 2022
+      Then 1 texts show changes of 2022/1190
+      And the changes of 2022/1190 show between the texts of 3 August 2021 and of 1 August 2022
 
-    Example: Two acts that one version first integrates
+    Example: An act with two texts
       Given the act 2015/1998 as Cellar has it
-      Then the changes of 2021/255 show between the texts of 2 July 2020 and of 15 March 2021
-      And the changes of 2019/413 show between the texts of 2 July 2020 and of 15 March 2021
+      Then 2 texts show changes of 2026/449
+      And the changes of 2026/449 show between the texts of 1 January 2026 and of 22 March 2026
+      And the changes of 2026/449 show between the texts of 22 March 2026 and of 1 October 2026
 
-    Example: An act that a later version integrates
+    Example: An act with three texts, and other acts between them
       Given the act 2015/1998 as Cellar has it
-      Then the changes of 2026/449 show between the texts of 1 January 2026 and of 22 March 2026
+      Then 3 texts show changes of 2021/255
+      And the changes of 2021/255 show between the texts of 2 July 2020 and of 15 March 2021
+      And the changes of 2021/255 show between the texts of 15 March 2021 and of 1 July 2021
+      And the changes of 2021/255 show between the texts of 31 December 2021 and of 1 March 2022
 
-    Example: An act that no version integrates
+    Example: Two acts that one version first includes
+      Given the act 2015/1998 as Cellar has it
+      Then the changes of 2019/413 show between the texts of 2 July 2020 and of 15 March 2021
+
+    Example: An act that no version includes
       Given the act 2018/1862 as Cellar has it
       Then no texts show the changes of 2021/1133
 

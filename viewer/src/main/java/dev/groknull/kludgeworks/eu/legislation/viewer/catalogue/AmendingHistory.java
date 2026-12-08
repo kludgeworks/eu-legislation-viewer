@@ -120,7 +120,7 @@ public record AmendingHistory(
       LocalDate today,
       Map<Version, TextTags> built) {
     var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
-    var shown = TheHistoryOfAnAct.twoTextsOfAnAmendingAct(act, amending, language);
+    var shown = TheHistoryOfAnAct.textsOfAnAmendingAct(act, amending, language);
     var texts = texts(shown, built).orElse(null);
     var dated = DatedAct.of(act, amending);
     var changes =
@@ -176,17 +176,18 @@ public record AmendingHistory(
         .toList();
   }
 
+  /** Returns the first two texts of {@code steps}, if the two are built. */
   private static Optional<TwoTexts> texts(
-      TheHistoryOfAnAct.Shown shown, Map<Version, TextTags> built) {
-    return shown
-        .before()
-        .flatMap(earlier ->
-            shown
-                .integrating()
-                .flatMap(later ->
+      List<TheHistoryOfAnAct.Step> steps, Map<Version, TextTags> built) {
+    return steps.stream()
+        .findFirst()
+        .flatMap(step ->
+            step.before()
+                .flatMap(earlier ->
                     Optional.ofNullable(built.get(earlier))
                         .flatMap(before ->
-                            Optional.ofNullable(built.get(later))
-                                .map(after -> new TwoTexts(earlier, later, before, after)))));
+                            Optional.ofNullable(built.get(step.later()))
+                                .map(
+                                    after -> new TwoTexts(earlier, step.later(), before, after)))));
   }
 }

@@ -169,9 +169,9 @@ public record ProvisionOnADay(
         history.acts().stream()
             .filter(each -> !each.corrigendum())
             .flatMap(each ->
-                TheHistoryOfAnAct.twoTextsOfAnAmendingAct(act, each, language)
-                    .integrating()
-                    .stream())
+                TheHistoryOfAnAct.textsOfAnAmendingAct(act, each, language).stream()
+                    .limit(1)
+                    .map(TheHistoryOfAnAct.Step::later))
             .sorted(Comparator.comparing(Version::date))
             .toList());
   }

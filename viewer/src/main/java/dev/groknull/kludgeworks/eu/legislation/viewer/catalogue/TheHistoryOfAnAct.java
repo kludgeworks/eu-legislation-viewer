@@ -32,19 +32,14 @@ public final class TheHistoryOfAnAct {
   private TheHistoryOfAnAct() {}
 
   /**
-   * The two texts that show the changes of an amending act.
+   * A text that shows changes of an amending act, with the text before it.
    *
-   * @param first the first version that integrates the act. Null if no version does.
+   * @param later a version that includes the act
    * @param earlier the version before it. Null if there is none.
    */
-  public record Shown(@Nullable Version first, @Nullable Version earlier) {
+  public record Step(Version later, @Nullable Version earlier) {
 
-    /** Returns the first version that integrates the act, or empty if no version does. */
-    public Optional<Version> integrating() {
-      return Optional.ofNullable(first);
-    }
-
-    /** Returns the version before {@link #integrating}, or empty if there is none. */
+    /** Returns the version before {@link #later}, or empty if there is none. */
     public Optional<Version> before() {
       return Optional.ofNullable(earlier);
     }
@@ -145,20 +140,20 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * Two texts show the changes of an amending act: the text of the first version that integrates
-   * it, and the text of the version before that.
+   * Each text that includes an amending act shows changes of the act, together with the text before
+   * it. An act with parts that apply from different days has more than one such text.
+   *
+   * @return one step for each version that includes {@code amending}, the oldest first
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-two-texts-of-an-amending-act")
-  public static Shown twoTextsOfAnAmendingAct(Act act, ActIdentifier amending, Language language) {
-    var integrating =
-        act.timeline(language).map(Timeline::versions).orElseGet(List::of).stream()
-            .filter(version -> version.integrates().contains(amending))
-            .findFirst();
-    return new Shown(
-        integrating.orElse(null),
-        integrating
-            .flatMap(later -> act.timeline(language).flatMap(each -> each.predecessor(later)))
-            .orElse(null));
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-texts-of-an-amending-act")
+  public static List<Step> textsOfAnAmendingAct(
+      Act act, ActIdentifier amending, Language language) {
+    var timeline = act.timeline(language);
+    return timeline.map(Timeline::versions).orElseGet(List::of).stream()
+        .filter(version -> version.integrates().contains(amending))
+        .map(later ->
+            new Step(later, timeline.flatMap(each -> each.predecessor(later)).orElse(null)))
+        .toList();
   }
 
   /**
@@ -184,11 +179,17 @@ public final class TheHistoryOfAnAct {
    * For a change with no tag, the data does not say which act of the version made it: the amending
    * act, or one of the other acts that its first version integrates. Corrigenda do not count.
    *
-   * @param texts the two texts of {@code amending}
+   * @param texts the texts of {@code amending}
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-other-acts-of-its-version")
-  public static List<ActIdentifier> otherActsOfItsVersion(ActIdentifier amending, Shown texts) {
-    return texts.integrating().map(Version::integrates).orElseGet(List::of).stream()
+  public static List<ActIdentifier> otherActsOfItsVersion(
+      ActIdentifier amending, List<Step> texts) {
+    return texts.stream()
+        .findFirst()
+        .map(Step::later)
+        .map(Version::integrates)
+        .orElseGet(List::of)
+        .stream()
         .filter(each -> !each.corrigendum() && !each.equals(amending))
         .toList();
   }
