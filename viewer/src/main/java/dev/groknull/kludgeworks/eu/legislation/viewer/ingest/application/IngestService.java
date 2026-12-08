@@ -79,13 +79,10 @@ class IngestService implements Ingest {
           case QUEUED -> null;
           case RUNNING -> new ConversionStarted(celex, language, job.attempts());
           case BUILT -> new TextConverted(celex, language);
-          case FAILED ->
-              new ConversionFailed(
-                  celex,
-                  language,
-                  Objects.requireNonNull(job.failure()),
-                  Objects.requireNonNullElse(job.detail(), ""),
-                  null);
+          case FAILED -> {
+            var failed = Objects.requireNonNull(job.failed());
+            yield new ConversionFailed(celex, language, failed.failure(), failed.detail(), null);
+          }
         };
     if (told != null) {
       LOG.debug("{} in {} is {} already: telling so again", celex, language.code(), job.progress());
