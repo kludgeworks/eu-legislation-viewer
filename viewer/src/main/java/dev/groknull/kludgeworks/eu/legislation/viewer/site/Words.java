@@ -26,15 +26,20 @@ import java.util.Properties;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
+import java.util.function.BiFunction;
+import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The words of the viewer in one language. It puts a {@link Message} into words. A template calls
  * {@link #say} where HTML goes, and {@link #text} where the value of an attribute goes.
  *
- * <p>The words are in the bundles {@code words_{language}.properties}, in the syntax of ICU
- * MessageFormat. English is the source: a message that a language does not have shows in English.
+ * <p>The words are in the bundles {@code words.properties} and {@code words_{language}.properties},
+ * in the syntax of ICU MessageFormat. English is the source: a message that a language does not
+ * have shows in English.
+ *
+ * <p>The messages that the scripts of a page say are in {@code scripts.properties} and {@code
+ * scripts_{language}.properties}, in the same syntax without plurals or select forms.
  *
  * <p>ICU gets each number, and thus chooses the plural form. It also gets the name of each constant
  * of an enum, and thus chooses a form. Each other argument goes in as a slot. The words between the
@@ -52,12 +57,11 @@ public final class Words {
    */
   public static final String PSEUDO = "en-XA";
 
-  /**
-   * Where the key of a message that a script says starts. The stored HTML of a legal text is the
-   * same for every reader, so it has no words of the viewer: it has data, and a script of the page
-   * says the words ({@link #scripts}).
-   */
-  static final String SCRIPTS = "script.";
+  /** The resource bundle of the viewer's messages ({@code words.properties}). */
+  public static final String BUNDLE = "words";
+
+  /** The resource bundle of the messages that page scripts say ({@code scripts.properties}). */
+  static final String SCRIPTS = "scripts";
 
   /** The languages that the frame of a page can have. */
   private static final List<Locale> LANGUAGES = List.of(SOURCE);
@@ -70,10 +74,10 @@ public final class Words {
   private final Locale language;
   private final boolean pseudo;
 
-  /** Gives the bundle of a language: its messages by their keys. */
-  private final Function<String, Properties> bundles;
+  /** Gives a bundle by its base name and language: its messages by their keys. */
+  private final BiFunction<String, String, Properties> bundles;
 
-  private Words(Locale language, boolean pseudo, Function<String, Properties> bundles) {
+  private Words(Locale language, boolean pseudo, BiFunction<String, String, Properties> bundles) {
     this.language = language;
     this.pseudo = pseudo;
     this.bundles = bundles;
@@ -85,7 +89,7 @@ public final class Words {
   }
 
   /** Returns the words in {@code language}, from the bundles that {@code bundles} gives. */
-  static Words in(Locale language, Function<String, Properties> bundles) {
+  static Words in(Locale language, BiFunction<String, String, Properties> bundles) {
     return new Words(language, false, bundles);
   }
 
@@ -125,7 +129,7 @@ public final class Words {
   }
 
   /** Returns the message {@code key} in words, as HTML. */
-  public Content say(String key) {
+  public Content say(@PropertyKey(resourceBundle = BUNDLE) String key) {
     return say(Message.of(key));
   }
 
@@ -141,7 +145,7 @@ public final class Words {
   }
 
   /** Returns the message {@code key} in words, as text for an attribute. */
-  public String text(String key) {
+  public String text(@PropertyKey(resourceBundle = BUNDLE) String key) {
     return text(Message.of(key));
   }
 
@@ -176,19 +180,17 @@ public final class Words {
   }
 
   /**
-   * Returns the messages that the scripts of a page say, each by its key without {@link #SCRIPTS}.
-   * A script has no ICU: it puts a value in the place of each {@code {name}}. Thus each message is
-   * given without the quotes of the ICU syntax.
+   * Returns the messages that the scripts of a page say ({@code scripts.properties}), each by its
+   * key. A script has no ICU: it puts a value in the place of each {@code {name}}. Thus each
+   * message is given without the quotes of the ICU syntax.
    *
    * @throws IllegalArgumentException if a message has an argument that is not of the form {@code
    *     {name}}, for example a plural
    */
   public SortedMap<String, String> scripts() {
     var said = new TreeMap<String, String>();
-    for (var key : bundles.apply(SOURCE.getLanguage()).stringPropertyNames()) {
-      if (key.startsWith(SCRIPTS)) {
-        said.put(key.substring(SCRIPTS.length()), simple(key, pattern(key, language)));
-      }
+    for (var key : bundles.apply(SCRIPTS, SOURCE.getLanguage()).stringPropertyNames()) {
+      said.put(key, simple(key, pattern(SCRIPTS, key, language)));
     }
     return said;
   }
@@ -237,7 +239,7 @@ public final class Words {
     message
         .arguments()
         .forEach((name, value) -> arguments.put(name, argument(value, language, slots)));
-    return new MessageFormat(pattern(message.key(), language), ULocale.forLocale(language))
+    return new MessageFormat(pattern(BUNDLE, message.key(), language), ULocale.forLocale(language))
         .format(arguments);
   }
 
@@ -353,27 +355,36 @@ public final class Words {
   }
 
   /** Returns the pattern of {@code key} in {@code language}, or in English if it has none. */
-  private String pattern(String key, Locale language) {
-    var own = bundles.apply(language.getLanguage()).getProperty(key);
+  private String pattern(String base, String key, Locale language) {
+    var own = bundles.apply(base, language.getLanguage()).getProperty(key);
     if (own != null) {
       return own;
     }
-    var source = bundles.apply(SOURCE.getLanguage()).getProperty(key);
+    var source = bundles.apply(base, SOURCE.getLanguage()).getProperty(key);
     if (source == null) {
-      throw new IllegalArgumentException("No message " + key);
+      throw new IllegalArgumentException("No message " + key + " in " + base);
     }
     return source;
   }
 
-  /** Returns the bundle of {@code language}: its messages by their keys. Empty if it has none. */
-  static Properties bundle(String language) {
+  /**
+   * Returns the bundle {@code base} in {@code language}: its messages by their keys. Empty if it
+   * has none.
+   */
+  static Properties bundle(String base, String language) {
     return BUNDLES.computeIfAbsent(
-        language,
-        name -> {
+        base + ':' + language,
+        _ -> {
+          var resource =
+              language.equals(SOURCE.getLanguage())
+                  ? "/" + base + ".properties"
+                  : "/" + base + "_" + language + ".properties";
           var bundle = new Properties();
-          try (var in = Words.class.getResourceAsStream("/words_" + name + ".properties")) {
+          try (var in = Words.class.getResourceAsStream(resource)) {
             if (in != null) {
-              bundle.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+              try (var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                bundle.load(reader);
+              }
             }
           } catch (IOException e) {
             throw new UncheckedIOException(e);

@@ -18,7 +18,7 @@ document.head.innerHTML = `
   <meta name="words:tag.inserted" content="Inserted by {act}">
   <meta name="words:tag.amended" content="Amended by {act}">
   <meta name="words:act.corrigendum" content="Corrigendum {number} to {act}">
-  <meta name="words:history.label" content="History of this provision">
+  <meta name="words:history.provision" content="History of this provision">
   <meta name="words:history.title" content="History of the title">
   <meta name="words:history.loading" content="Loading the history…">
   <meta name="words:history.failed" content="The history of this provision did not load. Try again.">`;

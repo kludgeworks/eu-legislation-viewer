@@ -74,6 +74,7 @@ java_test_suite(
             "TestViewerApplication.java",
             "TestcontainersConfiguration.java",
             "ViewerJarContentsTest.java",
+            "WordBundlesTest.java",
         ],
     ),
     data = [
@@ -121,6 +122,26 @@ java_junit5_test(
     srcs = ["ViewerJarContentsTest.java"],
     data = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app"],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerJarContentsTest",
+    runtime_deps = [
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+# Checks that every key in words.properties and scripts.properties is used by Java, jte or JS
+java_junit5_test(
+    name = "WordBundlesTest",
+    size = "small",
+    srcs = ["WordBundlesTest.java"],
+    data = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.WordBundlesTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",

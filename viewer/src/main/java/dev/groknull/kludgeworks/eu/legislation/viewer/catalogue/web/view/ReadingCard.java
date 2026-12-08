@@ -14,11 +14,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.L
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ShortDay;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -285,7 +287,11 @@ public record ReadingCard(
    * Returns the two sentences of a line. If {@code count} is not zero, the message of {@code
    * counted} is after them, with the count.
    */
-  private static List<Message> sentences(Message first, Message second, String counted, int count) {
+  private static List<Message> sentences(
+      Message first,
+      Message second,
+      @PropertyKey(resourceBundle = Words.BUNDLE) String counted,
+      int count) {
     var sentences = new ArrayList<>(List.of(first, second));
     if (count > 0) {
       sentences.add(Message.of(counted).with(COUNT, count));

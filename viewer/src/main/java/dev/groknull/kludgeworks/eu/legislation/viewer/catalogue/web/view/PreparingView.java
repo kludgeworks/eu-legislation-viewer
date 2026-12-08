@@ -18,7 +18,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -203,7 +204,15 @@ public record PreparingView(
 
     /** The asides that show in turn while the act waits its turn. */
     public static final List<Message> ASIDES =
-        IntStream.rangeClosed(1, 6).mapToObj(each -> Message.of("progress.aside." + each)).toList();
+        Stream.of(
+                "progress.aside.1",
+                "progress.aside.2",
+                "progress.aside.3",
+                "progress.aside.4",
+                "progress.aside.5",
+                "progress.aside.6")
+            .map(Message::of)
+            .toList();
 
     public Progress {
       running = List.copyOf(running);
@@ -256,7 +265,11 @@ public record PreparingView(
           dates(act.amendments().size()));
     }
 
-    private static Message line(String key, int index, List<Version> versions, Version version) {
+    private static Message line(
+        @PropertyKey(resourceBundle = Words.BUNDLE) String key,
+        int index,
+        List<Version> versions,
+        Version version) {
       return Message.of(key)
           .with("index", index + 1)
           .with(COUNT, versions.size())

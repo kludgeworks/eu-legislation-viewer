@@ -64,7 +64,7 @@ export const rail = (nav, on) => {
   const button = nav.querySelector(".outline-rail");
   if (button instanceof HTMLElement) {
     button.setAttribute("aria-pressed", String(on));
-    const label = say(on ? "outline.expand" : "outline.collapse");
+    const label = say(on ? "outline.expand" : "outline.rail.collapse");
     button.setAttribute("aria-label", label);
     button.title = label;
     button.textContent = on ? "⇥" : "⇤";

@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -33,14 +34,17 @@ import org.jspecify.annotations.Nullable;
  *     name of a provision in the language that the reader chose for the act. Null for the language
  *     of the page.
  */
-public record Message(String key, Map<String, Object> arguments, @Nullable Locale language) {
+public record Message(
+    @PropertyKey(resourceBundle = Words.BUNDLE) String key,
+    Map<String, Object> arguments,
+    @Nullable Locale language) {
 
   public Message {
     arguments = Map.copyOf(arguments);
   }
 
   /** Returns the message {@code key}, with no arguments. */
-  public static Message of(String key) {
+  public static Message of(@PropertyKey(resourceBundle = Words.BUNDLE) String key) {
     return new Message(key, Map.of(), null);
   }
 

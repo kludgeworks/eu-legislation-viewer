@@ -8,7 +8,7 @@ document.head.innerHTML = `
   <meta name="words:image" content="[image]">
   <meta name="words:image.techDesign" content="Technical diagram">
   <meta name="words:fold.rows" content="Rows that are the same in the two texts: {rows}">
-  <meta name="words:fold.show" content="show">`;
+  <meta name="words:fold.rows.show" content="show">`;
 
 const { say, describe: describeImages } =
   await import("../../main/resources/static/js/words.js");
@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe("say", () => {
   test("says a message that the page lists", () => {
-    expect(say("fold.show")).toBe("show");
+    expect(say("fold.rows.show")).toBe("show");
   });
 
   test("puts each value in its slot", () => {
