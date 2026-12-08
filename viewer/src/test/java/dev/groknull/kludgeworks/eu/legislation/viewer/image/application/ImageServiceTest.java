@@ -481,7 +481,9 @@ class ImageServiceTest {
     @Override
     public Optional<byte[]> findSourceDigest(TextId text, String file) {
       var source = sources.get(key(text, file));
-      return Optional.ofNullable(source == null ? null : source.sourceSha256());
+      return Optional.ofNullable(source)
+          .map(ImageSource::sourceSha256)
+          .map(HexFormat.of()::parseHex);
     }
 
     @Override
@@ -508,7 +510,7 @@ class ImageServiceTest {
                   old.itemUri(),
                   old.mediaType(),
                   old.rdfSha1(),
-                  sha256.clone(),
+                  HexFormat.of().formatHex(sha256),
                   old.goneReason()));
     }
 

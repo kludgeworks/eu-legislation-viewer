@@ -16,7 +16,8 @@ import org.jspecify.annotations.Nullable;
  * @param itemUri the Cellar item or zip entry address
  * @param mediaType the source MIME media type
  * @param rdfSha1 the SHA-1 digest from Cellar metadata if present, or null
- * @param sourceSha256 the 32-byte SHA-256 digest of the source TIFF bytes if saved, or null
+ * @param sourceSha256 the SHA-256 digest of the source TIFF bytes, in hexadecimal, if saved, or
+ *     null
  * @param goneReason permanent failure reason recorded to stop repeated reads from Cellar, or null
  */
 @ValueObject
@@ -27,5 +28,5 @@ public record ImageSource(
     URI itemUri,
     String mediaType,
     @Nullable String rdfSha1,
-    byte @Nullable [] sourceSha256,
+    @Nullable String sourceSha256,
     @Nullable String goneReason) {}

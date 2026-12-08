@@ -111,10 +111,7 @@ class ImageService implements Images {
     if (existing.isPresent()) {
       return existing;
     }
-    var pinnedHex =
-        foundSource.sourceSha256() == null
-            ? null
-            : HexFormat.of().formatHex(foundSource.sourceSha256());
+    var pinnedHex = foundSource.sourceSha256();
     var key = new FlightKey(foundSource.itemUri(), variant, pinnedHex, foundSource.rdfSha1());
     var created = new CompletableFuture<Rendition>();
     var running = inFlight.putIfAbsent(key, created);
@@ -153,10 +150,11 @@ class ImageService implements Images {
   }
 
   private Optional<Rendition> cached(ImageSource source, Variant variant, String recipe) {
-    var sha256 = source.sourceSha256();
-    if (sha256 == null) {
+    var pinned = source.sourceSha256();
+    if (pinned == null) {
       return Optional.empty();
     }
+    var sha256 = HexFormat.of().parseHex(pinned);
     var found = store.findRendition(sha256, variant, recipe);
     found.ifPresent(ignored ->
         store.touchRenditionIfStale(sha256, variant, recipe, properties.cache().touchInterval()));
@@ -286,7 +284,7 @@ class ImageService implements Images {
 
   private static void verifyDigests(ImageSource source, byte[] tiff, byte[] sha256) {
     var pinned = source.sourceSha256();
-    if (pinned != null && !MessageDigest.isEqual(pinned, sha256)) {
+    if (pinned != null && !pinned.equals(HexFormat.of().formatHex(sha256))) {
       throw new ImageGoneException(
           "Source bytes changed for " + source.file() + " in text " + source.text().value());
     }

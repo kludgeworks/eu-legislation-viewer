@@ -71,7 +71,7 @@ class JooqImageStore implements ImageStore {
                 URI.create(Objects.requireNonNull(row.value2())),
                 Objects.requireNonNull(row.value3()),
                 row.value4(),
-                row.value5(),
+                row.value5() == null ? null : HexFormat.of().formatHex(row.value5()),
                 row.value6()));
   }
 
