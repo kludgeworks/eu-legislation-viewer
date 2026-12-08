@@ -186,9 +186,12 @@ public final class Postgres implements AutoCloseable {
             new ProcessBuilder(
                     pgCtl.toString(), "-D", data.toString(), "-m", "immediate", "-w", "stop")
                 .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                 .start();
-        process.getInputStream().readAllBytes();
-        process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        if (!process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+          process.destroyForcibly();
+          process.waitFor(5, TimeUnit.SECONDS);
+        }
       }
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
@@ -279,28 +282,44 @@ public final class Postgres implements AutoCloseable {
 
   private static void run(Path log, Map<String, String> environment, List<String> command)
       throws IOException, InterruptedException {
-    var builder = new ProcessBuilder(command).redirectErrorStream(true);
+    var outputFile = log.resolveSibling("command.log");
+    var builder =
+        new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(outputFile.toFile());
     builder.environment().putAll(environment);
-    var process = builder.start();
-    var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-    if (!process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-      process.destroyForcibly();
-      throw new IllegalStateException("Timed out running " + command + "\n" + output);
+    try {
+      var process = builder.start();
+      if (!process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+        process.destroyForcibly();
+        process.waitFor(5, TimeUnit.SECONDS);
+        throw new IllegalStateException(
+            "Timed out running " + command + failureDetails(outputFile, log));
+      }
+      if (process.exitValue() != 0) {
+        throw new IllegalStateException(
+            "Command failed (exit "
+                + process.exitValue()
+                + "): "
+                + command
+                + failureDetails(outputFile, log));
+      }
+    } finally {
+      Files.deleteIfExists(outputFile);
     }
-    if (process.exitValue() != 0) {
-      var details = new StringBuilder(256);
-      details
-          .append("Command failed (exit ")
-          .append(process.exitValue())
-          .append("): ")
-          .append(command);
+  }
+
+  private static String failureDetails(Path outputFile, Path log) throws IOException {
+    var details = new StringBuilder(256);
+    if (Files.isRegularFile(outputFile)) {
+      var output = Files.readString(outputFile, StandardCharsets.UTF_8);
       if (!output.isBlank()) {
         details.append('\n').append(output);
       }
-      if (Files.isRegularFile(log)) {
-        details.append("\n--- postgres.log ---\n").append(Files.readString(log));
-      }
-      throw new IllegalStateException(details.toString());
     }
+    if (Files.isRegularFile(log)) {
+      details
+          .append("\n--- postgres.log ---\n")
+          .append(Files.readString(log, StandardCharsets.UTF_8));
+    }
+    return details.toString();
   }
 }
