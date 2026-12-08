@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  *       occurrences can also differ.
  *   <li>An inserted provision is one insertion, as a whole.
  *   <li>The later text does not have a deleted provision. The deleted provision stands where the
- *       comparison places it ({@link Difference#stands}): where it stood in the earlier text.
+ *       comparison places it ({@link Difference.Where#stands}): where it stood in the earlier text.
  * </ul>
  */
 final class WholeText {
@@ -57,7 +57,7 @@ final class WholeText {
         at.put(difference.eId(), each);
         continue;
       }
-      var stands = difference.stands();
+      var stands = difference.where().stands();
       if (stands == null || !occurrences.contains(stands.eId())) {
         last.add(each);
       } else {

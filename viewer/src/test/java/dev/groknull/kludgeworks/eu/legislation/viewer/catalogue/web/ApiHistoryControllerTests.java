@@ -66,8 +66,8 @@ class ApiHistoryControllerTests {
         .extractingPath("$.amendingActs[*].celex")
         .asArray()
         .containsExactly(
-            "32026R0449", "32020R0910", "32019R1583", "32021R0255", "32019R0413", "32019R0103");
-    history.extractingPath("$.amendingActs[0].state").isEqualTo("not_in_force");
+            "32019R0103", "32019R0413", "32019R1583", "32020R0910", "32021R0255", "32026R0449");
+    history.extractingPath("$.amendingActs[5].state").isEqualTo("not_in_force");
   }
 
   @Test
@@ -77,7 +77,7 @@ class ApiHistoryControllerTests {
             .hasStatusOk()
             .bodyJson();
     history.extractingPath("$.act.cited").isEqualTo("2015/1998");
-    history.extractingPath("$.amendingActs[0].cited").isEqualTo("2026/449");
+    history.extractingPath("$.amendingActs[0].cited").isEqualTo("2019/103");
     history.extractingPath("$.amendingActs[0].eurLex").asString().startsWith("https://eur-lex");
     history.extractingPath("$.amendingActs[0].applying.kind").asString().isNotEmpty();
     history.extractingPath("$.dates[*].kind").asArray().contains("entry_into_force");

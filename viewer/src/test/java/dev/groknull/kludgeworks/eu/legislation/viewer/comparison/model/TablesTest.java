@@ -59,13 +59,13 @@ class TablesTest {
 
     var insertedRow = table.rows().get(0);
     assertThat(insertedRow.kind()).isEqualTo(Kind.INSERTED);
-    assertThat(insertedRow.row()).isEqualTo(2);
+    assertThat(insertedRow.index().later()).isEqualTo(2);
     assertThat(table.rowId(insertedRow)).isEqualTo("t0-r2");
 
     var changedRow = table.rows().get(1);
     assertThat(changedRow.kind()).isEqualTo(Kind.CHANGED);
-    assertThat(changedRow.row()).isEqualTo(4);
-    assertThat(changedRow.earlierRow()).isEqualTo(3);
+    assertThat(changedRow.index().later()).isEqualTo(4);
+    assertThat(changedRow.index().earlier()).isEqualTo(3);
     assertThat(changedRow.cells()).hasSize(1);
     var changedCell = changedRow.cells().getFirst();
     assertThat(table.cellId(changedRow, changedCell)).isEqualTo("t0-r4-c1");
@@ -133,7 +133,7 @@ class TablesTest {
 
       assertThat(difference.proseEdited()).isTrue();
       // The tag of the caption is a tag of the occurrence. The tag of the cell is not.
-      assertThat(difference.tags())
+      assertThat(difference.tags().later())
           .containsExactly(new Difference.Tag("32026R0742", Modification.REPLACED, null));
     }
   }
@@ -199,7 +199,7 @@ class TablesTest {
     var difference =
         Differ.differences(legalText(before), legalText(after)).differences().getFirst();
 
-    assertThat(difference.tags()).isEmpty();
+    assertThat(difference.tags().later()).isEmpty();
     assertThat(difference.tables())
         .extracting(Difference.Table::tags)
         .containsExactly(

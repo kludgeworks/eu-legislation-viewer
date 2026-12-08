@@ -20,13 +20,10 @@ import org.jspecify.annotations.Nullable;
  * A fragment finds its page by dropping its own segment, {@link #ofFragment}, and by its days,
  * {@link #on}.
  *
- * <p>The page is the catalogue's, and its fragments are the comparison module's. The rule that ties
- * a fragment to its page is the contract between the two: a fragment's address is the page's
- * address with a segment added, and the page's query. The comparison module maps its controller to
- * the constants here, so the rule is written once.
- *
- * <p>The constants are the paths and the names of the query's fields. They are constant
- * expressions, so that a controller can map them.
+ * <p>The page is the catalogue's, and its fragments are the comparison module's. The address of a
+ * fragment is the address of the page with a segment added, and the query of the page. The
+ * comparison module maps its controller to the constants here, which are constant expressions, so
+ * the rule is written once.
  *
  * @param path the path of the page. For example, {@code /eli/reg_impl/2015/1998/eng/compare}.
  * @param from the first day of the version at the From end

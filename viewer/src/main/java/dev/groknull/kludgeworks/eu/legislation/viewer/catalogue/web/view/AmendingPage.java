@@ -19,12 +19,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The page of one amending act: what it changed in an act, and the state of each change on a day.
- * It has the facts of {@link AmendingHistory}, the addresses of the links, and the messages that
- * say the facts. It has no words: the template says each message in the language of the reader. It
- * applies no rule.
+ * It has the facts of {@link AmendingHistory} and applies no rule.
  *
  * @param title the title of the page
- * @param heading the heading, for example "What 2022/1190 changed in 2018/1862"
+ * @param heading the heading
  * @param subject the title of the amending act after its date, or null if the data has no title
  * @param subjectLanguage the ISO code of the language of the title
  * @param eurLex the address of the amending act on EUR-Lex
@@ -32,24 +30,18 @@ import org.jspecify.annotations.Nullable;
  * @param day the day
  * @param picker the day control. The page takes one day only.
  * @param history the address of the history of the act, on the day
- * @param crumb the words of the link to the history, for example "History of 2018/1862"
- * @param state how the amending act stands on the day, one message for each sentence: its state,
- *     how many provisions it changed, and its dates with the clause that sets them
- * @param clause a link to the article that sets the day from which the act applies, where the data
- *     does not give the day. Null in each other case.
- * @param groups its changes in groups, by the day from which they apply. Each is a link that limits
- *     the page. The first is all of its changes. Empty if the changes are in one group only: a
- *     limit would change nothing.
+ * @param crumb the words of the link to the history
+ * @param state how the amending act stands on the day, one message for each sentence
+ * @param clause a link to the article that sets the day from which the act applies, or null
+ * @param groups its changes in groups, by the day from which they apply, each a link that limits
+ *     the page. Empty if the changes are in one group only.
  * @param sequences its changes, in the order of the text, limited to the group that is on. Changes
- *     that follow each other and have the same state are one sequence, so the page says the state
- *     one time.
+ *     in a row with the same state are one sequence.
  * @param unordered that the changes are in the order of the data, because no text of the act is
- *     built. Null where they are in the order of the text.
- * @param open whether the wording of each change shows when the page opens. It does if the page has
- *     few changes. If not, the reader opens the wording of a change.
- * @param either the address of the changes that the amending act or another act of its version
- *     made, where the data does not say which. Null if the texts are not built, or if the act is
- *     the only act of its version.
+ *     built, or null
+ * @param open whether the wording of each change shows when the page opens
+ * @param either the address of the changes that this act or another act of its version made, or
+ *     null
  * @param corrigenda the corrigenda of the amending act that correct the text in the language
  */
 public record AmendingPage(

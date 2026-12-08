@@ -99,7 +99,7 @@ class OutlineViewTest {
             difference.eId().startsWith("anx/level_ATTACHMENT-6D")
                 || difference.eId().equals("anx/pnt_12.7.3"))
         .hasSize(14)
-        .allSatisfy(difference -> assertThat(difference.section()).isEqualTo("anx"));
+        .allSatisfy(difference -> assertThat(difference.where().section()).isEqualTo("anx"));
     assertThat(
             OutlineView.of(Outlines.of(later), differences).entries().stream()
                 .mapToInt(Branch::count)

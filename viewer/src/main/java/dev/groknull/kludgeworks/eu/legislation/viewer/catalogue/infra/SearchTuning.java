@@ -12,15 +12,15 @@ import org.springframework.validation.annotation.Validated;
 
 /**
  * How the search of acts ranks and matches ({@link PostgresSearch}). The properties are {@code
- * viewer.catalogue.search.tuning.*}. A change of a value records here why, and which queries of
- * {@code docs/briefs/postgres-search.md} checked it.
+ * viewer.catalogue.search.tuning.*}. A change of a value records here why, and which queries
+ * checked it.
  *
  * <p>The text search configuration of the index is not here. The migration that builds the index
  * sets it, and the search must use the same one.
  *
  * @param typoThreshold how like a run of words of a title the typed words must be to match it with
  *     typos: pg_trgm's {@code word_similarity_threshold}, from 0 to 1. Only the typo fallback uses
- *     it, which runs if no act matches by its words. ISS-191 set 0.60. Measured in the brief: at
+ *     it, which runs if no act matches by its words. ISS-191 set 0.60. Measured for ISS-191: at
  *     0.52 "aviaton securty" finds the expected act first, and at 0.60 the schema of spike 7 finds
  *     no act for the two typo queries of suite A. Not measured: how many wrong acts a lower value
  *     finds.

@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.Optional;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -133,10 +134,11 @@ class JooqIngestJobs implements IngestJobs {
   @Override
   public IngestJob save(IngestJob job) {
     var finished = job.progress() == Progress.BUILT || job.progress() == Progress.FAILED;
+    var failed = job.failed();
     return db.update(INGEST_JOB)
         .set(INGEST_JOB.PROGRESS, job.progress())
-        .set(INGEST_JOB.FAILURE, job.failure())
-        .set(INGEST_JOB.DETAIL, job.detail())
+        .set(INGEST_JOB.FAILURE, failed == null ? null : failed.failure())
+        .set(INGEST_JOB.DETAIL, failed == null ? null : failed.detail())
         .set(
             INGEST_JOB.FINISHED_AT, finished ? currentInstant() : val(null, INGEST_JOB.FINISHED_AT))
         .set(INGEST_JOB.REVISION, INGEST_JOB.REVISION.plus(1))
@@ -150,6 +152,7 @@ class JooqIngestJobs implements IngestJobs {
   }
 
   private static IngestJob job(IngestJobRecord row) {
+    var failure = row.getFailure();
     return new IngestJob(
         row.getId(),
         row.getCelex(),
@@ -157,8 +160,9 @@ class JooqIngestJobs implements IngestJobs {
         row.getProgress(),
         row.getAttempts(),
         row.getTraceparent(),
-        row.getFailure(),
-        row.getDetail(),
+        failure == null
+            ? null
+            : new IngestJob.Failed(failure, Objects.requireNonNullElse(row.getDetail(), "")),
         row.getRevision());
   }
 }

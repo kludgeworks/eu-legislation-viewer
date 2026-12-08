@@ -16,70 +16,28 @@ import org.jspecify.annotations.Nullable;
  * <p>Each text has the subdivision as an occurrence, known by its eId. The occurrence is inserted,
  * deleted, or its own wording changed. Its own wording is its num, heading and blocks. The wording
  * of the occurrences in it is not part of it, because those occurrences differ on their own. An
- * inserted or deleted occurrence is one difference together with its occurrences, not one
- * difference for each occurrence.
+ * inserted or deleted occurrence is one difference together with its occurrences.
  *
- * <p>The difference is shown as legal-text with its edits. Its inserted words are in {@code
- * diff:ins}, and its deleted words are in {@code diff:del}. These edits are only around text
- * ({@code t} and {@code number}). Thus each element keeps the parent that it has in the text, and
- * renders as it reads.
- *
- * <ul>
- *   <li>A changed occurrence shows only its own content, from the later text. The words of the
- *       earlier text show as deleted where they stood.
- *   <li>An inserted occurrence shows whole, with every word inserted.
- *   <li>A deleted occurrence shows whole, as the earlier text had it, with every word deleted.
- * </ul>
+ * <p>The difference is shown as legal-text with its edits: its inserted words are in {@code
+ * diff:ins}, and its deleted words are in {@code diff:del}. Its {@link Kind} tells how much of the
+ * occurrence shows.
  *
  * @param eId the eId of the occurrence
  * @param kind how it differs
  * @param occurrence the occurrence as a fold names it, as the later text has it. For a deleted
- *     occurrence, as the earlier text has it. The Differences view uses this when it folds the
- *     occurrence with others that an act filter leaves out.
- * @param shown the occurrence as the view shows it, with its edits. As the store keeps it ({@link
- *     #kept}), cut down: for an annex inserted whole ({@code whole} is not null), only its opening,
- *     its num and its headings; for any other occurrence, with the rows of its tables that are the
- *     same in both texts folded. {@link Comparisons#difference} gives it whole.
+ *     occurrence, as the earlier text has it.
+ * @param shown the occurrence as the view shows it, with its edits. The store keeps it cut down
+ *     ({@link #kept}), and {@link Comparisons#difference} gives it whole.
  * @param inserted how many words it has inserted
  * @param deleted how many words it has deleted
- * @param parent the eId of the occurrence that it is in. Null for an outermost occurrence.
- * @param list the list that the occurrence is an item of, as the text has it but without its items.
- *     Thus the occurrence is shown as Read lays it out, with its number hanging beside its text.
- *     Null if the occurrence is in no list.
- * @param section the eId of the occurrence with a rank that it is in, as the outline of the text
- *     nests them. For example, {@code anx/pnt_8.1.2} for {@code anx/pnt_8.1.2.3/pnt_c}. It is the
- *     occurrence itself if the occurrence has a rank, except for a deleted occurrence that the
- *     later text keeps as a kept deletion: its section is that of the later occurrence that holds
- *     it. Null if it is in no such occurrence.
- * @param lead the opening of the occurrence that it is in: its num, heading and first block,
- *     without edits. Null for an outermost occurrence.
- * @param context what the later text has before this difference and after the previous one, in
- *     order. For the first difference, it starts at the start of the text. It holds the opening of
- *     each occurrence with differences that it enters, and the folded occurrences that are the same
- *     in both texts. The contexts and the closing of the comparison hold each occurrence of the
- *     later text once, except the occurrences that differ.
- * @param tags the tags that tell which acts put the occurrence in its form in the later text, and
- *     how.
- *     <ul>
- *       <li>Usually these are the tags on the own content of the occurrence in the later text. A
- *           deleted occurrence that the text keeps in it is not its own content.
- *       <li>If it has none, these are the tags on the nearest occurrence that it is in that an act
- *           put in its form whole.
- *       <li>For a deleted occurrence, these are the tags of the act that deleted it. This is the
- *           tag of the deletion under which the later text keeps it, a kept deletion. If there is
- *           none, it is the tag of the occurrence that it was in that an act replaced whole,
- *           without it.
- *     </ul>
- *     Empty if none of these applies.
- * @param earlierTags the same as {@code tags}, in the earlier text. Empty for an inserted
- *     occurrence.
+ * @param where where the occurrence is in the later text
+ * @param before what the later text has before the difference
+ * @param tags the tags that tell which acts put the occurrence in its form, in each text
  * @param whole the size of an annex inserted whole, if the store keeps the annex apart from the
- *     comparison. Then {@code shown} is only its opening, and {@link Comparisons#difference} gives
- *     it whole. Null if {@code shown} is the whole occurrence.
- * @param stands where a deleted occurrence stands in the later text, which does not have it: where
- *     it stood in the earlier text (the rule deleted-text-stands-where-it-was). Null for an
- *     inserted or changed occurrence, and for a deleted occurrence that stands at the end of the
- *     text.
+ *     comparison. Then {@code shown} is only its opening. Null if {@code shown} is the whole
+ *     occurrence.
+ * @param tables what differs in each table of the occurrence, row by row and cell by cell. Empty
+ *     where the comparison gives no such detail.
  */
 @ValueObject
 @RecordBuilder
@@ -90,61 +48,100 @@ public record Difference(
     Element shown,
     int inserted,
     int deleted,
-    @Nullable String parent,
-    @Nullable Element list,
-    @Nullable String section,
-    @Nullable Element lead,
-    List<Context> context,
-    List<Tag> tags,
-    List<Tag> earlierTags,
+    Where where,
+    Before before,
+    Tags tags,
     @Nullable Whole whole,
-    @Nullable Standing stands,
     List<Table> tables) {
 
   /** The children of an annex that are its opening, as {@link #kept} keeps them. */
   private static final Set<String> OPENING = Set.of("tag", "num", "heading", "subheading");
 
   public Difference {
-    context = List.copyOf(context);
-    tags = List.copyOf(tags);
-    earlierTags = List.copyOf(earlierTags);
     tables = List.copyOf(tables);
   }
 
-  /** Returns a difference with no per-table cell detail. */
-  public Difference(
-      String eId,
-      Kind kind,
-      Sibling occurrence,
-      Element shown,
-      int inserted,
-      int deleted,
+  /**
+   * Where the occurrence of a difference is in the later text.
+   *
+   * @param parent the eId of the occurrence that it is in. Null for an outermost occurrence.
+   * @param list the list that the occurrence is an item of, as the text has it but without its
+   *     items. Thus the occurrence is shown as Read lays it out, with its number hanging beside its
+   *     text. Null if the occurrence is in no list.
+   * @param section the eId of the occurrence with a rank that it is in, as the outline of the text
+   *     nests them. For example, {@code anx/pnt_8.1.2} for {@code anx/pnt_8.1.2.3/pnt_c}. It is the
+   *     occurrence itself if the occurrence has a rank, except for a deleted occurrence that the
+   *     later text keeps as a kept deletion: its section is that of the later occurrence that holds
+   *     it. Null if it is in no such occurrence.
+   * @param stands where a deleted occurrence stands in the later text, which does not have it:
+   *     where it stood in the earlier text (the rule deleted-text-stands-where-it-was). Null for an
+   *     inserted or changed occurrence, and for a deleted occurrence that stands at the end of the
+   *     text.
+   */
+  @ValueObject
+  public record Where(
       @Nullable String parent,
       @Nullable Element list,
       @Nullable String section,
-      @Nullable Element lead,
-      List<Context> context,
-      List<Tag> tags,
-      List<Tag> earlierTags,
-      @Nullable Whole whole,
       @Nullable Standing stands) {
-    this(
-        eId,
-        kind,
-        occurrence,
-        shown,
-        inserted,
-        deleted,
-        parent,
-        list,
-        section,
-        lead,
-        context,
-        tags,
-        earlierTags,
-        whole,
-        stands,
-        List.of());
+
+    /** Returns the place of an outermost occurrence that is in no list and has no rank. */
+    public static Where outermost() {
+      return new Where(null, null, null, null);
+    }
+  }
+
+  /**
+   * What the later text has before a difference, as the Differences view shows it.
+   *
+   * @param lead the opening of the occurrence that the difference is in: its num, heading and first
+   *     block, without edits. Null for an outermost occurrence.
+   * @param context what the later text has before this difference and after the previous one, in
+   *     order. For the first difference, it starts at the start of the text. It holds the opening
+   *     of each occurrence with differences that it enters, and the folded occurrences that are the
+   *     same in both texts. The contexts and the closing of the comparison hold each occurrence of
+   *     the later text once, except the occurrences that differ.
+   */
+  @ValueObject
+  public record Before(@Nullable Element lead, List<Context> context) {
+    public Before {
+      context = List.copyOf(context);
+    }
+
+    /** Returns that the later text has nothing before the difference. */
+    public static Before nothing() {
+      return new Before(null, List.of());
+    }
+  }
+
+  /**
+   * The tags that tell which acts put the occurrence of a difference in its form, and how.
+   *
+   * @param later the tags in the later text.
+   *     <ul>
+   *       <li>Usually these are the tags on the own content of the occurrence in the later text. A
+   *           deleted occurrence that the text keeps in it is not its own content.
+   *       <li>If it has none, these are the tags on the nearest occurrence that it is in that an
+   *           act put in its form whole.
+   *       <li>For a deleted occurrence, these are the tags of the act that deleted it. This is the
+   *           tag of the deletion under which the later text keeps it, a kept deletion. If there is
+   *           none, it is the tag of the occurrence that it was in that an act replaced whole,
+   *           without it.
+   *     </ul>
+   *     Empty if none of these applies.
+   * @param earlier the same, in the earlier text. Empty for an inserted occurrence.
+   */
+  @ValueObject
+  public record Tags(List<Tag> later, List<Tag> earlier) {
+    public Tags {
+      later = List.copyOf(later);
+      earlier = List.copyOf(earlier);
+    }
+
+    /** Returns that no tag tells which act put the occurrence in its form. */
+    public static Tags none() {
+      return new Tags(List.of(), List.of());
+    }
   }
 
   /**
@@ -259,11 +256,17 @@ public record Difference(
 
   /** How a provision differs. */
   public enum Kind {
-    /** Only in the later text. */
+    /** Only in the later text. It shows whole, with every word inserted. */
     INSERTED,
-    /** Only in the earlier text. */
+    /**
+     * Only in the earlier text. It shows whole, as the earlier text had it, with every word
+     * deleted.
+     */
     DELETED,
-    /** In both texts, with its wording changed. */
+    /**
+     * In both texts, with its wording changed. It shows only its own content, from the later text.
+     * The words of the earlier text show as deleted where they stood.
+     */
     CHANGED
   }
 
@@ -328,19 +331,26 @@ public record Difference(
   }
 
   /**
+   * Where a table, a row or a cell is among those of its kind in what holds it, in each text. Each
+   * index is 0-based.
+   *
+   * @param later its index in the later text. {@code -1} if it is deleted.
+   * @param earlier its index in the earlier text. {@code -1} if it is inserted.
+   * @param standingBefore for a deleted one, the index in the later text before which it stood.
+   *     {@code -1} if it is not deleted.
+   */
+  @ValueObject
+  public record Index(int later, int earlier, int standingBefore) {}
+
+  /**
    * One differing table in a changed occurrence, with its differing rows in order.
    *
-   * @param index 0-based table index in the later occurrence ({@code -1} if deleted whole)
-   * @param earlierIndex 0-based table index in the earlier occurrence ({@code -1} if inserted
-   *     whole)
-   * @param standingBefore for a deleted table, the later table index before which it stood ({@code
-   *     -1} otherwise)
+   * @param index where the table is among the tables of the occurrence
    * @param tags tags on the table element itself in the later text (or earlier text if deleted)
    * @param rows rows that changed, were inserted whole, or were deleted whole
    */
   @ValueObject
-  public record Table(
-      int index, int earlierIndex, int standingBefore, List<Tag> tags, List<TableRow> rows) {
+  public record Table(Index index, List<Tag> tags, List<TableRow> rows) {
     public Table {
       tags = List.copyOf(tags);
       rows = List.copyOf(rows);
@@ -351,15 +361,15 @@ public record Difference(
      */
     public String rowId(TableRow row) {
       return row.kind() == Kind.DELETED
-          ? "del-t" + earlierIndex + "-r" + row.earlierRow()
-          : "t" + index + "-r" + row.row();
+          ? "del-t" + index.earlier() + "-r" + row.index().earlier()
+          : "t" + index.later() + "-r" + row.index().later();
     }
 
     /** Returns the cell id of {@code cell} in {@code row}. */
     public String cellId(TableRow row, TableCell cell) {
       return row.kind() == Kind.DELETED || cell.kind() == Kind.DELETED
-          ? "del-t" + earlierIndex + "-r" + row.earlierRow() + "-c" + cell.earlierCell()
-          : "t" + index + "-r" + row.row() + "-c" + cell.cell();
+          ? "del-t" + index.earlier() + "-r" + row.index().earlier() + "-c" + cell.index().earlier()
+          : "t" + index.later() + "-r" + row.index().later() + "-c" + cell.index().later();
     }
   }
 
@@ -368,8 +378,11 @@ public record Difference(
    * the full shown occurrences so step attribution can trace cell positions across steps without
    * deserializing the whole comparison.
    *
+   * @param eId the eId of the occurrence
+   * @param kind how the occurrence differs
    * @param tags the tags of the occurrence outside its tables, or else those of the nearest
    *     occurrence around it: a cell without tags of its own falls back to them
+   * @param tables its differing tables
    */
   @ValueObject
   public record OccurrenceTables(String eId, Kind kind, List<Tag> tags, List<Table> tables) {
@@ -383,12 +396,9 @@ public record Difference(
    * One differing row of a table. Unchanged rows are omitted; their earlier index is implied by the
    * cumulative insertions and deletions before them.
    *
-   * @param row 0-based {@code tr} index in the later table ({@code -1} if deleted)
-   * @param earlierRow 0-based {@code tr} index in the earlier table ({@code -1} if inserted)
+   * @param index where the row is among the {@code tr} of the table
    * @param kind how the row differs ({@code CHANGED}, {@code INSERTED} whole, {@code DELETED}
    *     whole)
-   * @param standingBefore for a deleted row, the 0-based {@code tr} index in the later table before
-   *     which it stood ({@code -1} otherwise)
    * @param tags tags directly on the {@code tr} in the later text (or earlier text if deleted)
    * @param earlierTags tags directly on the {@code tr} in the earlier text
    * @param cells differing cells of a {@code CHANGED} row, or all cells of an {@code INSERTED} or
@@ -396,13 +406,7 @@ public record Difference(
    */
   @ValueObject
   public record TableRow(
-      int row,
-      int earlierRow,
-      Kind kind,
-      int standingBefore,
-      List<Tag> tags,
-      List<Tag> earlierTags,
-      List<TableCell> cells) {
+      Index index, Kind kind, List<Tag> tags, List<Tag> earlierTags, List<TableCell> cells) {
     public TableRow {
       tags = List.copyOf(tags);
       earlierTags = List.copyOf(earlierTags);
@@ -413,9 +417,7 @@ public record Difference(
   /**
    * One differing or tracked cell in a differing row.
    *
-   * @param cell 0-based cell index within the {@code tr} in the later text ({@code -1} if deleted)
-   * @param earlierCell 0-based cell index within the {@code tr} in the earlier text ({@code -1} if
-   *     inserted)
+   * @param index where the cell is among the cells of the {@code tr}
    * @param kind how the cell differs within the row
    * @param change whether it is a cell change, a blank-to-value / value-to-blank change, or part of
    *     a whole row
@@ -425,9 +427,7 @@ public record Difference(
    */
   @ValueObject
   public record TableCell(
-      int cell,
-      int earlierCell,
-      int standingBefore,
+      Index index,
       Kind kind,
       CellChange change,
       @Nullable String column,

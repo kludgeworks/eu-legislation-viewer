@@ -4,7 +4,7 @@
 @import gg.jte.support.ForSupport
 @param Words words
 @param HistoryPage page
-<%-- The amending acts of an act, newest first, in a table. Each row has the act, its Official
+<%-- The amending acts of an act, oldest first, in a table. Each row has the act, its Official
      Journal link and its subject, its state on the day with its dates and the clause, and a link to
      its changes. With two days, the rows are the acts between the days, and a link shows all.
      Amber is only on a row with a change that does not apply on the day. --%>

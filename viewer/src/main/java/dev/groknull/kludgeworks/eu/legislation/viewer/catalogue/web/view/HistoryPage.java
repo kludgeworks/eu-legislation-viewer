@@ -34,7 +34,7 @@ public sealed interface HistoryPage {
   /** Returns the address of the history for today, or null if the page is for today only. */
   @Nullable String today();
 
-  /** Returns one row for each amending act that is shown, newest first. */
+  /** Returns one row for each amending act that is shown, oldest first. */
   List<Row> rows();
 
   /** Returns how many amending acts the act has. */

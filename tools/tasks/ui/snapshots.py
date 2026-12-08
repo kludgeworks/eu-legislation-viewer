@@ -15,7 +15,7 @@ dark one (the theme cookie), and left to load what htmx loads into it (its chang
 it is saved as it stands: its stylesheet inlined, its scripts and htmx's attributes removed, so the
 file opens anywhere, without the viewer, and shows what the reader saw. Beside each, a full-page PNG.
 ui-snapshots/ (ignored by git) gets them and index.json, which lists each page, its address and what
-it shows. The pages are the review scenarios of docs/design.md, and Home before a search. Their
+it shows. The pages are those of PAGES, and Home before a search. Their
 acts are 2015/1998, 2018/1862, 767/2008 and 2016/679; the first run prepares them, which takes a
 while. Preparing is 185/2010, caught while it is prepared, so it shows only on the first run.
 """

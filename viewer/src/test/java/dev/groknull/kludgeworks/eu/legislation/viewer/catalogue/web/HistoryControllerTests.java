@@ -96,7 +96,7 @@ class HistoryControllerTests {
   }
 
   @Test
-  void listsTheAmendingActsNewestFirstWithTheStateOfEachOnToday() {
+  void listsTheAmendingActsOldestFirstWithTheStateOfEachOnToday() {
     var page = page(HISTORY);
     assertThat(page.title()).isEqualTo("2015/1998 · history on 1 Jun 2021");
     assertThat(page.select(".act-status").text())
@@ -104,15 +104,15 @@ class HistoryControllerTests {
             "On 1 June 2021. 2015/1998 applies. It applies from 1 February 2016 · Article 2 of"
                 + " 2015/1998.");
     assertThat(page.select(".amending-acts .cited").eachText())
-        .containsExactly("2026/449", "2020/910", "2019/1583", "2021/255", "2019/413", "2019/103");
+        .containsExactly("2019/103", "2019/413", "2019/1583", "2020/910", "2021/255", "2026/449");
     assertThat(page.select(".amending-acts .stands").eachText())
         .containsExactly(
-            "Not in force yet", "No dates", "No dates", "No dates", "In force", "In force");
-    assertThat(page.select(".amending-acts tbody tr").get(4).select(".dates").text())
+            "In force", "In force", "No dates", "No dates", "No dates", "Not in force yet");
+    assertThat(page.select(".amending-acts tbody tr").get(1).select(".dates").text())
         .isEqualTo(
             "Article 3 of 2019/413 sets the day from which it applies. The data does not give a"
                 + " date for that day.");
-    assertThat(page.select(".amending-acts tbody tr").get(5).select(".dates").text())
+    assertThat(page.select(".amending-acts tbody tr").get(0).select(".dates").text())
         .isEqualTo(
             "Applies from more than one day: 1 February 2019 and 31 December 2021 · Article 2 of"
                 + " 2019/103");
@@ -126,7 +126,7 @@ class HistoryControllerTests {
         .startsWith("On 1 January 2020. 2015/1998 applied.");
     assertThat(page.select(".amending-acts .stands").eachText()).contains("Was in force");
     assertThat(page.select(".amending-acts tbody a[href*=history]").eachAttr("href").getFirst())
-        .isEqualTo("/eli/reg_impl/2015/1998/eng/history/32026R0449?on=2020-01-01");
+        .isEqualTo("/eli/reg_impl/2015/1998/eng/history/32019R0103?on=2020-01-01");
   }
 
   @Test
@@ -139,7 +139,7 @@ class HistoryControllerTests {
             "From 1 January 2019 to 1 June 2021. 5 amending acts changed 2015/1998 between these"
                 + " days.");
     assertThat(page.select(".amending-acts .cited").eachText())
-        .containsExactly("2020/910", "2019/1583", "2021/255", "2019/413", "2019/103");
+        .containsExactly("2019/103", "2019/413", "2019/1583", "2020/910", "2021/255");
     assertThat(page.select(".amending-acts thead th").get(1).text())
         .isEqualTo("State on 1 June 2021");
     assertThat(page.select(".days-between a.button").attr("href"))

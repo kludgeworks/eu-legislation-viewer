@@ -17,23 +17,23 @@ Feature: The history of an act
 
     Example: The amending acts of an act in English
       Given the act 2015/1998 as Cellar has it
-      Then the amending acts of the act in English are, newest first:
-        | 2026/449  |
-        | 2025/920  |
-        | 2024/2108 |
-        | 2024/1255 |
-        | 2023/566  |
-        | 2022/1174 |
-        | 2022/421  |
-        | 2019/1583 |
-        | 2021/255  |
-        | 2020/910  |
-        | 2020/111  |
-        | 2019/413  |
-        | 2019/103  |
-        | 2018/55   |
-        | 2017/815  |
+      Then the amending acts of the act in English are, oldest first:
         | 2015/2426 |
+        | 2017/815  |
+        | 2018/55   |
+        | 2019/103  |
+        | 2019/413  |
+        | 2019/1583 |
+        | 2020/111  |
+        | 2020/910  |
+        | 2021/255  |
+        | 2022/421  |
+        | 2022/1174 |
+        | 2023/566  |
+        | 2024/1255 |
+        | 2024/2108 |
+        | 2025/920  |
+        | 2026/449  |
 
     Example: An act that corrects only other languages
       Given the act 2015/1998 as Cellar has it
@@ -47,18 +47,16 @@ Feature: The history of an act
       But 2021/1133 is an amending act of the act in English
 
   Rule: the-order-of-the-amending-acts · The order of the amending acts
-    An act is newer if its first day is later. The first day of an act is its first dated date,
-    which is usually its entry into force.
+    The amending acts are in the sequence of their publication in the Official Journal, as the
+    consolidated text lists them. The oldest is first. Two acts of one day are in the sequence of
+    their CELEX numbers. The day from which an act applies does not change its position.
 
-    Example: An act with an older number that applies later
+    Example: An act that applies later than an act with a later day of publication
       Given the act 2015/1998 as Cellar has it
-      Then the first day of 2019/1583 is 31 December 2021
-      And the first day of 2021/255 is 11 March 2021
-      And 2019/1583 is newer than 2021/255 in the history of the act in English
-
-    Example: An act whose date of application is a placeholder
-      Given the act 2015/1998 as Cellar has it
-      Then the first day of 2019/413 is 16 March 2019
+      Then the Official Journal published 2019/1583 on 26 September 2019
+      And the Official Journal published 2020/111 on 27 January 2020
+      And 2019/1583 is before 2020/111 in the amending acts of the act in English
+      And 2019/1583 is before 2021/255 in the amending acts of the act in English
 
   Rule: the-changes-of-an-amending-act · The changes of an amending act, in the order of the text
     The changes of an amending act are its amendments that change the words in the language. They
@@ -117,24 +115,34 @@ Feature: The history of an act
       Then the corrigenda of 2017/815 in English are none
       But the corrigenda of 2017/815 in German are Corrigendum 1 to 2017/815
 
-  Rule: the-two-texts-of-an-amending-act · The two texts that show the changes of an amending act
-    The later text is the text of the first version in the language that integrates the act. The
-    earlier text is the text of the version before it.
+  Rule: the-texts-of-an-amending-act · The texts that show the changes of an amending act
+    Each text that includes the act shows changes of the act, together with the text before it. An
+    act with parts that apply from different days has more than one such text. From each of these
+    texts, the page of the act shows only the differences that the act made.
 
-    Example: The texts of an act
+    Example: An act with one text
       Given the act 2018/1862 as Cellar has it
-      Then the changes of 2022/1190 show between the texts of 3 August 2021 and of 1 August 2022
+      Then 1 texts show changes of 2022/1190
+      And the changes of 2022/1190 show between the texts of 3 August 2021 and of 1 August 2022
 
-    Example: Two acts that one version first integrates
+    Example: An act with two texts
       Given the act 2015/1998 as Cellar has it
-      Then the changes of 2021/255 show between the texts of 2 July 2020 and of 15 March 2021
-      And the changes of 2019/413 show between the texts of 2 July 2020 and of 15 March 2021
+      Then 2 texts show changes of 2026/449
+      And the changes of 2026/449 show between the texts of 1 January 2026 and of 22 March 2026
+      And the changes of 2026/449 show between the texts of 22 March 2026 and of 1 October 2026
 
-    Example: An act that a later version integrates
+    Example: An act with three texts, and other acts between them
       Given the act 2015/1998 as Cellar has it
-      Then the changes of 2026/449 show between the texts of 1 January 2026 and of 22 March 2026
+      Then 3 texts show changes of 2021/255
+      And the changes of 2021/255 show between the texts of 2 July 2020 and of 15 March 2021
+      And the changes of 2021/255 show between the texts of 15 March 2021 and of 1 July 2021
+      And the changes of 2021/255 show between the texts of 31 December 2021 and of 1 March 2022
 
-    Example: An act that no version integrates
+    Example: Two acts that one version first includes
+      Given the act 2015/1998 as Cellar has it
+      Then the changes of 2019/413 show between the texts of 2 July 2020 and of 15 March 2021
+
+    Example: An act that no version includes
       Given the act 2018/1862 as Cellar has it
       Then no texts show the changes of 2021/1133
 
@@ -318,13 +326,14 @@ Feature: The history of an act
 
   Rule: the-amending-acts-between-two-days · The amending acts between two days
     They are the amending acts that the text of the later day includes and the text of the earlier
-    day does not, newest first. An act that no version includes is not between two days. If a day
-    is before the first version of the act, there are none: the act has no text on that day. For
-    one provision, they are those of them that are in the history of the provision.
+    day does not. They are in the order of the amending acts. An act that no version includes is
+    not between two days. If a day is before the first version of the act, there are none: the act
+    has no text on that day. For one provision, they are those of them that are in the history of
+    the provision.
 
     Example: Two acts between two days
       Given the act 2015/1998 as Cellar has it
-      Then the amending acts between 2 July 2020 and 15 March 2021 are 2021/255, 2019/413
+      Then the amending acts between 2 July 2020 and 15 March 2021 are 2019/413, 2021/255
 
     Example: An act that no version includes is not between two days
       Given the act 2018/1862 as Cellar has it

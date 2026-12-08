@@ -134,7 +134,7 @@ class ApiHistoryController {
    * An act for each day, as the API shows it.
    *
    * @param state the states of the act itself, in order
-   * @param amendingActs each amending act, newest first, with its states in order
+   * @param amendingActs each amending act, oldest first, with its states in order
    */
   record OverTimeModel(
       List<PeriodModel<StateModel>> state, List<AmendingOverTimeModel> amendingActs) {}
@@ -168,7 +168,7 @@ class ApiHistoryController {
    * @param dates the dates of the act itself, each with the provisions that set it
    * @param unknownDays the provisions that set a day from which the act applies, where the data
    *     does not give the day
-   * @param amendingActs each amending act, newest first, as it stands on the day
+   * @param amendingActs each amending act, oldest first, as it stands on the day
    * @param between the amending acts between the two days. Null for one day.
    * @param corrigenda the corrigenda of the act
    */
@@ -341,7 +341,7 @@ class ApiHistoryController {
 
     static ProvisionChangeModel of(Act act, Language language, ProvisionOnADay.Change change) {
       var amendment = change.change();
-      var applying = change.whole();
+      var applying = change.onTheDay().whole();
       return new ProvisionChangeModel(
           ReferenceModel.of(History.Reference.of(act, amendment.act(), language)),
           amendment.place().words(),
@@ -349,8 +349,8 @@ class ApiHistoryController {
           code(amendment.role().name()),
           amendment.from(),
           amendment.until(),
-          change.appliesFrom(),
-          StateModel.of(change.state()),
+          change.onTheDay().appliesFrom(),
+          StateModel.of(change.onTheDay().state()),
           applying == null ? null : ApplyingModel.of(applying));
     }
   }
@@ -372,11 +372,11 @@ class ApiHistoryController {
       @Nullable ApplyingModel applying) {
 
     static DeletionModel of(Act act, Language language, ProvisionOnADay.Deletion deletion) {
-      var applying = deletion.whole();
+      var applying = deletion.onTheDay().whole();
       return new DeletionModel(
           ReferenceModel.of(History.Reference.of(act, deletion.act(), language)),
-          deletion.appliesFrom(),
-          StateModel.of(deletion.state()),
+          deletion.onTheDay().appliesFrom(),
+          StateModel.of(deletion.onTheDay().state()),
           applying == null ? null : ApplyingModel.of(applying));
     }
   }
@@ -396,11 +396,11 @@ class ApiHistoryController {
       @Nullable ApplyingModel applying) {
 
     static TaggedModel of(Act act, Language language, ProvisionOnADay.Tagging tagged) {
-      var applying = tagged.whole();
+      var applying = tagged.onTheDay().whole();
       return new TaggedModel(
           ReferenceModel.of(History.Reference.of(act, tagged.act(), language)),
-          tagged.appliesFrom(),
-          StateModel.of(tagged.state()),
+          tagged.onTheDay().appliesFrom(),
+          StateModel.of(tagged.onTheDay().state()),
           applying == null ? null : ApplyingModel.of(applying));
     }
   }
@@ -588,7 +588,7 @@ class ApiHistoryController {
    *
    * @param textOnTheFirstDay whether the act has a text on the first day. If not, no acts are
    *     between the days.
-   * @param amendingActs the CELEX numbers of the amending acts between the days, newest first
+   * @param amendingActs the CELEX numbers of the amending acts between the days, oldest first
    */
   record BetweenModel(boolean textOnTheFirstDay, List<String> amendingActs) {
 

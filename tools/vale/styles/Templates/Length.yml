@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+# Vale has no jte format, and a View gives Vale each paragraph of a comment on its own. This script
+# counts all the words of a comment, from its start mark to its end mark.
+extends: script
+message: "This comment has more than 300 words. Make it shorter, or move the reason to the rule or the test that has it."
+level: error
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  rest := scope
+  offset := 0
+  for {
+    start := text.index(rest, "<%--")
+    if start < 0 {
+      break
+    }
+    length := text.index(rest[start:], "--%>")
+    if length < 0 {
+      break
+    }
+    if len(text.fields(rest[start+4:start+length])) > 300 {
+      matches = append(matches, {begin: offset + start, end: offset + start + 4})
+    }
+    offset += start + length + 4
+    rest = rest[start+length+4:]
+  }

@@ -403,8 +403,8 @@ class ApiComparisonController {
 
     static DifferenceSummary of(Act act, Attributed attributed, Amended amended) {
       var difference = attributed.difference();
-      var appeared = attributed.appeared();
-      var notApplying = attributed.notApplying();
+      var appeared = attributed.made().appeared();
+      var notApplying = attributed.made().notApplying();
       return new DifferenceSummary(
           difference.eId(),
           code(difference.kind().name()),
@@ -412,15 +412,15 @@ class ApiComparisonController {
           difference.occurrence().num(),
           difference.inserted(),
           difference.deleted(),
-          difference.parent(),
-          difference.section(),
-          difference.tags().stream().map(TagModel::of).toList(),
-          difference.earlierTags().stream().map(TagModel::of).toList(),
+          difference.where().parent(),
+          difference.where().section(),
+          difference.tags().later().stream().map(TagModel::of).toList(),
+          difference.tags().earlier().stream().map(TagModel::of).toList(),
           amended.of(difference.eId(), difference.kind() != Difference.Kind.CHANGED).stream()
               .map(amendment -> AmendmentModel.of(act, amendment))
               .toList(),
-          AttributionModel.of(act, attributed.attribution(), difference),
-          attributed.applies().stream().map(ApplicabilityModel::of).toList(),
+          AttributionModel.of(act, attributed.made().attribution(), difference),
+          attributed.made().applies().stream().map(ApplicabilityModel::of).toList(),
           appeared == null ? null : AppearedModel.of(act, appeared),
           notApplying == null
               ? null
@@ -699,8 +699,8 @@ class ApiComparisonController {
     }
 
     static CellAttributionModel of(Act act, Attributed.CellAttribution cell) {
-      var appeared = cell.appeared();
-      var notApplying = cell.notApplying();
+      var appeared = cell.made().appeared();
+      var notApplying = cell.made().notApplying();
       var changeWord =
           switch (cell.change()) {
             case CELL -> "cell";
@@ -713,8 +713,8 @@ class ApiComparisonController {
           cell.column(),
           changeWord,
           AttributionModel.of(
-              act, cell.attribution(), WhoMadeAChange.modificationWithoutAnAct(cell.kind())),
-          cell.applies().stream().map(ApplicabilityModel::of).toList(),
+              act, cell.made().attribution(), WhoMadeAChange.modificationWithoutAnAct(cell.kind())),
+          cell.made().applies().stream().map(ApplicabilityModel::of).toList(),
           appeared == null ? null : AppearedModel.of(act, appeared),
           notApplying == null
               ? null

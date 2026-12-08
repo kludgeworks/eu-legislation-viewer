@@ -103,7 +103,7 @@ public class MadeBySteps {
   @Then("the tags of the difference are")
   public void theTagsOfTheDifferenceAre(List<Types.TagRow> rows) {
     var later = Occurrences.of(comparing.later());
-    assertThat(Objects.requireNonNull(difference, "no difference given").tags())
+    assertThat(Objects.requireNonNull(difference, "no difference given").tags().later())
         .containsExactlyElementsOf(
             rows.stream()
                 .map(row ->
@@ -118,7 +118,7 @@ public class MadeBySteps {
 
   @Then("the difference has no tags")
   public void theDifferenceHasNoTags() {
-    assertThat(Objects.requireNonNull(difference, "no difference given").tags()).isEmpty();
+    assertThat(Objects.requireNonNull(difference, "no difference given").tags().later()).isEmpty();
   }
 
   @Then("the sidenote shows these steps")
@@ -242,38 +242,39 @@ public class MadeBySteps {
 
   @Then("the line of the occurrence shows these steps")
   public void occurrenceLine(List<Types.StepRow> rows) {
-    assertStepRows(attributed().attribution(), rows);
+    assertStepRows(attributed().made().attribution(), rows);
   }
 
   @Then("the line of the occurrence does not name {act}")
   public void occurrenceLineDoesNotName(ActIdentifier act) {
-    assertThat(attributed().attribution().acts()).doesNotContain(act);
+    assertThat(attributed().made().attribution().acts()).doesNotContain(act);
   }
 
   @Then("the cell in row {int}, column {int} shows these steps")
   public void cellShows(int row, int column, List<Types.StepRow> rows) {
-    assertStepRows(line("t0-r" + (row - 1) + "-c" + (column - 1)).attribution(), rows);
+    assertStepRows(line("t0-r" + (row - 1) + "-c" + (column - 1)).made().attribution(), rows);
   }
 
   @Then("the cell in row {int}, column {int} of table {int} shows these steps")
   public void cellOfTableShows(int row, int column, int table, List<Types.StepRow> rows) {
     assertStepRows(
-        line("t" + (table - 1) + "-r" + (row - 1) + "-c" + (column - 1)).attribution(), rows);
+        line("t" + (table - 1) + "-r" + (row - 1) + "-c" + (column - 1)).made().attribution(),
+        rows);
   }
 
   @Then("row {int} shows these steps")
   public void rowShows(int row, List<Types.StepRow> rows) {
-    assertStepRows(line("t0-r" + (row - 1)).attribution(), rows);
+    assertStepRows(line("t0-r" + (row - 1)).made().attribution(), rows);
   }
 
   @Then("row {int} of table {int} shows these steps")
   public void rowOfTableShows(int row, int table, List<Types.StepRow> rows) {
-    assertStepRows(line("t" + (table - 1) + "-r" + (row - 1)).attribution(), rows);
+    assertStepRows(line("t" + (table - 1) + "-r" + (row - 1)).made().attribution(), rows);
   }
 
   @Then("the deleted row {int} of table {int} shows these steps")
   public void deletedRowShows(int row, int table, List<Types.StepRow> rows) {
-    assertStepRows(line("del-t" + (table - 1) + "-r" + (row - 1)).attribution(), rows);
+    assertStepRows(line("del-t" + (table - 1) + "-r" + (row - 1)).made().attribution(), rows);
   }
 
   @Then("the row has no line for a cell")
@@ -328,7 +329,7 @@ public class MadeBySteps {
                       Difference::eId,
                       each ->
                           new OccurrenceTables(
-                              each.eId(), each.kind(), each.tags(), each.tables())));
+                              each.eId(), each.kind(), each.tags().later(), each.tables())));
       steps.add(new WhoMadeAChange.StepTables(previous, version, byEId));
       previous = version;
     }

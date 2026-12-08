@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * @param act the act
  * @param language the language of the text whose changes count
  * @param state the states of the act itself, with the days of each
- * @param amendingActs each amending act of the act, newest first
+ * @param amendingActs each amending act of the act, oldest first
  * @param corrigenda the corrigenda of the act that correct the text in the language
  * @param daysOfChange the days on which an amending act changes the act, each with its amending
  *     acts
@@ -108,10 +108,10 @@ public record ActOverTime(
         TheHistoryOfAnAct.daysOfChange(amendingActs));
   }
 
-  /** Returns the amending acts of {@code act}, in their order: the newest is first. */
+  /** Returns the amending acts of {@code act}, in their order: the oldest is first. */
   public static List<ActIdentifier> amendingActsOf(Act act, Language language) {
     return TheHistoryOfAnAct.amendingActs(act, language).stream()
-        .sorted(TheHistoryOfAnAct.orderOfTheAmendingActs(act, language))
+        .sorted(TheHistoryOfAnAct.orderOfTheAmendingActs(act))
         .toList();
   }
 

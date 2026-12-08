@@ -65,7 +65,7 @@
     --shadow: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.55));
 
     /*
-   * Every size is a size variable (docs/design.md, Size and space). A font size and a space are
+   * Every size is a size variable. A font size and a space are
    * in rem, and thus follow the font size that the reader sets in the browser.
    */
     --text-2xs: 0.6875rem;

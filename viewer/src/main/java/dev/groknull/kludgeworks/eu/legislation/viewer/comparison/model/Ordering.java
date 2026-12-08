@@ -84,7 +84,8 @@ record Ordering(List<Difference> placed, List<Context> closing) {
         var deleted = node.deleted();
         difference.shown(ShownOccurrence.of(node, true)).inserted(inserted).deleted(deleted);
       }
-      placed.add(difference.lead(in == null ? null : lead(in)).context(context).build());
+      placed.add(
+          difference.before(new Difference.Before(in == null ? null : lead(in), context)).build());
       context = new ArrayList<>();
       if (!whole) {
         occurrences(node.occurrences(), node.occurrence());

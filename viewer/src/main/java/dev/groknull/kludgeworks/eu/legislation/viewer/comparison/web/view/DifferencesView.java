@@ -92,7 +92,7 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
     // The occurrences whose opening the view shows: a lead, or a difference.
     var opened = new HashSet<String>();
     for (var difference : differences) {
-      place(difference.context(), differences, next, opened);
+      place(difference.before().context(), differences, next, opened);
       next.fold();
       var number = numbers.size() + 1;
       numbers.add(number);
@@ -546,7 +546,7 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
      * occurrence alone if it is in no list.
      */
     public Element occurrence() {
-      var list = difference.list();
+      var list = difference.where().list();
       var shown = difference.shown();
       return list == null
           ? shown

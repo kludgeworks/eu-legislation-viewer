@@ -132,7 +132,8 @@ public class Types {
             Kind.valueOf(cell(row, "kind").toUpperCase(Locale.ROOT)),
             Integer.parseInt(cell(row, "inserted words")),
             Integer.parseInt(cell(row, "deleted words"))),
-        Attribution.madeBy(Cited.acts(cell(row, "made by"))));
+        Attributed.Made.by(Attribution.madeBy(Cited.acts(cell(row, "made by")))),
+        List.of());
   }
 
   /** What a legend shows, as a table gives it: yes or no for each kind of edit. */
@@ -155,9 +156,9 @@ public class Types {
         .shown(new Element("occurrence", Map.of("eId", "art_1"), List.of(), ""))
         .inserted(inserted)
         .deleted(deleted)
-        .context(List.of())
-        .tags(List.of())
-        .earlierTags(List.of())
+        .where(Difference.Where.outermost())
+        .before(Difference.Before.nothing())
+        .tags(Difference.Tags.none())
         .tables(List.of())
         .build();
   }

@@ -28,6 +28,9 @@ mise.local.toml
 .playwright-mcp/
 .DS_Store
 
+# Vale's grammars, which vale sync installs (mise run vale:grammars)
+/tools/vale/styles/config/grammars/
+
 # pnpm's packages, if someone runs pnpm install outside Bazel
 /node_modules/
 

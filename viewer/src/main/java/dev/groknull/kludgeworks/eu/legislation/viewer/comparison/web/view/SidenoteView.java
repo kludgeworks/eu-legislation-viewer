@@ -35,43 +35,23 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The rules are the domain's: {@link Attributed#of} finds the acts that made the difference, in
  * their steps, and from when each act's change applies ({@link Applicability}). This class puts
- * them into words. For example, "Inserted by 2019/103, then replaced by 2021/255", with a date line
- * for each act. Where no act is named, the sidenote does not guess: if the acts between the two
+ * them into words. Where no act is named, the sidenote does not guess: if the acts between the two
  * versions are all of one version, it says that one of them made the difference, but not which. If
  * not, it says that no act is named.
  *
- * @param made who made the difference. For example:
- *     <ul>
- *       <li>"Replaced by 2026/449"
- *       <li>"Inserted by 2019/103, then replaced by 2021/255"
- *       <li>"Replaced by 2019/103 and 2019/1583 together"
- *       <li>"The data does not say which act amended this. It was 2019/103 or 2019/1583."
- *       <li>"The data does not say which act deleted this.", where nothing names an act between the
- *           two versions
- *     </ul>
- *
+ * @param made who made the difference. For example, "Inserted by 2019/103, then replaced by
+ *     2021/255", or "The data does not say which act amended this. It was 2019/103 or 2019/1583."
  * @param attribution who made the difference: the acts that made it, or the acts of which one made
  *     it
- * @param dates when each of these acts applies, with what sets the date. One line for each act. For
- *     example:
- *     <ul>
- *       <li>"2017/815 · OJ L 122, 13.5.2017 · applies from 1 June 2017 · Article 2 of 2017/815"
- *       <li>"applies from 31 December 2021 · Article 2 of 2019/103, as amended by 2020/910"
- *       <li>"applies from 7 March 2023 · Article 79.5 of 2018/1862, on the day set by 2023/201"
- *       <li>"2026/449 applies from more than one day: from 22 March 2026, its entry into force and
- *           a part from 1 October 2026 · Article 2 of 2026/449 says which part from when"
- *       <li>"Corrigendum 4 to 2017/815 corrects 2017/815 from 1 June 2017 · first in the text of 1
- *           January 2026"
- *     </ul>
- *     The clause that sets the date links to EUR-Lex. The later acts that amended the clause, or
- *     that set the day that the clause left to them, link to EUR-Lex too.
+ * @param dates when each of these acts applies, with what sets the date, one line for each act. For
+ *     example, "applies from 31 December 2021 · Article 2 of 2019/103, as amended by 2020/910". The
+ *     clause that sets the date links to EUR-Lex. The later acts that amended the clause, or that
+ *     set the day that the clause left to them, link to EUR-Lex too.
  * @param published how the acts that made the difference, or may have made it, were published, one
- *     line for each act. The hover of {@code made} lists them the same way. Null where no act is
- *     named.
+ *     line for each act. Null where no act is named.
  * @param prospective what the sidenote says where a change of the difference does not apply on the
- *     later day of the comparison yet, a prospective amendment. For example, "2022/1190 did not
- *     apply yet on 1 August 2022". The difference then has an amber bar. Null where each change
- *     applies.
+ *     later day of the comparison yet, a prospective amendment. The difference then has an amber
+ *     bar. Null where each change applies.
  */
 public record SidenoteView(
     @Nullable Message made,
@@ -163,29 +143,30 @@ public record SidenoteView(
     if (!cells.isEmpty() && !attributed.difference().proseEdited()) {
       // The cell lines say which change does not apply yet. The top line says it only where no
       // cell line does.
-      var notApplying = attributed.notApplying();
+      var notApplying = attributed.made().notApplying();
       var prospective =
           notApplying == null || cells.stream().anyMatch(cell -> cell.prospective() != null)
               ? null
               : prospectiveMessage(act, notApplying, today);
-      return new SidenoteView(null, attributed.attribution(), List.of(), null, prospective, cells);
+      return new SidenoteView(
+          null, attributed.made().attribution(), List.of(), null, prospective, cells);
     }
     var entry =
         entry(
             act,
-            attributed.attribution(),
-            attributed.applies(),
-            attributed.appeared(),
+            attributed.made().attribution(),
+            attributed.made().applies(),
+            attributed.made().appeared(),
             attributed.difference().modificationWithoutAnAct(),
             only,
             language,
             Form.VERBOSE,
             true);
-    var notApplying = attributed.notApplying();
+    var notApplying = attributed.made().notApplying();
     var prospective = notApplying == null ? null : prospectiveMessage(act, notApplying, today);
     return new SidenoteView(
         entry.made(),
-        attributed.appeared() != null ? Attribution.NONE : entry.attribution(),
+        attributed.made().appeared() != null ? Attribution.NONE : entry.attribution(),
         entry.dates(),
         entry.published(),
         prospective,
@@ -213,7 +194,7 @@ public record SidenoteView(
     for (var cell : attributed.cells()) {
       actsByRow
           .computeIfAbsent(cell.rowId(), _ -> new LinkedHashSet<>())
-          .addAll(cell.attribution().acts());
+          .addAll(cell.made().attribution().acts());
     }
     var lines = new LinkedHashMap<Line, Places>();
     for (var cell : attributed.cells()) {
@@ -223,14 +204,14 @@ public record SidenoteView(
                   || (cell.change() == Difference.CellChange.VALUE
                       && actsByRow.getOrDefault(cell.rowId(), Set.of()).size() > 1));
       var entry = cellEntry(act, cell, only, language, true);
-      var notApplying = cell.notApplying();
+      var notApplying = cell.made().notApplying();
       var prospective = notApplying == null ? null : prospectiveMessage(act, notApplying, today);
       // A plain line names only the acts. So the same acts in the same steps say the same thing,
       // whatever each act did. A line with no act known says what happened: all of it must match.
       Object who =
-          cell.attribution().steps().isEmpty() || cell.appeared() != null
+          cell.made().attribution().steps().isEmpty() || cell.made().appeared() != null
               ? entry.made()
-              : cell.attribution().steps().stream().map(Attribution.Step::acts).toList();
+              : cell.made().attribution().steps().stream().map(Attribution.Step::acts).toList();
       lines
           .computeIfAbsent(
               new Line(who, entry.dates(), entry.published(), prospective),
@@ -264,9 +245,9 @@ public record SidenoteView(
       boolean capitalized) {
     return entry(
         act,
-        cell.attribution(),
-        cell.applies(),
-        cell.appeared(),
+        cell.made().attribution(),
+        cell.made().applies(),
+        cell.made().appeared(),
         WhoMadeAChange.modificationWithoutAnAct(cell.kind()),
         only,
         language,

@@ -4,9 +4,8 @@
 <%-- Shows the built text with its outline beside it. htmx loads the text from the content module.
      The outline follows the reader (js/outline.js): it marks the section in view and names it in
      its head. Without the script, the head names nothing. An outline with no entries shows one
-     status line in place of the list. The outline is the outline of the text,
-     so the page keeps it with the text (hx-preserve): the entries that the reader opened stay
-     open when the day changes.
+     status line in place of the list. The page keeps the outline with the text (hx-preserve): the
+     entries that the reader opened stay open when the day changes.
      The tags are in the text, which the content module renders without the act. The
      hidden list holds, for each amending act, when it applies; js/tags.js reads it for each
      tag's hover. A click on a tag opens the history of its provision under the provision: the

@@ -82,7 +82,7 @@ class AttributionService implements Attributions {
     }
     var unattributed =
         found.stream()
-            .filter(each -> each.attribution().unattributed())
+            .filter(each -> each.made().attribution().unattributed())
             .map(each -> DifferenceId.of(each.difference()))
             .collect(Collectors.toSet());
     var appeared =
@@ -94,7 +94,7 @@ class AttributionService implements Attributions {
     var each = new ArrayList<Attributed>();
     for (var attributed : found) {
       var version =
-          attributed.attribution().unattributed()
+          attributed.made().attribution().unattributed()
               ? appeared.get(DifferenceId.of(attributed.difference()))
               : null;
       var placed = version == null ? attributed : attributed.appearedIn(version, included);

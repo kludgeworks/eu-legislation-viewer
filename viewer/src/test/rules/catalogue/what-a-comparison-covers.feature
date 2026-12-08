@@ -2,8 +2,7 @@
 Feature: What a comparison covers
   Which two versions a comparison is between, and which acts it shows. A comparison compares the
   law on two days, From and To, in a language. The days are those of the timeline of the act in
-  the language. What the page says where a day has no version, and how the timeline moves the two
-  days, is in docs/design.md.
+  the language.
 
   Rule: the-two-days-of-a-comparison · The two days of a comparison
     The two days of a comparison come from the days that the reader gives, in this order:

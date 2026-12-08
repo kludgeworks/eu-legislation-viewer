@@ -58,7 +58,7 @@ public class OneActSteps {
   public void unnamed() {
     unnamed =
         attributed(comparing.from(), comparing.to()).stream()
-            .filter(each -> each.attribution().acts().isEmpty())
+            .filter(each -> each.made().attribution().acts().isEmpty())
             .toList();
   }
 
@@ -66,15 +66,15 @@ public class OneActSteps {
   public void madeByOneOf(List<ActIdentifier> acts, int count) {
     assertThat(unnamed).hasSize(count);
     assertThat(unnamed)
-        .allSatisfy(
-            each -> assertThat(each.attribution().candidates()).containsExactlyElementsOf(acts));
+        .allSatisfy(each ->
+            assertThat(each.made().attribution().candidates()).containsExactlyElementsOf(acts));
   }
 
   @Then("the sidenote names no act for any of them")
   public void namesNoActForAny() {
     assertThat(unnamed)
         .isNotEmpty()
-        .allSatisfy(each -> assertThat(each.attribution().candidates()).isEmpty());
+        .allSatisfy(each -> assertThat(each.made().attribution().candidates()).isEmpty());
   }
 
   @When("the reader opens the page of {act}")
@@ -174,15 +174,22 @@ public class OneActSteps {
         .map(difference ->
             new Attributed(
                 difference,
-                Attribution.of(
-                    comparing.act(),
-                    included,
-                    from,
-                    to,
-                    difference,
-                    WhoMadeAChange.amendmentsAroundAndInside(
-                        amended, difference, TextTags.of(Outlines.of(later)), included, from, to),
-                    Attribution.removalsOf(amended, difference))))
+                Attributed.Made.by(
+                    Attribution.of(
+                        comparing.act(),
+                        included,
+                        from,
+                        to,
+                        difference,
+                        WhoMadeAChange.amendmentsAroundAndInside(
+                            amended,
+                            difference,
+                            TextTags.of(Outlines.of(later)),
+                            included,
+                            from,
+                            to),
+                        Attribution.removalsOf(amended, difference))),
+                List.of()))
         .toList();
   }
 }

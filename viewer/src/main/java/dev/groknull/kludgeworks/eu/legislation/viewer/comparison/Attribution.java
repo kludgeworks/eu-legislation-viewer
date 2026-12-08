@@ -152,7 +152,7 @@ public record Attribution(
                 firstWith.apply(each).map(Version::date).orElse(null), removed);
 
     var parts = new LinkedHashMap<ActIdentifier, Version>();
-    for (var tag : difference.tags()) {
+    for (var tag : difference.tags().later()) {
       var each = new ActIdentifier(tag.act());
       if (!between.contains(each) && !parts.containsKey(each)) {
         WhoMadeAChange.actNamedForAPart(Applicability.daysBetween(act, each, from, to), texts)
@@ -161,7 +161,7 @@ public record Attribution(
     }
 
     var byTags = new LinkedHashMap<ActIdentifier, Modification>();
-    for (var tag : difference.tags()) {
+    for (var tag : difference.tags().later()) {
       var each = new ActIdentifier(tag.act());
       if (WhoMadeAChange.onlyActsBetweenTheTexts(between.contains(each), parts.containsKey(each))
           && stands.test(each)) {
@@ -193,7 +193,7 @@ public record Attribution(
       return oneOf(WhoMadeAChange.noActNamed(included, from, to));
     }
 
-    var together = WhoMadeAChange.actsChangedTogether(difference.tags(), between);
+    var together = WhoMadeAChange.actsChangedTogether(difference.tags().later(), between);
     var textOf = new HashMap<ActIdentifier, Version>();
     for (var each : made.keySet()) {
       if (!byTags.containsKey(each)) {

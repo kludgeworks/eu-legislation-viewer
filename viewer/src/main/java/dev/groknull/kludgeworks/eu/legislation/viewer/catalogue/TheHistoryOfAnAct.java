@@ -32,19 +32,14 @@ public final class TheHistoryOfAnAct {
   private TheHistoryOfAnAct() {}
 
   /**
-   * The two texts that show the changes of an amending act.
+   * A text that shows changes of an amending act, with the text before it.
    *
-   * @param first the first version that integrates the act. Null if no version does.
+   * @param later a version that includes the act
    * @param earlier the version before it. Null if there is none.
    */
-  public record Shown(@Nullable Version first, @Nullable Version earlier) {
+  public record Step(Version later, @Nullable Version earlier) {
 
-    /** Returns the first version that integrates the act, or empty if no version does. */
-    public Optional<Version> integrating() {
-      return Optional.ofNullable(first);
-    }
-
-    /** Returns the version before {@link #integrating}, or empty if there is none. */
+    /** Returns the version before {@link #later}, or empty if there is none. */
     public Optional<Version> before() {
       return Optional.ofNullable(earlier);
     }
@@ -66,31 +61,23 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * An amending act is newer if its first day is later: its first dated date, else the first day of
-   * the first version that integrates it. An act without either is last.
+   * The amending acts are in the sequence of their publication in the Official Journal, as the
+   * consolidated text lists them. The oldest is first. Two acts of one day are in the sequence of
+   * their CELEX numbers. An act for which Cellar gives no day of publication is last.
    *
-   * @return the order of the amending acts of {@code act}: the newest is first
+   * @return the order of the amending acts of {@code act}: the oldest is first
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-order-of-the-amending-acts")
-  public static Comparator<ActIdentifier> orderOfTheAmendingActs(Act act, Language language) {
+  public static Comparator<ActIdentifier> orderOfTheAmendingActs(Act act) {
     return Comparator.comparing(
-            (ActIdentifier each) -> firstDay(act, each, language).orElse(null),
-            Comparator.nullsFirst(Comparator.<LocalDate>naturalOrder()))
-        .thenComparing(ActIdentifier::celex)
-        .reversed();
+            (ActIdentifier each) -> published(act, each).orElse(null),
+            Comparator.nullsLast(Comparator.<LocalDate>naturalOrder()))
+        .thenComparing(ActIdentifier::celex);
   }
 
-  /** Returns the first day of {@code amending}, by which the amending acts are in order. */
-  public static Optional<LocalDate> firstDay(Act act, ActIdentifier amending, Language language) {
-    return act.dates().datesOf(amending).stream()
-        .map(ActDate::date)
-        .filter(Objects::nonNull)
-        .min(Comparator.naturalOrder())
-        .or(() ->
-            act.timeline(language).orElseGet(act::timeline).versions().stream()
-                .filter(version -> version.integrates().contains(amending))
-                .map(Version::date)
-                .findFirst());
+  /** Returns the day on which the Official Journal published {@code amending}. */
+  public static Optional<LocalDate> published(Act act, ActIdentifier amending) {
+    return act.publication(amending).map(Publication::journal).map(Publication.Journal::published);
   }
 
   /**
@@ -153,20 +140,20 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * Two texts show the changes of an amending act: the text of the first version that integrates
-   * it, and the text of the version before that.
+   * Each text that includes an amending act shows changes of the act, together with the text before
+   * it. An act with parts that apply from different days has more than one such text.
+   *
+   * @return one step for each version that includes {@code amending}, the oldest first
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-two-texts-of-an-amending-act")
-  public static Shown twoTextsOfAnAmendingAct(Act act, ActIdentifier amending, Language language) {
-    var integrating =
-        act.timeline(language).map(Timeline::versions).orElseGet(List::of).stream()
-            .filter(version -> version.integrates().contains(amending))
-            .findFirst();
-    return new Shown(
-        integrating.orElse(null),
-        integrating
-            .flatMap(later -> act.timeline(language).flatMap(each -> each.predecessor(later)))
-            .orElse(null));
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-texts-of-an-amending-act")
+  public static List<Step> textsOfAnAmendingAct(
+      Act act, ActIdentifier amending, Language language) {
+    var timeline = act.timeline(language);
+    return timeline.map(Timeline::versions).orElseGet(List::of).stream()
+        .filter(version -> version.integrates().contains(amending))
+        .map(later ->
+            new Step(later, timeline.flatMap(each -> each.predecessor(later)).orElse(null)))
+        .toList();
   }
 
   /**
@@ -192,11 +179,17 @@ public final class TheHistoryOfAnAct {
    * For a change with no tag, the data does not say which act of the version made it: the amending
    * act, or one of the other acts that its first version integrates. Corrigenda do not count.
    *
-   * @param texts the two texts of {@code amending}
+   * @param texts the texts of {@code amending}
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-other-acts-of-its-version")
-  public static List<ActIdentifier> otherActsOfItsVersion(ActIdentifier amending, Shown texts) {
-    return texts.integrating().map(Version::integrates).orElseGet(List::of).stream()
+  public static List<ActIdentifier> otherActsOfItsVersion(
+      ActIdentifier amending, List<Step> texts) {
+    return texts.stream()
+        .findFirst()
+        .map(Step::later)
+        .map(Version::integrates)
+        .orElseGet(List::of)
+        .stream()
         .filter(each -> !each.corrigendum() && !each.equals(amending))
         .toList();
   }
@@ -480,8 +473,8 @@ public final class TheHistoryOfAnAct {
    * @param earlier the version whose text a comparison shows for the earlier day, or null if that
    *     day is before the first version
    * @param later the version whose text a comparison shows for the later day, or null
-   * @param amendingActs the amending acts of the act, newest first
-   * @return the amending acts between the days, newest first. Empty if one of the days is before
+   * @param amendingActs the amending acts of the act, oldest first
+   * @return the amending acts between the days, oldest first. Empty if one of the days is before
    *     the first version of the act.
    */
   @BusinessRule(
@@ -518,13 +511,13 @@ public final class TheHistoryOfAnAct {
    * only in force has the day of its entry into force. An act whose day Cellar does not give has no
    * day.
    *
-   * @param amendingActs the amending acts of the act, newest first, with when each applies
+   * @param amendingActs the amending acts of the act, oldest first, with when each applies
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-days-of-change")
   public static SortedMap<LocalDate, List<ActIdentifier>> daysOfChange(
       List<ActOverTime.Amending> amendingActs) {
     var days = new TreeMap<LocalDate, List<ActIdentifier>>();
-    for (var each : amendingActs.reversed()) {
+    for (var each : amendingActs) {
       var own =
           Optional.ofNullable(each.applying())
               .map(applying ->

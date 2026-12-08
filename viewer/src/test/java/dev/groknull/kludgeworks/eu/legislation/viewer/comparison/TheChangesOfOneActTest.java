@@ -66,14 +66,10 @@ class TheChangesOfOneActTest {
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
         1,
         0,
+        Difference.Where.outermost(),
+        Difference.Before.nothing(),
+        Difference.Tags.none(),
         null,
-        null,
-        null,
-        null,
-        List.of(),
-        List.of(),
-        List.of(),
-        null,
-        null);
+        List.of());
   }
 }

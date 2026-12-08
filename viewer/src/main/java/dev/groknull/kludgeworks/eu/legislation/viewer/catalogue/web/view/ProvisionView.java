@@ -105,8 +105,13 @@ public record ProvisionView(
               ChangeMessages.did(
                   change.role(), place.isEmpty() || place.equals(name) ? null : place),
               ChangeMessages.statement(
-                  act, change.act(), each.appliesFrom(), each.state().state(), each.whole(), tense),
-              Tone.of(each.state().state()),
+                  act,
+                  change.act(),
+                  each.onTheDay().appliesFrom(),
+                  each.onTheDay().state().state(),
+                  each.onTheDay().whole(),
+                  tense),
+              Tone.of(each.onTheDay().state().state()),
               amending.contains(change.act())
                   ? page
                       + "#"
@@ -123,8 +128,13 @@ public record ProvisionView(
               href(eli, each.act(), on, language, amending),
               ChangeMessages.did(Amendment.Role.DELETION, null),
               ChangeMessages.statement(
-                  act, each.act(), each.appliesFrom(), each.state().state(), each.whole(), tense),
-              Tone.of(each.state().state()),
+                  act,
+                  each.act(),
+                  each.onTheDay().appliesFrom(),
+                  each.onTheDay().state().state(),
+                  each.onTheDay().whole(),
+                  tense),
+              Tone.of(each.onTheDay().state().state()),
               null));
     }
     for (var each : provision.tagging()) {
@@ -142,11 +152,11 @@ public record ProvisionView(
                   : ChangeMessages.statement(
                       act,
                       each.act(),
-                      each.appliesFrom(),
-                      each.state().state(),
-                      each.whole(),
+                      each.onTheDay().appliesFrom(),
+                      each.onTheDay().state().state(),
+                      each.onTheDay().whole(),
                       tense),
-              corrigendum ? null : Tone.of(each.state().state()),
+              corrigendum ? null : Tone.of(each.onTheDay().state().state()),
               null));
     }
     return lines;

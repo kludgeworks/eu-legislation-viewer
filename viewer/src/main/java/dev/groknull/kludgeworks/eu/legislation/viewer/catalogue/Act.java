@@ -22,8 +22,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>It holds what Cellar says of the act, and tells how it and the acts that amend it are cited,
  * and which of Cellar's amendments a comparison of two versions counts. Its dates are a value of
- * their own, {@link ActDates}, which tells from when an act applies and its state on a day. What
- * the rest of its data tells is in classes of its own, each for one area of the rules:
+ * their own, {@link ActDates}. What the rest of its data tells is in classes of its own:
  *
  * <ul>
  *   <li>{@link TheHistoryOfAnAct}: its amending acts, their changes and its corrigenda.
@@ -46,8 +45,8 @@ import org.jspecify.annotations.Nullable;
  * @param amendments what other acts did to its provisions, as Cellar annotates them. Each amendment
  *     has one location.
  * @param publications how this act, each act that its versions integrate and each act that amends
- *     it were published. Each publication has the ELI, the titles and the Official Journal
- *     reference. An act that Cellar has nothing for is left out.
+ *     it were published: the ELI, the titles and the Official Journal reference. An act that Cellar
+ *     has nothing for is left out.
  */
 @AggregateRoot
 public record Act(

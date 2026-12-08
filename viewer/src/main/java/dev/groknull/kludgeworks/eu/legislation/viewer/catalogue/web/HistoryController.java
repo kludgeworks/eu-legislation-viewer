@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 /**
  * Shows the history of an act, and the page of one of its amending acts.
  *
- * <p>The history lists the acts that amend the act, newest first, with the state of each on a day.
+ * <p>The history lists the acts that amend the act, oldest first, with the state of each on a day.
  * For example, {@code /eli/reg/2018/1862/eng/history?on=2022-08-01}. The page of an amending act
  * lists what that act changed, with the state of each change on the day. For example, {@code
  * /eli/reg/2018/1862/eng/history/32022R1190?on=2022-08-01}.

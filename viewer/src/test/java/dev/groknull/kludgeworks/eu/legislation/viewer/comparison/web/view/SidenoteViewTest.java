@@ -209,10 +209,12 @@ class SidenoteViewTest {
                 sis,
                 new Attributed(
                     difference(Kind.CHANGED),
-                    Attribution.inSteps(List.of(step(Modification.REPLACED, amending))),
-                    List.of(setBy),
-                    null,
-                    null),
+                    new Attributed.Made(
+                        Attribution.inSteps(List.of(step(Modification.REPLACED, amending))),
+                        List.of(setBy),
+                        null,
+                        null),
+                    List.of()),
                 null,
                 TODAY,
                 Language.ENG)
@@ -280,7 +282,8 @@ class SidenoteViewTest {
     var sidenote =
         SidenoteView.of(
             AVSEC,
-            new Attributed(difference(Kind.CHANGED), Attribution.NONE),
+            new Attributed(
+                difference(Kind.CHANGED), Attributed.Made.by(Attribution.NONE), List.of()),
             null,
             TODAY,
             Language.ENG);
@@ -297,7 +300,8 @@ class SidenoteViewTest {
             AVSEC,
             new Attributed(
                 difference(Kind.CHANGED),
-                Attribution.oneOf(List.of(A2019_103, A2019_1583, A2020_910))),
+                Attributed.Made.by(Attribution.oneOf(List.of(A2019_103, A2019_1583, A2020_910))),
+                List.of()),
             null,
             TODAY,
             Language.ENG);
@@ -313,12 +317,14 @@ class SidenoteViewTest {
     var appeared =
         new Attributed(
             difference(Kind.DELETED),
-            Attribution.NONE,
-            List.of(),
-            new Attributed.Appeared(
-                version("02015R1998-20260322"),
-                List.of(A2026_449, new ActIdentifier("32026R0449R(01)"))),
-            null);
+            new Attributed.Made(
+                Attribution.NONE,
+                List.of(),
+                new Attributed.Appeared(
+                    version("02015R1998-20260322"),
+                    List.of(A2026_449, new ActIdentifier("32026R0449R(01)"))),
+                null),
+            List.of());
 
     var sidenote = SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG);
 
@@ -334,10 +340,12 @@ class SidenoteViewTest {
     var appeared =
         new Attributed(
             difference(Kind.CHANGED),
-            Attribution.NONE,
-            List.of(),
-            new Attributed.Appeared(version("02015R1998-20260322"), List.of()),
-            null);
+            new Attributed.Made(
+                Attribution.NONE,
+                List.of(),
+                new Attributed.Appeared(version("02015R1998-20260322"), List.of()),
+                null),
+            List.of());
 
     assertThat(text(SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG).made()))
         .isEqualTo("Amended in the text of 22 March 2026");
@@ -348,7 +356,9 @@ class SidenoteViewTest {
     var attributed =
         new Attributed(
             difference(Kind.CHANGED),
-            Attribution.inSteps(List.of(step(Modification.REPLACED, A2026_449))));
+            Attributed.Made.by(
+                Attribution.inSteps(List.of(step(Modification.REPLACED, A2026_449)))),
+            List.of());
 
     var later =
         SidenoteView.of(
@@ -388,10 +398,11 @@ class SidenoteViewTest {
             "Ethephon",
             Difference.CellChange.CELL,
             Difference.Kind.CHANGED,
-            Attribution.inSteps(List.of(step1, step2)),
-            List.of(from(A2019_1583, LocalDate.of(2021, 12, 31), false, List.of())),
-            null,
-            null);
+            new Attributed.Made(
+                Attribution.inSteps(List.of(step1, step2)),
+                List.of(from(A2019_1583, LocalDate.of(2021, 12, 31), false, List.of())),
+                null,
+                null));
     var singleValue =
         new Attributed.CellAttribution(
             "t0-r3",
@@ -399,10 +410,7 @@ class SidenoteViewTest {
             "Picloram",
             Difference.CellChange.VALUE,
             Difference.Kind.CHANGED,
-            Attribution.inSteps(List.of(step1)),
-            List.of(),
-            null,
-            null);
+            new Attributed.Made(Attribution.inSteps(List.of(step1)), List.of(), null, null));
     var multiRowA =
         new Attributed.CellAttribution(
             "t0-r4",
@@ -410,10 +418,7 @@ class SidenoteViewTest {
             "Ethephon",
             Difference.CellChange.VALUE,
             Difference.Kind.CHANGED,
-            Attribution.inSteps(List.of(step1)),
-            List.of(),
-            null,
-            null);
+            new Attributed.Made(Attribution.inSteps(List.of(step1)), List.of(), null, null));
     var multiRowB =
         new Attributed.CellAttribution(
             "t0-r4",
@@ -421,10 +426,7 @@ class SidenoteViewTest {
             "Picloram",
             Difference.CellChange.VALUE,
             Difference.Kind.CHANGED,
-            Attribution.inSteps(List.of(step2)),
-            List.of(),
-            null,
-            null);
+            new Attributed.Made(Attribution.inSteps(List.of(step2)), List.of(), null, null));
     var wholeRow =
         new Attributed.CellAttribution(
             "t0-r5",
@@ -432,18 +434,12 @@ class SidenoteViewTest {
             null,
             Difference.CellChange.WHOLE_ROW,
             Difference.Kind.INSERTED,
-            Attribution.inSteps(List.of(step1)),
-            List.of(),
-            null,
-            null);
+            new Attributed.Made(Attribution.inSteps(List.of(step1)), List.of(), null, null));
 
     var attributed =
         new Attributed(
             difference(Kind.CHANGED),
-            Attribution.inSteps(List.of(step1, step2)),
-            List.of(),
-            null,
-            null,
+            new Attributed.Made(Attribution.inSteps(List.of(step1, step2)), List.of(), null, null),
             List.of(colCell, singleValue, multiRowA, multiRowB, wholeRow));
 
     var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
@@ -490,15 +486,11 @@ class SidenoteViewTest {
                 ""),
             2,
             0,
+            Difference.Where.outermost(),
+            Difference.Before.nothing(),
+            Difference.Tags.none(),
             null,
-            null,
-            null,
-            null,
-            List.of(),
-            List.of(),
-            List.of(),
-            null,
-            null);
+            List.of());
     var proseStep = step(Modification.AMENDED, A2026_449);
     var cell =
         new Attributed.CellAttribution(
@@ -507,17 +499,11 @@ class SidenoteViewTest {
             "Ethephon",
             Difference.CellChange.CELL,
             Difference.Kind.CHANGED,
-            Attribution.inSteps(List.of(proseStep)),
-            List.of(),
-            null,
-            null);
+            new Attributed.Made(Attribution.inSteps(List.of(proseStep)), List.of(), null, null));
     var attributed =
         new Attributed(
             diffWithProseAndTable,
-            Attribution.inSteps(List.of(proseStep)),
-            List.of(),
-            null,
-            null,
+            new Attributed.Made(Attribution.inSteps(List.of(proseStep)), List.of(), null, null),
             List.of(cell));
 
     var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
@@ -536,10 +522,11 @@ class SidenoteViewTest {
     var attributed =
         new Attributed(
                 difference(Kind.CHANGED),
-                Attribution.inSteps(List.of(step(Modification.REPLACED, A2026_449))),
-                List.of(),
-                null,
-                null,
+                new Attributed.Made(
+                    Attribution.inSteps(List.of(step(Modification.REPLACED, A2026_449))),
+                    List.of(),
+                    null,
+                    null),
                 List.of(cell))
             .notApplyingYet(A2026_449, LocalDate.of(2026, 12, 1));
 
@@ -560,10 +547,11 @@ class SidenoteViewTest {
     var attributed =
         new Attributed(
                 difference(Kind.CHANGED),
-                Attribution.inSteps(List.of(step(Modification.REPLACED, A2019_1583))),
-                List.of(),
-                null,
-                null,
+                new Attributed.Made(
+                    Attribution.inSteps(List.of(step(Modification.REPLACED, A2019_1583))),
+                    List.of(),
+                    null,
+                    null),
                 List.of(cell))
             .notApplyingYet(A2026_449, LocalDate.of(2026, 12, 1));
 
@@ -579,7 +567,9 @@ class SidenoteViewTest {
     var row = cellLine(Difference.Kind.INSERTED, Attribution.NONE);
     var attributed =
         new Attributed(
-            difference(Kind.CHANGED), Attribution.NONE, List.of(), null, null, List.of(row));
+            difference(Kind.CHANGED),
+            new Attributed.Made(Attribution.NONE, List.of(), null, null),
+            List.of(row));
 
     var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
 
@@ -670,10 +660,11 @@ class SidenoteViewTest {
             "A",
             Difference.CellChange.CELL,
             Kind.CHANGED,
-            replaced,
-            List.of(),
-            null,
-            new Attributed.NotApplying(A2026_449, LocalDate.of(2026, 12, 1)));
+            new Attributed.Made(
+                replaced,
+                List.of(),
+                null,
+                new Attributed.NotApplying(A2026_449, LocalDate.of(2026, 12, 1))));
 
     var sidenote = tableSidenote(applying, later);
 
@@ -689,10 +680,7 @@ class SidenoteViewTest {
         AVSEC,
         new Attributed(
             difference(Kind.CHANGED),
-            Attribution.NONE,
-            List.of(),
-            null,
-            null,
+            new Attributed.Made(Attribution.NONE, List.of(), null, null),
             Arrays.asList(places)),
         null,
         TODAY,
@@ -709,7 +697,7 @@ class SidenoteViewTest {
       List<Applicability> applies) {
     var row = id.contains("-c") ? id.substring(0, id.lastIndexOf("-c")) : id;
     return new Attributed.CellAttribution(
-        row, id, column, change, kind, attribution, applies, null, null);
+        row, id, column, change, kind, new Attributed.Made(attribution, applies, null, null));
   }
 
   /** A line of a whole row of a table, with the kind of its change and who made it. */
@@ -721,16 +709,17 @@ class SidenoteViewTest {
         null,
         Difference.CellChange.WHOLE_ROW,
         kind,
-        attribution,
-        List.of(),
-        null,
-        null);
+        new Attributed.Made(attribution, List.of(), null, null));
   }
 
   /** Returns the sidenote of a changed difference that the acts of {@code attribution} made. */
   private static SidenoteView sidenote(Attribution attribution, @Nullable ActIdentifier only) {
     return SidenoteView.of(
-        AVSEC, new Attributed(difference(Kind.CHANGED), attribution), only, TODAY, Language.ENG);
+        AVSEC,
+        new Attributed(difference(Kind.CHANGED), Attributed.Made.by(attribution), List.of()),
+        only,
+        TODAY,
+        Language.ENG);
   }
 
   /** Returns the sidenote of a changed difference that the act of {@code step} made. */
@@ -739,10 +728,8 @@ class SidenoteViewTest {
         AVSEC,
         new Attributed(
             difference(Kind.CHANGED),
-            Attribution.inSteps(List.of(step)),
-            List.of(applies),
-            null,
-            null),
+            new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(applies), null, null),
+            List.of()),
         null,
         TODAY,
         Language.ENG);
@@ -777,15 +764,11 @@ class SidenoteViewTest {
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,
         0,
+        Difference.Where.outermost(),
+        Difference.Before.nothing(),
+        Difference.Tags.none(),
         null,
-        null,
-        null,
-        null,
-        List.of(),
-        List.of(),
-        List.of(),
-        null,
-        null);
+        List.of());
   }
 
   private static Version version(String celex) {

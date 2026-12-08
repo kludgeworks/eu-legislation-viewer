@@ -18,8 +18,15 @@ import org.jspecify.annotations.Nullable;
  * {@link IngestJobs#start}. The first worker then cannot finish it. The withers of {@code
  * IngestJobBuilder.With}, which RecordBuilder generates, make the changes.
  *
+ * @param id the identifier of the job
+ * @param celex the CELEX of the text to build
+ * @param language the language of the text
+ * @param progress how far the job is
+ * @param attempts how many times a worker started it
  * @param traceparent the trace of the request that asked for the text, in W3C Trace Context form.
  *     The work continues this trace.
+ * @param failed why the last attempt failed. Null if no attempt failed.
+ * @param version the version of the job, which each start changes
  */
 @AggregateRoot
 @RecordBuilder
@@ -30,13 +37,20 @@ public record IngestJob(
     Progress progress,
     int attempts,
     @Nullable String traceparent,
-    @Nullable Failure failure,
-    @Nullable String detail,
+    @Nullable Failed failed,
     long version)
     implements IngestJobBuilder.With {
 
+  /**
+   * Why an attempt failed.
+   *
+   * @param failure the kind of failure
+   * @param detail what the failure says, for the log and the page
+   */
+  public record Failed(Failure failure, String detail) {}
+
   public IngestProgress ingestProgress() {
-    return new IngestProgress(progress, attempts, failure);
+    return new IngestProgress(progress, attempts, failed == null ? null : failed.failure());
   }
 
   public IngestJob built() {
@@ -44,7 +58,7 @@ public record IngestJob(
   }
 
   public IngestJob failed(Failure failure, String detail) {
-    return with(job -> job.progress(Progress.FAILED).failure(failure).detail(detail));
+    return with(job -> job.progress(Progress.FAILED).failed(new Failed(failure, detail)));
   }
 
   /** Returns the job back in the queue, for another attempt. */

@@ -32,46 +32,51 @@ import org.jspecify.annotations.Nullable;
  * of the difference says it in words.
  *
  * @param difference the difference
- * @param attribution who made it ({@link Attribution#of}). {@link Attribution#NONE} where no act is
- *     named.
- * @param applies from when the change of each act of {@code attribution} applies ({@link
- *     Applicability}), in the order of its steps, or of its candidates. An act whose date is not
- *     known has no entry.
- * @param appeared the text where the change first appears, where no act is named ({@link
- *     WhoMadeAChange#firstTextWithTheChange}). Null where an act is named, or where nothing shows
- *     where it appears.
- * @param notApplying the act whose change at the occurrence does not apply on the later day of the
- *     comparison yet, a prospective amendment. Null where each change applies.
+ * @param made who made it, and from when the change of each act applies
  * @param cells per-cell and per-row attributions for differing tables in this difference, in table,
  *     row and column order
  */
 @ValueObject
-public record Attributed(
-    Difference difference,
-    Attribution attribution,
-    List<Applicability> applies,
-    @Nullable Appeared appeared,
-    @Nullable NotApplying notApplying,
-    List<CellAttribution> cells) {
+public record Attributed(Difference difference, Made made, List<CellAttribution> cells) {
 
   public Attributed {
-    applies = List.copyOf(applies);
     cells = List.copyOf(cells);
   }
 
-  /** Returns an attributed difference with no per-cell table breakdown. */
-  public Attributed(
-      Difference difference,
+  /**
+   * Who made a difference, or the change of a cell or a row of a table, and from when the change of
+   * each act applies.
+   *
+   * @param attribution who made it ({@link Attribution#of}). {@link Attribution#NONE} where no act
+   *     is named.
+   * @param applies from when the change of each act of {@code attribution} applies ({@link
+   *     Applicability}), in the order of its steps, or of its candidates. An act whose date is not
+   *     known has no entry.
+   * @param appeared the text where the change first appears, where no act is named ({@link
+   *     WhoMadeAChange#firstTextWithTheChange}). Null where an act is named, or where nothing shows
+   *     where it appears.
+   * @param notApplying the act whose change does not apply on the later day of the comparison yet,
+   *     a prospective amendment. Null where each change applies.
+   */
+  @ValueObject
+  public record Made(
       Attribution attribution,
       List<Applicability> applies,
       @Nullable Appeared appeared,
       @Nullable NotApplying notApplying) {
-    this(difference, attribution, applies, appeared, notApplying, List.of());
-  }
+    public Made {
+      applies = List.copyOf(applies);
+    }
 
-  /** Returns {@code difference} with who made it only. */
-  public Attributed(Difference difference, Attribution attribution) {
-    this(difference, attribution, List.of(), null, null, List.of());
+    /** Returns who made it only, by {@code attribution}. */
+    public static Made by(Attribution attribution) {
+      return new Made(attribution, List.of(), null, null);
+    }
+
+    /** Returns this with the change of {@code act}, which does not apply on {@code day} yet. */
+    Made notApplyingYet(ActIdentifier act, LocalDate day) {
+      return new Made(attribution, applies, appeared, new NotApplying(act, day));
+    }
   }
 
   /**
@@ -83,10 +88,8 @@ public record Attributed(
    * @param column resolved column header wording, or null if none (for example, whole row)
    * @param change whether it is a cell change, blank-value change, or whole row
    * @param kind whether the later text inserted the cell or the row, deleted it, or changed it
-   * @param attribution who made the change(s) to this cell or row
-   * @param applies applicability dates for each act of {@code attribution}
-   * @param appeared version where an unmarked cell/row change first appears, if unattributed
-   * @param notApplying prospective act not applying on the day, if any
+   * @param made who made the change of this cell or row, and from when the change of each act
+   *     applies
    */
   @ValueObject
   public record CellAttribution(
@@ -95,25 +98,11 @@ public record Attributed(
       @Nullable String column,
       CellChange change,
       Kind kind,
-      Attribution attribution,
-      List<Applicability> applies,
-      @Nullable Appeared appeared,
-      @Nullable NotApplying notApplying) {
-    public CellAttribution {
-      applies = List.copyOf(applies);
-    }
+      Made made) {
 
     CellAttribution notApplyingYet(ActIdentifier act, LocalDate day) {
       return new CellAttribution(
-          rowId,
-          cellId,
-          column,
-          change,
-          kind,
-          attribution,
-          applies,
-          appeared,
-          new NotApplying(act, day));
+          rowId, cellId, column, change, kind, made.notApplyingYet(act, day));
     }
   }
 
@@ -183,21 +172,26 @@ public record Attributed(
     if (difference.tables().isEmpty() || difference.proseEdited()) {
       var attribution = Attribution.of(act, included, from, to, difference, amendments, removals);
       var applies = appliesFor(act, included, from, to, attribution, amendments);
-      return new Attributed(difference, attribution, applies, null, null, cells);
+      return new Attributed(
+          difference, new Attributed.Made(attribution, applies, null, null), cells);
     }
 
     var aggregated = aggregateCellAttribution(cells, included, difference.kind());
     if (!aggregated.steps().isEmpty() || !aggregated.candidates().isEmpty()) {
       var applies = appliesFor(act, included, from, to, aggregated, List.of());
-      return new Attributed(difference, aggregated, applies, null, null, cells);
+      return new Attributed(
+          difference, new Attributed.Made(aggregated, applies, null, null), cells);
     }
     var earliestAppeared =
         cells.stream()
-            .map(CellAttribution::appeared)
+            .map(cell -> cell.made().appeared())
             .filter(Objects::nonNull)
             .min(Comparator.comparing(a -> a.version().date()))
             .orElse(null);
-    return new Attributed(difference, Attribution.NONE, List.of(), earliestAppeared, null, cells);
+    return new Attributed(
+        difference,
+        new Attributed.Made(Attribution.NONE, List.of(), earliestAppeared, null),
+        cells);
   }
 
   /**
@@ -289,9 +283,9 @@ public record Attributed(
     var steps =
         WhoMadeAChange.tableCellSteps(
             difference.eId(),
-            deleted ? table.earlierIndex() : table.index(),
-            deleted ? row.earlierRow() : row.row(),
-            deleted ? cell.earlierCell() : cell.cell(),
+            deleted ? table.index().earlier() : table.index().later(),
+            deleted ? row.index().earlier() : row.index().later(),
+            deleted ? cell.index().earlier() : cell.index().later(),
             deleted,
             cell.kind(),
             // The tags of the cell and of its row do not tell who deleted the cell
@@ -299,10 +293,10 @@ public record Attributed(
             WhoMadeAChange.tagsOfACell(
                 deleted ? List.of() : cell.tags(),
                 deleted ? List.of() : row.tags(),
-                table.index() < 0 ? List.of() : table.tags(),
-                difference.tags()),
+                table.index().later() < 0 ? List.of() : table.tags(),
+                difference.tags().later()),
             WhoMadeAChange.tagsOfACell(
-                cell.earlierTags(), row.earlierTags(), List.of(), difference.earlierTags()),
+                cell.earlierTags(), row.earlierTags(), List.of(), difference.tags().earlier()),
             facts.tableSteps(),
             facts.from(),
             facts.to());
@@ -326,15 +320,18 @@ public record Attributed(
       CellFacts facts, Table table, TableRow row, List<CellAttribution> resolved) {
     boolean deleted = row.kind() == Kind.DELETED;
     var difference = facts.difference();
-    int tableIdx = deleted ? table.earlierIndex() : table.index();
-    int rowIdx = deleted ? row.earlierRow() : row.row();
+    int tableIdx = deleted ? table.index().earlier() : table.index().later();
+    int rowIdx = deleted ? row.index().earlier() : row.index().later();
     // The earlier text tags a deleted row with the acts that made it, not with the act that deleted
     // it: that act is in the later text (who-deleted-an-occurrence).
     var cellTags = deleted ? List.<List<Difference.Tag>>of() : WhoMadeAChange.cellTagsOf(row);
     var ownTags = deleted ? List.<Difference.Tag>of() : WhoMadeAChange.tagsOfARow(row);
     var rowTags =
         WhoMadeAChange.tagsOfACell(
-            List.of(), ownTags, table.index() < 0 ? List.of() : table.tags(), difference.tags());
+            List.of(),
+            ownTags,
+            table.index().later() < 0 ? List.of() : table.tags(),
+            difference.tags().later());
     var rowSteps =
         WhoMadeAChange.tableCellSteps(
             difference.eId(),
@@ -368,7 +365,7 @@ public record Attributed(
               difference.eId(),
               tableIdx,
               rowIdx,
-              deleted ? cell.earlierCell() : cell.cell(),
+              deleted ? cell.index().earlier() : cell.index().later(),
               deleted,
               row.kind(),
               cell.tags(),
@@ -385,7 +382,7 @@ public record Attributed(
               CellChange.CELL,
               row.kind(),
               steps);
-      if (!each.attribution().equals(whole.attribution())) {
+      if (!each.made().attribution().equals(whole.made().attribution())) {
         resolved.add(each);
       }
     }
@@ -421,7 +418,12 @@ public record Attributed(
             ? null
             : new Appeared(result.appeared(), facts.included().of(result.appeared()));
     return new CellAttribution(
-        rowId, cellId, column, change, kind, attribution, applies, appeared, null);
+        rowId,
+        cellId,
+        column,
+        change,
+        kind,
+        new Attributed.Made(attribution, applies, appeared, null));
   }
 
   /**
@@ -438,7 +440,7 @@ public record Attributed(
     var firstModByVersion = new LinkedHashMap<Version, Modification>();
     var candidates = new LinkedHashSet<ActIdentifier>();
     for (var cell : cells) {
-      var a = cell.attribution();
+      var a = cell.made().attribution();
       for (var step : a.steps()) {
         byVersion.computeIfAbsent(step.version(), _ -> new LinkedHashSet<>()).addAll(step.acts());
         partsByVersion
@@ -489,10 +491,11 @@ public record Attributed(
   public Attributed appearedIn(Version version, Inclusions included) {
     return new Attributed(
         difference,
-        Attribution.NONE,
-        List.of(),
-        new Appeared(version, included.of(version)),
-        notApplying,
+        new Attributed.Made(
+            Attribution.NONE,
+            List.of(),
+            new Appeared(version, included.of(version)),
+            made.notApplying()),
         cells);
   }
 
@@ -516,9 +519,10 @@ public record Attributed(
     var updatedCells =
         cells.stream()
             .map(cell ->
-                cell.attribution().acts().contains(act) ? cell.notApplyingYet(act, day) : cell)
+                cell.made().attribution().acts().contains(act)
+                    ? cell.notApplyingYet(act, day)
+                    : cell)
             .toList();
-    return new Attributed(
-        difference, attribution, applies, appeared, new NotApplying(act, day), updatedCells);
+    return new Attributed(difference, made.notApplyingYet(act, day), updatedCells);
   }
 }
