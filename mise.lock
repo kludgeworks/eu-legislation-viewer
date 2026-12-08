@@ -52,6 +52,7 @@ url_api = "https://api.github.com/repos/bazel-contrib/buildtools/releases/assets
 version = "1.14.0"
 backend = "aqua:bats-core/bats-core"
 specifiers = ["1.14.0"]
+unsupported_platforms = ["windows-x64"]
 
 [tools.bats."platforms.linux-arm64"]
 checksum = "sha256:bb537b70b15b732f6d8827dd6578e3d8ce166636ce1f18ea9a074184fcce9177"
@@ -320,6 +321,7 @@ url_api = "https://api.github.com/repos/gitleaks/gitleaks/releases/assets/378333
 version = "2.0.0"
 backend = "aqua:google/google-java-format"
 specifiers = ["2.0.0"]
+unsupported_platforms = ["macos-x64"]
 
 [tools.google-java-format."platforms.linux-arm64"]
 checksum = "sha256:3193ae2e3a32634a45effc9f575005e7adf202699ab4d9d6488ff1a715588d10"
@@ -407,6 +409,7 @@ provenance = "cosign"
 version = "2.9.0"
 backend = "packslip:github.com/jdx/hk"
 specifiers = ["2.9.0"]
+unsupported_platforms = ["macos-x64"]
 
 [tools.hk."platforms.linux-arm64"]
 checksum = "sha256:1ed0259505fab94bc4f90b42f36e38b61b316c20f2f6f7589d0b090cc42068d3"
@@ -926,6 +929,12 @@ checksum = "sha256:548774ada1cc3ae9ceda091bb517e5097bca6dc75f0e5053cfc199d8adbb3
 checksum_source = "mise-versions"
 url = "https://github.com/buildpacks/pack/releases/download/v0.40.11/pack-v0.40.11-windows.zip"
 url_api = "https://api.github.com/repos/buildpacks/pack/releases/assets/741477497"
+
+[[tools."pipx:jev-cli"]]
+version = "0.8.0"
+backend = "pipx:jev-cli"
+specifiers = ["0.8.0"]
+uv = { path = ".mise/locks/pipx-jev-cli/0.8.0", digest = "sha256:9ff2c6a7d44157f0103dcc646fe9388c51d6f8ec5b4a56e6a003eec67b8587c3" }
 
 [[tools."pipx:reuse"]]
 version = "6.3.0"
