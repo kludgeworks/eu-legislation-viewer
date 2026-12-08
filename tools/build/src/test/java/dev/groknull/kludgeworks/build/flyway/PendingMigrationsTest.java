@@ -4,58 +4,61 @@ package dev.groknull.kludgeworks.build.flyway;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.groknull.kludgeworks.build.postgres.Postgres;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.exception.FlywayValidateException;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.DockerImageName;
 
 /**
- * Pending migrations on Postgres, in one container: each test in a database of its own, with its
+ * Pending migrations on Postgres, in one instance: each test in a database of its own, with its
  * migrations in a directory of its own, as a module's are.
  */
 class PendingMigrationsTest {
-  private static final PostgreSQLContainer POSTGRES =
-      new PostgreSQLContainer(DockerImageName.parse("postgres:18.6"));
   private static final AtomicInteger DATABASES = new AtomicInteger();
+  private static @Nullable Postgres postgres;
 
   @TempDir Path migrations;
   private String url = "";
 
   @BeforeAll
   static void start() {
-    POSTGRES.start();
+    postgres = Postgres.start();
   }
 
   @AfterAll
   static void stop() {
-    POSTGRES.stop();
+    if (postgres != null) {
+      postgres.close();
+    }
   }
 
   @BeforeEach
   void database() throws SQLException {
+    var instance = Objects.requireNonNull(postgres);
     var name = "test_" + DATABASES.incrementAndGet();
     try (var connection =
             DriverManager.getConnection(
-                POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+                instance.jdbcUrl(), instance.username(), instance.password());
         var statement = connection.createStatement()) {
       // PostgreSQL CREATE DATABASE does not accept parameterized identifiers; name is a safe atomic
       // integer
       // nosemgrep: semgrep.jdbc-no-raw-sql-concatenation
       statement.execute("create database " + name);
     }
-    url = POSTGRES.getJdbcUrl().replaceFirst("/[^/?]+(\\?|$)", "/" + name + "$1");
+    url = instance.jdbcUrl(name);
   }
 
   @Test
@@ -131,9 +134,10 @@ class PendingMigrationsTest {
   }
 
   private Flyway flyway() {
+    var instance = Objects.requireNonNull(postgres);
     return PendingMigrations.configure(Flyway.configure())
         .callbacks(new RenamedMigrations())
-        .dataSource(url, POSTGRES.getUsername(), POSTGRES.getPassword())
+        .dataSource(url, instance.username(), instance.password())
         .locations("filesystem:" + migrations)
         .load();
   }

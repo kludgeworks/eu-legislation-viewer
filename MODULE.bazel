@@ -5,6 +5,7 @@ module(
 )
 
 bazel_dep(name = "rules_java", version = "9.9.0")
+bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_jvm_external", version = "7.2")
 bazel_dep(name = "contrib_rules_jvm", version = "0.35.0")
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
@@ -267,7 +268,7 @@ http_archive(
 )
 
 # tbls (github.com/k1LoW/tbls, MIT): lints and documents the schema the migrations make
-# (//viewer/src/test/db), one release binary a platform (//tools/build:tbls picks it)
+# (//viewer/src/test/db), one release binary a platform (//tools/bzl/toolchains resolves it)
 [
     http_archive(
         name = "tbls_" + platform,
@@ -285,3 +286,44 @@ http_archive(
         "linux_arm64": "f5da6e28b787ca934326870f7b69812c76e097d35a8ae612533108060f76850a",
     }.items()
 ]
+
+# Postgres 18.7 (theseus-rs/postgresql-binaries, Apache-2.0): real Postgres for build and
+# migration tests without Docker (//tools/bzl/toolchains resolves it per exec platform)
+[
+    http_archive(
+        name = "postgresql_" + platform,
+        build_file_content = """
+package(default_visibility = ["//visibility:public"])
+exports_files(["bin/initdb", "bin/pg_ctl"])
+filegroup(
+    name = "postgresql",
+    srcs = glob(["bin/**", "lib/**", "share/**"], allow_empty = True),
+)
+""",
+        sha256 = sha256,
+        strip_prefix = "postgresql-18.7.0-" + triple,
+        urls = [
+            "https://github.com/theseus-rs/postgresql-binaries/releases/download/18.7.0/postgresql-18.7.0-%s.tar.gz" % triple,
+        ],
+    )
+    for platform, (triple, sha256) in {
+        "darwin_amd64": (
+            "x86_64-apple-darwin",
+            "9cd649259d6bf4af60a235e772c83853df215b63f4c1967c2eed7f9376aefb89",
+        ),
+        "darwin_arm64": (
+            "aarch64-apple-darwin",
+            "86456c0ed99d2466524eaa074db6580cf7d748b91042e252c83eaca9a9d216e7",
+        ),
+        "linux_amd64": (
+            "x86_64-unknown-linux-gnu",
+            "53ca01952cb581145e4fb16b6b3b675da345a82879f350707b9f65863a0642f4",
+        ),
+        "linux_arm64": (
+            "aarch64-unknown-linux-gnu",
+            "6fcf45163aa044fe58597885b0e27c4b1614c53ad088d4d0ebbbfdf5df510eaf",
+        ),
+    }.items()
+]
+
+register_toolchains("//tools/bzl/toolchains:all")

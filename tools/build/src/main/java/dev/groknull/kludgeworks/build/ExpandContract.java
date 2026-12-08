@@ -269,8 +269,8 @@ public final class ExpandContract {
   }
 
   /**
-   * Checks the modules' migrations in the directory given, on Postgres in Docker ({@link
-   * Postgres}), and fails if the release would break the running one without saying so.
+   * Checks the modules' migrations in the directory given, on Postgres ({@link Postgres}), and
+   * fails if the release would break the running one without saying so.
    */
   public static void main(String[] args) throws IOException, SQLException {
     if (args.length != 1) {
@@ -278,7 +278,7 @@ public final class ExpandContract {
     }
     Report report;
     try (var postgres = Postgres.start()) {
-      report = check(Postgres.dataSource(postgres), Path.of(args[0]));
+      report = check(postgres.dataSource(), Path.of(args[0]));
     }
     report.problems().forEach(problem -> System.out.println("✗ " + problem));
     if (report.problems().isEmpty()) {

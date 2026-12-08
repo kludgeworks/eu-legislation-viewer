@@ -79,7 +79,7 @@ java_library(
 jooq_tables(
     name = "jooq",
     config = "infra/jooq.xml",
-    migrations = "//viewer/src/main/resources:ingest_migrations",
+    migrations = ["//viewer/src/main/resources:ingest_migrations"],
     package = "dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.jooq",
     deps = [
         ":ingest",

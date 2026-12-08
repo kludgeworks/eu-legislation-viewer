@@ -21,7 +21,7 @@ java_junit5_test(
 )
 
 # The build tools' own tests: one test target per *Test.java. Medium for ExpandContractTest, which
-# starts Postgres in Docker
+# starts Postgres
 java_test_suite(
     name = "build",
     size = "medium",
@@ -29,8 +29,8 @@ java_test_suite(
         ["*.java"],
         exclude = ["PmdCliTest.java"],
     ),
+    data = ["//tools/build:postgresql"],
     runner = "junit5",
-    tags = ["requires-docker"],
     runtime_deps = [
         "@maven//:org_flywaydb_flyway_database_postgresql",
         "@maven//:org_jooq_jooq",
@@ -42,8 +42,8 @@ java_test_suite(
         "@maven//:org_postgresql_postgresql",
     ],
     deps = [
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:expand_contract",
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:jooq_codegen",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:expand_contract_lib",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:jooq_codegen_lib",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build:sparql_terms",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
         "@maven//:org_assertj_assertj_core",

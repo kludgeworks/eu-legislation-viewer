@@ -14,15 +14,14 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * The expand-contract check on Postgres, in Docker: each test with its migrations in a module of
- * its own, on a database of its own. The released schema is a table {@code act}, made by a V file.
+ * The expand-contract check on Postgres: each test with its migrations in a module of its own, on a
+ * database of its own. The released schema is a table {@code act}, made by a V file.
  */
 class ExpandContractTest {
   private static final AtomicInteger DATABASES = new AtomicInteger();
-  private static @Nullable PostgreSQLContainer postgres;
+  private static @Nullable Postgres postgres;
 
   @TempDir Path migrations;
 
@@ -235,15 +234,15 @@ class ExpandContractTest {
   }
 
   private ExpandContract.Report check() throws IOException, SQLException {
-    var container = java.util.Objects.requireNonNull(postgres);
+    var instance = java.util.Objects.requireNonNull(postgres);
     var name = "test_" + DATABASES.incrementAndGet();
-    try (var connection = Postgres.dataSource(container).getConnection();
+    try (var connection = instance.dataSource().getConnection();
         var statement = connection.createStatement()) {
       // name is test_ and a counter: no input
       // nosemgrep: semgrep.jdbc-no-raw-sql-concatenation
       statement.execute("create database " + name);
     }
-    return ExpandContract.check(Postgres.dataSource(container, name), migrations);
+    return ExpandContract.check(instance.dataSource(name), migrations);
   }
 
   private void released(String... statements) throws IOException {

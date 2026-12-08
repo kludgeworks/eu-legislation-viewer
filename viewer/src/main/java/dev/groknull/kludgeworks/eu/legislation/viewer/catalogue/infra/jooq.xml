@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Sets what jOOQ generates for the tables of the catalogue module. The jooq_tables target in
-     BUILD.bazel sets the database and the target package. The generated code uses these types:
+<!-- Module-specific type mappings for catalogue; JooqCodegen supplies shared defaults and
+     timestamptz -> Instant.
      - Identifiers are the value objects of the module. Each column of the domain act_identifier is
        an ActIdentifier.
      - The kind of a version is Version.Kind.
@@ -9,10 +9,8 @@
      - The location, place and role of an amendment are Location, Place and Amendment.Role.
      - Each column of the domain language_code is a Language. The failure of a
        text or an entry is a Failure.
-     - Times are Instants.
      - Every tsvector column is a TsVector of the library libs/jooq-extension. -->
 <configuration xmlns="http://www.jooq.org/xsd/jooq-codegen-3.21.0.xsd">
-  <logging>WARN</logging>
   <generator>
     <database>
       <forcedTypes>
@@ -92,14 +90,6 @@
           <includeExpression>text_progress\.failure|preparation_entry\.failure</includeExpression>
         </forcedType>
         <forcedType>
-          <userType>java.time.Instant</userType>
-          <lambdaConverter>
-            <from>java.time.OffsetDateTime::toInstant</from>
-            <to>instant -> instant.atOffset(java.time.ZoneOffset.UTC)</to>
-          </lambdaConverter>
-          <includeTypes>(?i:timestamptz|timestamp\ with\ time\ zone)</includeTypes>
-        </forcedType>
-        <forcedType>
           <userType>dev.groknull.kludgeworks.jooq.postgres.TsVector</userType>
           <lambdaConverter>
             <from>dev.groknull.kludgeworks.jooq.postgres.TsVector::of</from>
@@ -109,13 +99,5 @@
         </forcedType>
       </forcedTypes>
     </database>
-    <generate>
-      <records>true</records>
-      <pojos>false</pojos>
-      <daos>false</daos>
-      <javaTimeTypes>true</javaTimeTypes>
-      <globalObjectReferences>true</globalObjectReferences>
-      <comments>false</comments>
-    </generate>
   </generator>
 </configuration>

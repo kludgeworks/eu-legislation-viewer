@@ -11,7 +11,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** jOOQ's code generation leaves out what the schema deprecates, so the code cannot use it. */
+/** jOOQ's code generation leaves out what the schema deprecates and applies shared defaults. */
 class JooqCodegenTest {
   @TempDir Path directory;
 
@@ -26,18 +26,12 @@ class JooqCodegenTest {
         comment on column act.title is 'deprecated: use act_title';
         comment on table draft is 'deprecated: nothing reads it';
         """);
-    var config = directory.resolve("jooq.xml");
-    Files.writeString(
-        config,
-        """
-        <configuration xmlns="http://www.jooq.org/xsd/jooq-codegen-3.21.0.xsd">
-          <generator><database/></generator>
-        </configuration>
-        """);
     var jar = directory.resolve("act.srcjar");
 
     JooqCodegen.main(
-        new String[] {config.toString(), migrations.toString(), "act.jooq", jar.toString()});
+        new String[] {
+          "--package", "act.jooq", "--output", jar.toString(), "--migrations", migrations.toString()
+        });
 
     try (var sources = FileSystems.newFileSystem(URI.create("jar:" + jar.toUri()), Map.of())) {
       var tables = sources.getPath("act/jooq/tables");
@@ -45,6 +39,40 @@ class JooqCodegenTest {
       assertThat(Files.readString(tables.resolve("Act.java")))
           .contains("DSL.name(\"celex\")")
           .doesNotContain("DSL.name(\"title\")");
+    }
+  }
+
+  @Test
+  void runsMultipleMigrationDirectoriesAndMapsInstantsByDefault() throws Exception {
+    var shared = Files.createDirectories(directory.resolve("shared"));
+    Files.writeString(
+        shared.resolve("V2026_11_0_001__shared.sql"),
+        "create table act (celex text primary key, published_at timestamptz not null);");
+    var child = Files.createDirectories(directory.resolve("child"));
+    Files.writeString(
+        child.resolve("V2026_11_0_001__child.sql"),
+        "create table act_note (celex text references act(celex), noted_at timestamptz not null);");
+    var jar = directory.resolve("child.srcjar");
+
+    JooqCodegen.main(
+        new String[] {
+          "--package",
+          "child.jooq",
+          "--output",
+          jar.toString(),
+          "--migrations",
+          shared.toString(),
+          "--migrations",
+          child.toString()
+        });
+
+    try (var sources = FileSystems.newFileSystem(URI.create("jar:" + jar.toUri()), Map.of())) {
+      var tables = sources.getPath("child/jooq/tables");
+      assertThat(tables.resolve("FlywaySchemaHistoryShared.java")).doesNotExist();
+      assertThat(tables.resolve("FlywaySchemaHistoryChild.java")).doesNotExist();
+      assertThat(Files.readString(tables.resolve("ActNote.java")))
+          .contains("java.time.Instant")
+          .contains("OffsetDateTime::toInstant");
     }
   }
 }

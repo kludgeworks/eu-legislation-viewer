@@ -109,24 +109,12 @@ java_binary(
     ],
 )
 
-# jOOQ's code generator on a module's migrations, run on Postgres in Docker (the macro jooq_tables)
-java_binary(
-    name = "jooq_codegen",
+# jOOQ's code generator on a module's migrations, run on Postgres without Docker (the macro jooq_tables)
+java_library(
+    name = "jooq_codegen_lib",
     srcs = [
         "JooqCodegen.java",
         "SourceJar.java",
-    ],
-    # quiet when it works: warnings and errors only, without jOOQ's logo and tips
-    jvm_flags = [
-        "-Dorg.jooq.no-logo=true",
-        "-Dorg.jooq.no-tips=true",
-        "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn",
-    ],
-    main_class = "dev.groknull.kludgeworks.build.JooqCodegen",
-    runtime_deps = [
-        "@maven//:org_flywaydb_flyway_database_postgresql",
-        "@maven//:org_postgresql_postgresql",
-        "@maven//:org_slf4j_slf4j_simple",  # Postgres's log, in the action's output on failure
     ],
     deps = [
         ":package_info",
@@ -135,14 +123,34 @@ java_binary(
         "@maven//:org_flywaydb_flyway_core",
         "@maven//:org_jooq_jooq_codegen",
         "@maven//:org_jooq_jooq_meta",
+        "@maven//:org_jspecify_jspecify",
     ],
 )
 
-# a command run on Postgres in Docker with the app's schema, from its migrations: tbls's lint and
+java_binary(
+    name = "jooq_codegen",
+    # quiet when it works: warnings and errors only, without jOOQ's logo and tips
+    jvm_flags = [
+        "-Dorg.jooq.no-logo=true",
+        "-Dorg.jooq.no-tips=true",
+        "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn",
+    ],
+    main_class = "dev.groknull.kludgeworks.build.JooqCodegen",
+    runtime_deps = [
+        ":jooq_codegen_lib",
+        "@maven//:org_flywaydb_flyway_database_postgresql",
+        "@maven//:org_postgresql_postgresql",
+        "@maven//:org_slf4j_slf4j_simple",  # Postgres's log, in the action's output on failure
+    ],
+)
+
+# a command run on Postgres without Docker with the app's schema, from its migrations: tbls's lint and
 # documentation (//viewer/src/test/db:schema and :diagram, mise run db:diagram)
-java_library(
+java_binary(
     name = "schema_database",
     srcs = ["SchemaDatabase.java"],
+    jvm_flags = ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"],
+    main_class = "dev.groknull.kludgeworks.build.SchemaDatabase",
     runtime_deps = [
         "@maven//:org_flywaydb_flyway_database_postgresql",
         "@maven//:org_postgresql_postgresql",
@@ -157,21 +165,28 @@ java_library(
 )
 
 # the check that a release's pending migrations keep the schema the running release uses, with
-# what it runs on: Postgres in Docker, and Flyway's support for it (//viewer/src/test/db:expand_contract)
+# what it runs on: Postgres without Docker, and Flyway's support for it (//viewer/src/test/db:expand_contract)
 java_library(
-    name = "expand_contract",
+    name = "expand_contract_lib",
     srcs = ["ExpandContract.java"],
-    runtime_deps = [
-        "@maven//:org_flywaydb_flyway_database_postgresql",
-        "@maven//:org_postgresql_postgresql",
-        "@maven//:org_slf4j_slf4j_simple",  # Postgres's and Flyway's log: warnings and errors
-    ],
     deps = [
         ":package_info",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
         "@maven//:org_flywaydb_flyway_core",
         "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+java_binary(
+    name = "expand_contract",
+    jvm_flags = ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"],
+    main_class = "dev.groknull.kludgeworks.build.ExpandContract",
+    runtime_deps = [
+        ":expand_contract_lib",
+        "@maven//:org_flywaydb_flyway_database_postgresql",
+        "@maven//:org_postgresql_postgresql",
+        "@maven//:org_slf4j_slf4j_simple",  # Postgres's and Flyway's log: warnings and errors
     ],
 )
 
