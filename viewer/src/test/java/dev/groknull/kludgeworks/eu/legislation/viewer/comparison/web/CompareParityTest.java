@@ -79,12 +79,12 @@ class CompareParityTest {
   void theDifferencesHaveEachKindOfFact() {
     var attributed = MADE.stream().map(Made::attributed).toList();
 
-    assertThat(attributed).anyMatch(each -> !each.attribution().steps().isEmpty());
-    assertThat(attributed).anyMatch(each -> !each.attribution().candidates().isEmpty());
-    assertThat(attributed).anyMatch(each -> each.attribution().unattributed());
-    assertThat(attributed).anyMatch(each -> each.appeared() != null);
-    assertThat(attributed).anyMatch(each -> each.notApplying() != null);
-    var applies = attributed.stream().flatMap(each -> each.applies().stream()).toList();
+    assertThat(attributed).anyMatch(each -> !each.made().attribution().steps().isEmpty());
+    assertThat(attributed).anyMatch(each -> !each.made().attribution().candidates().isEmpty());
+    assertThat(attributed).anyMatch(each -> each.made().attribution().unattributed());
+    assertThat(attributed).anyMatch(each -> each.made().appeared() != null);
+    assertThat(attributed).anyMatch(each -> each.made().notApplying() != null);
+    var applies = attributed.stream().flatMap(each -> each.made().applies().stream()).toList();
     assertThat(applies).hasAtLeastOneElementOfType(Applicability.Corrects.class);
     var applying =
         applies.stream()
@@ -99,7 +99,7 @@ class CompareParityTest {
   @Test
   void theApiGivesWhoMadeEachDifference() {
     for (var made : MADE) {
-      var attribution = made.attributed().attribution();
+      var attribution = made.attributed().made().attribution();
       var given = model(made).madeBy();
 
       assertThat(given.acts()).as("%s", made).isEqualTo(acts(attribution.acts()));
@@ -125,7 +125,7 @@ class CompareParityTest {
   @Test
   void theApiGivesFromWhenTheChangeOfEachActApplies() {
     for (var made : MADE) {
-      var applies = made.attributed().applies();
+      var applies = made.attributed().made().applies();
       var given = model(made).applies();
 
       assertThat(given).as("%s", made).hasSameSizeAs(applies);
@@ -197,8 +197,8 @@ class CompareParityTest {
   @Test
   void theApiGivesTheTextWhereAnUnnamedChangeAppearsAndTheChangeThatDoesNotApplyYet() {
     for (var made : MADE) {
-      var appeared = made.attributed().appeared();
-      var notApplying = made.attributed().notApplying();
+      var appeared = made.attributed().made().appeared();
+      var notApplying = made.attributed().made().notApplying();
       var given = model(made);
 
       if (appeared == null) {
@@ -230,7 +230,7 @@ class CompareParityTest {
           MADE.stream()
               .filter(made -> made.from().equals(from) && made.to().equals(to))
               .map(Made::attributed)
-              .filter(attributed -> !attributed.attribution().acts().isEmpty())
+              .filter(attributed -> !attributed.made().attribution().acts().isEmpty())
               .toList();
       var between = ComparedDays.of(overTime, from, to, null, to.date(), Map.of()).acts();
       var address =
@@ -386,7 +386,9 @@ class CompareParityTest {
           new Made(
               from,
               to,
-              untagged.attribution().unattributed() ? untagged.appearedIn(to, LISTED) : untagged));
+              untagged.made().attribution().unattributed()
+                  ? untagged.appearedIn(to, LISTED)
+                  : untagged));
     }
     return List.copyOf(made);
   }

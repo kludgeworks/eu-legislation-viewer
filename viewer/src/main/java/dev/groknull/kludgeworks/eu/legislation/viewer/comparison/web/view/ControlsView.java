@@ -46,7 +46,9 @@ public final class ControlsView {
         var sidenote = sidenotes.get(each.number());
         shown.add(
             new Attributed(
-                each.difference(), sidenote == null ? Attribution.NONE : sidenote.attribution()));
+                each.difference(),
+                Attributed.Made.by(sidenote == null ? Attribution.NONE : sidenote.attribution()),
+                List.of()));
       }
     }
     var summary = Summary.of(shown);

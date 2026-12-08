@@ -73,15 +73,15 @@ class AttributionServiceTest {
     var compared = service.of(AVSEC, versions(built()), FROM, TO, null).orElseThrow();
 
     var named = compared.of(NAMED);
-    assertThat(named.attribution().acts()).containsExactly(new ActIdentifier("32026R0449"));
-    assertThat(named.applies()).isNotEmpty();
-    assertThat(named.appeared()).isNull();
+    assertThat(named.made().attribution().acts()).containsExactly(new ActIdentifier("32026R0449"));
+    assertThat(named.made().applies()).isNotEmpty();
+    assertThat(named.made().appeared()).isNull();
     var unnamed = compared.of(UNNAMED);
-    assertThat(unnamed.attribution()).isEqualTo(Attribution.NONE);
-    var appeared = Objects.requireNonNull(unnamed.appeared());
+    assertThat(unnamed.made().attribution()).isEqualTo(Attribution.NONE);
+    var appeared = Objects.requireNonNull(unnamed.made().appeared());
     assertThat(appeared.version()).isEqualTo(TO);
     assertThat(appeared.consolidates()).isEqualTo(LISTED.of(TO));
-    assertThat(compared.each()).extracting(each -> each.notApplying()).containsOnlyNulls();
+    assertThat(compared.each()).extracting(each -> each.made().notApplying()).containsOnlyNulls();
   }
 
   @Test
@@ -108,10 +108,10 @@ class AttributionServiceTest {
     var compared = service.of(AVSEC, versions(built(from, to)), from, to, null).orElseThrow();
 
     assertThat(compared.of(deleted).difference()).isSameAs(deleted);
-    assertThat(compared.of(deleted).attribution().acts())
+    assertThat(compared.of(deleted).made().attribution().acts())
         .containsExactly(new ActIdentifier("32019R0103"));
     assertThat(compared.of(inserted).difference()).isSameAs(inserted);
-    assertThat(compared.of(inserted).attribution().acts())
+    assertThat(compared.of(inserted).made().attribution().acts())
         .containsExactly(new ActIdentifier("32022R1174"));
   }
 
@@ -133,9 +133,9 @@ class AttributionServiceTest {
 
     var compared = service.of(AVSEC, versions(built(from, to)), from, to, null).orElseThrow();
 
-    assertThat(Objects.requireNonNull(compared.of(deleted).appeared()).version())
+    assertThat(Objects.requireNonNull(compared.of(deleted).made().appeared()).version())
         .isEqualTo(deletedIn);
-    assertThat(Objects.requireNonNull(compared.of(inserted).appeared()).version())
+    assertThat(Objects.requireNonNull(compared.of(inserted).made().appeared()).version())
         .isEqualTo(insertedIn);
   }
 

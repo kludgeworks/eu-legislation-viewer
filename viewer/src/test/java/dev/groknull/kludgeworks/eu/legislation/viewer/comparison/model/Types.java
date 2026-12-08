@@ -132,7 +132,8 @@ public class Types {
             Kind.valueOf(cell(row, "kind").toUpperCase(Locale.ROOT)),
             Integer.parseInt(cell(row, "inserted words")),
             Integer.parseInt(cell(row, "deleted words"))),
-        Attribution.madeBy(Cited.acts(cell(row, "made by"))));
+        Attributed.Made.by(Attribution.madeBy(Cited.acts(cell(row, "made by")))),
+        List.of());
   }
 
   /** What a legend shows, as a table gives it: yes or no for each kind of edit. */

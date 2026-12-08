@@ -47,7 +47,7 @@ class AttributedTest {
     var attributed = of("02015R1998-20260322", "02015R1998-20261001", c, List.of());
 
     assertThat(steps(attributed)).containsExactly("replaced 2026/449");
-    assertThat(applying(attributed.applies().getFirst()))
+    assertThat(applying(attributed.made().applies().getFirst()))
         .isInstanceOf(Applying.FromMoreThanOneDay.class);
   }
 
@@ -74,8 +74,8 @@ class AttributedTest {
             List.of(),
             List.of());
 
-    assertThat(listed.attribution().acts()).doesNotContain(tagged);
-    assertThat(included.attribution().acts()).containsExactly(tagged);
+    assertThat(listed.made().attribution().acts()).doesNotContain(tagged);
+    assertThat(included.made().attribution().acts()).containsExactly(tagged);
   }
 
   @Test
@@ -112,10 +112,11 @@ class AttributedTest {
     var named = Attributed.of(AVSEC, included, from, to, newTag, List.of(), List.of());
 
     assertThat(steps(named)).containsExactly("replaced 2026/449");
-    assertThat(named.applies().getFirst().toString()).contains("2026-10-01");
+    assertThat(named.made().applies().getFirst().toString()).contains("2026-10-01");
     // No part of 2019/103 applies in the step: its tag is old, not new.
     assertThat(
             Attributed.of(AVSEC, included, from, to, noPart, List.of(), List.of())
+                .made()
                 .attribution()
                 .acts())
         .isEmpty();
@@ -132,7 +133,7 @@ class AttributedTest {
     var attributed = of("02015R1998-20210701", "02015R1998-20211231", c, List.of());
 
     assertThat(steps(attributed)).containsExactly("corrected Corrigendum 1 to 2019/103");
-    assertThat(attributed.applies())
+    assertThat(attributed.made().applies())
         .containsExactly(
             new Applicability.Corrects(
                 new ActIdentifier("32019R0103R(01)"),
@@ -156,7 +157,7 @@ class AttributedTest {
             c,
             amendments("32026R0449", "AN PO 8.1.2.3 PTA (c)"));
 
-    assertThat(applying(attributed.applies().getFirst()))
+    assertThat(applying(attributed.made().applies().getFirst()))
         .isInstanceOfSatisfying(
             Applying.From.class,
             from -> assertThat(from.day()).isEqualTo(LocalDate.of(2026, 10, 1)));
@@ -179,7 +180,7 @@ class AttributedTest {
             // already after that date.
             amendments("32019R0103", "AN PO 11.3.2"));
 
-    assertThat(applying(attributed.applies().getFirst()))
+    assertThat(applying(attributed.made().applies().getFirst()))
         .isInstanceOf(Applying.FromMoreThanOneDay.class);
   }
 
@@ -198,7 +199,7 @@ class AttributedTest {
 
     // The tag names only the last act that changed the occurrence.
     assertThat(steps(attributed)).containsExactly("inserted 2019/103", "replaced 2023/566");
-    assertThat(attributed.applies()).hasSize(2);
+    assertThat(attributed.made().applies()).hasSize(2);
   }
 
   @Test
@@ -233,7 +234,7 @@ class AttributedTest {
             amendments("32026R0449", "AN PO 6.8.1.8"));
 
     assertThat(steps(attributed)).containsExactly("deleted 2026/449");
-    assertThat(applying(attributed.applies().getFirst()))
+    assertThat(applying(attributed.made().applies().getFirst()))
         .isInstanceOfSatisfying(
             Applying.From.class,
             from -> {
@@ -255,7 +256,7 @@ class AttributedTest {
             List.of());
 
     assertThat(steps(attributed)).containsExactly("replaced 2017/815");
-    assertThat(attributed.applies())
+    assertThat(attributed.made().applies())
         .singleElement()
         .isInstanceOfSatisfying(
             Applicability.Applies.class,
@@ -275,7 +276,7 @@ class AttributedTest {
     var attributed = of("02015R1998-20210701", "02015R1998-20211231", inserted, List.of());
 
     assertThat(steps(attributed)).containsExactly("inserted 2019/1583");
-    assertThat(attributed.applies().getFirst())
+    assertThat(attributed.made().applies().getFirst())
         .isInstanceOfSatisfying(
             Applicability.Applies.class,
             applies -> {
@@ -305,7 +306,7 @@ class AttributedTest {
             List.of());
 
     assertThat(steps(attributed)).containsExactly("replaced 2019/103 and 2019/1583");
-    assertThat(attributed.applies()).hasSize(2);
+    assertThat(attributed.made().applies()).hasSize(2);
   }
 
   @Test
@@ -321,7 +322,7 @@ class AttributedTest {
             List.of());
 
     // Its date of application in Cellar is a placeholder. It enters into force on 16 March 2019.
-    assertThat(attributed.applies().getFirst())
+    assertThat(attributed.made().applies().getFirst())
         .isInstanceOfSatisfying(
             Applicability.Applies.class,
             applies -> {
@@ -340,8 +341,8 @@ class AttributedTest {
 
     var attributed = of("02015R1998-20260322", "02015R1998-20261001", f, List.of());
 
-    assertThat(attributed.attribution().unattributed()).isTrue();
-    assertThat(attributed.applies()).isEmpty();
+    assertThat(attributed.made().attribution().unattributed()).isTrue();
+    assertThat(attributed.made().applies()).isEmpty();
   }
 
   @Test
@@ -417,7 +418,7 @@ class AttributedTest {
             amendmentsAt("AN PO 11.1.2"));
 
     assertThat(steps(attributed)).containsExactly("replaced 2019/103 and 2019/1583");
-    assertThat(attributed.attribution().acts())
+    assertThat(attributed.made().attribution().acts())
         .containsExactly(new ActIdentifier("32019R0103"), new ActIdentifier("32019R1583"));
   }
 
@@ -438,7 +439,7 @@ class AttributedTest {
     var attributed =
         of("02015R1998-20160229", "02015R1998-20261001", deleted, amendmentsAt("AN PO 12.3.1"));
 
-    assertThat(attributed.attribution().acts())
+    assertThat(attributed.made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactlyInAnyOrder("2021/255", "2022/421");
   }
@@ -460,8 +461,8 @@ class AttributedTest {
 
     var attributed = of("02015R1998-20210701", "02015R1998-20211231", point, List.of());
 
-    assertThat(attributed.attribution().acts()).isEmpty();
-    assertThat(attributed.attribution().candidates())
+    assertThat(attributed.made().attribution().acts()).isEmpty();
+    assertThat(attributed.made().attribution().candidates())
         .extracting(ActIdentifier::cited)
         .containsExactly("2019/103", "2019/1583", "2020/910");
   }
@@ -472,14 +473,16 @@ class AttributedTest {
     var deleted = deleted("anx/pnt_12.9.3.14", new Tag("32019R0103", Modification.REPLACED, null));
     var march = version("02015R1998-20260322");
 
-    var attributed = new Attributed(deleted, Attribution.NONE).appearedIn(march, LISTED);
+    var attributed =
+        new Attributed(deleted, Attributed.Made.by(Attribution.NONE), List.of())
+            .appearedIn(march, LISTED);
 
-    var appeared = Objects.requireNonNull(attributed.appeared());
+    var appeared = Objects.requireNonNull(attributed.made().appeared());
     assertThat(appeared.version()).isEqualTo(march);
     assertThat(appeared.consolidates()).contains(new ActIdentifier("32026R0449"));
     // It names no act as the one that made it.
-    assertThat(attributed.attribution()).isEqualTo(Attribution.NONE);
-    assertThat(attributed.applies()).isEmpty();
+    assertThat(attributed.made().attribution()).isEqualTo(Attribution.NONE);
+    assertThat(attributed.made().applies()).isEmpty();
   }
 
   @Test
@@ -488,15 +491,27 @@ class AttributedTest {
     var day = LocalDate.of(2018, 1, 1);
     var prospective = new Prospective(day, Map.of("art_10/par_1/pnt_da", act));
 
-    var at = new Attributed(untagged("art_10/par_1/pnt_da", Kind.INSERTED), Attribution.NONE);
-    var in = new Attributed(untagged("art_10/par_1/pnt_da/sub_1", Kind.CHANGED), Attribution.NONE);
-    var beside = new Attributed(untagged("art_10/par_1/pnt_db", Kind.CHANGED), Attribution.NONE);
+    var at =
+        new Attributed(
+            untagged("art_10/par_1/pnt_da", Kind.INSERTED),
+            Attributed.Made.by(Attribution.NONE),
+            List.of());
+    var in =
+        new Attributed(
+            untagged("art_10/par_1/pnt_da/sub_1", Kind.CHANGED),
+            Attributed.Made.by(Attribution.NONE),
+            List.of());
+    var beside =
+        new Attributed(
+            untagged("art_10/par_1/pnt_db", Kind.CHANGED),
+            Attributed.Made.by(Attribution.NONE),
+            List.of());
 
-    assertThat(at.notApplying(prospective).notApplying())
+    assertThat(at.notApplying(prospective).made().notApplying())
         .isEqualTo(new Attributed.NotApplying(act, day));
-    assertThat(in.notApplying(prospective).notApplying())
+    assertThat(in.notApplying(prospective).made().notApplying())
         .isEqualTo(new Attributed.NotApplying(act, day));
-    assertThat(beside.notApplying(prospective).notApplying()).isNull();
+    assertThat(beside.notApplying(prospective).made().notApplying()).isNull();
   }
 
   @Test
@@ -639,7 +654,7 @@ class AttributedTest {
     var ethephon = attributed.cells().get(1);
     assertThat(ethephon.cellId()).isEqualTo("t0-r3-c1");
     assertThat(ethephon.column()).isEqualTo("Ethephon");
-    assertThat(ethephon.attribution().acts())
+    assertThat(ethephon.made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactly("2019/413", "2019/1583");
 
@@ -648,8 +663,8 @@ class AttributedTest {
     assertThat(picloram.change()).isEqualTo(Difference.CellChange.VALUE);
     // An unmarked cell takes no act from Cellar as the act that made it. Here Cellar names no act
     // between the two texts, so the candidates of no-act-named apply.
-    assertThat(picloram.attribution().acts()).isEmpty();
-    assertThat(picloram.attribution().candidates())
+    assertThat(picloram.made().attribution().acts()).isEmpty();
+    assertThat(picloram.made().attribution().candidates())
         .extracting(ActIdentifier::cited)
         .containsExactly("2019/103", "2019/1583", "2020/910");
   }
@@ -677,7 +692,7 @@ class AttributedTest {
             List.of(),
             List.of());
 
-    var line = attributed.cells().getFirst().attribution();
+    var line = attributed.cells().getFirst().made().attribution();
     assertThat(line.steps()).isEmpty();
     assertThat(line.candidates()).extracting(ActIdentifier::cited).containsExactly("2026/449");
   }
@@ -721,10 +736,10 @@ class AttributedTest {
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1", "t0-r1-c0", "t0-r1-c1");
-    assertThat(attributed.cells().get(1).attribution().acts())
+    assertThat(attributed.cells().get(1).made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactly("2019/1583");
-    assertThat(attributed.cells().get(2).attribution().acts())
+    assertThat(attributed.cells().get(2).made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactly("2020/910");
   }
@@ -769,10 +784,10 @@ class AttributedTest {
             .filter(each -> each.cellId().equals("del-t0-r2-c1"))
             .findFirst()
             .orElseThrow();
-    assertThat(line.attribution().acts())
+    assertThat(line.made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactly("2021/255");
-    var step = line.attribution().steps().getFirst();
+    var step = line.made().attribution().steps().getFirst();
     assertThat(step.version()).isEqualTo(s1);
     assertThat(step.modification()).isEqualTo(Modification.DELETED);
   }
@@ -810,7 +825,7 @@ class AttributedTest {
             List.of(),
             List.of(step1, step2));
 
-    assertThat(attributed.cells().getFirst().attribution().acts())
+    assertThat(attributed.cells().getFirst().made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactly("2021/255");
   }
@@ -847,7 +862,7 @@ class AttributedTest {
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1");
-    var step = attributed.cells().getFirst().attribution().steps().getFirst();
+    var step = attributed.cells().getFirst().made().attribution().steps().getFirst();
     assertThat(step.version()).isEqualTo(s1);
     assertThat(step.acts()).extracting(ActIdentifier::cited).containsExactly("2021/255");
     assertThat(step.modification()).isEqualTo(Modification.INSERTED);
@@ -881,7 +896,7 @@ class AttributedTest {
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1", "t0-r1-c0");
-    assertThat(attributed.cells().get(1).attribution().acts())
+    assertThat(attributed.cells().get(1).made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactly("2020/910");
   }
@@ -955,7 +970,7 @@ class AttributedTest {
             List.of(),
             List.of());
 
-    assertThat(attributed.cells().getFirst().attribution().acts())
+    assertThat(attributed.cells().getFirst().made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactly("2021/255");
   }
@@ -1012,10 +1027,10 @@ class AttributedTest {
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1", "t0-r1-c0", "t0-r1-c1");
-    assertThat(attributed.cells().get(1).attribution().acts())
+    assertThat(attributed.cells().get(1).made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactly("2019/1583", "2023/566");
-    assertThat(attributed.cells().get(2).attribution().acts())
+    assertThat(attributed.cells().get(2).made().attribution().acts())
         .extracting(ActIdentifier::cited)
         .containsExactly("2020/910", "2023/566");
   }
@@ -1083,7 +1098,7 @@ class AttributedTest {
 
   /** Returns the steps of {@code attributed} as words: the modification, then the acts. */
   private static List<String> steps(Attributed attributed) {
-    return attributed.attribution().steps().stream()
+    return attributed.made().attribution().steps().stream()
         .map(step ->
             step.modification().word()
                 + " "

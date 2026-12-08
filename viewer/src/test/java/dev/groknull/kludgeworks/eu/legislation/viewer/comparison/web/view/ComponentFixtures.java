@@ -88,7 +88,8 @@ final class ComponentFixtures {
             true),
         sidenote(
             "A change that the data names no act for",
-            new Attributed(difference(Kind.CHANGED), Attribution.NONE),
+            new Attributed(
+                difference(Kind.CHANGED), Attributed.Made.by(Attribution.NONE), List.of()),
             true),
         sidenote(
             "In the Synopsis, which names the occurrence in its own column",
@@ -140,10 +141,7 @@ final class ComponentFixtures {
             List.of());
     return new Attributed(
         diff,
-        Attribution.inSteps(List.of(step)),
-        List.of(applies),
-        null,
-        null,
+        new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(applies), null, null),
         List.of(
             new Attributed.CellAttribution(
                 "t0-r2",
@@ -151,20 +149,15 @@ final class ComponentFixtures {
                 "Ethephon",
                 Difference.CellChange.CELL,
                 Difference.Kind.CHANGED,
-                Attribution.inSteps(List.of(step)),
-                List.of(applies),
-                null,
-                null),
+                new Attributed.Made(
+                    Attribution.inSteps(List.of(step)), List.of(applies), null, null)),
             new Attributed.CellAttribution(
                 "t0-r3",
                 "t0-r3",
                 null,
                 Difference.CellChange.WHOLE_ROW,
                 Difference.Kind.INSERTED,
-                Attribution.inSteps(List.of(step)),
-                List.of(),
-                null,
-                null)));
+                new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(), null, null))));
   }
 
   private static Fixture controls(
@@ -193,7 +186,9 @@ final class ComponentFixtures {
 
   private static Attributed attributed(Kind kind, Attribution.Step step, Applicability applies) {
     return new Attributed(
-        difference(kind), Attribution.inSteps(List.of(step)), List.of(applies), null, null);
+        difference(kind),
+        new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(applies), null, null),
+        List.of());
   }
 
   private static Attribution.Step step(Modification modification) {

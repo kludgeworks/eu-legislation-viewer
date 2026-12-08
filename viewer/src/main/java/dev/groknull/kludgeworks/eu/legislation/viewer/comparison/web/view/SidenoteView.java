@@ -143,29 +143,30 @@ public record SidenoteView(
     if (!cells.isEmpty() && !attributed.difference().proseEdited()) {
       // The cell lines say which change does not apply yet. The top line says it only where no
       // cell line does.
-      var notApplying = attributed.notApplying();
+      var notApplying = attributed.made().notApplying();
       var prospective =
           notApplying == null || cells.stream().anyMatch(cell -> cell.prospective() != null)
               ? null
               : prospectiveMessage(act, notApplying, today);
-      return new SidenoteView(null, attributed.attribution(), List.of(), null, prospective, cells);
+      return new SidenoteView(
+          null, attributed.made().attribution(), List.of(), null, prospective, cells);
     }
     var entry =
         entry(
             act,
-            attributed.attribution(),
-            attributed.applies(),
-            attributed.appeared(),
+            attributed.made().attribution(),
+            attributed.made().applies(),
+            attributed.made().appeared(),
             attributed.difference().modificationWithoutAnAct(),
             only,
             language,
             Form.VERBOSE,
             true);
-    var notApplying = attributed.notApplying();
+    var notApplying = attributed.made().notApplying();
     var prospective = notApplying == null ? null : prospectiveMessage(act, notApplying, today);
     return new SidenoteView(
         entry.made(),
-        attributed.appeared() != null ? Attribution.NONE : entry.attribution(),
+        attributed.made().appeared() != null ? Attribution.NONE : entry.attribution(),
         entry.dates(),
         entry.published(),
         prospective,
@@ -193,7 +194,7 @@ public record SidenoteView(
     for (var cell : attributed.cells()) {
       actsByRow
           .computeIfAbsent(cell.rowId(), _ -> new LinkedHashSet<>())
-          .addAll(cell.attribution().acts());
+          .addAll(cell.made().attribution().acts());
     }
     var lines = new LinkedHashMap<Line, Places>();
     for (var cell : attributed.cells()) {
@@ -203,14 +204,14 @@ public record SidenoteView(
                   || (cell.change() == Difference.CellChange.VALUE
                       && actsByRow.getOrDefault(cell.rowId(), Set.of()).size() > 1));
       var entry = cellEntry(act, cell, only, language, true);
-      var notApplying = cell.notApplying();
+      var notApplying = cell.made().notApplying();
       var prospective = notApplying == null ? null : prospectiveMessage(act, notApplying, today);
       // A plain line names only the acts. So the same acts in the same steps say the same thing,
       // whatever each act did. A line with no act known says what happened: all of it must match.
       Object who =
-          cell.attribution().steps().isEmpty() || cell.appeared() != null
+          cell.made().attribution().steps().isEmpty() || cell.made().appeared() != null
               ? entry.made()
-              : cell.attribution().steps().stream().map(Attribution.Step::acts).toList();
+              : cell.made().attribution().steps().stream().map(Attribution.Step::acts).toList();
       lines
           .computeIfAbsent(
               new Line(who, entry.dates(), entry.published(), prospective),
@@ -244,9 +245,9 @@ public record SidenoteView(
       boolean capitalized) {
     return entry(
         act,
-        cell.attribution(),
-        cell.applies(),
-        cell.appeared(),
+        cell.made().attribution(),
+        cell.made().applies(),
+        cell.made().appeared(),
         WhoMadeAChange.modificationWithoutAnAct(cell.kind()),
         only,
         language,

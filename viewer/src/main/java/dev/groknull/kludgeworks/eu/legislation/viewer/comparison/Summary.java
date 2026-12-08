@@ -35,11 +35,11 @@ public record Summary(
     var legend =
         WhatThePageShows.legendNamesTheEditsShown(
             shown.stream()
-                .map(each -> new Shown(each.difference(), each.attribution().corrected()))
+                .map(each -> new Shown(each.difference(), each.made().attribution().corrected()))
                 .toList());
     var by =
         WhatThePageShows.actThatMadeEveryDifference(
-            shown.stream().map(each -> each.attribution().acts()).toList());
+            shown.stream().map(each -> each.made().attribution().acts()).toList());
     return new Summary(legend.inserted(), legend.deleted(), legend.corrected(), by.orElse(null));
   }
 }

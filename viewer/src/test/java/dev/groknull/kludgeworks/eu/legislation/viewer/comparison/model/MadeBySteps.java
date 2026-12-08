@@ -242,38 +242,39 @@ public class MadeBySteps {
 
   @Then("the line of the occurrence shows these steps")
   public void occurrenceLine(List<Types.StepRow> rows) {
-    assertStepRows(attributed().attribution(), rows);
+    assertStepRows(attributed().made().attribution(), rows);
   }
 
   @Then("the line of the occurrence does not name {act}")
   public void occurrenceLineDoesNotName(ActIdentifier act) {
-    assertThat(attributed().attribution().acts()).doesNotContain(act);
+    assertThat(attributed().made().attribution().acts()).doesNotContain(act);
   }
 
   @Then("the cell in row {int}, column {int} shows these steps")
   public void cellShows(int row, int column, List<Types.StepRow> rows) {
-    assertStepRows(line("t0-r" + (row - 1) + "-c" + (column - 1)).attribution(), rows);
+    assertStepRows(line("t0-r" + (row - 1) + "-c" + (column - 1)).made().attribution(), rows);
   }
 
   @Then("the cell in row {int}, column {int} of table {int} shows these steps")
   public void cellOfTableShows(int row, int column, int table, List<Types.StepRow> rows) {
     assertStepRows(
-        line("t" + (table - 1) + "-r" + (row - 1) + "-c" + (column - 1)).attribution(), rows);
+        line("t" + (table - 1) + "-r" + (row - 1) + "-c" + (column - 1)).made().attribution(),
+        rows);
   }
 
   @Then("row {int} shows these steps")
   public void rowShows(int row, List<Types.StepRow> rows) {
-    assertStepRows(line("t0-r" + (row - 1)).attribution(), rows);
+    assertStepRows(line("t0-r" + (row - 1)).made().attribution(), rows);
   }
 
   @Then("row {int} of table {int} shows these steps")
   public void rowOfTableShows(int row, int table, List<Types.StepRow> rows) {
-    assertStepRows(line("t" + (table - 1) + "-r" + (row - 1)).attribution(), rows);
+    assertStepRows(line("t" + (table - 1) + "-r" + (row - 1)).made().attribution(), rows);
   }
 
   @Then("the deleted row {int} of table {int} shows these steps")
   public void deletedRowShows(int row, int table, List<Types.StepRow> rows) {
-    assertStepRows(line("del-t" + (table - 1) + "-r" + (row - 1)).attribution(), rows);
+    assertStepRows(line("del-t" + (table - 1) + "-r" + (row - 1)).made().attribution(), rows);
   }
 
   @Then("the row has no line for a cell")

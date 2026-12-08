@@ -59,7 +59,7 @@ public final class TheChangesOfOneAct {
     var differences = new ArrayList<Difference>();
     var others = new LinkedHashSet<ActIdentifier>();
     for (var each : attributed) {
-      var candidates = each.attribution().candidates();
+      var candidates = each.made().attribution().candidates();
       if (candidates.contains(act)) {
         differences.add(each.difference());
         candidates.stream().filter(other -> !other.equals(act)).forEach(others::add);
@@ -87,7 +87,7 @@ public final class TheChangesOfOneAct {
         .filter(each ->
             places.stream()
                 .anyMatch(place -> TextOccurrences.holds(place, each.difference().eId())))
-        .filter(each -> each.attribution().acts().contains(act))
+        .filter(each -> each.made().attribution().acts().contains(act))
         .map(Attributed::difference)
         .toList();
   }

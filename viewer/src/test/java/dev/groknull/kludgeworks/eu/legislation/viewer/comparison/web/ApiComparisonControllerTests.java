@@ -450,10 +450,11 @@ class ApiComparisonControllerTests {
             null,
             Difference.CellChange.WHOLE_ROW,
             Kind.INSERTED,
-            dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution.NONE,
-            List.of(),
-            null,
-            null);
+            new Attributed.Made(
+                dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution.NONE,
+                List.of(),
+                null,
+                null));
 
     var model =
         ApiComparisonController.CellAttributionModel.of(org.mockito.Mockito.mock(Act.class), row);
