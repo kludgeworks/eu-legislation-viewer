@@ -54,32 +54,30 @@ public record ProvisionOnADay(
   }
 
   /**
+   * How a change of an act stands on the day.
+   *
+   * @param appliesFrom the day from which the change applies. Null if the data gives no one day.
+   * @param state the state of the change on the day
+   * @param whole when the act applies as a whole. Null if Cellar has no dates of the act.
+   */
+  public record OnTheDay(
+      @Nullable LocalDate appliesFrom, LegalState state, @Nullable Applying whole) {}
+
+  /**
    * A change of the provision, on the day.
    *
    * @param change the change
-   * @param appliesFrom the day from which it applies. Null if the data gives no one day.
-   * @param state its state on the day
-   * @param whole when its act applies as a whole. Null if Cellar has no dates of the act.
+   * @param onTheDay how it stands on the day
    */
-  public record Change(
-      Amendment change,
-      @Nullable LocalDate appliesFrom,
-      LegalState state,
-      @Nullable Applying whole) {}
+  public record Change(Amendment change, OnTheDay onTheDay) {}
 
   /**
    * An act that the text tags the provision with, on the day. The data does not say what it did.
    *
    * @param act the act
-   * @param appliesFrom the day from which the act applies. Null if the data gives no one day.
-   * @param state the state of the act on the day
-   * @param whole when the act applies as a whole. Null if Cellar has no dates of it.
+   * @param onTheDay how the act stands on the day
    */
-  public record Tagging(
-      ActIdentifier act,
-      @Nullable LocalDate appliesFrom,
-      LegalState state,
-      @Nullable Applying whole) {}
+  public record Tagging(ActIdentifier act, OnTheDay onTheDay) {}
 
   /**
    * An act that deleted a deleted provision that the text keeps, on the day, where Cellar has no
@@ -87,15 +85,9 @@ public record ProvisionOnADay(
    * provisions that hold the deleted provision.
    *
    * @param act the act
-   * @param appliesFrom the day from which the deletion applies. Null if the data gives no one day.
-   * @param state the state of the deletion on the day
-   * @param whole when the act applies as a whole. Null if Cellar has no dates of it.
+   * @param onTheDay how the deletion stands on the day
    */
-  public record Deletion(
-      ActIdentifier act,
-      @Nullable LocalDate appliesFrom,
-      LegalState state,
-      @Nullable Applying whole) {}
+  public record Deletion(ActIdentifier act, OnTheDay onTheDay) {}
 
   /**
    * Returns the history of the provision {@code provision} of {@code text}, the text of {@code
@@ -126,9 +118,10 @@ public record ProvisionOnADay(
               var days = ActDates.days(change);
               return new Change(
                   change,
-                  act.dates().changeAppliesFrom(change.act(), days).orElse(null),
-                  dated.state(days).on(day),
-                  dated.applying(Set.of()).orElse(null));
+                  new OnTheDay(
+                      act.dates().changeAppliesFrom(change.act(), days).orElse(null),
+                      dated.state(days).on(day),
+                      dated.applying(Set.of()).orElse(null)));
             })
             .toList();
     var tagging =
@@ -137,9 +130,10 @@ public record ProvisionOnADay(
               var dated = DatedAct.of(act, each);
               return new Tagging(
                   each,
-                  act.dates().changeAppliesFrom(each, Set.of()).orElse(null),
-                  dated.state(Set.of()).on(day),
-                  dated.applying(Set.of()).orElse(null));
+                  new OnTheDay(
+                      act.dates().changeAppliesFrom(each, Set.of()).orElse(null),
+                      dated.state(Set.of()).on(day),
+                      dated.applying(Set.of()).orElse(null)));
             })
             .toList();
     var deletions =
@@ -152,9 +146,10 @@ public record ProvisionOnADay(
                       .collect(Collectors.toUnmodifiableSet());
               return new Deletion(
                   each.act(),
-                  act.dates().changeAppliesFrom(each.act(), days).orElse(null),
-                  dated.state(days).on(day),
-                  dated.applying(Set.of()).orElse(null));
+                  new OnTheDay(
+                      act.dates().changeAppliesFrom(each.act(), days).orElse(null),
+                      dated.state(days).on(day),
+                      dated.applying(Set.of()).orElse(null)));
             })
             .toList();
     return new ProvisionOnADay(

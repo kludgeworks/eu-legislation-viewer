@@ -277,7 +277,7 @@ public class HistorySteps {
     assertThat(onTheDay.deletions())
         .filteredOn(each -> each.act().equals(act))
         .singleElement()
-        .extracting(ProvisionOnADay.Deletion::appliesFrom)
+        .extracting(each -> each.onTheDay().appliesFrom())
         .isEqualTo(from);
   }
 

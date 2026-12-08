@@ -18,9 +18,7 @@ import org.jspecify.annotations.Nullable;
  * applies, and each of its changes with its state. {@link Histories#amending} gives it. The page of
  * the amending act puts it into words, and applies no rule.
  *
- * @param act the act
- * @param amending the act that amends it
- * @param language the language of the text whose changes count
+ * @param amending the act that amends the act
  * @param day the day
  * @param today today, for the tense of the words and the links
  * @param latest the tags of the latest text of the act that is built: the changes have its order.
@@ -36,12 +34,11 @@ import org.jspecify.annotations.Nullable;
  *     with no such day are last.
  * @param otherActs the other acts that the first version with the amending act integrates
  * @param corrigenda the corrigenda of the amending act that correct the text in the language
- * @param overTime what the rules tell of the act for each day
+ * @param overTime what the rules tell of the act for each day. It has the act, and the language of
+ *     the text whose changes count.
  */
 public record AmendingHistory(
-    Act act,
     ActIdentifier amending,
-    Language language,
     LocalDate day,
     LocalDate today,
     @Nullable TextTags latest,
@@ -59,6 +56,16 @@ public record AmendingHistory(
     parts = List.copyOf(parts);
     otherActs = List.copyOf(otherActs);
     corrigenda = List.copyOf(corrigenda);
+  }
+
+  /** Returns the act. */
+  public Act act() {
+    return overTime.act();
+  }
+
+  /** Returns the language of the text whose changes count. */
+  public Language language() {
+    return overTime.language();
   }
 
   /**
@@ -121,9 +128,7 @@ public record AmendingHistory(
             .map(change -> change(act, dated, change, day, texts))
             .toList();
     return new AmendingHistory(
-        act,
         amending,
-        language,
         day,
         today,
         latest,

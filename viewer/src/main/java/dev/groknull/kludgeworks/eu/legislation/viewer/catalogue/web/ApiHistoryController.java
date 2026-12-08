@@ -341,7 +341,7 @@ class ApiHistoryController {
 
     static ProvisionChangeModel of(Act act, Language language, ProvisionOnADay.Change change) {
       var amendment = change.change();
-      var applying = change.whole();
+      var applying = change.onTheDay().whole();
       return new ProvisionChangeModel(
           ReferenceModel.of(History.Reference.of(act, amendment.act(), language)),
           amendment.place().words(),
@@ -349,8 +349,8 @@ class ApiHistoryController {
           code(amendment.role().name()),
           amendment.from(),
           amendment.until(),
-          change.appliesFrom(),
-          StateModel.of(change.state()),
+          change.onTheDay().appliesFrom(),
+          StateModel.of(change.onTheDay().state()),
           applying == null ? null : ApplyingModel.of(applying));
     }
   }
@@ -372,11 +372,11 @@ class ApiHistoryController {
       @Nullable ApplyingModel applying) {
 
     static DeletionModel of(Act act, Language language, ProvisionOnADay.Deletion deletion) {
-      var applying = deletion.whole();
+      var applying = deletion.onTheDay().whole();
       return new DeletionModel(
           ReferenceModel.of(History.Reference.of(act, deletion.act(), language)),
-          deletion.appliesFrom(),
-          StateModel.of(deletion.state()),
+          deletion.onTheDay().appliesFrom(),
+          StateModel.of(deletion.onTheDay().state()),
           applying == null ? null : ApplyingModel.of(applying));
     }
   }
@@ -396,11 +396,11 @@ class ApiHistoryController {
       @Nullable ApplyingModel applying) {
 
     static TaggedModel of(Act act, Language language, ProvisionOnADay.Tagging tagged) {
-      var applying = tagged.whole();
+      var applying = tagged.onTheDay().whole();
       return new TaggedModel(
           ReferenceModel.of(History.Reference.of(act, tagged.act(), language)),
-          tagged.appliesFrom(),
-          StateModel.of(tagged.state()),
+          tagged.onTheDay().appliesFrom(),
+          StateModel.of(tagged.onTheDay().state()),
           applying == null ? null : ApplyingModel.of(applying));
     }
   }
