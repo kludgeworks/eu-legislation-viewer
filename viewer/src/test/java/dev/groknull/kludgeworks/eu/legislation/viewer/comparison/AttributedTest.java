@@ -507,33 +507,30 @@ class AttributedTest {
 
     var endpointTable =
         new Table(
-            0,
-            0,
-            -1,
+            new Difference.Index(0, 0, -1),
             List.of(),
             List.of(
-                new Difference.TableRow(1, -1, Kind.INSERTED, -1, List.of(), List.of(), List.of()),
                 new Difference.TableRow(
-                    3,
-                    2,
+                    new Difference.Index(1, -1, -1),
+                    Kind.INSERTED,
+                    List.of(),
+                    List.of(),
+                    List.of()),
+                new Difference.TableRow(
+                    new Difference.Index(3, 2, -1),
                     Kind.CHANGED,
-                    -1,
                     List.of(),
                     List.of(),
                     List.of(
                         new Difference.TableCell(
-                            1,
-                            1,
-                            -1,
+                            new Difference.Index(1, 1, -1),
                             Kind.CHANGED,
                             Difference.CellChange.CELL,
                             "Ethephon",
                             List.of(new Tag("32019R1583", Modification.REPLACED, null)),
                             List.of()),
                         new Difference.TableCell(
-                            2,
-                            2,
-                            -1,
+                            new Difference.Index(2, 2, -1),
                             Kind.CHANGED,
                             Difference.CellChange.VALUE,
                             "Picloram",
@@ -552,23 +549,17 @@ class AttributedTest {
                     List.of(),
                     List.of(
                         new Table(
-                            0,
-                            0,
-                            -1,
+                            new Difference.Index(0, 0, -1),
                             List.of(),
                             List.of(
                                 new Difference.TableRow(
-                                    2,
-                                    2,
+                                    new Difference.Index(2, 2, -1),
                                     Kind.CHANGED,
-                                    -1,
                                     List.of(),
                                     List.of(),
                                     List.of(
                                         new Difference.TableCell(
-                                            1,
-                                            1,
-                                            -1,
+                                            new Difference.Index(1, 1, -1),
                                             Kind.CHANGED,
                                             Difference.CellChange.CELL,
                                             "Ethephon",
@@ -587,26 +578,24 @@ class AttributedTest {
                     List.of(),
                     List.of(
                         new Table(
-                            0,
-                            0,
-                            -1,
+                            new Difference.Index(0, 0, -1),
                             List.of(),
                             List.of(
                                 // Row inserted above at row 1, shifting old row 2 -> row 3.
                                 new Difference.TableRow(
-                                    1, -1, Kind.INSERTED, -1, List.of(), List.of(), List.of()),
+                                    new Difference.Index(1, -1, -1),
+                                    Kind.INSERTED,
+                                    List.of(),
+                                    List.of(),
+                                    List.of()),
                                 new Difference.TableRow(
-                                    3,
-                                    2,
+                                    new Difference.Index(3, 2, -1),
                                     Kind.CHANGED,
-                                    -1,
                                     List.of(),
                                     List.of(),
                                     List.of(
                                         new Difference.TableCell(
-                                            1,
-                                            1,
-                                            -1,
+                                            new Difference.Index(1, 1, -1),
                                             Kind.CHANGED,
                                             Difference.CellChange.CELL,
                                             "Ethephon",
@@ -614,9 +603,7 @@ class AttributedTest {
                                                 new Tag("32019R1583", Modification.REPLACED, null)),
                                             List.of()),
                                         new Difference.TableCell(
-                                            2,
-                                            2,
-                                            -1,
+                                            new Difference.Index(2, 2, -1),
                                             Kind.CHANGED,
                                             Difference.CellChange.VALUE,
                                             "Picloram",
@@ -670,7 +657,10 @@ class AttributedTest {
   @Test
   void aCellWithoutTagsNamesCellarsActsOnlyAsTheActsOfWhichOneMadeIt() {
     var table =
-        new Table(0, 0, -1, List.of(), List.of(changedRow(2, cell(1, 1, Kind.CHANGED, List.of()))));
+        new Table(
+            new Difference.Index(0, 0, -1),
+            List.of(),
+            List.of(changedRow(2, cell(1, 1, Kind.CHANGED, List.of()))));
     var between =
         AVSEC.amendments().stream()
             .filter(each -> each.act().equals(new ActIdentifier("32026R0449")))
@@ -696,32 +686,26 @@ class AttributedTest {
   void anInsertedRowWhoseCellsNameDifferentActsHasALineForEachTaggedCell() {
     var row =
         new Difference.TableRow(
-            1,
-            -1,
+            new Difference.Index(1, -1, -1),
             Kind.INSERTED,
-            -1,
             List.of(),
             List.of(),
             List.of(
                 new Difference.TableCell(
-                    0,
-                    -1,
-                    -1,
+                    new Difference.Index(0, -1, -1),
                     Kind.INSERTED,
                     Difference.CellChange.WHOLE_ROW,
                     "Substance",
                     List.of(new Tag("32019R1583", Modification.INSERTED, null)),
                     List.of()),
                 new Difference.TableCell(
-                    1,
-                    -1,
-                    -1,
+                    new Difference.Index(1, -1, -1),
                     Kind.INSERTED,
                     Difference.CellChange.WHOLE_ROW,
                     "Limit",
                     List.of(new Tag("32020R0910", Modification.INSERTED, null)),
                     List.of())));
-    var table = new Table(0, 0, -1, List.of(), List.of(row));
+    var table = new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
 
     var attributed =
         Attributed.of(
@@ -752,10 +736,12 @@ class AttributedTest {
     var s2 = version("02015R1998-20211231");
     var replaced = List.of(new Tag("32021R0255", Modification.REPLACED, null));
     // A table inserted before this one moves it from place 0 to place 1.
-    var inserted = new Table(0, -1, -1, List.of(), List.of());
+    var inserted = new Table(new Difference.Index(0, -1, -1), List.of(), List.of());
     var moved =
         new Table(
-            1, 0, -1, List.of(), List.of(changedRow(2, cell(-1, 1, Kind.DELETED, List.of()))));
+            new Difference.Index(1, 0, -1),
+            List.of(),
+            List.of(changedRow(2, cell(-1, 1, Kind.DELETED, List.of()))));
     var step1 =
         new WhoMadeAChange.StepTables(
             s0,
@@ -800,7 +786,10 @@ class AttributedTest {
     var made = List.of(new Tag("32019R1583", Modification.INSERTED, null));
     var deleted = List.of(new Tag("32021R0255", Modification.DELETED, null));
     var table =
-        new Table(0, 0, -1, List.of(), List.of(changedRow(2, cell(-1, 1, Kind.DELETED, made))));
+        new Table(
+            new Difference.Index(0, 0, -1),
+            List.of(),
+            List.of(changedRow(2, cell(-1, 1, Kind.DELETED, made))));
     var step1 =
         new WhoMadeAChange.StepTables(
             s0,
@@ -834,7 +823,7 @@ class AttributedTest {
     var inserted = List.of(new Tag("32021R0255", Modification.INSERTED, null));
     var row =
         insertedRow(1, insertedCell(0, "Substance", inserted), insertedCell(1, "Limit", inserted));
-    var table = new Table(0, 0, -1, List.of(), List.of(row));
+    var table = new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
     var step1 =
         new WhoMadeAChange.StepTables(
             s0,
@@ -868,10 +857,8 @@ class AttributedTest {
   void aCellOfATaggedRowThatAnotherActTagsHasItsOwnLine() {
     var row =
         new Difference.TableRow(
-            1,
-            -1,
+            new Difference.Index(1, -1, -1),
             Kind.INSERTED,
-            -1,
             List.of(new Tag("32019R1583", Modification.INSERTED, null)),
             List.of(),
             List.of(
@@ -885,7 +872,8 @@ class AttributedTest {
             LISTED,
             version("02015R1998-20200702"),
             version("02015R1998-20211231"),
-            tableDifference(List.of(), new Table(0, 0, -1, List.of(), List.of(row))),
+            tableDifference(
+                List.of(), new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row))),
             List.of(),
             List.of(),
             List.of());
@@ -902,26 +890,20 @@ class AttributedTest {
   void aChangeOnlyInATableAmendsTheOccurrenceWithTheActsInTheOrderOfTheVersion() {
     var later =
         new Difference.TableRow(
-            1,
-            -1,
+            new Difference.Index(1, -1, -1),
             Kind.INSERTED,
-            -1,
             List.of(new Tag("32019R1583", Modification.INSERTED, null)),
             List.of(),
             List.of());
     var changed =
         new Difference.TableRow(
-            3,
-            2,
+            new Difference.Index(3, 2, -1),
             Kind.CHANGED,
-            -1,
             List.of(),
             List.of(),
             List.of(
                 new Difference.TableCell(
-                    1,
-                    1,
-                    -1,
+                    new Difference.Index(1, 1, -1),
                     Kind.CHANGED,
                     Difference.CellChange.CELL,
                     "Limit",
@@ -934,7 +916,9 @@ class AttributedTest {
             LISTED,
             version("02015R1998-20210701"),
             version("02015R1998-20211231"),
-            tableDifference(List.of(), new Table(0, 0, -1, List.of(), List.of(later, changed))),
+            tableDifference(
+                List.of(),
+                new Table(new Difference.Index(0, 0, -1), List.of(), List.of(later, changed))),
             List.of(),
             List.of(),
             List.of());
@@ -949,16 +933,16 @@ class AttributedTest {
     var made = List.of(new Tag("32019R1583", Modification.INSERTED, null));
     var row =
         new Difference.TableRow(
-            2,
-            2,
+            new Difference.Index(2, 2, -1),
             Kind.CHANGED,
-            -1,
             List.of(new Tag("32020R0910", Modification.REPLACED, null)),
             List.of(),
             List.of(cell(-1, 1, Kind.DELETED, made)));
     var table =
         new Table(
-            0, 0, -1, List.of(new Tag("32021R0255", Modification.REPLACED, null)), List.of(row));
+            new Difference.Index(0, 0, -1),
+            List.of(new Tag("32021R0255", Modification.REPLACED, null)),
+            List.of(row));
 
     var attributed =
         Attributed.of(
@@ -984,9 +968,7 @@ class AttributedTest {
     var later = List.of(new Tag("32023R0566", Modification.REPLACED, null));
     var made =
         new Table(
-            0,
-            0,
-            -1,
+            new Difference.Index(0, 0, -1),
             List.of(),
             List.of(
                 insertedRow(
@@ -999,24 +981,18 @@ class AttributedTest {
                         1, "Limit", List.of(new Tag("32020R0910", Modification.INSERTED, null))))));
     var edited =
         new Table(
-            0,
-            0,
-            -1,
+            new Difference.Index(0, 0, -1),
             List.of(),
             List.of(
                 new Difference.TableRow(
-                    1,
-                    1,
+                    new Difference.Index(1, 1, -1),
                     Kind.CHANGED,
-                    -1,
                     List.of(),
                     List.of(),
                     List.of(cell(0, 0, Kind.CHANGED, later), cell(1, 1, Kind.CHANGED, later)))));
     var endpoint =
         new Table(
-            0,
-            0,
-            -1,
+            new Difference.Index(0, 0, -1),
             List.of(),
             List.of(
                 insertedRow(
@@ -1055,23 +1031,27 @@ class AttributedTest {
 
   private static Difference.TableRow insertedRow(int row, Difference.TableCell... cells) {
     return new Difference.TableRow(
-        row, -1, Kind.INSERTED, -1, List.of(), List.of(), List.of(cells));
+        new Difference.Index(row, -1, -1), Kind.INSERTED, List.of(), List.of(), List.of(cells));
   }
 
   private static Difference.TableCell insertedCell(int at, String column, List<Tag> tags) {
     return new Difference.TableCell(
-        at, -1, -1, Kind.INSERTED, Difference.CellChange.WHOLE_ROW, column, tags, List.of());
+        new Difference.Index(at, -1, -1),
+        Kind.INSERTED,
+        Difference.CellChange.WHOLE_ROW,
+        column,
+        tags,
+        List.of());
   }
 
   private static Difference.TableRow changedRow(int row, Difference.TableCell cell) {
-    return new Difference.TableRow(row, row, Kind.CHANGED, -1, List.of(), List.of(), List.of(cell));
+    return new Difference.TableRow(
+        new Difference.Index(row, row, -1), Kind.CHANGED, List.of(), List.of(), List.of(cell));
   }
 
   private static Difference.TableCell cell(int at, int earlier, Kind kind, List<Tag> tags) {
     return new Difference.TableCell(
-        at,
-        earlier,
-        kind == Kind.DELETED ? 1 : -1,
+        new Difference.Index(at, earlier, kind == Kind.DELETED ? 1 : -1),
         kind,
         Difference.CellChange.CELL,
         "Limit",

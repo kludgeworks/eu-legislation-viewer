@@ -289,9 +289,9 @@ public record Attributed(
     var steps =
         WhoMadeAChange.tableCellSteps(
             difference.eId(),
-            deleted ? table.earlierIndex() : table.index(),
-            deleted ? row.earlierRow() : row.row(),
-            deleted ? cell.earlierCell() : cell.cell(),
+            deleted ? table.index().earlier() : table.index().later(),
+            deleted ? row.index().earlier() : row.index().later(),
+            deleted ? cell.index().earlier() : cell.index().later(),
             deleted,
             cell.kind(),
             // The tags of the cell and of its row do not tell who deleted the cell
@@ -299,7 +299,7 @@ public record Attributed(
             WhoMadeAChange.tagsOfACell(
                 deleted ? List.of() : cell.tags(),
                 deleted ? List.of() : row.tags(),
-                table.index() < 0 ? List.of() : table.tags(),
+                table.index().later() < 0 ? List.of() : table.tags(),
                 difference.tags().later()),
             WhoMadeAChange.tagsOfACell(
                 cell.earlierTags(), row.earlierTags(), List.of(), difference.tags().earlier()),
@@ -326,8 +326,8 @@ public record Attributed(
       CellFacts facts, Table table, TableRow row, List<CellAttribution> resolved) {
     boolean deleted = row.kind() == Kind.DELETED;
     var difference = facts.difference();
-    int tableIdx = deleted ? table.earlierIndex() : table.index();
-    int rowIdx = deleted ? row.earlierRow() : row.row();
+    int tableIdx = deleted ? table.index().earlier() : table.index().later();
+    int rowIdx = deleted ? row.index().earlier() : row.index().later();
     // The earlier text tags a deleted row with the acts that made it, not with the act that deleted
     // it: that act is in the later text (who-deleted-an-occurrence).
     var cellTags = deleted ? List.<List<Difference.Tag>>of() : WhoMadeAChange.cellTagsOf(row);
@@ -336,7 +336,7 @@ public record Attributed(
         WhoMadeAChange.tagsOfACell(
             List.of(),
             ownTags,
-            table.index() < 0 ? List.of() : table.tags(),
+            table.index().later() < 0 ? List.of() : table.tags(),
             difference.tags().later());
     var rowSteps =
         WhoMadeAChange.tableCellSteps(
@@ -371,7 +371,7 @@ public record Attributed(
               difference.eId(),
               tableIdx,
               rowIdx,
-              deleted ? cell.earlierCell() : cell.cell(),
+              deleted ? cell.index().earlier() : cell.index().later(),
               deleted,
               row.kind(),
               cell.tags(),

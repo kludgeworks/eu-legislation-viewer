@@ -479,23 +479,17 @@ class ApiComparisonControllerTests {
             null,
             List.of(
                 new Difference.Table(
-                    0,
-                    0,
-                    -1,
+                    new Difference.Index(0, 0, -1),
                     List.of(),
                     List.of(
                         new Difference.TableRow(
-                            1,
-                            1,
+                            new Difference.Index(1, 1, -1),
                             Kind.CHANGED,
-                            -1,
                             List.of(),
                             List.of(),
                             List.of(
                                 new Difference.TableCell(
-                                    1,
-                                    1,
-                                    -1,
+                                    new Difference.Index(1, 1, -1),
                                     Kind.CHANGED,
                                     Difference.CellChange.CELL,
                                     "Ethephon",

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
@@ -35,7 +36,10 @@ final class Tables {
     var walker = new DiffWalker(tableIndex, earlierTableIndex, earlierHeaders, laterHeaders);
     var edited = walker.diffContainer(was, is);
     var table =
-        new Table(tableIndex, earlierTableIndex, -1, tableTags(is), List.copyOf(walker.rows));
+        new Table(
+            new Difference.Index(tableIndex, earlierTableIndex, -1),
+            tableTags(is),
+            List.copyOf(walker.rows));
     return new Diffed(edited, table);
   }
 
@@ -45,7 +49,8 @@ final class Tables {
     var rows = new ArrayList<TableRow>();
     var stamped = stampWholeTable(is, tableIndex, false, -1, headers, rows);
     var edited = WhatCountsAsADifference.whatTheEditsShow(null, stamped);
-    return new Diffed(edited, new Table(tableIndex, -1, -1, tableTags(is), rows));
+    return new Diffed(
+        edited, new Table(new Difference.Index(tableIndex, -1, -1), tableTags(is), rows));
   }
 
   /** Marks a deleted whole table in {@code was}, recording all non-header rows as deleted. */
@@ -55,7 +60,9 @@ final class Tables {
     var stamped = stampWholeTable(was, earlierTableIndex, true, standingBefore, headers, rows);
     var edited = WhatCountsAsADifference.whatTheEditsShow(stamped, null);
     return new Diffed(
-        edited, new Table(-1, earlierTableIndex, standingBefore, tableTags(was), rows));
+        edited,
+        new Table(
+            new Difference.Index(-1, earlierTableIndex, standingBefore), tableTags(was), rows));
   }
 
   private static Element stampWholeTable(
@@ -94,11 +101,21 @@ final class Tables {
         if (deleted) {
           cells.add(
               new TableCell(
-                  -1, cellIdx, -1, Kind.DELETED, CellChange.WHOLE_ROW, col, tags, List.of()));
+                  new Difference.Index(-1, cellIdx, -1),
+                  Kind.DELETED,
+                  CellChange.WHOLE_ROW,
+                  col,
+                  tags,
+                  List.of()));
         } else {
           cells.add(
               new TableCell(
-                  cellIdx, -1, -1, Kind.INSERTED, CellChange.WHOLE_ROW, col, tags, List.of()));
+                  new Difference.Index(cellIdx, -1, -1),
+                  Kind.INSERTED,
+                  CellChange.WHOLE_ROW,
+                  col,
+                  tags,
+                  List.of()));
         }
       } else {
         newChildren.add(child);
@@ -106,9 +123,16 @@ final class Tables {
     }
     var rowTags = directTags(row);
     if (deleted) {
-      rows.add(new TableRow(-1, r, Kind.DELETED, standingBefore, rowTags, List.of(), cells));
+      rows.add(
+          new TableRow(
+              new Difference.Index(-1, r, standingBefore),
+              Kind.DELETED,
+              rowTags,
+              List.of(),
+              cells));
     } else {
-      rows.add(new TableRow(r, -1, Kind.INSERTED, -1, rowTags, List.of(), cells));
+      rows.add(
+          new TableRow(new Difference.Index(r, -1, -1), Kind.INSERTED, rowTags, List.of(), cells));
     }
     return withAttr(Differ.copy(row, newChildren), "cell", rowId);
   }
@@ -222,9 +246,7 @@ final class Tables {
           children.add(withAttr(child, "cell", rowId + "-c" + cellIdx));
           cells.add(
               new TableCell(
-                  cellIdx,
-                  -1,
-                  -1,
+                  new Difference.Index(cellIdx, -1, -1),
                   Kind.INSERTED,
                   CellChange.WHOLE_ROW,
                   laterHeaders.column(r, cellIdx),
@@ -234,7 +256,9 @@ final class Tables {
           children.add(child);
         }
       }
-      rows.add(new TableRow(r, -1, Kind.INSERTED, -1, directTags(isRow), List.of(), cells));
+      rows.add(
+          new TableRow(
+              new Difference.Index(r, -1, -1), Kind.INSERTED, directTags(isRow), List.of(), cells));
       return WhatCountsAsADifference.whatTheEditsShow(
           null, withAttr(Differ.copy(isRow, children), "cell", rowId));
     }
@@ -251,9 +275,7 @@ final class Tables {
           children.add(withAttr(child, "cell", rowId + "-c" + cellIdx));
           cells.add(
               new TableCell(
-                  -1,
-                  cellIdx,
-                  -1,
+                  new Difference.Index(-1, cellIdx, -1),
                   Kind.DELETED,
                   CellChange.WHOLE_ROW,
                   earlierHeaders.column(r, cellIdx),
@@ -263,7 +285,13 @@ final class Tables {
           children.add(child);
         }
       }
-      rows.add(new TableRow(-1, r, Kind.DELETED, laterRow, directTags(wasRow), List.of(), cells));
+      rows.add(
+          new TableRow(
+              new Difference.Index(-1, r, laterRow),
+              Kind.DELETED,
+              directTags(wasRow),
+              List.of(),
+              cells));
       return WhatCountsAsADifference.whatTheEditsShow(
           withAttr(Differ.copy(wasRow, children), "cell", rowId), null);
     }
@@ -335,9 +363,7 @@ final class Tables {
                     : countCells(after, 0, a);
             rowCells.add(
                 new TableCell(
-                    -1,
-                    ec,
-                    standingCell,
+                    new Difference.Index(-1, ec, standingCell),
                     Kind.DELETED,
                     CellChange.CELL,
                     earlierHeaders.column(rEarlier, ec),
@@ -362,9 +388,7 @@ final class Tables {
             shown.replace(a, edited);
             rowCells.add(
                 new TableCell(
-                    lc,
-                    -1,
-                    -1,
+                    new Difference.Index(lc, -1, -1),
                     Kind.INSERTED,
                     CellChange.CELL,
                     laterHeaders.column(rLater, lc),
@@ -437,9 +461,7 @@ final class Tables {
       boolean isBlank = Wording.key(is).isBlank();
       rowCells.add(
           new TableCell(
-              lc,
-              ec,
-              -1,
+              new Difference.Index(lc, ec, -1),
               Kind.CHANGED,
               wasBlank != isBlank ? CellChange.VALUE : CellChange.CELL,
               laterHeaders.column(rLater, lc),
@@ -457,10 +479,8 @@ final class Tables {
       if (!rowCells.isEmpty() || !directTags(isRow).equals(directTags(wasRow))) {
         rows.add(
             new TableRow(
-                rLater,
-                rEarlier,
+                new Difference.Index(rLater, rEarlier, -1),
                 Kind.CHANGED,
-                -1,
                 directTags(isRow),
                 directTags(wasRow),
                 rowCells));

@@ -661,7 +661,7 @@ public final class WhoMadeAChange {
         curTable = shiftLaterTableBackward(occ.tables(), curTable);
         continue;
       }
-      if (foundTable.earlierIndex() == -1) {
+      if (foundTable.index().earlier() == -1) {
         var row = findLaterRow(foundTable.rows(), curRow);
         var cell = row == null || curCell < 0 ? null : findLaterCell(row.cells(), curCell);
         collected.add(
@@ -676,7 +676,7 @@ public final class WhoMadeAChange {
       var foundRow = findLaterRow(foundTable.rows(), curRow);
       if (foundRow == null) {
         curRow = shiftLaterRowBackward(foundTable.rows(), curRow);
-        curTable = foundTable.earlierIndex();
+        curTable = foundTable.index().earlier();
         continue;
       }
       if (foundRow.kind() == Kind.INSERTED) {
@@ -698,15 +698,15 @@ public final class WhoMadeAChange {
                 Kind.CHANGED,
                 pickTags(null, foundRow, foundTable, occ),
                 foundRow.earlierTags()));
-        curRow = foundRow.earlierRow();
-        curTable = foundTable.earlierIndex();
+        curRow = foundRow.index().earlier();
+        curTable = foundTable.index().earlier();
         continue;
       }
       var foundCell = findLaterCell(foundRow.cells(), curCell);
       if (foundCell == null) {
         curCell = shiftLaterCellBackward(foundRow.cells(), curCell);
-        curRow = foundRow.earlierRow();
-        curTable = foundTable.earlierIndex();
+        curRow = foundRow.index().earlier();
+        curTable = foundTable.index().earlier();
         continue;
       }
       collected.add(
@@ -716,12 +716,12 @@ public final class WhoMadeAChange {
               foundCell.kind(),
               pickTags(foundCell, foundRow, foundTable, occ),
               foundCell.earlierTags()));
-      if (foundCell.kind() == Kind.INSERTED || foundCell.earlierCell() < 0) {
+      if (foundCell.kind() == Kind.INSERTED || foundCell.index().earlier() < 0) {
         break;
       }
-      curCell = foundCell.earlierCell();
-      curRow = foundRow.earlierRow();
-      curTable = foundTable.earlierIndex();
+      curCell = foundCell.index().earlier();
+      curRow = foundRow.index().earlier();
+      curTable = foundTable.index().earlier();
     }
     java.util.Collections.reverse(collected);
     return List.copyOf(collected);
@@ -744,7 +744,7 @@ public final class WhoMadeAChange {
         curTable = shiftEarlierTableForward(occ.tables(), curTable);
         continue;
       }
-      if (foundTable.index() == -1) {
+      if (foundTable.index().later() == -1) {
         collected.add(
             new CellStep(
                 step.from(), step.to(), Kind.DELETED, deletedTags(foundTable, occ), List.of()));
@@ -753,7 +753,7 @@ public final class WhoMadeAChange {
       var foundRow = findEarlierRow(foundTable.rows(), curRow);
       if (foundRow == null) {
         curRow = shiftEarlierRowForward(foundTable.rows(), curRow);
-        curTable = foundTable.index();
+        curTable = foundTable.index().later();
         continue;
       }
       if (foundRow.kind() == Kind.DELETED) {
@@ -770,15 +770,15 @@ public final class WhoMadeAChange {
                 Kind.CHANGED,
                 pickTags(null, foundRow, foundTable, occ),
                 foundRow.earlierTags()));
-        curRow = foundRow.row();
-        curTable = foundTable.index();
+        curRow = foundRow.index().later();
+        curTable = foundTable.index().later();
         continue;
       }
       var foundCell = findEarlierCell(foundRow.cells(), curCell);
       if (foundCell == null) {
         curCell = shiftEarlierCellForward(foundRow.cells(), curCell);
-        curRow = foundRow.row();
-        curTable = foundTable.index();
+        curRow = foundRow.index().later();
+        curTable = foundTable.index().later();
         continue;
       }
       collected.add(
@@ -791,12 +791,12 @@ public final class WhoMadeAChange {
                   ? deletedTags(foundTable, occ)
                   : pickTags(foundCell, foundRow, foundTable, occ),
               foundCell.earlierTags()));
-      if (foundCell.kind() == Kind.DELETED || foundCell.cell() < 0) {
+      if (foundCell.kind() == Kind.DELETED || foundCell.index().later() < 0) {
         break;
       }
-      curCell = foundCell.cell();
-      curRow = foundRow.row();
-      curTable = foundTable.index();
+      curCell = foundCell.index().later();
+      curRow = foundRow.index().later();
+      curTable = foundTable.index().later();
     }
     return List.copyOf(collected);
   }
@@ -808,7 +808,10 @@ public final class WhoMadeAChange {
   private static List<Difference.Tag> deletedTags(
       Difference.Table table, Difference.OccurrenceTables occurrence) {
     return tagsOfACell(
-        List.of(), List.of(), table.index() < 0 ? List.of() : table.tags(), occurrence.tags());
+        List.of(),
+        List.of(),
+        table.index().later() < 0 ? List.of() : table.tags(),
+        occurrence.tags());
   }
 
   private static List<Difference.Tag> pickTags(
@@ -826,7 +829,7 @@ public final class WhoMadeAChange {
   private static Difference.@Nullable Table findLaterTable(
       List<Difference.Table> tables, int laterIdx) {
     for (var t : tables) {
-      if (t.index() == laterIdx) {
+      if (t.index().later() == laterIdx) {
         return t;
       }
     }
@@ -836,7 +839,7 @@ public final class WhoMadeAChange {
   private static Difference.@Nullable Table findEarlierTable(
       List<Difference.Table> tables, int earlierIdx) {
     for (var t : tables) {
-      if (t.earlierIndex() == earlierIdx) {
+      if (t.index().earlier() == earlierIdx) {
         return t;
       }
     }
@@ -847,9 +850,9 @@ public final class WhoMadeAChange {
     int ins = 0;
     int del = 0;
     for (var t : tables) {
-      if (t.earlierIndex() == -1 && t.index() < laterIdx) {
+      if (t.index().earlier() == -1 && t.index().later() < laterIdx) {
         ins++;
-      } else if (t.index() == -1 && t.standingBefore() <= laterIdx) {
+      } else if (t.index().later() == -1 && t.index().standingBefore() <= laterIdx) {
         del++;
       }
     }
@@ -860,9 +863,9 @@ public final class WhoMadeAChange {
     int ins = 0;
     int del = 0;
     for (var t : tables) {
-      if (t.index() == -1 && t.earlierIndex() < earlierIdx) {
+      if (t.index().later() == -1 && t.index().earlier() < earlierIdx) {
         del++;
-      } else if (t.earlierIndex() == -1 && t.index() <= earlierIdx + ins - del) {
+      } else if (t.index().earlier() == -1 && t.index().later() <= earlierIdx + ins - del) {
         ins++;
       }
     }
@@ -872,7 +875,7 @@ public final class WhoMadeAChange {
   private static Difference.@Nullable TableRow findLaterRow(
       List<Difference.TableRow> rows, int laterRow) {
     for (var r : rows) {
-      if (r.row() == laterRow) {
+      if (r.index().later() == laterRow) {
         return r;
       }
     }
@@ -882,7 +885,7 @@ public final class WhoMadeAChange {
   private static Difference.@Nullable TableRow findEarlierRow(
       List<Difference.TableRow> rows, int earlierRow) {
     for (var r : rows) {
-      if (r.earlierRow() == earlierRow) {
+      if (r.index().earlier() == earlierRow) {
         return r;
       }
     }
@@ -893,9 +896,9 @@ public final class WhoMadeAChange {
     int ins = 0;
     int del = 0;
     for (var r : rows) {
-      if (r.kind() == Kind.INSERTED && r.row() < laterRow) {
+      if (r.kind() == Kind.INSERTED && r.index().later() < laterRow) {
         ins++;
-      } else if (r.kind() == Kind.DELETED && r.standingBefore() <= laterRow) {
+      } else if (r.kind() == Kind.DELETED && r.index().standingBefore() <= laterRow) {
         del++;
       }
     }
@@ -906,9 +909,9 @@ public final class WhoMadeAChange {
     int ins = 0;
     int del = 0;
     for (var r : rows) {
-      if (r.kind() == Kind.DELETED && r.earlierRow() < earlierRow) {
+      if (r.kind() == Kind.DELETED && r.index().earlier() < earlierRow) {
         del++;
-      } else if (r.kind() == Kind.INSERTED && r.row() <= earlierRow + ins - del) {
+      } else if (r.kind() == Kind.INSERTED && r.index().later() <= earlierRow + ins - del) {
         ins++;
       }
     }
@@ -918,7 +921,7 @@ public final class WhoMadeAChange {
   private static Difference.@Nullable TableCell findLaterCell(
       List<Difference.TableCell> cells, int laterCell) {
     for (var c : cells) {
-      if (c.cell() == laterCell) {
+      if (c.index().later() == laterCell) {
         return c;
       }
     }
@@ -928,7 +931,7 @@ public final class WhoMadeAChange {
   private static Difference.@Nullable TableCell findEarlierCell(
       List<Difference.TableCell> cells, int earlierCell) {
     for (var c : cells) {
-      if (c.earlierCell() == earlierCell) {
+      if (c.index().earlier() == earlierCell) {
         return c;
       }
     }
@@ -939,9 +942,9 @@ public final class WhoMadeAChange {
     int ins = 0;
     int del = 0;
     for (var c : cells) {
-      if (c.kind() == Kind.INSERTED && c.cell() < laterCell) {
+      if (c.kind() == Kind.INSERTED && c.index().later() < laterCell) {
         ins++;
-      } else if (c.kind() == Kind.DELETED && c.standingBefore() <= laterCell) {
+      } else if (c.kind() == Kind.DELETED && c.index().standingBefore() <= laterCell) {
         del++;
       }
     }
@@ -952,9 +955,9 @@ public final class WhoMadeAChange {
     int ins = 0;
     int del = 0;
     for (var c : cells) {
-      if (c.kind() == Kind.DELETED && c.earlierCell() < earlierCell) {
+      if (c.kind() == Kind.DELETED && c.index().earlier() < earlierCell) {
         del++;
-      } else if (c.kind() == Kind.INSERTED && c.cell() <= earlierCell + ins - del) {
+      } else if (c.kind() == Kind.INSERTED && c.index().later() <= earlierCell + ins - del) {
         ins++;
       }
     }

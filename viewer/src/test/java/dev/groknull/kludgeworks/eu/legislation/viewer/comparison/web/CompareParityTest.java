@@ -297,23 +297,17 @@ class CompareParityTest {
             null,
             List.of(
                 new Difference.Table(
-                    0,
-                    0,
-                    -1,
+                    new Difference.Index(0, 0, -1),
                     List.of(),
                     List.of(
                         new Difference.TableRow(
-                            2,
-                            2,
+                            new Difference.Index(2, 2, -1),
                             Kind.CHANGED,
-                            -1,
                             List.of(),
                             List.of(),
                             List.of(
                                 new Difference.TableCell(
-                                    1,
-                                    1,
-                                    -1,
+                                    new Difference.Index(1, 1, -1),
                                     Kind.CHANGED,
                                     Difference.CellChange.VALUE,
                                     "Ethephon",

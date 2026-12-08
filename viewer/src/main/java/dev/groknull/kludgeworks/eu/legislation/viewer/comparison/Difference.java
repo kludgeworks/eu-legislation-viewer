@@ -331,19 +331,26 @@ public record Difference(
   }
 
   /**
+   * Where a table, a row or a cell is among those of its kind in what holds it, in each text. Each
+   * index is 0-based.
+   *
+   * @param later its index in the later text. {@code -1} if it is deleted.
+   * @param earlier its index in the earlier text. {@code -1} if it is inserted.
+   * @param standingBefore for a deleted one, the index in the later text before which it stood.
+   *     {@code -1} if it is not deleted.
+   */
+  @ValueObject
+  public record Index(int later, int earlier, int standingBefore) {}
+
+  /**
    * One differing table in a changed occurrence, with its differing rows in order.
    *
-   * @param index 0-based table index in the later occurrence ({@code -1} if deleted whole)
-   * @param earlierIndex 0-based table index in the earlier occurrence ({@code -1} if inserted
-   *     whole)
-   * @param standingBefore for a deleted table, the later table index before which it stood ({@code
-   *     -1} otherwise)
+   * @param index where the table is among the tables of the occurrence
    * @param tags tags on the table element itself in the later text (or earlier text if deleted)
    * @param rows rows that changed, were inserted whole, or were deleted whole
    */
   @ValueObject
-  public record Table(
-      int index, int earlierIndex, int standingBefore, List<Tag> tags, List<TableRow> rows) {
+  public record Table(Index index, List<Tag> tags, List<TableRow> rows) {
     public Table {
       tags = List.copyOf(tags);
       rows = List.copyOf(rows);
@@ -354,15 +361,15 @@ public record Difference(
      */
     public String rowId(TableRow row) {
       return row.kind() == Kind.DELETED
-          ? "del-t" + earlierIndex + "-r" + row.earlierRow()
-          : "t" + index + "-r" + row.row();
+          ? "del-t" + index.earlier() + "-r" + row.index().earlier()
+          : "t" + index.later() + "-r" + row.index().later();
     }
 
     /** Returns the cell id of {@code cell} in {@code row}. */
     public String cellId(TableRow row, TableCell cell) {
       return row.kind() == Kind.DELETED || cell.kind() == Kind.DELETED
-          ? "del-t" + earlierIndex + "-r" + row.earlierRow() + "-c" + cell.earlierCell()
-          : "t" + index + "-r" + row.row() + "-c" + cell.cell();
+          ? "del-t" + index.earlier() + "-r" + row.index().earlier() + "-c" + cell.index().earlier()
+          : "t" + index.later() + "-r" + row.index().later() + "-c" + cell.index().later();
     }
   }
 
@@ -371,8 +378,11 @@ public record Difference(
    * the full shown occurrences so step attribution can trace cell positions across steps without
    * deserializing the whole comparison.
    *
+   * @param eId the eId of the occurrence
+   * @param kind how the occurrence differs
    * @param tags the tags of the occurrence outside its tables, or else those of the nearest
    *     occurrence around it: a cell without tags of its own falls back to them
+   * @param tables its differing tables
    */
   @ValueObject
   public record OccurrenceTables(String eId, Kind kind, List<Tag> tags, List<Table> tables) {
@@ -386,12 +396,9 @@ public record Difference(
    * One differing row of a table. Unchanged rows are omitted; their earlier index is implied by the
    * cumulative insertions and deletions before them.
    *
-   * @param row 0-based {@code tr} index in the later table ({@code -1} if deleted)
-   * @param earlierRow 0-based {@code tr} index in the earlier table ({@code -1} if inserted)
+   * @param index where the row is among the {@code tr} of the table
    * @param kind how the row differs ({@code CHANGED}, {@code INSERTED} whole, {@code DELETED}
    *     whole)
-   * @param standingBefore for a deleted row, the 0-based {@code tr} index in the later table before
-   *     which it stood ({@code -1} otherwise)
    * @param tags tags directly on the {@code tr} in the later text (or earlier text if deleted)
    * @param earlierTags tags directly on the {@code tr} in the earlier text
    * @param cells differing cells of a {@code CHANGED} row, or all cells of an {@code INSERTED} or
@@ -399,13 +406,7 @@ public record Difference(
    */
   @ValueObject
   public record TableRow(
-      int row,
-      int earlierRow,
-      Kind kind,
-      int standingBefore,
-      List<Tag> tags,
-      List<Tag> earlierTags,
-      List<TableCell> cells) {
+      Index index, Kind kind, List<Tag> tags, List<Tag> earlierTags, List<TableCell> cells) {
     public TableRow {
       tags = List.copyOf(tags);
       earlierTags = List.copyOf(earlierTags);
@@ -416,9 +417,7 @@ public record Difference(
   /**
    * One differing or tracked cell in a differing row.
    *
-   * @param cell 0-based cell index within the {@code tr} in the later text ({@code -1} if deleted)
-   * @param earlierCell 0-based cell index within the {@code tr} in the earlier text ({@code -1} if
-   *     inserted)
+   * @param index where the cell is among the cells of the {@code tr}
    * @param kind how the cell differs within the row
    * @param change whether it is a cell change, a blank-to-value / value-to-blank change, or part of
    *     a whole row
@@ -428,9 +427,7 @@ public record Difference(
    */
   @ValueObject
   public record TableCell(
-      int cell,
-      int earlierCell,
-      int standingBefore,
+      Index index,
       Kind kind,
       CellChange change,
       @Nullable String column,
