@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+# ASD-STE100 rule 9.3: two words together must not make a phrasal verb. Write one verb.
+extends: substitution
+message: "Write '%s' instead of the phrasal verb '%s' (STE 9.3)."
+level: error
+ignorecase: true
+swap:
+  "carr(?:y|ies|ied|ying) out": do
+  "find(?:s|ing)? out|found out": find
+  "figur(?:e|es|ed|ing) out": find
+  "work(?:s|ed|ing)? out": calculate
+  "point(?:s|ed|ing)? out": show
+  "leav(?:e|es|ing) out|left out": omit
+  "rul(?:e|es|ed|ing) out": prevent
+  "set(?:s|ting)? up": prepare
+  "end(?:s|ed|ing)? up": become
+  "(?:make|makes|making|made) up": make
+  "break(?:s|ing)? down|broke down|broken down": divide
+  "fill(?:s|ed|ing)? in": complete
+  "look(?:s|ed|ing)? up": find
+  "look(?:s|ed|ing)? for": find
+  "look(?:s|ed|ing)? at": examine
+  "pick(?:s|ed|ing)? up": get
+  "(?:take|takes|taking|took|taken) out": remove
+  "(?:take|takes|taking|took|taken) over": get control of
+  "turn(?:s|ed|ing)? on": start
+  "turn(?:s|ed|ing)? off": stop
+  "shut(?:s|ting)? down": stop
+  "go(?:es|ing)? on|went on": continue
+  "com(?:e|es|ing) up with|came up with": make
+  "bring(?:s|ing)? about|brought about": cause
+  "back(?:s|ed|ing)? up": make a copy of
+  "deal(?:s|ing)? with|dealt with": do
+  "get(?:s|ting)? rid of|got rid of": remove
+  "run(?:s|ning)? into|ran into": find
+  "head(?:s|ed|ing)? over": go
+  "hand(?:s|ed|ing)? over": give
+  "(?:take|takes|taking|took|taken) in": include
+  "(?:leave|leaves|leaving|left) in": keep
+  "put(?:s|ting)? together": make
+  "switch(?:es|ed|ing)? around": change
+  "hold(?:s|ing)? on to|held on to": keep
+  "live(?:s|d)? up to|living up to": agree with
+  "pass(?:es|ed|ing)? over": ignore
+  "get(?:s|ting)? back|got back": get again
+  "go(?:es|ing)? back|went back": return
+  "come(?:s)? back|coming back|came back": return
+  "(?:run|runs|running|ran) through": do
+  "(?:go|goes|going|went) through": examine

@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param fault whether the failure is a fault of the source or of the viewer, rather than how
  *     things are
- * @param heading what happened. For example, "The Publications Office didn't answer".
+ * @param heading what happened. For example, "The Publications Office did not answer".
  * @param words what the failure means for the reader
  * @param facts which version failed, and other facts that may help. For example, the languages that
  *     the version is in.

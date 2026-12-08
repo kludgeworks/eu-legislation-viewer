@@ -80,7 +80,7 @@ class FailureViewTest {
         FailureView.reading(
             AVSEC, VERSION, new Text.Failed(Failure.UNAVAILABLE, TRACE), Language.ENG, SELF);
 
-    assertThat(said(failure.heading())).isEqualTo("The Publications Office didn't answer");
+    assertThat(said(failure.heading())).isEqualTo("The Publications Office did not answer");
     assertThat(failure.fault()).isTrue();
     assertThat(failure.retry()).isEqualTo(SELF);
     assertThat(failure.actions())

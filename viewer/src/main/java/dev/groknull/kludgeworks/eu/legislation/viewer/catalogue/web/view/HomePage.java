@@ -55,7 +55,7 @@ public sealed interface HomePage {
    * The home page while the viewer looks up the act that the reader named, because the catalogue
    * does not have it yet.
    *
-   * @param line what the page says while it waits. For example, "Looking up 2015/1998 at the
+   * @param line what the page says while it waits. For example, "The viewer gets 2015/1998 from the
    *     Publications Office…".
    * @param href the address that looks the act up and goes to it. The page asks it when the lookup
    *     found the act. A page without JavaScript goes to it at once, and it waits for the lookup.

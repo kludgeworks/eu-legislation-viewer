@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Kludgeworks.NounCluster, for the statement of a rule only: a step and a title name places of
+# the law, for example "annex VII part A", and such a name is not a cluster.
+extends: sequence
+message: "'%s' is a cluster of more than three nouns (STE 2.1). Divide it with a preposition or a hyphen."
+level: error
+scope: description
+tokens:
+  - tag: NN|NNS
+  - tag: NN|NNS
+  - tag: NN|NNS
+  - tag: NN|NNS

@@ -110,7 +110,7 @@ class HomeControllerTests {
     var looking = page.select("#looking");
     assertThat(page.select(".looking > p").eachText())
         .containsExactly(
-            "Looking up 2015/1998 at the Publications Office…",
+            "The viewer gets 2015/1998 from the Publications Office…",
             "The Publications Office is slow to answer.");
     // The stream says when the lookup ends. If it found the act (done), the page asks the lookup
     // address, which goes to the act.
@@ -185,7 +185,7 @@ class HomeControllerTests {
   void saysNoActHasACelexNumberCellarDoesntKnow() {
     // This is 185/2010. The stand-in Cellar knows only 2015/1998.
     assertThat(page(mvc.get().uri("/?q=32010R0185").exchange()).select(".looking > .line").text())
-        .isEqualTo("Looking up 185/2010 at the Publications Office…");
+        .isEqualTo("The viewer gets 185/2010 from the Publications Office…");
     assertThat(page(mvc.get().uri("/lookup?q=32010R0185").exchange()).select(".none").text())
         .isEqualTo("No act has the CELEX number or ELI 32010R0185.");
   }
