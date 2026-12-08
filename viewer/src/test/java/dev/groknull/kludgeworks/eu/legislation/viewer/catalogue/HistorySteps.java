@@ -40,7 +40,7 @@ public class HistorySteps {
     this.the = the;
   }
 
-  @Then("the amending acts of the act in {language} are, newest first:")
+  @Then("the amending acts of the act in {language} are, oldest first:")
   public void amendingActs(Language language, List<String> cited) {
     var acts = cited.stream().map(Cited::act).toList();
     assertThat(the.amendingActs(language)).containsExactlyElementsOf(acts);
@@ -62,16 +62,16 @@ public class HistorySteps {
         .noneMatch(version -> version.integrates().contains(act));
   }
 
-  @Then("the first day of {act} is {day}")
-  public void firstDay(ActIdentifier act, LocalDate day) {
-    assertThat(TheHistoryOfAnAct.firstDay(the.act(), act, Language.ENG)).contains(day);
+  @Then("the Official Journal published {act} on {day}")
+  public void published(ActIdentifier act, LocalDate day) {
+    assertThat(TheHistoryOfAnAct.published(the.act(), act)).contains(day);
   }
 
-  @Then("{act} is newer than {act} in the history of the act in {language}")
-  public void newer(ActIdentifier newer, ActIdentifier older, Language language) {
+  @Then("{act} is before {act} in the amending acts of the act in {language}")
+  public void before(ActIdentifier first, ActIdentifier second, Language language) {
     var acts = the.amendingActs(language);
-    assertThat(acts).contains(newer, older);
-    assertThat(acts.indexOf(newer)).isLessThan(acts.indexOf(older));
+    assertThat(acts).contains(first, second);
+    assertThat(acts.indexOf(first)).isLessThan(acts.indexOf(second));
   }
 
   @Then("the latest text that the viewer builds is the text of {day}")
@@ -436,7 +436,7 @@ public class HistorySteps {
         Language.ENG,
         provision,
         text(day),
-        TheHistoryOfAnAct.orderOfTheAmendingActs(the.act(), Language.ENG));
+        TheHistoryOfAnAct.orderOfTheAmendingActs(the.act()).reversed());
   }
 
   /** Returns the eId of the occurrence that {@code place} names in the text of {@code day}. */

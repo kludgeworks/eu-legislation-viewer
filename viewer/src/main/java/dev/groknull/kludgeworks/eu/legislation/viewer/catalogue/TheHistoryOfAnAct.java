@@ -66,31 +66,23 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * An amending act is newer if its first day is later: its first dated date, else the first day of
-   * the first version that integrates it. An act without either is last.
+   * The amending acts are in the sequence of their publication in the Official Journal, as the
+   * consolidated text lists them. The oldest is first. Two acts of one day are in the sequence of
+   * their CELEX numbers. An act for which Cellar gives no day of publication is last.
    *
-   * @return the order of the amending acts of {@code act}: the newest is first
+   * @return the order of the amending acts of {@code act}: the oldest is first
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-order-of-the-amending-acts")
-  public static Comparator<ActIdentifier> orderOfTheAmendingActs(Act act, Language language) {
+  public static Comparator<ActIdentifier> orderOfTheAmendingActs(Act act) {
     return Comparator.comparing(
-            (ActIdentifier each) -> firstDay(act, each, language).orElse(null),
-            Comparator.nullsFirst(Comparator.<LocalDate>naturalOrder()))
-        .thenComparing(ActIdentifier::celex)
-        .reversed();
+            (ActIdentifier each) -> published(act, each).orElse(null),
+            Comparator.nullsLast(Comparator.<LocalDate>naturalOrder()))
+        .thenComparing(ActIdentifier::celex);
   }
 
-  /** Returns the first day of {@code amending}, by which the amending acts are in order. */
-  public static Optional<LocalDate> firstDay(Act act, ActIdentifier amending, Language language) {
-    return act.dates().datesOf(amending).stream()
-        .map(ActDate::date)
-        .filter(Objects::nonNull)
-        .min(Comparator.naturalOrder())
-        .or(() ->
-            act.timeline(language).orElseGet(act::timeline).versions().stream()
-                .filter(version -> version.integrates().contains(amending))
-                .map(Version::date)
-                .findFirst());
+  /** Returns the day on which the Official Journal published {@code amending}. */
+  public static Optional<LocalDate> published(Act act, ActIdentifier amending) {
+    return act.publication(amending).map(Publication::journal).map(Publication.Journal::published);
   }
 
   /**
@@ -480,8 +472,8 @@ public final class TheHistoryOfAnAct {
    * @param earlier the version whose text a comparison shows for the earlier day, or null if that
    *     day is before the first version
    * @param later the version whose text a comparison shows for the later day, or null
-   * @param amendingActs the amending acts of the act, newest first
-   * @return the amending acts between the days, newest first. Empty if one of the days is before
+   * @param amendingActs the amending acts of the act, oldest first
+   * @return the amending acts between the days, oldest first. Empty if one of the days is before
    *     the first version of the act.
    */
   @BusinessRule(
@@ -518,13 +510,13 @@ public final class TheHistoryOfAnAct {
    * only in force has the day of its entry into force. An act whose day Cellar does not give has no
    * day.
    *
-   * @param amendingActs the amending acts of the act, newest first, with when each applies
+   * @param amendingActs the amending acts of the act, oldest first, with when each applies
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-days-of-change")
   public static SortedMap<LocalDate, List<ActIdentifier>> daysOfChange(
       List<ActOverTime.Amending> amendingActs) {
     var days = new TreeMap<LocalDate, List<ActIdentifier>>();
-    for (var each : amendingActs.reversed()) {
+    for (var each : amendingActs) {
       var own =
           Optional.ofNullable(each.applying())
               .map(applying ->

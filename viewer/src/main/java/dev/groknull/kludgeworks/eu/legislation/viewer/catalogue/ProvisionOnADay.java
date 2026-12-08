@@ -110,7 +110,7 @@ public record ProvisionOnADay(
             language,
             provision,
             text,
-            TheHistoryOfAnAct.orderOfTheAmendingActs(act, language));
+            TheHistoryOfAnAct.orderOfTheAmendingActs(act).reversed());
     var changes =
         history.changes().stream()
             .map(change -> {
@@ -195,7 +195,7 @@ public record ProvisionOnADay(
         .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
     var title = new ProvisionId.Title();
     if (!TheHistoryOfAnAct.historyOfAProvision(
-            act, language, title, text, TheHistoryOfAnAct.orderOfTheAmendingActs(act, language))
+            act, language, title, text, TheHistoryOfAnAct.orderOfTheAmendingActs(act).reversed())
         .acts()
         .isEmpty()) {
       provisions.add(title);

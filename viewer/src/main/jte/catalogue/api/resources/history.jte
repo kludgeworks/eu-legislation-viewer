@@ -20,7 +20,7 @@
   </dd>
   <dt class="name">amendingActs</dt>
   <dd class="meaning">
-    <p>Each amending act, newest first. Each has:</p>
+    <p>Each amending act, oldest first. Each has:</p>
     <dl class="api-members">
       <dt class="name">celex</dt>
       <dd class="meaning">Its CELEX number.</dd>
@@ -103,7 +103,7 @@
   <dd class="meaning">The provisions that set a day from which the act applies, where the data does not give the day.</dd>
   <dt class="name">amendingActs</dt>
   <dd class="meaning">
-    <p>Each amending act, newest first, as it stands on the day. Each has the members of <span class="mono">act</span>
+    <p>Each amending act, oldest first, as it stands on the day. Each has the members of <span class="mono">act</span>
       above, and:</p>
     <dl class="api-members">
       <dt class="name">state</dt>

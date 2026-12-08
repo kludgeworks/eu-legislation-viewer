@@ -57,7 +57,7 @@ public class TheAct {
     return ActOverTime.of(act(), language);
   }
 
-  /** The amending acts of the act of the scenario, newest first. */
+  /** The amending acts of the act of the scenario, oldest first. */
   public List<ActIdentifier> amendingActs(Language language) {
     return overTime(language).amendingActs().stream().map(ActOverTime.Amending::act).toList();
   }

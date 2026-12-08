@@ -111,12 +111,10 @@ class TheHistoryOfAnActTest {
   }
 
   @Test
-  void anActWithoutADatedDateHasTheFirstDayOfTheFirstVersionThatIntegratesIt() {
-    // No real act has no dated date: the edge of the-order-of-the-amending-acts.
-    assertThat(TheHistoryOfAnAct.firstDay(ACT, UNDATED, Language.ENG))
-        .hasValue(LocalDate.of(2020, 5, 1));
+  void actsWithoutADayOfPublicationAreInTheSequenceOfTheirCelexNumbers() {
+    // The edge of the-order-of-the-amending-acts: Cellar gives no day of publication.
     assertThat(ActOverTime.amendingActsOf(ACT, Language.ENG))
-        .containsExactly(PHASED, EVENT, UNDATED, SIMPLE);
+        .containsExactly(SIMPLE, UNDATED, EVENT, PHASED);
   }
 
   @Test

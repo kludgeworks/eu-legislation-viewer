@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * @param dates the dates of the act itself, each with the clause that sets it
  * @param unknownDays the provisions that set a day from which the act applies, where Cellar does
  *     not know the day
- * @param amendingActs each amending act of the act, newest first, as it stands on {@code day}
+ * @param amendingActs each amending act of the act, oldest first, as it stands on {@code day}
  * @param between the amending acts between the two days. Null with one day.
  * @param corrigenda the corrigenda of the act that correct the text in the language
  * @param overTime what the rules tell of the act for each day, which this history is read from
@@ -164,7 +164,7 @@ public record History(
    *
    * @param textOnTheFirstDay whether the act has a text on the first day. If not, no acts are
    *     between the days.
-   * @param acts the amending acts between the days, newest first
+   * @param acts the amending acts between the days, oldest first
    */
   public record Between(boolean textOnTheFirstDay, List<AmendingAct> acts) {
     public Between {
