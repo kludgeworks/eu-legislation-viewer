@@ -40,10 +40,10 @@ prettier = "3.10.2"
 oxlint = "1.92.0"
 # pnpm: the version that Bazel runs (aspect_rules_js). It installs the packages of package.json into
 # node_modules, for the linters that have plugins (stylelint)
-pnpm = "12.27.0"
+pnpm = "12.28.0"
 shfmt = "3.15.0"
 bats = "1.14.0"
-usage = "7.5.0"
+usage = "7.6.0"
 jactionlint = "2.7.1"
 jq = "1.8.2"
 "github:suzuki-shunsuke/pinact" = "5.0.2"
@@ -54,7 +54,7 @@ jsonschema = "17.3.3"                     # the rulesets (.github/rulesets), aga
 kubeconform = "0.8.0"
 kube-linter = "0.8.3"
 gum = "2.0.2"                             # the task scripts' styled messages and questions (tools/lib/ui.bash)
-jbang = "0.144.0"
+jbang = "0.145.0"
 gitleaks = "8.30.1"
 "pipx:semgrep" = "1.188.0"
 osv-scanner = "2.7.1"
