@@ -130,7 +130,7 @@ public record AmendingPage(
         Links.history(eli, kept, language),
         Message.of("amending.crumb").with(ACT, base),
         List.of(
-            Message.of(stands(history.stands().state())).with(TENSE, tense).with("cited", cited),
+            stands(history.stands().state()).with(TENSE, tense).with("cited", cited),
             Message.of("amending.changed").with("count", all.size()),
             HistoryMessages.dates(amending, history.applying())),
         clause(history),
@@ -143,15 +143,15 @@ public record AmendingPage(
   }
 
   /** Returns the message that says that an act is in {@code state}, as one sentence. */
-  private static String stands(State state) {
+  private static Message stands(State state) {
     return switch (state) {
-      case NOT_IN_FORCE -> "act.state.notInForce";
-      case NO_LONGER_IN_FORCE -> "act.state.noLongerInForce";
-      case APPLIES -> "act.state.applies";
-      case APPLIES_PROVISIONALLY -> "act.state.appliesProvisionally";
-      case IN_PART -> "act.state.inPart";
-      case NOT_APPLYING -> "act.state.notApplying";
-      case NOT_KNOWN -> "act.state.notKnown";
+      case NOT_IN_FORCE -> Message.of("act.state.notInForce");
+      case NO_LONGER_IN_FORCE -> Message.of("act.state.noLongerInForce");
+      case APPLIES -> Message.of("act.state.applies");
+      case APPLIES_PROVISIONALLY -> Message.of("act.state.appliesProvisionally");
+      case IN_PART -> Message.of("act.state.inPart");
+      case NOT_APPLYING -> Message.of("act.state.notApplying");
+      case NOT_KNOWN -> Message.of("act.state.notKnown");
     };
   }
 

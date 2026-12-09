@@ -14,6 +14,7 @@ java_library(
         "@maven//:com_ibm_icu_icu4j",
         "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
+        "@maven//:org_jetbrains_annotations",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_slf4j_slf4j_api",

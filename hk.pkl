@@ -133,7 +133,8 @@ local linters = new Mapping<String, Step> {
     glob =
       List(
         "**/*.feature",
-        "**/words_en.properties",
+        "**/words.properties",
+        "**/scripts.properties",
         "docs/design.md",
         "**/*.java",
         "**/*.jte",

@@ -199,17 +199,20 @@ public class LegalRenderer {
   }
 
   /**
-   * Returns the kind of a figure or an inline graphic, for its alternative text: {@code character},
-   * {@code form}, {@code formula}, {@code signature} or {@code techDesign} as its content says, or
-   * else {@code figure} for a figure and {@code image} for an inline graphic. The stored text has
-   * the kind as data. The page says the alternative text in the language of the reader, from the
-   * message {@code script.image.<kind>} (js/words.js).
+   * Returns the message key in {@code scripts.properties} for the alternative text of a figure or
+   * an inline graphic ({@code data-says-alt}): {@code image.character}, {@code image.form}, {@code
+   * image.formula}, {@code image.signature} or {@code image.techDesign} as its content says, or
+   * else {@code image.figure} for a figure and {@code image.image} for an inline graphic.
    */
   public String imageKind(Element node) {
     var content = Objects.requireNonNullElse(node.attribute("content"), "");
     return switch (content) {
-      case "character", "form", "formula", "signature", "techDesign" -> content;
-      default -> node.name().equals("figure") ? "figure" : "image";
+      case "character" -> "image.character";
+      case "form" -> "image.form";
+      case "formula" -> "image.formula";
+      case "signature" -> "image.signature";
+      case "techDesign" -> "image.techDesign";
+      default -> node.name().equals("figure") ? "image.figure" : "image.image";
     };
   }
 

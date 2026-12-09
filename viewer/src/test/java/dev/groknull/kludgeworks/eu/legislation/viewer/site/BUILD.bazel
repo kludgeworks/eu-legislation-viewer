@@ -2,7 +2,7 @@
 load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
 
 # The site module: the theme switch, the date wording, and the words of the viewer: the bundles
-# (src/main/resources/words_*.properties) and how a message goes into words
+# (src/main/resources/words*.properties, scripts*.properties) and how a message goes into words
 java_test_suite(
     name = "site",
     size = "small",
@@ -21,6 +21,7 @@ java_test_suite(
         "@maven//:gg_jte_jte_runtime",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
         "@maven//:org_springframework_spring_core",
         "@maven//:org_springframework_spring_test",
         "@maven//:org_springframework_spring_web",

@@ -13,12 +13,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -239,10 +241,9 @@ public record FailureView(
             .with("count", size)
             .with(
                 "reason",
-                Message.of(
-                    failures.isEmpty()
-                        ? "failure.reason.unknown"
-                        : "failure.reason." + code(failures.getFirst()))),
+                failures.isEmpty()
+                    ? Message.of("failure.reason.unknown")
+                    : reason(failures.getFirst())),
         List.of(),
         failures.stream().anyMatch(Failure::retryable) ? self : null,
         results == null
@@ -310,12 +311,9 @@ public record FailureView(
         Action.link(
             Message.of("failure.action.thisOnEurLex"), version.eurLex(language).toString()));
     var reference = trace;
-    var name = code(failure);
-    var heading = Message.of("failure." + name + ".heading").with(LANGUAGE, named(language));
-    var words =
-        Message.of("failure." + name + ".words")
-            .with("celex", celex)
-            .with(LANGUAGE, named(language));
+    var copy = copy(failure);
+    var heading = Message.of(copy.heading()).with(LANGUAGE, named(language));
+    var words = Message.of(copy.words()).with("celex", celex).with(LANGUAGE, named(language));
     return switch (failure) {
       case UNAVAILABLE -> new FailureView(true, heading, words, facts, self, actions, null);
       case NO_FORMEX, OUT_OF_SCOPE ->
@@ -326,15 +324,32 @@ public record FailureView(
     };
   }
 
-  /** Returns the name of a failure in the keys of its messages. For example, {@code noFormex}. */
-  private static String code(Failure failure) {
+  /** The heading and body keys for a conversion failure panel. */
+  private record Copy(
+      @PropertyKey(resourceBundle = Words.BUNDLE) String heading,
+      @PropertyKey(resourceBundle = Words.BUNDLE) String words) {}
+
+  /** Returns the heading and body keys for {@code failure}. */
+  private static Copy copy(Failure failure) {
     return switch (failure) {
-      case UNAVAILABLE -> "unavailable";
-      case NO_FORMEX -> "noFormex";
-      case MISFILED -> "misfiled";
-      case UNSUPPORTED -> "unsupported";
-      case OUT_OF_SCOPE -> "outOfScope";
-      case ERROR -> "error";
+      case UNAVAILABLE -> new Copy("failure.unavailable.heading", "failure.unavailable.words");
+      case NO_FORMEX -> new Copy("failure.noFormex.heading", "failure.noFormex.words");
+      case MISFILED -> new Copy("failure.misfiled.heading", "failure.misfiled.words");
+      case UNSUPPORTED -> new Copy("failure.unsupported.heading", "failure.unsupported.words");
+      case OUT_OF_SCOPE -> new Copy("failure.outOfScope.heading", "failure.outOfScope.words");
+      case ERROR -> new Copy("failure.error.heading", "failure.error.words");
+    };
+  }
+
+  /** Returns the one-line summary reason message for {@code failure}. */
+  private static Message reason(Failure failure) {
+    return switch (failure) {
+      case UNAVAILABLE -> Message.of("failure.reason.unavailable");
+      case NO_FORMEX -> Message.of("failure.reason.noFormex");
+      case MISFILED -> Message.of("failure.reason.misfiled");
+      case UNSUPPORTED -> Message.of("failure.reason.unsupported");
+      case OUT_OF_SCOPE -> Message.of("failure.reason.outOfScope");
+      case ERROR -> Message.of("failure.reason.error");
     };
   }
 

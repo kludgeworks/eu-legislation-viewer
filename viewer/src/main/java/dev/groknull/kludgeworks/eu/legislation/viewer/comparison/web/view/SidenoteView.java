@@ -74,7 +74,7 @@ public record SidenoteView(
   private static final String LINE = "line";
   private static final String CLAUSE = "clause";
 
-  /** Grammatical form for step messages in {@code words_en.properties}. */
+  /** Grammatical form for step messages in {@code words.properties}. */
   enum Form {
     VERBOSE,
     PLAIN
@@ -479,10 +479,12 @@ public record SidenoteView(
    * 2017/815 from 1 June 2017 · first in the text of 1 January 2026".
    */
   private static Message corrects(Act act, Applicability.Corrects corrects, boolean named) {
-    var key = named ? "sidenote.corrects" : "sidenote.corrects.unnamed";
     var from = corrects.from();
     var line =
-        (from == null ? Message.of(key) : Message.of(key + ".from").with(DAY, from))
+        (from == null
+                ? Message.of(named ? "sidenote.corrects" : "sidenote.corrects.unnamed")
+                : Message.of(named ? "sidenote.corrects.from" : "sidenote.corrects.unnamed.from")
+                    .with(DAY, from))
             .with(ACT, corrects.act().cited())
             .with("corrected", act.cited(corrects.corrected()));
     var firstIn = corrects.firstIn();

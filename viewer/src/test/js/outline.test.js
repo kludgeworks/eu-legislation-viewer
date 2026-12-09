@@ -17,7 +17,7 @@ import {
 // The words that the head of a page lists for the scripts (site/page.jte)
 document.head.innerHTML = `
   <meta name="words:outline.expand" content="Expand the outline">
-  <meta name="words:outline.collapse" content="Collapse the outline">
+  <meta name="words:outline.rail.collapse" content="Collapse the outline">
   <meta name="words:outline.at" content="Difference {number} of {total}">
   <meta name="words:outline.at.in" content="Difference {number} of {total} · {subdivision}">`;
 

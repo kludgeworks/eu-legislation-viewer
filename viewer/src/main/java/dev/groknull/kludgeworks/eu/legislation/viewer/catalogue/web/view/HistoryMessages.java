@@ -9,12 +9,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -105,7 +107,8 @@ final class HistoryMessages {
     return sentences;
   }
 
-  private static Message stated(String key, History history, Tense tense) {
+  private static Message stated(
+      @PropertyKey(resourceBundle = Words.BUNDLE) String key, History history, Tense tense) {
     return Message.of(key).with(TENSE, tense).with(CITED, history.reference().cited());
   }
 
@@ -208,7 +211,8 @@ final class HistoryMessages {
     return counts.size() < 2 ? List.of() : counts;
   }
 
-  private static Message counted(String key, int count, Tense tense) {
+  private static Message counted(
+      @PropertyKey(resourceBundle = Words.BUNDLE) String key, int count, Tense tense) {
     return Message.of(key).with(TENSE, tense).with(COUNT, count);
   }
 }

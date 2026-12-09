@@ -21,8 +21,26 @@
 
 import { say } from "./words.js";
 
-/** What an act can do to a provision, as a tag says it. Each has a message `tag.<name>`. */
-const MODIFICATIONS = new Set(["replaced", "inserted", "deleted", "renumbered"]);
+/**
+ * Returns the message key of a tag's hover text for {@code modification}.
+ *
+ * @param {string} modification
+ * @returns {string}
+ */
+const tagKey = (modification) => {
+  switch (modification) {
+    case "replaced":
+      return "tag.replaced";
+    case "inserted":
+      return "tag.inserted";
+    case "deleted":
+      return "tag.deleted";
+    case "renumbered":
+      return "tag.renumbered";
+    default:
+      return "tag.amended";
+  }
+};
 
 /**
  * Returns the number of an act from its CELEX number. For example, 32017R0815 gives "2017/815",
@@ -71,7 +89,7 @@ const listed = (tag) => {
 export const said = (tag) => {
   const modification = tag.dataset.modification ?? "";
   const applies = listed(tag)?.dataset.applies;
-  const change = say(`tag.${MODIFICATIONS.has(modification) ? modification : "amended"}`, {
+  const change = say(tagKey(modification), {
     act: number(tag.dataset.act),
   });
   return applies ? `${change} · ${applies}` : change;
@@ -392,7 +410,7 @@ const occurrenceSign = (content, eId) => {
   const tagged = [...occurrence.querySelectorAll("text-tag")].some((tag) =>
     provisionsOf(tag).some((each) => each.path === eId),
   );
-  return tagged ? null : { provision: ofOccurrence(occurrence), host: occurrence, label: say("history.label") };
+  return tagged ? null : { provision: ofOccurrence(occurrence), host: occurrence, label: say("history.provision") };
 };
 
 /**

@@ -15,6 +15,8 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
@@ -40,26 +42,29 @@ class WordsTest {
   private static final Locale DUTCH = Locale.forLanguageTag("nl");
   private static final Words WORDS = words(Locale.UK);
 
-  @Test
-  void everyBundleHasTheKeysOfTheEnglishBundle() throws IOException {
-    var english = Words.bundle("en").stringPropertyNames();
+  @ParameterizedTest
+  @ValueSource(strings = {Words.BUNDLE, Words.SCRIPTS})
+  void everyBundleHasTheKeysOfTheEnglishBundle(String base) throws IOException {
+    var english = Words.bundle(base, "en").stringPropertyNames();
 
     assertThat(english).isNotEmpty();
-    assertThat(bundles())
+    assertThat(bundles(base))
         .allSatisfy((language, bundle) ->
             assertThat(bundle.stringPropertyNames())
-                .as("the keys of words_%s.properties", language)
+                .as("the keys of %s_%s.properties", base, language)
                 .containsExactlyInAnyOrderElementsOf(english));
   }
 
-  @Test
-  void everyMessageOfEveryBundleIsAPatternOfIcu() throws IOException {
-    bundles()
-        .forEach((language, bundle) ->
-            bundle.forEach((key, pattern) ->
-                assertThat(new MessageFormat((String) pattern).toPattern())
-                    .as("%s in words_%s.properties", key, language)
-                    .isNotNull()));
+  @ParameterizedTest
+  @ValueSource(strings = {Words.BUNDLE, Words.SCRIPTS})
+  void everyMessageOfEveryBundleIsAPatternOfIcu(String base) throws IOException {
+    var all = new TreeMap<>(bundles(base));
+    all.put("", Words.bundle(base, "en"));
+    all.forEach((language, bundle) ->
+        bundle.forEach((key, pattern) ->
+            assertThat(new MessageFormat((String) pattern).toPattern())
+                .as("%s in %s%s.properties", key, base, language.isEmpty() ? "" : "_" + language)
+                .isNotNull()));
   }
 
   @Test
@@ -166,23 +171,28 @@ class WordsTest {
 
   @Test
   void givesTheScriptsTheirMessagesWithoutTheSyntaxOfIcu() {
-    var messages = new Properties();
-    messages.setProperty("script.tag", "It''s {act}");
-    messages.setProperty("script.show", "show");
-    messages.setProperty("site.name", "Not for a script");
+    var scripts = new Properties();
+    scripts.setProperty("tag", "It''s {act}");
+    scripts.setProperty("show", "show");
+    var main = new Properties();
+    main.setProperty("site.name", "Not for a script");
 
-    assertThat(Words.in(Locale.UK, name -> messages).scripts())
+    assertThat(
+            Words.in(Locale.UK, (base, _) -> base.equals(Words.SCRIPTS) ? scripts : main).scripts())
         .containsExactly(Map.entry("show", "show"), Map.entry("tag", "It's {act}"));
   }
 
   @Test
   void aMessageForAScriptHasNoPlural() {
-    var messages = new Properties();
-    messages.setProperty("script.rows", "{rows, plural, one {# row} other {# rows}}");
+    var scripts = new Properties();
+    scripts.setProperty("rows", "{rows, plural, one {# row} other {# rows}}");
 
-    assertThatThrownBy(() -> Words.in(Locale.UK, name -> messages).scripts())
+    assertThatThrownBy(() ->
+            Words.in(
+                    Locale.UK, (base, _) -> base.equals(Words.SCRIPTS) ? scripts : new Properties())
+                .scripts())
         .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("script.rows");
+        .hasMessageContaining("rows");
   }
 
   @Test
@@ -200,7 +210,8 @@ class WordsTest {
   void aMessageWithNoWordsInAnyBundleFails() {
     assertThatThrownBy(() -> WORDS.text("no.such.message"))
         .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("no.such.message");
+        .hasMessageContaining("no.such.message")
+        .hasMessageContaining(Words.BUNDLE);
   }
 
   @Test
@@ -213,7 +224,10 @@ class WordsTest {
   }
 
   private static Words words(Locale language) {
-    return Words.in(language, name -> name.equals("en") ? MESSAGES : new Properties());
+    return Words.in(
+        language,
+        (base, name) ->
+            base.equals(Words.BUNDLE) && name.equals("en") ? MESSAGES : new Properties());
   }
 
   private static String said(Message message) {
@@ -226,14 +240,16 @@ class WordsTest {
     return out.toString();
   }
 
-  /** The bundles of the viewer, by their language. */
-  private static Map<String, Properties> bundles() throws IOException {
+  /** The translations of bundle {@code base}, by their language. */
+  private static Map<String, Properties> bundles(String base) throws IOException {
+    var prefix = base + "_";
     var bundles = new TreeMap<String, Properties>();
     Arrays.stream(
-            new PathMatchingResourcePatternResolver().getResources("classpath*:words_*.properties"))
+            new PathMatchingResourcePatternResolver()
+                .getResources("classpath*:" + prefix + "*.properties"))
         .map(Resource::getFilename)
-        .map(name -> name.substring("words_".length(), name.length() - ".properties".length()))
-        .forEach(language -> bundles.put(language, Words.bundle(language)));
+        .map(name -> name.substring(prefix.length(), name.length() - ".properties".length()))
+        .forEach(language -> bundles.put(language, Words.bundle(base, language)));
     return bundles;
   }
 }
