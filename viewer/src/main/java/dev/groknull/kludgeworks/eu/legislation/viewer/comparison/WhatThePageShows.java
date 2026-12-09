@@ -70,7 +70,7 @@ public final class WhatThePageShows {
    *     with no known act.
    * @return the act that made every difference, or empty
    */
-  @BusinessRule(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "act-that-made-every-difference")
+  @BusinessRule(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "act-that-made-each-difference")
   public static Optional<ActIdentifier> actThatMadeEveryDifference(
       List<List<ActIdentifier>> madeBy) {
     var acts = new LinkedHashSet<ActIdentifier>();

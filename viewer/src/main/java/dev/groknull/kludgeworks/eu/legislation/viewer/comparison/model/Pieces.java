@@ -22,7 +22,7 @@ import java.util.Map;
  *       HowTwoTextsPair#blocksPairWithWhatTheyWere}.
  *   <li>A piece of only the later text is inserted.
  *   <li>A piece of only the earlier text is deleted. It stands where the rule
- *       deleted-text-stands-where-it-was puts it.
+ *       deleted-text-is-where-it-was puts it.
  * </ul>
  */
 final class Pieces {

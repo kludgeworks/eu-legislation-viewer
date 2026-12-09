@@ -375,10 +375,8 @@ class SidenoteViewTest {
             TODAY,
             Language.ENG);
 
-    assertThat(text(later.prospective()))
-        .isEqualTo("2026/449 does not apply yet on 1 December 2026");
-    assertThat(text(earlier.prospective()))
-        .isEqualTo("2026/449 did not apply yet on 1 October 2026");
+    assertThat(text(later.prospective())).isEqualTo("2026/449 does not apply on 1 December 2026");
+    assertThat(text(earlier.prospective())).isEqualTo("2026/449 did not apply on 1 October 2026");
     assertThat(SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG).prospective())
         .isNull();
   }
@@ -535,7 +533,7 @@ class SidenoteViewTest {
     assertThat(sidenote.warns()).isTrue();
     assertThat(sidenote.prospective()).isNull();
     assertThat(text(sidenote.cells().getFirst().prospective()))
-        .isEqualTo("2026/449 does not apply yet on 1 December 2026");
+        .isEqualTo("2026/449 does not apply on 1 December 2026");
   }
 
   @Test
@@ -559,7 +557,7 @@ class SidenoteViewTest {
 
     assertThat(sidenote.warns()).isTrue();
     assertThat(text(sidenote.prospective()))
-        .isEqualTo("2026/449 does not apply yet on 1 December 2026");
+        .isEqualTo("2026/449 does not apply on 1 December 2026");
   }
 
   @Test
@@ -671,7 +669,7 @@ class SidenoteViewTest {
     assertThat(sidenote.cells()).hasSize(2);
     assertThat(sidenote.cells().get(0).prospective()).isNull();
     assertThat(text(sidenote.cells().get(1).prospective()))
-        .isEqualTo("2026/449 does not apply yet on 1 December 2026");
+        .isEqualTo("2026/449 does not apply on 1 December 2026");
   }
 
   /** Returns the sidenote of a difference that changed only in a table, in {@code places}. */

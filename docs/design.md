@@ -5,7 +5,7 @@
 This document says what the viewer is for, and what a page must not do. Read it before you start
 work on a page.
 
-A sentence is in this document only if these three statements are true:
+A sentence is in this document only if these three statements are correct:
 
 - The owner decided it.
 - It applies to more than one page.
@@ -45,7 +45,7 @@ The objects are the act, the amending act, the provision and the change. A day i
 The day from which a change applies is a property of the amending act and of each change.
 
 One amending act is one entry, also when its parts apply from different days. A case that does not
-fit the model becomes a note at its place. It does not become a new object or a new page.
+agree with the model becomes a note at its place. It does not become a new object or a new page.
 
 ## The places
 
@@ -56,13 +56,13 @@ The viewer has two places:
 
 ## The act: what is most important
 
-The sequence gives the importance. An item that is higher gets the better position.
+The order gives the importance. An item that is higher gets the better position.
 
 1. Which act this is: the title, as the Official Journal gives it.
 2. Which text this is: the amending act, and the day from which it applies.
 3. The text, with the changes in their position.
 4. At a part that applies from a different day: that day.
-5. The number of provisions that differ, with the step to the next and to the previous.
+5. The number of provisions that are different, with the step to the next and to the previous.
 6. The outline, with the changed provisions.
 7. The list of amending acts.
 8. The history of one provision, when the reader asks for it.
@@ -71,12 +71,12 @@ The sequence gives the importance. An item that is higher gets the better positi
 11. Find, and the language.
 
 An act that no act changed has the same place with fewer items. An item that has no content is
-absent. It does not show as empty.
+not on the page. It does not show as empty.
 
 ## What a page does not have
 
 - A control for a day, and the law on a day.
-- Words that depend on the date of the visit. The page is the same next year.
+- Words that change with the date of the visit. The page is the same next year.
 - A state of an act, such as in force or not in force.
 - An end date of an amending act.
 - A version that is not the text after an amending act.
@@ -94,7 +94,7 @@ absent. It does not show as empty.
 - Where an act gives an event and not a day, the page gives the words of the act. The viewer does
   not calculate a day.
 - A title is the full title of the Official Journal. The viewer does not cut it.
-- The list of amending acts has the sequence of EUR-Lex: by publication, the oldest first.
+- The list of amending acts has the order of EUR-Lex: by publication, the oldest first.
 - A corrigendum is a statement below the list, with a link to EUR-Lex. It is not an entry.
 - The clause that sets a day shows when the reader opens one change.
 
@@ -106,6 +106,6 @@ absent. It does not show as empty.
 | The meaning of a term of the law       | What a provision is                                                   | The catalogue of business rules                 |
 | What a page does for a task            | The sign at a changed provision opens the change                      | The browser test of that task                   |
 | A limit with a number                  | How many lines a page has above the legal text                        | A test that counts it and fails above the limit |
-| A colour, a size or a space            | The colour of inserted words                                          | The stylesheet                                  |
+| A colour, a dimension or a space       | The colour of inserted words                                          | The stylesheet                                  |
 | A term of the code                     | The name of the step that pairs two texts                             | The class and its description                   |
-| The reason for one feature             | Why the list of amending acts has the sequence of EUR-Lex             | The issue and the pull request of that feature  |
+| The reason for one feature             | Why the list of amending acts has the order of EUR-Lex                | The issue and the pull request of that feature  |

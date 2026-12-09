@@ -131,7 +131,7 @@ public class MadeBySteps {
         .containsExactlyElementsOf(rows);
   }
 
-  @Given("the viewer built only the texts of {days}")
+  @Given("the viewer made only the texts of {days}")
   public void onlyBuilt(List<LocalDate> days) {
     built = Set.copyOf(days);
   }

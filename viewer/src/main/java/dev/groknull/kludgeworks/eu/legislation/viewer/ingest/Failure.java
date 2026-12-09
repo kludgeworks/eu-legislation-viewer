@@ -21,7 +21,9 @@ public enum Failure {
    *
    * <p>The stylesheet of the converter decides the rule, so the mark is on this constant.
    */
-  @BusinessRule(group = RuleGroup.THE_TEXT_OF_A_VERSION, name = "the-formex-of-another-document")
+  @BusinessRule(
+      group = RuleGroup.THE_TEXT_OF_A_VERSION,
+      name = "the-formex-of-a-different-document")
   MISFILED,
   /** Its Formex uses something that the converter does not handle yet. */
   UNSUPPORTED,

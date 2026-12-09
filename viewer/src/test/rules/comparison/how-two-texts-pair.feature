@@ -6,17 +6,15 @@ Feature: How the occurrences of two texts pair
   deleted.
 
   @revision-3
-  Rule: place-among-siblings · Occurrences pair by their place in the occurrence around them
-    Two occurrences pair with their siblings: the occurrences in two occurrences that pair. Among
-    siblings, an occurrence pairs by its place in the occurrence around it. This rule is not for an
-    occurrence that a tag of a renumbering gave a new number. It is also not for an occurrence of
-    the earlier text that pairs with a kept deletion (kept-deletion-pairs-first).
+  Rule: siblings-pair-by-place · Occurrences pair by their place in the occurrence around them
+    Two occurrences pair with their siblings: the occurrences in two occurrences that pair. With its
+    siblings, an occurrence pairs by its place in the occurrence around it.
 
     The place of the occurrence around it does not count. So the occurrences in a renumbered
-    occurrence, or in an occurrence that moved, still pair.
+    occurrence, or in an occurrence that moved, pair.
 
-    The words of the occurrence do not count. So an occurrence that an act replaced where it stands
-    pairs with what it was. It shows as changed, under its own number, not as deleted and inserted.
+    The words of the occurrence do not count. So an occurrence that an act replaced where it is
+    pairs with what it was. It shows as changed, with its own number, not as deleted and inserted.
 
     Example: The points of a point that moved
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
@@ -25,7 +23,7 @@ Feature: How the occurrences of two texts pair
     Example: A point that an act replaced
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
       When the reader examines the difference at the changed point 9.1.3.1
-      Then the point has the same place in both texts
+      Then the point has the same place in the two texts
       And its tags name 2026/449, which replaced it
 
   Rule: kept-deletion-pairs-first · A kept deletion pairs first
@@ -49,9 +47,9 @@ Feature: How the occurrences of two texts pair
 
   Rule: renumbered-occurrence · A renumbered occurrence pairs by its words
     A tag of a renumbering can give an occurrence a new number. That occurrence pairs with the
-    earlier occurrence of another number that says the same, without its number and its heading.
-    The pairs keep their order. So a point inserted before renumbered points pairs with none, and the points after it
-    pair with what they were.
+    earlier occurrence of a different number that says the same, without its number and its heading.
+    The pairs keep their order. So a point inserted before renumbered points pairs with none, and
+    the points after it pair with what they were.
 
     Example: A point inserted before renumbered points
       Given the texts of the Council Resolution on a Model Agreement for a Joint Investigation Team of 28 January 2022 and of 29 April 2026
@@ -62,16 +60,18 @@ Feature: How the occurrences of two texts pair
 
   Rule: moved-occurrence · An occurrence that moved
     An occurrence that moved into the occurrence before it, or out of it, pairs with what it was.
-    The two need the same number. If neither has a number, they need words that are alike.
+    The two must have the same number. If none of the two has a number, they must have words that
+    are alike.
 
-    An occurrence that moved further pairs with the one occurrence of the other text that meets
-    these conditions:
+    An occurrence that moved further pairs with the one occurrence of the other text for which these
+    conditions are correct:
     - It pairs with nothing else.
     - It has the same number.
     - It has the same or alike words.
 
-    If more than one occurrence meets these conditions, the occurrence that moved pairs with none.
-    An occurrence in an inserted or deleted occurrence shows whole with it, so it does not pair.
+    If these conditions are correct for more than one occurrence, the occurrence that moved pairs
+    with none. An occurrence in an inserted or deleted occurrence shows whole with it, so it does
+    not pair.
 
     Example: A point that moved into the point before it
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
@@ -81,7 +81,7 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       Then appendix 5-A indent 1 of the later text pairs with appendix 5-A indent 1 of the earlier text
 
-    Example: A point that moved does not pair with a point of another number
+    Example: A point that moved does not pair with a point of a different number
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
       Then article 66 paragraph 2 point (c) point (iii) of the later text has no pair in the earlier text
 
@@ -93,7 +93,7 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 22 March 2026
       Then point 12.9.3.14 of the later text has no pair in the earlier text
 
-    Example: Two points meet the conditions for a point that moved further
+    Example: The conditions are correct for two points, for a point that moved further
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020
       Then point 6.8.5.1 point (a) of the later text has no pair in the earlier text
 

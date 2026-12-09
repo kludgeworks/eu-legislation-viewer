@@ -95,13 +95,12 @@ public class StateSteps {
     assertThat(the.changes(act, Language.ENG)).as(act.cited()).isEmpty();
   }
 
-  @When("the reader asks how {act} stands on {day}")
+  @When("the reader asks for the state of {act} on {day}")
   public void stands(ActIdentifier act, LocalDate day) {
     standing = ActOverTime.amending(the.act(), act, Language.ENG).stands().on(day);
   }
 
-  @Then(
-      "{int} of its changes apply, {int} do not apply yet and {int} have a state that is not known")
+  @Then("{int} of its changes apply, {int} do not apply and {int} have a state that is not known")
   public void counts(int applies, int notApplying, int notKnown) {
     var stands = standing();
     assertThat(List.of(stands.applies(), stands.notApplying(), stands.notKnown()))

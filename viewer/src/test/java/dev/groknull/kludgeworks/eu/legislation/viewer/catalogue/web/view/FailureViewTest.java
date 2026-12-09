@@ -43,7 +43,7 @@ class FailureViewTest {
         FailureView.before(
             mercosur, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 12, 4), Language.ENG);
 
-    assertThat(said(before.heading())).isEqualTo("22026A00184 wasn’t in force yet on 1 April 2026");
+    assertThat(said(before.heading())).isEqualTo("22026A00184 was not in force on 1 April 2026");
     assertThat(said(before.words()))
         .isEqualTo(
             "Its date of adoption is 17 January 2026. It applies provisionally from 1 May 2026. Its"
@@ -63,7 +63,7 @@ class FailureViewTest {
             tca, LocalDate.of(2020, 12, 31), LocalDate.of(2026, 12, 4), Language.ENG);
 
     assertThat(said(before.heading()))
-        .isEqualTo("22021A0430(01) wasn’t in force yet on 31 December 2020");
+        .isEqualTo("22021A0430(01) was not in force on 31 December 2020");
     assertThat(said(before.words()))
         .isEqualTo(
             "Its date of adoption is 30 December 2020. It applied provisionally from 1 January"
@@ -123,7 +123,7 @@ class FailureViewTest {
     assertThat(said(failure.heading())).isEqualTo("Not available in Irish");
     assertThat(failure.fault()).isFalse();
     assertThat(failure.retry()).isNull();
-    assertThat(failure.facts()).extracting(fact -> said(fact.term())).contains("Exists in");
+    assertThat(failure.facts()).extracting(fact -> said(fact.term())).contains("Is in");
     assertThat(failure.actions().getFirst())
         .extracting(action -> said(action.label()), Action::href, Action::button)
         .containsExactly("Read it in English", PAGES + "2021-12-31/eng", true);
@@ -150,7 +150,7 @@ class FailureViewTest {
     assertThat(failure.fault()).isFalse();
     assertThat(failure.reference()).isNull();
     assertThat(failure.facts())
-        .filteredOn(fact -> said(fact.term()).equals("Exists in"))
+        .filteredOn(fact -> said(fact.term()).equals("Is in"))
         .extracting(fact -> said(fact.detail()))
         .allMatch(detail -> detail.contains("English") && !detail.contains("ENG"));
     assertThat(failure.actions().getFirst())
@@ -175,7 +175,7 @@ class FailureViewTest {
     assertThat(failure.actions().getFirst())
         .extracting(action -> said(action.label()), Action::href, Action::button)
         .containsExactly(
-            "Compare the texts on either side instead",
+            "Compare the text before it with the text after it",
             PAGES + "eng/compare?from=2021-07-01&to=2022-03-01",
             true);
   }
@@ -209,7 +209,7 @@ class FailureViewTest {
             tuple(
                 "Read it on EUR-Lex",
                 "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32015R1998"),
-            tuple("Back to the results for “aviation security”", "/?q=aviation%20security"));
+            tuple("Go to the results for “aviation security”", "/?q=aviation%20security"));
   }
 
   @Test

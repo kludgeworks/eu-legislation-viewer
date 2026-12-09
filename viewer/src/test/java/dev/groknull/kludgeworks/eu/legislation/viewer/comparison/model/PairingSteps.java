@@ -94,7 +94,7 @@ public class PairingSteps {
                 () -> new AssertionError("No " + kind + " difference at " + place.words()));
   }
 
-  @Then("the point has the same place in both texts")
+  @Then("the point has the same place in the two texts")
   public void sameEId() {
     var shown = Objects.requireNonNull(difference, "no difference given");
     assertThat(Occurrences.of(comparing.earlier()).get(shown.eId())).as(shown.eId()).isNotNull();

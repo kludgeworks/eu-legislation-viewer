@@ -70,7 +70,7 @@ public class OneActSteps {
             assertThat(each.made().attribution().candidates()).containsExactlyElementsOf(acts));
   }
 
-  @Then("the sidenote names no act for any of them")
+  @Then("the sidenote names no act for each of them")
   public void namesNoActForAny() {
     assertThat(unnamed)
         .isNotEmpty()

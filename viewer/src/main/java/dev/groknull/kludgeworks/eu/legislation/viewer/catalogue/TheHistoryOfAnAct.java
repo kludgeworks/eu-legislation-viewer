@@ -390,7 +390,7 @@ public final class TheHistoryOfAnAct {
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "amendments-around-and-inside",
+      name = "amendments-around-and-in-an-occurrence",
       revision = 3)
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "a-deletion-in-a-provision")
   public static List<String> liveOccurrencesOfAChange(

@@ -342,7 +342,7 @@ public class ApplyingSteps {
     this.publishedDay = published;
   }
 
-  @Given("the enacted text states {int} day(s) after publication")
+  @Given("the enacted text gives {int} day(s) after publication")
   public void enactedDaysAfterPublication(int days) {
     this.resolvedDate =
         WhenAnActApplies.resolveAgainstEnactedText(
@@ -351,7 +351,7 @@ public class ApplyingSteps {
             new WhenAnActApplies.EnactedDate.OnPublication(days));
   }
 
-  @Given("the enacted text states the fixed date {day}")
+  @Given("the enacted text gives the fixed date {day}")
   public void enactedFixedDate(LocalDate day) {
     this.resolvedDate =
         WhenAnActApplies.resolveAgainstEnactedText(

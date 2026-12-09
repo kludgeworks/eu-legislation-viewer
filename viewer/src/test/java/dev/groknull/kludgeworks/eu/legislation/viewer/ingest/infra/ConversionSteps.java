@@ -32,7 +32,7 @@ public class ConversionSteps {
   private final FormexConverter converter = new FormexConverter(SAXON);
   private @Nullable String celex;
 
-  @Given("Cellar files the English Formex of the consolidated text of {day} under {word}")
+  @Given("Cellar files the English Formex of the consolidated text of {day} with the number {word}")
   public void consolidated(LocalDate day, String celex) {
     this.celex = celex;
     var starts =
@@ -45,7 +45,9 @@ public class ConversionSteps {
         .containsExactly(day.format(DateTimeFormatter.BASIC_ISO_DATE));
   }
 
-  @Given("Cellar files the English Formex of a corrigendum from the Official Journal under {word}")
+  @Given(
+      "Cellar files the English Formex of a corrigendum from the Official Journal with the number"
+          + " {word}")
   public void corrigendum(String celex) {
     this.celex = celex;
     var roots =
@@ -55,7 +57,7 @@ public class ConversionSteps {
     assertThat(roots).as("the documents under %s", celex).contains("CORR");
   }
 
-  @Then("the viewer refuses it as the Formex of another document")
+  @Then("the viewer refuses it as the Formex of a different document")
   public void refused() {
     var conversion = new FormexConversion(cellar, converter);
     var filedUnder = Objects.requireNonNull(celex, "No Formex: the example starts with Cellar");
@@ -63,7 +65,7 @@ public class ConversionSteps {
         .isThrownBy(() -> conversion.convert(filedUnder, Language.ENG));
   }
 
-  @Then("the refusal is final")
+  @Then("the viewer does not try again")
   public void finalRefusal() {
     assertThat(Failure.MISFILED.retryable()).as("another attempt").isFalse();
   }

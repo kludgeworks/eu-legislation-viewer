@@ -51,7 +51,7 @@ class PreparingViewTest {
         .endsWith(" · converting");
     assertThat(said(progress.running().get(1)))
         .startsWith("Text 2 of " + versions.size())
-        .endsWith(" · attempt 2 failed, and the viewer tries again soon");
+        .endsWith(" · attempt 2 failed, and the viewer tries again");
   }
 
   @Test
@@ -82,11 +82,13 @@ class PreparingViewTest {
   void saysPlainlyHowManyVersionsOfOtherActsAreAheadRoundingPastTen() {
     assertThat(said(Progress.waiting(43)))
         .isEqualTo(
-            "About 40 texts of other acts are ahead. Nothing is wrong. This act starts by"
-                + " itself.");
-    assertThat(said(Progress.waiting(3))).startsWith("3 texts of other acts are ahead.");
-    assertThat(said(Progress.waiting(1))).startsWith("1 text of another act is ahead.");
-    assertThat(said(Progress.waiting(0))).isEqualTo("Nothing is wrong. This act starts by itself.");
+            "About 40 texts of other acts are before this act. There is no error. This act starts"
+                + " by itself.");
+    assertThat(said(Progress.waiting(3))).startsWith("3 texts of other acts are before this act.");
+    assertThat(said(Progress.waiting(1)))
+        .startsWith("1 text of a different act is before this act.");
+    assertThat(said(Progress.waiting(0)))
+        .isEqualTo("There is no error. This act starts by itself.");
   }
 
   /** Returns {@code message} as the English bundle says it. */

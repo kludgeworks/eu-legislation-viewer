@@ -71,7 +71,7 @@ public final class TheTextAComparisonShows {
    */
   @BusinessRule(
       group = RuleGroup.THE_TEXT_A_COMPARISON_SHOWS,
-      name = "changes-that-do-not-apply-yet",
+      name = "changes-that-do-not-apply-on-the-day",
       revision = 2)
   public static Optional<ActIdentifier> changesThatDoNotApplyYet(
       String occurrence, Map<String, ActIdentifier> changed) {

@@ -39,7 +39,7 @@ const ACT = "/eli/reg_impl/2015/1998/eng/history/32017R0815";
  * @returns {string}
  */
 const prospective = (occurrence, heading = false) =>
-  `<p class="prospective-note" data-occurrence="${occurrence}" data-heading="${heading}"><a href="${ACT}">2017/815</a> · does not apply yet</p>`;
+  `<p class="prospective-note" data-occurrence="${occurrence}" data-heading="${heading}"><a href="${ACT}">2017/815</a> · does not apply</p>`;
 
 /**
  * Returns the divergence note of a pending amendment, a change that the text does not show, as the page lists
@@ -85,7 +85,7 @@ describe("place", () => {
     const divergenceNote = /** @type {HTMLElement} */ (
       occurrence("anx/pnt_4.1.3.3").querySelector(".prospective-note")
     );
-    expect(divergenceNote.textContent).toBe("2017/815 · does not apply yet");
+    expect(divergenceNote.textContent).toBe("2017/815 · does not apply");
     expect(divergenceNote.querySelector("a")?.getAttribute("href")).toBe(ACT);
     expect(divergenceNote.dataset.occurrence).toBeUndefined();
   });

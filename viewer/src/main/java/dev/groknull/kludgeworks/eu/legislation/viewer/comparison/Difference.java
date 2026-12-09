@@ -74,7 +74,7 @@ public record Difference(
    *     later text keeps as a kept deletion: its section is that of the later occurrence that holds
    *     it. Null if it is in no such occurrence.
    * @param stands where a deleted occurrence stands in the later text, which does not have it:
-   *     where it stood in the earlier text (the rule deleted-text-stands-where-it-was). Null for an
+   *     where it stood in the earlier text (the rule deleted-text-is-where-it-was). Null for an
    *     inserted or changed occurrence, and for a deleted occurrence that stands at the end of the
    *     text.
    */

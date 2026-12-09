@@ -54,7 +54,7 @@ public final class TheChangesOfOneAct {
    * @param attributed the differences, each with who made it
    * @return the differences that the act or another act made, with the other acts
    */
-  @BusinessRule(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "this-act-or-another")
+  @BusinessRule(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "this-act-or-a-different-act")
   public static Alternatives thisActOrAnother(ActIdentifier act, List<Attributed> attributed) {
     var differences = new ArrayList<Difference>();
     var others = new LinkedHashSet<ActIdentifier>();

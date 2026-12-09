@@ -3,14 +3,14 @@ Feature: The state on a day
   The legal state of an act, or of one change that an amending act makes, on a day. It is one of
   these states:
   - not in force
-  - in force and does not apply yet
+  - in force and does not apply
   - applies
   - applies provisionally
   - applies in part
   - no longer in force
   - not known
 
-  Each state has one rule. On a day, one rule is true and the others are not.
+  Each state has one rule. On a day, one rule applies and the others do not.
 
   The rules compare the day with these days:
   - the entry into force of the act, and its end of validity
@@ -110,7 +110,7 @@ Feature: The state on a day
     change applies provisionally from the day that Cellar gives for it, if the act applies
     provisionally from that day. The date can be for the whole act or for a part.
 
-    Example: An agreement whose entry into force Cellar does not give
+    Example: An agreement for which Cellar does not give the entry into force
       Given the act 22026A00184 as Cellar has it
       Then on 1 May 2026, 22026A00184 applies provisionally
       And on 1 June 2026, 22026A00184 applies provisionally
@@ -135,30 +135,30 @@ Feature: The state on a day
       And on 1 January 2014, the change of 22015A0508(01) at protocol 1 annex IV applies provisionally
       And on 1 March 2016, the change of 22015A0508(01) at protocol 1 annex IV applies
 
-  Rule: does-not-apply-yet · In force, before the first day from which it can apply
+  Rule: in-force-and-does-not-apply · In force, before the first day from which it can apply
     The act is in force, and the day is before the first day from which it can apply. For an act on
     its own, no date for a part is on or before the day.
 
     Example: An act before its date of application
       Given the act 2016/679 as Cellar has it
-      Then on 1 January 2017, 2016/679 is in force and does not apply yet
+      Then on 1 January 2017, 2016/679 is in force and does not apply
 
     Example: A change before the day that Cellar gives for its place
       Given the act 2018/1862 as Cellar has it
       Then Cellar gives 15 October 2026 for the change of 2022/1190 at article 24 paragraph 1
-      And on 1 August 2022, the change of 2022/1190 at article 24 paragraph 1 is in force and does not apply yet
+      And on 1 August 2022, the change of 2022/1190 at article 24 paragraph 1 is in force and does not apply
 
     Example: A day for the place that the act cannot apply from
       Given the act Directive 2013/36 as Cellar has it
       Then Cellar gives 16 January 2023 for the change of Directive 2022/2556 at article 85 paragraph 2
       And a provision of Directive 2022/2556 cannot apply from 16 January 2023
-      And on 1 February 2023, the change of Directive 2022/2556 at article 85 paragraph 2 is in force and does not apply yet
+      And on 1 February 2023, the change of Directive 2022/2556 at article 85 paragraph 2 is in force and does not apply
 
     Example: A change of an act that applies from more than one day, before the first of them
       Given the act Directive 2013/36 as Cellar has it
       Then a provision of Directive 2019/878 cannot apply from 27 June 2019
       And Cellar gives 27 June 2019 for the change of Directive 2019/878 at article 10
-      And on 1 January 2020, the change of Directive 2019/878 at article 10 is in force and does not apply yet
+      And on 1 January 2020, the change of Directive 2019/878 at article 10 is in force and does not apply
 
   Rule: applies-in-part · A part applies before the whole act
     The act is in force. A date for a part is on or before the day, and the day is before the day
@@ -173,7 +173,7 @@ Feature: The state on a day
   @revision-2
   Rule: not-known · The viewer does not know the state
     The act is in force, and the data does not tell if it applies. The viewer does not know the
-    state, and says so. This is true in each of these cases:
+    state, and says so. This applies in each of these cases:
     - The data gives no day from which it can apply. For example, a clause sets the day by an
       event.
     - The day is on or after the first day from which it can apply, and before the last.
@@ -219,11 +219,11 @@ Feature: The state on a day
       And on 19 February 2025, a change of 22014A0611(01) for which Cellar gives no day applies
 
   @revision-2
-  Rule: how-an-amending-act-stands · How an amending act stands on a day
-    An amending act stands as its changes stand. Before its entry into force, it is not in force.
-    It applies if each change applies. It does not apply yet if each change does not apply yet. It
-    applies in part if a change applies and a change does not apply yet. In each other mix, the
-    state of the act is not known.
+  Rule: the-state-of-an-amending-act · The state of an amending act on a day
+    The state of an amending act comes from the states of its changes. Before its entry into force,
+    it is not in force. It applies if each change applies. It does not apply if each change does not
+    apply. It applies in part if a change applies and a change does not apply. In each other mix,
+    the state of the act is not known.
 
     An act for which Cellar lists no changed place counts as one change, with the state of the
     whole act.
@@ -233,49 +233,49 @@ Feature: The state on a day
 
     Example: An act before its entry into force
       Given the act 2018/1862 as Cellar has it
-      When the reader asks how 2022/1190 stands on 1 July 2022
+      When the reader asks for the state of 2022/1190 on 1 July 2022
       Then as a whole it is not in force
 
     Example: Each change applies
       Given the act 2015/1998 as Cellar has it
-      When the reader asks how 2017/815 stands on 1 January 2018
-      Then 62 of its changes apply, 0 do not apply yet and 0 have a state that is not known
+      When the reader asks for the state of 2017/815 on 1 January 2018
+      Then 62 of its changes apply, 0 do not apply and 0 have a state that is not known
       And as a whole it applies
 
-    Example: No change applies yet
+    Example: No change applies
       Given the act 767/2008 as Cellar has it
-      When the reader asks how 2024/1356 stands on 1 January 2025
-      Then 0 of its changes apply, 2 do not apply yet and 0 have a state that is not known
-      And as a whole it is in force and does not apply yet
+      When the reader asks for the state of 2024/1356 on 1 January 2025
+      Then 0 of its changes apply, 2 do not apply and 0 have a state that is not known
+      And as a whole it is in force and does not apply
 
-    Example: A change applies, and the others do not apply yet
+    Example: A change applies, and the others do not apply
       Given the act 2018/1862 as Cellar has it
-      When the reader asks how 2022/1190 stands on 1 August 2022
-      Then 1 of its changes apply, 18 do not apply yet and 0 have a state that is not known
+      When the reader asks for the state of 2022/1190 on 1 August 2022
+      Then 1 of its changes apply, 18 do not apply and 0 have a state that is not known
       And as a whole it applies in part
 
-    Example: Changes that apply, and changes whose state is not known
+    Example: Changes that apply, and changes with a state that is not known
       Given the act 767/2008 as Cellar has it
-      When the reader asks how 2021/1134 stands on 1 January 2024
-      Then 34 of its changes apply, 0 do not apply yet and 126 have a state that is not known
+      When the reader asks for the state of 2021/1134 on 1 January 2024
+      Then 34 of its changes apply, 0 do not apply and 126 have a state that is not known
       And as a whole it has a state that is not known
 
     Example: Before its entry into force, a change applies provisionally and the others do not
       Given the act 22002A1230(01) as Cellar has it
-      When the reader asks how 22005A0210(01) stands on 1 June 2004
-      Then 1 of its changes apply, 0 do not apply yet and 0 have a state that is not known
+      When the reader asks for the state of 22005A0210(01) on 1 June 2004
+      Then 1 of its changes apply, 0 do not apply and 0 have a state that is not known
       And as a whole it is not in force
 
     Example: An act that applies provisionally, for which Cellar lists no changed place
       Given the act 22026A00184 as Cellar has it
       Then Cellar lists no changed place for 22026A00184
-      When the reader asks how 22026A00184 stands on 1 June 2026
-      Then 1 of its changes apply, 0 do not apply yet and 0 have a state that is not known
+      When the reader asks for the state of 22026A00184 on 1 June 2026
+      Then 1 of its changes apply, 0 do not apply and 0 have a state that is not known
       And as a whole it applies provisionally
 
     Example: An act for which Cellar lists no changed place
       Given the act 917/2004 as Cellar has it
       Then Cellar lists no changed place for 2015/1366
-      When the reader asks how 2015/1366 stands on 1 September 2015
-      Then 1 of its changes apply, 0 do not apply yet and 0 have a state that is not known
+      When the reader asks for the state of 2015/1366 on 1 September 2015
+      Then 1 of its changes apply, 0 do not apply and 0 have a state that is not known
       And as a whole it applies

@@ -23,7 +23,7 @@ Feature: From when a change applies
     can set a day that Cellar does not know. If Cellar names no such clause, the sidenote says
     nothing of when the change applies.
 
-    Example: Another act moved the date
+    Example: A different act moved the date
       Given the comparison of the texts of 2015/1998 of 1 July 2021 and of 31 December 2021
       When the reader asks from when the change of 2019/1583 applies
       Then 2020/910 moved the date

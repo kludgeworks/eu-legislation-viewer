@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
 Feature: What the summary and the legend of a comparison say
-  The summary says how many provisions differ, and names the act that made them if one act made
-  them all. The legend names the edits that the page shows.
+  The summary says how many provisions are different, and names the act that made them if one act
+  made them all. The legend names the edits that the page shows.
 
-  Rule: act-that-made-every-difference · The act that made every difference
-    If one known act made every difference, the summary names it. If a difference has no known act,
+  Rule: act-that-made-each-difference · The act that made each difference
+    If one known act made each difference, the summary names it. If a difference has no known act,
     or more than one act made the differences, the summary names no act.
 
-    Example: One act made every difference
+    Example: One act made each difference
       Given the page shows these differences
         | kind     | inserted words | deleted words | made by  |
         | changed  | 3              | 1             | 2026/449 |
@@ -87,7 +87,7 @@ Feature: What the summary and the legend of a comparison say
     It places the occurrence in one of these ways:
     - as a difference
     - as the opening of an occurrence that holds differences
-    - among the occurrences that are the same in both texts, which a fold holds
+    - in the occurrences that are the same in the two texts, which a fold holds
 
     Example: The text of 22 March 2026 against the text of 1 January 2026
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026

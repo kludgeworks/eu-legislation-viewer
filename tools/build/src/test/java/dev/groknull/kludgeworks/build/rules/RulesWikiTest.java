@@ -142,7 +142,7 @@ class RulesWikiTest {
         RulesWikiTest.document(
             """
             Feature: Who made a change
-              Rule: amendments-around-and-inside · Amendments of the occurrences around and inside
+              Rule: amendments-around-and-in-an-occurrence · Amendments of the occurrences around and inside
                 Example: A point takes the amendment of the point around it
                   Then the steps are told
 
@@ -155,7 +155,7 @@ class RulesWikiTest {
     var applied =
         new RulesApplied.Applied(
             "WHO_MADE_A_CHANGE",
-            "amendments-around-and-inside",
+            "amendments-around-and-in-an-occurrence",
             1,
             "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
             "amendmentsOf");
@@ -171,7 +171,8 @@ class RulesWikiTest {
 
     assertThat(page.markdown())
         .contains(
-            "## amendments-around-and-inside · Amendments of the occurrences around and inside")
+            "## amendments-around-and-in-an-occurrence · Amendments of the occurrences around and"
+                + " inside")
         .contains(
             "_Applied by_ [`Attribution.amendmentsOf`](https://github.com/kludgeworks/"
                 + "eu-legislation-viewer/blob/2c55d943/viewer/src/main/java/dev/groknull/kludgeworks/"

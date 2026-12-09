@@ -60,7 +60,7 @@ class HomeControllerTests {
     assertThat(page.select(".about .topic").eachText())
         .containsExactly("What this is", "What it adds", "What it isn’t");
     assertThat(page.select(".home-page h1").text())
-        .isEqualTo("Read EU legislation as it stood on any day, and see what changed");
+        .isEqualTo("Read EU legislation as it was on any day, and see what changed");
     assertThat(page.select(".home-page .foot a").eachAttr("href"))
         .containsExactly(
             "/about",

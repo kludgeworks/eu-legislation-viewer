@@ -23,7 +23,7 @@ class RulesAppliedTest {
         documents(
             """
             Feature: Who made a change
-              Rule: amendments-around-and-inside · Amendments of the occurrences around and inside
+              Rule: amendments-around-and-in-an-occurrence · Amendments of the occurrences around and inside
                 Example: One
                   Then it is told
 
@@ -45,7 +45,7 @@ class RulesAppliedTest {
         new RulesApplied.Scan(
             List.of(
                 new RulesApplied.Applied(
-                    WHO, "amendments-around-and-inside", 1, ATTRIBUTION, "amendmentsOf"),
+                    WHO, "amendments-around-and-in-an-occurrence", 1, ATTRIBUTION, "amendmentsOf"),
                 new RulesApplied.Applied(WHO, "tags-else-cellar", 1, ATTRIBUTION, "of"),
                 new RulesApplied.Applied(WHO, "no-such-rule", 1, ATTRIBUTION + "$Step", "")),
             List.of());
@@ -67,7 +67,7 @@ class RulesAppliedTest {
     var applied =
         List.of(
             new RulesApplied.Applied(
-                WHO, "amendments-around-and-inside", 1, ATTRIBUTION, "amendmentsOf"),
+                WHO, "amendments-around-and-in-an-occurrence", 1, ATTRIBUTION, "amendmentsOf"),
             new RulesApplied.Applied(
                 "THE_CHANGES_OF_ONE_ACT", "one-act-is-one-step", 3, ATTRIBUTION + "$Step", ""));
 

@@ -246,7 +246,7 @@ public final class WhoMadeAChange {
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "amendments-around-and-inside",
+      name = "amendments-around-and-in-an-occurrence",
       revision = 3)
   public static List<Amendment> amendmentsAroundAndInside(
       Amended amended,

@@ -56,6 +56,6 @@ class ComponentsTest {
     assertThat(sidenote.attr("data-kind")).isEqualTo("changed");
     assertThat(sidenote.attr("data-tone")).isEqualTo("warn");
     assertThat(sidenote.select(".prospective").text())
-        .isEqualTo("2026/449 did not apply yet on 1 October 2026");
+        .isEqualTo("2026/449 did not apply on 1 October 2026");
   }
 }

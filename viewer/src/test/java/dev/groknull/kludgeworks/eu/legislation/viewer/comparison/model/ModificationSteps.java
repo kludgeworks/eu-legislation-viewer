@@ -41,7 +41,7 @@ public class ModificationSteps {
         };
   }
 
-  @Given("a step by {string} whose tag says {modification}")
+  @Given("a step by {string} with a tag that says {modification}")
   public void step(String by, Modification modification) {
     this.by =
         switch (by) {

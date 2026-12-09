@@ -48,7 +48,7 @@ public class DifferenceSteps {
     comparing.texts(Comparing.sample(act.celex()), Comparing.consolidated(act, to));
   }
 
-  @Then("{place} does not differ")
+  @Then("{place} is not different")
   public void doesNotDiffer(Place place) {
     var eId = Comparing.eId(place, Occurrences.of(comparing.later()));
     assertThat(compared().differences()).extracting(Difference::eId).doesNotContain(eId);
@@ -96,13 +96,13 @@ public class DifferenceSteps {
     deletes(words);
   }
 
-  @Then("it deletes {string}, and inserts {string} just after it")
+  @Then("it deletes {string}, and inserts {string} immediately after it")
   public void deletesThenInserts(String deleted, String inserted) {
     this.deleted = deleted;
     insertsJustAfter(inserted);
   }
 
-  @Then("it inserts {string} just after it")
+  @Then("it inserts {string} immediately after it")
   public void insertsJustAfter(String inserted) {
     var before = Objects.requireNonNull(deleted, "no deleted words given");
     var runs = runs(difference().shown());
@@ -140,7 +140,7 @@ public class DifferenceSteps {
     assertThat(difference().inserted()).as("the inserted words").isEqualTo(words);
   }
 
-  @Then("it shows the footnotes that it refers to, under it, with their edits")
+  @Then("it shows the footnotes that it refers to, below it, with their edits")
   public void footnotes() {
     var footnotes =
         difference().shown().children().stream()
@@ -165,7 +165,7 @@ public class DifferenceSteps {
 
   private @Nullable Place shownAt;
 
-  @Then("{place} does not differ, though its footnote has another number")
+  @Then("{place} is not different, though its footnote has a different number")
   public void doesNotDifferThoughRenumbered(Place place) {
     shownAt = place;
     doesNotDiffer(place);
@@ -183,8 +183,8 @@ public class DifferenceSteps {
   }
 
   @Then(
-      "it shows only its own content, and the occurrences in it that differ are differences of"
-          + " their own")
+      "it shows only its own content, and the occurrences in it that are different are differences"
+          + " of their own")
   public void showsOwnContent() {
     var eId = difference().eId();
     assertThat(Occurrences.holdsOccurrences(difference().shown()))
@@ -256,7 +256,7 @@ public class DifferenceSteps {
     assertThat(compared().withoutPreamble()).isEqualTo(Side.LATER);
   }
 
-  @Then("no citation and no recital differs")
+  @Then("no citation and no recital is different")
   public void preambleNotCompared() {
     assertThat(compared().differences())
         .extracting(Difference::eId)
@@ -375,7 +375,7 @@ public class DifferenceSteps {
         .isTrue();
   }
 
-  @Then("it deletes image {string}, and inserts image {string} just after it")
+  @Then("it deletes image {string}, and inserts image {string} immediately after it")
   public void deletesThenInsertsImage(String deletedSrc, String insertedSrc) {
     assertThat(deletesBeforeInsertsImage(difference().shown(), deletedSrc, insertedSrc))
         .as(
@@ -543,7 +543,7 @@ public class DifferenceSteps {
     return element.children().stream().anyMatch(child -> keptImage(child, src));
   }
 
-  @Then("it stands first in {place}")
+  @Then("it is first in {place}")
   public void standsFirstIn(Place place) {
     var stands =
         Objects.requireNonNull(difference().where().stands(), "it stands at the end of the text");
@@ -554,7 +554,7 @@ public class DifferenceSteps {
         .isEqualTo(Comparing.eId(place, later));
   }
 
-  @Then("it stands after {place}")
+  @Then("it is after {place}")
   public void standsAfter(Place place) {
     var stands =
         Objects.requireNonNull(difference().where().stands(), "it stands at the end of the text");
