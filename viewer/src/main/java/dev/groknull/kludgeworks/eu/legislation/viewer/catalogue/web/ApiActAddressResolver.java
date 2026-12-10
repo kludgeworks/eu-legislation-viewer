@@ -82,6 +82,7 @@ class ApiActAddressResolver
   @Override
   public void enhance(
       UriComponentsBuilder builder, @Nullable MethodParameter parameter, @Nullable Object value) {
+    builder.encode();
     switch (value) {
       case ApiActAddress address ->
           builder.uriVariables(

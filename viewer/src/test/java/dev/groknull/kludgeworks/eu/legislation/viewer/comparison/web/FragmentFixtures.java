@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -8,7 +10,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
@@ -18,10 +26,16 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.hateoas.Link;
+import org.springframework.hateoas.server.EntityLinks;
+import org.springframework.hateoas.server.LinkBuilder;
+import org.springframework.hateoas.server.core.AbstractEntityLinks;
+import org.springframework.hateoas.server.mvc.BasicLinkBuilder;
 
 /**
  * What the tests of the comparison's fragments share: the act of {@link OneActCellar} with its
@@ -114,6 +128,62 @@ final class FragmentFixtures {
         @Override
         public Instant now() {
           return Instant.parse("2026-11-06T08:00:00Z");
+        }
+      };
+    }
+  }
+
+  /** A change of point 1.2 of the annex, as the act of the comparison tests has it. */
+  static Difference difference() {
+    var occurrence = new Element("occurrence", Map.of("eId", "anx/pnt_1.2"), List.of(), "");
+    return new Difference(
+        "anx/pnt_1.2",
+        Kind.CHANGED,
+        new Sibling("anx/pnt_1.2", "level", "1.2"),
+        occurrence,
+        3,
+        1,
+        new Difference.Where("anx/pnt_1", null, "anx/pnt_1.2", null),
+        Difference.Before.nothing(),
+        new Difference.Tags(List.of(new Tag("32019R0103", Modification.REPLACED, null)), List.of()),
+        null,
+        List.of());
+  }
+
+  /** Links to an act, as the catalogue gives them. */
+  @TestConfiguration
+  static class ActLinks {
+    @Bean
+    EntityLinks actLinks() {
+      return new AbstractEntityLinks() {
+        @Override
+        public boolean supports(Class<?> type) {
+          return Act.class.equals(type);
+        }
+
+        @Override
+        public LinkBuilder linkFor(Class<?> type) {
+          return BasicLinkBuilder.linkToCurrentMapping().slash("api").slash("acts");
+        }
+
+        @Override
+        public LinkBuilder linkFor(Class<?> type, Object... parameters) {
+          return linkFor(type);
+        }
+
+        @Override
+        public LinkBuilder linkForItemResource(Class<?> type, Object id) {
+          return linkFor(type).slash(ActIdentifier.class.cast(id).celex());
+        }
+
+        @Override
+        public Link linkToCollectionResource(Class<?> type) {
+          return linkFor(type).withSelfRel();
+        }
+
+        @Override
+        public Link linkToItemResource(Class<?> type, Object id) {
+          return linkForItemResource(type, id).withSelfRel();
         }
       };
     }
