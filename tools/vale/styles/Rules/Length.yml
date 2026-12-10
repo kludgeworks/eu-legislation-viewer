@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: MIT
+# The Gherkin View gives Vale each paragraph of a statement on its own, so a metric cannot count a
+# full statement. This script counts from the line of a rule to its first example.
+extends: script
+message: "The statement of this rule has more than 150 words. Divide it into rules, or put the new case in a rule of its own."
+level: error
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  offset := 0
+  start := -1
+  end := 0
+  words := 0
+  for line in text.split(scope, "\n") {
+    trimmed := text.trim_space(line)
+    if text.re_match("^(Example|Scenario|Scenario Outline|Background|Rule|Feature):", trimmed) {
+      if start >= 0 && words > 150 {
+        matches = append(matches, {begin: start, end: end})
+      }
+      start = -1
+      if text.has_prefix(trimmed, "Rule:") {
+        start = offset + text.index(line, "Rule:")
+        end = offset + len(line)
+        words = 0
+      }
+    } else if start >= 0 && !text.has_prefix(trimmed, "@") && !text.has_prefix(trimmed, "#") {
+      words += len(text.fields(trimmed))
+    }
+    offset += len(line) + 1
+  }
+  if start >= 0 && words > 150 {
+    matches = append(matches, {begin: start, end: end})
+  }

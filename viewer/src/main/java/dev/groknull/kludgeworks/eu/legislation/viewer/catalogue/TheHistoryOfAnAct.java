@@ -280,8 +280,7 @@ public final class TheHistoryOfAnAct {
    */
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-a-provision",
-      revision = 4)
+      name = "the-history-of-a-deleted-provision")
   public static ProvisionHistory historyOfADeletedProvision(
       Act act,
       Language language,
@@ -340,10 +339,7 @@ public final class TheHistoryOfAnAct {
    *
    * @param title the title of the act of {@code text}
    */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-a-provision",
-      revision = 4)
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-the-title")
   public static ProvisionHistory historyOfTheTitle(
       Act act,
       Language language,
@@ -393,13 +389,10 @@ public final class TheHistoryOfAnAct {
    *     provision with the number of a live provision
    */
   @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-a-provision",
-      revision = 4)
-  @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "amendments-around-and-inside",
+      name = "amendments-around-and-in-an-occurrence",
       revision = 3)
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "a-deletion-in-a-provision")
   public static List<String> liveOccurrencesOfAChange(
       Amendment change, Found found, TextTags text) {
     var deleted = text.deletedOccurrencesOf(change.act());

@@ -59,6 +59,7 @@ gitleaks = "8.30.1"
 "pipx:semgrep" = "1.188.0"
 osv-scanner = "2.7.1"
 "pipx:sqlfluff" = "4.6.0"                 # SQL lint and format, Postgres dialect (.sqlfluff), for the unreleased migrations
+"pipx:jev-cli" = "0.8.0"                  # typed questions about a text, from TypeSafe Jev (TYPESAFE_API_KEY)
 vale = "3.30.0"                           # the business rules' words, in ASD-STE100 English (.vale.ini)
 
 [hooks]

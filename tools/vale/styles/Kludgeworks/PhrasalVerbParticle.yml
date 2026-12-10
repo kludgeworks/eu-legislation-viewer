@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# ASD-STE100 rule 9.3, for the phrasal verbs that PhrasalVerbs.yml does not list: a word with one
+# of the particles "up", "out", "off", "down" or "away" after it. "Up to" and "out of" are not
+# particles.
+extends: existence
+message: "'%s' can be a phrasal verb (STE 9.3). Write one verb."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b[a-z]+ (?:up|out|off|down|away)\b(?! (?:to|of)\b)'

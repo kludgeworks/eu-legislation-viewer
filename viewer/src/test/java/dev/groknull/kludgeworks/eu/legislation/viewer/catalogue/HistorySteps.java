@@ -74,7 +74,7 @@ public class HistorySteps {
     assertThat(acts.indexOf(first)).isLessThan(acts.indexOf(second));
   }
 
-  @Then("the latest text that the viewer builds is the text of {day}")
+  @Then("the latest text that the viewer makes is the text of {day}")
   public void latest(LocalDate day) {
     assertThat(the.latest()).contains(text(day));
   }
@@ -105,7 +105,7 @@ public class HistorySteps {
     assertThat(the.changes(act, language)).isNotEmpty();
   }
 
-  @Then("in the order of the text, these changes of {act} follow one another:")
+  @Then("in the order of the text, these changes of {act} come one after the other:")
   public void followOneAnother(ActIdentifier act, List<String> places) {
     assertThat(the.latest()).isPresent();
     var words = words(the.changesInTextOrder(act));

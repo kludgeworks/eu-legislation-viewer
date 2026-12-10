@@ -103,7 +103,7 @@ class ActLookupControllerTests {
     var lookup = Objects.requireNonNull(page.getElementById("act-lookup"));
     assertThat(lookup.select("p").eachText())
         .containsExactly(
-            "Looking up reg_impl/2015/1998 at the Publications Office…",
+            "The viewer gets reg_impl/2015/1998 from the Publications Office…",
             "The Publications Office is slow to answer.");
     assertThat(lookup.attr("hx-get")).isEqualTo(PAGE);
     // htmx follows a redirect of the address, and shows the address that it got.
@@ -112,7 +112,7 @@ class ActLookupControllerTests {
     var stream = Objects.requireNonNull(lookup.selectFirst("[hx-sse:connect]"));
     assertThat(stream.attr("hx-sse:connect")).isEqualTo(EVENTS);
     assertThat(stream.attr("hx-sse:close")).isEqualTo("done");
-    assertThat(page.title()).isEqualTo("Looking up reg_impl/2015/1998 · Amendment viewer");
+    assertThat(page.title()).isEqualTo("Lookup of reg_impl/2015/1998 · Amendment viewer");
   }
 
   @Test

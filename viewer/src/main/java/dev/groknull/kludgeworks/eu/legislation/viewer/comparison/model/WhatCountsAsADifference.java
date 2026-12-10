@@ -206,7 +206,7 @@ final class WhatCountsAsADifference {
    */
   @BusinessRule(
       group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-      name = "deleted-text-stands-where-it-was")
+      name = "deleted-text-is-where-it-was")
   static int deletedTextStandsWhereItWas(List<Integer> laterOf, int at) {
     var place = 0;
     for (var i = 0; i < at; i++) {

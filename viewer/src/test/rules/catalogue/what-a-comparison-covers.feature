@@ -6,7 +6,8 @@ Feature: What a comparison covers
 
   Rule: the-two-days-of-a-comparison · The two days of a comparison
     The two days of a comparison come from the days that the reader gives, in this order:
-    1. A day that the reader gives stays as given: it need not be the first day of a version.
+    1. A day that the reader gives stays as given: it is not necessary that it is the first day of a
+       version.
     2. Without To, To is the first day of the version that applies on the day that the reader
        asks. If no version applies on that day, To is the first day of the latest version.
     3. Without From, From is the first day of the version before the version of To. If the
@@ -24,7 +25,7 @@ Feature: What a comparison covers
       When the reader gives no days on 1 January 2019
       Then the comparison is from 27 December 2018 to 11 June 2019
 
-    Example: No days: no version applies yet
+    Example: No days: no version applies at this time
       Given the act 2018/1862 as Cellar has it
       When the reader gives no days on 1 December 2018
       Then the comparison is from 3 August 2021 to 1 August 2022
@@ -66,9 +67,8 @@ Feature: What a comparison covers
       Then no comparison is at 7 June 2017 and 29 February 2016
 
   Rule: one-version-a-day-in-each-language · One version a day in each language
-    In one language, at most one version starts on a day. The original text and a consolidation
-    can start on the same day in different languages. The version of a day is the one in the
-    reader's language.
+    The original text and a consolidation can start on the same day in different languages. The
+    version of a day is the one in the reader's language.
 
     Example: The original text and a consolidation of the same day
       Given the act Directive 2013/36 as Cellar has it
@@ -80,39 +80,44 @@ Feature: What a comparison covers
     A version includes these acts:
     - the acts that Cellar lists for it
     - the acts that its own text tags first: no earlier version includes them, by Cellar's list or
-      by the tags of an earlier text that the viewer builds
+      by the tags of an earlier text that the viewer makes
 
     The text tags an act at a provision, at a deleted provision that it keeps, at its title, or
-    elsewhere in the text. If the viewer does not build a text, only Cellar's list counts for it.
+    elsewhere in the text. If the viewer does not make a text, only Cellar's list counts for it.
 
     Example: An act that the text tags before Cellar lists it
       Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then Cellar lists Corrigendum 5 to 767/2008 for the version of 29 December 2017
       And the version of 29 December 2017 includes Corrigendum 5 to 767/2008, 2017/2226
 
-    Example: A text that the viewer does not build
+    Example: The acts of two versions, in the order of the versions
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the acts between the versions of 1 April 2020 and of 15 March 2021 have this order: 2020/910, 2019/413, 2021/255
+
+    Example: A text that the viewer does not make
       Given the act 767/2008 as Cellar has it
       Then the version of 29 December 2017 includes Corrigendum 5 to 767/2008
 
     Example: An act that the text tags only at deleted provisions that it keeps
       Given the act 2018/2019 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then the text of 20 February 2025 tags 2019/2072 only at deleted provisions that it keeps
 
   @revision-2
   Rule: the-acts-between-two-versions · The acts between two versions
-    The acts between two versions are the acts that the versions after From include, up to and
-    with To (the-acts-a-version-includes). They are in the order of the versions. Corrigenda are
-    among them.
+    The acts between two versions are the acts that the versions after From include, up to and with
+    To (the-acts-a-version-includes). They are in the order of the versions. They include
+    corrigenda.
 
     Example: An act that a version between includes, and a corrigendum
       Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then the acts between the versions of 18 October 2013 and of 29 December 2017 include 2017/2226
       And the acts between the versions of 18 October 2013 and of 29 December 2017 include Corrigendum 5 to 767/2008
 
-    Example: A text that the viewer does not build
+    Example: A text that the viewer does not make
       Given the act 767/2008 as Cellar has it
       Then the acts between the versions of 18 October 2013 and of 29 December 2017 do not include 2017/2226
 

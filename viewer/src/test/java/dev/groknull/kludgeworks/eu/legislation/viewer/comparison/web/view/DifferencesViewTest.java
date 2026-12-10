@@ -60,7 +60,7 @@ class DifferencesViewTest {
             "Point (f)",
             "6",
             "Point 9.1.2.4 to attachment 12-P");
-    assertThat(text(MARCH_TO_OCTOBER.count())).isEqualTo("6 provisions differ");
+    assertThat(text(MARCH_TO_OCTOBER.count())).isEqualTo("6 provisions are different");
     assertThat(MARCH_TO_OCTOBER.numbers()).containsExactly(1, 2, 3, 4, 5, 6);
   }
 

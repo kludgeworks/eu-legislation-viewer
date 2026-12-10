@@ -4,9 +4,9 @@ Feature: The changes of one act
   them.
 
   Rule: one-act-is-one-step · The changes of one act are one step
-    Limited to one act, the changes are those between the first text that includes the act and
-    the text just before it. So the changes of two acts that one text first includes are the same
-    changes. The sidenotes tell them apart where they can (tags-else-cellar, acts-changed-together).
+    Limited to one act, the changes are those between the first text that includes the act and the
+    text immediately before it. So the changes of two acts that one text first includes are the same
+    changes.
 
     Example: The changes of an act are those of the text that first includes it
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 1 October 2026
@@ -20,7 +20,7 @@ Feature: The changes of one act
       When the reader limits the comparison to 2021/255
       Then its changes are those from the text of 2 July 2020 to the text of 15 March 2021
 
-  Rule: this-act-or-another · The changes that this act or another act made
+  Rule: this-act-or-a-different-act · The changes that this act or a different act made
     One of two or more acts can make a difference while the data does not say which act
     (no-act-named). Then the page of each of these acts lists the difference apart from its own
     changes. It also names the other acts.
@@ -37,10 +37,10 @@ Feature: The changes of one act
       Then the page lists 3 differences apart, by this act or by 2021/255
 
   Rule: chapter-the-annex-keeps-flat · The changes of an act in a chapter that the annex keeps flat
-    Cellar can give a chapter of an annex as the place of a change, while the text keeps the
-    chapter flat. Its points and its attachments then stand beside it, not in it, and the chapter
-    has no difference of its own. The changes of the act there are the differences that the act
-    made in the points and the attachments that the chapter holds.
+    Cellar can give a chapter of an annex as the place of a change, while the text keeps the chapter
+    flat. Its points and its attachments are then next to it, not in it, and the chapter has no
+    difference of its own. The changes of the act there are the differences that the act made in the
+    points and the attachments that the chapter holds.
 
     Example: An act changed an attachment of a chapter
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021

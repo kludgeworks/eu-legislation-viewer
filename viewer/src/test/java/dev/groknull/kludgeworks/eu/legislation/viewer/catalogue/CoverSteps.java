@@ -105,6 +105,11 @@ public class CoverSteps {
     assertThat(betweenActs(from, to)).containsAll(acts);
   }
 
+  @Then("the acts between the versions of {day} and of {day} have this order: {acts}")
+  public void betweenInOrder(LocalDate from, LocalDate to, List<ActIdentifier> acts) {
+    assertThat(betweenActs(from, to)).containsSubsequence(acts);
+  }
+
   @Then("the acts between the versions of {day} and of {day} do not include {acts}")
   public void notBetween(LocalDate from, LocalDate to, List<ActIdentifier> acts) {
     assertThat(betweenActs(from, to)).doesNotContainAnyElementsOf(acts);

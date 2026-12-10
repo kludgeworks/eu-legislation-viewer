@@ -29,7 +29,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
    *
    * <p>The rule one-difference-for-each-occurrence tells what each occurrence is. The occurrences
    * are in the order of the later text, and each deleted occurrence is where the rule
-   * deleted-text-stands-where-it-was puts it. An occurrence that moved out of {@code was} is not
+   * deleted-text-is-where-it-was puts it. An occurrence that moved out of {@code was} is not
    * deleted: it shows where the later text has it.
    */
   List<ComparedOccurrence> occurrences(@Nullable Occurrence was, @Nullable Occurrence is) {

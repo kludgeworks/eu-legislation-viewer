@@ -55,7 +55,7 @@ class DifferencesPagesTests {
   @Test
   void comparesTheVersionsOnceTheActIsPrepared() {
     var differences = prepared();
-    assertThat(differences.select(".controls b").text()).isEqualTo("6 provisions differ");
+    assertThat(differences.select(".controls b").text()).isEqualTo("6 provisions are different");
     // 2026/449 made them all. No corrigendum did, so the legend has no corrigendum.
     assertThat(differences.select(".controls .by").text()).isEqualTo("by 2026/449");
     assertThat(differences.select(".controls .legend").text())
@@ -132,7 +132,7 @@ class DifferencesPagesTests {
     // Compare has no act filter. An old address with an act shows the changes of all acts.
     var differences = get(DIFFERENCES + "&act=32026R0449");
     assertThat(differences.select(".controls .only")).isEmpty();
-    assertThat(differences.select(".controls b").text()).isEqualTo("6 provisions differ");
+    assertThat(differences.select(".controls b").text()).isEqualTo("6 provisions are different");
     assertThat(differences.select("section.difference.unknown")).isEmpty();
   }
 
@@ -141,7 +141,7 @@ class DifferencesPagesTests {
     prepared();
     var whole = get(DIFFERENCES + "&view=whole");
     assertThat(whole.select("nav.views [aria-current=page]").text()).isEqualTo("Whole text");
-    assertThat(whole.select(".controls b").text()).isEqualTo("6 provisions differ");
+    assertThat(whole.select(".controls b").text()).isEqualTo("6 provisions are different");
     assertThat(whole.select("section.difference").eachAttr("id"))
         .containsExactly(
             "difference-1",

@@ -14,8 +14,8 @@ import java.nio.charset.StandardCharsets;
  * reader.
  *
  * @param title the title of the page
- * @param line what the page says while it waits. For example, "Looking up reg/2005/396 at the
- *     Publications Office…".
+ * @param line what the page says while it waits. For example, "The viewer gets reg/2005/396 from
+ *     the Publications Office…".
  * @param eli the ELI of the act, as the page names it. For example, reg/2005/396.
  * @param self the address of the page, which it asks for again when the act is found
  * @param events the stream that says when the lookup ends

@@ -109,7 +109,7 @@ class CompareControllerTests {
     // No tab opens Compare.
     assertThat(page.select("nav.mode").text()).doesNotContain("Compare");
     assertThat(page.select("#failure").text())
-        .isEqualTo("2015/1998 didn’t exist yet on 1 January 2000");
+        .isEqualTo("2015/1998 was not in the law on 1 January 2000");
     assertThat(page.select(".failure-panel .choices a.button").eachText())
         .containsExactly("Compare from 30 November 2015");
   }

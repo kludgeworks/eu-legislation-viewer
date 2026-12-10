@@ -4,8 +4,8 @@ Feature: What counts as a difference, and how its edits show
   that an act inserted and the words that it deleted: the edits.
 
   Rule: one-difference-for-each-occurrence · One difference for each occurrence
-    A difference is an occurrence that the comparison shows as inserted or deleted, or whose own
-    words changed. The own words of an occurrence are these:
+    A difference is an occurrence that the comparison shows as inserted or deleted, or that has
+    changes in its own words. The own words of an occurrence are these:
     - its number
     - its heading
     - its blocks that are not in an occurrence of their own
@@ -14,10 +14,10 @@ Feature: What counts as a difference, and how its edits show
     An occurrence in it is a difference of its own. An inserted or deleted occurrence is one
     difference, with the occurrences in it.
 
-    Example: A point does not differ where only a point in it changed
+    Example: A point is not different where only a point in it changed
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
       When the reader reads the difference at the changed point 12.6.2
-      Then point 12.6 does not differ
+      Then point 12.6 is not different
 
     Example: An inserted point is one difference, with the points in it
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 31 December 2021
@@ -27,7 +27,7 @@ Feature: What counts as a difference, and how its edits show
   Rule: same-acts-one-difference · The changes of the same acts are one difference
     A changed occurrence and the changed or deleted occurrences in it are one difference, shown
     whole, if the same acts made all of them. If not, the occurrence shows only its own content,
-    and the occurrences in it that differ are differences of their own.
+    and the occurrences in it that are different are differences of their own.
 
     Example: The same act changed a point and its points
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 31 December 2021
@@ -37,38 +37,40 @@ Feature: What counts as a difference, and how its edits show
     Example: Other acts changed the occurrences in an appendix
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020
       When the reader reads the difference at the changed appendix 5-A
-      Then it shows only its own content, and the occurrences in it that differ are differences of their own
+      Then it shows only its own content, and the occurrences in it that are different are differences of their own
 
+  # Reason: the Publications Office sets the full stop after a number.
   Rule: full-stop-after-a-number-is-no-change · A full stop after a number is no change
-    "11.3" and "11.3." are the same number. The Publications Office sets the full stop. An
-    occurrence whose number only gained or lost its full stop does not differ.
+    "11.3" and "11.3." are the same number. If the only change of an occurrence is the full stop
+    after its number, the occurrence is not different.
 
-    Example: A point whose number lost its full stop
+    Example: A point that has no full stop after its number in the later text
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
-      Then point 11.3 does not differ
+      Then point 11.3 is not different
 
   Rule: spaces-are-no-change · Spaces are no change
-    A run of spaces, non-breaking spaces too, counts as one space. An occurrence whose only change
-    is its spaces does not differ.
+    A run of spaces, non-breaking spaces too, counts as one space. An occurrence that has only a
+    change of its spaces is not different.
 
-    Example: A point whose only change is its spaces
+    Example: A point that has only a change of its spaces
       Given the texts of Decision 2022/2319 of 16 December 2024 and of 26 March 2025
-      Then annex I point 1 does not differ
+      Then annex I point 1 is not different
 
   Rule: form-of-apostrophes-and-quotes · The form of apostrophes, quotation marks and form blanks is no change
     The Publications Office chooses the form of an apostrophe or a quotation mark when it sets a
     text. No act changes it. So "institution's" and "institution’s" are the same, and an occurrence
-    whose only change is this form does not differ. In a changed occurrence, a word whose only
-    change is its apostrophe has no edit. A quotation mark alone keeps its form, so an opening mark
-    pairs only with an opening mark.
-    A form blank is the same kind of thing: an ellipsis that stands alone as a word, where a form
-    leaves room to fill in. "Make: …" and "Make:" are the same.
+    that has only a change of this form is not different. In a changed occurrence, a word that has
+    only a change of its apostrophe has no edit. A quotation mark alone keeps its form, so an
+    opening mark pairs only with an opening mark.
 
-    Example: A point whose only change is the form of its quotation marks
+    A form blank is the same type of thing: an ellipsis that is alone as a word, where a form has
+    space for an answer. "Make: …" and "Make:" are the same.
+
+    Example: A point that has only a change of the form of its quotation marks
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
-      Then article 3 paragraph 1 point (60) does not differ
+      Then article 3 paragraph 1 point (60) is not different
 
-    Example: A word whose only change is its apostrophe has no edit
+    Example: A word that has only a change of its apostrophe has no edit
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       When the reader reads the difference at the changed point 6.4.1.2 point (c)
       Then it does not edit "applicant’s"
@@ -80,17 +82,18 @@ Feature: What counts as a difference, and how its edits show
 
     Example: A form blank that only the earlier text prints
       Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
-      Then annex I point 2.8 does not differ
+      Then annex I point 2.8 is not different
 
     @known-bug @ISS-273
     Example: A form blank at the end of a table cell
       Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
-      Then annex I point 1.13.3 does not differ
+      Then annex I point 1.13.3 is not different
 
+  # Reason: the words that a consolidated text keeps with the mark of a deletion are not words of
+  # the law.
   Rule: kept-deletion-is-not-words · A kept deletion is not words of the law
-    A consolidated text can keep the words of a deletion, with the mark of a deletion. These words
-    are not words of the law. So the comparison shows a word that an act deleted as deleted, though
-    the text still keeps it.
+    The comparison shows a word that an act deleted as deleted, also if the consolidated text keeps
+    the word with the mark of a deletion.
 
     Example: A word deleted, which the later text keeps as a kept deletion
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -98,22 +101,22 @@ Feature: What counts as a difference, and how its edits show
       Then it deletes "or"
 
   Rule: footnotes-belong-to-their-occurrence · Footnotes belong to their occurrence
-    The comparison compares a footnote with the occurrence that refers to it, through the
-    reference and not by its number. So an occurrence whose footnote has another number, with the same words, does
-    not differ. A footnote that differs shows under its occurrence, with its edits.
+    The comparison compares a footnote with the occurrence that refers to it, through the reference
+    and not by its number. So an occurrence is not different if its footnote has a different number
+    and the same words. A footnote that is different shows below its occurrence, with its edits.
 
     Example: An occurrence that refers to an inserted footnote
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       When the reader reads the difference at the changed point 6.3.1.5
-      Then it shows the footnotes that it refers to, under it, with their edits
+      Then it shows the footnotes that it refers to, below it, with their edits
 
-    Example: A footnote that has another number
+    Example: A footnote that has a different number
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
-      Then point 6.8.1.1 point (b) does not differ, though its footnote has another number
+      Then point 6.8.1.1 point (b) is not different, though its footnote has a different number
       And its footnote is footnote 5 in the earlier text and footnote 7 in the later text
 
     @known-bug @ISS-271
-    Example: The indents of a footnote whose number changed
+    Example: The indents of a footnote with a changed number
       Given the texts of 692/2008 of 19 March 2013 and of 1 July 2013
       Then no indent of a footnote is a difference of its own
 
@@ -125,7 +128,7 @@ Feature: What counts as a difference, and how its edits show
     Example: A consolidated text without the preamble
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
       Then the later text has no preamble
-      And no citation and no recital differs
+      And no citation and no recital is different
 
   Rule: what-a-word-is · A word has a letter or a digit
     Spaces and punctuation alone are not words. A difference counts only its words.
@@ -137,13 +140,13 @@ Feature: What counts as a difference, and how its edits show
 
   Rule: what-the-edits-show · What the edits show
     A changed occurrence shows the words of the later text, and the words of the earlier text
-    deleted where they stood. An inserted occurrence shows all its words inserted. A deleted
+    deleted where they were. An inserted occurrence shows all its words inserted. A deleted
     occurrence shows all its words deleted, as the earlier text has them.
 
     Example: Words replaced in a point
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
       When the reader reads the difference at the changed point 12.6.2
-      Then it deletes "1 October 2025", and inserts "31 December 2026" just after it
+      Then it deletes "1 October 2025", and inserts "31 December 2026" immediately after it
 
     Example: An inserted paragraph
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -188,9 +191,9 @@ Feature: What counts as a difference, and how its edits show
       Given an article with inline image "old.tif"
       And a later article with inline image "new.tif"
       When the reader compares the two articles
-      Then it deletes image "old.tif", and inserts image "new.tif" just after it
+      Then it deletes image "old.tif", and inserts image "new.tif" immediately after it
 
-    Example: An inline image with the same image file stays, and a changed word beside it shows its edit
+    Example: An inline image with the same image file stays, and a changed word next to it shows its edit
       Given an article with paragraph "See old" and inline image "same.tif"
       And a later article with paragraph "See new" and inline image "same.tif"
       When the reader compares the two articles
@@ -231,7 +234,7 @@ Feature: What counts as a difference, and how its edits show
       And it deletes "1"
       And it inserts "2"
 
-    Example: A list item holds a figure and words, and one word outside the figure changes
+    Example: A list item holds a figure and words, and one word that is not in the figure changes
       Given an article with a list item holding figure "same.tif" and words "Keep old text."
       And a later article with a list item holding figure "same.tif" and words "Keep new text."
       When the reader compares the two articles
@@ -264,9 +267,9 @@ Feature: What counts as a difference, and how its edits show
       When the reader compares the two articles
       Then it inserts 6 words
 
-  Rule: deleted-text-stands-where-it-was · Deleted text stands where it was
-    A deleted block or occurrence shows where it stood in the earlier text, before the insertion
-    in its place. Each view of the comparison shows it there.
+  Rule: deleted-text-is-where-it-was · Deleted text is where it was
+    A deleted block or occurrence shows where it was in the earlier text, before the insertion in
+    its place. Each view of the comparison shows it there.
 
     Example: A deleted paragraph before the points inserted in its place
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020
@@ -276,19 +279,19 @@ Feature: What counts as a difference, and how its edits show
         The results of testing shall be provided to the person and recorded, and may be taken into
         consideration as part of the recertification or reapproval process.
         """
-      And it inserts "(a)" just after it
+      And it inserts "(a)" immediately after it
 
     Example: A deleted point before the occurrence inserted in its place
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
       When the reader reads the difference at the deleted article 23 paragraph 1 point (e)
       Then the next difference is an inserted occurrence in article 23 paragraph 1
 
-    Example: A deleted point that stood first in its paragraph
+    Example: A deleted point that was first in its paragraph
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
       When the reader reads the difference at the deleted article 23 paragraph 1 point (a)
-      Then it stands first in article 23 paragraph 1
+      Then it is first in article 23 paragraph 1
 
     Example: A deleted point after the point before it
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
       When the reader reads the difference at the deleted article 2 paragraph 5 point (24)
-      Then it stands after article 2 paragraph 5 point (23)
+      Then it is after article 2 paragraph 5 point (23)

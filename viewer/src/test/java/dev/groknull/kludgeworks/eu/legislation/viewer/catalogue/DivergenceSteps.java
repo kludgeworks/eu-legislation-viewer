@@ -103,12 +103,12 @@ public class DivergenceSteps {
     assertThat(places()).as("the places of the divergence").isEmpty();
   }
 
-  @Then("on {day}, {act} makes the text and the law differ")
+  @Then("on {day}, {act} makes the text and the law different")
   public void differ(LocalDate day, ActIdentifier act) {
     assertThat(on(day, act)).as("%s on %s", act.cited(), day).isTrue();
   }
 
-  @Then("on {day}, {act} does not make the text and the law differ")
+  @Then("on {day}, {act} does not make the text and the law different")
   public void agree(LocalDate day, ActIdentifier act) {
     assertThat(on(day, act)).as("%s on %s", act.cited(), day).isFalse();
   }

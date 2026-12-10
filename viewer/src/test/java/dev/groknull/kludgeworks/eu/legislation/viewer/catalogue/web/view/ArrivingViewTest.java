@@ -35,7 +35,7 @@ class ArrivingViewTest {
     var arriving = ArrivingView.of(prepared(new Text.Waiting(0))).orElseThrow();
 
     var notice =
-        "A new text exists: "
+        "There is a new text: "
             + latest.celex()
             + ", applies from "
             + Dates.inWords(latest.date())

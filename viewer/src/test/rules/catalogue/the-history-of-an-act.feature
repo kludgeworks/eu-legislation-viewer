@@ -6,14 +6,14 @@ Feature: The history of an act
   - the days on which an act changes it
   - the changes of each amending act
 
-  These rules read the versions and the amendments that Cellar gives, and the tags of the texts
-  that the viewer builds.
+  These rules read the versions and the amendments that Cellar gives, and the tags of the texts that
+  the viewer makes.
 
   Rule: the-amending-acts-of-an-act · The amending acts of an act
-    They are the acts that its versions in the language integrate, and the acts whose amendments
-    Cellar annotates. An act can be in no version yet. The act itself and the corrigenda do not
-    count: a corrigendum is not an amending act. An act that corrects only other languages does
-    not count.
+    They are the acts that its versions in the language integrate, and the acts that Cellar
+    annotates amendments of. An act can be in no version at this time. The act itself and the
+    corrigenda do not count: a corrigendum is not an amending act. An act that corrects only other
+    languages does not count.
 
     Example: The amending acts of an act in English
       Given the act 2015/1998 as Cellar has it
@@ -41,15 +41,15 @@ Feature: The history of an act
       But 2017/837 is an amending act of the act in Swedish
       And 2017/837 is an amending act of the act in Polish
 
-    Example: An act that no version includes yet
+    Example: An act that no version includes at this time
       Given the act 2018/1862 as Cellar has it
       Then no version of the act includes 2021/1133
       But 2021/1133 is an amending act of the act in English
 
   Rule: the-order-of-the-amending-acts · The order of the amending acts
-    The amending acts are in the sequence of their publication in the Official Journal, as the
-    consolidated text lists them. The oldest is first. Two acts of one day are in the sequence of
-    their CELEX numbers. The day from which an act applies does not change its position.
+    The amending acts are in the order of their publication in the Official Journal, as the
+    consolidated text lists them. The oldest is first. Two acts of one day are in the order of their
+    CELEX numbers. The day from which an act applies does not change its position.
 
     Example: An act that applies later than an act with a later day of publication
       Given the act 2015/1998 as Cellar has it
@@ -58,25 +58,31 @@ Feature: The history of an act
       And 2019/1583 is before 2020/111 in the amending acts of the act in English
       And 2019/1583 is before 2021/255 in the amending acts of the act in English
 
+    Example: Two acts that the Official Journal published on one day
+      Given the act 2018/2019 as Cellar has it
+      Then the Official Journal published 2025/1088 on 3 June 2025
+      And the Official Journal published 2025/1091 on 3 June 2025
+      And 2025/1088 is before 2025/1091 in the amending acts of the act in English
+
   Rule: the-changes-of-an-amending-act · The changes of an amending act, in the order of the text
     The changes of an amending act are its amendments that change the words in the language. They
-    are in the order of the latest text that the viewer builds: a change has the position of its
-    place in that text. A place that the text does not have has the position of the occurrence
-    that holds it. While the viewer builds no text, the changes are in the order of the data.
+    are in the order of the latest text that the viewer makes: a change has the position of its
+    place in that text. A place that the text does not have has the position of the occurrence that
+    holds it. While the viewer makes no text, the changes are in the order of the data.
 
     Example: The changes in the order of the text
       Given the act 2015/1998 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then the latest text that the viewer builds is the text of 1 October 2026
+      And the viewer makes its texts where the converter has a sample
+      Then the latest text that the viewer makes is the text of 1 October 2026
       And 2017/815 has 62 changes, and the first three, in the order of the text, are at:
         | annex point 1.0.3              |
         | annex point 1.1.3.1            |
         | annex point 1.2.6.2 paragraph 2 |
 
-    Example: Places that the latest text does not have stand where the occurrence that holds them is
+    Example: Places that the latest text does not have are where the occurrence that holds them is
       Given the act 2015/1998 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then in the order of the text, these changes of 2017/815 follow one another:
+      And the viewer makes its texts where the converter has a sample
+      Then in the order of the text, these changes of 2017/815 come one after the other:
         | annex point 6.4.1.6 paragraph 2 |
         | annex point 6.5.4                |
         | annex point 6.5.6                |
@@ -89,7 +95,7 @@ Feature: The history of an act
       Then 2017/837 has no changes in English
       But 2017/837 has changes in Polish
 
-    Example: While the viewer builds no text
+    Example: While the viewer makes no text
       Given the act 2015/1998 as Cellar has it
       Then 2017/815 has 62 changes, and the first three, in the order of the data, are at:
         | annex point 6.8.3.6 |
@@ -98,8 +104,8 @@ Feature: The history of an act
 
   Rule: the-corrigenda-of-an-act · The corrigenda of an act
     A corrigendum belongs to the act that it corrects: the act itself, or an amending act. A
-    corrigendum is in only the languages that it corrects. So a corrigendum whose publication has
-    no title in the language does not count.
+    corrigendum is in only the languages that it corrects. So a corrigendum does not count if its
+    publication has no title in the language.
 
     Example: A corrigendum of the act itself
       Given the act 767/2008 as Cellar has it
@@ -110,7 +116,7 @@ Feature: The history of an act
       Given the act 767/2008 as Cellar has it
       Then the corrigenda of 2024/1356 in English are Corrigendum 1 to 2024/1356
 
-    Example: A corrigendum that corrects only another language
+    Example: A corrigendum that corrects only a different language
       Given the act 2015/1998 as Cellar has it
       Then the corrigenda of 2017/815 in English are none
       But the corrigenda of 2017/815 in German are Corrigendum 1 to 2017/815
@@ -147,17 +153,17 @@ Feature: The history of an act
       Then no texts show the changes of 2021/1133
 
   Rule: the-occurrences-of-a-change · The occurrences of a change
-    The occurrences of a change are those of the later text, if it has the place itself. If
-    neither text has the place itself, they are the occurrences that the place is in.
+    The occurrences of a change are those of the later text, if it has the place itself. If none of
+    the two texts has the place itself, they are the occurrences that the place is in.
 
     Example: The later text has the place
       Given the act 2018/1862 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then the occurrences of the change of 2022/1190 at article 79 paragraph 7 are article 79 paragraph 7 of the later text
 
-    Example: Neither text has the place itself
+    Example: None of the two texts has the place itself
       Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then the changes of 810/2009 show between the texts of 2 September 2008 and of 5 April 2010
       And the occurrences of the change of 810/2009 at article 9.4 are article 9 point 4 of the later text
 
@@ -180,6 +186,8 @@ Feature: The history of an act
       Given the act 2018/1862 as Cellar has it
       Then the other acts of the first version with 2022/1190 are none
 
+  # Reason: an act that replaced or inserted an occurrence whole gave the wording of all that is in
+  # that occurrence.
   @revision-4
   Rule: the-history-of-a-provision · The acts that changed one provision
     A change at the occurrence of the provision is a change of the provision. So is a change at a
@@ -189,17 +197,68 @@ Feature: The history of an act
     if Cellar annotates no change of it there. The newest act is first.
 
     The tags of the occurrence are the tags that a comparison gives it. An occurrence without tags
-    of its own takes the tags on the nearest occurrence around it that an act replaced or inserted
-    whole. That act gave the wording of all that is in that occurrence.
+    of its own gets the tags on the nearest occurrence around it that an act replaced or inserted
+    whole.
 
+    Example: The changes of a provision and of the occurrence that holds it
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 12 October 2025, the acts that changed article 6 paragraph 2 are, newest first, 2024/1356, 2021/1152, 2021/1134, 2019/817
+      And 2021/1134 changed it at article 6
+      And 2021/1152 changed it at article 6 paragraph 2
+
+    Example: A change in the provision is not in its history
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 12 October 2025, 2021/1152 did not change article 6
+
+    Example: A change at a part that the text does not number
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 12 October 2025, the acts that changed article 9 are, newest first, 810/2009
+      And 810/2009 changed it at article 9.4
+
+    Example: An act that the text tags the provision with
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 12 October 2025, the acts that changed article 10 paragraph 1 point (k) include 2017/2226
+      And the text tags it with 2017/2226, which Cellar names no change of there
+
+    Example: A provision without tags gets the tag of the chapter that an act inserted whole
+      Given the act Directive 2013/36 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 11 January 2026 tags title III chapter 3 with Directive 2024/1619
+      And in the text of 11 January 2026, the acts that changed article 27a include Directive 2024/1619
+      And the text tags it with Directive 2024/1619, which Cellar names no change of there
+
+  Rule: a-deletion-in-a-provision · A deletion in a provision
     Words that an act deleted in the provision are a change of the provision. A provision that an
     act deleted, and that the text keeps, is not a part of the provision around it. Its act did not
-    change a provision with the same number. This is also true where Cellar names the change of
-    that act at that number.
+    change a provision with the same number. This also applies where Cellar names the change of that
+    act at that number.
 
-    A deleted provision that the text keeps has a history of its own. A change that Cellar
-    annotates at its number is in the history of the deleted provision if one of these conditions
-    is true:
+    Example: Words that an act deleted in the provision
+      Given the act Directive 2013/36 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 11 January 2026 tags article 18 point (e) with Directive 2024/1619
+      And in the text of 11 January 2026, the acts that changed article 18 point (e) include Directive 2024/1619
+      And the text tags it with Directive 2024/1619, which Cellar names no change of there
+
+    Example: Words that an act deleted in the provision, where Cellar also names the change
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 12 October 2025 tags article 19 paragraph 2 point (c) with 810/2009
+      And in the text of 12 October 2025, the acts that changed article 19 paragraph 2 point (c) include 810/2009
+
+    Example: A deleted provision that the text keeps is not a part of the provision around it
+      Given the act 2018/1862 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 1 August 2022 keeps article 48 paragraph 9, deleted by 2022/1190
+      And in the text of 1 August 2022, 2022/1190 did not change article 48
+
+  Rule: the-history-of-a-deleted-provision · The history of a deleted provision that the text keeps
+    A deleted provision that the text keeps has a history of its own. A change that Cellar annotates
+    at its number is in the history of the deleted provision if one of these conditions is correct:
     - The text has only the deleted provision at that number.
     - The act of the change deleted the provision.
     Each other change at that number is in the history of the provision of the text. Thus a change
@@ -207,62 +266,9 @@ Feature: The history of an act
     provision. Cellar can annotate no change of that act at the deleted provision. Then the change
     of that act at the provision that holds it gives the day of the deletion.
 
-    The title of the act also has a history. It is each change that Cellar annotates at the title
-    of the act, and each act that the text tags in the title.
-
-    Example: The changes of a provision and of the occurrence that holds it
-      Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then in the text of 12 October 2025, the acts that changed article 6 paragraph 2 are, newest first, 2024/1356, 2021/1152, 2021/1134, 2019/817
-      And 2021/1134 changed it at article 6
-      And 2021/1152 changed it at article 6 paragraph 2
-
-    Example: A change in the provision is not in its history
-      Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then in the text of 12 October 2025, 2021/1152 did not change article 6
-
-    Example: A change at a part that the text does not number
-      Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then in the text of 12 October 2025, the acts that changed article 9 are, newest first, 810/2009
-      And 810/2009 changed it at article 9.4
-
-    Example: An act that the text tags the provision with
-      Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then in the text of 12 October 2025, the acts that changed article 10 paragraph 1 point (k) include 2017/2226
-      And the text tags it with 2017/2226, which Cellar names no change of there
-
-    Example: A provision without tags takes the tag of the chapter that an act inserted whole
-      Given the act Directive 2013/36 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then the text of 11 January 2026 tags title III chapter 3 with Directive 2024/1619
-      And in the text of 11 January 2026, the acts that changed article 27a include Directive 2024/1619
-      And the text tags it with Directive 2024/1619, which Cellar names no change of there
-
-    Example: Words that an act deleted in the provision
-      Given the act Directive 2013/36 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then the text of 11 January 2026 tags article 18 point (e) with Directive 2024/1619
-      And in the text of 11 January 2026, the acts that changed article 18 point (e) include Directive 2024/1619
-      And the text tags it with Directive 2024/1619, which Cellar names no change of there
-
-    Example: Words that an act deleted in the provision, where Cellar also names the change
-      Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then the text of 12 October 2025 tags article 19 paragraph 2 point (c) with 810/2009
-      And in the text of 12 October 2025, the acts that changed article 19 paragraph 2 point (c) include 810/2009
-
-    Example: A deleted provision that the text keeps is not a part of the provision around it
-      Given the act 2018/1862 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
-      Then the text of 1 August 2022 keeps article 48 paragraph 9, deleted by 2022/1190
-      And in the text of 1 August 2022, 2022/1190 did not change article 48
-
     Example: A deleted provision and a live provision with the same number
       Given the act 2015/1998 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then the text of 22 March 2026 keeps annex point 6.1.3, deleted by 2019/103
       And Cellar names a change of 2019/103 at annex point 6.1.3
       And in the text of 22 March 2026, the acts that changed annex point 6.1.3 are, newest first, 2022/1174
@@ -272,7 +278,7 @@ Feature: The history of an act
 
     Example: A deleted article that the text keeps, and no article with its number
       Given the act 2018/2019 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then the text of 23 June 2025 keeps article 2, deleted by 2019/2072
       And the text of 23 June 2025 has only the deleted article 2
       And in the text of 23 June 2025, the acts that changed the deleted article 2 are, newest first, 2019/2072
@@ -280,23 +286,27 @@ Feature: The history of an act
 
     Example: A deleted provision with no change of its act at it
       Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then the text of 12 October 2025 keeps article 4 point 1 point (b), deleted by 810/2009
       And in the text of 12 October 2025, the acts that changed the deleted article 4 point 1 point (b) are, newest first, 810/2009
       And the text tags it with 810/2009, which deleted it, and Cellar names no change of that act there
       And the deletion applies from 5 April 2010, the day of the change of 810/2009 at article 4.1
 
+  Rule: the-history-of-the-title · The history of the title of an act
+    The title of the act has a history. It is each change that Cellar annotates at the title
+    of the act, and each act that the text tags in the title.
+
     Example: The title of the act
       Given the act Directive 2013/36 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then the text of 11 January 2026 tags the title of the act with Directive 2019/2034
       And in the text of 11 January 2026, the acts that changed the title of the act are, newest first, Directive 2019/2034
       And Directive 2019/2034 changed it at title
 
   @revision-2
   Rule: a-provision-the-data-names-no-act-for · A provision that the data names no act for
-    It is an occurrence that the act as published does not have, and that the data says nothing
-    of. The data says nothing of an occurrence if both conditions are true:
+    It is an occurrence that the act as published does not have, and that the data says nothing of.
+    The data says nothing of an occurrence if the two conditions are correct:
     - The text tags no act at the occurrence, at an occurrence that holds it, or at an occurrence
       in it.
     - Cellar annotates no change at these occurrences.
@@ -304,23 +314,23 @@ Feature: The history of an act
     A deleted provision that the text keeps in the occurrence is an occurrence in it. The text tags
     it with the act that deleted it.
 
-    Only the outer occurrence counts. The viewer gives the first version whose text has it. If the
-    viewer did not build the text of the act as published, no occurrence counts.
+    Only the outer occurrence counts. The viewer gives the first version that has it in its text. If
+    the viewer did not make the text of the act as published, no occurrence counts.
 
     Example: Two articles that the data names no act for
       Given the act 2018/1862 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then in the text of 1 August 2022, the data names no act for article 37a and article 37b
       And the first text with article 37a is the text of 1 August 2022
 
     Example: Without the text of the act as published
       Given the act 2018/1862 as Cellar has it
-      And the viewer builds its texts where the converter has a sample, except the text of 27 December 2018
+      And the viewer makes its texts where the converter has a sample, but not the text of 27 December 2018
       Then in the text of 1 August 2022, the data names an act for each occurrence
 
     Example: A deleted provision that the text keeps
       Given the act 2015/1998 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then the text of 15 March 2021 keeps annex point 6.8.5.5, deleted by 2021/255
       And in the text of 15 March 2021, the data names an act for annex point 6.8.5.5
 
@@ -345,7 +355,7 @@ Feature: The history of an act
 
     Example: The acts between two days that changed one provision
       Given the act 767/2008 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then of the amending acts between 29 December 2017 and 12 June 2026, those that changed article 6 paragraph 2 in the text of 12 October 2025 are 2024/1356, 2021/1152, 2021/1134, 2019/817
 
   Rule: the-days-of-change · The days on which an amending act changes the act
@@ -380,8 +390,8 @@ Feature: The history of an act
 
   @revision-2
   Rule: cellars-amendments-that-count · Which of Cellar's amendments count
-    A sidenote reads only some of Cellar's amendments. An amendment counts if both conditions are
-    true:
+    A sidenote reads only some of Cellar's amendments. An amendment counts if the two conditions are
+    correct:
     - An act between the two texts made the amendment.
     - The amendment changes the text in the language of the page.
 
@@ -395,7 +405,7 @@ Feature: The history of an act
 
     Background:
       Given the act 2015/1998 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
 
     Example: The amendments of the acts between the two texts
       Given the two texts of 2 July 2020 and of 15 March 2021
@@ -416,6 +426,6 @@ Feature: The history of an act
       Given the two texts of 29 February 2016 and of 1 January 2026
       Then the viewer finds Cellar's repeals of 2017/815 at annex point 6.5.5 and annex point 6.5.6 on the earlier text
 
-    Example: A repeal of a point that the earlier text does not have yet
+    Example: A repeal of a point that the earlier text does not have at this time
       Given the two texts of 15 November 2015 and of 15 March 2021
       Then the viewer finds Cellar's repeal of 2021/255 at annex point 6.8.5.5 in point 6.8.5.5 of the later text

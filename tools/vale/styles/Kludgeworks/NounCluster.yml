@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+extends: sequence
+message: "'%s' is a cluster of more than three nouns (STE 2.1). Divide it with a preposition or a hyphen."
+level: error
+tokens:
+  - tag: NN|NNS
+  - tag: NN|NNS
+  - tag: NN|NNS
+  - tag: NN|NNS

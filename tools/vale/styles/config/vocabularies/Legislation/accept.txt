@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: MIT
+# The words that Vale accepts in the texts of this project: OpenSte.Vocabulary does not report them.
+# The terms of the law, of the data and of the viewer
+(?i)act
+(?i)article
+(?i)amendment
+(?i)comparison
+(?i)application
+(?i)original
+(?i)place
+(?i)state
+(?i)insert
+(?i)later
+(?i)whole
+(?i)space
+(?i)file
+(?i)form
+(?i)ready
+(?i)failed
+(?i)failure
+(?i)search
+(?i)outline
+(?i)view
+(?i)attachment
+(?i)validity
+(?i)authentic
+(?i)blank
+(?i)feature
+(?i)addition
+(?i)note
+(?i)annotation
+(?i)reading
+(?i)anchor
+(?i)design
+(?i)mix
+(?i)preparation
+(?i)reason
+(?i)last
+(?i)next
+(?i)may
+(?i)case
+(?i)block
+(?i)regulation
+(?i)position
+(?i)adopt
+(?i)previous
+(?i)match
+(?i)current
+(?i)exception
+(?i)convert
+(?i)request
+# Not reworded yet
+(?i)kind
+(?i)up to
+(?i)once
+(?i)further
+(?i)any
+(?i)attempt
+(?i)collapse
+(?i)leave
+(?i)finish
+(?i)build
+(?i)subject

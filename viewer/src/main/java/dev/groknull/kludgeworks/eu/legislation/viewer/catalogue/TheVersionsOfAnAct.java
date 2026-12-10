@@ -92,9 +92,7 @@ public final class TheVersionsOfAnAct {
    * @param language the language of the reader
    * @return the versions in {@code language}, in the same order. Empty if no version is in it.
    */
-  @BusinessRule(
-      group = RuleGroup.THE_VERSIONS_OF_AN_ACT,
-      name = "no-other-language-takes-its-place")
+  @BusinessRule(group = RuleGroup.THE_VERSIONS_OF_AN_ACT, name = "no-other-language-replaces-it")
   public static List<Version> inALanguage(List<Version> versions, Language language) {
     return versions.stream().filter(v -> v.languages().contains(language)).toList();
   }

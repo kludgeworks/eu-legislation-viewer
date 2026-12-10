@@ -36,10 +36,7 @@ final class Tags {
    * the cells and the rows of a table that differs have their own tags ({@link
    * WhoMadeAChange#tagsOfACell}).
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "amendments-around-and-inside",
-      revision = 3)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-line-of-an-occurrence")
   static List<Difference.Tag> of(
       Occurrence occurrence, Occurrences occurrences, boolean outsideTables) {
     var found =

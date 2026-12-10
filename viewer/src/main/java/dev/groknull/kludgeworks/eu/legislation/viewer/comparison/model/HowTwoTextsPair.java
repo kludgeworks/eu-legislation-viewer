@@ -189,7 +189,7 @@ final class HowTwoTextsPair {
    * @param siblings the occurrences in two occurrences that pair
    * @param renumbered the pairs of the renumbered occurrences among them
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "place-among-siblings", revision = 3)
+  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "siblings-pair-by-place", revision = 3)
   static List<Pair> placeAmongSiblings(Siblings siblings, List<Pair> renumbered) {
     var taken = new HashSet<String>();
     for (var pair : renumbered) {

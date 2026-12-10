@@ -15,8 +15,8 @@ Feature: When an act applies
 
   Rule: a-placeholder-is-no-day · A placeholder for a day is no day
     Cellar writes a day that it does not know as a placeholder: a day before 1900, for example
-    1 January 1001. A placeholder is no day. The clause of the date still tells which provision
-    sets the day.
+    1 January 1001. A placeholder is no day. The clause of the date tells which provision sets
+    the day.
 
     Example: A placeholder for the date of application
       Given the act 2015/1998 as Cellar has it
@@ -35,9 +35,6 @@ Feature: When an act applies
 
     Cellar's comment on the date can start with the type and one more code. For example, the type
     is MA/PART and the comment starts with MA/PROV: the part applies provisionally from the day.
-
-    Cellar gives the days of transposition of a directive in a different way
-    (a-day-the-member-states-apply-a-directive).
 
     Example: The entry into force and the application
       Given the act 2016/679 as Cellar has it
@@ -131,7 +128,7 @@ Feature: When an act applies
   Rule: date-for-a-part · A date for a part does not move the whole act
     A date for a part is an exception for that part only. The whole act applies from its own date.
 
-    Example: An act whose points apply later than its entry into force
+    Example: An act with points that apply later than its entry into force
       Given the act 2015/1998 as Cellar has it
       Then 2021/255 has a date for a part on 1 July 2021
       And 2021/255 applies from 11 March 2021
@@ -144,8 +141,8 @@ Feature: When an act applies
   @revision-2
   Rule: a-day-the-act-can-apply-from · A provision applies only from a day that the act can apply from
     The act can apply from a day if the day is one of the dates of the act. The entry into force
-    alone does not count if the whole act applies from another day, or from a day that Cellar does
-    not give.
+    alone does not count if the whole act applies from a different day. It also does not count if
+    the whole act applies from a day that Cellar does not give.
 
     The entry into force counts if the act applies provisionally in part. The provisions that do
     not apply provisionally apply from the entry into force.
@@ -156,7 +153,7 @@ Feature: When an act applies
       And a provision of 2021/255 can apply from 11 March 2021
       But a provision of 2021/255 cannot apply from 1 January 2022
 
-    Example: Only the entry into force, and the whole act applies from another day
+    Example: Only the entry into force, and the whole act applies from a different day
       Given the act 2015/1998 as Cellar has it
       Then 2015/1998 enters into force on 15 November 2015
       And 2015/1998 applies from 1 February 2016
@@ -171,6 +168,12 @@ Feature: When an act applies
       Given the act 22002A1230(01) as Cellar has it
       Then 22005A0210(01) enters into force on 1 November 2005
       And a provision of 22005A0210(01) can apply from 1 November 2005
+
+    Example: A provision that does not apply provisionally, from the entry into force
+      Given the act 22002A1230(01) as Cellar has it
+      Then 22005A0210(01) enters into force on 1 November 2005
+      And Cellar gives 1 November 2005 for the change of 22005A0210(01) at annex VII part A
+      And on 1 November 2005, the change of 22005A0210(01) at annex VII part A applies
 
   Rule: a-day-the-member-states-apply-a-directive · The days of transposition that are dates of the directive
     Cellar gives the days of transposition of a directive with a code that tells what the Member
@@ -213,9 +216,8 @@ Feature: When an act applies
     - A later act amends them.
     - A later act sets a day that a clause of the act leaves to it.
 
-    The date names that later act. Cellar names the two in
-    the same way. A later act that amends the act of the date amended the date. A later act that
-    does not amend it set the day.
+    The date names that later act. Cellar names the one as it names the other. A later act that
+    amends the act of the date amended the date. A later act that does not amend it set the day.
 
     Example: A date for a part that a later act amended
       Given the act 2015/1998 as Cellar has it
@@ -233,21 +235,25 @@ Feature: When an act applies
 
   @revision-2
   Rule: date-from-the-act · The date is the act's
-    The date of a change comes from the dates of the act that made it. It never comes from the
-    date of the text that first has the change. The first of these cases that is true for the act
-    gives the date:
+    The date of a change comes from the dates of the act that made it. It does not come from the
+    date of the text that first has the change. The rule which-date-of-the-act tells which date of
+    the act it is. If Cellar has no dates of the act, nothing tells from when the change applies.
+
+    Example: A day of application before the text that has the change
+      Given the act 2015/1998 as Cellar has it
+      Then a change of 2017/815 applies from 1 June 2017
+
+  Rule: which-date-of-the-act · Which date of the act a change has
+    The first of these cases that applies to the act gives the date of a change:
     1. Cellar has no day for the act's application. A clause of the act sets the day.
-    2. The only date of the act is its entry into force. The act applies from that day. A
-       directive is only in force from that day. The data does not say from when it applies: the
-       Member States apply it through their own measures.
+    2. The only date of the act is its entry into force. The act applies from that day. For a
+       directive, see a-directive-with-only-its-entry-into-force.
     3. The place of the change has one day for the change, and the act can apply from that day
        (a-day-the-act-can-apply-from). The change applies from that day.
     4. The act has one day of application, and that day is for the whole act. The change applies
        from that day.
-    5. No other case is true. The act applies from more than one day: each day from which a part
+    5. No other case applies. The act applies from more than one day: each day from which a part
        of it applies.
-
-    If Cellar has no dates of the act, nothing tells from when the change applies.
 
     Example: Case 1: a clause sets the day
       Given the act 2015/1998 as Cellar has it
@@ -257,16 +263,12 @@ Feature: When an act applies
       Given the act 2015/1998 as Cellar has it
       Then a change of 2019/1583 applies from 31 December 2021, its entry into force
 
-    Example: Case 2: a directive that has only its entry into force
-      Given the act Directive 1976/207 as Cellar has it
-      Then a change of Directive 2002/73 is in force from 5 October 2002, and the data does not say from when it applies
-
     Example: Case 3: Cellar's day at the place is a day that the act can apply from
       Given the act 2015/1998 as Cellar has it
       And Cellar dates a change of 2026/449 at its place from 1 October 2026
       Then that change applies from 1 October 2026
 
-    Example: Case 4: one day of application, before the text that has the change
+    Example: Case 4: one day of application for the whole act
       Given the act 2015/1998 as Cellar has it
       Then a change of 2017/815 applies from 1 June 2017
 
@@ -278,32 +280,40 @@ Feature: When an act applies
         | 22 March 2026   | its entry into force |
         | 1 October 2026  | a part               |
 
-  Rule: a-date-checked-against-the-text · A date whose publication anchor contradicts Cellar
+  Rule: a-directive-with-only-its-entry-into-force · A directive that has only its entry into force
+    A directive that has only its entry into force as a date is only in force from that day. The
+    data does not say from when it applies: the Member States apply it through their own measures.
+
+    Example: A directive that has only its entry into force
+      Given the act Directive 1976/207 as Cellar has it
+      Then a change of Directive 2002/73 is in force from 5 October 2002, and the data does not say from when it applies
+
+  Rule: a-date-checked-against-the-text · A date with a publication anchor that contradicts Cellar
     When Cellar's stored date disagrees with the Official Journal publication date plus the days
     in Cellar's comment, only the enacted text settles it:
     - If the text agrees with the clause, the date comes from the clause and Journal.
-    - If the text agrees with Cellar's stored date, Cellar's date stands.
-    - If the text names another date or offset, the date comes from the text.
+    - If the text agrees with Cellar's stored date, Cellar's date stays.
+    - If the text names a different date or offset, the date comes from the text.
     - If no rule matches or no text is available, keep Cellar's date and mark it as "not confirmed".
 
     Example: Text agrees with the publication clause
       Given Cellar gives 6 July 2020 for 1 day after publication on 1 July 2020
-      And the enacted text states 1 day after publication
+      And the enacted text gives 1 day after publication
       Then the resolved date is 2 July 2020 from clause_and_journal
 
-    Example: Text agrees with Cellar's stored date over a wrong offset in Cellar's comment
+    Example: Text agrees with Cellar's stored date, and the offset in Cellar's comment is incorrect
       Given Cellar gives 14 June 2018 for 20 days after publication on 13 June 2018
-      And the enacted text states 1 day after publication
+      And the enacted text gives 1 day after publication
       Then the resolved date is 14 June 2018 from cellar
 
-    Example: Text states a fixed retroactive date instead of publication
+    Example: Text gives a fixed retroactive date, not a number of days after publication
       Given Cellar gives 18 February 2017 for 0 days after publication on 1 December 2017
-      And the enacted text states the fixed date 18 February 2017
+      And the enacted text gives the fixed date 18 February 2017
       Then the resolved date is 18 February 2017 from cellar
 
-    Example: Text names a different fixed date than both Cellar and the clause
+    Example: Text names a fixed date that is different from the date of Cellar and of the clause
       Given Cellar gives 6 July 2020 for 1 day after publication on 1 July 2020
-      And the enacted text states the fixed date 3 July 2020
+      And the enacted text gives the fixed date 3 July 2020
       Then the resolved date is 3 July 2020 from text
 
     Example: Text gives no known rule or is unavailable

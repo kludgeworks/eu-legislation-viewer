@@ -17,7 +17,7 @@ Feature: The versions of an act
     the original text starts on its date of document, if that day is before the consolidation. So
     the reader can compare the act as published with the corrected text.
 
-    Example: An act whose first consolidation comes after its entry into force
+    Example: An act with a first consolidation that comes after its entry into force
       Given the act 2015/1998 as Cellar has it
       Then in English, the first version is the original text of 15 November 2015
       And the next version is the consolidation of 29 February 2016
@@ -32,13 +32,12 @@ Feature: The versions of an act
       Then in English, the first version is the original text of 1 January 2021
       And the next version is the consolidation of 1 December 2021
 
-  Rule: no-other-language-takes-its-place · No other language takes the place of a missing language
-    Each language version of an act is authentic by itself. So the text in one language is not the
-    text in another language.
-
+  # Reason: each language version of an act is authentic by itself. So the text in one language is
+  # not the text in another language.
+  Rule: no-other-language-replaces-it · No other language replaces a missing language
     A version is in a language only if Cellar has the Formex of the version in that language. If
     Cellar has no Formex of a version in the language of the reader, the viewer has no text of that
-    version in that language. The viewer does not show the text in another language. In that
+    version in that language. The viewer does not show the text in a different language. In that
     language, the reader goes from the version before it to the version after it.
 
     Example: An act without Irish
@@ -51,13 +50,13 @@ Feature: The versions of an act
       And the next version is the consolidation of 1 March 2015
 
   Rule: today-is-the-day-in-brussels · Today is the day in Brussels
-    The viewer takes today as the date in Brussels: the EU adopts its acts there, and the Official
-    Journal dates them there. So near midnight, today can be another day for the reader.
+    For the viewer, today is the date in Brussels: the EU adopts its acts there, and the Official
+    Journal dates them there. So near midnight, today can be a different day for the reader.
 
-    Example: Just after midnight in Brussels, in winter
+    Example: A short time after midnight in Brussels, in winter
       When the clock shows 23:30 UTC on 31 December 2025
       Then today is 1 January 2026
 
-    Example: Just before midnight in Brussels, in summer
+    Example: A short time before midnight in Brussels, in summer
       When the clock shows 21:59 UTC on 30 June 2026
       Then today is 30 June 2026

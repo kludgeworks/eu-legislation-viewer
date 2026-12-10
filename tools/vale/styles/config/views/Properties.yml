@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# The messages of a bundle, for Vale, which has no format for one: the text after the key of each
+# message. Not the keys and not the comments.
+engine: textfsm
+template: |
+  Value Message (\S.*)
+
+  Start
+    ^\s*# -> Next
+    ^[A-Za-z][\w.]*=${Message} -> Record
+scopes:
+  - name: message
+    expr: Message
+    type: md

@@ -43,10 +43,10 @@ public final class WhoMadeAChange {
   private WhoMadeAChange() {}
 
   /**
-   * A sidenote names only the acts between the two texts: the acts that the texts after the earlier
-   * text include, up to the later text. It does not name an act that the earlier text includes
-   * already. There is one exception: a part of that act applies between the two texts ({@link
-   * #actNamedForAPart}).
+   * A sidenote can name only the acts between the two texts: the acts that the texts after the
+   * earlier text include, to the later text. A tag or an amendment can name an act that the earlier
+   * text includes. The sidenote names that act only for a part of it that starts to apply between
+   * the two texts ({@link #actNamedForAPart}).
    *
    * @param betweenTheTexts whether the act is between the two texts
    * @param namedForAPart whether the act is named for a part that applies between the two texts
@@ -246,7 +246,7 @@ public final class WhoMadeAChange {
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "amendments-around-and-inside",
+      name = "amendments-around-and-in-an-occurrence",
       revision = 3)
   public static List<Amendment> amendmentsAroundAndInside(
       Amended amended,
@@ -562,7 +562,7 @@ public final class WhoMadeAChange {
    * @param table the tags on its table
    * @param occurrence the tags of the occurrence that holds the table
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-a-cell-and-a-row")
   public static List<Difference.Tag> tagsOfACell(
       List<Difference.Tag> cell,
       List<Difference.Tag> row,
@@ -581,7 +581,7 @@ public final class WhoMadeAChange {
    * tagged cells has, where they all have the same. Cells with different tags give the row no tags
    * of its own: each of them has its own line.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-a-cell-and-a-row")
   public static List<Difference.Tag> tagsOfARow(Difference.TableRow row) {
     if (!row.tags().isEmpty()) {
       return row.tags();

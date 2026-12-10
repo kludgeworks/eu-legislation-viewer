@@ -137,3 +137,11 @@ path = "tools/vale/styles/ste/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 amoslives"
 SPDX-License-Identifier = "MIT"
+
+# The words that the OpenSTE wordset v1.01 does not approve (github.com/openste/openste), as a Vale
+# rule, without the terms of this project
+[[annotations]]
+path = "tools/vale/styles/OpenSte/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 openSTE.org"
+SPDX-License-Identifier = "MIT"

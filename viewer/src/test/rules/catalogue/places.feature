@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: MIT
 Feature: Places
   Which occurrences of a text the place of an amendment is, and how a page names the place. Cellar
-  gives the place where an amendment acts, in its own codes: for example, the code for point
-  6.8.1.8 of the annex. The viewer finds the place among the occurrences of a text, by their eIds.
-  The changes are those to the English text. The texts are those that the converter has a sample
-  of.
+  gives the place where an amendment acts, in its own codes: for example, the code for point 6.8.1.8
+  of the annex. The viewer finds the place in the occurrences of a text, by their eIds. The changes
+  are those to the English text. The texts are those that the converter has a sample of.
 
   @revision-2
   Rule: a-place-is-the-occurrences-it-names · A place is the occurrences of the text that it names
@@ -12,12 +11,12 @@ Feature: Places
     not number, such as a subparagraph or a sentence, is in the occurrence that holds it. A range of
     points is each occurrence from the first point to the last.
 
-    The viewer does not guess. A place that finds no occurrence, or that finds several occurrences
-    where it names one, finds none.
+    The viewer does not guess. A place that finds no occurrence, or that finds more than one
+    occurrence where it names one, finds none.
 
     Background:
       Given the act 2015/1998 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
 
     Example: A point that the text has
       Then in the text of 2 July 2020, the change of 2026/449 at annex point 6.8.1.8 is point 6.8.1.8
@@ -28,11 +27,11 @@ Feature: Places
     Example: A range of points
       Then in the text of 29 February 2016, the change of 2025/920 at annex chapter 12 point 12.4.2.3-12.4.2.5 is each occurrence from point 12.4.2.3 to point 12.4.2.5
 
-    Example: A point that the text does not have yet
+    Example: A point that the text does not have at this time
       Then in the text of 29 February 2016, the change of 2026/449 at annex point 6.8.1.8 is no occurrence
 
-    Example: An indent that the text has twice
-      Appendix 8-B has an indent 1 in two lists, so the place names neither.
+    Example: An indent that the text has two times
+      Appendix 8-B has an indent 1 in two lists, so the place names none of the two.
 
       Then in the text of 31 December 2021, the change of 2022/1174 at annex appendix 8-B unnumbered paragraph 2 indent 1 point (b) is no occurrence
 
@@ -48,18 +47,18 @@ Feature: Places
 
     Example: A point that an act inserts, in the text from before the act
       Given the act 2015/1998 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then on 3 June 2017, the reader gets the version of 29 February 2016
       And in the text of 29 February 2016, point 4.1.3 holds the change of 2017/815 at annex point 4.1.3.4
 
     Example: An article that an act inserts after the article of the number alone
       Given the act 2018/1862 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then in the text of 3 August 2021, article 18 holds the change of 2021/1133 at article 18a
 
     Example: A chapter that an act inserts, which no occurrence of the text holds
       Given the act 2018/1862 as Cellar has it
-      And the viewer builds its texts where the converter has a sample
+      And the viewer makes its texts where the converter has a sample
       Then in the text of 3 August 2021, no occurrence holds the change of 2022/1190 at chapter IXa
 
   Rule: a-page-names-a-place-as-eur-lex-does · A page names a place as EUR-Lex does

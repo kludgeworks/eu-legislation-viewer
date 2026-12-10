@@ -267,6 +267,10 @@ public final class WhenAnActApplies {
    * @return when the act applies at the place, or empty if Cellar has no dates of the act
    */
   @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "date-from-the-act", revision = 2)
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "which-date-of-the-act")
+  @BusinessRule(
+      group = RuleGroup.WHEN_AN_ACT_APPLIES,
+      name = "a-directive-with-only-its-entry-into-force")
   public static Optional<Applying> dateFromTheAct(
       List<ActDate> dates, WholeAct whole, Set<LocalDate> canApplyFrom, Set<LocalDate> placeDays) {
     if (dates.isEmpty()) {

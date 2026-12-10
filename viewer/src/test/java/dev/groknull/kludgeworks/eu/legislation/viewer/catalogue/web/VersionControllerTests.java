@@ -120,7 +120,7 @@ class VersionControllerTests {
     assertThat(page.title()).isEqualTo("2015/1998 · the law on 1 Jan 2000");
     assertThat(page.select(".reading-card .asked").text()).isEqualTo("1 January 2000");
     assertThat(page.select("#failure").text())
-        .isEqualTo("2015/1998 didn’t exist yet on 1 January 2000");
+        .isEqualTo("2015/1998 was not in the law on 1 January 2000");
     assertThat(page.select(".failure-panel .choices a").eachText())
         .containsExactly(
             "Read it as it first came into force",

@@ -123,7 +123,7 @@ class ProvisionViewTest {
             .filter(line -> line.act().equals("2017/815"))
             .findFirst()
             .orElseThrow();
-    assertThat(said(oldest.statement())).isEqualTo("Was not in force yet.");
+    assertThat(said(oldest.statement())).isEqualTo("Was not in force.");
     assertThat(oldest.tone()).isEqualTo("not-in-force");
     assertThat(oldest.href()).endsWith("/history/32017R0815?on=2017-05-01");
   }
