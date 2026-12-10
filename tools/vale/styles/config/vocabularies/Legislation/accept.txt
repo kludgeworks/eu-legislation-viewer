@@ -50,6 +50,7 @@
 (?i)convert
 (?i)request
 (?i)close
+(?i)attempt
 # The word of the law for a state before its start: "not yet in force"
 (?i)yet
 # The terms of the API: of a URI template, of the public text, and of plain text
