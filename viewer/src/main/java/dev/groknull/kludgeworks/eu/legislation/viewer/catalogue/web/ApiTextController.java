@@ -179,7 +179,7 @@ class ApiTextController {
                 + asked.version().celex()
                 + " in "
                 + asked.language().english()
-                + " could not be built.");
+                + " could not be made.");
     problem.setProperty("failure", ApiPreparationController.code(failed.failure()));
     problem.setProperty("retryable", failed.failure().retryable());
     problem.setProperty(

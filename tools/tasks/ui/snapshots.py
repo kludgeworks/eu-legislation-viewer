@@ -197,7 +197,7 @@ def settle(page: Page) -> None:
             page.wait_for_timeout(500)
             page.wait_for_function(LOADING, timeout=60_000)
     except TimeoutError:
-        print(f"  {page.url} still loading after a minute; saved as it stands", file=sys.stderr)
+        print(f"  {page.url} still loading after a minute; saved as it is", file=sys.stderr)
 
 
 def save(page: Page, path: Path) -> None:

@@ -107,9 +107,9 @@ Feature: What a comparison covers
 
   @revision-2
   Rule: the-acts-between-two-versions · The acts between two versions
-    The acts between two versions are the acts that the versions after From include, up to and with
-    To (the-acts-a-version-includes). They are in the order of the versions. They include
-    corrigenda.
+    The acts between two versions are the acts that the versions after From include
+    (the-acts-a-version-includes). To is the last of these versions. The acts are in the order of
+    the versions. They include corrigenda.
 
     Example: An act that a version between includes, and a corrigendum
       Given the act 767/2008 as Cellar has it

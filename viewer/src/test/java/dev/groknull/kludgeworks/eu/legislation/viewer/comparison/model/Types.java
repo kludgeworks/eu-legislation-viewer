@@ -129,7 +129,7 @@ public class Types {
   public Attributed shown(Map<String, String> row) {
     return new Attributed(
         difference(
-            Kind.valueOf(cell(row, "kind").toUpperCase(Locale.ROOT)),
+            Kind.valueOf(cell(row, "type").toUpperCase(Locale.ROOT)),
             Integer.parseInt(cell(row, "inserted words")),
             Integer.parseInt(cell(row, "deleted words"))),
         Attributed.Made.by(Attribution.madeBy(Cited.acts(cell(row, "made by")))),

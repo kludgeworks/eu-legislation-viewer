@@ -31,7 +31,7 @@ record Ordering(List<Difference> placed, List<Context> closing) {
 
   /**
    * Returns {@code outermost}, the outermost occurrences of the two texts, compared, as the
-   * differences of the later text. The rule each-occurrence-once tells how each occurrence is
+   * differences of the later text. The rule each-occurrence-one-time tells how each occurrence is
    * placed.
    */
   static Ordering of(List<ComparedOccurrence> outermost) {
@@ -55,7 +55,7 @@ record Ordering(List<Difference> placed, List<Context> closing) {
       for (var node : nodes) {
         var occurrence = node.occurrence();
         var difference = node.difference();
-        var placed = WhatThePageShows.eachOccurrenceOnce(difference != null, node.differs());
+        var placed = WhatThePageShows.eachOccurrenceOneTime(difference != null, node.differs());
         if (placed == Placed.IN_A_FOLD) {
           same.add(Comparer.sibling(occurrence));
           continue;

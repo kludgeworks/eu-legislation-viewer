@@ -21,10 +21,12 @@
   <dt class="name">language</dt>
   <dd class="meaning">The language, by the EU's code. For example, <span class="mono">eng</span>.</dd>
   <dt class="name">amendingAct</dt>
-  <dd class="meaning">The act whose changes the comparison is limited to. Null if it is not limited.</dd>
+  <dd class="meaning">The act to which the comparison is limited. The differences are then those between the first text that
+    includes the act and the text immediately before it. That text is after <span class="mono">from</span> and not after
+    <span class="mono">to</span>. Null if it is not limited.</dd>
   <dt class="name">withoutPreamble</dt>
   <dd class="meaning"><span class="mono">earlier</span> or <span class="mono">later</span>: the text that has no preamble while the
-    other has one. The comparison then does not compare the preambles. Null if both or neither have one.</dd>
+    other has one. The comparison then does not compare the preambles. Null if the two have one or none has one.</dd>
   <dt class="name">amendingActs</dt>
   <dd class="meaning">The amending acts between the two texts, in the order that the texts include them. Corrigenda are not in
     the list, and acts that change only the text in other languages are not. Each has
@@ -32,11 +34,11 @@
     <span class="mono">2019/103</span>, and <span class="mono">journal</span>, its reference in the Official
     Journal, or null.</dd>
   <dt class="name">madeBy</dt>
-  <dd class="meaning">The CELEX number of the one act that made every difference. Null if a difference has no known act, or if
+  <dd class="meaning">The CELEX number of the one act that made each difference. Null if a difference has no known act, or if
     two or more acts made the differences.</dd>
 </dl>
 <p>The differences are in <span class="mono">_embedded.item</span>, in the order of the text. Each has the members of a
-  <a href="#difference">difference</a> except <span class="mono">before</span>, <span class="mono">after</span>,
+  <a href="#difference">difference</a> but not <span class="mono">before</span>, <span class="mono">after</span>,
   <span class="mono">changes</span> and <span class="mono">shown</span>, and a link to the difference,
   <span class="mono">self</span>.</p>
 <h4 class="aspect">Links</h4>

@@ -17,7 +17,7 @@ import org.springframework.http.ProblemDetail;
  */
 enum ProblemType {
   BEFORE_FIRST_VERSION("before-first-version", "Before the first version", HttpStatus.NOT_FOUND),
-  TEXT_FAILED("text-failed", "The text could not be built", HttpStatus.NOT_FOUND);
+  TEXT_FAILED("text-failed", "The text could not be made", HttpStatus.NOT_FOUND);
 
   private final String name;
   private final String title;

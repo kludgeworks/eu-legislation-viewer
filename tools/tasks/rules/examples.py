@@ -29,7 +29,7 @@ from gherkin.parser import Parser
 RULES = "viewer/src/test/rules"
 # Below this, 33 of 34 sentences had no example that shows them (8 December 2026)
 NOT_SHOWN = 0.2
-# Above this, a step with one state in two words ("is in force and does not apply") passes
+# Above this, a step with one state in two words ("is in force and does not apply yet") passes
 MORE_THAN_ONE = 0.8
 SHOWN = "Does at least one of the examples show what sentence {n} of the statement says?"
 ONE_CHECK = "Does step {n} have more than one action or more than one check?"

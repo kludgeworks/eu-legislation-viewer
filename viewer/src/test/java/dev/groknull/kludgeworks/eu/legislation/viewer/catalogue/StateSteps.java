@@ -100,7 +100,8 @@ public class StateSteps {
     standing = ActOverTime.amending(the.act(), act, Language.ENG).stands().on(day);
   }
 
-  @Then("{int} of its changes apply, {int} do not apply and {int} have a state that is not known")
+  @Then(
+      "{int} of its changes apply, {int} do not apply yet and {int} have a state that is not known")
   public void counts(int applies, int notApplying, int notKnown) {
     var stands = standing();
     assertThat(List.of(stands.applies(), stands.notApplying(), stands.notKnown()))

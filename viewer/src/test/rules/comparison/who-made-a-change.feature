@@ -24,9 +24,9 @@ Feature: Who made a change, and from when
 
   @revision-5
   Rule: tags-of-an-occurrence · The tags of an occurrence
-    An occurrence's tags are its own, each once and in order. An occurrence without tags gets the
-    tags on the nearest occurrence around it that an act put in its form whole. That act replaced or
-    inserted the occurrence with all that is in it.
+    An occurrence's tags are its own, each one time and in order. An occurrence without tags gets
+    the tags on the nearest occurrence around it that an act put in its form whole. That act
+    replaced or inserted the occurrence with all that is in it.
 
     The own tags of an occurrence are the tags on it and on its parts that have no number. These
     parts are its words, its paragraphs without a number, its tables, and the words that an act
@@ -45,7 +45,7 @@ Feature: Who made a change, and from when
         | act      | modification | taken from |
         | 2026/449 | replaced     |            |
 
-    Example: A point has more than one tag, each once and in the order in which they are
+    Example: A point has more than one tag, each one time and in the order in which they are
       Given the consolidated version of 2015/1998 of 1 October 2026
       When the reader asks for the tags of point 6.8.3.1
       Then the tags are
@@ -246,7 +246,7 @@ Feature: Who made a change, and from when
     The sidenote can name no act for a difference (no-act-named). It then names the first text
     that has the change, and the acts that this text consolidates. To find this text:
     1. Start at the text of the earlier day.
-    2. Compare each text with the next text, up to the text of the later day.
+    2. Compare each text with the next text. Stop at the text of the later day.
     3. Skip a pair if the viewer did not make its two texts.
     4. Stop at the first pair that has the difference in its comparison. Its later text is the first
        text that has the change.
@@ -434,13 +434,13 @@ Feature: Who made a change, and from when
     "inserted". The last step of a deleted cell or row is "deleted".
 
     Scenario Outline: <case>
-      Given a difference where the later text <kind> the occurrence
+      Given a difference where the later text <type> the occurrence
       And a step by "<by>" with a tag that says <tag>
       When the step is the <position> step of the difference
       Then the modification is <modification>
 
       Examples:
-        | case                                                  | kind     | by            | tag        | position | modification |
+        | case                                                  | type     | by            | tag        | position | modification |
         | The first step of an inserted occurrence              | inserted | an act        | replaced   | first    | inserted     |
         | A later step of an inserted occurrence                | inserted | an act        | replaced   | last     | replaced     |
         | The last step of a deleted occurrence                 | deleted  | an act        | replaced   | last     | deleted      |
@@ -465,13 +465,13 @@ Feature: Who made a change, and from when
     The same applies to a cell and a row of a table. An inserted row is "inserted" and a deleted row
     is "deleted", also in an occurrence that the two texts have.
 
-    Scenario Outline: The later text <kind> the occurrence
-      Given a difference where the later text <kind> the occurrence
+    Scenario Outline: The later text <type> the occurrence
+      Given a difference where the later text <type> the occurrence
       When the data names no act for the difference
       Then the modification is <modification>
 
       Examples:
-        | kind     | modification |
+        | type     | modification |
         | inserted | inserted     |
         | deleted  | deleted      |
         | changed  | amended      |
@@ -481,7 +481,7 @@ Feature: Who made a change, and from when
     act starts to apply. The sidenote names the act for the change if the two conditions are
     correct:
     - The occurrence has the tag of the act.
-    - One of the dates of the act falls after the earlier day, up to and on the later day.
+    - One of the dates of the act is after the earlier day and not after the later day.
 
     The change applies from that date.
 
@@ -524,7 +524,7 @@ Feature: Who made a change, and from when
   # Reason: a consolidated text can still print an occurrence that an act deleted. For example, the
   # texts of 2015/1998 from 2020 to 2021 print points 6.5.5 and 6.5.6, which 2017/815 deleted.
   Rule: act-changes-only-what-the-law-has · An act changes only what the law has
-    An act can change an occurrence only while the law has the occurrence: up to the act that
+    An act can change an occurrence only while the law has the occurrence: until the act that
     deleted it, as Cellar records it. An act that changes the occurrence around a deleted occurrence
     after the deletion did not change the deleted occurrence.
 

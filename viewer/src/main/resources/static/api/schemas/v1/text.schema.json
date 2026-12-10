@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://eu-law.groknull.dev/api/schemas/v1/text.schema.json",
   "title": "The text of a version",
-  "description": "The text of a version of an EU act in one language, in version 1 of the API. A later minor change can add members, so a client ignores the members it does not know.",
+  "description": "The text of a version of an EU act in one language, in version 1 of the API. A later change to version 1 can add members, so a client ignores the members it does not know.",
   "type": "object",
   "properties": {
     "_links": { "$ref": "#/$defs/links" },
-    "version": { "type": "string", "description": "Where the version is among the versions of the act: oj, or the date from which it applies." },
+    "version": { "type": "string", "description": "Where the version is in the versions of the act: oj, or the date from which it applies." },
     "celex": { "type": "string", "description": "The CELEX number of the document that holds the text." },
     "language": { "type": "string", "description": "The language, by the EU's code. For example, eng." },
     "text": { "$ref": "#/$defs/legalText" },
@@ -73,7 +73,7 @@
       "items": { "$ref": "#/$defs/block" }
     },
     "block": {
-      "description": "A thing that stands on its own lines. Its type tells which. A validator checks only the schema of that type: a block can hold blocks, so checking each block against every schema would take time that grows with the depth of the text.",
+      "description": "A thing that is on its own lines. Its type tells which. A validator checks only the schema of that type: a block can hold blocks, so checking each block against each schema would use time that increases with the depth of the text.",
       "required": ["type"],
       "properties": {
         "type": { "enum": ["text", "occurrence", "table", "figure", "quotation", "keptDeletion"] }
@@ -118,7 +118,7 @@
       "properties": {
         "type": { "const": "occurrence" },
         "eId": { "type": "string", "description": "Its identifier in the text. For example, art_3/par_2/pnt_a." },
-        "kind": { "type": "string", "description": "What it is. For example, article or point. The list can grow." },
+        "kind": { "type": "string", "description": "What it is. For example, article or point. The list can become longer." },
         "num": { "type": "string", "description": "Its label as printed. For example, Article 3 or (a)." },
         "heading": { "$ref": "#/$defs/inline" },
         "subheading": { "$ref": "#/$defs/inline" },
@@ -142,20 +142,20 @@
     "row": {
       "type": "object",
       "properties": {
-        "header": { "const": true, "description": "Present if it is a heading row." },
+        "header": { "const": true, "description": "In the answer if it is a heading row." },
         "cells": { "type": "array", "items": { "$ref": "#/$defs/cell" } },
-        "cell": { "type": "string", "description": "Present on an edited row in a comparison, linking it to its table attribution." }
+        "cell": { "type": "string", "description": "In the answer on an edited row in a comparison. It links the row to its table attribution." }
       },
       "required": ["cells"]
     },
     "cell": {
       "type": "object",
       "properties": {
-        "header": { "const": true, "description": "Present if it is a heading cell." },
+        "header": { "const": true, "description": "In the answer if it is a heading cell." },
         "colspan": { "type": "integer", "minimum": 2 },
         "rowspan": { "type": "integer", "minimum": 2 },
         "content": { "$ref": "#/$defs/blocks", "description": "Empty for an empty cell." },
-        "cell": { "type": "string", "description": "Present on an edited cell in a comparison, linking it to its table attribution." }
+        "cell": { "type": "string", "description": "In the answer on an edited cell in a comparison. It links the cell to its table attribution." }
       },
       "required": ["content"]
     },
@@ -173,7 +173,7 @@
       "required": ["type", "file"]
     },
     "images": {
-      "description": "Addresses of the image files of the text or occurrence, keyed by file name. Absent if there are none.",
+      "description": "Addresses of the image files of the text or occurrence. The key of each is its file name. Not in the answer if there are none.",
       "type": "object",
       "additionalProperties": { "$ref": "#/$defs/image" }
     },
@@ -182,13 +182,13 @@
       "type": "object",
       "properties": {
         "preview": { "type": "string", "format": "uri", "description": "Address of the scaled WebP image served by the viewer." },
-        "original": { "type": "string", "format": "uri", "description": "Address of the full-size WebP image served by the viewer." },
+        "original": { "type": "string", "format": "uri", "description": "Address of the full WebP image, not scaled, served by the viewer." },
         "source": { "type": "string", "format": "uri", "description": "Address of the original TIFF item in Cellar." }
       },
       "required": ["preview", "original"]
     },
     "quotation": {
-      "description": "Text that an amending act quotes: the occurrences that it inserts or replaces in another act. It is not law of this act.",
+      "description": "Text that an amending act quotes: the occurrences that it inserts or replaces in a different act. It is not law of this act.",
       "type": "object",
       "properties": {
         "type": { "const": "quotation" },
@@ -198,7 +198,7 @@
       "required": ["type", "eId", "content"]
     },
     "keptDeletion": {
-      "description": "A kept deletion: blocks that an act deleted, which the consolidated version still shows under the tag of that act. They are not in force.",
+      "description": "A kept deletion: blocks that an act deleted, which the consolidated version continues to show with the tag of that act. They are not in force.",
       "type": "object",
       "properties": {
         "type": { "const": "keptDeletion" },
@@ -218,7 +218,7 @@
         "eId": { "type": "string" },
         "marker": { "type": "string" },
         "deletedBy": {
-          "description": "The tags of the acts that deleted it, if it is a footnote of text that an act deleted and the consolidated version keeps. Such a footnote is not in force. It is absent for a footnote in force.",
+          "description": "The tags of the acts that deleted it, if it is a footnote of text that an act deleted and the consolidated version keeps. Such a footnote is not in force. It is not in the answer for a footnote in force.",
           "$ref": "#/$defs/tags"
         },
         "content": { "$ref": "#/$defs/blocks" }

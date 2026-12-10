@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 Feature: Search
   Which act a citation that a reader types in the search names. A citation has the year and the
-  number of an act, in the one order or the other. It can also name the type of act. If the citation
-  names one act, the search goes to that act. If not, the reader gets the list that the search
-  finds.
+  number of an act. The year or the number can be first. It can also name the type of act. If the
+  citation names one act, the search goes to that act. If not, the reader gets the list that the
+  search finds.
 
   Rule: a-citation-goes-to-one-act · A citation goes to an act only if it names one act
     A citation can name the acts that have its two numbers as their year and number, in the one

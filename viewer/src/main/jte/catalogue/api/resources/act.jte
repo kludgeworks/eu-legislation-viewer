@@ -16,7 +16,7 @@
   <dt class="name">dateOfDocument</dt>
   <dd class="meaning">The day on which it was adopted or signed.</dd>
   <dt class="name">inForce</dt>
-  <dd class="meaning">Whether it is in force, as the Publications Office records it.</dd>
+  <dd class="meaning"><span class="mono">true</span> if it is in force, as the Publications Office records it.</dd>
   <dt class="name">endOfValidity</dt>
   <dd class="meaning">The day on which it stops to apply. Null if it has no end.</dd>
 </dl>
@@ -47,7 +47,9 @@
       <dt class="name">language</dt>
       <dd class="meaning">The language. For example, <span class="mono">eng</span>.</dd>
       <dt class="name">amendingAct</dt>
-      <dd class="meaning">Optional. The CELEX number of an act. The comparison then shows only the changes of that act.</dd>
+      <dd class="meaning">Optional. The CELEX number of an act. The comparison then gives the changes between the first text
+        that includes that act and the text immediately before it. That text must be after <span class="mono">from</span>
+        and not after <span class="mono">to</span>. If it is not, the status is <span class="mono">404 Not Found</span>.</dd>
     </dl>
     <p>If <span class="mono">from</span>, <span class="mono">to</span> or <span class="mono">language</span> is missing,
       or <span class="mono">from</span> is after <span class="mono">to</span>, the status is

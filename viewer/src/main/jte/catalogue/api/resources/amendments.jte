@@ -40,9 +40,9 @@
         <span class="mono">taking_effect</span> or <span class="mono">transposition</span>: the day from which the
         Member States apply a directive.</dd>
       <dt class="name">forPart</dt>
-      <dd class="meaning">Whether it is for a part of the act only.</dd>
+      <dd class="meaning"><span class="mono">true</span> if it is for a part of the act only.</dd>
       <dt class="name">provisional</dt>
-      <dd class="meaning">Whether the act applies provisionally from it, before it enters into force. For
+      <dd class="meaning"><span class="mono">true</span> if the act applies provisionally from it, before it enters into force. For
         example, an international agreement that applies from a day that a notice in the Official Journal
         gives.</dd>
       <dt class="name">clause</dt>

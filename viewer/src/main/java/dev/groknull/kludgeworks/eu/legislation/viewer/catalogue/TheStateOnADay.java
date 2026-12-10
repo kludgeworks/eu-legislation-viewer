@@ -307,7 +307,7 @@ public final class TheStateOnADay {
    *
    * @return the days of the state. Empty if the data gives no day from which it can apply.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "in-force-and-does-not-apply")
+  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "does-not-apply-yet")
   public static Optional<Span> doesNotApplyYet(Days days) {
     return days.inForce()
         .filter(_ -> days.first() != null)

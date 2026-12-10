@@ -37,8 +37,8 @@ public final class WhatThePageShows {
    * @param holdsDifferences whether an occurrence in it is a difference
    * @return how the view places the occurrence
    */
-  @BusinessRule(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "each-occurrence-once")
-  public static Placed eachOccurrenceOnce(boolean isADifference, boolean holdsDifferences) {
+  @BusinessRule(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "each-occurrence-one-time")
+  public static Placed eachOccurrenceOneTime(boolean isADifference, boolean holdsDifferences) {
     if (isADifference) {
       return Placed.DIFFERENCE;
     }

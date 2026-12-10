@@ -3,7 +3,7 @@ Feature: When an act applies
   When an act, or a provision of it, applies. These rules read the dates that Cellar types for
   each act: the dates of the act itself, of the acts that its versions include, and of the acts
   that amend it. Each date has these properties:
-  - its kind: the entry into force, the application, or the day from which the Member States apply
+  - its type: the entry into force, the application, or the day from which the Member States apply
     a directive
   - the clause that sets it
 
@@ -24,16 +24,16 @@ Feature: When an act applies
       And a change of 2019/413 applies from a day that Article 3 of 2019/413 sets
 
   @revision-2
-  Rule: the-kind-of-a-date · The type of a date tells its kind
-    The type that Cellar gives a date tells its kind:
+  Rule: the-type-of-a-date · Cellar's code for a date tells its type
+    The code that Cellar gives a date tells its type:
     - EV: the act enters into force on the day.
     - MA: the act applies from the day.
-    - /PART after the type: the date is for a part of the act only.
-    - /PROV after the type: the act applies provisionally from the day, before it enters into
+    - /PART after the code: the date is for a part of the act only.
+    - /PROV after the code: the act applies provisionally from the day, before it enters into
       force. For example, an international agreement can apply provisionally from a day that a
       decision of the Council or a notice in the Official Journal gives.
 
-    Cellar's comment on the date can start with the type and one more code. For example, the type
+    Cellar's comment on the date can start with the code and one more code. For example, the code
     is MA/PART and the comment starts with MA/PROV: the part applies provisionally from the day.
 
     Example: The entry into force and the application

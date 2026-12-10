@@ -196,8 +196,8 @@ public class DifferenceSteps {
   }
 
   @Then(
-      "the Differences view places each occurrence of the later text once, in the order of the"
-          + " text")
+      "the Differences view places each occurrence of the later text one time, in the order of"
+          + " the text")
   public void placedOnce() {
     var occurrences = Occurrences.of(comparing.later());
     var placed = new ArrayList<String>();

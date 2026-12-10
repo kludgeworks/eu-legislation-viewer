@@ -188,13 +188,13 @@ class ReadingCardTest {
             new Line(
                 "2015/1998",
                 null,
-                "was in force and did not apply. It applied from 1 February 2016 · Article 2 of"
+                "was in force and did not apply yet. It applied from 1 February 2016 · Article 2 of"
                     + " 2015/1998."));
     // The tense obeys the day: for the same day as today, the act "is in force".
     assertThat(
             lines(card("2015-11-15", "2015-12-01", LocalDate.of(2015, 12, 1))).getFirst().words())
         .isEqualTo(
-            "is in force and does not apply. It applies from 1 February 2016 · Article 2 of"
+            "is in force and does not apply yet. It applies from 1 February 2016 · Article 2 of"
                 + " 2015/1998.");
     assertThat(card("2015-11-15", "2016-02-01", TODAY).status().size()).isZero();
   }
@@ -231,7 +231,7 @@ class ReadingCardTest {
             new Line(
                 "22026A00184",
                 null,
-                "applies provisionally. It is not in force, and its entry into force is not"
+                "applies provisionally. It is not yet in force, and its entry into force is not"
                     + " known. It applies provisionally from 1 May 2026 · Article 23.3.2 of"
                     + " 22026A00184. 22026X00868 set the day."));
   }

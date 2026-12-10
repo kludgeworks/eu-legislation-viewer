@@ -73,7 +73,7 @@
       is null. It has:</p>
     <dl class="api-members">
       <dt class="name">state</dt>
-      <dd class="meaning"><span class="mono">not_in_force</span>: the act is not in force yet.
+      <dd class="meaning"><span class="mono">not_in_force</span>: the act is not yet in force.
         <span class="mono">not_applying</span>: the act is in force, and it does not apply yet.
         <span class="mono">in_part</span>: the act applies in part.
         <span class="mono">applies</span>: the act applies.
@@ -82,7 +82,7 @@
         <span class="mono">no_longer_in_force</span>: the act is no longer in force.
         <span class="mono">not_known</span>: the data does not tell the state.</dd>
       <dt class="name">entryIntoForce</dt>
-      <dd class="meaning">The entry into force, for an act that is not in force yet.</dd>
+      <dd class="meaning">The entry into force, for an act that is not yet in force.</dd>
       <dt class="name">appliesFrom</dt>
       <dd class="meaning">The day from which the act applies, if it applies from one day.</dd>
       <dt class="name">appliesInFullFrom</dt>
@@ -103,7 +103,7 @@
   <dd class="meaning">The provisions that set a day from which the act applies, where the data does not give the day.</dd>
   <dt class="name">amendingActs</dt>
   <dd class="meaning">
-    <p>Each amending act, oldest first, as it stands on the day. Each has the members of <span class="mono">act</span>
+    <p>Each amending act, oldest first, in its state on the day. Each has the members of <span class="mono">act</span>
       above, and:</p>
     <dl class="api-members">
       <dt class="name">state</dt>
@@ -126,7 +126,7 @@
     </dl>
   </dd>
   <dt class="name">between</dt>
-  <dd class="meaning">For two days: whether the act has a text on the first day, <span class="mono">textOnTheFirstDay</span>, and
+  <dd class="meaning">For two days: <span class="mono">textOnTheFirstDay</span>, <span class="mono">true</span> if the act has a text on the first day, and
     the CELEX numbers of the amending acts between the days, <span class="mono">amendingActs</span>. Null for one
     day.</dd>
   <dt class="name">corrigenda</dt>
@@ -147,10 +147,10 @@
 @template.site.apiExample(example = examples.of("act/history-on"))
 <h4 class="aspect">The history of two days</h4>
 <p>The same members as the history on a day, for two days in their order. The <span class="mono">state</span> is
-  null. The amending acts are as they stand on the second day.</p>
+  null. The amending acts are in their state on the second day.</p>
 @template.site.apiExample(example = examples.of("act/history-between"))
 <h4 class="aspect">One amending act in the history on a day</h4>
-<p>How one amending act stands on the day, and each of its changes to the text in the language with its state. It
+<p>The state of one amending act on the day, and each of its changes to the text in the language with its state. It
   links to the history on the day, <span class="mono">up</span>. It gives each fact that the page of the amending
   act shows. An act that does not amend the act in the language answers 404.</p>
 <dl class="api-members">
@@ -164,7 +164,7 @@
   <dt class="name">state, applies, notApplying, notKnown, applying</dt>
   <dd class="meaning">As the members of an amending act in the history on a day.</dd>
   <dt class="name">inTheOrderOfTheText</dt>
-  <dd class="meaning">Whether the changes are in the order of the text. They are in the order of the data while no text of the act
+  <dd class="meaning"><span class="mono">true</span> if the changes are in the order of the text. They are in the order of the data while no text of the act
     is prepared.</dd>
   <dt class="name">wording</dt>
   <dd class="meaning">The two texts that show the wording of the changes: <span class="mono">from</span>, the date of the version
@@ -226,7 +226,7 @@
   <dt class="name">provision</dt>
   <dd class="meaning">The path of the provision.</dd>
   <dt class="name">text</dt>
-  <dd class="meaning">The date of the version whose text has the provision.</dd>
+  <dd class="meaning">The date of the version that has the provision in its text.</dd>
   <dt class="name">name</dt>
   <dd class="meaning">The provision, as a change of it names it. For example, <span class="mono">article 6 paragraph 2</span>.
     Null if no change names it.</dd>
@@ -250,7 +250,7 @@
     of that act at it, newest first. The tag of the kept deletion names the act. Each has <span class="mono">act</span>,
     <span class="mono">appliesFrom</span>, <span class="mono">state</span> and <span class="mono">applying</span>, as a
     change has them. The day is from the change of the act at the provision that holds the deleted provision. Empty
-    for any other provision.</dd>
+    for each other provision.</dd>
   <dt class="name">tagged</dt>
   <dd class="meaning">Each act that the text tags the provision with, and that has no change in
     <span class="mono">changes</span>, newest first. The data does not say what it did. Each has the members of a
