@@ -51,13 +51,13 @@ import tools.jackson.databind.json.JsonMapper;
  * Tests the links of an act whose CELEX number has a {@code /}, as a client gets them from Tomcat,
  * which gives the {@code /} as {@code %2F} in the address. A test with {@code @WebMvcTest} cannot
  * show this: its request has no Tomcat, which gives the servlet path that the links are built from.
- * The act is the Treaty on European Union, with the catalogue mocked.
+ * The act is the document C/2025/03118 of the OJ C series, with the catalogue mocked.
  */
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = "server.address=127.0.0.1")
 class ApiSlashCelexControllerTests {
-  private static final ActIdentifier TREATY = new ActIdentifier("12012M/TXT");
+  private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
 
   /** The controller of the act, its assemblers and the server. */
   @SpringBootConfiguration
@@ -87,17 +87,17 @@ class ApiSlashCelexControllerTests {
   @MockitoBean Images images;
 
   @BeforeEach
-  void findTheTreaty() {
+  void findTheAct() {
     when(acts.find(any(ActIdentifier.class))).thenReturn(Optional.empty());
-    var treaty = treaty();
-    when(acts.find(TREATY)).thenReturn(Optional.of(treaty));
+    var act = slashed();
+    when(acts.find(SLASHED)).thenReturn(Optional.of(act));
     var stored = new TextId(7);
     var states = new LinkedHashMap<Version, Text>();
-    states.put(treaty.timeline().versions().get(1), new Text.Ready(stored));
-    when(texts.prepare(treaty, Language.ENG))
+    states.put(act.timeline().versions().get(1), new Text.Ready(stored));
+    when(texts.prepare(act, Language.ENG))
         .thenReturn(
             new Preparation(
-                TREATY,
+                SLASHED,
                 Language.ENG,
                 Instant.parse("2021-06-01T08:00:00Z"),
                 null,
@@ -115,7 +115,7 @@ class ApiSlashCelexControllerTests {
 
   @Test
   void linksTheActInOneSegmentWithTheSlashEncodedOnce() {
-    var base = "http://127.0.0.1:" + port + "/api/acts/12012M%2FTXT";
+    var base = "http://127.0.0.1:" + port + "/api/acts/C%2F2025%2F03118";
     var http = RestClient.create();
 
     var act = get(http, base);
@@ -133,7 +133,7 @@ class ApiSlashCelexControllerTests {
 
   @Test
   void linksTheTextOfAVersionWithTheSlashEncodedOnce() {
-    var version = "http://127.0.0.1:" + port + "/api/acts/12012M%2FTXT/versions/2021-03-15";
+    var version = "http://127.0.0.1:" + port + "/api/acts/C%2F2025%2F03118/versions/2021-03-15";
     var address = version + "/texts/eng";
     var http = RestClient.create();
 
@@ -155,10 +155,10 @@ class ApiSlashCelexControllerTests {
     return JsonMapper.shared().readTree(body);
   }
 
-  private static Act treaty() {
+  private static Act slashed() {
     var act = OneActCellar.ACT;
     return new Act(
-        TREATY,
+        SLASHED,
         null,
         act.type(),
         act.titles(),
@@ -167,7 +167,7 @@ class ApiSlashCelexControllerTests {
         act.endOfValidity(),
         List.of(),
         act.timeline(),
-        new ActDates(TREATY, act.dates().own(), act.dates().amending()),
+        new ActDates(SLASHED, act.dates().own(), act.dates().amending()),
         act.amendments(),
         act.publications());
   }

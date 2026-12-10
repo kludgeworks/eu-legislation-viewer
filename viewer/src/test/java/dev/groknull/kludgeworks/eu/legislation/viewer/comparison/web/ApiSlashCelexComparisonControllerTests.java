@@ -59,13 +59,14 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Tests the links of a comparison of an act whose CELEX number has a {@code /}, as a client gets
  * them from Tomcat. See {@code ApiSlashCelexControllerTests} of the catalogue for why this needs a
- * server. The act is the Treaty on European Union, with the catalogue and the content mocked.
+ * server. The act is the document C/2025/03118 of the OJ C series, with the catalogue and the
+ * content mocked.
  */
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = "server.address=127.0.0.1")
 class ApiSlashCelexComparisonControllerTests {
-  private static final ActIdentifier TREATY = new ActIdentifier("12012M/TXT");
+  private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
   private static final TextId EARLIER = new TextId(1);
   private static final TextId LATER = new TextId(2);
 
@@ -102,9 +103,9 @@ class ApiSlashCelexComparisonControllerTests {
   @MockitoBean Histories histories;
 
   @BeforeEach
-  void compareTheTreaty() {
-    var treaty = treaty();
-    var versions = treaty.timeline().versions();
+  void compareTheAct() {
+    var slashed = slashed();
+    var versions = slashed.timeline().versions();
     var held = new LinkedHashMap<Version, Text>();
     held.put(versions.get(1), new Text.Ready(EARLIER));
     held.put(versions.get(2), new Text.Ready(LATER));
@@ -125,13 +126,13 @@ class ApiSlashCelexComparisonControllerTests {
                 asked.getArgument(4),
                 asked.getArgument(5)));
     when(acts.find(any(ActIdentifier.class))).thenReturn(Optional.empty());
-    when(acts.find(TREATY)).thenReturn(Optional.of(treaty));
+    when(acts.find(SLASHED)).thenReturn(Optional.of(slashed));
     when(content.outline(any())).thenReturn(Optional.empty());
     when(comparisons.between(EARLIER, LATER)).thenReturn(Optional.of(comparison));
-    when(texts.prepare(treaty, Language.ENG))
+    when(texts.prepare(slashed, Language.ENG))
         .thenReturn(
             new Preparation(
-                TREATY,
+                SLASHED,
                 Language.ENG,
                 Instant.parse("2021-06-01T08:00:00Z"),
                 null,
@@ -164,7 +165,7 @@ class ApiSlashCelexComparisonControllerTests {
 
   @Test
   void linksTheComparisonInOneSegmentWithTheSlashEncodedOnce() {
-    var act = "http://127.0.0.1:" + port + "/api/acts/12012M%2FTXT";
+    var act = "http://127.0.0.1:" + port + "/api/acts/C%2F2025%2F03118";
     var address = act + "/comparisons/2021-03-15..2021-12-31/texts/eng";
     var http = RestClient.create();
 
@@ -189,10 +190,10 @@ class ApiSlashCelexComparisonControllerTests {
     return JsonMapper.shared().readTree(body);
   }
 
-  private static Act treaty() {
+  private static Act slashed() {
     var act = OneActCellar.ACT;
     return new Act(
-        TREATY,
+        SLASHED,
         null,
         act.type(),
         act.titles(),
@@ -201,7 +202,7 @@ class ApiSlashCelexComparisonControllerTests {
         act.endOfValidity(),
         List.of(),
         act.timeline(),
-        new ActDates(TREATY, act.dates().own(), act.dates().amending()),
+        new ActDates(SLASHED, act.dates().own(), act.dates().amending()),
         act.amendments(),
         act.publications());
   }
