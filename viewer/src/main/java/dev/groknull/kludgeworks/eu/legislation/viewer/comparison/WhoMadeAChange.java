@@ -43,10 +43,10 @@ public final class WhoMadeAChange {
   private WhoMadeAChange() {}
 
   /**
-   * A sidenote names the acts between the two texts: the acts that the texts after the earlier text
-   * include, to the later text. A tag or an amendment can name an act that the earlier text
-   * includes. The sidenote names that act only for a part of it that starts to apply between the
-   * two texts ({@link #actNamedForAPart}).
+   * A sidenote can name only the acts between the two texts: the acts that the texts after the
+   * earlier text include, to the later text. A tag or an amendment can name an act that the earlier
+   * text includes. The sidenote names that act only for a part of it that starts to apply between
+   * the two texts ({@link #actNamedForAPart}).
    *
    * @param betweenTheTexts whether the act is between the two texts
    * @param namedForAPart whether the act is named for a part that applies between the two texts
