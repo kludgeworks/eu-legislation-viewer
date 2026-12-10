@@ -303,37 +303,6 @@ Feature: The history of an act
       And in the text of 11 January 2026, the acts that changed the title of the act are, newest first, Directive 2019/2034
       And Directive 2019/2034 changed it at title
 
-  @revision-2
-  Rule: a-provision-the-data-names-no-act-for · A provision that the data names no act for
-    It is an occurrence that the act as published does not have, and that the data says nothing of.
-    The data says nothing of an occurrence if the two conditions are correct:
-    - The text tags no act at the occurrence, at an occurrence that holds it, or at an occurrence
-      in it.
-    - Cellar annotates no change at these occurrences.
-
-    A deleted provision that the text keeps in the occurrence is an occurrence in it. The text tags
-    it with the act that deleted it.
-
-    Only the outer occurrence counts. The viewer gives the first version that has it in its text. If
-    the viewer did not make the text of the act as published, no occurrence counts.
-
-    Example: Two articles that the data names no act for
-      Given the act 2018/1862 as Cellar has it
-      And the viewer makes its texts where the converter has a sample
-      Then in the text of 1 August 2022, the data names no act for article 37a and article 37b
-      And the first text with article 37a is the text of 1 August 2022
-
-    Example: Without the text of the act as published
-      Given the act 2018/1862 as Cellar has it
-      And the viewer makes its texts where the converter has a sample, but not the text of 27 December 2018
-      Then in the text of 1 August 2022, the data names an act for each occurrence
-
-    Example: A deleted provision that the text keeps
-      Given the act 2015/1998 as Cellar has it
-      And the viewer makes its texts where the converter has a sample
-      Then the text of 15 March 2021 keeps annex point 6.8.5.5, deleted by 2021/255
-      And in the text of 15 March 2021, the data names an act for annex point 6.8.5.5
-
   Rule: the-amending-acts-between-two-days · The amending acts between two days
     They are the amending acts that the text of the later day includes and the text of the earlier
     day does not. They are in the order of the amending acts. An act that no version includes is

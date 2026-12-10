@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
@@ -70,6 +72,16 @@ public class TheAct {
   /** The changes of {@code amending}, in the order of the data. */
   public List<Amendment> changes(ActIdentifier amending, Language language) {
     return TheHistoryOfAnAct.changesOfAnAmendingAct(act(), amending, language, null);
+  }
+
+  /** The one change of {@code amending} to the English text at {@code place}. */
+  public Amendment change(ActIdentifier amending, Place place) {
+    var found =
+        changes(amending, Language.ENG).stream()
+            .filter(each -> each.place().words().equals(place.words()))
+            .toList();
+    assertThat(found).as("%s at %s", amending.cited(), place.words()).hasSize(1);
+    return found.getFirst();
   }
 
   /** The changes of {@code amending} to the English text, in the order of the text. */

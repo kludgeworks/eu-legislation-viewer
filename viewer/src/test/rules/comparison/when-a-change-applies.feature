@@ -23,6 +23,17 @@ Feature: From when a change applies
     can set a day that Cellar does not know. If Cellar names no such clause, the sidenote says
     nothing of when the change applies.
 
+    Example: The clause that sets a day of application
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
+      When the reader asks from when the change of 2017/815 applies
+      Then Article 2 is the clause that sets the date
+
+    Example: A clause that sets a day that Cellar does not know
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      When the reader asks from when the change of 2019/413 applies
+      Then it applies from a day that Cellar does not know
+      And Article 3 is the clause that sets the date
+
     Example: A different act moved the date
       Given the comparison of the texts of 2015/1998 of 1 July 2021 and of 31 December 2021
       When the reader asks from when the change of 2019/1583 applies

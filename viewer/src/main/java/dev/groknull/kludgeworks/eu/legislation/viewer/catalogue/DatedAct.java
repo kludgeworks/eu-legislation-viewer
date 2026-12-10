@@ -52,7 +52,8 @@ public record DatedAct(
 
   /**
    * Returns when the act applies at a place for which Cellar gives {@code placeDays}. They are
-   * empty for the act as a whole. The answer is empty if Cellar has no dates of the act.
+   * empty for the act as a whole. The answer is empty if Cellar has no dates of the act, and the
+   * place does not have one day.
    */
   public Optional<Applying> applying(Set<LocalDate> placeDays) {
     return WhenAnActApplies.dateFromTheAct(dates, appliesFrom, canApplyFrom, placeDays);
@@ -94,7 +95,8 @@ public record DatedAct(
    * Applies the rules of the state on a day: one rule for each state. It finds the days that the
    * rules compare a day with, and puts the days of each state in order.
    *
-   * @param applying when the act, or the change, applies. Null if Cellar has no dates of the act.
+   * @param applying when the act, or the change, applies. Null if Cellar has no dates of the act,
+   *     and no one day for the change.
    * @param inFull the date from which the whole act applies, for the act on its own. Null for one
    *     change, or if the data does not tell it.
    * @throws IllegalStateException if the rules do not give one state for each day

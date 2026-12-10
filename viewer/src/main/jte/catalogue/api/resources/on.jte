@@ -29,7 +29,7 @@
   <dt class="name">provisionalApplication</dt>
   <dd class="meaning">
     <p>The provisional application of the act itself: the act applies provisionally on the day, before it enters into
-      force, and it is not in force. For example, the agreement 22026A00184 on 1 June 2026. Null if the act does not
+      force, and it is not yet in force. For example, the agreement 22026A00184 on 1 June 2026. Null if the act does not
       apply provisionally on the day. It has:</p>
     <dl class="api-members">
       <dt class="name">from</dt>

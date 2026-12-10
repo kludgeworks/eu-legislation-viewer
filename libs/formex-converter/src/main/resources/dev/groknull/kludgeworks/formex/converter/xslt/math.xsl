@@ -65,13 +65,18 @@
 
   <!-- a sequence of nodes; IND, EXPONENT, a standalone OVER or UNDER, and HT SUB/SUP attach to the
        item before them. Before Formex 05.50, IND says where it goes (LOC="SUB|SUP|OVER|UNDER") and an
-       empty OVER is a fraction bar between the item before and the item after it. -->
+       empty OVER is a fraction bar. The schema permits the bar in FORMULA, FORMULA.S and EXPR, and
+       does not mark its operands. The data shows two forms:
+         <EXPR>x</EXPR><OVER/><EXPR>y</EXPR>   an EXPR adjacent to the bar is the operand, alone
+         G25<OVER/>G20                         if not, the operand is all the content on that side
+       Thus Mi<IND>2</IND><OVER/>Mi<IND>1</IND> is one fraction of two items with subscripts. -->
   <xsl:function name="f:math" as="element()*">
     <xsl:param name="nodes" as="node()*"/>
-    <xsl:iterate select="$nodes[not(self::processing-instruction() or self::comment())]">
+    <xsl:variable name="parts" as="node()*" select="
+        $nodes[not(self::processing-instruction() or self::comment() or self::text()[not(normalize-space())])]"/>
+    <xsl:iterate select="$parts">
       <xsl:param name="acc" as="element()*" select="()"/>
-      <xsl:param name="dividend" as="element()?" select="()"/>
-      <xsl:on-completion select="$acc, $dividend"/>
+      <xsl:on-completion select="$acc"/>
       <xsl:variable name="script" as="xs:string" select="
           if (self::IND) then (map{'SUP': 'sup', 'OVER': 'over', 'UNDER': 'under'}(string(@LOC)), 'sub')[1]
           else if (self::HT[@TYPE = 'SUB']) then 'sub'
@@ -81,13 +86,17 @@
           else ''"/>
       <xsl:choose>
         <xsl:when test="self::OVER[not(node())]">
-          <xsl:next-iteration>
-            <xsl:with-param name="acc" as="element()*" select="$acc[position() lt last()]"/>
-            <xsl:with-param name="dividend" as="element()?" select="($acc[last()], f:empty-row())[1]"/>
-          </xsl:next-iteration>
-        </xsl:when>
-        <xsl:when test="self::text()[not(normalize-space())] and $dividend">
-          <xsl:next-iteration/>
+          <xsl:variable name="after" as="node()*" select="$parts[. &gt;&gt; current()]"/>
+          <xsl:variable name="divisor" as="node()*" select="if ($after[1]/self::EXPR) then $after[1] else $after"/>
+          <xsl:variable name="dividend" as="element()*" select="
+              if ($parts[. &lt;&lt; current()][last()]/self::EXPR) then $acc[last()] else $acc"/>
+          <xsl:break>
+            <xsl:sequence select="$acc[position() le last() - count($dividend)]"/>
+            <m:mfrac>
+              <xsl:sequence select="f:row($dividend), f:row(f:math($divisor))"/>
+            </m:mfrac>
+            <xsl:sequence select="f:math($after[position() gt count($divisor)])"/>
+          </xsl:break>
         </xsl:when>
         <xsl:when test="$script != ''">
           <xsl:variable name="base" as="element()" select="($acc[last()], f:empty-row())[1]"/>
@@ -105,23 +114,20 @@
             <xsl:apply-templates select="." mode="math"/>
           </xsl:variable>
           <xsl:next-iteration>
-            <xsl:with-param name="acc" as="element()*">
-              <xsl:sequence select="$acc"/>
-              <xsl:choose>
-                <xsl:when test="$dividend and exists($items)">
-                  <m:mfrac><xsl:sequence select="$dividend, $items[1]"/></m:mfrac>
-                  <xsl:sequence select="$items[position() gt 1]"/>
-                </xsl:when>
-                <xsl:otherwise>
-                  <xsl:sequence select="$items"/>
-                </xsl:otherwise>
-              </xsl:choose>
-            </xsl:with-param>
-            <xsl:with-param name="dividend" as="element()?" select="if (exists($items)) then () else $dividend"/>
+            <xsl:with-param name="acc" as="element()*" select="$acc, $items"/>
           </xsl:next-iteration>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:iterate>
+  </xsl:function>
+
+  <!-- one item stays as it is; more items, or none, become one row -->
+  <xsl:function name="f:row" as="element()">
+    <xsl:param name="items" as="element()*"/>
+    <xsl:choose>
+      <xsl:when test="count($items) = 1"><xsl:sequence select="$items"/></xsl:when>
+      <xsl:otherwise><m:mrow><xsl:sequence select="$items"/></m:mrow></xsl:otherwise>
+    </xsl:choose>
   </xsl:function>
 
   <xsl:function name="f:empty-row" as="element(m:mrow)">

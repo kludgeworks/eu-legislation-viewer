@@ -41,12 +41,16 @@ Feature: How the occurrences of two texts pair
 
     Example: A point that an act deleted, and a point with the same number that a later act inserted
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
-      Then point 6.1.3 of the earlier text has no pair in the later text
+      Then the later text keeps point 6.1.3, deleted by 2019/103
+      And the later text also has a live point 6.1.3
+      And point 6.1.3 of the earlier text pairs with the kept deletion
+      And point 6.1.3 of the earlier text has no pair in the later text
       And point 6.1.3 of the later text has no pair in the earlier text
 
     Example: The two texts keep the deletion
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
-      Then point 6.1.3 of the later text pairs with point 6.1.3 of the earlier text
+      Then point 6.1.3 of the earlier text does not pair with the kept deletion
+      And point 6.1.3 of the later text pairs with point 6.1.3 of the earlier text
 
   Rule: renumbered-occurrence · A renumbered occurrence pairs by its words
     A tag of a renumbering can give an occurrence a new number. That occurrence pairs with the

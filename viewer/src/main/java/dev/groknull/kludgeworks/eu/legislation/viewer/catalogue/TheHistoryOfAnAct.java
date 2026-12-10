@@ -402,64 +402,6 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * The data names no act for an occurrence that is not in the act as published, if the text tags
-   * no act at it, at an occurrence that holds it or at an occurrence in it, and Cellar annotates no
-   * change at these occurrences. A deleted provision that the text keeps in the occurrence is an
-   * occurrence in it, tagged with the act that deleted it.
-   *
-   * @param reading the version whose text the reader reads
-   * @param built the tags of the texts that are built
-   * @return the outer occurrences of the text for which the data names no act
-   */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "a-provision-the-data-names-no-act-for",
-      revision = 2)
-  public static List<String> aProvisionTheDataNamesNoActFor(
-      Act act, Language language, Version reading, Map<Version, TextTags> built) {
-    var first =
-        act.timeline(language).map(Timeline::versions).orElseGet(List::of).stream().findFirst();
-    var published = first.map(built::get).orElse(null);
-    var text = built.get(reading);
-    if (published == null
-        || text == null
-        || first.orElseThrow().kind() != Version.Kind.ORIGINAL
-        || first.orElseThrow().equals(reading)) {
-      return List.of();
-    }
-    var original = Set.copyOf(published.eIds());
-    var said = new LinkedHashSet<>(changedOccurrences(act, text, language).keySet());
-    text.occurrences().values().forEach(said::addAll);
-    text.deletedOccurrences().values().forEach(said::addAll);
-    var holders = new LinkedHashSet<String>();
-    said.forEach(each -> holders.addAll(holding(each)));
-    return text.eIds().stream()
-        .filter(eId -> !original.contains(eId))
-        .filter(eId -> holding(eId).stream().allMatch(original::contains))
-        .filter(eId -> !said.contains(eId) && !holders.contains(eId))
-        .filter(eId -> holding(eId).stream().noneMatch(said::contains))
-        .toList();
-  }
-
-  /**
-   * The first text that has an occurrence that the data names no act for.
-   *
-   * @param built the tags of the texts that are built
-   */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "a-provision-the-data-names-no-act-for",
-      revision = 2)
-  public static Optional<Version> firstTextWithTheProvision(
-      Act act, Language language, String occurrence, Map<Version, TextTags> built) {
-    return act.timeline(language).map(Timeline::versions).orElseGet(List::of).stream()
-        .filter(version ->
-            Optional.ofNullable(built.get(version)).stream()
-                .anyMatch(tags -> tags.eIds().contains(occurrence)))
-        .findFirst();
-  }
-
-  /**
    * The amending acts between two days are those that the text of the later day includes and the
    * text of the earlier day does not.
    *
@@ -551,14 +493,6 @@ public final class TheHistoryOfAnAct {
       }
     }
     return byOccurrence;
-  }
-
-  private static List<String> holding(String eId) {
-    var holders = new ArrayList<String>();
-    for (var at = eId.lastIndexOf('/'); at > 0; at = eId.lastIndexOf('/', at - 1)) {
-      holders.add(eId.substring(0, at));
-    }
-    return holders;
   }
 
   /** Returns the acts that the data names for {@code act}: in its versions, or in an amendment. */

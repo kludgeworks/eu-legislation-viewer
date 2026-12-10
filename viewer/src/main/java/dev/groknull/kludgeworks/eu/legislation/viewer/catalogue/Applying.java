@@ -20,7 +20,8 @@ public sealed interface Applying {
    *
    * @param day the day
    * @param entryIntoForce whether the day is only its entry into force
-   * @param dates its dates on that day, or the dates that tell it
+   * @param dates its dates on that day, or the dates that tell it. Empty if Cellar has no dates of
+   *     the act: then the day is the day for the change at its place.
    */
   record From(LocalDate day, boolean entryIntoForce, List<ActDate> dates) implements Applying {
     public From {

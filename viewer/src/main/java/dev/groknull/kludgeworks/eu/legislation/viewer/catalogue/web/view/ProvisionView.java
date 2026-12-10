@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.net.URLEncoder;
@@ -17,7 +16,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
@@ -30,7 +28,8 @@ import org.jspecify.annotations.Nullable;
  * @param count how many amending acts changed the provision, in words. Null if the data names no
  *     act.
  * @param lines one line for each change, newest act first
- * @param unknown what the page says where the data names no act. Null if it names one.
+ * @param unknown what the page says where the data names no act that changed the provision. Null if
+ *     it names one.
  * @param compare the address of the Compare page of the provision, for two days. Null if fewer than
  *     two amending acts changed it, and for a deleted provision or the title: Compare limits a
  *     comparison to a provision of the text only.
@@ -39,7 +38,7 @@ public record ProvisionView(
     Message heading,
     @Nullable Message count,
     List<Line> lines,
-    @Nullable Unknown unknown,
+    @Nullable Message unknown,
     @Nullable String compare) {
 
   public ProvisionView {
@@ -63,7 +62,7 @@ public record ProvisionView(
                 : Message.of("provision.history").with("name", name),
         lines.isEmpty() ? null : Message.of("provision.count").with("count", acts.size()),
         lines,
-        lines.isEmpty() ? unknown(provision) : null,
+        lines.isEmpty() ? Message.of("provision.unknown") : null,
         acts.size() < 2 || !(provision.provision() instanceof ProvisionId.Occurrence(var eId))
             ? null
             : compare(provision, eId));
@@ -179,22 +178,6 @@ public record ProvisionView(
   }
 
   /**
-   * Returns what the page says of a provision that no act of the data changed: the first text that
-   * has it.
-   */
-  private static Unknown unknown(ProvisionOnADay provision) {
-    var language = provision.overTime().language();
-    return Optional.ofNullable(provision.firstText())
-        .filter(first -> first.kind() != Version.Kind.ORIGINAL)
-        .map(first ->
-            new Unknown(
-                Message.of("provision.unknown.first").with("day", first.date()),
-                Message.of("provision.unknown.text").with("day", first.date()),
-                first.eurLex(language).toString()))
-        .orElseGet(() -> new Unknown(Message.of("provision.unknown"), null, null));
-  }
-
-  /**
    * Returns the address of the comparison that shows the wording of the provision before the first
    * of its amending acts and after the last. It starts at the version before the first version that
    * integrates one of the acts. It ends at the last version that integrates one of them, or at
@@ -242,14 +225,4 @@ public record ProvisionView(
       @Nullable Message statement,
       @Nullable String tone,
       @Nullable String change) {}
-
-  /**
-   * What the page says where the data names no act for the provision.
-   *
-   * @param words the sentences
-   * @param link the words of the link to the first text that has the provision. Null if no built
-   *     text has it, or if the act as published has it.
-   * @param href the address of that text on EUR-Lex
-   */
-  public record Unknown(Message words, @Nullable Message link, @Nullable String href) {}
 }

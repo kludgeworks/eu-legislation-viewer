@@ -189,7 +189,7 @@ public final class WhoMadeAChange {
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "first-text-with-the-change",
-      revision = 2)
+      revision = 3)
   public static Map<DifferenceId, Version> firstTextWithTheChange(
       Timeline timeline,
       Version from,
@@ -562,7 +562,10 @@ public final class WhoMadeAChange {
    * @param table the tags on its table
    * @param occurrence the tags of the occurrence that holds the table
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-a-cell-and-a-row")
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "tags-of-a-cell-and-a-row",
+      revision = 2)
   public static List<Difference.Tag> tagsOfACell(
       List<Difference.Tag> cell,
       List<Difference.Tag> row,
@@ -581,7 +584,10 @@ public final class WhoMadeAChange {
    * tagged cells has, where they all have the same. Cells with different tags give the row no tags
    * of its own: each of them has its own line.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-a-cell-and-a-row")
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "tags-of-a-cell-and-a-row",
+      revision = 2)
   public static List<Difference.Tag> tagsOfARow(Difference.TableRow row) {
     if (!row.tags().isEmpty()) {
       return row.tags();
@@ -622,7 +628,10 @@ public final class WhoMadeAChange {
    * @param to endpoint later version (used when {@code steps} is empty)
    * @return chronological list of {@link CellStep}s where this cell or row changed
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-same-cell-in-each-text")
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "the-same-cell-in-each-text",
+      revision = 2)
   public static List<CellStep> tableCellSteps(
       String eId,
       int tableIndex,

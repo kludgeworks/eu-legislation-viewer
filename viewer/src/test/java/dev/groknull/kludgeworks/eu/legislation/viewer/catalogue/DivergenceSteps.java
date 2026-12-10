@@ -45,14 +45,20 @@ public class DivergenceSteps {
   @Then("the text of {day} does not have the place of the change of {act} at {place}")
   public void textLacks(LocalDate day, ActIdentifier act, Place place) {
     var text = Objects.requireNonNull(the.texts().get(version(day)), "No built text of " + day);
-    var changes =
-        TheHistoryOfAnAct.changesOfAnAmendingAct(the.act(), act, Language.ENG, null).stream()
-            .filter(each -> each.place().words().equals(place.words()))
-            .toList();
-    assertThat(changes).as("%s at %s", act.cited(), place.words()).hasSize(1);
-    assertThat(changes.getFirst().location().in(TextOccurrences.of(text.eIds())))
+    assertThat(the.change(act, place).location().in(TextOccurrences.of(text.eIds())))
         .as("%s in the text of %s", place.words(), day)
         .isEmpty();
+  }
+
+  @Then("the version date of the change of {act} at {place} is {day}")
+  public void versionDate(ActIdentifier act, Place place, LocalDate day) {
+    assertThat(
+            LawOverTime.of(the.act(), Language.ENG, the.texts())
+                .versionDateOf(the.change(act, place))
+                .map(VersionDate::version)
+                .map(Version::date))
+        .as("%s at %s", act.cited(), place.words())
+        .hasValue(day);
   }
 
   @Then("{act} is a pending amendment from {day}, until the version of {day} includes it")

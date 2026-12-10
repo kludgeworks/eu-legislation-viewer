@@ -143,6 +143,38 @@
         $x:result//m:munderover/m:mi = 'Σ' and $x:result//m:munderover/m:mrow[1]/m:mi = 'i' and $x:result//m:munderover/m:mrow[2]/m:mi = 'n' and $x:result//m:msup/m:mi = 'a'"/>
   </x:scenario>
 
+  <x:scenario label="A fraction bar between two items (before Formex 05.50)">
+    <x:context mode="block" xmlns=""><FORMULA.S>S = <EXPR>B<OVER/>A</EXPR></FORMULA.S></x:context>
+    <x:expect label="is a fraction of the two items, with no row around each" test="$x:result//m:mfrac/string-join(*/concat(local-name(), ' ', .), ', ') = 'mi B, mi A'"/>
+  </x:scenario>
+
+  <x:scenario label="A fraction bar between two names of more than one token (692/2008)">
+    <x:context mode="block" xmlns=""><FORMULA.S>r = <EXPR>G25<OVER/>G20</EXPR></FORMULA.S></x:context>
+    <x:expect label="is one fraction" test="count($x:result//m:mfrac) = 1"/>
+    <x:expect label="has all of G25 above the bar" test="$x:result//m:mfrac/*[1]/self::m:mrow/string-join(*, ' ') = 'G 25'"/>
+    <x:expect label="has all of G20 below the bar" test="$x:result//m:mfrac/*[2]/self::m:mrow/string-join(*, ' ') = 'G 20'"/>
+    <x:expect label="has no other item in the expression" test="count($x:result//m:mfrac/../*) = 1"/>
+  </x:scenario>
+
+  <x:scenario label="A fraction bar between two items with subscripts (692/2008)">
+    <x:context mode="block" xmlns=""><FORMULA.S>Mi = <EXPR>Mi<IND LOC="SUB">2</IND><OVER/>Mi<IND LOC="SUB">1</IND></EXPR></FORMULA.S></x:context>
+    <x:expect label="has the item with its subscript above the bar" test="$x:result//m:mfrac/*[1]/self::m:msub/string-join(*, ' ') = 'Mi 2'"/>
+    <x:expect label="has the item with its subscript below the bar" test="$x:result//m:mfrac/*[2]/self::m:msub/string-join(*, ' ') = 'Mi 1'"/>
+    <x:expect label="has no script on the fraction" test="empty($x:result//m:msub[m:mfrac])"/>
+  </x:scenario>
+
+  <x:scenario label="A fraction bar with a sum below it (692/2008)">
+    <x:context mode="block" xmlns=""><FORMULA.S>DF = <EXPR>X<OVER/>C<IND LOC="SUB">CO2</IND> + <EXPR>C<IND LOC="SUB">HC</IND></EXPR></EXPR></FORMULA.S></x:context>
+    <x:expect label="has all the content after the bar below it" test="$x:result//m:mfrac/*[2]/self::m:mrow/*/local-name() = ('msub', 'mo', 'mrow')"/>
+    <x:expect label="has nothing after the fraction" test="empty($x:result//m:mfrac/following-sibling::*)"/>
+  </x:scenario>
+
+  <x:scenario label="Fraction bars between EXPR operands (692/2008, corrigendum)">
+    <x:context mode="block" xmlns=""><FORMULA.S>x + <EXPR>y</EXPR><OVER/><EXPR>2</EXPR> – <EXPR>z</EXPR><OVER/><EXPR>2</EXPR></FORMULA.S></x:context>
+    <x:expect label="makes one fraction for each bar, from the adjacent EXPR only" test="
+        $x:result//m:mrow[m:mfrac]/*/(if (self::m:mfrac) then string-join(*, '/') else string()) = ('x', '+', 'y/2', '–', 'z/2')"/>
+  </x:scenario>
+
   <x:scenario label="A root, a bar and a vector">
     <x:context mode="block" xmlns=""><P><FORMULA TYPE="INLINE"><EXPR><ROOT><EXPR>2</EXPR></ROOT><ROOT><DEGREE>3</DEGREE><EXPR>8</EXPR></ROOT><OVERLINE>x</OVERLINE><VECTOR>v</VECTOR></EXPR></FORMULA></P></x:context>
     <x:expect label="become msqrt, mroot and accented mover" test="

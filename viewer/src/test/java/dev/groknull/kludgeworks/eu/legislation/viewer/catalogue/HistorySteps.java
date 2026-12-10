@@ -22,9 +22,8 @@ import org.jspecify.annotations.Nullable;
  * TheHistoryOfAnAct#corrigendaOfAnAct}), the two texts and the occurrences of a change ({@link
  * TheHistoryOfAnAct#textsOfAnAmendingAct}, {@link TheHistoryOfAnAct#occurrencesOfAChange}), the
  * other acts of a version ({@link TheHistoryOfAnAct#otherActsOfItsVersion}), the history of a
- * provision ({@link TheHistoryOfAnAct#historyOfAProvision}), the occurrences that the data names no
- * act for ({@link TheHistoryOfAnAct#aProvisionTheDataNamesNoActFor}), the amending acts between two
- * days ({@link TheHistoryOfAnAct#amendingActsBetweenTwoDays}) and the days of change ({@link
+ * provision ({@link TheHistoryOfAnAct#historyOfAProvision}), the amending acts between two days
+ * ({@link TheHistoryOfAnAct#amendingActsBetweenTwoDays}) and the days of change ({@link
  * TheHistoryOfAnAct#daysOfChange}). They read the act of the scenario and the texts of its versions
  * that are built ({@link TheAct}), in English unless a step names the language.
  */
@@ -265,12 +264,7 @@ public class HistorySteps {
         .anyMatch(each -> each.place().words().equals(place.words()) && from.equals(each.from()));
     var onTheDay =
         ProvisionOnADay.of(
-            the.overTime(Language.ENG),
-            version(day),
-            history.provision(),
-            text(day),
-            day,
-            the.texts());
+            the.overTime(Language.ENG), version(day), history.provision(), text(day), day);
     assertThat(onTheDay.deletions())
         .filteredOn(each -> each.act().equals(act))
         .singleElement()
@@ -306,6 +300,11 @@ public class HistorySteps {
     assertThat(text(day).tagging(occurrence(day, place))).contains(act);
   }
 
+  @Then("the text of {day} does not tag {place} with {act}")
+  public void doesNotTag(LocalDate day, Place place, ActIdentifier act) {
+    assertThat(text(day).tagging(occurrence(day, place))).doesNotContain(act);
+  }
+
   @Then("the text of {day} keeps {place}, deleted by {act}")
   public void keeps(LocalDate day, Place place, ActIdentifier act) {
     assertThat(text(day).deletedOccurrencesOf(act)).contains(occurrence(day, place));
@@ -315,50 +314,6 @@ public class HistorySteps {
   public void cellarNames(ActIdentifier act, Place place) {
     assertThat(the.act().amendments())
         .anyMatch(each -> each.act().equals(act) && each.place().words().equals(place.words()));
-  }
-
-  @Then("in the text of {day}, the data names an act for {place}")
-  public void attributed(LocalDate day, Place place) {
-    assertThat(
-            TheHistoryOfAnAct.aProvisionTheDataNamesNoActFor(
-                the.act(), Language.ENG, version(day), the.texts()))
-        .doesNotContain(occurrence(day, place));
-  }
-
-  @Then("in the text of {day}, the data names no act for {place} and {place}")
-  public void unattributed(LocalDate day, Place first, Place second) {
-    var occurrences = TextOccurrences.of(text(day).eIds());
-    var expected =
-        List.of(first, second).stream()
-            .map(
-                place -> PlaceWords.location(place).in(occurrences).orElseThrow().eIds().getFirst())
-            .toList();
-    assertThat(
-            TheHistoryOfAnAct.aProvisionTheDataNamesNoActFor(
-                the.act(), Language.ENG, version(day), the.texts()))
-        .containsExactlyElementsOf(expected);
-  }
-
-  @Then("in the text of {day}, the data names an act for each occurrence")
-  public void noneUnattributed(LocalDate day) {
-    assertThat(
-            TheHistoryOfAnAct.aProvisionTheDataNamesNoActFor(
-                the.act(), Language.ENG, version(day), the.texts()))
-        .isEmpty();
-  }
-
-  @Then("the first text with {place} is the text of {day}")
-  public void firstWith(Place place, LocalDate day) {
-    var eId =
-        PlaceWords.location(place)
-            .in(TextOccurrences.of(text(day).eIds()))
-            .orElseThrow()
-            .eIds()
-            .getFirst();
-    assertThat(
-            TheHistoryOfAnAct.firstTextWithTheProvision(the.act(), Language.ENG, eId, the.texts())
-                .map(Version::date))
-        .contains(day);
   }
 
   @Then("the amending acts between {day} and {day} are {acts}")

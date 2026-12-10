@@ -14,6 +14,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -69,6 +72,18 @@ final class CellarDates {
    */
   private static final int FIRST_YEAR = 1900;
 
+  /**
+   * The two forms in which Cellar writes a day: {@code 2009-01-01} and {@code 2009/01/01}. Cellar
+   * writes the second form only for the day of a change at its place, and not for each act: for
+   * example, for the changes of 1335/2008 in 881/2004.
+   */
+  private static final DateTimeFormatter DAY =
+      new DateTimeFormatterBuilder()
+          .appendOptional(DateTimeFormatter.ISO_LOCAL_DATE)
+          .appendOptional(DateTimeFormatter.ofPattern("uuuu/MM/dd"))
+          .toFormatter()
+          .withResolverStyle(ResolverStyle.STRICT);
+
   /** The code after a type of date, for a date for a part of the act: {@code MA/PART}. */
   private static final String PART = "PART";
 
@@ -95,6 +110,7 @@ final class CellarDates {
    * <ul>
    *   <li>It leaves out dates of entry into force of a type that it does not know, and logs a
    *       warning for them.
+   *   <li>It logs a warning for the dates that have a day that it cannot read ({@link #isADay}).
    *   <li>Of the dates of transposition, it keeps the dates of the directive ({@link
    *       WhenAnActApplies#isADateOfTheDirective}).
    * </ul>
@@ -102,8 +118,12 @@ final class CellarDates {
   static Map<ActIdentifier, List<ActDate>> byAct(ActIdentifier base, SparqlResult answer) {
     var dates = new LinkedHashMap<ActIdentifier, List<ActDate>>();
     var unknown = new TreeSet<String>();
+    var notDays = new TreeSet<String>();
     for (var row : answer.rows()) {
       var subject = row.get("subject");
+      if (!isADay(row.get("date"))) {
+        notDays.add(subject + " " + row.get("date"));
+      }
       var comment = row.find("comment").orElse("");
       var amending = amending(row.find("amending").orElse(""));
       if (row.get("property").endsWith(TRANSPOSITION)) {
@@ -124,6 +144,13 @@ final class CellarDates {
           base,
           unknown.size(),
           unknown);
+    }
+    if (!notDays.isEmpty()) {
+      LOG.warn(
+          "{}: {} date(s) with a day Cellar writes in a form this can't read, read as no day: {}",
+          base,
+          notDays.size(),
+          notDays);
     }
     return dates;
   }
@@ -326,16 +353,29 @@ final class CellarDates {
   }
 
   /**
-   * Reads the day. It returns none for a placeholder, or for a day that does not exist, for example
-   * 2015-02-29.
+   * Reads the day, in one of the two forms in which Cellar writes it ({@link #DAY}). It returns
+   * none for a placeholder, and for a value that is not a day ({@link #isADay}).
    */
   @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-placeholder-is-no-day")
   static @Nullable LocalDate day(String value) {
+    return read(value).filter(day -> day.getYear() >= FIRST_YEAR).orElse(null);
+  }
+
+  /**
+   * Whether Cellar's value is a day: a day that exists, in one of the two forms in which Cellar
+   * writes it. A placeholder is a day. For example, 2015-02-29 and 01.01.2009 are not days. The
+   * reader of an answer logs a warning for a value that is not a day.
+   */
+  static boolean isADay(String value) {
+    return read(value).isPresent();
+  }
+
+  private static Optional<LocalDate> read(String value) {
     try {
-      var day = LocalDate.parse(value.length() > 10 ? value.substring(0, 10) : value);
-      return day.getYear() < FIRST_YEAR ? null : day;
+      return Optional.of(
+          LocalDate.parse(value.length() > 10 ? value.substring(0, 10) : value, DAY));
     } catch (DateTimeException e) {
-      return null;
+      return Optional.empty();
     }
   }
 

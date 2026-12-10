@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -212,6 +214,38 @@ public class DifferenceSteps {
     }
     placed(compared().closing(), occurrences, placed);
     assertThat(placed).containsExactlyElementsOf(occurrences.byEId().keySet());
+  }
+
+  @Then("the Differences view places {place} as a difference")
+  public void placedAsADifference(Place place) {
+    var eId = Comparing.eId(place, Occurrences.of(comparing.later()));
+    assertThat(compared().differences())
+        .filteredOn(each -> each.kind() != Kind.DELETED)
+        .extracting(Difference::eId)
+        .contains(eId);
+  }
+
+  @Then("the Differences view places {place} as the opening of an occurrence")
+  public void placedAsAnOpening(Place place) {
+    assertThat(placedIn(context -> context.opening() != null))
+        .contains(Comparing.eId(place, Occurrences.of(comparing.later())));
+  }
+
+  @Then("the Differences view places {place} in a fold")
+  public void placedInAFold(Place place) {
+    assertThat(placedIn(context -> context.opening() == null))
+        .contains(Comparing.eId(place, Occurrences.of(comparing.later())));
+  }
+
+  /** Returns the eIds of the occurrences that the contexts of the comparison that match hold. */
+  private List<String> placedIn(Predicate<Difference.Context> matches) {
+    return Stream.concat(
+            compared().differences().stream().flatMap(each -> each.before().context().stream()),
+            compared().closing().stream())
+        .filter(matches)
+        .flatMap(context -> context.occurrences().stream())
+        .map(Difference.Sibling::eId)
+        .toList();
   }
 
   /**

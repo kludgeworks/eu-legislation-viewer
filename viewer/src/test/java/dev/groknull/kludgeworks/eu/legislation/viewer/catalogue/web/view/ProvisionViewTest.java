@@ -46,8 +46,7 @@ class ProvisionViewTest {
             READING,
             new ProvisionId.Occurrence(occurrence),
             Objects.requireNonNull(texts.get(READING)),
-            TODAY,
-            texts),
+            TODAY),
         TODAY);
   }
 
@@ -111,11 +110,7 @@ class ProvisionViewTest {
                                 Map.of(),
                                 Set.of()))
                         .get(READING)),
-                day,
-                Map.of(
-                    READING,
-                    new TextTags(
-                        OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of()))),
+                day),
             TODAY);
 
     var oldest =
@@ -174,8 +169,7 @@ class ProvisionViewTest {
                 READING,
                 new ProvisionId.Occurrence(ARTICLE),
                 Objects.requireNonNull(texts.get(READING)),
-                READING.date(),
-                texts),
+                READING.date()),
             TODAY);
 
     assertThat(view.lines())
@@ -186,61 +180,36 @@ class ProvisionViewTest {
   }
 
   @Test
-  void saysTheFirstTextWithAProvisionThatTheDataNamesNoActFor() {
-    var first = AVSEC.timeline().versions().getFirst();
+  void saysThatTheDataNamesNoActForAProvisionThatNoActChanged() {
     var view =
         history(
             ARTICLE,
             Map.of(
-                first,
-                new TextTags(
-                    OCCURRENCES.subList(0, 5),
-                    Map.of(),
-                    Map.of(),
-                    Set.of(),
-                    Map.of(),
-                    Map.of(),
-                    Set.of()),
                 READING,
                 new TextTags(
                     OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
 
     assertThat(view.lines()).isEmpty();
     assertThat(view.count()).isNull();
-    var unknown = view.unknown();
-    assertThat(unknown).isNotNull();
-    assertThat(said(unknown.words()))
-        .isEqualTo(
-            "The data does not say which act inserted this provision. It first appears in the"
-                + " text of 1 October 2026.");
-    assertThat(said(unknown.link())).isEqualTo("The text of 1 October 2026");
-    assertThat(unknown.href()).contains("CELEX:02015R1998-20261001");
+    assertThat(said(view.unknown()))
+        .isEqualTo("The data names no act that changed this provision.");
   }
 
   @Test
-  void theOccurrencesWithAHistoryToShowAreTheChangedOccurrencesAndTheOccurrencesWithNoAct() {
-    var first = AVSEC.timeline().versions().getFirst();
+  void theOccurrencesWithAHistoryToShowAreTheChangedOccurrences() {
     var occurrences =
         ProvisionOnADay.withAHistory(
             AVSEC,
             Language.ENG,
             READING,
             Map.of(
-                first,
-                new TextTags(
-                    OCCURRENCES.subList(0, 5),
-                    Map.of(),
-                    Map.of(),
-                    Set.of(),
-                    Map.of(),
-                    Map.of(),
-                    Set.of()),
                 READING,
                 new TextTags(
                     OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
 
     assertThat(occurrences)
-        .contains(new ProvisionId.Occurrence(POINT), new ProvisionId.Occurrence(ARTICLE));
+        .contains(new ProvisionId.Occurrence(POINT))
+        .doesNotContain(new ProvisionId.Occurrence(ARTICLE));
   }
 
   /**
@@ -252,13 +221,7 @@ class ProvisionViewTest {
     var act = RecordedActs.act(new ActIdentifier(celex));
     var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
     return ProvisionView.of(
-        ProvisionOnADay.of(
-            ActOverTime.of(act, Language.ENG),
-            reading,
-            provision,
-            text,
-            day,
-            Map.of(reading, text)),
+        ProvisionOnADay.of(ActOverTime.of(act, Language.ENG), reading, provision, text, day),
         TODAY);
   }
 

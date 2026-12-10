@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
@@ -78,6 +79,18 @@ public class ApplicabilitySteps {
         .isInstanceOfSatisfying(
             Applying.FromMoreThanOneDay.class,
             parts -> assertThat(parts.starts()).containsExactlyElementsOf(starts));
+  }
+
+  @Then("it applies from a day that Cellar does not know")
+  public void appliesFromADayNotKnown() {
+    assertThat(applying()).isInstanceOf(Applying.SetBy.class);
+  }
+
+  @Then("{word} {int} is the clause that sets the date")
+  public void clause(String type, int number) {
+    assertThat(applies().clause())
+        .extracting(ActDate.Provision::cited)
+        .containsExactly(type + " " + number);
   }
 
   @Then("the sidenote says nothing of when it applies")

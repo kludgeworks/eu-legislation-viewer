@@ -119,7 +119,7 @@ class TheHistoryOfAnActTest {
 
   @Test
   void anActWithoutDatesChangesTheActOnNoDay() {
-    // No real act has no dates: the edge of the-days-of-change.
+    // The edge of the-days-of-change: Cellar has no dates of the act.
     assertThat(
             TheHistoryOfAnAct.daysOfChange(ActOverTime.of(ACT, Language.ENG).amendingActs())
                 .values())

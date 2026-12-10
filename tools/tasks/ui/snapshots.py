@@ -134,7 +134,7 @@ PAGES = (
     Shown(
         "compare-pending",
         "Compare",
-        "Changes that do not apply on the later day",
+        "Changes that do not yet apply on the later day",
         SIS + "/eng/compare?from=2021-08-03&to=2022-08-01",
     ),
     Shown(

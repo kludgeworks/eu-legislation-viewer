@@ -106,6 +106,19 @@ public record LawOverTime(
     return Prospective.of(day, texts.get(version), on(day).divergences());
   }
 
+  /**
+   * Returns the version date of {@code change}: a change that an amending act makes to the act. The
+   * rule the-version-date-of-a-change gives it ({@link
+   * TheTextAndTheLawOnADay#versionDateOfAChange}).
+   *
+   * @return the version date. It has no version if no version includes the amending act. Empty if
+   *     the texts that are built do not tell it.
+   */
+  Optional<VersionDate> versionDateOf(Amendment change) {
+    var versions = act.timeline(language).map(Timeline::versions).orElseGet(List::of);
+    return new Finder(act, language, versions, texts).versionDate(change);
+  }
+
   /** Applies the rules to each amending act. It keeps the occurrences of each text ready. */
   private static final class Finder {
     private final Act act;
@@ -133,14 +146,7 @@ public record LawOverTime(
       var groups = new LinkedHashMap<Differs, List<Amendment>>();
       var answered = false;
       for (var place : places) {
-        var versionDate =
-            TheTextAndTheLawOnADay.versionDateOfAChange(
-                amending,
-                place,
-                versions,
-                texts,
-                each -> occurrencesOf(each, Objects.requireNonNull(texts.get(each))),
-                each -> includes(each, amending));
+        var versionDate = versionDate(place);
         if (versionDate.isEmpty()) {
           continue;
         }
@@ -170,6 +176,17 @@ public record LawOverTime(
               answered, dated.appliesFrom(), first.orElse(null), everyTextBuilt, dated.dates())
           .ifPresent(differs -> found.add(differs.divergence(amending, inTextOrder(places, null))));
       return found;
+    }
+
+    /** Returns the version date of {@code change} ({@link VersionDate}). */
+    Optional<VersionDate> versionDate(Amendment change) {
+      return TheTextAndTheLawOnADay.versionDateOfAChange(
+          change.act(),
+          change,
+          versions,
+          texts,
+          each -> occurrencesOf(each, Objects.requireNonNull(texts.get(each))),
+          each -> includes(each, change.act()));
     }
 
     /**
