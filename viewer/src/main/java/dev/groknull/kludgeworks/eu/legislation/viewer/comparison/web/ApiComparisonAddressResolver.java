@@ -87,6 +87,7 @@ class ApiComparisonAddressResolver
   public void enhance(
       UriComponentsBuilder builder, @Nullable MethodParameter parameter, @Nullable Object value) {
     if (value instanceof ApiComparisonAddress address) {
+      builder.encode();
       builder.uriVariables(
           Map.of(
               CELEX,

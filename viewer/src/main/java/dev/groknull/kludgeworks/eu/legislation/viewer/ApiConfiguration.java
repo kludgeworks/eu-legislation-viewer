@@ -123,16 +123,20 @@ public class ApiConfiguration implements WebMvcConfigurer {
   }
 
   /**
-   * Has Tomcat pass an encoded {@code /} through. Some CELEX numbers have a {@code /}, for example
-   * {@code 12016E/TXT}. The API has the number in one path segment, with {@code %2F}, as Cellar
-   * does. Tomcat refuses {@code %2F} by default, with 400. Passed through, it stays in its segment,
-   * and Spring MVC decodes it into the path variable. Boot has no property for this.
+   * Has Tomcat decode an encoded {@code /}. Some CELEX numbers have a {@code /}, for example {@code
+   * 12016E/TXT}. The API has the number in one path segment, with {@code %2F}, as Cellar does.
+   * Tomcat refuses {@code %2F} by default, with 400. Spring MVC matches the path of the request URI
+   * as the client wrote it, so the {@code %2F} stays in its segment, and MVC decodes it into the
+   * path variable. Tomcat must decode it too, and not pass it through. With a pass-through, the
+   * servlet path of the request keeps {@code %2F}, and the path that Spring decodes has {@code /}.
+   * The two differ, so Spring HATEOAS takes the servlet path for a servlet mapping, and each link
+   * starts with the path of the request. Boot has no property for this.
    */
   @Bean
   WebServerFactoryCustomizer<TomcatServletWebServerFactory> encodedSlashes() {
     return factory ->
         factory.addConnectorCustomizers(connector ->
-            connector.setEncodedSolidusHandling(EncodedSolidusHandling.PASS_THROUGH.getValue()));
+            connector.setEncodedSolidusHandling(EncodedSolidusHandling.DECODE.getValue()));
   }
 
   /**

@@ -48,16 +48,9 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.hateoas.EntityModel;
-import org.springframework.hateoas.Link;
-import org.springframework.hateoas.server.EntityLinks;
-import org.springframework.hateoas.server.LinkBuilder;
-import org.springframework.hateoas.server.core.AbstractEntityLinks;
-import org.springframework.hateoas.server.mvc.BasicLinkBuilder;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -77,7 +70,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Import({
   ApiConfiguration.class,
   ActComparisonLinks.class,
-  ApiComparisonControllerTests.ActLinks.class,
+  FragmentFixtures.ActLinks.class,
   ComparisonLinks.class,
   ComparisonModelAssembler.class,
   ComparisonPreparingModelAssembler.class,
@@ -139,7 +132,7 @@ class ApiComparisonControllerTests {
                 "",
                 "Screening.",
                 List.of(new PublicText.Run(PublicText.Run.Op.INSERT, "Screening."))));
-    var difference = difference();
+    var difference = FragmentFixtures.difference();
     when(comparisons.between(EARLIER, LATER))
         .thenReturn(
             Optional.of(new Comparison(EARLIER, LATER, List.of(difference), List.of(), null)));
@@ -602,62 +595,7 @@ class ApiComparisonControllerTests {
         List.of());
   }
 
-  private static Difference difference() {
-    var occurrence = new Element("occurrence", Map.of("eId", "anx/pnt_1.2"), List.of(), "");
-    return new Difference(
-        "anx/pnt_1.2",
-        Kind.CHANGED,
-        new Sibling("anx/pnt_1.2", "level", "1.2"),
-        occurrence,
-        3,
-        1,
-        new Difference.Where("anx/pnt_1", null, "anx/pnt_1.2", null),
-        Difference.Before.nothing(),
-        new Difference.Tags(List.of(new Tag("32019R0103", Modification.REPLACED, null)), List.of()),
-        null,
-        List.of());
-  }
-
   private static JsonNode json(MvcTestResult result) throws UnsupportedEncodingException {
     return JsonMapper.shared().readTree(result.getResponse().getContentAsString());
-  }
-
-  /** Links to an act, as the catalogue gives them. */
-  @TestConfiguration
-  static class ActLinks {
-    @Bean
-    EntityLinks actLinks() {
-      return new AbstractEntityLinks() {
-        @Override
-        public boolean supports(Class<?> type) {
-          return Act.class.equals(type);
-        }
-
-        @Override
-        public LinkBuilder linkFor(Class<?> type) {
-          return BasicLinkBuilder.linkToCurrentMapping().slash("api").slash("acts");
-        }
-
-        @Override
-        public LinkBuilder linkFor(Class<?> type, Object... parameters) {
-          return linkFor(type);
-        }
-
-        @Override
-        public LinkBuilder linkForItemResource(Class<?> type, Object id) {
-          return linkFor(type).slash(ActIdentifier.class.cast(id).celex());
-        }
-
-        @Override
-        public Link linkToCollectionResource(Class<?> type) {
-          return linkFor(type).withSelfRel();
-        }
-
-        @Override
-        public Link linkToItemResource(Class<?> type, Object id) {
-          return linkForItemResource(type, id).withSelfRel();
-        }
-      };
-    }
   }
 }
