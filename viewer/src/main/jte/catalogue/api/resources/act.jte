@@ -48,7 +48,8 @@
       <dd class="meaning">The language. For example, <span class="mono">eng</span>.</dd>
       <dt class="name">amendingAct</dt>
       <dd class="meaning">Optional. The CELEX number of an act. The comparison then gives the changes between the first text
-        that includes that act and the text immediately before it.</dd>
+        that includes that act and the text immediately before it. That text must be after <span class="mono">from</span>
+        and not after <span class="mono">to</span>. If it is not, the status is <span class="mono">404 Not Found</span>.</dd>
     </dl>
     <p>If <span class="mono">from</span>, <span class="mono">to</span> or <span class="mono">language</span> is missing,
       or <span class="mono">from</span> is after <span class="mono">to</span>, the status is
