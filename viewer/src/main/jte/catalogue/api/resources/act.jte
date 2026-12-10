@@ -47,7 +47,8 @@
       <dt class="name">language</dt>
       <dd class="meaning">The language. For example, <span class="mono">eng</span>.</dd>
       <dt class="name">amendingAct</dt>
-      <dd class="meaning">Optional. The CELEX number of an act. The comparison then shows only the changes of that act.</dd>
+      <dd class="meaning">Optional. The CELEX number of an act. The comparison then gives the changes between the first text
+        that includes that act and the text immediately before it.</dd>
     </dl>
     <p>If <span class="mono">from</span>, <span class="mono">to</span> or <span class="mono">language</span> is missing,
       or <span class="mono">from</span> is after <span class="mono">to</span>, the status is

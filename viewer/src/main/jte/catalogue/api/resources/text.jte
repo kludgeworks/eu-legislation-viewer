@@ -48,7 +48,7 @@
   <dd class="meaning">An article, a paragraph, a point, an annex and so on. It has an <span class="mono">eId</span>, a
     <span class="mono">kind</span>, and its blocks in <span class="mono">content</span>. It can have a
     <span class="mono">num</span>, a <span class="mono">heading</span> and a <span class="mono">subheading</span>. The
-    list of types can become longer.</dd>
+    list of values of <span class="mono">kind</span> can become longer.</dd>
   <dt class="name">table</dt>
   <dd class="meaning">A table, in <span class="mono">rows</span> of <span class="mono">cells</span>. A cell holds blocks, because a cell
     can hold occurrences.</dd>
