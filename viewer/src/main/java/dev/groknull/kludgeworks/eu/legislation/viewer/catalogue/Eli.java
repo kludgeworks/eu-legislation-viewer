@@ -13,8 +13,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * <ul>
  *   <li>{@code reg_impl/2015/1998}
  *   <li>{@code C/2023/1464}, in the act-by-act OJ C series
- *   <li>{@code dec/2007/44(1)}, for acts of a year that share a number
- *   <li>{@code treaty/tfeu_2016}, for an edition of a treaty.
+ *   <li>{@code dec/2007/44(1)}, for acts of a year that share a number.
  * </ul>
  *
  * <p>ELI leaves its templates to each publisher, and the Publications Office has many. Thus only a
@@ -38,11 +37,6 @@ public record Eli(String path) {
   /** Makes the ELI of an act, for example from reg_impl, 2015 and 1998. */
   public Eli(String type, int year, String number) {
     this(type + "/" + year + "/" + number);
-  }
-
-  /** Returns the ELI of a treaty, by its code and edition, for example {@code tfeu_2016}. */
-  public static Eli treaty(String edition) {
-    return new Eli("treaty/" + edition);
   }
 
   /**

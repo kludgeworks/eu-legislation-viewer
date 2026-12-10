@@ -86,6 +86,11 @@ class CellarActs implements ActSource {
   /** Cellar's end of validity for an act that is open-ended. */
   private static final LocalDate OPEN = LocalDate.of(9999, 12, 31);
 
+  /**
+   * The resource type of an EU treaty. The viewer has no treaty: Cellar has no amendment of a
+   * treaty as a whole, no place and no day for a change, and no file that says which file of an
+   * edition is the text.
+   */
   private static final ResourceType TREATY = new ResourceType("TREATY");
 
   private static final Pattern WHITESPACE = Pattern.compile("\\s+");
@@ -217,7 +222,8 @@ class CellarActs implements ActSource {
   /**
    * Reads the act from the answers to {@code act.rq}, {@code versions.rq}, {@code languages.rq},
    * {@code dates.rq}, {@code titles.rq}, {@code amendments.rq} and {@code publications.rq}, where
-   * no act sets a day of a date. It returns none if {@code act.rq} found no work.
+   * no act sets a day of a date. It returns none if {@code act.rq} found no work, or the work of a
+   * treaty.
    *
    * @throws CellarException if the answers do not make an act. For example, a value is missing,
    *     repeated or of the wrong kind, or the timeline refuses the versions.
@@ -248,7 +254,8 @@ class CellarActs implements ActSource {
   /**
    * Reads the act from the answers to {@code act.rq}, {@code versions.rq}, {@code languages.rq},
    * {@code dates.rq}, {@code titles.rq}, {@code amendments.rq}, {@code publications.rq} and {@code
-   * publications-of.rq} ({@code setting}). It returns none if {@code act.rq} found no work.
+   * publications-of.rq} ({@code setting}). It returns none if {@code act.rq} found no work, or the
+   * work of a treaty.
    *
    * @throws CellarException if the answers do not make an act. For example, a value is missing,
    *     repeated or of the wrong kind, or the timeline refuses the versions.
@@ -264,7 +271,7 @@ class CellarActs implements ActSource {
       SparqlResult publications,
       SparqlResult setting,
       CellarDates.EnactedDateLookup enacted) {
-    if (work.rows().isEmpty()) {
+    if (work.rows().isEmpty() || isTreaty(work)) {
       return Optional.empty();
     }
     try {
@@ -282,6 +289,10 @@ class CellarActs implements ActSource {
     } catch (IllegalArgumentException | DateTimeException e) {
       throw new CellarException("Cellar's data for " + id + ": " + e.getMessage(), e);
     }
+  }
+
+  private static boolean isTreaty(SparqlResult work) {
+    return distinct(work, "type").stream().map(ResourceType::ofUri).anyMatch(TREATY::equals);
   }
 
   /** Returns the publications in the answers to {@code publications.rq} and {@code setting}. */
@@ -333,25 +344,17 @@ class CellarActs implements ActSource {
             .min(Comparator.naturalOrder());
     var dateOfDocument = row.find("dateOfDocument").map(LocalDate::parse).orElse(null);
     var type = ResourceType.ofUri(types.getFirst());
-    // The entry into force of a treaty edition is the entry into force of the treaty. For example,
-    // it is 1958 for the TFEU of 2016. The text of the edition starts on its date of document,
-    // because earlier editions are separate acts.
-    var originalFrom =
-        type.equals(TREATY) && dateOfDocument != null
-            ? dateOfDocument
-            : checkedEntryIntoForce.or(() -> rawEntryIntoForce).orElse(dateOfDocument);
+    var originalFrom = checkedEntryIntoForce.or(() -> rawEntryIntoForce).orElse(dateOfDocument);
     if (originalFrom == null) {
       throw new IllegalArgumentException("neither an entry into force nor a date of document");
     }
     var provisionallyFrom =
-        type.equals(TREATY)
-            ? null
-            : WhenAnActApplies.dateForAPart(dates.getOrDefault(id, List.of())).stream()
-                .filter(ActDate::provisional)
-                .map(ActDate::date)
-                .filter(Objects::nonNull)
-                .min(Comparator.naturalOrder())
-                .orElse(null);
+        WhenAnActApplies.dateForAPart(dates.getOrDefault(id, List.of())).stream()
+            .filter(ActDate::provisional)
+            .map(ActDate::date)
+            .filter(Objects::nonNull)
+            .min(Comparator.naturalOrder())
+            .orElse(null);
     var timeline =
         timeline(id, originalFrom, provisionallyFrom, dateOfDocument, consolidations, formex);
     // The acts that the versions integrate, and the acts that amend the act. An act that amends it

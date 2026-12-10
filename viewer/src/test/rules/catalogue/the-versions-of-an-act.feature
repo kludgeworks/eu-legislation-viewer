@@ -4,10 +4,9 @@ Feature: The versions of an act
   and its consolidations, in date order. Each version starts on its date and applies until the next
   version starts. The feature "The text of a version" tells which text a version has.
 
-  @revision-2
+  @revision-3
   Rule: the-original-text-of-an-act · The original text of an act
-    The original text starts on the entry into force of the act. A treaty edition starts on its
-    date of document, because each earlier edition is an act of its own.
+    The original text starts on the entry into force of the act.
 
     If the whole act applies provisionally before it enters into force, the original text starts
     on the first day from which it applies provisionally. From that day, the act binds the parties

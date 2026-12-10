@@ -48,7 +48,7 @@ public final class TheVersionsOfAnAct {
   @BusinessRule(
       group = RuleGroup.THE_VERSIONS_OF_AN_ACT,
       name = "the-original-text-of-an-act",
-      revision = 2)
+      revision = 3)
   public static Optional<Version> theOriginalTextOfAnAct(
       ActIdentifier id,
       LocalDate entryIntoForce,

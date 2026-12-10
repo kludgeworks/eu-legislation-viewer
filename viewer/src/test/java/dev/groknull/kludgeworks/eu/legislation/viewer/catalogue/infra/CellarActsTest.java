@@ -121,8 +121,7 @@ class CellarActsTest {
   }
 
   @Test
-  void aTreatysTextAppliesFromItsEditionNotFromTheTreatysEntryIntoForce() {
-    var tfeu = new ActIdentifier("12016E/TXT");
+  void aTreatyIsNotAnAct() {
     var work =
         new SparqlResult(
             List.of("eli", "type", "dateOfDocument", "entryIntoForce"),
@@ -134,26 +133,19 @@ class CellarActsTest {
                             "http://publications.europa.eu/resource/authority/resource-type/TREATY",
                         "dateOfDocument", "2016-06-07",
                         "entryIntoForce", "1958-01-01"))));
-    var timeline =
-        CellarActs.act(
-                tfeu,
+
+    assertThat(
+            CellarActs.act(
+                new ActIdentifier("12012M/TXT"),
                 work,
-                result(
-                    consolidation("02016E/TXT-20151225", "2015-12-25"),
-                    consolidation("02016E/TXT-20160901", "2016-09-01")),
+                result(),
                 noLanguages(),
                 noDates(),
                 noTitles(),
                 noAmendments(),
                 noPublications(),
-                UNKNOWN)
-            .orElseThrow()
-            .timeline();
-
-    assertThat(timeline.versions())
-        .extracting(Version::celex)
-        .containsExactly("02016E/TXT-20151225", "02016E/TXT-20160901");
-    assertThat(timeline.applicableOn(LocalDate.of(2010, 1, 1))).isEmpty();
+                UNKNOWN))
+        .isEmpty();
   }
 
   @Test
@@ -941,56 +933,6 @@ class CellarActsTest {
   }
 
   @Test
-  void keepsTreatyEditionDocumentDateAheadOfCheckedEntryIntoForce() {
-    var treaty = new ActIdentifier("12016E/TXT");
-    var work =
-        new SparqlResult(
-            List.of("eli", "type", "dateOfDocument", "entryIntoForce"),
-            List.of(
-                new SparqlResult.Row(
-                    Map.of(
-                        "eli",
-                        "http://data.europa.eu/eli/treaty/tfeu_2016/oj",
-                        "type",
-                        "http://publications.europa.eu/resource/authority/resource-type/TREATY",
-                        "dateOfDocument",
-                        "2016-06-07",
-                        "entryIntoForce",
-                        "1958-01-01"))));
-    var dates =
-        new SparqlResult(
-            List.of("subject", "property", "date", "type", "comment"),
-            List.of(
-                new SparqlResult.Row(
-                    Map.of(
-                        "subject",
-                        "12016E/TXT",
-                        "property",
-                        CDM + "resource_legal_date_entry-into-force",
-                        "date",
-                        "1958-01-01",
-                        "type",
-                        "{EV|http://publications.europa.eu/resource/authority/fd_335/EV}",
-                        "comment",
-                        ""))));
-
-    var act =
-        CellarActs.act(
-                treaty,
-                work,
-                result(),
-                noLanguages(),
-                dates,
-                noTitles(),
-                noAmendments(),
-                noPublications(),
-                UNKNOWN)
-            .orElseThrow();
-
-    assertThat(act.timeline().versions().getFirst().date()).isEqualTo(LocalDate.of(2016, 6, 7));
-  }
-
-  @Test
   void fallsBackFromCheckedDateToActQueryThenDocumentDateForOriginalVersion() {
     var id = new ActIdentifier("32020R0910");
     var workWithRaw =
@@ -1453,15 +1395,15 @@ class CellarActsTest {
 
   @Test
   void readsAnActsEliOfAnyTemplate() {
-    var treaty =
+    var work =
         new SparqlResult(
             List.of("eli", "type", "entryIntoForce"),
-            List.of(workRow("http://data.europa.eu/eli/treaty/tfeu_2008/art_251/oj")));
+            List.of(workRow("http://data.europa.eu/eli/dec/C/2026/400/oj")));
 
     assertThat(
             CellarActs.act(
                 AVSEC,
-                treaty,
+                work,
                 result(),
                 noLanguages(),
                 noDates(),
@@ -1469,8 +1411,7 @@ class CellarActsTest {
                 noAmendments(),
                 noPublications(),
                 UNKNOWN))
-        .hasValueSatisfying(
-            act -> assertThat(act.eli()).isEqualTo(new Eli("treaty/tfeu_2008/art_251")));
+        .hasValueSatisfying(act -> assertThat(act.eli()).isEqualTo(new Eli("dec/C/2026/400")));
   }
 
   @Test
