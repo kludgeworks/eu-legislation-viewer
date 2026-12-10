@@ -33,8 +33,8 @@ public class TheAct {
     texts = SampleTexts.of(act(), null);
   }
 
-  @Given("the viewer makes its texts where the converter has a sample, but not the text of {day}")
-  public void builtExcept(LocalDate day) {
+  @Given("the viewer does not make the text of {day}")
+  public void notBuilt(LocalDate day) {
     texts = SampleTexts.of(act(), day);
   }
 

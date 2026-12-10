@@ -535,7 +535,7 @@ Feature: Who made a change, and from when
         | 19 June 2011  | replaced     | 566/2011 |
         | 2 August 2012 | deleted      | 630/2012 |
 
-  @revision-2
+  @revision-3
   Rule: modification-without-an-act · The modification if the data names no act
     If the data names no act for a difference, the modification tells what happened to the
     occurrence:
@@ -545,8 +545,8 @@ Feature: Who made a change, and from when
 
     The sidenote that names the first version with the change uses the same word.
 
-    The same applies to a cell and a row of a table. An inserted row is "inserted" and a deleted row
-    is "deleted", also in an occurrence that the two texts have.
+    The same applies to a cell and a row of a table, also in an occurrence that the two texts have.
+    An inserted row or cell is "inserted". A changed cell is "amended".
 
     Scenario Outline: The later text <type> the occurrence
       Given a difference where the later text <type> the occurrence
@@ -558,6 +558,28 @@ Feature: Who made a change, and from when
         | inserted | inserted     |
         | deleted  | deleted      |
         | changed  | amended      |
+
+    Example: The first text with a change that the data names no act for
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      And the difference at the deleted point 12.9.3.14
+      When the reader asks where the change first appears
+      Then the sidenote gives the word deleted for the change
+
+    Example: A row that the data names no act for, in an occurrence that the two texts have
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the difference at the changed annex I appendix 4 part 2
+      When the reader asks which acts made each cell and row
+      Then the line of row 1 names no act
+      And the line of row 1 says inserted
+
+    Example: A cell that the data names no act for, in an occurrence that the two texts have
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 2 August 2012
+      And the difference at the changed annex I point 2.4.1
+      When the reader asks which acts made each cell and row
+      Then the line of the cell in row 13, column 10 names no act
+      And the line of the cell in row 13, column 10 says inserted
+      And the line of the cell in row 15, column 8 names no act
+      And the line of the cell in row 15, column 8 says amended
 
   Rule: act-named-for-a-part · An act that an earlier text includes, named for a later part
     An earlier text can include an act. The act can change the text again when a later part of the
@@ -577,6 +599,7 @@ Feature: Who made a change, and from when
         | 11 January 2026 | inserted     | Directive 2024/1619 |
       And the sidenote names Directive 2024/1619 for its part that applies from 11 January 2026
 
+  @revision-2
   Rule: modification-from-cellar · The modification that Cellar gives
     If the text has no tag for an act, Cellar gives the act's amendment of the occurrence a role.
     The role tells what the act did:
@@ -584,9 +607,6 @@ Feature: Who made a change, and from when
     - an addition inserted it
     - a deletion or a repeal deleted it
     - an amendment amended it
-
-    A cell or a row of a table gets no act from Cellar (tags-else-cellar). So this rule does not
-    apply to it.
 
     Scenario Outline: Cellar's code <code>
       When Cellar types the amendment with the code <code>
@@ -639,6 +659,7 @@ Feature: Who made a change, and from when
       Then the sidenote shows these steps
         | text of     | modification | acts      |
         | 1 July 2022 | inserted     | 2022/1174 |
+      And the later text keeps point 6.1.3, deleted by 2019/103
 
   @revision-2
   Rule: the-same-cell-in-each-text · The same cell in each text

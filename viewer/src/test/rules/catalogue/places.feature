@@ -11,8 +11,8 @@ Feature: Places
     not number, such as a subparagraph or a sentence, is in the occurrence that holds it. A range of
     points is each occurrence from the first point to the last.
 
-    The viewer does not guess. A place that finds no occurrence, or that finds more than one
-    occurrence where it names one, finds none.
+    A place that finds no occurrence, or that finds more than one occurrence where it names one,
+    finds none.
 
     Background:
       Given the act 2015/1998 as Cellar has it

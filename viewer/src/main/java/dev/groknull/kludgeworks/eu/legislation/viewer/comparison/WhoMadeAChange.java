@@ -444,7 +444,7 @@ public final class WhoMadeAChange {
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "modification-without-an-act",
-      revision = 2)
+      revision = 3)
   public static Modification modificationWithoutAnAct(Kind kind) {
     return switch (kind) {
       case INSERTED -> Modification.INSERTED;
@@ -488,7 +488,10 @@ public final class WhoMadeAChange {
    * @param role the role of the amendment
    * @throws IllegalArgumentException for a role that does not change the words
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-from-cellar")
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "modification-from-cellar",
+      revision = 2)
   public static Modification modificationFromCellar(Amendment.Role role) {
     return switch (role) {
       case REPLACEMENT -> Modification.REPLACED;

@@ -88,7 +88,8 @@ Feature: The history of an act
         | annex point 6.5.6                |
         | annex point 6.5.5                |
         | annex point 6.5.1                |
-      And the text of 1 October 2026 does not have point 6.5.4, point 6.5.5 or point 6.5.6, and they are in point 6.5
+      And the text of 1 October 2026 does not have point 6.5.4, point 6.5.5 or point 6.5.6
+      And point 6.5.4, point 6.5.5 and point 6.5.6 are in point 6.5 of the text of 1 October 2026
 
     Example: The changes in the language
       Given the act 2015/1998 as Cellar has it
@@ -289,7 +290,8 @@ Feature: The history of an act
       And the viewer makes its texts where the converter has a sample
       Then the text of 12 October 2025 keeps article 4 point 1 point (b), deleted by 810/2009
       And in the text of 12 October 2025, the acts that changed the deleted article 4 point 1 point (b) are, newest first, 810/2009
-      And the text tags it with 810/2009, which deleted it, and Cellar names no change of that act there
+      And the text tags it with 810/2009, which deleted it
+      And Cellar names no change of 810/2009 there
       And the deletion applies from 5 April 2010, the day of the change of 810/2009 at article 4.1
 
   Rule: the-history-of-the-title · The history of the title of an act
@@ -383,7 +385,8 @@ Feature: The history of an act
     Example: An act that changes only other languages
       Given the two texts of 29 February 2016 and of 7 June 2017
       Then Cellar's amendments that count are those of 2017/815
-      And 2017/837 is between the two texts, but none of its amendments count
+      And 2017/837 is between the two texts
+      But none of the amendments of 2017/837 count
 
     Example: An amendment that applies only after the later text
       Given the two texts of 2 July 2020 and of 15 March 2021

@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script --quiet
 # SPDX-License-Identifier: MIT
-# MISE description="Ask TypeSafe Jev which sentences of the changed rules no example shows, and which steps have more than one check"
+# MISE description="Ask TypeSafe Jev which sentences of the changed rules no example shows (exit 1 if there is one), and which steps have more than one check (printed only)"
 # /// script
 # requires-python = ">=3.14"
 # dependencies = ["gherkin-official==43.1.0"]
@@ -11,8 +11,10 @@
     mise run rules:examples -- --all            # all the feature files
     mise run rules:examples -- viewer/src/test/rules/catalogue/places.feature
 
-The task prints its findings and does not fail: a score is a probability, not a fact. It does
-nothing without TYPESAFE_API_KEY. It sends the text of the rules to TypeSafe.
+The task prints its findings. It exits with status 1 if at least one sentence has no example that
+shows it. A step with more than one check is only printed: a score is a probability, and some of
+these findings are false alarms. Without TYPESAFE_API_KEY the task does nothing and exits with
+status 0. It sends the text of the rules to TypeSafe.
 """
 
 import argparse
@@ -166,6 +168,8 @@ def main() -> None:
         lines = [line for found in pool.map(lambda f: list(findings(f)), files) for line in found]
     print("\n".join(lines))
     print(f"rules:examples: {len(lines)} findings in {len(files)} feature files")
+    if any("no example shows" in line for line in lines):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

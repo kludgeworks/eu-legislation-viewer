@@ -19,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
@@ -169,6 +170,12 @@ public class MadeBySteps {
         .isEqualTo(acts.stream().map(ActIdentifier::cited).toList());
   }
 
+  @Then("the sidenote gives the word {modification} for the change")
+  public void saysTheChangeIs(Modification modification) {
+    assertThat(Objects.requireNonNull(difference, "no difference given").modificationWithoutAnAct())
+        .isEqualTo(modification);
+  }
+
   /**
    * Returns the identities of the differences between the text of the version before {@code
    * version} and its own text, or empty if the two texts are not both built. A text is built if the
@@ -285,6 +292,26 @@ public class MadeBySteps {
   @Then("the line of row {int} names no act")
   public void rowNamesNoAct(int row) {
     assertThat(line("t0-r" + (row - 1)).made().attribution().steps()).isEmpty();
+  }
+
+  @Then("the line of row {int} says {modification}")
+  public void rowSays(int row, Modification modification) {
+    assertThat(WhoMadeAChange.modificationWithoutAnAct(line("t0-r" + (row - 1)).kind()))
+        .isEqualTo(modification);
+  }
+
+  @Then("the line of the cell in row {int}, column {int} names no act")
+  public void cellNamesNoAct(int row, int column) {
+    assertThat(line("t0-r" + (row - 1) + "-c" + (column - 1)).made().attribution().steps())
+        .isEmpty();
+  }
+
+  @Then("the line of the cell in row {int}, column {int} says {modification}")
+  public void cellSays(int row, int column, Modification modification) {
+    assertThat(
+            WhoMadeAChange.modificationWithoutAnAct(
+                line("t0-r" + (row - 1) + "-c" + (column - 1)).kind()))
+        .isEqualTo(modification);
   }
 
   @Then("the acts of which one made the change of row {int} are {acts}")

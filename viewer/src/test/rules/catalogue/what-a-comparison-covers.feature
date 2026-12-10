@@ -91,11 +91,6 @@ Feature: What a comparison covers
       Then Cellar lists Corrigendum 5 to 767/2008 for the version of 29 December 2017
       And the version of 29 December 2017 includes Corrigendum 5 to 767/2008, 2017/2226
 
-    Example: The acts of two versions, in the order of the versions
-      Given the act 2015/1998 as Cellar has it
-      And the viewer makes its texts where the converter has a sample
-      Then the acts between the versions of 1 April 2020 and of 15 March 2021 have this order: 2020/910, 2019/413, 2021/255
-
     Example: A text that the viewer does not make
       Given the act 767/2008 as Cellar has it
       Then the version of 29 December 2017 includes Corrigendum 5 to 767/2008
@@ -116,6 +111,11 @@ Feature: What a comparison covers
       And the viewer makes its texts where the converter has a sample
       Then the acts between the versions of 18 October 2013 and of 29 December 2017 include 2017/2226
       And the acts between the versions of 18 October 2013 and of 29 December 2017 include Corrigendum 5 to 767/2008
+
+    Example: The acts of two versions, in the order of the versions
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the acts between the versions of 1 April 2020 and of 15 March 2021 have this order: 2020/910, 2019/413, 2021/255
 
     Example: A text that the viewer does not make
       Given the act 767/2008 as Cellar has it
