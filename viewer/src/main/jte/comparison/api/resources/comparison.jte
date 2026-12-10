@@ -22,7 +22,8 @@
   <dd class="meaning">The language, by the EU's code. For example, <span class="mono">eng</span>.</dd>
   <dt class="name">amendingAct</dt>
   <dd class="meaning">The act to which the comparison is limited. The differences are then those between the first text that
-    includes the act and the text immediately before it. Null if it is not limited.</dd>
+    includes the act and the text immediately before it. That text is after <span class="mono">from</span> and not after
+    <span class="mono">to</span>. Null if it is not limited.</dd>
   <dt class="name">withoutPreamble</dt>
   <dd class="meaning"><span class="mono">earlier</span> or <span class="mono">later</span>: the text that has no preamble while the
     other has one. The comparison then does not compare the preambles. Null if the two have one or none has one.</dd>
