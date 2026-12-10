@@ -619,6 +619,43 @@ class CellarActsTest {
   }
 
   @Test
+  void readsADayInTheTwoFormsThatCellarWrites() {
+    assertThat(CellarDates.day("2009-01-01")).isEqualTo(LocalDate.of(2009, 1, 1));
+    assertThat(CellarDates.day("2009/01/01")).isEqualTo(LocalDate.of(2009, 1, 1));
+  }
+
+  @Test
+  void aPlaceholderIsADayThatItReadsAsNoDay() {
+    assertThat(CellarDates.isADay("1001-01-01")).isTrue();
+    assertThat(CellarDates.day("1001-01-01")).isNull();
+    assertThat(CellarDates.isADay("1001/01/01")).isTrue();
+    assertThat(CellarDates.day("1001/01/01")).isNull();
+  }
+
+  @Test
+  void aValueThatIsNotADayInOneOfTheTwoFormsIsNoDay() {
+    assertThat(List.of("2015-02-29", "2015/02/29", "01.01.2009", "2009-01/01", "2009", ""))
+        .allSatisfy(value -> {
+          assertThat(CellarDates.isADay(value)).as(value).isFalse();
+          assertThat(CellarDates.day(value)).as(value).isNull();
+        });
+  }
+
+  @Test
+  void readsTheDayOfEachPlaceThatCellarWritesWithSlashes() {
+    // Cellar writes 2009/01/01 at each of the 25 places that 1335/2008 changed in 881/2004.
+    var amendments =
+        CellarAmendments.of(
+            new ActIdentifier("32004R0881"), recorded("amendments-32004R0881.json"));
+
+    assertThat(amendments)
+        .filteredOn(amendment -> amendment.act().celex().equals("32008R1335"))
+        .hasSize(25)
+        .extracting(Amendment::from)
+        .containsOnly(LocalDate.of(2009, 1, 1));
+  }
+
+  @Test
   void readsDaysAfterPublicationWithoutPlusSign() {
     var date =
         CellarDates.date(

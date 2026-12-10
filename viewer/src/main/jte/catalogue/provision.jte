@@ -8,7 +8,7 @@
      change, newest act first: the act as a link to its page, what it did, the state of the change
      on the day with the date and the clause, and a link to the change on the page of the act. A
      change that does not apply on the day has an amber bar. Where the data names no act, the box
-     says so, with a link to the first text that has the provision. If two or more amending acts
+     says so. If two or more amending acts
      changed the provision, a link opens the comparison of its wording before the first of them and after the last. --%>
 <aside class="provision-history" aria-label="${words.text(provision.heading())}">
   <p class="provision-head"><b>${words.say(provision.heading())}</b>@if(provision.count() != null) · ${words.say(provision.count())}@endif</p>
@@ -20,7 +20,7 @@
     </ul>
   @endif
   @if(provision.unknown() != null)
-    <p class="provision-said">${words.say(provision.unknown().words())}@if(provision.unknown().href() != null && provision.unknown().link() != null) <a class="provision-ref" href="${provision.unknown().href()}" rel="external">${words.say(provision.unknown().link())}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> ${words.say("journal.opens")}</span></a>@endif</p>
+    <p class="provision-said">${words.say(provision.unknown())}</p>
   @endif
   @if(provision.compare() != null)
     <p class="provision-said"><a class="button" href="${provision.compare()}">${words.say("provision.compare")}</a></p>

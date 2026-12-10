@@ -67,9 +67,9 @@ class HistoryParityTest {
    *       {@link #givesTheDaysOfTheTwoTextsThatShowTheWording} tests.
    *   <li>{@code ProvisionOnADay.overTime}: as that of a history. The resource {@code up} is the
    *       history of the act on the day.
-   *   <li>{@code ProvisionOnADay.provision}, {@code reading}, {@code firstText} and {@code
-   *       integrating}: the page reads the path of the provision and the dates of the versions
-   *       only, which {@link #givesThePathAndTheDaysOfTheHistoryOfAProvision} tests.
+   *   <li>{@code ProvisionOnADay.provision}, {@code reading} and {@code integrating}: the page
+   *       reads the path of the provision and the dates of the versions only, which {@link
+   *       #givesThePathAndTheDaysOfTheHistoryOfAProvision} tests.
    *   <li>{@code ProvisionOnADay.history}: it is the acts of {@code changes}, {@code deletions} and
    *       {@code tagging}, which the answer gives.
    *   <li>{@code Amendment.languages}: the history of a provision does not show the languages of a
@@ -83,7 +83,7 @@ class HistoryParityTest {
           History.Corrigendum.class, Set.of("changes"),
           AmendingHistory.class, Set.of("act", "language", "today", "latest", "texts", "overTime"),
           ProvisionOnADay.class,
-              Set.of("overTime", "provision", "reading", "firstText", "integrating", "history"),
+              Set.of("overTime", "provision", "reading", "integrating", "history"),
           Amendment.class, Set.of("languages"));
 
   static Stream<History> histories() {
@@ -272,8 +272,7 @@ class HistoryParityTest {
       String celex, LocalDate day, ProvisionId provision, TextTags text) {
     var act = RecordedActs.act(new ActIdentifier(celex));
     var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
-    return ProvisionOnADay.of(
-        ActOverTime.of(act, Language.ENG), reading, provision, text, day, Map.of(reading, text));
+    return ProvisionOnADay.of(ActOverTime.of(act, Language.ENG), reading, provision, text, day);
   }
 
   private static History history(String celex, LocalDate day) {

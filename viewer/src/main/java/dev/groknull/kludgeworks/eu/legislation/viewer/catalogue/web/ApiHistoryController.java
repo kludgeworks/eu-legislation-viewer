@@ -277,8 +277,6 @@ class ApiHistoryController {
    *     has no change of the act at it, newest first. The tag of the kept deletion names the act.
    * @param tagged each act that the text tags the provision with and that has no change, newest
    *     first. The data does not say what it did.
-   * @param firstText the date of the first built text that has the provision, where the data names
-   *     no act. Null if no built text has it, or if the data names an act.
    * @param integrating the dates of the first version that integrates each amending act of the
    *     history, in their order
    */
@@ -290,13 +288,11 @@ class ApiHistoryController {
       List<ProvisionChangeModel> changes,
       List<DeletionModel> deletedBy,
       List<TaggedModel> tagged,
-      @Nullable LocalDate firstText,
       List<LocalDate> integrating) {
 
     static ProvisionHistoryModel of(ProvisionOnADay history) {
       var act = history.overTime().act();
       var language = history.overTime().language();
-      var first = history.firstText();
       return new ProvisionHistoryModel(
           history.day(),
           history.provision().path(),
@@ -309,7 +305,6 @@ class ApiHistoryController {
               .map(deletion -> DeletionModel.of(act, language, deletion))
               .toList(),
           history.tagging().stream().map(tagged -> TaggedModel.of(act, language, tagged)).toList(),
-          history.history().acts().isEmpty() && first != null ? first.date() : null,
           history.integrating().stream().map(Version::date).toList());
     }
   }

@@ -102,7 +102,8 @@ public sealed interface Applicability {
    * Returns when {@code amending} applies, as its dates in {@code act} tell ({@link
    * DatedAct#applying}), with the clause that sets the date ({@link
    * WhenAChangeApplies#theClauseOfTheDate}). {@code days} are the days that Cellar gives for the
-   * place. Returns empty where Cellar has no dates of the act, or where nothing can be said.
+   * place. Returns empty where Cellar has no dates of the act and no one day for the place, or
+   * where nothing can be said.
    */
   static Optional<Applicability> of(Act act, ActIdentifier amending, Set<LocalDate> days) {
     return DatedAct.of(act, amending)

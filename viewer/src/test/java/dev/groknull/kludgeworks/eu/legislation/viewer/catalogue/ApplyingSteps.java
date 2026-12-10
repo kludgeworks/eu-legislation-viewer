@@ -278,15 +278,21 @@ public class ApplyingSteps {
     appliesFromADay(applying(act, Set.of()), day);
   }
 
-  @Then("that change has no date")
-  public void thatChangeHasNoDate() {
-    assertThat(the.dated(Objects.requireNonNull(changed, "no change given")).applying(placeDays))
-        .isEmpty();
-  }
-
   @Then("that change applies from {day}")
   public void thatChangeAppliesFrom(LocalDate day) {
     appliesFromADay(applying(Objects.requireNonNull(changed, "no change given"), placeDays), day);
+  }
+
+  @Then("the change of {act} at {place} applies from {day}")
+  public void changeAtAPlaceAppliesFrom(ActIdentifier act, Place place, LocalDate day) {
+    appliesFromADay(applying(act, ActDates.days(the.change(act, place))), day);
+  }
+
+  @Then("the date of the change of {act} at {place} has no clause")
+  public void dateOfAChangeAtAPlaceHasNoClause(ActIdentifier act, Place place) {
+    assertThat(applying(act, ActDates.days(the.change(act, place))).dates())
+        .as("the dates that have the clause")
+        .isEmpty();
   }
 
   @Then("that change applies from more than one day")

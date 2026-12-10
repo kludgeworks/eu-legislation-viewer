@@ -255,9 +255,6 @@
   <dd class="meaning">Each act that the text tags the provision with, and that has no change in
     <span class="mono">changes</span>, newest first. The data does not say what it did. Each has the members of a
     deletion.</dd>
-  <dt class="name">firstText</dt>
-  <dd class="meaning">The date of the first prepared text that has the provision, where the data names no act for it.
-    Null if the data names an act.</dd>
   <dt class="name">integrating</dt>
   <dd class="meaning">The date of the first version with each amending act of the history, in their order.</dd>
 </dl>

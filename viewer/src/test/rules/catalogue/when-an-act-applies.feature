@@ -233,11 +233,11 @@ Feature: When an act applies
       Given the act 2018/1862 as Cellar has it
       Then the date of 2022/1190 of 15 October 2026 names Decision 2026/2284 as the act that set its day
 
-  @revision-2
+  @revision-3
   Rule: date-from-the-act · The date is the act's
     The date of a change comes from the dates of the act that made it. It does not come from the
     date of the text that first has the change. The rule which-date-of-the-act tells which date of
-    the act it is. If Cellar has no dates of the act, nothing tells from when the change applies.
+    the act it is.
 
     Example: A day of application before the text that has the change
       Given the act 2015/1998 as Cellar has it
@@ -279,6 +279,18 @@ Feature: When an act applies
         | from            | what                 |
         | 22 March 2026   | its entry into force |
         | 1 October 2026  | a part               |
+
+  Rule: an-act-without-dates · A change of an act that Cellar has no dates of
+    Cellar can have no dates of an act. If the place of a change of that act has one day for the
+    change, the change applies from that day. The date has no clause of the act.
+
+    Example: An act without dates, and a day at the place of its change
+      Given the act 881/2004 as Cellar has it
+      Then Cellar has no dates of 1335/2008
+      And Cellar gives 1 January 2009 for the change of 1335/2008 at article 2
+      And the change of 1335/2008 at article 2 applies from 1 January 2009
+      And the date of the change of 1335/2008 at article 2 has no clause
+      And on 1 January 2009, the change of 1335/2008 at article 2 applies
 
   Rule: a-directive-with-only-its-entry-into-force · A directive that has only its entry into force
     A directive that has only its entry into force as a date is only in force from that day. The

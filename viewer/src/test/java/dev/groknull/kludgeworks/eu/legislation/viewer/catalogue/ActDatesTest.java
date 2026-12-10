@@ -200,6 +200,16 @@ class ActDatesTest {
   }
 
   @Test
+  void aChangeOfAnActWithoutDatesAppliesFromTheOneDayAtItsPlace() {
+    var day = LocalDate.of(2009, 1, 1);
+    assertThat(DatedAct.of(ACT, UNTITLED).applying(Set.of(day)))
+        .hasValue(new Applying.From(day, false, List.of()));
+    assertThat(DatedAct.of(ACT, UNTITLED).applying(Set.of(day, day.plusDays(1)))).isEmpty();
+    assertThat(DatedAct.of(ACT, UNTITLED).state(Set.of(day)).on(day).state())
+        .isEqualTo(State.APPLIES);
+  }
+
+  @Test
   void anActWithoutDatesHasNoDateFromWhichItApplies() {
     assertThat(DatedAct.of(ACT, UNTITLED).appliesFrom().from()).isEmpty();
   }

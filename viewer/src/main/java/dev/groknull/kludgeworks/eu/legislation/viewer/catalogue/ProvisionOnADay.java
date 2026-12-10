@@ -29,7 +29,6 @@ import org.jspecify.annotations.Nullable;
  *     first
  * @param deletions each act that deleted a deleted provision that the text keeps and that has no
  *     change at it, newest first
- * @param firstText the first built text that has the provision. Null if no built text has it.
  * @param integrating the first version that integrates each amending act of the history, in date
  *     order
  */
@@ -43,7 +42,6 @@ public record ProvisionOnADay(
     List<Change> changes,
     List<Tagging> tagging,
     List<Deletion> deletions,
-    @Nullable Version firstText,
     List<Version> integrating) {
 
   public ProvisionOnADay {
@@ -92,16 +90,9 @@ public record ProvisionOnADay(
   /**
    * Returns the history of the provision {@code provision} of {@code text}, the text of {@code
    * reading}, a version of the act of {@code overTime}, on {@code day}.
-   *
-   * @param texts the tags of the built texts in the language, by version
    */
   public static ProvisionOnADay of(
-      ActOverTime overTime,
-      Version reading,
-      ProvisionId provision,
-      TextTags text,
-      LocalDate day,
-      Map<Version, TextTags> texts) {
+      ActOverTime overTime, Version reading, ProvisionId provision, TextTags text, LocalDate day) {
     var act = overTime.act();
     var language = overTime.language();
     var history =
@@ -162,10 +153,6 @@ public record ProvisionOnADay(
         changes,
         tagging,
         deletions,
-        provision instanceof ProvisionId.Occurrence(var occurrence)
-            ? TheHistoryOfAnAct.firstTextWithTheProvision(act, language, occurrence, texts)
-                .orElse(null)
-            : null,
         history.acts().stream()
             .filter(each -> !each.corrigendum())
             .flatMap(each ->
@@ -178,8 +165,8 @@ public record ProvisionOnADay(
 
   /**
    * Returns the provisions of the text of {@code reading} that have a history to show: the live
-   * occurrences with a change of their own, the occurrences that the data names no act for, and the
-   * title of the act if it has a history. Empty if the text of {@code reading} is not built.
+   * occurrences with a change of their own, and the title of the act if it has a history. Empty if
+   * the text of {@code reading} is not built.
    */
   public static List<ProvisionId> withAHistory(
       Act act, Language language, Version reading, Map<Version, TextTags> texts) {
@@ -190,8 +177,6 @@ public record ProvisionOnADay(
     var provisions = new ArrayList<ProvisionId>();
     TheHistoryOfAnAct.changedOccurrences(act, text, language).keySet().stream()
         .filter(text::live)
-        .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
-    TheHistoryOfAnAct.aProvisionTheDataNamesNoActFor(act, language, reading, texts)
         .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
     var title = new ProvisionId.Title();
     if (!TheHistoryOfAnAct.historyOfAProvision(

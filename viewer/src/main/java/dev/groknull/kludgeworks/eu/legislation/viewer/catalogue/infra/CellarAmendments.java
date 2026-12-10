@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,7 +27,9 @@ import org.slf4j.LoggerFactory;
  * location it reads its place in words, as EUR-Lex names it ({@link
  * Places#aPageNamesAPlaceAsEurLexDoes}), the role, the days and the languages that the amendment is
  * limited to. The role is a code from the authority table {@code fd_375}. It keeps a role it does
- * not know as {@code OTHER} and logs a warning. A placeholder for a day becomes no day.
+ * not know as {@code OTHER} and logs a warning. Cellar writes a day in two forms ({@link
+ * CellarDates#day}). A placeholder for a day becomes no day. A value that is not a day becomes no
+ * day, and it logs a warning.
  */
 final class CellarAmendments {
   private static final Logger LOG = LoggerFactory.getLogger(CellarAmendments.class);
@@ -46,6 +49,7 @@ final class CellarAmendments {
   static List<Amendment> of(ActIdentifier base, SparqlResult answer) {
     var amendments = new ArrayList<Amendment>();
     var unknown = new TreeSet<String>();
+    var notDays = new TreeSet<String>();
     for (var row : answer.rows()) {
       var subject = row.get("subject");
       if (!ActIdentifier.isCelex(subject)) {
@@ -56,6 +60,10 @@ final class CellarAmendments {
       if (role.isEmpty()) {
         unknown.add(code);
       }
+      Stream.of("from", "until")
+          .flatMap(name -> row.find(name).stream())
+          .filter(value -> !CellarDates.isADay(value))
+          .forEach(value -> notDays.add(subject + " " + row.get("location") + " " + value));
       amendments.add(
           new Amendment(
               new ActIdentifier(subject),
@@ -69,6 +77,14 @@ final class CellarAmendments {
     }
     if (!unknown.isEmpty()) {
       LOG.warn("{}: amendments of a role this doesn't know, kept as OTHER: {}", base, unknown);
+    }
+    if (!notDays.isEmpty()) {
+      LOG.warn(
+          "{}: {} amendment(s) with a day Cellar writes in a form this can't read, read as no day:"
+              + " {}",
+          base,
+          notDays.size(),
+          notDays);
     }
     return amendments;
   }
