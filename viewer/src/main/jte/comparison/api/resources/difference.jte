@@ -23,7 +23,7 @@
   <dt class="name">section</dt>
   <dd class="meaning">The eId of the occurrence with a title that holds the occurrence, as the <a href="#outline">outline</a> has them.
     A deleted occurrence with a title that the later text keeps as a kept deletion is not in the outline: its section is
-    the section of the later text where it stood.</dd>
+    the section of the later text where it was.</dd>
   <dt class="name">tags, earlierTags</dt>
   <dd class="meaning">The tags of the later text and of the earlier text: which acts gave the occurrence its form, and how.</dd>
   <dt class="name">amendments</dt>
@@ -57,10 +57,10 @@
     day of its version, and <span class="mono">consolidates</span>, the acts that the version includes. Null where
     an act is named.</dd>
   <dt class="name">notApplying</dt>
-  <dd class="meaning">The change at the occurrence that does not apply on the later day of the law yet: its
+  <dd class="meaning">The change at the occurrence that does not yet apply on the later day of the law: its
     <span class="mono">act</span> and the <span class="mono">day</span>. Null where each change applies.</dd>
   <dt class="name">cells</dt>
-  <dd class="meaning">The cells and the rows of the tables of the occurrence that differ, in order. For
+  <dd class="meaning">The cells and the rows of the tables of the occurrence that are different, in order. For
     each one: <span class="mono">rowId</span> and <span class="mono">cellId</span>, the same as
     <span class="mono">cell</span> on the rows and the cells of the text; <span class="mono">column</span>, the
     words of the column head; <span class="mono">change</span>, <span class="mono">cell</span>,
@@ -70,10 +70,10 @@
   <dt class="name">before, after</dt>
   <dd class="meaning">The plain text of the occurrence before and after the change.</dd>
   <dt class="name">runs</dt>
-  <dd class="meaning">The runs of words, in order. <span class="mono">op</span> is <span class="mono">equal</span> for words in both
+  <dd class="meaning">The runs of words, in order. <span class="mono">op</span> is <span class="mono">equal</span> for words in the two
     versions, <span class="mono">insert</span> for words only in the later version, and
     <span class="mono">delete</span> for words only in the earlier version. <span class="mono">text</span> is the
-    words. A line feed ends each paragraph, and each number and heading of an occurrence in the occurrence, except the last.</dd>
+    words. A line feed ends each paragraph, and each number and heading of an occurrence in the occurrence, but not the last.</dd>
   <dt class="name">shown</dt>
   <dd class="meaning">The occurrence, as a block of the <a href="#text">text</a>. In its HTML, <span class="mono">ins</span> and
     <span class="mono">del</span> are around the words that changed. Its plain text is the text after the change.</dd>

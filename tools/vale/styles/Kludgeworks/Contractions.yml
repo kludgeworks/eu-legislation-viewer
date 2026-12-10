@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# ASD-STE100 rule 4.2: no contractions. ste.Contractions finds only the straight apostrophe (').
+# This rule finds the two other forms: the doubled apostrophe of an ICU message ('') and the curly
+# apostrophe (’).
+extends: existence
+message: "'%s' is a contraction (STE 4.2). Write the full words."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - "\\w+(?:''|’)ll\\b"
+  - "\\w+(?:''|’)re\\b"
+  - "\\w+(?:''|’)ve\\b"
+  - "\\w+n(?:''|’)t\\b"
+  - "\\b(it|that|there|here|what|let|who|he|she)(?:''|’)s\\b"
+  - "\\b(I|you|we|they|he|she|it)(?:''|’)d\\b"

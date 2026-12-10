@@ -157,7 +157,7 @@ class ActLookupControllerTests {
 
     var message = Jsoup.parse(body(mvc.get().uri(STREAM).exchange()));
 
-    assertThat(message.select("h2").text()).isEqualTo("The lookup did not finish");
+    assertThat(message.select("h2").text()).isEqualTo("The lookup got no answer");
     assertThat(message.select("a").eachAttr("href"))
         .containsExactly(PAGE, "https://eur-lex.europa.eu/eli/reg_impl/2015/1998/oj");
   }

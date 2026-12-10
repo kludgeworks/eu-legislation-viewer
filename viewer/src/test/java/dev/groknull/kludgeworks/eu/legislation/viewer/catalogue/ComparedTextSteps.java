@@ -42,24 +42,24 @@ public class ComparedTextSteps {
         .isEmpty();
   }
 
-  @Then("on {day}, the text of {day} has a change that does not apply at {int} occurrences")
+  @Then("on {day}, the text of {day} has a change that does not apply yet at {int} occurrences")
   public void count(LocalDate day, LocalDate version, int occurrences) {
     assertThat(prospective(day, version).byOccurrence()).hasSize(occurrences);
   }
 
-  @Then("on {day}, the text of {day} has no change that does not apply")
+  @Then("on {day}, the text of {day} has no change that does not apply yet")
   public void none(LocalDate day, LocalDate version) {
     assertThat(prospective(day, version).byOccurrence()).isEmpty();
   }
 
-  @Then("on {day}, in the text of {day}, {place} has a change of {act} that does not apply")
+  @Then("on {day}, in the text of {day}, {place} has a change of {act} that does not apply yet")
   public void at(LocalDate day, LocalDate version, Place place, ActIdentifier act) {
     assertThat(prospective(day, version).at(eId(version, place)))
         .as("%s on %s", place.words(), day)
         .contains(act);
   }
 
-  @Then("on {day}, in the text of {day}, {place} has no change that does not apply")
+  @Then("on {day}, in the text of {day}, {place} has no change that does not apply yet")
   public void notAt(LocalDate day, LocalDate version, Place place) {
     assertThat(prospective(day, version).at(eId(version, place)))
         .as("%s on %s", place.words(), day)

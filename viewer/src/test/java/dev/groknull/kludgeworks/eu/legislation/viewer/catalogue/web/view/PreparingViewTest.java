@@ -51,7 +51,7 @@ class PreparingViewTest {
         .endsWith(" · converting");
     assertThat(said(progress.running().get(1)))
         .startsWith("Text 2 of " + versions.size())
-        .endsWith(" · attempt 2 failed, and the viewer tries again");
+        .endsWith(" · failed 2 times, and the viewer tries again");
   }
 
   @Test

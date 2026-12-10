@@ -4,7 +4,7 @@ Feature: The text and the law on a day
   a version of the act, unchanged. Where the text and the law are different, the act has a
   divergence. A divergence is one of these:
   - a pending amendment: the act applies, but the text does not include it
-  - a prospective amendment: the text includes it, but it does not apply
+  - a prospective amendment: the text includes it, but it does not apply yet
   - an undated pending amendment: the act is in force, the text does not include it, and Cellar
     does not give the day from which it applies
 
@@ -142,9 +142,9 @@ Feature: The text and the law on a day
       And on 11 October 2025, 2017/2226 makes the text and the law different
       And on 12 October 2025, 2017/2226 does not make the text and the law different
 
-  Rule: deferred-application-of-the-act · The act itself is in force and does not apply
+  Rule: deferred-application-of-the-act · The act itself is in force and does not apply yet
     The deferred application of an act is a state of the act, not a divergence. In this period,
-    the whole text of the act does not apply:
+    the whole text of the act does not apply yet:
     - It starts on the entry into force of the act, or on its first version if that day is later.
     - It ends on the day before the whole act applies.
 

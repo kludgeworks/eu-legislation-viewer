@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# The descriptions of a JSON Schema, for Vale: the text of each "description". Not the names of the
+# members and not their values.
+engine: textfsm
+template: |
+  Value Description ([^"]*)
+
+  Start
+    ^.*"description": "${Description}" -> Record
+scopes:
+  - name: description
+    expr: Description
+    type: md

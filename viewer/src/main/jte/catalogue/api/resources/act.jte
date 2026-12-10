@@ -16,7 +16,7 @@
   <dt class="name">dateOfDocument</dt>
   <dd class="meaning">The day on which it was adopted or signed.</dd>
   <dt class="name">inForce</dt>
-  <dd class="meaning">Whether it is in force, as the Publications Office records it.</dd>
+  <dd class="meaning"><span class="mono">true</span> if it is in force, as the Publications Office records it.</dd>
   <dt class="name">endOfValidity</dt>
   <dd class="meaning">The day on which it stops to apply. Null if it has no end.</dd>
 </dl>

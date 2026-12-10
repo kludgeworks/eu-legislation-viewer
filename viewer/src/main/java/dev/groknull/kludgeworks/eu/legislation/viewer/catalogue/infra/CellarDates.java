@@ -274,7 +274,7 @@ final class CellarDates {
    * it returns none. {@code amending} are the acts that amend the act of the date ({@link
    * #clause}).
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-kind-of-a-date", revision = 2)
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date", revision = 2)
   static Optional<ActDate> date(
       String value, String type, String comment, Set<ActIdentifier> amending) {
     var split = type.split("/", 2);

@@ -16,8 +16,8 @@ import {
 
 // The words that the head of a page lists for the scripts (site/page.jte)
 document.head.innerHTML = `
-  <meta name="words:outline.expand" content="Expand the outline">
-  <meta name="words:outline.rail.collapse" content="Collapse the outline">
+  <meta name="words:outline.expand" content="Open the outline">
+  <meta name="words:outline.rail.collapse" content="Close the outline">
   <meta name="words:outline.at" content="Difference {number} of {total}">
   <meta name="words:outline.at.in" content="Difference {number} of {total} · {subdivision}">`;
 
@@ -98,7 +98,7 @@ describe("rail", () => {
     rail(element, true);
     expect(element.classList.contains("rail")).toBe(true);
     expect(one(".outline-rail").getAttribute("aria-label")).toBe(
-      "Expand the outline",
+      "Open the outline",
     );
 
     rail(element, false);

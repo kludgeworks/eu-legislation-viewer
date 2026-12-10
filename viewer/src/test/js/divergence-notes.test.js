@@ -5,7 +5,7 @@ import { place } from "../../main/resources/static/js/divergence-notes.js";
 
 // The words that the head of a page lists for the scripts (site/page.jte)
 document.head.innerHTML = `
-  <meta name="words:dot.prospective" content="(has a change that does not apply on the day)">
+  <meta name="words:dot.prospective" content="(has a change that does not yet apply on the day)">
   <meta name="words:dot.pending" content="(has a change that this text does not show)">`;
 
 afterEach(() => {
@@ -39,7 +39,7 @@ const ACT = "/eli/reg_impl/2015/1998/eng/history/32017R0815";
  * @returns {string}
  */
 const prospective = (occurrence, heading = false) =>
-  `<p class="prospective-note" data-occurrence="${occurrence}" data-heading="${heading}"><a href="${ACT}">2017/815</a> · does not apply</p>`;
+  `<p class="prospective-note" data-occurrence="${occurrence}" data-heading="${heading}"><a href="${ACT}">2017/815</a> · does not apply yet</p>`;
 
 /**
  * Returns the divergence note of a pending amendment, a change that the text does not show, as the page lists
@@ -85,7 +85,7 @@ describe("place", () => {
     const divergenceNote = /** @type {HTMLElement} */ (
       occurrence("anx/pnt_4.1.3.3").querySelector(".prospective-note")
     );
-    expect(divergenceNote.textContent).toBe("2017/815 · does not apply");
+    expect(divergenceNote.textContent).toBe("2017/815 · does not apply yet");
     expect(divergenceNote.querySelector("a")?.getAttribute("href")).toBe(ACT);
     expect(divergenceNote.dataset.occurrence).toBeUndefined();
   });
@@ -145,7 +145,7 @@ describe("place", () => {
     // Point 4.1.3.3 has no entry: the dot is on point 4.1.3, which holds it.
     const liquids = /** @type {HTMLElement} */ (outline.querySelector('a[href="#anx/pnt_4.1.3"]'));
     expect(liquids.classList.contains("has-prospective")).toBe(true);
-    expect(liquids.textContent).toContain("has a change that does not apply on the day");
+    expect(liquids.textContent).toContain("has a change that does not yet apply on the day");
     const passengers = /** @type {HTMLElement} */ (outline.querySelector('a[href="#anx/pnt_4.2"]'));
     expect(passengers.classList.contains("has-pending")).toBe(true);
     const annex = /** @type {HTMLElement} */ (outline.querySelector('a[href="#anx"]'));

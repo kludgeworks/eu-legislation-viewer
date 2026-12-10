@@ -83,7 +83,7 @@ not on the page. It does not show as empty.
 - A page for the history, a page for one amending act, and a page for a comparison.
 - More than one view of the same changes.
 - An identifier of the data. The address and EUR-Lex have it.
-- A title, a subject or a summary that the viewer wrote.
+- A title, a topic or a summary that the viewer wrote.
 
 ## Words
 

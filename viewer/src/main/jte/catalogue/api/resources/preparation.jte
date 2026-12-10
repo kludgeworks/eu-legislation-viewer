@@ -21,24 +21,24 @@
   <dd class="meaning">About how many texts of all acts are before its texts in the queue, while the viewer makes none of its
     texts.</dd>
 </dl>
-<p>The progress of each text is in <span class="mono">_embedded.item</span>. A text that is ready links to it,
+<p>The state of each text is in <span class="mono">_embedded.item</span>. A text that is ready links to it,
   <a class="mono" href="#text">av:text</a>. Each has:</p>
 <dl class="api-members">
   <dt class="name">version</dt>
-  <dd class="meaning">Where the version is among the versions: <span class="mono">oj</span>, or its date.</dd>
+  <dd class="meaning">Where the version is in the versions: <span class="mono">oj</span>, or its date.</dd>
   <dt class="name">celex</dt>
   <dd class="meaning">The CELEX number of the document that holds the text.</dd>
   <dt class="name">progress</dt>
   <dd class="meaning"><span class="mono">waiting</span>, <span class="mono">converting</span>, <span class="mono">ready</span> or
     <span class="mono">failed</span>.</dd>
   <dt class="name">attempt</dt>
-  <dd class="meaning">The attempt that runs, or the last attempt that failed while the text waits. 0 before the first attempt and
+  <dd class="meaning">The number of the try that runs, or of the last try that failed while the text waits. 0 before the first try and
     when the text is ready or failed.</dd>
   <dt class="name">failure</dt>
   <dd class="meaning">Why the text failed, as in the problem <a class="mono" href="#text-failed">text-failed</a>. Null unless it
     failed.</dd>
   <dt class="name">retryable</dt>
-  <dd class="meaning">Whether to try again may help. Null unless it failed.</dd>
+  <dd class="meaning"><span class="mono">true</span> if to try again may help. Null unless it failed.</dd>
 </dl>
 <h4 class="aspect">Links</h4>
 <dl class="api-members">
@@ -50,14 +50,14 @@
       Use it to wait for a text without asking again.</p>
     <dl class="api-members">
       <dt class="name">preparation</dt>
-      <dd class="meaning">The preparation changed. The data is its progress, as JSON.</dd>
+      <dd class="meaning">The preparation changed. The data is its state, as JSON.</dd>
       <dt class="name">settled</dt>
-      <dd class="meaning">Every text is ready or failed. The data is the progress at the end. Then the stream ends.</dd>
+      <dd class="meaning">Each text is ready or failed. The data is the state at the end. Then the stream ends.</dd>
     </dl>
     <p>The data has no links. To follow a link, ask for the preparation.</p>
   </dd>
   <dt class="name" id="retry">av:retry</dt>
   <dd class="meaning">Tries again to make the texts that failed, if to try again may help. Send <span class="mono">POST</span>, with no
     body. The answer is <span class="mono">202 Accepted</span>, with the preparation. The link is there only while
-    such a text exists.</dd>
+    there is such a text.</dd>
 </dl>

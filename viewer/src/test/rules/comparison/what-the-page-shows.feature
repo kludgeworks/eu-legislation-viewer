@@ -9,27 +9,27 @@ Feature: What the summary and the legend of a comparison say
 
     Example: One act made each difference
       Given the page shows these differences
-        | kind     | inserted words | deleted words | made by  |
+        | type     | inserted words | deleted words | made by  |
         | changed  | 3              | 1             | 2026/449 |
         | inserted | 12             | 0             | 2026/449 |
       Then the summary names 2026/449
 
     Example: Two acts made the differences
       Given the page shows these differences
-        | kind    | inserted words | deleted words | made by  |
+        | type    | inserted words | deleted words | made by  |
         | changed | 3              | 1             | 2026/449 |
         | changed | 2              | 0             | 2019/103 |
       Then the summary names no act
 
     Example: Two acts made one difference together
       Given the page shows these differences
-        | kind    | inserted words | deleted words | made by               |
+        | type    | inserted words | deleted words | made by               |
         | changed | 3              | 1             | 2019/103 and 2019/1583 |
       Then the summary names no act
 
     Example: One difference has no known act
       Given the page shows these differences
-        | kind    | inserted words | deleted words | made by      |
+        | type    | inserted words | deleted words | made by      |
         | changed | 3              | 1             | 2026/449     |
         | deleted | 0              | 40            | no known act |
       Then the summary names no act
@@ -42,7 +42,7 @@ Feature: What the summary and the legend of a comparison say
 
     Example: Only inserted words
       Given the page shows these differences
-        | kind    | inserted words | deleted words | made by  |
+        | type    | inserted words | deleted words | made by  |
         | changed | 3              | 0             | 2026/449 |
       Then the legend shows
         | inserted words | deleted words | a correction |
@@ -50,7 +50,7 @@ Feature: What the summary and the legend of a comparison say
 
     Example: Inserted and deleted words
       Given the page shows these differences
-        | kind    | inserted words | deleted words | made by  |
+        | type    | inserted words | deleted words | made by  |
         | changed | 3              | 2             | 2026/449 |
       Then the legend shows
         | inserted words | deleted words | a correction |
@@ -58,7 +58,7 @@ Feature: What the summary and the legend of a comparison say
 
     Example: An inserted occurrence and a deleted occurrence
       Given the page shows these differences
-        | kind     | inserted words | deleted words | made by  |
+        | type     | inserted words | deleted words | made by  |
         | inserted | 0              | 0             | 2026/449 |
         | deleted  | 0              | 0             | 2019/103 |
       Then the legend shows
@@ -67,7 +67,7 @@ Feature: What the summary and the legend of a comparison say
 
     Example: A correction
       Given the page shows these differences
-        | kind    | inserted words | deleted words | made by                   |
+        | type    | inserted words | deleted words | made by                   |
         | changed | 1              | 1             | Corrigendum 1 to 2017/815 |
       Then the legend shows
         | inserted words | deleted words | a correction |
@@ -75,24 +75,24 @@ Feature: What the summary and the legend of a comparison say
 
     Example: A correction with inserted words, and an amendment with deleted words
       Given the page shows these differences
-        | kind    | inserted words | deleted words | made by                   |
+        | type    | inserted words | deleted words | made by                   |
         | changed | 4              | 0             | Corrigendum 1 to 2017/815 |
         | changed | 0              | 2             | 2026/449                  |
       Then the legend shows
         | inserted words | deleted words | a correction |
         | no             | yes           | yes          |
 
-  Rule: each-occurrence-once · Each occurrence of the later text once
-    The Differences view places each occurrence of the later text once, in the order of the text.
-    It places the occurrence in one of these ways:
+  Rule: each-occurrence-one-time · Each occurrence of the later text one time
+    The Differences view places each occurrence of the later text one time, in the order of the
+    text. It places the occurrence in one of these ways:
     - as a difference
     - as the opening of an occurrence that holds differences
     - in the occurrences that are the same in the two texts, which a fold holds
 
     Example: The text of 22 March 2026 against the text of 1 January 2026
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
-      Then the Differences view places each occurrence of the later text once, in the order of the text
+      Then the Differences view places each occurrence of the later text one time, in the order of the text
 
     Example: The text of 1 October 2026 against the text of 22 March 2026
       Given the comparison of the texts of 2015/1998 of 22 March 2026 and of 1 October 2026
-      Then the Differences view places each occurrence of the later text once, in the order of the text
+      Then the Differences view places each occurrence of the later text one time, in the order of the text

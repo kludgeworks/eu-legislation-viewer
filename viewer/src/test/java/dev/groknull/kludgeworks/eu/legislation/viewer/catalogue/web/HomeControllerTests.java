@@ -58,9 +58,9 @@ class HomeControllerTests {
     assertThat(page.select("nav.site-bar form.find")).isEmpty();
     assertThat(page.select(".search-results")).isEmpty();
     assertThat(page.select(".about .topic").eachText())
-        .containsExactly("What this is", "What it adds", "What it isn’t");
+        .containsExactly("What this is", "What it adds", "What it is not");
     assertThat(page.select(".home-page h1").text())
-        .isEqualTo("Read EU legislation as it was on any day, and see what changed");
+        .isEqualTo("Read EU legislation as it was on a day that you choose, and see what changed");
     assertThat(page.select(".home-page .foot a").eachAttr("href"))
         .containsExactly(
             "/about",
@@ -140,7 +140,7 @@ class HomeControllerTests {
     assertThat(result).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
     var failure =
         Objects.requireNonNull(Jsoup.parse(body(result)).selectFirst("main .failure-panel"));
-    assertThat(failure.select("h2").text()).isEqualTo("The lookup did not finish");
+    assertThat(failure.select("h2").text()).isEqualTo("The lookup got no answer");
     assertThat(failure.select("a").eachText())
         .containsExactly("Try again", "Read it on EUR-Lex ↗ (opens EUR-Lex)");
     assertThat(failure.select("a").eachAttr("href")).first().isEqualTo("/?q=32015R1998");

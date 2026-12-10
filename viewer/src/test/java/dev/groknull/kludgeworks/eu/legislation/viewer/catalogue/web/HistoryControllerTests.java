@@ -107,7 +107,7 @@ class HistoryControllerTests {
         .containsExactly("2019/103", "2019/413", "2019/1583", "2020/910", "2021/255", "2026/449");
     assertThat(page.select(".amending-acts .stands").eachText())
         .containsExactly(
-            "In force", "In force", "No dates", "No dates", "No dates", "Not in force");
+            "In force", "In force", "No dates", "No dates", "No dates", "Not yet in force");
     assertThat(page.select(".amending-acts tbody tr").get(1).select(".dates").text())
         .isEqualTo(
             "Article 3 of 2019/413 sets the day from which it applies. The data does not give a"
@@ -175,13 +175,15 @@ class HistoryControllerTests {
         .startsWith("On 1 August 2022. 2022/1190 applies in part. It changed 3 provisions.");
     assertThat(page.select(".change-groups .group").eachText())
         .containsExactly(
-            "All changes3", "Applies from 1 August 20221", "Does not apply, from 15 October 20262");
+            "All changes3",
+            "Applies from 1 August 20221",
+            "Does not apply yet, from 15 October 20262");
     assertThat(page.select(".group[data-tone=unknown]")).isEmpty();
     assertThat(page.select(".group[data-tone=warn]")).hasSize(1);
     assertThat(page.select(".change-sequence .statement").eachText())
         .containsExactly(
             "Applies from 1 August 2022. 1 provision",
-            "Does not apply. Applies from 15 October 2026. 2 provisions");
+            "Does not apply yet. Applies from 15 October 2026. 2 provisions");
     assertThat(page.select(".change-sequence.warn .place").eachText())
         .containsExactly("article 3 point 8", "article 20 paragraph 1");
     assertThat(page.select(".change-sequence:not(.warn) .place").eachText())

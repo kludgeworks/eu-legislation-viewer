@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests {@link Ordering}: what comes before each difference, and what the later text has after the
  * last one. The comparison is of the consolidations of 2015/1998 of 22 March and 1 October 2026.
- * That each occurrence of the later text is placed once is the rule each-occurrence-once
+ * That each occurrence of the later text is placed once is the rule each-occurrence-one-time
  * (what-the-page-shows.feature).
  */
 class OrderingTest {

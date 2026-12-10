@@ -2,13 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://eu-law.groknull.dev/api/schemas/v1/difference.schema.json",
   "title": "A difference",
-  "description": "A difference that a comparison of two versions found in one occurrence, in version 1 of the API. A later minor change can add members, so a client ignores the members it does not know.",
+  "description": "A difference that a comparison of two versions found in one occurrence, in version 1 of the API. A later change to version 1 can add members, so a client ignores the members it does not know.",
   "type": "object",
   "properties": {
     "_links": { "$ref": "text.schema.json#/$defs/links" },
     "eId": { "type": "string", "description": "The eId of its occurrence: in the earlier text for a deleted difference, else in the later text." },
     "kind": { "enum": ["inserted", "deleted", "changed"] },
-    "occurrenceKind": { "type": "string", "description": "The kind of its occurrence. For example, article." },
+    "occurrenceKind": { "type": "string", "description": "The type of its occurrence. For example, article." },
     "num": { "type": "string", "description": "The label of its occurrence as printed. For example, (a). Empty if it has none." },
     "inserted": { "type": "integer", "minimum": 0, "description": "How many words it inserted." },
     "deleted": { "type": "integer", "minimum": 0, "description": "How many words it deleted." },
@@ -32,18 +32,18 @@
       "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/appeared" }]
     },
     "notApplying": {
-      "description": "The change at the occurrence that does not apply on the later day of the law yet. Null where each change applies.",
+      "description": "The change at the occurrence that does not yet apply on the later day of the law. Null where each change applies.",
       "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/notApplying" }]
     },
     "cells": {
-      "description": "Per-cell and per-row attributions for differing tables in this difference, in table, row and column order. Empty when the difference has no table changes.",
+      "description": "The attributions for each cell and each row of the tables that are different in this difference, in table, row and column order. Empty when the difference has no table changes.",
       "type": "array",
       "items": { "$ref": "#/$defs/cellAttribution" }
     },
     "before": { "type": "string", "description": "The plain text of the occurrence before the change." },
     "after": { "type": "string", "description": "The plain text of the occurrence after the change." },
     "runs": {
-      "description": "The runs of words, in order. The text before is the runs that are not insert. The text after is the runs that are not delete. A line feed ends each paragraph, and each number and heading of an occurrence in the occurrence, except the last.",
+      "description": "The runs of words, in order. The text before is the runs that are not insert. The text after is the runs that are not delete. A line feed ends each paragraph, and each number and heading of an occurrence in the occurrence, but not the last.",
       "type": "array",
       "items": { "$ref": "#/$defs/run" }
     },
@@ -105,7 +105,7 @@
       "description": "One step of the changes of an occurrence.",
       "type": "object",
       "properties": {
-        "text": { "type": "string", "format": "date", "description": "The first day of the version whose text first includes the acts of the step." },
+        "text": { "type": "string", "format": "date", "description": "The first day of the first version that includes the acts of the step in its text." },
         "acts": { "type": "array", "items": { "type": "string" }, "description": "The CELEX numbers of the acts. Two or more acts in one step changed the occurrence together." },
         "modification": { "enum": ["inserted", "deleted", "replaced", "renumbered", "amended", "corrected"] },
         "forPart": { "type": "array", "items": { "type": "string" }, "description": "The acts of the step of which a part applies in the step." }
@@ -121,7 +121,7 @@
         "when": { "enum": ["from", "fromMoreThanOneDay", "setBy", "inForce"], "description": "from: one day. fromMoreThanOneDay: each part from its day. setBy: a clause sets the day, and Cellar has no day. inForce: in force, with no day of application." },
         "day": { "type": ["string", "null"], "format": "date", "description": "The day. For more than one day, the first day from which a part applies. Null for setBy." },
         "entryIntoForce": { "type": "boolean", "description": "True if the day is only its entry into force." },
-        "source": { "enum": ["cellar", "clause_and_journal", "text", "not_confirmed", null], "description": "Which source gave the day. cellar: Cellar. clause_and_journal: the clause and the day of publication in the Official Journal. text: the enacted text. not_confirmed: the date of Cellar, which its clause contradicts and the enacted text does not settle. If two or more dates of the act have the day, the least certain of their sources. Null if no date of the act has the day." },
+        "source": { "enum": ["cellar", "clause_and_journal", "text", "not_confirmed", null], "description": "Which source gave the day. cellar: Cellar. clause_and_journal: the clause and the day of publication in the Official Journal. text: the enacted text. not_confirmed: the date of Cellar, which its clause contradicts and the enacted text does not settle. If two or more dates of the act have the day, the least sure of their sources. Null if no date of the act has the day." },
         "starts": {
           "description": "Each day from which a part applies, for fromMoreThanOneDay. Else empty.",
           "type": "array",
@@ -192,7 +192,7 @@
       "description": "A run of words, and what the comparison found of it.",
       "type": "object",
       "properties": {
-        "op": { "enum": ["equal", "insert", "delete"], "description": "equal: the run is in both versions. insert: only in the later version. delete: only in the earlier version." },
+        "op": { "enum": ["equal", "insert", "delete"], "description": "equal: the run is in the two versions. insert: only in the later version. delete: only in the earlier version." },
         "text": { "type": "string", "description": "The words." }
       },
       "required": ["op", "text"]

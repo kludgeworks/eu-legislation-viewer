@@ -9,7 +9,7 @@
   <dt class="name">occurrence</dt>
   <dd class="meaning">The occurrence, as a block of the <a href="#text">text</a>.</dd>
   <dt class="name">footnotes</dt>
-  <dd class="meaning">The footnotes that the occurrence refers to, in the order of the text. Absent if there are none.</dd>
+  <dd class="meaning">The footnotes that the occurrence refers to, in the order of the text. Not in the answer if there are none.</dd>
 </dl>
 <h4 class="aspect">Links</h4>
 <dl class="api-members">

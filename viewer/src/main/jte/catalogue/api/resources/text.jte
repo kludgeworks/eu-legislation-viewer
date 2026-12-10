@@ -9,7 +9,7 @@
 <h4 class="aspect">Members</h4>
 <dl class="api-members">
   <dt class="name">version</dt>
-  <dd class="meaning">Where the version is among the versions: <span class="mono">oj</span>, or its date.</dd>
+  <dd class="meaning">Where the version is in the versions: <span class="mono">oj</span>, or its date.</dd>
   <dt class="name">celex</dt>
   <dd class="meaning">The CELEX number of the document that holds the text.</dd>
   <dt class="name">language</dt>
@@ -48,7 +48,7 @@
   <dd class="meaning">An article, a paragraph, a point, an annex and so on. It has an <span class="mono">eId</span>, a
     <span class="mono">kind</span>, and its blocks in <span class="mono">content</span>. It can have a
     <span class="mono">num</span>, a <span class="mono">heading</span> and a <span class="mono">subheading</span>. The
-    list of kinds can grow.</dd>
+    list of types can become longer.</dd>
   <dt class="name">table</dt>
   <dd class="meaning">A table, in <span class="mono">rows</span> of <span class="mono">cells</span>. A cell holds blocks, because a cell
     can hold occurrences.</dd>
@@ -57,7 +57,7 @@
   <dt class="name">quotation</dt>
   <dd class="meaning">Text that an amending act quotes. It is not law of the act that quotes it.</dd>
   <dt class="name">keptDeletion</dt>
-  <dd class="meaning">A kept deletion: blocks that an act deleted, which the consolidated version still shows under the tag of that act.
+  <dd class="meaning">A kept deletion: blocks that an act deleted, which the consolidated version continues to show with the tag of that act.
     They are not in force.</dd>
 </dl>
 <p>A block that a consolidation changed has <span class="mono">tags</span>: for each tag, the amending act, by its CELEX

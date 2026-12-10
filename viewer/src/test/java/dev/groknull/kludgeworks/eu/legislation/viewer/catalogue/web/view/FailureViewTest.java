@@ -43,7 +43,8 @@ class FailureViewTest {
         FailureView.before(
             mercosur, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 12, 4), Language.ENG);
 
-    assertThat(said(before.heading())).isEqualTo("22026A00184 was not in force on 1 April 2026");
+    assertThat(said(before.heading()))
+        .isEqualTo("22026A00184 was not yet in force on 1 April 2026");
     assertThat(said(before.words()))
         .isEqualTo(
             "Its date of adoption is 17 January 2026. It applies provisionally from 1 May 2026. Its"
@@ -63,7 +64,7 @@ class FailureViewTest {
             tca, LocalDate.of(2020, 12, 31), LocalDate.of(2026, 12, 4), Language.ENG);
 
     assertThat(said(before.heading()))
-        .isEqualTo("22021A0430(01) was not in force on 31 December 2020");
+        .isEqualTo("22021A0430(01) was not yet in force on 31 December 2020");
     assertThat(said(before.words()))
         .isEqualTo(
             "Its date of adoption is 30 December 2020. It applied provisionally from 1 January"

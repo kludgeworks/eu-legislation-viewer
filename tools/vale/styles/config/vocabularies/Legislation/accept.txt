@@ -49,15 +49,10 @@
 (?i)exception
 (?i)convert
 (?i)request
-# Not reworded yet
-(?i)kind
-(?i)up to
-(?i)once
-(?i)further
-(?i)any
-(?i)attempt
-(?i)collapse
-(?i)leave
-(?i)finish
-(?i)build
-(?i)subject
+(?i)close
+# The word of the law for a state before its start: "not yet in force"
+(?i)yet
+# The terms of the API: of a URI template, of the public text, and of plain text
+(?i)variable
+(?i)running text
+(?i)line feed

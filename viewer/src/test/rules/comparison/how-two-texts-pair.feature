@@ -66,8 +66,8 @@ Feature: How the occurrences of two texts pair
     The two must have the same number. If none of the two has a number, they must have words that
     are alike.
 
-    An occurrence that moved further pairs with the one occurrence of the other text for which these
-    conditions are correct:
+    An occurrence that moved to a different place pairs with the one occurrence of the other text
+    for which these conditions are correct:
     - It pairs with nothing else.
     - It has the same number.
     - It has the same or alike words.
@@ -88,7 +88,7 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
       Then article 66 paragraph 2 point (c) point (iii) of the later text has no pair in the earlier text
 
-    Example: A point that moved further, into a list of the point before it
+    Example: A point that moved to a different place, into a list of the point before it
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       Then point 6.8.3.6 of the later text pairs with point 6.8.3.6 of the earlier text
 
@@ -96,11 +96,11 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 22 March 2026
       Then point 12.9.3.14 of the later text has no pair in the earlier text
 
-    Example: The conditions are correct for two points, for a point that moved further
+    Example: The conditions are correct for two points, for a point that moved to a different place
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020
       Then point 6.8.5.1 point (a) of the later text has no pair in the earlier text
 
-    Example: A point that moved further but says other things
+    Example: A point that moved to a different place but says other things
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       Then point 6.8.3.7 of the later text has no pair in the earlier text
 

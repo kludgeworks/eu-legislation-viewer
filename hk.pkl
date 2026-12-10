@@ -138,6 +138,7 @@ local linters = new Mapping<String, Step> {
         "docs/design.md",
         "**/*.java",
         "**/*.jte",
+        "viewer/src/main/resources/static/api/schemas/**/*.json",
         "**/*.js",
         "**/*.css",
       )

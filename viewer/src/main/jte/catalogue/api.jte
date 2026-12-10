@@ -21,7 +21,7 @@
   <script type="module" src="${frame.assets().examples()}"></script>
   <div class="api-docs">
     <h1 class="title">${words.say("api.heading")}</h1>
-    <p class="lead">The API gives the text of an EU act on any day, its versions, and the changes between two
+    <p class="lead">The API gives the text of an EU act on a day that you choose, its versions, and the changes between two
       days, provision by provision. It is free and needs no key. It starts at
       <a href="/api"><span class="mono">/api</span></a>.</p>
 
@@ -42,7 +42,7 @@
           <span class="mono">curies</span> leads to its description on this page.</dd>
         <dt class="term" id="versions">Versions</dt>
         <dd class="rule">
-          <p>The API has a major version. This is version 1. To ask for a version, give it in the media type:
+          <p>The API has a version number. This is version 1. To ask for a version, give it in the media type:
             <span class="mono">Accept: application/hal+json;version=1</span>. A request without a version gets
             version 1. A request for a version that the API does not have gets
             <span class="mono">400 Bad Request</span>.</p>
@@ -69,21 +69,21 @@
 @template.site.apiExample(example = examples.of("act/events"))
         </dd>
         <dt class="term">Errors</dt>
-        <dd class="rule">An error is a problem, <span class="mono">application/problem+json</span>. Its status tells what went
-          wrong. If the status is not enough, the problem also has a <span class="mono">type</span>. The types are
+        <dd class="rule">An error is a problem, <span class="mono">application/problem+json</span>. Its status tells the type
+          of error. If the status is not enough, the problem also has a <span class="mono">type</span>. The types are
           in <a href="#problems">Problem types</a>.</dd>
         <dt class="term">Caching</dt>
-        <dd class="rule">Each answer has an <span class="mono">ETag</span>. Send it back in
+        <dd class="rule">Each answer has an <span class="mono">ETag</span>. Send it again in
           <span class="mono">If-None-Match</span>. If the answer did not change, the status is
           <span class="mono">304 Not Modified</span>.</dd>
-        <dt class="term">Stability</dt>
+        <dt class="term">Changes</dt>
         <dd class="rule">The API is in development. Until its first release, version 1 can change without notice.</dd>
       </dl>
     </section>
 
     <section id="resources">
       <h2 class="part">${words.say("api.resources")}</h2>
-      <p>The examples are real answers, for the act 2015/1998.</p>
+      <p>The examples are answers that the API gave, for the act 2015/1998.</p>
       @for(var resource : contents.resources())
         <section id="${resource.id()}">
           <h3 class="resource">${resource.title()}</h3>
