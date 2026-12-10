@@ -21855,20 +21855,20 @@
                         <m:mo>.</m:mo>
                         <m:mo>=</m:mo>
                         <m:mrow>
-                           <msub xmlns="http://www.w3.org/1998/Math/MathML">
-                              <m:mfrac>
-                                 <msub>
-                                    <m:mi>Mi</m:mi>
-                                    <m:mrow>
-                                       <m:mn>2</m:mn>
-                                    </m:mrow>
-                                 </msub>
+                           <m:mfrac>
+                              <msub xmlns="http://www.w3.org/1998/Math/MathML">
                                  <m:mi>Mi</m:mi>
-                              </m:mfrac>
-                              <m:mrow>
-                                 <m:mn>1</m:mn>
-                              </m:mrow>
-                           </msub>
+                                 <m:mrow>
+                                    <m:mn>2</m:mn>
+                                 </m:mrow>
+                              </msub>
+                              <msub xmlns="http://www.w3.org/1998/Math/MathML">
+                                 <m:mi>Mi</m:mi>
+                                 <m:mrow>
+                                    <m:mn>1</m:mn>
+                                 </m:mrow>
+                              </msub>
+                           </m:mfrac>
                         </m:mrow>
                      </m:mrow>
                   </m:math>
