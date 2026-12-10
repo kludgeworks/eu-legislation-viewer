@@ -57,6 +57,11 @@ public class ApplyingSteps {
         });
   }
 
+  @Then("Cellar has no dates of {act}")
+  public void noDates(ActIdentifier act) {
+    assertThat(the.act().dates().datesOf(act)).as(act.cited()).isEmpty();
+  }
+
   @Then("{act} has no date on {day}")
   public void noDate(ActIdentifier act, LocalDate day) {
     assertThat(the.act().dates().datesOf(act))
@@ -271,6 +276,12 @@ public class ApplyingSteps {
   @Then("a change of {act} applies from {day}")
   public void changeAppliesFrom(ActIdentifier act, LocalDate day) {
     appliesFromADay(applying(act, Set.of()), day);
+  }
+
+  @Then("that change has no date")
+  public void thatChangeHasNoDate() {
+    assertThat(the.dated(Objects.requireNonNull(changed, "no change given")).applying(placeDays))
+        .isEmpty();
   }
 
   @Then("that change applies from {day}")

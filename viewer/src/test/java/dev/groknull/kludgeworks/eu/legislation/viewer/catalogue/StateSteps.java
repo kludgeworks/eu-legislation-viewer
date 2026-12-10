@@ -46,7 +46,7 @@ public class StateSteps {
 
   @Then("on {day}, the change of {act} at {place} {state}")
   public void stateOfChange(LocalDate day, ActIdentifier act, Place place, State state) {
-    var days = ActDates.days(change(act, place));
+    var days = ActDates.days(the.change(act, place));
     assertThat(the.dated(act).state(days).on(day).state())
         .as("%s at %s on %s", act.cited(), place.words(), day)
         .isEqualTo(state);
@@ -61,12 +61,12 @@ public class StateSteps {
 
   @Then("Cellar gives {day} for the change of {act} at {place}")
   public void dayOfPlace(LocalDate day, ActIdentifier act, Place place) {
-    assertThat(ActDates.days(change(act, place))).as(place.words()).containsExactly(day);
+    assertThat(ActDates.days(the.change(act, place))).as(place.words()).containsExactly(day);
   }
 
   @Then("Cellar gives no day for the change of {act} at {place}")
   public void noDayOfPlace(ActIdentifier act, Place place) {
-    assertThat(ActDates.days(change(act, place))).as(place.words()).isEmpty();
+    assertThat(ActDates.days(the.change(act, place))).as(place.words()).isEmpty();
   }
 
   @Then("{act} applies from more than one day: {days}")
@@ -115,15 +115,5 @@ public class StateSteps {
 
   private Stands standing() {
     return Objects.requireNonNull(standing, "No standing: ask how the act stands first");
-  }
-
-  /** Returns the one change of {@code act} to the English text at {@code place}. */
-  private Amendment change(ActIdentifier act, Place place) {
-    var found =
-        the.changes(act, Language.ENG).stream()
-            .filter(each -> each.place().words().equals(place.words()))
-            .toList();
-    assertThat(found).as("%s at %s", act.cited(), place.words()).hasSize(1);
-    return found.getFirst();
   }
 }

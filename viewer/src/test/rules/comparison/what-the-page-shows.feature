@@ -93,6 +93,13 @@ Feature: What the summary and the legend of a comparison say
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
       Then the Differences view places each occurrence of the later text one time, in the order of the text
 
+    Example: A point that is different, the point that holds it, and two points that are the same
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      Then the Differences view places point 1.2.2.2 point (b) as a difference
+      And the Differences view places point 1.2.2.2 as the opening of an occurrence
+      And the Differences view places point 1.2.2.2 point (a) in a fold
+      And the Differences view places point 1.2.2.1 in a fold
+
     Example: The text of 1 October 2026 against the text of 22 March 2026
       Given the comparison of the texts of 2015/1998 of 22 March 2026 and of 1 October 2026
       Then the Differences view places each occurrence of the later text one time, in the order of the text

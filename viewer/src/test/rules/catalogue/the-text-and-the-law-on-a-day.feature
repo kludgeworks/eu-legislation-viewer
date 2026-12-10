@@ -50,6 +50,22 @@ Feature: The text and the law on a day
       And 2022/1190 is a prospective amendment from the version of 1 August 2022, until it applies on 15 October 2026
       And its divergence is at article 48 paragraph 9
 
+    Example: A place that the text tags only at a point in it
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar gives 5 April 2010 for the change of 810/2009 at article 18.4
+      And the text of 5 April 2010 does not tag article 18.4 with 810/2009
+      And the text of 5 April 2010 tags article 18.4 point (c) with 810/2009
+      And the version date of the change of 810/2009 at article 18.4 is 5 April 2010
+
+    Example: A paragraph that no text tags, in an article that the act inserted
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar gives 2 August 2021 for the change of 2021/1134 at article 5a paragraph 3
+      And the text of 3 August 2021 does not tag article 5a paragraph 3 with 2021/1134
+      And the text of 3 August 2021 tags article 5a with 2021/1134
+      And the version date of the change of 2021/1134 at article 5a paragraph 3 is 3 August 2021
+
   Rule: a-place-date-the-act-can-apply-from · A place date counts only if the act can apply from it
     A place date counts if the act can apply from it: it is one of the dates of the act. A place
     date does not count in these conditions:
@@ -148,8 +164,8 @@ Feature: The text and the law on a day
     - It starts on the entry into force of the act, or on its first version if that day is later.
     - It ends on the day before the whole act applies.
 
-    Before its entry into force, the act is not in force (not-in-force), so it has no deferred
-    application.
+    Before its entry into force, the act is not yet in force (not-yet-in-force), so it has no
+    deferred application.
 
     Example: An act in force two years before it applies
       Given the act 2016/679 as Cellar has it

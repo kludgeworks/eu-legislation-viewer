@@ -314,13 +314,15 @@ Feature: The history of an act
     A deleted provision that the text keeps in the occurrence is an occurrence in it. The text tags
     it with the act that deleted it.
 
-    Only the outer occurrence counts. The viewer gives the first version that has it in its text. If
-    the viewer did not make the text of the act as published, no occurrence counts.
+    The viewer lists only the outer occurrence. It gives the first version that has that occurrence
+    in its text. If the viewer did not make the text of the act as published, it lists no
+    occurrence.
 
-    Example: Two articles that the data names no act for
+    Example: Two articles that the data names no act for, and not the paragraphs in them
       Given the act 2018/1862 as Cellar has it
       And the viewer makes its texts where the converter has a sample
-      Then in the text of 1 August 2022, the data names no act for article 37a and article 37b
+      Then in the text of 1 August 2022, the viewer lists only article 37a and article 37b
+      And the text of 1 August 2022 tags no act at article 37a paragraph 1
       And the first text with article 37a is the text of 1 August 2022
 
     Example: Without the text of the act as published

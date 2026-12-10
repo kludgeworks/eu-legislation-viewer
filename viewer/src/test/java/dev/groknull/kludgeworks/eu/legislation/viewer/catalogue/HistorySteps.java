@@ -306,6 +306,11 @@ public class HistorySteps {
     assertThat(text(day).tagging(occurrence(day, place))).contains(act);
   }
 
+  @Then("the text of {day} does not tag {place} with {act}")
+  public void doesNotTag(LocalDate day, Place place, ActIdentifier act) {
+    assertThat(text(day).tagging(occurrence(day, place))).doesNotContain(act);
+  }
+
   @Then("the text of {day} keeps {place}, deleted by {act}")
   public void keeps(LocalDate day, Place place, ActIdentifier act) {
     assertThat(text(day).deletedOccurrencesOf(act)).contains(occurrence(day, place));
@@ -325,7 +330,7 @@ public class HistorySteps {
         .doesNotContain(occurrence(day, place));
   }
 
-  @Then("in the text of {day}, the data names no act for {place} and {place}")
+  @Then("in the text of {day}, the viewer lists only {place} and {place}")
   public void unattributed(LocalDate day, Place first, Place second) {
     var occurrences = TextOccurrences.of(text(day).eIds());
     var expected =
@@ -337,6 +342,11 @@ public class HistorySteps {
             TheHistoryOfAnAct.aProvisionTheDataNamesNoActFor(
                 the.act(), Language.ENG, version(day), the.texts()))
         .containsExactlyElementsOf(expected);
+  }
+
+  @Then("the text of {day} tags no act at {place}")
+  public void tagsNoActAt(LocalDate day, Place place) {
+    assertThat(text(day).tagging(occurrence(day, place))).isEmpty();
   }
 
   @Then("in the text of {day}, the data names an act for each occurrence")

@@ -80,10 +80,10 @@ Feature: Who made a change, and from when
         | act      | modification | taken from    |
         | 2026/449 | replaced     | point 1.2.2.3 |
 
+  @revision-2
   Rule: tags-of-a-cell-and-a-row · The tags of a cell and of a row of a table
     A cell or a row of a table that is different has tags. The own tags of a cell are the tags in
-    the cell. The own tags of a row are the tags on the row. A row without them gets the tags of its
-    cells, if each tagged cell has the same tags.
+    the cell. The own tags of a row are the tags on the row.
 
     A cell or a row without tags gets those of the nearest part around it that has some. These parts
     are its row, its table, and then the occurrence that holds the table. The tags of that
@@ -112,6 +112,18 @@ Feature: Who made a change, and from when
       Then the cell in row 3, column 2 shows these steps
         | text of      | modification | acts     |
         | 5 March 2014 | replaced     | 136/2014 |
+
+    Example: The tags of a point do not include the tags in its table
+      Given the comparison of the texts of 692/2008 of 4 February 2015 and of 1 January 2016
+      And the difference at the changed annex I point 2.4.1
+      Then the tags of the difference are
+        | act      | modification | taken from |
+        | 136/2014 | replaced     |            |
+        | 136/2014 | inserted     |            |
+      When the reader asks which acts made each cell and row
+      Then row 7 shows these steps
+        | text of        | modification | acts     |
+        | 1 January 2016 | inserted     | 2016/427 |
 
   # Reason: the earlier text tags a deleted row or cell with the acts that made it, not with the act
   # that deleted it.
@@ -192,6 +204,16 @@ Feature: Who made a change, and from when
         | 1 July 2022 | replaced     | 2022/1174 |
         | 26 May 2024 | deleted      | 2024/1255 |
 
+    Example: Cellar names an act for an occurrence, and no tag names an act for a row of its table
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the difference at the changed annex I appendix 4 part 2
+      When the reader asks which acts made each cell and row
+      Then the line of the occurrence shows these steps
+        | text of      | modification | acts     |
+        | 19 June 2011 | amended      | 566/2011 |
+      And the line of row 1 names no act
+      And the acts of which one made the change of row 1 are 566/2011
+
   @revision-2
   Rule: acts-changed-together · Acts that changed an occurrence together
     Acts with tags that say that they replaced the same occurrence changed it together. They are one
@@ -241,7 +263,7 @@ Feature: Who made a change, and from when
       When the reader asks which acts made the differences that the data names no act for
       Then the sidenote names no act for each of them
 
-  @revision-2
+  @revision-3
   Rule: first-text-with-the-change · The first text that has a change of no named act
     The sidenote can name no act for a difference (no-act-named). It then names the first text
     that has the change, and the acts that this text consolidates. To find this text:
@@ -250,10 +272,6 @@ Feature: Who made a change, and from when
     3. Skip a pair if the viewer did not make its two texts.
     4. Stop at the first pair that has the difference in its comparison. Its later text is the first
        text that has the change.
-    A difference is the same if it has the same side and the same eId. A deleted difference is
-    at its eId in the earlier text. Each other difference is at its eId in the later text. Thus
-    the deletion of an occurrence is not the same difference as a live occurrence with the same
-    eId.
 
     Example: The later text follows the earlier text
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
@@ -375,6 +393,20 @@ Feature: Who made a change, and from when
         | text of        | modification | acts     |
         | 1 January 2016 | inserted     | 2016/427 |
 
+    Example: An act that changed the words of a point and cells of its table
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      And the difference at the changed annex I point 2.4.1
+      When the reader reads the difference at the changed annex I point 2.4.1
+      Then it inserts "XX"
+      When the reader asks which acts made each cell and row
+      Then the line of the occurrence shows these steps
+        | text of        | modification | acts     |
+        | 1 January 2014 | amended      | 143/2013 |
+        | 5 March 2014   | replaced     | 136/2014 |
+      And the cell in row 3, column 2 shows these steps
+        | text of      | modification | acts     |
+        | 5 March 2014 | replaced     | 136/2014 |
+
   Rule: corrigendum-corrects · A corrigendum corrects
     A difference that only corrigenda made is a correction, not an amendment. A difference that an
     amending act made, alone or together with a corrigendum, is not a correction. A difference that
@@ -405,6 +437,24 @@ Feature: Who made a change, and from when
         | text of         | modification | acts     |
         | 1 February 2019 | inserted     | 2019/103 |
         | 1 April 2023    | replaced     | 2023/566 |
+
+    Example: A row that one act inserted and a different act replaced
+      Given the comparison of the texts of 692/2008 of 4 June 2012 and of 4 February 2015
+      And the difference at the changed annex III point 3.4
+      When the reader asks which acts made each cell and row
+      Then row 9 shows these steps
+        | text of       | modification | acts     |
+        | 2 August 2012 | inserted     | 630/2012 |
+        | 5 March 2014  | replaced     | 136/2014 |
+
+    Example: A cell that two acts replaced, one after the other
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 2 August 2012
+      And the difference at the changed annex I point 2.4.1
+      When the reader asks which acts made each cell and row
+      Then the cell in row 6, column 1 shows these steps
+        | text of       | modification | acts     |
+        | 19 June 2011  | replaced     | 566/2011 |
+        | 2 August 2012 | replaced     | 630/2012 |
 
   Rule: tagged-act-was-last · The act that the tags name was last
     The act that the tags name was the last act to change the occurrence. So it comes after the acts
@@ -451,6 +501,39 @@ Feature: Who made a change, and from when
         | Words inserted in an occurrence still there           | changed  | an act        | inserted   | only     | amended      |
         | A corrigendum corrected the occurrence                | changed  | a corrigendum | replaced   | only     | corrected    |
         | A corrigendum, even in the first step of an insertion | inserted | a corrigendum | inserted   | first    | corrected    |
+
+    Example: An inserted row
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      And the difference at the changed point 12.4.2.4
+      When the reader asks which acts made each cell and row
+      Then row 1 shows these steps
+        | text of       | modification | acts     |
+        | 15 March 2021 | inserted     | 2021/255 |
+
+    Example: An inserted cell
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      And the difference at the changed annex XI point 2.3.3
+      When the reader asks which acts made each cell and row
+      Then the cell in row 1, column 2 shows these steps
+        | text of      | modification | acts     |
+        | 5 March 2014 | inserted     | 136/2014 |
+
+    Example: A deleted row
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      And the difference at the changed annex XII point 3.3
+      When the reader asks which acts made each cell and row
+      Then the deleted row 1 of table 1 shows these steps
+        | text of      | modification | acts     |
+        | 5 March 2014 | deleted      | 136/2014 |
+
+    Example: The last step of a deleted cell
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 2 August 2012
+      And the difference at the changed annex I point 2.4.1
+      When the reader asks which acts made each cell and row
+      Then the deleted cell in row 5, column 8 shows these steps
+        | text of       | modification | acts     |
+        | 19 June 2011  | replaced     | 566/2011 |
+        | 2 August 2012 | deleted      | 630/2012 |
 
   @revision-2
   Rule: modification-without-an-act · The modification if the data names no act
@@ -557,14 +640,13 @@ Feature: Who made a change, and from when
         | text of     | modification | acts      |
         | 1 July 2022 | inserted     | 2022/1174 |
 
+  @revision-2
   Rule: the-same-cell-in-each-text · The same cell in each text
     A difference between two texts with a text between them can show a cell that changed in more
     than one step. To find the steps of a cell, the viewer finds the same cell in each pair of texts
     with no text between them:
     - A row keeps its place. The rows that a step inserted or deleted before it do not count.
-    - A cell keeps its column while its row has the same number of cells, also when the words of the
-      column change. An act that changes the words of a column does not remove the earlier changes
-      from its cells.
+    - A cell keeps its column while its row has the same number of cells.
     - A cell that a step inserted in its row has no steps before that step.
 
     Example: A cell keeps its place when a later text inserts rows above it

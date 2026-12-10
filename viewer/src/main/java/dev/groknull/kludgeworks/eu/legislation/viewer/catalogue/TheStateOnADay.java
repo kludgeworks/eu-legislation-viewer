@@ -247,7 +247,7 @@ public final class TheStateOnADay {
    * @return the days of the state. Empty if Cellar gives neither the entry into force nor a day of
    *     provisional application.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-in-force", revision = 2)
+  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-yet-in-force", revision = 2)
   public static Optional<Span> notInForce(Days days) {
     var start =
         Span.earlier(

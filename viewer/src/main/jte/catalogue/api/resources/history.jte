@@ -78,7 +78,7 @@
         <span class="mono">in_part</span>: the act applies in part.
         <span class="mono">applies</span>: the act applies.
         <span class="mono">applies_provisionally</span>: the act applies provisionally, before it enters into force. It
-        is not in force.
+        is not yet in force.
         <span class="mono">no_longer_in_force</span>: the act is no longer in force.
         <span class="mono">not_known</span>: the data does not tell the state.</dd>
       <dt class="name">entryIntoForce</dt>

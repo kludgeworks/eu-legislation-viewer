@@ -277,6 +277,22 @@ public class MadeBySteps {
     assertStepRows(line("del-t" + (table - 1) + "-r" + (row - 1)).made().attribution(), rows);
   }
 
+  @Then("the deleted cell in row {int}, column {int} shows these steps")
+  public void deletedCellShows(int row, int column, List<Types.StepRow> rows) {
+    assertStepRows(line("del-t0-r" + (row - 1) + "-c" + (column - 1)).made().attribution(), rows);
+  }
+
+  @Then("the line of row {int} names no act")
+  public void rowNamesNoAct(int row) {
+    assertThat(line("t0-r" + (row - 1)).made().attribution().steps()).isEmpty();
+  }
+
+  @Then("the acts of which one made the change of row {int} are {acts}")
+  public void oneOfMadeTheRow(int row, List<ActIdentifier> acts) {
+    assertThat(line("t0-r" + (row - 1)).made().attribution().candidates())
+        .containsExactlyElementsOf(acts);
+  }
+
   @Then("the row has no line for a cell")
   public void noCellLines() {
     assertThat(attributed().cells())

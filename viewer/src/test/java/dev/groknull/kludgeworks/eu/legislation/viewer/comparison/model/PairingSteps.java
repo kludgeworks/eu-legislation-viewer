@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -79,6 +80,34 @@ public class PairingSteps {
                 .is(Objects.requireNonNull(before.get(Comparing.eId(was, before)))))
         .as(was.words())
         .isNull();
+  }
+
+  @Then("the later text keeps {place}, deleted by {act}")
+  public void keeps(Place place, ActIdentifier act) {
+    var after = Occurrences.of(comparing.later());
+    assertThat(after.tags().deletedOccurrences().get(Comparing.eId(place, after)))
+        .extracting(Tag::act)
+        .containsExactly(act.celex());
+  }
+
+  @Then("the later text also has a live {place}")
+  public void hasLive(Place place) {
+    var after = Occurrences.of(comparing.later());
+    assertThat(after.get(Comparing.eId(place, after))).as(place.words()).isNotNull();
+  }
+
+  @Then("{place} of the earlier text pairs with the kept deletion")
+  public void pairsWithTheKeptDeletion(Place was) {
+    var before = Occurrences.of(comparing.earlier());
+    assertThat(HowTwoTextsPair.keptDeletionPairsFirst(before, Occurrences.of(comparing.later())))
+        .contains(Comparing.eId(was, before));
+  }
+
+  @Then("{place} of the earlier text does not pair with the kept deletion")
+  public void doesNotPairWithTheKeptDeletion(Place was) {
+    var before = Occurrences.of(comparing.earlier());
+    assertThat(HowTwoTextsPair.keptDeletionPairsFirst(before, Occurrences.of(comparing.later())))
+        .doesNotContain(Comparing.eId(was, before));
   }
 
   @When("the reader examines the difference at the {word} {place}")
