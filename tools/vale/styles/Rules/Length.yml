@@ -24,7 +24,7 @@ script: |
           matches = append(matches, {begin: start, end: end})
         }
         start = -1
-      } else {
+      } else if !text.has_prefix(trimmed, "@") && !text.has_prefix(trimmed, "#") {
         words += len(text.fields(trimmed))
       }
     }

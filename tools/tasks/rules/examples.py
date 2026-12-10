@@ -51,19 +51,47 @@ def sentences(description: str) -> list[str]:
 
 
 def rules(path: Path):
-    """Each rule of a feature file: its line, its name, its sentences and its examples."""
+    """Each rule of a feature file: its line, name, sentences, Background steps and examples."""
     feature = Parser().parse(path.read_text(encoding="utf-8"))["feature"]
+    shared = [s for c in feature["children"] if "background" in c for s in c["background"]["steps"]]
     for child in feature["children"]:
         rule = child.get("rule")
         if not rule:
             continue
+        given = shared + [
+            s for c in rule["children"] if "background" in c for s in c["background"]["steps"]
+        ]
         examples = [c["scenario"] for c in rule["children"] if "scenario" in c]
-        yield rule["location"]["line"], rule["name"], sentences(rule["description"]), examples
+        yield (
+            rule["location"]["line"],
+            rule["name"],
+            sentences(rule["description"]),
+            given,
+            examples,
+        )
 
 
-def text_of(example) -> str:
-    steps = "\n".join(f"{s['keyword']}{s['text']}" for s in example["steps"])
-    return f"Example: {example['name']}\n{steps}"
+def row_of(row) -> str:
+    return "  | " + " | ".join(cell["value"] for cell in row["cells"]) + " |"
+
+
+def step_of(step) -> str:
+    """A step as the feature file has it: its text, then its data table or its text block."""
+    lines = [f"{step['keyword']}{step['text']}"]
+    lines += [row_of(row) for row in step.get("dataTable", {}).get("rows", [])]
+    if "docString" in step:
+        lines.append(step["docString"]["content"])
+    return "\n".join(lines)
+
+
+def text_of(example, given) -> str:
+    """An example with the Background steps before its own, and the rows of a Scenario Outline."""
+    lines = [f"Example: {example['name']}"] + [step_of(s) for s in given + example["steps"]]
+    for table in example.get("examples", []):
+        lines += ["Examples:", row_of(table["tableHeader"])] + [
+            row_of(row) for row in table["tableBody"]
+        ]
+    return "\n".join(lines)
 
 
 def ask(request) -> dict:
@@ -77,13 +105,13 @@ def ask(request) -> dict:
 
 def findings(path: Path):
     """The lines to print for one feature file."""
-    for line, name, statement, examples in rules(path):
+    for line, name, statement, given, examples in rules(path):
         if statement and examples:
             numbered = "\n".join(f"{n}. {s}" for n, s in enumerate(statement, 1))
             shown = ask(
                 {
                     "state": f"STATEMENT\n{numbered}\n\nEXAMPLES\n"
-                    + "\n\n".join(map(text_of, examples)),
+                    + "\n\n".join(text_of(example, given) for example in examples),
                     "questions": {
                         str(n): {"type": "noul", "instructions": SHOWN.format(n=n)}
                         for n in range(1, len(statement) + 1)
@@ -93,7 +121,7 @@ def findings(path: Path):
             for n, sentence in enumerate(statement, 1):
                 if shown[str(n)] < NOT_SHOWN:
                     yield f'{path}:{line}: {name}: no example shows "{sentence}" ({shown[str(n)]:.2f})'
-        steps = [step for example in examples for step in example["steps"]]
+        steps = given + [step for example in examples for step in example["steps"]]
         if steps:
             more = ask(
                 {

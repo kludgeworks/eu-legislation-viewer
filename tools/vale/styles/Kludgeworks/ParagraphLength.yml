@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
 # ASD-STE100 rule 6.6: a paragraph has a maximum of 6 sentences. The end of a sentence is a full
-# stop, a question mark or an exclamation mark before a space or the end of the paragraph.
+# stop, a question mark or an exclamation mark before a space or the end of the paragraph. A
+# closing bracket or quotation mark can come after it.
 extends: occurrence
 message: "Paragraph has more than 6 sentences; divide it (STE 6.6)."
 level: error
 scope: paragraph
 max: 6
-token: '[.!?](?=\s|$)'
+token: '[.!?][)\]"’”]*(?=\s|$)'

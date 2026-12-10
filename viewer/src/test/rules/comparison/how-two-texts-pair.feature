@@ -8,7 +8,8 @@ Feature: How the occurrences of two texts pair
   @revision-3
   Rule: siblings-pair-by-place · Occurrences pair by their place in the occurrence around them
     Two occurrences pair with their siblings: the occurrences in two occurrences that pair. With its
-    siblings, an occurrence pairs by its place in the occurrence around it.
+    siblings, an occurrence pairs by its place in the occurrence around it, if no tag of a
+    renumbering gave it a new number.
 
     The place of the occurrence around it does not count. So the occurrences in a renumbered
     occurrence, or in an occurrence that moved, pair.

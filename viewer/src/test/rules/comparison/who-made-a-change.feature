@@ -3,13 +3,13 @@ Feature: Who made a change, and from when
   What the sidenote of a difference says: which act made the change, in which order, and from
   when it applies.
 
-  Rule: only-acts-between-the-texts · Only acts between the two texts
-    A sidenote names only the acts between the two texts. These are the acts that the texts after
-    the earlier text include, up to the later text. The sidenote reads these sources:
+  Rule: only-acts-between-the-texts · An act that the earlier text includes
+    The sidenote reads these sources:
     - the tags of the occurrence in the later text
     - Cellar's amendments of the occurrence
 
-    The sidenote does not name an act that the earlier text includes.
+    A source can name an act that the earlier text includes. The sidenote does not name that act
+    if no date of the act is after the earlier day.
 
     Example: A tag names an act that the earlier text includes
       Given the comparison of the texts of 2015/1998 of 31 December 2021 and of 1 January 2026

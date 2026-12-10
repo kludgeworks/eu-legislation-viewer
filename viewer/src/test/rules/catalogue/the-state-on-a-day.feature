@@ -31,8 +31,8 @@ Feature: The state on a day
 
   @revision-2
   Rule: not-in-force · Before the entry into force
-    Before the entry into force of the act, the act is not in force. A change of the act is not in
-    force also.
+    Before the entry into force of the act, the act is not in force if it does not apply
+    provisionally. This also applies to a change of the act.
 
     Example: An act before its entry into force
       Given the act 2016/679 as Cellar has it
