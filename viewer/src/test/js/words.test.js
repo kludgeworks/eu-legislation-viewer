@@ -35,6 +35,7 @@ describe("say", () => {
   });
 
   test("returns a key that the page does not list as it is", () => {
+    // @ts-expect-error intentionally testing an unknown key at runtime
     expect(say("not.listed")).toBe("not.listed");
   });
 });

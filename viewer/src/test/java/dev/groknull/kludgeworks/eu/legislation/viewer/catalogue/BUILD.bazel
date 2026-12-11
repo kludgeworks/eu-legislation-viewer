@@ -453,6 +453,44 @@ java_library(
     ],
 )
 
+# web/
+# The catalogue's views in Compose: each writes what its jte template writes. The sections of the
+# documentation of the API on the recorded examples; the frame of a page of reference (Handbook).
+# No Spring and no database
+java_test_suite(
+    name = "views",
+    size = "small",
+    srcs = [
+        "web/ApiDocSectionsTest.java",
+        "web/HandbookTest.java",
+    ],
+    runner = "junit5",
+    runtime_deps = [
+        "//viewer/src/main/jte",
+        "//viewer/src/main/resources",
+        "@maven//:org_apache_tomcat_embed_tomcat_embed_core",  # the servlet API, which the app compiles against only
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:view",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:parity",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
+        "@maven//:gg_jte_jte_runtime",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_springframework_spring_test",
+        "@spring_compose_html//:webmvc",
+    ],
+)
+
 # web/view/
 # What the catalogue's pages show, on Cellar's recorded answers: one test target per *Test.java
 java_test_suite(
@@ -696,5 +734,30 @@ java_library(
         "@maven//:gg_jte_jte_runtime",
         "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+# web/ComposeViewsTest.java
+# The Kotlin views of the catalogue's web side with their fixtures: each component has a fixture, and
+# each word of a fixture comes from the bundle
+java_test_suite(
+    name = "compose-views",
+    size = "small",
+    srcs = ["web/ComposeViewsTest.java"],
+    runner = "junit5",
+    runtime_deps = [
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views",
+        "//viewer/src/main/resources",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:view",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose-views",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
     ],
 )

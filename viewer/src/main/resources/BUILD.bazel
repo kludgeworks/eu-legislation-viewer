@@ -3,6 +3,11 @@ load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 load("//tools/build:defs.bzl", "build_info")
 
+exports_files(
+    ["scripts.properties"],
+    visibility = ["//viewer:__subpackages__"],
+)
+
 # Boot's build info (META-INF/build-info.properties): the release, from --embed_label, as
 # BuildProperties, for the keys of the caches and the entity tags (site.Release) and /actuator/info
 build_info(

@@ -5,3 +5,8 @@ root = true
 # output, and in running text a browser shows it as a space (Rendering and UI)
 [viewer/src/main/jte/legaltext/**.jte]
 insert_final_newline = false
+
+[*.kt]
+indent_style = space
+indent_size = 4
+ktlint_function_naming_ignore_when_annotated_with = Composable

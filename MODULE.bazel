@@ -11,6 +11,15 @@ bazel_dep(name = "contrib_rules_jvm", version = "0.35.0")
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "apple_rules_lint", version = "0.4.0")
 bazel_dep(name = "rules_shell", version = "0.10.0")
+bazel_dep(name = "rules_kotlin", version = "2.4.21")
+
+rules_kotlin_extensions = use_extension(
+    "@rules_kotlin//src/main/starlark/core/repositories:bzlmod_setup.bzl",
+    "rules_kotlin_extensions",
+)
+use_repo(rules_kotlin_extensions, "btapi_impl", "com_github_google_ksp", "com_github_jetbrains_kotlin", "com_github_jetbrains_kotlin_git", "com_github_pinterest_ktlint", "jarjar", "kotlin_build_tools_api", "kotlinx_coroutines_core_jvm", "kotlinx_serialization_core_jvm", "kotlinx_serialization_json", "kotlinx_serialization_json_jvm")
+
+register_toolchains("@rules_kotlin//kotlin/internal:default_toolchain")
 
 # JavaScript: the viewer's scripts. Vitest tests them in happy-dom, and tsc checks their JSDoc
 # types. The npm packages come from package.json and pnpm-lock.yaml at the root.
@@ -65,6 +74,14 @@ maven.install(
         "org.springframework:spring-context",
         "org.springframework:spring-web",
         "org.springframework:spring-webmvc",
+        # the pages in Kotlin (Compose HTML, server-side): the Compose HTML EAP library, the Compose
+        # runtime, and Kotlin at the version Spring Boot manages, which is also the compiler version of
+        # rules_kotlin. The Compose compiler plugin is not in the BOM: keep it at that version
+        "org.jetbrains.kotlin:kotlin-stdlib",
+        "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21",
+        "org.jetbrains.compose.html.eap:html-core-eap-jvm:0.0.2+dev8",
+        "org.jetbrains.compose.html.eap:html-svg-eap-jvm:0.0.2+dev8",
+        "androidx.compose.runtime:runtime-desktop:1.12.0",
         "org.springframework.boot:spring-boot",
         "org.springframework.boot:spring-boot-autoconfigure",
         # the app: Spring MVC on Tomcat, and Actuator
@@ -201,7 +218,11 @@ maven.install(
     known_contributing_modules = ["protobuf"],
     # the resolved versions and their SHA-256s; after changing the artifacts: mise run pin
     lock_file = "//:maven_install.json",
-    repositories = ["https://repo1.maven.org/maven2"],
+    repositories = [
+        "https://repo1.maven.org/maven2",
+        "https://packages.jetbrains.team/maven/p/cmp/dev",
+        "https://dl.google.com/dl/android/maven2",
+    ],
 )
 
 # the Servlet API, to compile against only: at run time it is Tomcat's own
@@ -248,6 +269,17 @@ http_archive(
     sha256 = "9b42ba86c3c034468bbce2f9f5fbd9c2ec5b5fb1b32a10b575bd1722b2d2f03b",
     strip_prefix = "xslt-quality-9faf4484318c6e02b5a88a27b121b731c7fc3aaf",
     urls = ["https://github.com/mricaud/xslt-quality/archive/9faf4484318c6e02b5a88a27b121b731c7fc3aaf.tar.gz"],
+)
+
+# Pinned Spring MVC adapter source (kludgeworks/spring-compose-html fork). The upstream snapshot
+# Maven repository answers 404.
+http_archive(
+    name = "spring_compose_html",
+    build_file = "//tools/build:spring-compose-html.BUILD",
+    sha256 = "22bd1c834f8ea63545ec826b39a2b39da23df22f631336a2bccb176f86302f2f",
+    strip_prefix = "spring-compose-html-395ed0adf57ceb9539af771860bc84020518132b",
+    type = "tar.gz",
+    urls = ["https://codeload.github.com/kludgeworks/spring-compose-html/tar.gz/395ed0adf57ceb9539af771860bc84020518132b"],
 )
 
 # CDM, the ontology behind Cellar's RDF (Publications Office, CC BY 4.0): what every cdm:, cmr: and

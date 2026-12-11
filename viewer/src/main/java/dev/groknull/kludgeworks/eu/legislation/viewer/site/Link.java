@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 
+import java.net.URI;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,6 +29,19 @@ public record Link(
     if ((says == null) == (data == null)) {
       throw new IllegalArgumentException("A link says a message or data, and not the two");
     }
+    if (!withinTheViewerOrOnTheWeb(href)) {
+      throw new IllegalArgumentException(
+          "A link goes to an address of the viewer or to an http address: " + href);
+    }
+  }
+
+  /**
+   * Returns whether {@code href} has no scheme, or the scheme http or https. A renderer writes the
+   * address as it is, so an address with a different scheme, such as a script, is not a link.
+   */
+  private static boolean withinTheViewerOrOnTheWeb(String href) {
+    var scheme = URI.create(href).getScheme();
+    return scheme == null || "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
   }
 
   /** Returns a link to {@code href} that says {@code message}. */

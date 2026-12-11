@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("//tools/build:defs.bzl", "compose_html_library")
+
+# The composables of the site module: what every page uses (the words of the viewer, the
+# attributes, the elements and the theme switch; later the document). In the package of the Java
+# site target, which it depends on, so a module's views take both
+compose_html_library(
+    name = "views",
+    srcs = glob(["*.kt"]),
+    visibility = ["//viewer:__subpackages__"],
+    deps = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site"],
+)
+
+# The sources as files, for the tests of the stylesheets
+js_library(
+    name = "sources",
+    srcs = glob(["*.kt"]),
+    visibility = ["//viewer:__subpackages__"],
+)

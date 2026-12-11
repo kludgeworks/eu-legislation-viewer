@@ -16,6 +16,7 @@ js_library(
         "//:node_modules/vitest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows",
         "//viewer/src/main/jte:templates",
+        "//viewer/src/main/kotlin:sources",
         "//viewer/src/main/resources:css",
         "//viewer/src/main/resources:js",
     ],

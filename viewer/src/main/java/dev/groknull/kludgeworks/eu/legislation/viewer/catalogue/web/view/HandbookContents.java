@@ -10,13 +10,16 @@ import java.util.List;
  *
  * @param about the address of the About page, or the empty string on the About page
  * @param docs the address of the documentation of the API, or the empty string on that page
- * @param resources the resources of the API, in order
- * @param problems the problem types of the API, in order
+ * @param resources the identifiers and titles of the API resources, in order
+ * @param problems the names of the API problem types, in order
  */
 public record HandbookContents(
-    String about, String docs, List<ApiResourceView> resources, List<ApiTermView> problems) {
+    String about, String docs, List<Resource> resources, List<String> problems) {
   private static final String ABOUT = "/about";
   private static final String DOCS = "/api/docs";
+
+  /** A resource's identifier and title for the contents. */
+  public record Resource(String id, String title) {}
 
   public HandbookContents {
     resources = List.copyOf(resources);
@@ -26,12 +29,21 @@ public record HandbookContents(
   /** Returns the contents as the About page shows them. */
   public static HandbookContents ofAbout(
       List<ApiResourceView> resources, List<ApiTermView> problems) {
-    return new HandbookContents("", DOCS, resources, problems);
+    return contents("", DOCS, resources, problems);
   }
 
   /** Returns the contents as the documentation of the API shows them. */
   public static HandbookContents ofDocs(
       List<ApiResourceView> resources, List<ApiTermView> problems) {
-    return new HandbookContents(ABOUT, "", resources, problems);
+    return contents(ABOUT, "", resources, problems);
+  }
+
+  private static HandbookContents contents(
+      String about, String docs, List<ApiResourceView> resources, List<ApiTermView> problems) {
+    return new HandbookContents(
+        about,
+        docs,
+        resources.stream().map(resource -> new Resource(resource.id(), resource.title())).toList(),
+        problems.stream().map(ApiTermView::name).toList());
   }
 }

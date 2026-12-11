@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("//tools/build:defs.bzl", "compose_html_library")
+
+# The composables of the comparison's web side: for now, its sections of the documentation of the
+# API (ComparisonApiDocSectionList), beside their jte templates. In the package of the Java web
+# target, so the package's ring (package-info.java) and the comparison module hold them too
+compose_html_library(
+    name = "views",
+    srcs = glob(["*.kt"]),
+    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
+    ],
+)
+
+# The sources as files, for the tests of the stylesheets
+js_library(
+    name = "sources",
+    srcs = glob(["*.kt"]),
+    visibility = ["//viewer:__subpackages__"],
+)

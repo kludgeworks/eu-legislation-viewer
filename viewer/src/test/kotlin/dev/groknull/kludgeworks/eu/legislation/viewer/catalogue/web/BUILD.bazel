@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+load("//tools/build:defs.bzl", "compose_html_library")
+
+# The catalogue's composables, each rendered alone, for the tests that compare them with their jte
+# templates: the sections of the documentation of the API, and the frame of a page of reference.
+# Associated with the views, so a fixture can render an internal composable
+compose_html_library(
+    name = "compose_html_fixture",
+    testonly = True,
+    srcs = [
+        "ApiDocSectionFixtures.kt",
+        "HandbookViewFixtures.kt",
+    ],
+    associates = ["//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views"],
+    visibility = ["//viewer/src/test:__subpackages__"],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:view",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
+    ],
+)

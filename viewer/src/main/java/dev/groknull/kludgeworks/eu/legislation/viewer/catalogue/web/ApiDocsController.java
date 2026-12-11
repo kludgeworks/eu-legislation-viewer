@@ -53,6 +53,8 @@ class ApiDocsController {
                 .catalogueApi(
                     frame,
                     HandbookContents.ofDocs(sections.resources(), sections.problems()),
+                    sections.resources(),
+                    sections.problems(),
                     sections.examples())
                 .render());
   }
