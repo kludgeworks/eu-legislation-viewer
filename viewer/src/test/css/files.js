@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file The files that the tests of the stylesheets read: the stylesheets, the templates and the
- * page scripts.
+ * @file The files that the tests of the stylesheets read: the stylesheets, the templates, the
+ * Kotlin views and the page scripts.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";

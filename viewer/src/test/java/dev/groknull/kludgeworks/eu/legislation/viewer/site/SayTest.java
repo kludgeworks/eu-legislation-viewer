@@ -49,6 +49,9 @@ class SayTest {
                 madeBy(List.of(Link.naming("/a", "2017/815"), Message.of("site.label")))),
             Map.entry(
                 "alternatives with code", madeBy(new Alternatives(List.of(new Code("A<B"), "C")))),
+            Map.entry(
+                "alternatives with a link",
+                madeBy(new Alternatives(List.of(Link.naming("/a", "2017/815"), "C")))),
             Map.entry("plural", Message.of("provisions.count").with("count", 3)));
     return Stream.of(ENGLISH, PSEUDO)
         .flatMap(words ->
