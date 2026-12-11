@@ -1,19 +1,15 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiResourceView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiTermView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HandbookContents;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiDocSection;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiDocSections;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExample;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExamples;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiSection;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiSections;
-import gg.jte.Content;
-import gg.jte.TemplateEngine;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeMap;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -25,12 +21,12 @@ import tools.jackson.databind.json.JsonMapper;
  * them ({@link ApiDocsController}), and the contents beside it and beside the About page list them.
  *
  * <ul>
- *   <li>A module gives its sections as an {@link ApiSections} bean: each one is a resource or a
- *       problem type, with its template. For example, the catalogue's {@code api/resources/act.jte}
- *       and the comparison's {@code api/resources/comparison.jte}.
+ *   <li>A module gives its sections as an {@link ApiDocSections} bean: each one is a resource or a
+ *       problem type, with the composable that writes it. For example, the catalogue's section
+ *       {@code act} and the comparison's section {@code comparison}.
  *   <li>{@code api/snippets/<name>/example.json}: an example, one real exchange, as the module's
- *       documenting tests record it. A template shows an example by its name, with {@code
- *       site/apiExample.jte}.
+ *       documenting tests record it. A section shows an example by its name, as a card ({@code
+ *       ApiExampleCard}).
  * </ul>
  *
  * Thus a module documents its section without the catalogue knowing it. The examples are read one
@@ -42,51 +38,54 @@ final class ApiDocs {
   private static final String EXAMPLE = "/example.json";
   private static final JsonMapper JSON = JsonMapper.builder().build();
 
-  private final TemplateEngine templates;
-  private final List<ApiSection> sections;
-  private final ApiExamples examples;
+  private final Sections sections;
 
   ApiDocs(
-      TemplateEngine templates,
-      List<ApiSections> modules,
+      List<ApiDocSections> modules,
       @Value("classpath*:api/snippets/*/*/example.json") Resource[] examples) {
-    this.templates = templates;
-    this.sections =
+    var sorted =
         modules.stream()
-            .flatMap(module -> module.sections().stream())
-            .sorted(Comparator.comparing(ApiSection::kind).thenComparingInt(ApiSection::order))
+            .flatMap(module -> module.getSections().stream())
+            .sorted(
+                Comparator.comparing(ApiDocSection::getKind)
+                    .thenComparingInt(ApiDocSection::getOrder))
             .toList();
-    this.examples = examples(examples);
+    this.sections =
+        new Sections(
+            ofKind(sorted, ApiDocSection.Kind.RESOURCE),
+            ofKind(sorted, ApiDocSection.Kind.PROBLEM),
+            examples(examples));
   }
 
   /** Returns the sections of the documentation. */
   Sections read() {
-    return new Sections(
-        sections.stream()
-            .filter(section -> section.kind() == ApiSection.Kind.RESOURCE)
-            .map(section ->
-                new ApiResourceView(section.id(), section.title(), written(section.template())))
-            .toList(),
-        examples,
-        sections.stream()
-            .filter(section -> section.kind() == ApiSection.Kind.PROBLEM)
-            .map(section -> new ApiTermView(section.id(), written(section.template())))
-            .toList());
+    return sections;
   }
 
   /**
    * The sections of the documentation.
    *
    * @param resources the resources, in order
-   * @param examples the examples
    * @param problems the problem types, in order
+   * @param examples the examples
    */
   record Sections(
-      List<ApiResourceView> resources, ApiExamples examples, List<ApiTermView> problems) {}
+      List<ApiDocSection> resources, List<ApiDocSection> problems, ApiExamples examples) {
+    /** Returns the anchor and the title of each resource, for the contents. */
+    List<HandbookContents.Resource> resourceEntries() {
+      return resources.stream()
+          .map(section -> new HandbookContents.Resource(section.getId(), section.getTitle()))
+          .toList();
+    }
 
-  /** Returns what the template of a section writes, with the examples. */
-  private Content written(String template) {
-    return output -> templates.render(template, Map.of("examples", examples), output);
+    /** Returns the name of each problem type, for the contents. */
+    List<String> problemNames() {
+      return problems.stream().map(ApiDocSection::getId).toList();
+    }
+  }
+
+  private static List<ApiDocSection> ofKind(List<ApiDocSection> sections, ApiDocSection.Kind kind) {
+    return sections.stream().filter(section -> section.getKind() == kind).toList();
   }
 
   /** Returns each example by its name, for example {@code act/lookup}. */

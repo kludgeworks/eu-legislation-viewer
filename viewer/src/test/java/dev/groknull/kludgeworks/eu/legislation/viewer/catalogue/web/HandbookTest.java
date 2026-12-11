@@ -3,88 +3,90 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiResourceView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiTermView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HandbookContents;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.HtmlParity;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.SampleFrames;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Theme;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
-import gg.jte.Content;
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
-import gg.jte.output.StringOutput;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Stream;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import java.util.Locale;
+import org.jsoup.Jsoup;
+import org.junit.jupiter.api.Test;
 
 /**
- * Compares the frame of a page of reference in Compose ({@code Handbook}, {@code HandbookContents})
- * with its jte templates, which the documentation of the API still uses. The title of a resource is
- * data: the documentation of the API gives it, in English.
+ * Tests the frame of a page of reference ({@code Handbook}, {@code HandbookContents}): the contents
+ * beside the page, and the page in a column of reading width. The title of a resource is data: the
+ * documentation of the API gives it, in English.
  */
 class HandbookTest {
-  private static final TemplateEngine TEMPLATES =
-      TemplateEngine.createPrecompiled(ContentType.Html);
-  private static final List<ApiResourceView> RESOURCES =
+  private static final Words WORDS = Words.in(Locale.UK);
+  private static final List<HandbookContents.Resource> RESOURCES =
       List.of(
-          new ApiResourceView("search", "Search", output -> {}),
-          new ApiResourceView("history", "History", output -> {}));
-  private static final List<ApiTermView> PROBLEMS =
-      List.of(new ApiTermView("text-failed", output -> {}));
-  private static final Content PARAGRAPH = out -> out.writeContent("<p>A &lt; B &amp; C</p>");
+          new HandbookContents.Resource("search", "Search"),
+          new HandbookContents.Resource("history", "History"));
+  private static final List<String> PROBLEMS = List.of("text-failed");
 
-  @ParameterizedTest
-  @MethodSource("contents")
-  void writesTheSameContents(Words words, HandbookContents contents) {
-    var compose = HandbookViewFixtures.handbookContents(words, contents);
+  /** On the About page, a link to the About page is only its anchor. */
+  @Test
+  void linksToTheSectionsOfTheAboutPageByTheirAnchors() {
+    var html =
+        HandbookViewFixtures.handbookContents(WORDS, HandbookContents.ofAbout(RESOURCES, PROBLEMS));
+    var contents = Jsoup.parseBodyFragment(html).expectFirst("nav.handbook-contents");
 
-    HtmlParity.assertSameHtml(
-        compose,
-        jte(
-            "catalogue/components/handbookContents.jte",
-            Map.of("words", words, "contents", contents)));
-    assertThat(compose).startsWith("<nav ").doesNotContain("<!--");
+    assertThat(html).startsWith("<nav ").doesNotContain("<!--");
+    assertThat(contents.attr("aria-label")).isEqualTo("Contents");
+    assertThat(contents.select("h2.group").eachText()).containsExactly("About", "API");
+    assertThat(contents.select("a.entry").eachAttr("href"))
+        .containsExactly(
+            "#what",
+            "#privacy",
+            "#build",
+            "/api/docs#conventions",
+            "/api/docs#resources",
+            "/api/docs#search",
+            "/api/docs#history",
+            "/api/docs#problems",
+            "/api/docs#text-failed");
+    assertThat(contents.select("li.holder > ul.list.sub a").eachText())
+        .containsExactly("Search", "History", "text-failed");
+    assertThat(contents.select("ul.terms a").eachText()).containsExactly("text-failed");
   }
 
-  @ParameterizedTest
-  @MethodSource("words")
-  void writesTheSameHandbook(Words words) {
-    var frame = SampleFrames.of(Theme.DARK, "/about", null, words);
-    var title = words.text("about.title");
-    var contents = HandbookContents.ofDocs(RESOURCES, PROBLEMS);
+  /** On the documentation of the API, a link to that page is only its anchor. */
+  @Test
+  void linksToTheSectionsOfTheApiByTheirAnchors() {
+    var contents =
+        Jsoup.parseBodyFragment(
+            HandbookViewFixtures.handbookContents(
+                WORDS, HandbookContents.ofDocs(RESOURCES, PROBLEMS)));
 
-    HtmlParity.assertSameDocument(
-        HandbookViewFixtures.handbook(frame, title, contents),
-        jte(
-            "catalogue/handbook.jte",
-            Map.of("frame", frame, "title", title, "contents", contents, "content", PARAGRAPH)));
+    assertThat(contents.select("a.entry").eachAttr("href"))
+        .containsExactly(
+            "/about#what",
+            "/about#privacy",
+            "/about#build",
+            "#conventions",
+            "#resources",
+            "#search",
+            "#history",
+            "#problems",
+            "#text-failed");
   }
 
-  private static Stream<Words> words() {
-    return Stream.of(Words.in(Words.SOURCE), Words.pseudo());
-  }
+  /** The contents stay in view beside the page, and the page is the article. */
+  @Test
+  void putsTheContentsBesideThePage() {
+    var frame = SampleFrames.of(Theme.DARK, "/about", null, WORDS);
+    var page =
+        Jsoup.parse(
+            HandbookViewFixtures.handbook(
+                frame, WORDS.text("about.title"), HandbookContents.ofDocs(RESOURCES, PROBLEMS)));
 
-  private static Stream<Arguments> contents() {
-    return words()
-        .flatMap(words ->
-            Stream.of(
-                Arguments.argumentSet(
-                    words.language() + ", About",
-                    words,
-                    HandbookContents.ofAbout(RESOURCES, PROBLEMS)),
-                Arguments.argumentSet(
-                    words.language() + ", API",
-                    words,
-                    HandbookContents.ofDocs(RESOURCES, PROBLEMS))));
-  }
-
-  private static String jte(String template, Map<String, Object> parameters) {
-    var output = new StringOutput();
-    TEMPLATES.render(template, parameters, output);
-    return output.toString();
+    assertThat(page.title()).isEqualTo("About · Amendment viewer");
+    assertThat(page.select("main > div.handbook-page > *").eachAttr("class"))
+        .containsExactly("beside", "reference");
+    assertThat(page.select("div.handbook-page > page-contents.beside > nav.handbook-contents"))
+        .hasSize(1);
+    assertThat(page.select("div.handbook-page > article.reference > p").text())
+        .isEqualTo("A < B & C");
   }
 }

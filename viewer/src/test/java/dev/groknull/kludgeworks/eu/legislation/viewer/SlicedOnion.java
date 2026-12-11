@@ -68,11 +68,9 @@ final class SlicedOnion {
 
   /**
    * The templates a module publishes, as its API is: any template may call them. The site module's
-   * page is the shell of every page, and its apiExample shows an example in the documentation of
-   * the API of each module.
+   * page is the shell of every page.
    */
-  private static final Set<String> PUBLISHED =
-      Set.of(TEMPLATES + ".site.JtepageGenerated", TEMPLATES + ".site.JteapiExampleGenerated");
+  private static final Set<String> PUBLISHED = Set.of(TEMPLATES + ".site.JtepageGenerated");
 
   /**
    * A template belongs to the module that owns its folder, and uses only that module: its packages,

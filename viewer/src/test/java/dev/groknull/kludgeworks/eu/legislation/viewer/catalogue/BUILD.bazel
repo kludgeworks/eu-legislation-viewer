@@ -441,7 +441,6 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",  # its package's @NullMarked
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/jte",
-        "@maven//:gg_jte_jte",
         "@maven//:gg_jte_jte_runtime",
         "@maven//:org_assertj_assertj_core",  # MvcTestResult is an AssertProvider
         "@maven//:org_springframework_boot_spring_boot_test",
@@ -454,19 +453,17 @@ java_library(
 )
 
 # web/
-# The catalogue's views in Compose: each writes what its jte template writes. The sections of the
-# documentation of the API on the recorded examples; the frame of a page of reference (Handbook).
-# No Spring and no database
+# The catalogue's views in Compose, without Spring and without a database: the documentation of the
+# API (ApiDocsTest), on the recorded examples, and the frame of a page of reference (HandbookTest)
 java_test_suite(
     name = "views",
     size = "small",
     srcs = [
-        "web/ApiDocSectionsTest.java",
+        "web/ApiDocsTest.java",
         "web/HandbookTest.java",
     ],
     runner = "junit5",
     runtime_deps = [
-        "//viewer/src/main/jte",
         "//viewer/src/main/resources",
         "@maven//:org_apache_tomcat_embed_tomcat_embed_core",  # the servlet API, which the app compiles against only
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
@@ -482,8 +479,8 @@ java_test_suite(
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:parity",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jsoup_jsoup",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
         "@maven//:org_springframework_spring_test",
@@ -714,7 +711,6 @@ java_library(
         "web/view/AmendingFixtures.java",
         "web/view/CompareFixtures.java",
         "web/view/Fixture.java",
-        "web/view/HandbookFixtures.java",
         "web/view/HistoryFixtures.java",
         "web/view/HomeFixtures.java",
         "web/view/ReadFixtures.java",
@@ -746,7 +742,6 @@ java_test_suite(
     srcs = ["web/ComposeViewsTest.java"],
     runner = "junit5",
     runtime_deps = [
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views",
         "//viewer/src/main/resources",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
@@ -755,7 +750,10 @@ java_test_suite(
     ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:view",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose-views",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:parity",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",

@@ -4,7 +4,9 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AboutView
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiDocsView
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HandbookContents
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiDocSection
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.render
@@ -33,3 +35,15 @@ public fun aboutPage(
     frame: Frame,
     view: AboutView,
 ): String = about(frame, view).render()
+
+/** Renders the documentation of the API with the catalogue's resources and problem types. */
+public fun apiDocsPage(
+    frame: Frame,
+    view: ApiDocsView,
+): String =
+    apiDocs(
+        frame,
+        view,
+        apiDocSections.filter { it.kind == ApiDocSection.Kind.RESOURCE },
+        apiDocSections.filter { it.kind == ApiDocSection.Kind.PROBLEM },
+    ).render()

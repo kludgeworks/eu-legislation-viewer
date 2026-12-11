@@ -143,7 +143,8 @@ public final class ComposeViews {
   /**
    * Returns each text and each read attribute of a fixture that has a letter with no mark of the
    * pseudo-language: words that a view wrote as a literal. Data that the fixture gave is not
-   * checked, nor the prose of a section of the documentation of the API.
+   * checked, nor the authored prose of the documentation of the API: the content of a section
+   * ({@link ApiDocSection}) or of an {@link ApiDocProse}, in English by design.
    */
   public List<String> wordsNotFromTheBundle() {
     var found = new ArrayList<String>();
@@ -373,8 +374,10 @@ public final class ComposeViews {
   }
 
   /**
-   * The HTML that the content of each section of the documentation of the API writes: authored
-   * prose. A module's list of sections is a public property of its Kotlin views.
+   * The HTML of the authored prose of the documentation of the API: the content of each section
+   * ({@link ApiDocSection}) and of each piece of prose outside the sections ({@link ApiDocProse}).
+   * The prose is a static property of the Kotlin views, public or internal: a {@code
+   * List<ApiDocSection>} or an {@code ApiDocProse}.
    */
   private static List<String> prose() {
     var found = new ArrayList<String>();
@@ -383,9 +386,12 @@ public final class ComposeViews {
         continue;
       }
       for (var method : load(model.model).getMethods()) {
-        if (Modifier.isStatic(method.getModifiers())
-            && method.getParameterCount() == 0
-            && method.getGenericReturnType() instanceof ParameterizedType list
+        if (!Modifier.isStatic(method.getModifiers()) || method.getParameterCount() != 0) {
+          continue;
+        }
+        if (method.getReturnType() == ApiDocProse.class) {
+          found.add(Rendering.prose(WORDS, (ApiDocProse) invokeQuietly(method), EXAMPLES));
+        } else if (method.getGenericReturnType() instanceof ParameterizedType list
             && list.getRawType() == List.class
             && list.getActualTypeArguments()[0] == ApiDocSection.class) {
           for (var section : (List<?>) invokeQuietly(method)) {

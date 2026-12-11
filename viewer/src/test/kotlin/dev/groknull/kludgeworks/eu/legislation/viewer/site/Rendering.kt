@@ -25,3 +25,10 @@ public fun prose(
     section: ApiDocSection,
     examples: ApiExamples,
 ): String = render(words) { section.content(examples) }
+
+/** Returns the HTML that [prose] writes: authored prose, with the [examples]. */
+public fun prose(
+    words: Words,
+    prose: ApiDocProse,
+    examples: ApiExamples,
+): String = render(words) { prose.content(examples) }

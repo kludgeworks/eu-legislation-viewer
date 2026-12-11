@@ -27,23 +27,12 @@ public record HandbookContents(
   }
 
   /** Returns the contents as the About page shows them. */
-  public static HandbookContents ofAbout(
-      List<ApiResourceView> resources, List<ApiTermView> problems) {
-    return contents("", DOCS, resources, problems);
+  public static HandbookContents ofAbout(List<Resource> resources, List<String> problems) {
+    return new HandbookContents("", DOCS, resources, problems);
   }
 
   /** Returns the contents as the documentation of the API shows them. */
-  public static HandbookContents ofDocs(
-      List<ApiResourceView> resources, List<ApiTermView> problems) {
-    return contents(ABOUT, "", resources, problems);
-  }
-
-  private static HandbookContents contents(
-      String about, String docs, List<ApiResourceView> resources, List<ApiTermView> problems) {
-    return new HandbookContents(
-        about,
-        docs,
-        resources.stream().map(resource -> new Resource(resource.id(), resource.title())).toList(),
-        problems.stream().map(ApiTermView::name).toList());
+  public static HandbookContents ofDocs(List<Resource> resources, List<String> problems) {
+    return new HandbookContents(ABOUT, "", resources, problems);
   }
 }

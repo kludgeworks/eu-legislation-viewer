@@ -90,3 +90,10 @@ public fun apiDocParts(words: Words): String =
             }
         }
     }
+
+/** Writes a deferred classic script and a module script. */
+public fun scripts(words: Words): String =
+    render(words) {
+        DeferredScript("/js/a.js")
+        ModuleScript("/js/b.js")
+    }

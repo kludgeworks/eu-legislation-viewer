@@ -17,8 +17,7 @@ private const val PREPARATION_ORDER = 11
 
 /**
  * The sections that the catalogue gives to the documentation of the API: its resources and its
- * problem types. Each section has the kind, the order, the anchor and the title that its jte
- * template has in `ApiDocSections.java`.
+ * problem types. `CatalogueApiDocsConfiguration` gives them as a bean.
  */
 public val apiDocSections: List<ApiDocSection> =
     listOf(

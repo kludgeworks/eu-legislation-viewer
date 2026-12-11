@@ -6,7 +6,6 @@ import org.jetbrains.compose.web.attributes.LinkRel
 import org.jetbrains.compose.web.attributes.ScriptType
 import org.jetbrains.compose.web.attributes.href
 import org.jetbrains.compose.web.attributes.rel
-import org.jetbrains.compose.web.attributes.src
 import org.jetbrains.compose.web.attributes.type
 import org.jetbrains.compose.web.dom.Body
 import org.jetbrains.compose.web.dom.Head
@@ -114,20 +113,4 @@ private fun SiteScripts(assets: Frame.Assets) {
     ModuleScript(assets.copy())
     ModuleScript(assets.daypicker())
     ModuleScript(assets.loading())
-}
-
-@Composable
-private fun DeferredScript(url: String) {
-    Script {
-        src(url)
-        attr("defer", "")
-    }
-}
-
-@Composable
-private fun ModuleScript(url: String) {
-    Script {
-        type(ScriptType.Module)
-        src(url)
-    }
 }

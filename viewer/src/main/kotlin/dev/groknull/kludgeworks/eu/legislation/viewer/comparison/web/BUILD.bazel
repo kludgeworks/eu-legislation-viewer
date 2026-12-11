@@ -3,8 +3,8 @@ load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("//tools/build:defs.bzl", "compose_html_library")
 
 # The composables of the comparison's web side: for now, its sections of the documentation of the
-# API (ComparisonApiDocSectionList), beside their jte templates. In the package of the Java web
-# target, so the package's ring (package-info.java) and the comparison module hold them too
+# API (ComparisonApiDocSectionList). In the package of the Java web target, so the package's ring
+# (package-info.java) and the comparison module hold them too. The Java web target depends on it
 compose_html_library(
     name = "views",
     srcs = glob(["*.kt"]),

@@ -147,6 +147,10 @@ local linters = new Mapping<String, Step> {
         "docs/design.md",
         "**/*.java",
         "**/*.jte",
+        // the prose of the documentation of the API, in Kotlin (the ApiDocProse View)
+        "viewer/src/main/kotlin/**/web/*Section.kt",
+        "viewer/src/main/kotlin/**/web/ApiDoc*.kt",
+        "viewer/src/main/kotlin/**/web/History*.kt",
         "viewer/src/main/resources/static/api/schemas/**/*.json",
         "**/*.js",
         "**/*.css",

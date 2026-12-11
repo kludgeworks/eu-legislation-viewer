@@ -47,13 +47,14 @@ sources = ["package.json", "pnpm-lock.yaml"]
 outputs = ["node_modules/.modules.yaml"]
 
 ["vale:grammars"]
-description = "Install the grammars with which Vale finds the comments of the code"
+description = "Install the grammars with which Vale finds the comments of the code and the prose of the API documentation in Kotlin"
 run = "vale sync"
 sources = [".vale.ini"]
 outputs = [
   "tools/vale/styles/config/grammars/java.wasm",
   "tools/vale/styles/config/grammars/javascript.wasm",
   "tools/vale/styles/config/grammars/css.wasm",
+  "tools/vale/styles/config/grammars/kotlin.wasm",
 ]
 
 [check]

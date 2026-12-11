@@ -40,7 +40,7 @@ class AboutController {
   @GetMapping(path = "/about", produces = MediaType.TEXT_HTML_VALUE)
   ResponseEntity<ComposeHtml> about(Frame frame) {
     var sections = docs.read();
-    var view = AboutView.of(release.value(), sections.resources(), sections.problems());
+    var view = AboutView.of(release.value(), sections.resourceEntries(), sections.problemNames());
     return ResponseEntity.ok().contentType(Requests.HTML).body(CatalogueViews.about(frame, view));
   }
 }

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# The prose of the documentation of the API, in its Kotlin views, for Vale: the string of each
+# Text("…"), joined by + or not, and of each heading (ApiAspect, Rule). Not the names in Mono or
+# ApiMember, not the addresses, and not the comments.
+engine: tree-sitter
+scopes:
+  - name: prose
+    expr: |
+      ((call_expression
+         (simple_identifier) @_f
+         (call_suffix (value_arguments (value_argument [
+           (string_literal) @prose
+           (additive_expression (string_literal) @prose)
+           (additive_expression (additive_expression (string_literal) @prose))
+           (additive_expression (additive_expression (additive_expression (string_literal) @prose)))
+         ]))))
+       (#match? @_f "^(Text|Rule|ApiAspect)$"))

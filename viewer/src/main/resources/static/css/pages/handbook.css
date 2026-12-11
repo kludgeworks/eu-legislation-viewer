@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
 /* The layout of a page of reference, About and the documentation of the API
- * (catalogue/handbook.jte): a column of contents that stays in view, beside a column of reading
+ * (catalogue/web/Handbook.kt): a column of contents that stays in view, beside a column of reading
  * width. The two pages have the same columns, so the page does not move between them. */
 @layer layout {
   @scope (.handbook-page) {

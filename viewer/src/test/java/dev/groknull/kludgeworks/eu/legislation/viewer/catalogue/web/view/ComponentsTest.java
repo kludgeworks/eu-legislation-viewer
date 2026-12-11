@@ -22,7 +22,6 @@ class ComponentsTest {
             HistoryFixtures.all(),
             AmendingFixtures.all(),
             HomeFixtures.all(),
-            HandbookFixtures.all(),
             ReadFixtures.all(),
             CompareFixtures.all())
         .flatMap(List::stream);
@@ -43,7 +42,6 @@ class ComponentsTest {
             "findAct",
             "looking",
             "searchResults",
-            "handbookContents",
             "readingCard",
             "failurePanel",
             "period");

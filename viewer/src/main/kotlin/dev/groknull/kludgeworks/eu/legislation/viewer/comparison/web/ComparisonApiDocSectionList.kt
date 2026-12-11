@@ -10,8 +10,7 @@ private const val DIFFERENCE_ORDER = 13
 
 /**
  * The sections that the comparison gives to the documentation of the API: its resources, after
- * those of the catalogue. Each section has the kind, the order, the anchor and the title that its
- * jte template has in `ComparisonApiDocSections.java`.
+ * those of the catalogue. `ComparisonApiDocsConfiguration` gives them as a bean.
  */
 public val apiDocSections: List<ApiDocSection> =
     listOf(

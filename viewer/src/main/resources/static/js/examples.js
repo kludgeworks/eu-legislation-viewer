@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file Turns the examples of the API's documentation (catalogue/api.jte) into cards.
+ * @file Turns the examples of the API's documentation (catalogue/web/ApiDocs.kt) into cards.
  *
  * An example is a `figure.api-example`: a caption with the request, then a `pre[data-tab]` for
  * each of the response's body, its headers and the request as curl. Without this module, the card

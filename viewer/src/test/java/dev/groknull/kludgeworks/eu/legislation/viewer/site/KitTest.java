@@ -65,4 +65,12 @@ class KitTest {
                 + "<ul id=\"failures\" class=\"values\">"
                 + "<li><span class=\"mono\">no-formex</span></li><li>error</li></ul></dd></dl>");
   }
+
+  @Test
+  void writesADeferredScriptAndAModuleScript() {
+    assertThat(KitFixtures.scripts(words))
+        .isEqualTo(
+            "<script src=\"/js/a.js\" defer></script>"
+                + "<script type=\"module\" src=\"/js/b.js\"></script>");
+  }
 }

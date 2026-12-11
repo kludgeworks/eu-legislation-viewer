@@ -38,9 +38,12 @@ public record AboutView(
 
   private static final String EUR_LEX = "https://eur-lex.europa.eu/";
 
-  /** Returns the About page of the build {@code release}, with the sections of the API. */
+  /**
+   * Returns the About page of the build {@code release}, with the resources and the problem types
+   * of the API in its contents.
+   */
   public static AboutView of(
-      String release, List<ApiResourceView> resources, List<ApiTermView> problems) {
+      String release, List<HandbookContents.Resource> resources, List<String> problems) {
     var contents = HandbookContents.ofAbout(resources, problems);
     return new AboutView(
         Message.of("about.what.authentic")
