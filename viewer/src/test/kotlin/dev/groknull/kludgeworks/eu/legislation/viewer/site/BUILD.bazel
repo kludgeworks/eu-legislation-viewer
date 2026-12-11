@@ -9,6 +9,7 @@ compose_html_library(
         "ComposeHtmlResponseFixtures.kt",
         "KitFixtures.kt",
         "Rendering.kt",
+        "ThemeSwitchFixtures.kt",
         "WordsFixtures.kt",
     ],
     visibility = ["//viewer/src/test:__subpackages__"],

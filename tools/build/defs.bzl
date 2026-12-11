@@ -361,6 +361,7 @@ def _compose_html_library_impl(name, visibility, srcs, deps, plugins, runtime_de
         deps = (deps or []) + [
             "@maven//:androidx_compose_runtime_runtime_desktop",
             "@maven//:org_jetbrains_compose_html_eap_html_core_eap_jvm",
+            "@maven//:org_jetbrains_compose_html_eap_html_svg_eap_jvm",
             "@spring_compose_html//:webmvc",
         ],
         runtime_deps = runtime_deps or [],

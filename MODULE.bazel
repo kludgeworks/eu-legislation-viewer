@@ -80,6 +80,7 @@ maven.install(
         "org.jetbrains.kotlin:kotlin-stdlib",
         "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21",
         "org.jetbrains.compose.html.eap:html-core-eap-jvm:0.0.2+dev8",
+        "org.jetbrains.compose.html.eap:html-svg-eap-jvm:0.0.2+dev8",
         "androidx.compose.runtime:runtime-desktop:1.12.0",
         "org.springframework.boot:spring-boot",
         "org.springframework.boot:spring-boot-autoconfigure",
