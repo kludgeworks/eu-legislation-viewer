@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -61,6 +62,28 @@ public abstract class ApiDocSectionsParity {
   void keepsTheLineBreaksAndSpacesOfEachBlock(ApiDocSection section) {
     assertThat(HtmlParity.rawPreContents(html(section)))
         .isEqualTo(HtmlParity.rawPreContents(jte(template(section))));
+  }
+
+  /** A template with no section, or a section with no template, is a section that is lost. */
+  @Test
+  void hasOneSectionForEachTemplateInTheSameOrder() {
+    assertThat(
+            sections().stream()
+                .map(section ->
+                    entry(
+                        section.getKind(),
+                        section.getOrder(),
+                        section.getId(),
+                        section.getTitle())))
+        .containsExactlyElementsOf(
+            templates().sections().stream()
+                .map(section ->
+                    entry(section.kind(), section.order(), section.id(), section.title()))
+                .toList());
+  }
+
+  private static String entry(Object kind, int order, String id, String title) {
+    return "%s %d %s %s".formatted(kind, order, id, title);
   }
 
   private Stream<Arguments> eachSection() {
