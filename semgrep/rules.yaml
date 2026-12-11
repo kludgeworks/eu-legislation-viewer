@@ -100,3 +100,15 @@ rules:
       include:
         - "/viewer/src/**/*.java"
     pattern-regex: '\ballowedDependencies\s*='
+
+  - id: compose-classes-not-class-attribute
+    languages:
+      - regex
+    severity: ERROR
+    message: "Write a class with classes(…), not attr(\"class\", …). Compose HTML joins the classes of a component and of its caller only for classes(…)."
+    metadata:
+      category: views
+    paths:
+      include:
+        - "/viewer/src/**/*.kt"
+    pattern-regex: '\battr\(\s*"class"'

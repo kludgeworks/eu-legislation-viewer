@@ -171,8 +171,8 @@ local linters = new Mapping<String, Step> {
   // working tree has the corpus that git ignores, and its words trip the generic rules of gitleaks
   ["gitleaks"] = (Builtins.gitleaks) { check = "gitleaks git --redact --verbose --no-banner" }
   ["semgrep"] = new Step {
-    // .jte, .css, .js and .sql are here for the text rules of the project (semgrep/rules.yaml)
-    glob = List("**/*.java", "**/*.py", "**/*.jte", "**/*.css", "**/*.js", "**/*.sql")
+    // .kt, .jte, .css, .js and .sql are here for the text rules of the project (semgrep/rules.yaml)
+    glob = List("**/*.java", "**/*.kt", "**/*.py", "**/*.jte", "**/*.css", "**/*.js", "**/*.sql")
     exclude = verbatimCellarResponses + vendored + generated
     batch = true
     check =
