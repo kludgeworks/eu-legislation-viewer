@@ -87,6 +87,7 @@ java_test_suite(
     size = "small",
     srcs = glob(["*ControllerTests.java"]),
     data = ["@maven//:org_mockito_mockito_core"],
+    env = {"COMPOSE_HTML_VALIDATE_STRICTLY": "true"},
     # Mockito as an agent, as its documentation asks: the JDK will stop it attaching itself
     jvm_flags = ["-javaagent:$(rootpath @maven//:org_mockito_mockito_core)"],
     runner = "junit5",
@@ -119,6 +120,7 @@ java_junit5_test(
     size = "small",
     srcs = ["RenderedTextsTests.java"],
     data = ["@maven//:org_mockito_mockito_core"],
+    env = {"COMPOSE_HTML_VALIDATE_STRICTLY": "true"},
     jvm_flags = ["-javaagent:$(rootpath @maven//:org_mockito_mockito_core)"],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.RenderedTextsTests",
     runtime_deps = [

@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
 
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link
 import org.jetbrains.compose.web.attributes.AttrsScope
 import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Div
@@ -38,7 +37,7 @@ internal fun FootnoteRef(element: Element) {
     A(attrs = {
         classes("footnote-ref")
         footnoteDiffClass(element)
-        element.attribute("href")?.let { attr("href", if (Link.withinTheViewerOrOnTheWeb(it)) it else "") }
+        element.attribute("href")?.let { attr("href", legalAddress(it)) }
     }) {
         Text("(")
         Sup { element.attribute("marker")?.let { Text(it) } }
@@ -48,5 +47,5 @@ internal fun FootnoteRef(element: Element) {
 
 /** Adds the comparison class for a footnote or reference with a diff attribute. */
 private fun AttrsScope<*>.footnoteDiffClass(element: Element) {
-    element.attribute("diff")?.let { classes("footnote-$it") }
+    element.attribute("diff")?.let { legalClasses("footnote-$it") }
 }

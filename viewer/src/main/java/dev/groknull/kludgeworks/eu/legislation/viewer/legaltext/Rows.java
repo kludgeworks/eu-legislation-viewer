@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -34,7 +35,20 @@ final class Rows {
   record Hidden() implements Row {}
 
   /** A tag with no end and nothing in it, for example {@code <br>}. */
-  record Void(String name) implements Row {}
+  record Void(String name) implements Row {
+    /** The void element names in HTML. */
+    private static final Set<String> NAMES =
+        Set.of(
+            "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param",
+            "source", "track", "wbr");
+
+    /** Requires an HTML void element name. */
+    Void {
+      if (!NAMES.contains(name)) {
+        throw new IllegalArgumentException("Expected an HTML void element: " + name);
+      }
+    }
+  }
 
   /** The value of an attribute of the element, as text. */
   record Value(String from) implements Row {}

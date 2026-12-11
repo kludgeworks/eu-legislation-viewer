@@ -36,4 +36,10 @@ class LinkTest {
   void refusesAnAddressWithADifferentScheme(String href) {
     assertThatIllegalArgumentException().isThrownBy(() -> Link.naming(href, "Site"));
   }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"https://example.org/a b", "/?q=a|b"})
+  void refusesAnAddressThatIsNotAUri(String href) {
+    assertThatIllegalArgumentException().isThrownBy(() -> Link.naming(href, "Site"));
+  }
 }

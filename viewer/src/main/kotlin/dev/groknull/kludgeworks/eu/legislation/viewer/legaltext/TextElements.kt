@@ -30,7 +30,8 @@ internal val textElements: List<OwnElement> =
 internal fun LegalArticle(element: Element) {
     val kind = element.attribute("kind").orEmpty()
     Article({
-        classes("legal-text", "legal-text-$kind")
+        classes("legal-text")
+        legalClasses("legal-text-$kind")
         element.attribute("xml:lang")?.let { attr("lang", it) }
     }) {
         JournalHeader.of(element)?.let { OfficialJournalHeader(it) }
@@ -56,7 +57,10 @@ internal fun OfficialJournalHeader(header: JournalHeader) {
 internal fun LegalList(element: Element) {
     val kind = element.attribute("kind").orEmpty()
     val separator = element.attribute("separator")
-    Div({ classes("list", "list-$kind") }) {
+    Div({
+        classes("list")
+        legalClasses("list-$kind")
+    }) {
         if (separator == null) {
             LegalChildren(element)
         } else {
@@ -82,7 +86,8 @@ internal fun Definition(
 ) {
     val kind = element.attribute("kind").orEmpty()
     Div({
-        classes("occurrence", "occurrence-$kind")
+        classes("occurrence")
+        legalClasses("occurrence-$kind")
         if (element.attribute("numbered") == "true") classes("numbered")
         element.attribute("eId")?.let { id(it) }
         element.attribute("depth")?.let { data("depth", it) }

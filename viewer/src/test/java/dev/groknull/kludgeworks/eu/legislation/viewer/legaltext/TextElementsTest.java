@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.testing.LegalTextDiagnosticsKt;
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
@@ -102,7 +103,7 @@ class TextElementsTest {
                       renderer.children(occurrence).writeTo(out);
                     }));
 
-    var compose = LegalTextFixtures.overridden(definitions, ENTRY);
+    var compose = LegalTextDiagnosticsKt.overridden(definitions, ENTRY);
     assertSameLegalText(compose, jte(overridden, definitions));
     assertThat(compose)
         .contains("occurrence occurrence-definition numbered", "id=\"def_1\"", "data-depth=\"2\"")
@@ -112,8 +113,9 @@ class TextElementsTest {
 
     var ordinary =
         e("list", Map.of("kind", "none"), e("occurrence", Map.of("eId", ENTRY), t("item")));
-    assertSameLegalText(LegalTextFixtures.overridden(ordinary, ENTRY), jte(overridden, ordinary));
-    assertThat(LegalTextFixtures.overridden(ordinary, ENTRY)).contains(">instead item</div>");
+    assertSameLegalText(
+        LegalTextDiagnosticsKt.overridden(ordinary, ENTRY), jte(overridden, ordinary));
+    assertThat(LegalTextDiagnosticsKt.overridden(ordinary, ENTRY)).contains(">instead item</div>");
   }
 
   @ParameterizedTest

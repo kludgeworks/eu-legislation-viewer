@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 /**
  * Writes [element] and everything in it: its row of [Rows], or its own composable ([OwnElement]).
  * The `legalText` element of a text writes the whole text.
+ * Legal text comes from XML, which has no NUL, and a carriage return is written as a character reference.
  *
  * A composable of the legal text adds no wrapper element: it can write siblings, or bare text. This
  * is the one exception to the rule that a component writes one root.
@@ -38,7 +39,7 @@ private const val OCCURRENCE = "occurrence"
 
 /** Writes [element] in [parent]: an occurrence with an override as the override says, else as it is. */
 @Composable
-private fun Dispatched(
+internal fun Dispatched(
     element: Element,
     parent: String?,
 ) {

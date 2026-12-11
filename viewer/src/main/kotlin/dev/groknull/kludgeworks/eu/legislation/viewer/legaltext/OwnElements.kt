@@ -56,11 +56,8 @@ private fun joined(vararg groups: List<OwnElement>): Map<String, OwnElement> {
     return joined
 }
 
-/**
- * How each element name is written, by the name of its parent ("" for none), as [how] chose. An
- * unknown element is not kept: it fails.
- */
-private val chosen = ConcurrentHashMap<String, ConcurrentHashMap<String, How?>>()
+/** The dispatch for each known pair of parent and element names. */
+private val chosen = ConcurrentHashMap<Pair<String?, String>, How?>()
 
 /**
  * Returns how the element [name] is written in [parent], or null if it has no row and no composable.
@@ -70,10 +67,7 @@ private val chosen = ConcurrentHashMap<String, ConcurrentHashMap<String, How?>>(
 internal fun how(
     parent: String?,
     name: String,
-): How? =
-    chosen
-        .computeIfAbsent(name) { ConcurrentHashMap() }
-        .computeIfAbsent(parent.orEmpty()) { choose(parent, name) }
+): How? = chosen.computeIfAbsent(parent to name) { (parent, name) -> choose(parent, name) }
 
 private fun choose(
     parent: String?,
@@ -89,3 +83,6 @@ private fun at(path: String): How? = Rows.of(path)?.let { ByRow(it) } ?: ownElem
 
 /** Returns the name of an element as a path: `p` stays `p`, and `m:mi` is `m/mi`. */
 private fun path(name: String): String = name.replace(':', '/')
+
+/** Returns the number of cached dispatches. */
+internal fun dispatchCacheSize(): Int = chosen.size

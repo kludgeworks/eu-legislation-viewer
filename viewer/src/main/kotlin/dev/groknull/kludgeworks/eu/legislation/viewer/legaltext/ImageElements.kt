@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.ImageUrls
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Figure
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.data
 import org.jetbrains.compose.web.attributes.AttrsScope
@@ -73,7 +72,7 @@ private fun imagePreviewUrl(
             version == null -> ImageUrls.preview(binding.text, src)
             else -> ImageUrls.preview(binding.text, src, version)
         }
-    return preview?.let { if (Link.withinTheViewerOrOnTheWeb(it)) it else "" }
+    return preview?.let(::legalAddress)
 }
 
 /** Returns the script's alternative-text key for this figure or inline image. */

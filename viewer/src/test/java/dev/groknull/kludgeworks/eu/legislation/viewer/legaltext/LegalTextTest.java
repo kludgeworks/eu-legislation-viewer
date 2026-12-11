@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.testing.LegalTextDiagnosticsKt;
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.html.OwaspHtmlTemplateOutput;
@@ -20,10 +21,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
@@ -48,7 +51,7 @@ class LegalTextTest {
         Arguments.of("MathML", mathMl()),
         Arguments.of("rows in rows", nested()),
         Arguments.of("whitespace as the text has it", whitespace()),
-        Arguments.of("a row of a table, with its tag", tableRow()));
+        Arguments.of("a row of a table, with its tag", e("table", Map.of(), tableRow())));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -57,12 +60,43 @@ class LegalTextTest {
     assertSameLegalText(LegalTextFixtures.legalText(element), jte(element));
   }
 
+  @Test
+  void preservesBothAttributesOnATableRow() {
+    var table = e("table", Map.of(), tableRow());
+    var compose = LegalTextFixtures.legalText(table);
+    assertSameLegalText(compose, jte(table));
+    assertThat(
+            Jsoup.parseBodyFragment(compose).select("tbody > tr[data-header=true][data-cell=c1]"))
+        .hasSize(1);
+  }
+
   /** Tables and cells in their HTML context, including empty and attributed cells. */
   static Stream<Arguments> tables() {
     var note = e("footnote", Map.of("eId", "note_1", "marker", "1"), e("p", Map.of(), t("Note")));
     var spans = Map.of("colspan", "2", "rowspan", "3", "cell", "c1");
     return Stream.of(
         Arguments.of("empty table", e("table", Map.of())),
+        Arguments.of(
+            "empty row groups",
+            e("table", Map.of(), e("rowGroup", Map.of(), e("rowGroup", Map.of())))),
+        Arguments.of(
+            "ordinary table with a hidden tag",
+            e("table", Map.of(), e("tag", Map.of("amendingAct", "32024R0001")), tableRow())),
+        Arguments.of(
+            "direct rows and nested row groups share a section",
+            e(
+                "table",
+                Map.of(),
+                tableRow(),
+                e(
+                    "rowGroup",
+                    Map.of(),
+                    e("heading", Map.of(), t("Rates")),
+                    e("rowGroup", Map.of(), tableRow())),
+                tableRow())),
+        Arguments.of(
+            "caption between rows opens a new section",
+            e("table", Map.of(), tableRow(), e("caption", Map.of(), t("Rates")), tableRow())),
         Arguments.of(
             "caption, rows and external footnotes",
             e(
@@ -89,9 +123,8 @@ class LegalTextTest {
     var compose = LegalTextFixtures.legalText(table);
     var jte = jte(table);
     assertSameLegalText(compose, jte);
-    // Parsing the table alone would hide an extra explicit tbody.
-    assertThat(compose).doesNotContain("<tbody");
     assertThat(jte).doesNotContain("<tbody");
+    assertThat(compose.contains("<tbody>")).isEqualTo(jte.contains("<tr"));
   }
 
   /** Row groups with and without heading rows, and with a nested group. */
@@ -117,9 +150,19 @@ class LegalTextTest {
   @ParameterizedTest(name = "{0}")
   @MethodSource("rowGroups")
   void writesRowGroupsAsJteDoes(String name, Element group) {
-    assertSameLegalText(
-        "<table>" + LegalTextFixtures.legalText(group) + "</table>",
-        "<table>" + jte(group) + "</table>");
+    var compose = LegalTextFixtures.legalText(group);
+    var jte = jte(group);
+    assertThat(compose).isEqualTo(jte);
+    assertSameLegalText("<table>" + compose + "</table>", "<table>" + jte + "</table>");
+  }
+
+  @Test
+  void aFoldedRowInARowGroupStillReportsItsPortingUnit() {
+    var rows = e("diff:rows", Map.of("columns", "2", "rows", "4"));
+    var group = e("rowGroup", Map.of(), rows);
+    assertThat(jte(group)).contains("<tr class=\"rows-fold\">");
+    assertThatThrownBy(() -> LegalTextFixtures.legalText(group))
+        .hasStackTraceContaining("Not ported yet: diff/rows (unit L2b)");
   }
 
   @Test
@@ -142,6 +185,9 @@ class LegalTextTest {
         Arguments.of(
             "inserted footnote",
             e("footnote", Map.of("diff", "ins", "eId", "note_2", "marker", "<&>"))),
+        Arguments.of("multiple footnote diff classes", e("footnote", Map.of("diff", "ins extra"))),
+        Arguments.of(
+            "multiple reference diff classes", e("footnoteRef", Map.of("diff", "del extra"))),
         Arguments.of("empty footnote", e("footnote", Map.of())),
         Arguments.of(
             "plain reference in running text",
@@ -180,6 +226,7 @@ class LegalTextTest {
     var heading = e("heading", Map.of(), t("Scope"));
     var subheading = e("subheading", Map.of(), t("General"));
     var paragraph = e("p", Map.of(), t(" Text  "));
+    var tag = e("tag", Map.of("amendingAct", "32024R0001", "modification", "M1"));
     var ranked =
         Stream.of("0", "1", "2", "3", "4", "5", "8")
             .map(rank ->
@@ -206,6 +253,18 @@ class LegalTextTest {
         ranked,
         Stream.of(
             Arguments.of("empty occurrence", e("occurrence", Map.of())),
+            Arguments.of(
+                "untitled with attributes and tag",
+                e(
+                    "occurrence",
+                    Map.of("kind", "division extra", "eId", "div_2", "depth", "2", "box", "true"),
+                    paragraph,
+                    tag)),
+            Arguments.of(
+                "titled with tag", e("occurrence", Map.of("rank", "1"), paragraph, tag, heading)),
+            Arguments.of(
+                "run-in with tag",
+                e("occurrence", Map.of("numbered", "true"), heading, paragraph, tag, num)),
             Arguments.of(
                 "unnumbered without a title",
                 e("occurrence", Map.of("numbered", "false"), paragraph, heading)),
@@ -277,6 +336,7 @@ class LegalTextTest {
     return Stream.of(
         Arguments.of(tag("div", Rows.Body.CHILDREN, new Rows.Fixed("class", "a b")), element),
         Arguments.of(tag("mi", Rows.Body.TEXT, new Rows.Copied("mathvariant", "kind")), token),
+        Arguments.of(tag("mi", Rows.Body.TEXT), new Element("any", Map.of(), List.of(), "")),
         Arguments.of(tag("span", Rows.Body.NOTHING, new Rows.Fixed("role", "note")), element),
         Arguments.of(tag("span", Rows.Body.CHILDREN, new Rows.Copied("lang", "lang")), element),
         Arguments.of(tag("span", Rows.Body.CHILDREN, new Rows.Copied("lang", "none")), element),
@@ -300,9 +360,12 @@ class LegalTextTest {
     var jte = jteRow(row, element);
 
     assertSameLegalText(compose, jte);
-    if (!(row instanceof Rows.Tag tag) || tag.attributes().size() < 2) {
-      assertThat(compose).isEqualTo(jte);
-    }
+    assertThat(compose).isEqualTo(jte);
+  }
+
+  @Test
+  void rejectsANonVoidTagAsAVoidRow() {
+    assertThatThrownBy(() -> new Rows.Void("custom")).isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
@@ -329,27 +392,24 @@ class LegalTextTest {
     assertSameLegalText(LegalTextFixtures.legalText(attribute), jte(attribute));
   }
 
-  @Test
-  void writesAnAddressThatIsNotOfTheViewerOrTheWebEmpty() {
-    var script = e("ref", Map.of("kind", "uri", "href", " JavaScript:alert(1)"), t("here"));
-    var data = e("ref", Map.of("kind", "uri", "href", "data:text/html,x"), t("here"));
-    var mail = e("ref", Map.of("kind", "uri", "href", "mailto:info@example.org"), t("here"));
-    var spaced = e("ref", Map.of("kind", "uri", "href", "https://example.org/a b"), t("here"));
-
-    assertThat(LegalTextFixtures.legalText(script))
-        .isEqualTo("<a href=\"\" class=\"ref ref-uri\">here</a>");
-    assertSameLegalText(LegalTextFixtures.legalText(script), jte(script));
-    assertSameLegalText(LegalTextFixtures.legalText(data), jte(data));
-    // Two differences: jte keeps a mail address and an address with a space; Compose writes them
-    // empty, as a Link refuses them
-    assertThat(LegalTextFixtures.legalText(mail))
-        .isEqualTo("<a href=\"\" class=\"ref ref-uri\">here</a>");
-    assertThat(jte(mail))
-        .isEqualTo("<a class=\"ref ref-uri\" href=\"mailto:info@example.org\">here</a>");
-    assertThat(LegalTextFixtures.legalText(spaced))
-        .isEqualTo("<a href=\"\" class=\"ref ref-uri\">here</a>");
-    assertThat(jte(spaced))
-        .isEqualTo("<a class=\"ref ref-uri\" href=\"https://example.org/a b\">here</a>");
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "mailto:info@example.org",
+        "https://example.org/a b",
+        "https://eur-lex.europa.eu/search?q=a|b",
+        " JavaScript:alert(1)",
+        "data:text/html,x"
+      })
+  void preservesTheSameReferenceAddressesAsJte(String address) {
+    var ref = e("ref", Map.of("kind", "uri", "href", address), t("here"));
+    var footnoteRef = e("footnoteRef", Map.of("marker", "1", "href", address));
+    var paragraph = e("p", Map.of(), ref, footnoteRef);
+    var compose = LegalTextFixtures.legalText(paragraph);
+    assertSameLegalText(compose, jte(paragraph));
+    var expected = address.startsWith(" ") || address.startsWith("data:") ? "" : address;
+    assertThat(Jsoup.parseBodyFragment(compose).select("a[href]").eachAttr("href"))
+        .containsExactly(expected, expected);
   }
 
   @Test
@@ -360,6 +420,17 @@ class LegalTextTest {
     assertThatThrownBy(
             () -> LegalTextFixtures.legalText(e("p", Map.of(), t("a"), e("bogus", Map.of()))))
         .hasStackTraceContaining("No row and no composable for the legal-text element bogus in p");
+  }
+
+  @Test
+  void unknownNamesDoNotGrowTheDispatchCache() {
+    var before = LegalTextDiagnosticsKt.cachedDispatches();
+    for (var index = 0; index < 100; index++) {
+      var name = "unknown-element-" + index;
+      assertThatThrownBy(() -> LegalTextFixtures.legalText(e(name, Map.of())))
+          .hasStackTraceContaining("legal-text element %s in no parent", name);
+    }
+    assertThat(LegalTextDiagnosticsKt.cachedDispatches()).isEqualTo(before);
   }
 
   @Test
@@ -378,15 +449,18 @@ class LegalTextTest {
             "body",
             Map.of(),
             e("occurrence", Map.of("eId", "art_1"), e("p", Map.of(), t("kept"))),
-            e("preamble", Map.of("eId", "art_1"), e("p", Map.of(), t("same"))));
+            e("preamble", Map.of("eId", "art_1"), e("p", Map.of(), t("same"))),
+            e("occurrence", Map.of("eId", "art_2"), t("different id")),
+            e("occurrence", Map.of(), t("no id")));
 
-    assertThat(LegalTextFixtures.overridden(text, "art_1"))
+    assertThat(LegalTextDiagnosticsKt.overridden(text, "art_1"))
         .isEqualTo(
             "<div class=\"body\">instead <p class=\"norm\">kept</p>"
                 + "<section id=\"art_1\" class=\"preamble\"><p class=\"norm\">same</p></section>"
-                + "</div>");
+                + "<div id=\"art_2\" class=\"occurrence occurrence-\">different id</div>"
+                + "<div class=\"occurrence occurrence-\">no id</div></div>");
     // The override writes the default occurrence once.
-    var asIs = LegalTextFixtures.asIs(text, "art_1");
+    var asIs = LegalTextDiagnosticsKt.asIs(text, "art_1");
     assertThat(asIs).isEqualTo(LegalTextFixtures.legalText(text));
     var jteOverride = HTML.instead(Map.of("art_1", (occurrence, html) -> html.asIs(occurrence)));
     var out = new StringOutput();
@@ -395,9 +469,30 @@ class LegalTextTest {
   }
 
   @Test
+  void asIsStillAppliesTheOverrideOfANestedOccurrence() {
+    var text =
+        e(
+            "occurrence",
+            Map.of("eId", "art_1"),
+            e("occurrence", Map.of("eId", "art_1__para_1"), t("original")));
+    var compose = LegalTextDiagnosticsKt.nestedOverride(text, "art_1", "art_1__para_1");
+    var jteOverride =
+        HTML.instead(
+            Map.of(
+                "art_1", (occurrence, html) -> html.asIs(occurrence),
+                "art_1__para_1",
+                    (occurrence, html) -> out -> out.writeContent("nested replacement")));
+    var out = new StringOutput();
+    jteOverride.element(text).writeTo(out);
+    assertSameLegalText(compose, out.toString());
+    assertThat(compose)
+        .isEqualTo("<div id=\"art_1\" class=\"occurrence occurrence-\">nested replacement</div>");
+  }
+
+  @Test
   void theAmbientValuesHaveTheirDefaultsAndReachTheSubtree() {
-    assertThat(LegalTextFixtures.ambientDefaults()).isEqualTo(" deleted=false images=null");
-    assertThat(LegalTextFixtures.inDeletedSubtree(e("p", Map.of(), t("kept")), new TextId(7)))
+    assertThat(LegalTextDiagnosticsKt.ambientDefaults()).isEqualTo(" deleted=false images=null");
+    assertThat(LegalTextDiagnosticsKt.inDeletedSubtree(e("p", Map.of(), t("kept")), new TextId(7)))
         .isEqualTo("<p class=\"norm\">kept</p> deleted=true images=7");
   }
 
@@ -437,10 +532,10 @@ class LegalTextTest {
     }
 
     assertThat(templates).hasSizeGreaterThan(15);
-    assertThat(new TreeSet<>(LegalTextFixtures.ownPaths())).isEqualTo(templates);
-    assertThat(LegalTextFixtures.ported())
+    assertThat(new TreeSet<>(LegalTextDiagnosticsKt.ownPaths())).isEqualTo(templates);
+    assertThat(LegalTextDiagnosticsKt.ported())
         .contains("legalText", "list", "number", "quote", "figure", "img", "tag");
-    assertThat(LegalTextFixtures.notPorted())
+    assertThat(LegalTextDiagnosticsKt.notPorted())
         .doesNotContainValue("L1b")
         .doesNotContainValue("L1c")
         .doesNotContainValue("L1e")
@@ -455,9 +550,9 @@ class LegalTextTest {
             "occurrence",
             "deleted",
             "footnotes/deleted");
-    assertThat(LegalTextFixtures.dispatch("rowGroup", "num")).isEqualTo("composable");
-    assertThat(LegalTextFixtures.dispatch(null, "deleted")).isEqualTo("composable");
-    assertThat(LegalTextFixtures.dispatch("footnotes", "deleted")).isEqualTo("composable");
+    assertThat(LegalTextDiagnosticsKt.dispatch("rowGroup", "num")).isEqualTo("composable");
+    assertThat(LegalTextDiagnosticsKt.dispatch(null, "deleted")).isEqualTo("composable");
+    assertThat(LegalTextDiagnosticsKt.dispatch("footnotes", "deleted")).isEqualTo("composable");
   }
 
   /**
@@ -491,7 +586,7 @@ class LegalTextTest {
   /** The names of {@code names} that the Compose dispatch neither writes as a row nor lists. */
   private static List<String> neither(List<String> names) {
     return names.stream()
-        .filter(name -> LegalTextFixtures.dispatch(null, name).equals("unknown"))
+        .filter(name -> LegalTextDiagnosticsKt.dispatch(null, name).equals("unknown"))
         .toList();
   }
 
@@ -585,7 +680,14 @@ class LegalTextTest {
         e("changed", Map.of("amendingAct", "32024R0002", "modification", "M1"), t("Changed words")),
         e("changed", Map.of(), t("Changed, no act")),
         e("quotedStructure", Map.of("eId", "qs_1"), e("p", Map.of(), t("Quoted"))),
-        e("date", Map.of(), t("No date")));
+        e("date", Map.of(), t("No date")),
+        e("docDate", Map.of(), t("No document date")),
+        e("preamble", Map.of(), e("p", Map.of(), t("No preamble ID"))),
+        e("quotedStructure", Map.of(), t("No quotation ID")),
+        e(
+            "formula",
+            Map.of(),
+            e("math", Map.of(), e("m:math", Map.of(), token("m:mi", Map.of(), "")))));
   }
 
   private static Element references() {
@@ -682,7 +784,7 @@ class LegalTextTest {
         "tr",
         Map.of("header", "true", "cell", "c1"),
         e("tag", Map.of("kind", "x")),
-        e("eol", Map.of()));
+        e("td", Map.of(), e("eol", Map.of())));
   }
 
   /** A text of about 20,000 elements, all rows. */

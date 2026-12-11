@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
 
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link
 import org.jetbrains.compose.web.attributes.AttrsScope
 import org.jetbrains.compose.web.dom.TagElement
 import org.jetbrains.compose.web.dom.Text
@@ -59,18 +58,19 @@ private fun AttrsScope<*>.attribute(
     }
 }
 
-/**
- * Writes the attribute [name] with [value]. A class goes through `classes`. An address that does
- * not go to the viewer or to the web ([Link.withinTheViewerOrOnTheWeb]) is written empty, as jte
- * writes a script address.
- */
+/** Writes the attribute [name] with [value], using class tokens and the legal address policy. */
 private fun AttrsScope<*>.value(
     name: String,
     value: String,
 ) {
     when (name) {
-        "class" -> classes(value)
-        "href", "src" -> attr(name, if (Link.withinTheViewerOrOnTheWeb(value)) value else "")
+        "class" -> legalClasses(value)
+        "href", "src" -> attr(name, legalAddress(value))
         else -> attr(name, value)
     }
+}
+
+/** Adds the CSS class tokens in [value]. */
+internal fun AttrsScope<*>.legalClasses(value: String) {
+    classes(value.split(' ', '\t', '\n', '\r', '\u000C').filter { it.isNotEmpty() })
 }

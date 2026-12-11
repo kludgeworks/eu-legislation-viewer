@@ -7,6 +7,7 @@ import org.jetbrains.compose.web.attributes.AttrsScope
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Table
+import org.jetbrains.compose.web.dom.Tbody
 import org.jetbrains.compose.web.dom.Td
 import org.jetbrains.compose.web.dom.Text
 import org.jetbrains.compose.web.dom.Th
@@ -26,11 +27,39 @@ internal val tableElements: List<OwnElement> =
 internal fun LegalTable(element: Element) {
     Div({ classes("table-frame") }) {
         Table({ classes("table") }) {
-            LegalChildren(element) { it.name() != "footnotes" }
+            val children = element.children()
+            var start = 0
+            for ((index, child) in children.withIndex()) {
+                if (child.name() == "caption") {
+                    TableRows(children.subList(start, index))
+                    Dispatched(child, parent = "table")
+                    start = index + 1
+                }
+            }
+            TableRows(children.subList(start, children.size))
         }
     }
     LegalChildren(element) { it.name() == "footnotes" }
 }
+
+/** Writes a run of rows in the section the parser would insert for the JTE table. */
+@Composable
+private fun TableRows(children: List<Element>) {
+    val inside = children.filterNot { it.name() == "footnotes" }
+    if (inside.any(::writesTableRow)) {
+        Tbody { inside.forEach { Dispatched(it, parent = "table") } }
+    } else {
+        inside.forEach { Dispatched(it, parent = "table") }
+    }
+}
+
+/** Returns whether the element contributes a row, including a heading or row in a nested group. */
+private fun writesTableRow(element: Element): Boolean =
+    when (element.name()) {
+        "tr", "diff:rows" -> true
+        "rowGroup" -> element.children().any { it.name() in rowGroupTitleNames || writesTableRow(it) }
+        else -> false
+    }
 
 /** Writes a header or data cell with the spans and cell identifier supplied by the element. */
 @Composable

@@ -12,7 +12,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
-/** Renders stored texts or occurrence ranges as HTML and caches them in Valkey. */
+/**
+ * Renders stored texts or occurrence ranges with Compose HTML and keeps the HTML in Valkey ({@link
+ * HtmlCacheConfiguration}). A cache miss reads and decodes the whole text for either kind of
+ * render, which takes tenths of a second for the largest texts. Rendering the largest whole text
+ * takes as long again, so later requests reuse the HTML. The decoded text is discarded after
+ * rendering.
+ */
 @Component
 class RenderedTexts {
   private static final Logger LOG = LoggerFactory.getLogger(RenderedTexts.class);

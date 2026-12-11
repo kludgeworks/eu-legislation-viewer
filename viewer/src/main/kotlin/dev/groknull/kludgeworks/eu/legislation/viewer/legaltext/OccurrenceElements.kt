@@ -31,7 +31,8 @@ internal fun Occurrence(element: Element) {
     val kind = element.attribute("kind").orEmpty()
 
     Div({
-        classes("occurrence", "occurrence-$kind")
+        classes("occurrence")
+        legalClasses("occurrence-$kind")
         if (numbered && !titled) classes("numbered")
         element.attribute("eId")?.let { id(it) }
         element.attribute("depth")?.let { attr("data-depth", it) }

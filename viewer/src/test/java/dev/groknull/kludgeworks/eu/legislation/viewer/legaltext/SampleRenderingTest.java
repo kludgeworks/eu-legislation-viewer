@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.testing.LegalTextDiagnosticsKt;
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
@@ -22,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.jsoup.Jsoup;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -94,7 +96,8 @@ class SampleRenderingTest {
     for (var path : samples()) {
       var text = read(path);
       var images = images(text);
-      var compose = Jsoup.parseBodyFragment(LegalTextViews.html(List.of(text), images));
+      var compose =
+          Jsoup.parseBodyFragment(LegalTextDiagnosticsKt.renderLegalText(List.of(text), images));
       var jte = Jsoup.parseBodyFragment(renderJte(List.of(text), images));
       for (var attribute : List.of("href", "src")) {
         var actual = compose.select("[" + attribute + "]").eachAttr(attribute);
@@ -133,28 +136,33 @@ class SampleRenderingTest {
       var elements = List.of(text);
       var images = images(text);
       var jte = JTE.forText(TEXT, images.getFiles(), IMAGE_VERSION);
-      var composeTimes = new long[30];
-      var jteTimes = new long[30];
-      for (int round = -30; round < composeTimes.length; round++) {
-        var start = System.nanoTime();
-        LegalTextViews.html(elements, images);
-        var middle = System.nanoTime();
-        jte(elements, jte);
-        var end = System.nanoTime();
-        if (round >= 0) {
-          composeTimes[round] = middle - start;
-          jteTimes[round] = end - middle;
+      var renderers =
+          List.<Supplier<String>>of(
+              () -> LegalTextDiagnosticsKt.renderLegalText(elements, images, false),
+              () -> LegalTextDiagnosticsKt.renderLegalText(elements, images, true),
+              () -> jte(elements, jte));
+      var times = new long[renderers.size()][30];
+      for (int round = 0; round < 60; round++) {
+        for (int offset = 0; offset < renderers.size(); offset++) {
+          var renderer = (round + offset) % renderers.size();
+          var start = System.nanoTime();
+          var unused = renderers.get(renderer).get();
+          if (round >= 30) {
+            times[renderer][round - 30] = System.nanoTime() - start;
+          }
         }
       }
       System.out.printf(
           Locale.ROOT,
-          "%s | %,d elements | Compose %.3f ms, %,d bytes | JTE %.3f ms, %,d bytes%n",
+          "%s | %,d elements | Compose fast %.3f ms, strict %.3f ms, %,d bytes"
+              + " | JTE %.3f ms, %,d bytes%n",
           sample.path(),
           sample.elements(),
-          medianMillis(composeTimes),
-          utf8Size(LegalTextViews.html(elements, images)),
-          medianMillis(jteTimes),
-          utf8Size(jte(elements, jte)));
+          medianMillis(times[0]),
+          medianMillis(times[1]),
+          utf8Size(renderers.get(1).get()),
+          medianMillis(times[2]),
+          utf8Size(renderers.get(2).get()));
     }
   }
 
@@ -200,7 +208,8 @@ class SampleRenderingTest {
   }
 
   private static void assertParity(List<Element> elements, @Nullable ImageBinding images) {
-    assertSameLegalText(LegalTextViews.html(elements, images), renderJte(elements, images));
+    assertSameLegalText(
+        LegalTextDiagnosticsKt.renderLegalText(elements, images), renderJte(elements, images));
   }
 
   private static String renderJte(List<Element> elements, @Nullable ImageBinding images) {
