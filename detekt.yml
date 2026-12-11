@@ -3,3 +3,21 @@ naming:
   FunctionNaming:
     ignoreAnnotated:
       - Composable
+style:
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'androidx.compose.runtime.remember'
+        reason: 'Rendering is one pass; state is a parameter.'
+      - value: 'androidx.compose.runtime.mutableStateOf'
+        reason: 'Rendering is one pass; state is a parameter.'
+      - value: 'androidx.compose.runtime.LaunchedEffect'
+        reason: 'Rendering is one pass; state is a parameter.'
+      - value: 'androidx.compose.runtime.rememberCoroutineScope'
+        reason: 'Rendering is one pass; state is a parameter.'
+      - value: 'androidx.compose.runtime.derivedStateOf'
+        reason: 'Rendering is one pass; state is a parameter.'
+      - value: 'org.jetbrains.compose.web.internal.*'
+        reason: 'Internal Compose Web APIs are not view APIs.'
+      - value: 'org.jetbrains.compose.web.internal.runtime.ComposeWebInternalApi'
+        reason: 'Internal Compose Web APIs are not view APIs.'

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+
+# The Kotlin views as files, for the tests of the stylesheets (//viewer/src/test/css): they find
+# where a class is used
+js_library(
+    name = "sources",
+    srcs = ["//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:sources"],
+    visibility = ["//viewer:__subpackages__"],
+)
