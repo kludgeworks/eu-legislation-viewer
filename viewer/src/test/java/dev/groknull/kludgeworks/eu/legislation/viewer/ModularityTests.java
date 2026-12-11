@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import org.junit.jupiter.api.BeforeAll;
@@ -50,6 +53,23 @@ class ModularityTests {
   @Test
   void packagesDeclareARing() {
     SlicedOnion.packagesDeclareARing(modules).check(classes);
+  }
+
+  /**
+   * Every Kotlin class is in a module. Kotlin view classes must be in the module of their package,
+   * as Java classes are, so that the rules of the modules check them too. The test finds Kotlin
+   * classes by the annotation that the Kotlin compiler puts on each class. When there is no Kotlin
+   * class, the test passes.
+   */
+  @Test
+  void kotlinClassesAreInAModule() {
+    var outsideAModule =
+        classes.stream()
+            .filter(type -> type.isAnnotatedWith("kotlin.Metadata"))
+            .map(JavaClass::getName)
+            .filter(name -> modules.getModuleByType(name).isEmpty())
+            .toList();
+    assertThat(outsideAModule).isEmpty();
   }
 
   @Test
