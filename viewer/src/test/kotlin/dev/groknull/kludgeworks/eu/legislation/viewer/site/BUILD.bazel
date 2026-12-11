@@ -6,6 +6,7 @@ compose_html_library(
     testonly = True,
     srcs = [
         "ComposeHtmlFixture.kt",
+        "ComposeHtmlResponseFixtures.kt",
         "KitFixtures.kt",
         "Rendering.kt",
     ],
