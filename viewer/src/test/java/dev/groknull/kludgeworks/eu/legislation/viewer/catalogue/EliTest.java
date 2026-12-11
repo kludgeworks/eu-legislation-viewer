@@ -37,14 +37,6 @@ class EliTest {
   }
 
   @Test
-  void readsATreatysEli() {
-    assertThat(Eli.parse("http://data.europa.eu/eli/treaty/tfeu_2016/oj"))
-        .contains(Eli.treaty("tfeu_2016"));
-    assertThat(Eli.parse("http://data.europa.eu/eli/treaty/withd_2019(2)/oj").orElseThrow().path())
-        .isEqualTo("treaty/withd_2019(2)");
-  }
-
-  @Test
   void readsAnEliOfAnyTemplate() {
     assertThat(Eli.parse("http://data.europa.eu/eli/dec/C/2026/400/oj").orElseThrow().path())
         .isEqualTo("dec/C/2026/400");
@@ -53,9 +45,6 @@ class EliTest {
                 .orElseThrow()
                 .path())
         .isEqualTo("reg/1999/1255/corrigendum/1999-10-08");
-    assertThat(
-            Eli.parse("http://data.europa.eu/eli/treaty/tfeu_2008/art_251/oj").orElseThrow().path())
-        .isEqualTo("treaty/tfeu_2008/art_251");
   }
 
   @Test

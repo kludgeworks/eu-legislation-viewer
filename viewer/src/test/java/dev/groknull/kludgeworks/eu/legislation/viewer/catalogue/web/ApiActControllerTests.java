@@ -44,8 +44,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
   ApiActTesting.Assemblers.class
 })
 class ApiActControllerTests {
-  /** A treaty, whose CELEX number has a {@code /}. */
-  private static final ActIdentifier TREATY = new ActIdentifier("12016E/TXT");
+  /** A document of the OJ C series, whose CELEX number has a {@code /}. */
+  private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
 
   @Autowired MockMvcTester mvc;
   @MockitoBean Acts acts;
@@ -58,7 +58,7 @@ class ApiActControllerTests {
     when(acts.findByVersion(any())).thenReturn(Optional.empty());
     when(acts.find(OneActCellar.CELEX)).thenReturn(Optional.of(OneActCellar.ACT));
     when(acts.find(OneActCellar.ELI)).thenReturn(Optional.of(OneActCellar.ACT));
-    when(acts.find(TREATY)).thenReturn(Optional.of(treaty()));
+    when(acts.find(SLASHED)).thenReturn(Optional.of(slashed()));
   }
 
   @Test
@@ -130,17 +130,17 @@ class ApiActControllerTests {
 
   @Test
   void keepsTheSlashOfACelexNumberInItsSegment() throws UnsupportedEncodingException {
-    var result = mvc.get().uri(URI.create("/api/acts/12016E%2FTXT")).exchange();
+    var result = mvc.get().uri(URI.create("/api/acts/C%2F2025%2F03118")).exchange();
     assertThat(result).hasStatusOk();
     var act = json(result);
 
-    assertThat(act.at("/celex").asString()).isEqualTo("12016E/TXT");
+    assertThat(act.at("/celex").asString()).isEqualTo("C/2025/03118");
     assertThat(act.at("/_links/self/href").asString())
-        .isEqualTo("http://localhost/api/acts/12016E%2FTXT");
+        .isEqualTo("http://localhost/api/acts/C%2F2025%2F03118");
     assertThat(act.at("/_links/version-history/href").asString())
-        .isEqualTo("http://localhost/api/acts/12016E%2FTXT/versions");
+        .isEqualTo("http://localhost/api/acts/C%2F2025%2F03118/versions");
     assertThat(act.at("/_links/av:on/href").asString())
-        .isEqualTo("http://localhost/api/acts/12016E%2FTXT/on/{day}");
+        .isEqualTo("http://localhost/api/acts/C%2F2025%2F03118/on/{day}");
   }
 
   @Test
@@ -161,10 +161,10 @@ class ApiActControllerTests {
         .hasStatus(HttpStatus.NOT_MODIFIED);
   }
 
-  private static Act treaty() {
+  private static Act slashed() {
     var act = OneActCellar.ACT;
     return new Act(
-        TREATY,
+        SLASHED,
         null,
         act.type(),
         act.titles(),
@@ -173,7 +173,7 @@ class ApiActControllerTests {
         act.endOfValidity(),
         List.of(),
         act.timeline(),
-        new ActDates(TREATY, act.dates().own(), act.dates().amending()),
+        new ActDates(SLASHED, act.dates().own(), act.dates().amending()),
         act.amendments(),
         act.publications());
   }

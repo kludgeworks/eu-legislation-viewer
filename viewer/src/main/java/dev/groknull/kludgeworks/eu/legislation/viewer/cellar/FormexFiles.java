@@ -104,8 +104,9 @@ public class FormexFiles {
   /**
    * Reads the entries of a zip item from the content-stream list. It gets the list from the CELEX
    * URI with {@code Accept: application/list;mtype=fmx4}. The list is an XHTML page that links each
-   * entry at {@code {zip item}/{entry name}}. The CELEX URI encodes the slash in a treaty's CELEX
-   * number, as Cellar's {@code owl:sameAs} does. For example, {@code celex/02016E%2FTXT-20250315}.
+   * entry at {@code {zip item}/{entry name}}. The CELEX URI encodes the slash in a CELEX number
+   * with a slash, as Cellar's {@code owl:sameAs} does. For example, {@code
+   * celex/02016E%2FTXT-20250315}.
    */
   private List<FormexManifestation.File> entries(String celex, String language, URI zip) {
     var page =

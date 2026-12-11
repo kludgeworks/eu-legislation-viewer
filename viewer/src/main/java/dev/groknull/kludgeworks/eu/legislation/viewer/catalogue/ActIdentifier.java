@@ -13,7 +13,6 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * <ul>
  *   <li>an act, {@code 32015R1998}
  *   <li>a corrigendum, {@code 32015R1998R(01)}
- *   <li>a treaty or a part of one, {@code 12003T/ACT}
  *   <li>a document of the OJ C series, {@code C2017/413/12} or {@code C/2025/03118}.
  * </ul>
  *
@@ -60,8 +59,8 @@ public record ActIdentifier(String celex) {
   /**
    * Returns the act's number as the Official Journal cites it, for example 2015/1998 or 2019/103. A
    * regulation before 2015 has its number first. For example, 185/2010 for Regulation (EU) No
-   * 185/2010. Returns empty for any other CELEX, such as a treaty, a corrigendum or a document of
-   * the C series.
+   * 185/2010. Returns empty for any other CELEX, such as a corrigendum or a document of the C
+   * series.
    */
   public Optional<String> number() {
     var matched = NUMBERED.matcher(celex);

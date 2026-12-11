@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: MIT
--- Emptied for: a converted text saves the locations of its image files (2026-11-27).
+-- Emptied for: the viewer has no treaty, so a treaty that the catalogue holds goes (2026-12-10).
 -- Flyway runs this again each time its text changes. To empty the catalogue again, change the line
 -- above to say why. Every act is then looked up again, and every text converted again. The
 -- sequences go on, so no identity is used again (the HTML cache keys on the identities of texts).
