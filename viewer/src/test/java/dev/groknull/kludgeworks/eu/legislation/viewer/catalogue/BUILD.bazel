@@ -453,6 +453,36 @@ java_library(
     ],
 )
 
+# web/
+# The catalogue's sections of the documentation of the API in Compose: each writes what its jte
+# template writes, on the recorded examples. No Spring and no database
+java_test_suite(
+    name = "api-doc-sections",
+    size = "small",
+    srcs = ["web/ApiDocSectionsTest.java"],
+    runner = "junit5",
+    runtime_deps = [
+        "//viewer/src/main/jte",
+        "//viewer/src/main/resources",
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:parity",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
+        "@maven//:gg_jte_jte_runtime",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+    ],
+)
+
 # web/view/
 # What the catalogue's pages show, on Cellar's recorded answers: one test target per *Test.java
 java_test_suite(

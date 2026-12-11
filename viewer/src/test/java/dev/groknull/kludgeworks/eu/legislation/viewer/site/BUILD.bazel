@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_library", "java_test_suite")
 
 # The site module: the theme switch, the date wording, and the words of the viewer: the bundles
 # (src/main/resources/words*.properties, scripts*.properties) and how a message goes into words.
-# And the build of the pages in Kotlin: Java renders a Compose HTML view (ComposeHtmlTest)
+# And the build of the pages in Kotlin: Java renders a Compose HTML view (ComposeHtmlTest), and a
+# component writes what its jte template writes (ApiExampleCardTest)
 java_test_suite(
     name = "site",
     size = "small",
@@ -19,6 +20,7 @@ java_test_suite(
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
+        ":parity",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
@@ -68,5 +70,23 @@ java_test_suite(
         "@maven//:org_springframework_spring_web",
         "@maven//:org_springframework_spring_webmvc",
         "@spring_compose_html//:webmvc",
+    ],
+)
+
+# What a test that compares a jte template with its Compose view needs: the HTML as a parser reads
+# it (ParsedHtml), and the recorded examples of the API (RecordedApiExamples)
+java_library(
+    name = "parity",
+    testonly = True,
+    srcs = [
+        "ParsedHtml.java",
+        "RecordedApiExamples.java",
+    ],
+    visibility = ["//viewer/src/test:__subpackages__"],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "@maven//:org_jsoup_jsoup",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:tools_jackson_core_jackson_databind",
     ],
 )
