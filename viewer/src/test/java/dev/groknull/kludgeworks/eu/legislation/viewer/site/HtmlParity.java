@@ -96,6 +96,11 @@ public final class HtmlParity {
     }
   }
 
+  /** An svg or a math element is in a line of text, although the parser calls it a block. */
+  private static boolean htmlBlock(Element element) {
+    return element.isBlock() && Parser.NamespaceHtml.equals(element.tag().namespace());
+  }
+
   private static boolean emptySvgShape(Element element) {
     return element.childNodeSize() == 0
         && Parser.NamespaceSvg.equals(element.tag().namespace())
@@ -139,8 +144,8 @@ public final class HtmlParity {
   /** Whether the neighbour of a text is a block, or the text is at the edge of its block. */
   private static boolean atBlockEdge(@Nullable Node neighbour, TextNode node) {
     return switch (neighbour) {
-      case null -> node.parent() instanceof Element parent && parent.isBlock();
-      case Element element -> element.isBlock();
+      case null -> node.parent() instanceof Element parent && htmlBlock(parent);
+      case Element element -> htmlBlock(element);
       default -> false;
     };
   }

@@ -26,7 +26,7 @@ public fun ApiAspect(
     }) { Text(title) }
 }
 
-/** The inside of [ApiMembers]: only there can a member be written. */
+/** The inside of [ApiMembers]: a member is written there. */
 public class ApiMembersScope internal constructor()
 
 private val membersScope = ApiMembersScope()
@@ -58,7 +58,7 @@ public fun ApiMembersScope.ApiMember(
     DDescription({ classes("meaning") }) { content() }
 }
 
-/** The inside of [ApiValues]: only there can a value be written. */
+/** The inside of [ApiValues]: a value is written there. */
 public class ApiValuesScope internal constructor()
 
 private val valuesScope = ApiValuesScope()
