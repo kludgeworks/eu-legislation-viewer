@@ -3,10 +3,10 @@ Feature: From when a change applies
   The sidenote of a difference says, for each act that made it, from when the change applies. The
   date comes from the act's dates in Cellar.
 
+  # A stale day: the earlier text does not have the change.
   Rule: a-stale-day-of-cellar · A day of Cellar that is not after From
-    Cellar can give a day for the change at the occurrence. That day can give the date
-    (date-from-the-act) only if it is after From. A day that is not after From is stale: the
-    earlier text does not have the change.
+    Cellar can give a day for the change at the occurrence. That day can give the date only if it is
+    after From. A day that is not after From is stale.
 
     Example: Cellar's day is not after From, so it is stale
       Given the comparison of the texts of 2015/1998 of 1 July 2021 and of 31 December 2021
@@ -19,9 +19,8 @@ Feature: From when a change applies
 
   Rule: the-clause-of-the-date · The clause that sets the date, and the acts that moved it
     The sidenote names the clause of the act that sets the date. The acts that amended that clause
-    moved the date, and the sidenote names them (a-later-act-amended-or-set-the-date). A clause
-    can set a day that Cellar does not know. If Cellar names no such clause, the sidenote says
-    nothing of when the change applies.
+    moved the date, and the sidenote names them. If Cellar does not know the day and names no
+    clause, the sidenote says nothing of when the change applies.
 
     Example: The clause that sets a day of application
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
