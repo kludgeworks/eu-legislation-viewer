@@ -8,6 +8,7 @@ java_test_suite(
     name = "site",
     size = "small",
     srcs = glob(["*Test.java"]),
+    additional_library_srcs = ["HtmlParity.java"],
     runner = "junit5",
     runtime_deps = [
         "//viewer/src/main/jte",
@@ -31,6 +32,7 @@ java_test_suite(
         "@maven//:org_springframework_spring_core",
         "@maven//:org_springframework_spring_test",
         "@maven//:org_springframework_spring_web",
+        "@maven//:tools_jackson_core_jackson_databind",
     ],
 )
 

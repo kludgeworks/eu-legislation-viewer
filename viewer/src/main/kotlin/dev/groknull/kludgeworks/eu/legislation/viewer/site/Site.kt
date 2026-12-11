@@ -6,6 +6,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.site
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import org.springframework.experimental.compose.servlet.ComposeHtml
+import org.springframework.experimental.compose.servlet.composeHtmlDocument
 import org.springframework.experimental.compose.servlet.composeHtmlFragment
 
 /**
@@ -18,4 +19,18 @@ public fun siteFragment(
 ): ComposeHtml =
     composeHtmlFragment {
         CompositionLocalProvider(LocalWords provides words, content = content)
+    }
+
+/** Returns a complete page with the words of the viewer in the language of [frame]. */
+public fun siteDocument(
+    frame: Frame,
+    title: String,
+    head: @Composable () -> Unit = {},
+    bar: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+): ComposeHtml =
+    composeHtmlDocument(hydratable = false) {
+        CompositionLocalProvider(LocalWords provides frame.words()) {
+            SiteDocument(frame, title, head, bar ?: { SiteBar(frame) }, content)
+        }
     }
