@@ -15,3 +15,13 @@ scopes:
            (additive_expression (additive_expression (additive_expression (string_literal) @prose)))
          ]))))
        (#match? @_f "^(Text|Rule|ApiAspect)$"))
+  - name: title
+    expr: |
+      ((call_expression
+         (navigation_expression
+           (simple_identifier) @_t
+           (navigation_suffix (simple_identifier) @_f))
+         (call_suffix (value_arguments
+           . (value_argument) . (value_argument) . (value_argument (string_literal) @title))))
+       (#eq? @_t "ApiDocSection")
+       (#eq? @_f "resource"))
