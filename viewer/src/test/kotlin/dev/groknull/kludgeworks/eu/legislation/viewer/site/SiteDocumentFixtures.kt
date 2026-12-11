@@ -14,6 +14,9 @@ public fun siteDocument(
     title: String,
 ): String = siteDocument(frame, title) { SampleParagraph() }.render()
 
+/** Renders a document with the name of the site as its title, with the words of [frame]. */
+public fun page(frame: Frame): String = siteDocument(frame, frame.words().text("site.name"))
+
 /** Renders a document whose bar leaves out the search controls. */
 public fun withoutSearch(
     frame: Frame,

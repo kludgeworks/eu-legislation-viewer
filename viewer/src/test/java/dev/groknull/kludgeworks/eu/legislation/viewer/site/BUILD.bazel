@@ -19,6 +19,7 @@ java_test_suite(
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
+        ":compose-views",
         ":parity",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
@@ -95,5 +96,29 @@ java_library(
         "@maven//:org_junit_jupiter_junit_jupiter_params",
         "@maven//:org_springframework_spring_core",
         "@maven//:tools_jackson_core_jackson_databind",
+    ],
+)
+
+# What a module's ComposeViewsTest needs: its Kotlin views, read from the compiled classes, and its
+# fixtures, rendered in the pseudo-language while the Compose tracer records which composables ran
+java_library(
+    name = "compose-views",
+    testonly = True,
+    srcs = ["ComposeViews.java"],
+    visibility = ["//viewer/src/test:__subpackages__"],
+    runtime_deps = [
+        "@maven//:org_apache_tomcat_embed_tomcat_embed_core",  # the servlet API, which the app compiles against only
+    ],
+    deps = [
+        ":parity",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
+        "@maven//:androidx_compose_runtime_runtime_desktop",
+        "@maven//:jakarta_servlet_jakarta_servlet_api",
+        "@maven//:org_jsoup_jsoup",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_test",
     ],
 )
