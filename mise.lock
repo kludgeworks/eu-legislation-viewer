@@ -52,7 +52,6 @@ url_api = "https://api.github.com/repos/bazel-contrib/buildtools/releases/assets
 version = "1.14.0"
 backend = "aqua:bats-core/bats-core"
 specifiers = ["1.14.0"]
-unsupported_platforms = ["windows-x64"]
 
 [tools.bats."platforms.linux-arm64"]
 checksum = "sha256:bb537b70b15b732f6d8827dd6578e3d8ce166636ce1f18ea9a074184fcce9177"
@@ -175,6 +174,49 @@ checksum = "sha256:19ec714cfaae7bffbf9379c4f19cf7f7b22fce7f2573950f6815cb0da977e
 checksum_source = "mise-versions"
 url = "https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-windows-amd64.exe"
 url_api = "https://api.github.com/repos/bazelbuild/bazelisk/releases/assets/796372387"
+
+[[tools."github:detekt/detekt"]]
+version = "1.23.8"
+backend = "github:detekt/detekt"
+specifiers = ["1.23.8"]
+
+[tools."github:detekt/detekt".options]
+asset_pattern = "detekt-cli-*.zip"
+
+[tools."github:detekt/detekt"."platforms.linux-arm64"]
+checksum = "sha256:ff9f9258879ff2ec4349114740221498afec46a85cf6302c9f80b06eb4429501"
+url = "https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8.zip"
+url_api = "https://api.github.com/repos/detekt/detekt/releases/assets/231650829"
+
+[tools."github:detekt/detekt"."platforms.linux-arm64-musl"]
+checksum = "sha256:ff9f9258879ff2ec4349114740221498afec46a85cf6302c9f80b06eb4429501"
+url = "https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8.zip"
+url_api = "https://api.github.com/repos/detekt/detekt/releases/assets/231650829"
+
+[tools."github:detekt/detekt"."platforms.linux-x64"]
+checksum = "sha256:ff9f9258879ff2ec4349114740221498afec46a85cf6302c9f80b06eb4429501"
+url = "https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8.zip"
+url_api = "https://api.github.com/repos/detekt/detekt/releases/assets/231650829"
+
+[tools."github:detekt/detekt"."platforms.linux-x64-musl"]
+checksum = "sha256:ff9f9258879ff2ec4349114740221498afec46a85cf6302c9f80b06eb4429501"
+url = "https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8.zip"
+url_api = "https://api.github.com/repos/detekt/detekt/releases/assets/231650829"
+
+[tools."github:detekt/detekt"."platforms.macos-arm64"]
+checksum = "sha256:ff9f9258879ff2ec4349114740221498afec46a85cf6302c9f80b06eb4429501"
+url = "https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8.zip"
+url_api = "https://api.github.com/repos/detekt/detekt/releases/assets/231650829"
+
+[tools."github:detekt/detekt"."platforms.macos-x64"]
+checksum = "sha256:ff9f9258879ff2ec4349114740221498afec46a85cf6302c9f80b06eb4429501"
+url = "https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8.zip"
+url_api = "https://api.github.com/repos/detekt/detekt/releases/assets/231650829"
+
+[tools."github:detekt/detekt"."platforms.windows-x64"]
+checksum = "sha256:ff9f9258879ff2ec4349114740221498afec46a85cf6302c9f80b06eb4429501"
+url = "https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8.zip"
+url_api = "https://api.github.com/repos/detekt/detekt/releases/assets/231650829"
 
 [[tools."github:google/addlicense"]]
 version = "1.2.0"
@@ -406,44 +448,44 @@ url_api = "https://api.github.com/repos/charmbracelet/gum/releases/assets/585508
 provenance = "cosign"
 
 [[tools.hk]]
-version = "2.9.0"
+version = "2.16.0"
 backend = "packslip:github.com/jdx/hk"
-specifiers = ["2.9.0"]
+specifiers = ["2.16.0"]
 unsupported_platforms = ["macos-x64"]
 
 [tools.hk."platforms.linux-arm64"]
-checksum = "sha256:1ed0259505fab94bc4f90b42f36e38b61b316c20f2f6f7589d0b090cc42068d3"
-url = "https://github.com/jdx/hk/releases/download/v2.9.0/hk-aarch64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:9085cf9a8eaaf9b29044490c61f496042fda8d154520c738e169d98b1f04bdd1"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-aarch64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.linux-arm64-musl"]
-checksum = "sha256:9f16526f08f9ed2835a3c50e6e5aa2baf32284e7325a799b5c9b250e3ede12f0"
-url = "https://github.com/jdx/hk/releases/download/v2.9.0/hk-aarch64-unknown-linux-musl.tar.gz"
+checksum = "sha256:70d743e389f82e235af8a82ce6713fd476df2cf1e87f3f9205e3766bc916e2c2"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-aarch64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.linux-x64"]
-checksum = "sha256:db1021a8920b71c161e26bef246c5b00a3ea6aa480b6cb837ee098ffeb8c41a1"
-url = "https://github.com/jdx/hk/releases/download/v2.9.0/hk-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:d6c0cc24138dadf16ac63f815316db3a7d596868f49b6ac11cde2f7c9add1a33"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.linux-x64-musl"]
-checksum = "sha256:91136908087b35d1dba1caee108b577774223429546d8b28a9de57280fcc7d36"
-url = "https://github.com/jdx/hk/releases/download/v2.9.0/hk-x86_64-unknown-linux-musl.tar.gz"
+checksum = "sha256:07c6788856b0edac082560da781104e12352521b3d020e5cde52cf40306ccd43"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.macos-arm64"]
-checksum = "sha256:c7c4d85fd44e88d54b2bf8f9fc38165e278983f54210c095a3e3e8c593e4b720"
-url = "https://github.com/jdx/hk/releases/download/v2.9.0/hk-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:490bf2fe9746f50843066825d7b3e0d0cd66b7d9f84d3bcba74fb3d66e271aaf"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.windows-x64"]
-checksum = "sha256:f0b6f181eecd9c784901122a3d4be15bb13156a839b36021a173b366756804dd"
-url = "https://github.com/jdx/hk/releases/download/v2.9.0/hk-x86_64-pc-windows-msvc.zip"
+checksum = "sha256:5b2f5ec85f960d9c25ee066a54b18351fa92e46cb6ed46f4fad21d68caa10bd0"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
@@ -665,6 +707,52 @@ checksum = "sha256:0811b2a09bd1eae6260d1f3e9b2427c8115c04e32a274ebe311ae899d786b
 checksum_source = "mise-versions"
 url = "https://github.com/sourcemeta/jsonschema/releases/download/v17.3.3/jsonschema-17.3.3-windows-x86_64.zip"
 url_api = "https://api.github.com/repos/sourcemeta/jsonschema/releases/assets/721917888"
+
+[[tools.ktlint]]
+version = "2.0.0"
+backend = "aqua:ktlint/ktlint"
+specifiers = ["2.0.0"]
+
+[tools.ktlint."platforms.linux-arm64"]
+checksum = "sha256:e3d007d6140127f5323a9c8ddc619ce95ababab3868f87998371cef75ee3b1f6"
+checksum_source = "mise-versions"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint-2.0.0.zip"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/847004919"
+
+[tools.ktlint."platforms.linux-arm64-musl"]
+checksum = "sha256:e3d007d6140127f5323a9c8ddc619ce95ababab3868f87998371cef75ee3b1f6"
+checksum_source = "mise-versions"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint-2.0.0.zip"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/847004919"
+
+[tools.ktlint."platforms.linux-x64"]
+checksum = "sha256:e3d007d6140127f5323a9c8ddc619ce95ababab3868f87998371cef75ee3b1f6"
+checksum_source = "mise-versions"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint-2.0.0.zip"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/847004919"
+
+[tools.ktlint."platforms.linux-x64-musl"]
+checksum = "sha256:e3d007d6140127f5323a9c8ddc619ce95ababab3868f87998371cef75ee3b1f6"
+checksum_source = "mise-versions"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint-2.0.0.zip"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/847004919"
+
+[tools.ktlint."platforms.macos-arm64"]
+checksum = "sha256:e3d007d6140127f5323a9c8ddc619ce95ababab3868f87998371cef75ee3b1f6"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint-2.0.0.zip"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/847004919"
+
+[tools.ktlint."platforms.macos-x64"]
+checksum = "sha256:e3d007d6140127f5323a9c8ddc619ce95ababab3868f87998371cef75ee3b1f6"
+checksum_source = "mise-versions"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint-2.0.0.zip"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/847004919"
+
+[tools.ktlint."platforms.windows-x64"]
+checksum = "sha256:e3d007d6140127f5323a9c8ddc619ce95ababab3868f87998371cef75ee3b1f6"
+checksum_source = "mise-versions"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint-2.0.0.zip"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/847004919"
 
 [[tools.kube-linter]]
 version = "0.8.3"
