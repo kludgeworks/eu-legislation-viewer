@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,6 +31,7 @@ import org.jspecify.annotations.Nullable;
  *       C/2024/4016".
  * </ul>
  */
+@NullMarked
 public record JournalHeader(String date, String language, String journal, String reference) {
   private static final LocalDate NICE = LocalDate.of(2003, 2, 1);
   private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d.M.yyyy");

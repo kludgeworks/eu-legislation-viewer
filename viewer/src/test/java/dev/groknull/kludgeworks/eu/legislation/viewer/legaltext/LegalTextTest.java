@@ -364,8 +364,8 @@ class LegalTextTest {
 
   @Test
   void anElementThatIsNotPortedYetFailsWithItsUnit() {
-    assertThatThrownBy(() -> LegalTextFixtures.legalText(e("list", Map.of("kind", "x"))))
-        .hasStackTraceContaining("Not ported yet: list (unit L1b)");
+    assertThatThrownBy(() -> LegalTextFixtures.legalText(e("deleted", Map.of())))
+        .hasStackTraceContaining("Not ported yet: deleted (unit L1e)");
     // Out of a row group, a num is a row
     assertThat(LegalTextFixtures.legalText(e("num", Map.of(), t("1."))))
         .isEqualTo("<span class=\"num\">1.</span>");
@@ -438,8 +438,11 @@ class LegalTextTest {
 
     assertThat(templates).hasSizeGreaterThan(15);
     assertThat(new TreeSet<>(LegalTextFixtures.ownPaths())).isEqualTo(templates);
+    assertThat(LegalTextFixtures.ported())
+        .contains("legalText", "list", "number", "quote", "figure", "img", "tag");
     assertThat(LegalTextFixtures.notPorted())
-        .containsEntry("list", "L1b")
+        .doesNotContainValue("L1b")
+        .doesNotContainValue("L1c")
         .containsEntry("footnotes/deleted", "L1e")
         .containsEntry("diff/del", "L2b")
         .doesNotContainKeys(

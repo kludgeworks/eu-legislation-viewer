@@ -108,3 +108,28 @@ public fun notPorted(): Map<String, String> =
 
 /** Returns the paths of the elements with logic: each has a jte template today. */
 public fun ownPaths(): Set<String> = ownElements.keys
+
+/** Renders [element] with the given text's registered images and version. */
+public fun withImages(
+    element: Element,
+    text: TextId,
+    files: Set<String>,
+    version: String?,
+): String =
+    composeHtmlToString(hydratable = false) {
+        CompositionLocalProvider(LocalImageBinding provides ImageBinding(text, files, version)) {
+            LegalText(element)
+        }
+    }
+
+/** Returns the paths whose own composables are available through the dispatch. */
+public fun ported(): Set<String> =
+    ownElements.values
+        .filterIsInstance<Ported>()
+        .mapTo(mutableSetOf()) { it.path }
+
+/** Renders the publication data as an Official Journal header. */
+public fun journal(header: JournalHeader): String =
+    composeHtmlToString(hydratable = false) {
+        OfficialJournalHeader(header)
+    }

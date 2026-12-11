@@ -74,7 +74,23 @@ class ComposeViewsTest {
           PARAGRAPH,
           FORMULA,
           e("body", Map.of(), PARAGRAPH),
-          TABLE_OCCURRENCE);
+          TABLE_OCCURRENCE,
+          e("legalText", Map.of("kind", "consolidated", "xml:lang", "en"), PARAGRAPH),
+          new JournalHeader(
+              "1.8.2024", "EN", "Official Journal of the European Union", "L series 2024/2181"),
+          e(
+              "body",
+              Map.of(),
+              e(
+                  "list",
+                  Map.of("kind", "none", "separator", ":"),
+                  e("occurrence", Map.of("kind", "definition"), e("tag", Map.of()), PARAGRAPH))),
+          e(
+              "p",
+              Map.of(),
+              e("quote", Map.of(), e("number", Map.of("v", "6000"))),
+              e("img", Map.of())),
+          e("figure", Map.of()));
 
   private static Element e(String name, Map<String, String> attributes, Element... children) {
     return new Element(name, attributes, List.of(children), "");

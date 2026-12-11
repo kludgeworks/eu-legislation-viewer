@@ -33,6 +33,7 @@ java_test_suite(
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
+        "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
         "@maven//:org_springframework_spring_core",
@@ -56,6 +57,7 @@ java_test_suite(
     ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose-views",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
