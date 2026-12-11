@@ -6,6 +6,7 @@ compose_html_library(
     testonly = True,
     srcs = [
         "ComposeHtmlFixture.kt",
+        "KitFixtures.kt",
         "Rendering.kt",
     ],
     visibility = ["//viewer/src/test:__subpackages__"],
