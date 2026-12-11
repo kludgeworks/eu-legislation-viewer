@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.ImageUrls;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import gg.jte.Content;
 import gg.jte.TemplateEngine;
 import gg.jte.TemplateOutput;
@@ -207,12 +208,15 @@ public class LegalRenderer {
   public String imageKind(Element node) {
     var content = Objects.requireNonNullElse(node.attribute("content"), "");
     return switch (content) {
-      case "character" -> "image.character";
-      case "form" -> "image.form";
-      case "formula" -> "image.formula";
-      case "signature" -> "image.signature";
-      case "techDesign" -> "image.techDesign";
-      default -> node.name().equals("figure") ? "image.figure" : "image.image";
+      case "character" -> Words.scriptKey("image.character");
+      case "form" -> Words.scriptKey("image.form");
+      case "formula" -> Words.scriptKey("image.formula");
+      case "signature" -> Words.scriptKey("image.signature");
+      case "techDesign" -> Words.scriptKey("image.techDesign");
+      default ->
+          node.name().equals("figure")
+              ? Words.scriptKey("image.figure")
+              : Words.scriptKey("image.image");
     };
   }
 

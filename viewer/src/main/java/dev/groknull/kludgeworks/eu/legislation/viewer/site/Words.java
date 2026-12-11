@@ -61,7 +61,7 @@ public final class Words {
   public static final String BUNDLE = "words";
 
   /** The resource bundle of the messages that page scripts say ({@code scripts.properties}). */
-  static final String SCRIPTS = "scripts";
+  public static final String SCRIPTS = "scripts";
 
   /** The languages that the frame of a page can have. */
   private static final List<Locale> LANGUAGES = List.of(SOURCE);
@@ -365,6 +365,15 @@ public final class Words {
       throw new IllegalArgumentException("No message " + key + " in " + base);
     }
     return source;
+  }
+
+  /**
+   * Returns {@code key}. The {@link PropertyKey} annotation lets an IDE check that the key is in
+   * {@code scripts.properties}. No step of the build checks it.
+   */
+  public static @PropertyKey(resourceBundle = SCRIPTS) String scriptKey(
+      @PropertyKey(resourceBundle = SCRIPTS) String key) {
+    return key;
   }
 
   /**

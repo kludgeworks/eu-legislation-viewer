@@ -25,7 +25,7 @@ import { say } from "./words.js";
  * Returns the message key of a tag's hover text for {@code modification}.
  *
  * @param {string} modification
- * @returns {string}
+ * @returns {ScriptKey}
  */
 const tagKey = (modification) => {
   switch (modification) {

@@ -13,5 +13,5 @@
     "types": [],
     "skipLibCheck": true
   },
-  "include": ["../../main/resources/static/js/*.js", "*.test.js"]
+  "include": ["../../main/resources/static/js/*.js", "*.test.js", "script-keys.d.ts"]
 }

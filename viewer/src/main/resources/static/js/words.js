@@ -23,25 +23,35 @@
  */
 
 /**
- * Returns the message `key` in words, with each slot `{name}` replaced by the value of that name.
- * A slot without a value stays as it is. A key that the page does not list is returned as it is.
+ * Resolves message `key` from `<meta name="words:...">` without static key narrowing; used
+ * internally for server-rendered `data-*` attributes checked by `@PropertyKey`.
  *
  * @param {string} key
  * @param {Record<string, string | undefined>} [values]
  * @returns {string}
  */
-export const say = (key, values = {}) => {
+const format = (key, values = {}) => {
   const listed = document.querySelector(`meta[name="words:${key}"]`);
   const message = listed instanceof HTMLMetaElement ? listed.content : key;
   return message.replaceAll(/\{(\w+)\}/g, (slot, name) => values[name] ?? slot);
 };
 
 /**
+ * Returns the message `key` in words, with each slot `{name}` replaced by the value of that name.
+ * A slot without a value stays as it is. A key that the page does not list is returned as it is.
+ *
+ * @param {ScriptKey} key
+ * @param {Record<string, string | undefined>} [values]
+ * @returns {string}
+ */
+export const say = (key, values = {}) => format(key, values);
+
+/**
  * Custom element that shows a message in the language of the reader.
  */
 export class ViewerSays extends HTMLElement {
   connectedCallback() {
-    this.textContent = say(this.dataset.key ?? "", this.dataset);
+    this.textContent = format(this.dataset.key ?? "", this.dataset);
   }
 }
 
@@ -53,7 +63,7 @@ export class ViewerSays extends HTMLElement {
 export const describe = (root) => {
   for (const each of root.querySelectorAll("[data-says-alt]")) {
     if (each instanceof HTMLElement && each.dataset.saysAlt) {
-      each.setAttribute("alt", say(each.dataset.saysAlt));
+      each.setAttribute("alt", format(each.dataset.saysAlt));
     }
   }
 };

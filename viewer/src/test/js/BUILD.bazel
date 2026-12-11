@@ -1,12 +1,53 @@
 # SPDX-License-Identifier: MIT
-load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@aspect_rules_js//js:defs.bzl", "js_binary", "js_library", "js_run_binary")
+load("@bazel_lib//lib:write_source_files.bzl", "write_source_files")
 load("@npm//:typescript/package_json.bzl", typescript_bin = "bin")
 load("@npm//:vitest/package_json.bzl", vitest_bin = "bin")
+
+js_binary(
+    name = "script_keys_tool",
+    data = ["//:node_modules/vite"],
+    entry_point = "script_keys.mjs",
+)
+
+js_run_binary(
+    name = "script_keys",
+    srcs = [
+        "//viewer/src/main/resources:js",
+        "//viewer/src/main/resources:scripts.properties",
+    ],
+    outs = [
+        "js-strings.json",
+        "script-keys.generated.d.ts",
+    ],
+    args = [
+        "--bundle",
+        "$(execpath //viewer/src/main/resources:scripts.properties)",
+        "--dts",
+        "$(execpath script-keys.generated.d.ts)",
+        "--strings",
+        "$(execpath js-strings.json)",
+        "--js",
+        "$(execpaths //viewer/src/main/resources:js)",
+    ],
+    copy_srcs_to_bin = False,
+    tool = ":script_keys_tool",
+    visibility = ["//viewer/src/test:__subpackages__"],
+)
+
+# The ScriptKey type, kept in the source tree so that an editor outside Bazel knows it. The diff test
+# (write_script_keys_test) fails when the checked-in copy is stale; `bazel run :write_script_keys`
+# updates it.
+write_source_files(
+    name = "write_script_keys",
+    files = {"script-keys.d.ts": ":script-keys.generated.d.ts"},
+)
 
 # The tests of the page scripts in //viewer/src/main/resources:js, with their config
 js_library(
     name = "tests",
     srcs = glob(["*.test.js"]) + [
+        "script-keys.d.ts",
         "tsconfig.json",
         "vitest.config.js",
     ],
@@ -34,6 +75,7 @@ typescript_bin.tsc_test(
     ],
     chdir = package_name(),
     data = [
+        "script-keys.d.ts",
         ":tests",
         "//:node_modules/typescript",
     ],
