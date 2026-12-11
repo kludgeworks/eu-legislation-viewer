@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-amends "package://github.com/jdx/hk/releases/download/v2.9.0/hk@2.9.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v2.9.0/hk@2.9.0#/Builtins.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
 
 local verbatimCellarResponses =
   List(
@@ -40,11 +40,14 @@ local linters = new Mapping<String, Step> {
     batch = true
     exclude = List("tools/tasks/**")
   }
+  ["ktlint"] = (Builtins.ktlint) { exclude = verbatimCellarResponses + vendored + generated }
+  ["detekt"] = (Builtins.detekt) { exclude = verbatimCellarResponses + vendored + generated }
   ["addlicense"] = new Step {
     required = List("LICENSE_HOLDER", "LICENSE_TYPE")
     glob =
       List(
         "**/*.java",
+        "**/*.kt",
         "**/*.bzl",
         "**/BUILD.bazel",
         "**/*.BUILD",
@@ -71,6 +74,7 @@ local linters = new Mapping<String, Step> {
   ["buildifier_lint"] = Builtins.buildifier_lint
   ["taplo_format"] = Builtins.taplo_format
   ["pkl_format"] = Builtins.pkl_format
+  ["hk_validate"] = Builtins.hk_validate
   ["ruff"] = Builtins.ruff
   ["ruff_format"] = Builtins.ruff_format
   ["shellcheck"] = Builtins.shellcheck
@@ -80,7 +84,7 @@ local linters = new Mapping<String, Step> {
     glob = List("**/*.css")
     exclude = verbatimCellarResponses + vendored + generated
   }
-  ["shfmt"] = (Builtins.shfmt) { batch = true }
+  ["shfmt"] = Builtins.shfmt
   ["flyway_migrations"] = new Step {
     glob = migrations
     check = "mise run release:db-migrations {{files}}"

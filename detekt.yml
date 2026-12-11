@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - Composable
