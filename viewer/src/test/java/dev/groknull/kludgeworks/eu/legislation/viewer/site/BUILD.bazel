@@ -74,8 +74,9 @@ java_test_suite(
 )
 
 # What a test that compares a jte template with its Compose view needs: the HTML as a parser reads
-# it (HtmlParity), the recorded examples of the API (RecordedApiExamples), and the tests that a
-# module's sections of the documentation of the API extend (ApiDocSectionsParity)
+# it (HtmlParity), the recorded examples of the API (RecordedApiExamples), the tests that a
+# module's sections of the documentation of the API extend (ApiDocSectionsParity), and the frame
+# of a whole page (SampleFrames)
 java_library(
     name = "parity",
     testonly = True,
@@ -83,18 +84,21 @@ java_library(
         "ApiDocSectionsParity.java",
         "HtmlParity.java",
         "RecordedApiExamples.java",
+        "SampleFrames.java",
     ],
     visibility = ["//viewer/src/test:__subpackages__"],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "@maven//:gg_jte_jte_runtime",
+        "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
         "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_test",
         "@maven//:tools_jackson_core_jackson_databind",
     ],
 )

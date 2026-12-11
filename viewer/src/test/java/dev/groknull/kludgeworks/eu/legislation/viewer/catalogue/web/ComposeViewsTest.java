@@ -3,7 +3,11 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AboutView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiResourceView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiTermView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ComposeViews;
+import java.util.List;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +17,13 @@ import org.junit.jupiter.api.Test;
  */
 @NullMarked
 class ComposeViewsTest {
-  private static final ComposeViews VIEWS = ComposeViews.of(ComposeViewsTest.class);
+  private static final ComposeViews VIEWS =
+      ComposeViews.of(
+          ComposeViewsTest.class,
+          AboutView.of(
+              "1.2.3",
+              List.of(new ApiResourceView("search", "Search", output -> {})),
+              List.of(new ApiTermView("text-failed", output -> {}))));
 
   @Test
   void eachComponentHasAFixture() {

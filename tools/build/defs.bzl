@@ -352,10 +352,11 @@ jte_library = macro(
     },
 )
 
-def _compose_html_library_impl(name, visibility, srcs, deps, plugins, runtime_deps, kotlinc_opts, **kwargs):
+def _compose_html_library_impl(name, visibility, srcs, deps, associates, plugins, runtime_deps, kotlinc_opts, **kwargs):
     kt_jvm_library(
         name = name,
         srcs = srcs,
+        associates = associates or [],
         kotlinc_opts = kotlinc_opts or "//tools/build:jvm25_options",
         plugins = (plugins or []) + ["@spring_compose_html//:compose_compiler"],
         deps = (deps or []) + [
@@ -378,6 +379,9 @@ compose_html_library = macro(
     Compose runtime, Compose HTML EAP core, and Spring Compose HTML WebMVC adapter.
     """,
     attrs = {
+        "associates": attr.label_list(
+            doc = "A views target whose internal composables these sources use: the fixtures of its tests.",
+        ),
         "deps": attr.label_list(
             doc = "Module domain/view targets and libraries used by these composables.",
         ),

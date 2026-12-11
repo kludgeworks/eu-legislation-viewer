@@ -100,8 +100,12 @@ public final class ComposeViews {
     this.prose = prose;
   }
 
-  /** Reads the views and fixtures of the package of {@code test}, and runs each fixture. */
-  public static ComposeViews of(Class<?> test) {
+  /**
+   * Reads the views and fixtures of the package of {@code test}, and runs each fixture. A fixture
+   * can also take a value of the type of one of {@code views}: a view of the module, whose strings
+   * are data.
+   */
+  public static ComposeViews of(Class<?> test, Object... views) {
     var path = test.getPackageName().replace('.', '/') + "/";
     var components = new ArrayList<String>();
     var fixtureClasses = new ArrayList<ClassModel>();
@@ -120,7 +124,7 @@ public final class ComposeViews {
     var runs = new ArrayList<Run>();
     try {
       for (var model : fixtureClasses) {
-        runs.addAll(run(load(model), data));
+        runs.addAll(run(load(model), data, List.of(views)));
       }
     } finally {
       tracer.recording = false;
@@ -257,7 +261,7 @@ public final class ComposeViews {
   }
 
   /** Runs each fixture of a class with each combination of samples. */
-  private static List<Run> run(Class<?> fixtures, Set<String> fixtureData) {
+  private static List<Run> run(Class<?> fixtures, Set<String> fixtureData, List<Object> views) {
     var runs = new ArrayList<Run>();
     for (var method : fixtures.getMethods()) {
       if (!Modifier.isStatic(method.getModifiers())
@@ -267,7 +271,7 @@ public final class ComposeViews {
       }
       var choices = new ArrayList<List<?>>();
       for (var type : method.getParameterTypes()) {
-        var values = samples(type);
+        var values = samples(type, views);
         if (values == null) {
           choices = null;
           break;
@@ -286,11 +290,12 @@ public final class ComposeViews {
     return runs;
   }
 
-  private static @Nullable List<?> samples(Class<?> type) {
+  private static @Nullable List<?> samples(Class<?> type, List<Object> views) {
     if (type.isEnum()) {
       return List.of(type.getEnumConstants());
     }
-    return SAMPLES.get(type);
+    var ofTheModule = views.stream().filter(type::isInstance).toList();
+    return ofTheModule.isEmpty() ? SAMPLES.get(type) : ofTheModule;
   }
 
   private static List<List<Object>> combinations(List<List<?>> choices) {

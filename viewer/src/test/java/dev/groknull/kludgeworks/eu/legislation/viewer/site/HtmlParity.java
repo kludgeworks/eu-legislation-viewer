@@ -47,6 +47,11 @@ public final class HtmlParity {
         Jsoup.parseBodyFragment(actual).body(), Jsoup.parseBodyFragment(expected).body());
   }
 
+  /** Compares two complete documents, with their doctype and head. */
+  public static void assertSameDocument(String actual, String expected) {
+    assertSameHtml(Jsoup.parse(actual), Jsoup.parse(expected));
+  }
+
   static void assertSameHtml(Element actual, Element expected) {
     assertSameTree(actual, expected, false);
   }
