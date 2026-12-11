@@ -1,11 +1,79 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
 
-/** The tables: a table, its cells and its row groups. Unit L1c writes them. */
+import androidx.compose.runtime.Composable
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
+import org.jetbrains.compose.web.attributes.AttrsScope
+import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.Span
+import org.jetbrains.compose.web.dom.Table
+import org.jetbrains.compose.web.dom.Td
+import org.jetbrains.compose.web.dom.Text
+import org.jetbrains.compose.web.dom.Th
+import org.jetbrains.compose.web.dom.Tr
+
+/** The tables, their cells and their row groups. */
 internal val tableElements: List<OwnElement> =
     listOf(
-        NotPorted("table", "L1c"),
-        NotPorted("td", "L1c"),
-        NotPorted("rowGroup", "L1c"),
-        NotPorted("rowGroup/num", "L1c"),
+        Ported("table") { LegalTable(it) },
+        Ported("td") { TableCell(it) },
+        Ported("rowGroup") { RowGroup(it) },
+        Ported("rowGroup/num") { RowGroupNum(it) },
     )
+
+/** Writes a scrollable table with its footnotes below the frame. */
+@Composable
+internal fun LegalTable(element: Element) {
+    Div({ classes("table-frame") }) {
+        Table({ classes("table") }) {
+            LegalChildren(element) { it.name() != "footnotes" }
+        }
+    }
+    LegalChildren(element) { it.name() == "footnotes" }
+}
+
+/** Writes a header or data cell with the spans and cell identifier supplied by the element. */
+@Composable
+internal fun TableCell(element: Element) {
+    if (element.attribute("header") == "true") {
+        Th({ cellAttributes(element) }) { LegalChildren(element) }
+    } else {
+        Td({ cellAttributes(element) }) { LegalChildren(element) }
+    }
+}
+
+/** Copies the optional attributes shared by header and data cells. */
+private fun AttrsScope<*>.cellAttributes(element: Element) {
+    element.attribute("colspan")?.let { attr("colspan", it) }
+    element.attribute("rowspan")?.let { attr("rowspan", it) }
+    element.attribute("cell")?.let { attr("data-cell", it) }
+}
+
+/** The children that share a row group heading cell. */
+private val rowGroupTitleNames = setOf("num", "heading", "subheading")
+
+/** Writes the optional heading row followed by the rows and nested groups in source order. */
+@Composable
+internal fun RowGroup(element: Element) {
+    if (element.children().any { it.name() in rowGroupTitleNames }) {
+        RowGroupHeading(element)
+    }
+    LegalChildren(element) { it.name() == "tr" || it.name() == "rowGroup" || it.name() == "diff:rows" }
+}
+
+/** Writes the heading cell across the specified number of columns. */
+@Composable
+private fun RowGroupHeading(element: Element) {
+    Tr({ classes("row-group-heading") }) {
+        Th({ element.attribute("columns")?.let { attr("colspan", it) } }) {
+            LegalChildren(element) { it.name() in rowGroupTitleNames }
+        }
+    }
+}
+
+/** Writes a row group number with the space that follows it. */
+@Composable
+internal fun RowGroupNum(element: Element) {
+    Span({ classes("num") }) { LegalChildren(element) }
+    Text(" ")
+}

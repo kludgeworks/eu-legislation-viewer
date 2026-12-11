@@ -42,8 +42,39 @@ class ComposeViewsTest {
               new Element("m:mo", Map.of(), List.of(), "+"),
               new Element("m:mn", Map.of(), List.of(), "12")));
 
+  /** A titled occurrence with a table, row group, cell and linked table footnote. */
+  private static final Element TABLE_OCCURRENCE =
+      e(
+          "occurrence",
+          Map.of("kind", "annex", "rank", "1"),
+          e("num", Map.of(), t("1.")),
+          e(
+              "table",
+              Map.of(),
+              e(
+                  "rowGroup",
+                  Map.of("columns", "1"),
+                  e("num", Map.of(), t("2.")),
+                  e(
+                      "tr",
+                      Map.of(),
+                      e(
+                          "td",
+                          Map.of(),
+                          t("3"),
+                          e("footnoteRef", Map.of("href", "#note_1", "marker", "1"))))),
+              e(
+                  "footnotes",
+                  Map.of(),
+                  e("footnote", Map.of("eId", "note_1", "marker", "1"), t("4.")))));
+
   private static final ComposeViews VIEWS =
-      ComposeViews.of(ComposeViewsTest.class, PARAGRAPH, FORMULA, e("body", Map.of(), PARAGRAPH));
+      ComposeViews.of(
+          ComposeViewsTest.class,
+          PARAGRAPH,
+          FORMULA,
+          e("body", Map.of(), PARAGRAPH),
+          TABLE_OCCURRENCE);
 
   private static Element e(String name, Map<String, String> attributes, Element... children) {
     return new Element(name, attributes, List.of(children), "");

@@ -28,8 +28,8 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
  * Tests the legal text in Compose HTML ({@code LegalText}) against {@link LegalRenderer}, its jte
- * twin, on the elements that are rows: each kind of row, each kind of attribute, MathML, and text
- * between elements. Text is compared as it is: in legal text, whitespace is content.
+ * twin, on rows and on elements with their own composables. Text is compared as it is: in legal
+ * text, whitespace is content.
  */
 class LegalTextTest {
   private static final TemplateEngine TEMPLATES =
@@ -55,6 +55,187 @@ class LegalTextTest {
   @MethodSource("rowElements")
   void writesARowElementAsJteDoes(String name, Element element) {
     assertSameLegalText(LegalTextFixtures.legalText(element), jte(element));
+  }
+
+  /** Tables and cells in their HTML context, including empty and attributed cells. */
+  static Stream<Arguments> tables() {
+    var note = e("footnote", Map.of("eId", "note_1", "marker", "1"), e("p", Map.of(), t("Note")));
+    var spans = Map.of("colspan", "2", "rowspan", "3", "cell", "c1");
+    return Stream.of(
+        Arguments.of("empty table", e("table", Map.of())),
+        Arguments.of(
+            "caption, rows and external footnotes",
+            e(
+                "table",
+                Map.of(),
+                e("footnotes", Map.of(), note),
+                e("caption", Map.of(), t("Rates")),
+                e(
+                    "tr",
+                    Map.of(),
+                    e(
+                        "td",
+                        Map.of("header", "true", "colspan", "2", "rowspan", "3", "cell", "h1"),
+                        e("p", Map.of(), t("Rate"))),
+                    e("td", spans, t(" 1 ")),
+                    e("td", Map.of("header", "false")),
+                    e("td", Map.of()),
+                    e("td", Map.of("header", "true"))))));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("tables")
+  void writesTablesAndCellsAsJteDoes(String name, Element table) {
+    var compose = LegalTextFixtures.legalText(table);
+    var jte = jte(table);
+    assertSameLegalText(compose, jte);
+    // Parsing the table alone would hide an extra explicit tbody.
+    assertThat(compose).doesNotContain("<tbody");
+    assertThat(jte).doesNotContain("<tbody");
+  }
+
+  /** Row groups with and without heading rows, and with a nested group. */
+  static Stream<Arguments> rowGroups() {
+    var row = e("tr", Map.of(), e("td", Map.of(), t("1")));
+    return Stream.of(
+        Arguments.of("empty group", e("rowGroup", Map.of())),
+        Arguments.of("rows without a heading", e("rowGroup", Map.of(), row)),
+        Arguments.of(
+            "heading children and nested rows in order",
+            e(
+                "rowGroup",
+                Map.of("columns", "2"),
+                e("num", Map.of(), t("I.")),
+                e("heading", Map.of(), t("Rates")),
+                row,
+                e("rowGroup", Map.of(), e("subheading", Map.of(), t("Local")), row),
+                e("subheading", Map.of(), t("2026")))),
+        Arguments.of(
+            "empty number and omitted columns", e("rowGroup", Map.of(), e("num", Map.of()))));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("rowGroups")
+  void writesRowGroupsAsJteDoes(String name, Element group) {
+    assertSameLegalText(
+        "<table>" + LegalTextFixtures.legalText(group) + "</table>",
+        "<table>" + jte(group) + "</table>");
+  }
+
+  @Test
+  void writesTheRowGroupNumberWithItsTrailingSpace() {
+    var group = e("rowGroup", Map.of(), e("num", Map.of(), t("1.")));
+    assertThat(LegalTextFixtures.legalChildren(group))
+        .isEqualTo(jteChildren(group))
+        .isEqualTo("<span class=\"num\">1.</span> ");
+  }
+
+  /** Footnotes and inline references with ordinary, comparison and missing attributes. */
+  static Stream<Arguments> notes() {
+    return Stream.of(
+        Arguments.of(
+            "plain footnote",
+            e(
+                "footnote",
+                Map.of("eId", "note_1", "marker", "1"),
+                e("p", Map.of(), t(" A note. ")))),
+        Arguments.of(
+            "inserted footnote",
+            e("footnote", Map.of("diff", "ins", "eId", "note_2", "marker", "<&>"))),
+        Arguments.of("empty footnote", e("footnote", Map.of())),
+        Arguments.of(
+            "plain reference in running text",
+            e(
+                "p",
+                Map.of(),
+                t("See "),
+                e("footnoteRef", Map.of("href", "#note_1", "marker", "1")),
+                t("."))),
+        Arguments.of(
+            "deleted reference",
+            e("footnoteRef", Map.of("diff", "del", "href", "#note_2", "marker", "<&>"))),
+        Arguments.of("empty reference", e("footnoteRef", Map.of())));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("notes")
+  void writesNotesAndReferencesAsJteDoes(String name, Element note) {
+    // A body's first space can be dropped by the parser. Keep it inside an element.
+    assertSameLegalText(
+        "<div>" + LegalTextFixtures.legalText(note) + "</div>", "<div>" + jte(note) + "</div>");
+  }
+
+  @Test
+  void writesAnUnsafeFootnoteAddressEmpty() {
+    var reference = e("footnoteRef", Map.of("href", "javascript:alert(1)", "marker", "1"));
+    var compose = LegalTextFixtures.legalText(reference);
+    assertSameLegalText(compose, jte(reference));
+    assertThat(compose).isEqualTo(" <a href=\"\" class=\"footnote-ref\">(<sup>1</sup>)</a>");
+    assertThat(jte(reference)).isEqualTo(" <a class=\"footnote-ref\" href=\"\">(<sup>1</sup>)</a>");
+  }
+
+  /** Plain, numbered and titled occurrences, with each heading level and the div fallback. */
+  static Stream<Arguments> occurrences() {
+    var num = e("num", Map.of(), t("1."));
+    var heading = e("heading", Map.of(), t("Scope"));
+    var subheading = e("subheading", Map.of(), t("General"));
+    var paragraph = e("p", Map.of(), t(" Text  "));
+    var ranked =
+        Stream.of("0", "1", "2", "3", "4", "5", "8")
+            .map(rank ->
+                Arguments.of(
+                    "rank " + rank,
+                    e(
+                        "occurrence",
+                        Map.of(
+                            "rank",
+                            rank,
+                            "kind",
+                            "division",
+                            "eId",
+                            "div_1",
+                            "depth",
+                            "2",
+                            "box",
+                            "true"),
+                        e("content", Map.of(), paragraph),
+                        num,
+                        heading,
+                        subheading)));
+    return Stream.concat(
+        ranked,
+        Stream.of(
+            Arguments.of("empty occurrence", e("occurrence", Map.of())),
+            Arguments.of(
+                "unnumbered without a title",
+                e("occurrence", Map.of("numbered", "false"), paragraph, heading)),
+            Arguments.of(
+                "numbered without a heading",
+                e("occurrence", Map.of("numbered", "true"), num, paragraph)),
+            Arguments.of(
+                "unranked run-in title",
+                e("occurrence", Map.of("numbered", "true"), heading, paragraph, num, subheading)),
+            Arguments.of(
+                "ranked run-in title without a number",
+                e("occurrence", Map.of("rank", "3", "numbered", "true"), heading, paragraph)),
+            Arguments.of(
+                "ranked title with no title children",
+                e("occurrence", Map.of("rank", "1", "numbered", "true"), paragraph))));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("occurrences")
+  void writesOccurrencesAndTitlesAsJteDoes(String name, Element occurrence) {
+    assertSameLegalText(LegalTextFixtures.legalText(occurrence), jte(occurrence));
+  }
+
+  @Test
+  void preservesTheNewlineAfterAnOccurrenceTitle() {
+    var occurrence = e("occurrence", Map.of("kind", "article", "rank", "1"));
+    assertThat(LegalTextFixtures.legalText(occurrence))
+        .isEqualTo(jte(occurrence))
+        .isEqualTo(
+            "<div class=\"occurrence occurrence-article\"><h2 class=\"title\"></h2>\n</div>");
   }
 
   @Test
@@ -185,13 +366,6 @@ class LegalTextTest {
   void anElementThatIsNotPortedYetFailsWithItsUnit() {
     assertThatThrownBy(() -> LegalTextFixtures.legalText(e("list", Map.of("kind", "x"))))
         .hasStackTraceContaining("Not ported yet: list (unit L1b)");
-    assertThatThrownBy(() ->
-            LegalTextFixtures.legalText(
-                e("body", Map.of(), e("occurrence", Map.of("eId", "art_1")))))
-        .hasStackTraceContaining("Not ported yet: occurrence (unit L1c)");
-    assertThatThrownBy(
-            () -> LegalTextFixtures.legalChildren(e("rowGroup", Map.of(), e("num", Map.of()))))
-        .hasStackTraceContaining("Not ported yet: rowGroup/num (unit L1c)");
     // Out of a row group, a num is a row
     assertThat(LegalTextFixtures.legalText(e("num", Map.of(), t("1."))))
         .isEqualTo("<span class=\"num\">1.</span>");
@@ -211,9 +385,13 @@ class LegalTextTest {
             "<div class=\"body\">instead <p class=\"norm\">kept</p>"
                 + "<section id=\"art_1\" class=\"preamble\"><p class=\"norm\">same</p></section>"
                 + "</div>");
-    // An override that writes the occurrence as it is gets its default form, not itself again
-    assertThatThrownBy(() -> LegalTextFixtures.asIs(text, "art_1"))
-        .hasStackTraceContaining("Not ported yet: occurrence (unit L1c)");
+    // The override writes the default occurrence once.
+    var asIs = LegalTextFixtures.asIs(text, "art_1");
+    assertThat(asIs).isEqualTo(LegalTextFixtures.legalText(text));
+    var jteOverride = HTML.instead(Map.of("art_1", (occurrence, html) -> html.asIs(occurrence)));
+    var out = new StringOutput();
+    jteOverride.element(text).writeTo(out);
+    assertSameLegalText(asIs, out.toString());
   }
 
   @Test
@@ -224,7 +402,7 @@ class LegalTextTest {
   }
 
   @Test
-  void eachElementOfTheSchemaIsARowOrIsNotPortedYet() throws Exception {
+  void eachElementOfTheSchemaHasADispatchEntry() throws Exception {
     var schema =
         LegalTexts.SAXON.newDocumentBuilder().build(new File(System.getProperty("legal-text.xsd")));
     var names =
@@ -236,8 +414,9 @@ class LegalTextTest {
             .toList();
 
     assertThat(names).hasSizeGreaterThan(40);
-    assertThat(neither(names)).as("elements with no row and not on the list").isEmpty();
-    assertThat(neither(List.of("p", "list", "noSuchElement"))).containsExactly("noSuchElement");
+    assertThat(neither(names)).as("elements with no dispatch entry").isEmpty();
+    assertThat(neither(List.of("p", "table", "list", "noSuchElement")))
+        .containsExactly("noSuchElement");
   }
 
   @Test
@@ -261,9 +440,11 @@ class LegalTextTest {
     assertThat(new TreeSet<>(LegalTextFixtures.ownPaths())).isEqualTo(templates);
     assertThat(LegalTextFixtures.notPorted())
         .containsEntry("list", "L1b")
-        .containsEntry("rowGroup/num", "L1c")
         .containsEntry("footnotes/deleted", "L1e")
-        .containsEntry("diff/del", "L2b");
+        .containsEntry("diff/del", "L2b")
+        .doesNotContainKeys(
+            "table", "td", "rowGroup", "rowGroup/num", "footnote", "footnoteRef", "occurrence");
+    assertThat(LegalTextFixtures.dispatch("rowGroup", "num")).isEqualTo("composable");
   }
 
   /**
@@ -297,10 +478,7 @@ class LegalTextTest {
   /** The names of {@code names} that the Compose dispatch neither writes as a row nor lists. */
   private static List<String> neither(List<String> names) {
     return names.stream()
-        .filter(name -> {
-          var how = LegalTextFixtures.dispatch(null, name);
-          return !how.equals("row") && !how.startsWith("not ported yet (");
-        })
+        .filter(name -> LegalTextFixtures.dispatch(null, name).equals("unknown"))
         .toList();
   }
 
