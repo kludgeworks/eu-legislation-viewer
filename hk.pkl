@@ -132,8 +132,13 @@ local linters = new Mapping<String, Step> {
   ["jactionlint"] = Builtins.jactionlint
   ["pinact"] = Builtins.pinact
   ["pinact_update"] = Builtins.pinact_update
+  // Vale finds the comments of the code with grammars that vale sync installs. git does not keep
+  // them, so a new worktree has none: without them Vale reads a comment by its delimiters and
+  // gives a false alert. The mise task does nothing when the grammars are there
+  ["vale_grammars"] = new Step { check = "mise run vale:grammars" }
   // vale alone does not fail on a warning: here each alert fails
   ["vale"] = new Step {
+    depends = "vale_grammars"
     glob =
       List(
         "**/*.feature",
