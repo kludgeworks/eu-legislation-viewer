@@ -63,7 +63,7 @@ class RulesAppliedTest {
 
   @Test
   void savesTheMarksAndReadsThemBack() throws IOException {
-    var file = Files.createTempFile("rules", ".tsv");
+    var file = Files.createTempFile("rules-applied", ".json");
     var applied =
         List.of(
             new RulesApplied.Applied(

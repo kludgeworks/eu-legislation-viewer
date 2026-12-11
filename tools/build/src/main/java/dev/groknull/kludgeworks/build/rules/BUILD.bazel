@@ -10,7 +10,6 @@ java_library(
         "//tools/build:__subpackages__",
         "//viewer:__subpackages__",
     ],
-    runtime_deps = ["@maven//:tools_jackson_core_jackson_databind"],
     deps = [
         "@maven//:io_cucumber_cucumber_core",
         "@maven//:io_cucumber_cucumber_plugin",
@@ -21,6 +20,8 @@ java_library(
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_platform_junit_platform_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:tools_jackson_core_jackson_core",
+        "@maven//:tools_jackson_core_jackson_databind",
     ],
 )
 

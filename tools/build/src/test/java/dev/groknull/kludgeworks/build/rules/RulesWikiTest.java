@@ -181,6 +181,40 @@ class RulesWikiTest {
   }
 
   @Test
+  void readsTheMarksThatTheRunSavedForThePage() throws Exception {
+    var document =
+        RulesWikiTest.document(
+            """
+            Feature: Who made a change
+              Rule: amendments-around-and-in-an-occurrence · Amendments of the occurrences around and inside
+                Example: A point takes the amendment of the point around it
+                  Then the steps are told
+            """,
+            "who-made-a-change.feature");
+    var folder = java.nio.file.Files.createTempDirectory("rules-run");
+    RulesApplied.write(
+        folder.resolve(RulesApplied.FILE),
+        List.of(
+            new RulesApplied.Applied(
+                "WHO_MADE_A_CHANGE",
+                "amendments-around-and-in-an-occurrence",
+                1,
+                "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
+                "amendmentsOf")));
+
+    var page =
+        RulesWiki.page(
+            document,
+            new RulesWiki.Run(List.of(document), Map.of()),
+            null,
+            null,
+            "2c55d943",
+            RulesApplied.byRule(RulesApplied.read(folder.resolve(RulesApplied.FILE))));
+
+    assertThat(page.markdown()).contains("_Applied by_ [`Attribution.amendmentsOf`]");
+  }
+
+  @Test
   void findsAChangeInADocStringOrATag() {
     var before =
         RulesWiki.rules(
