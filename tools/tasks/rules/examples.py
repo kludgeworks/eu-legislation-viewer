@@ -15,6 +15,9 @@ The task prints its findings. It exits with status 1 if at least one sentence ha
 shows it. A step with more than one check is only printed: a score is a probability, and some of
 these findings are false alarms. Without TYPESAFE_API_KEY the task does nothing and exits with
 status 0. It sends the text of the rules to TypeSafe.
+
+The task asks about the sentences of a rule only if the rule has at least one example. A rule
+with no example is not a finding here, because RulesCheckTest fails the build for it.
 """
 
 import argparse
@@ -24,6 +27,7 @@ import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from enum import Enum
 from pathlib import Path
 
 from gherkin.parser import Parser
@@ -41,6 +45,13 @@ CHECKS = {
     "false": "One action or one check. Example: "
     '"Then the page shows the title and the number of the act."',
 }
+
+
+class Kind(Enum):
+    """The kind of a finding. Only NO_EXAMPLE makes the task exit with status 1."""
+
+    NO_EXAMPLE = "no example shows the sentence"
+    MANY_CHECKS = "more than one check in the step"
 
 
 def sentences(description: str) -> list[str]:
@@ -106,7 +117,7 @@ def ask(request) -> dict:
 
 
 def findings(path: Path):
-    """The lines to print for one feature file."""
+    """The findings for one feature file: the kind of each, and the line to print."""
     for line, name, statement, given, examples in rules(path):
         if statement and examples:
             numbered = "\n".join(f"{n}. {s}" for n, s in enumerate(statement, 1))
@@ -122,7 +133,10 @@ def findings(path: Path):
             )
             for n, sentence in enumerate(statement, 1):
                 if shown[str(n)] < NOT_SHOWN:
-                    yield f'{path}:{line}: {name}: no example shows "{sentence}" ({shown[str(n)]:.2f})'
+                    yield (
+                        Kind.NO_EXAMPLE,
+                        f'{path}:{line}: {name}: no example shows "{sentence}" ({shown[str(n)]:.2f})',
+                    )
         steps = given + [step for example in examples for step in example["steps"]]
         if steps:
             more = ask(
@@ -141,7 +155,10 @@ def findings(path: Path):
             )
             for n, step in enumerate(steps, 1):
                 if more[str(n)] > MORE_THAN_ONE:
-                    yield f'{path}:{step["location"]["line"]}: {name}: more than one check in "{step["text"]}" ({more[str(n)]:.2f})'
+                    yield (
+                        Kind.MANY_CHECKS,
+                        f'{path}:{step["location"]["line"]}: {name}: more than one check in "{step["text"]}" ({more[str(n)]:.2f})',
+                    )
 
 
 def changed() -> list[Path]:
@@ -165,10 +182,10 @@ def main() -> None:
     os.chdir(os.environ.get("MISE_CONFIG_ROOT", "."))
     files = sorted(Path(RULES).rglob("*.feature")) if args.all else args.files or changed()
     with ThreadPoolExecutor(8) as pool:
-        lines = [line for found in pool.map(lambda f: list(findings(f)), files) for line in found]
-    print("\n".join(lines))
-    print(f"rules:examples: {len(lines)} findings in {len(files)} feature files")
-    if any("no example shows" in line for line in lines):
+        found = [item for items in pool.map(lambda f: list(findings(f)), files) for item in items]
+    print("\n".join(line for _, line in found))
+    print(f"rules:examples: {len(found)} findings in {len(files)} feature files")
+    if any(kind is Kind.NO_EXAMPLE for kind, _ in found):
         sys.exit(1)
 
 
