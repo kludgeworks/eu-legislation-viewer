@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -21,6 +22,16 @@ class ComposeHtmlTest {
         .startsWith("<!doctype html>")
         .contains("Café &lt;one&gt; &amp; \"two\"");
     assertThat(second.getContentAsString()).contains("Different").doesNotContain("Café");
+  }
+
+  @Test
+  void rendersAComponentAloneWithTheWordsOfTheViewer() {
+    var words = Words.in(Locale.UK);
+
+    assertThat(ComposeHtmlFixture.heading(words))
+        .isEqualTo("<b>%s</b>!", words.text("about.heading"));
+    assertThat(ComposeHtmlFixture.heading(Words.pseudo()))
+        .isEqualTo("<b>%s</b>!", Words.pseudo().text("about.heading"));
   }
 
   private static MockHttpServletResponse render(String message) throws Exception {
