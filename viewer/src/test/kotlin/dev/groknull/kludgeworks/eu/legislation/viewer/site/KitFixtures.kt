@@ -70,3 +70,23 @@ public fun elements(words: Words): String =
             Text("Contents")
         }
     }
+
+/** Writes an aspect, a list of members with an anchor and a nested list, and a list of values. */
+public fun apiDocParts(words: Words): String =
+    render(words) {
+        ApiAspect("Members", attrs = { id("members") })
+        ApiMembers(attrs = { classes("wide") }) {
+            ApiMember("celex") { Text("Its CELEX number.") }
+            ApiMember("av:comparisons", id = "comparisons") {
+                ApiMembers {
+                    ApiMember("from") { Text("The first day.") }
+                }
+            }
+            ApiMember("failure") {
+                ApiValues(attrs = { id("failures") }) {
+                    ApiValue { Mono("no-formex") }
+                    ApiValue { Text("error") }
+                }
+            }
+        }
+    }

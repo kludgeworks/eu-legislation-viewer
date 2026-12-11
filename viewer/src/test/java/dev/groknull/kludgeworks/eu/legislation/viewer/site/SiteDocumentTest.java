@@ -7,10 +7,14 @@ import gg.jte.Content;
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.TextNode;
+import org.jsoup.parser.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -37,6 +41,12 @@ class SiteDocumentTest {
     var jte = Jsoup.parse(jte(frame, title, search, extraHead));
 
     HtmlParity.assertSameHtml(compose, jte);
+
+    // The full page also keeps the exact text of the template apart from its indentation.
+    assertThat(textWithoutIndentation(compose))
+        .containsExactlyElementsOf(textWithoutIndentation(jte));
+    assertThat(compose.select("svg.icon > circle, svg.icon > rect, svg.icon > path"))
+        .noneMatch(shape -> shape.tag().is(Tag.SeenSelfClose));
     assertThat(raw).startsWith("<!doctype html><html").doesNotContain("<!--");
 
     var importMaps = compose.select("head script[type=importmap]");
@@ -49,6 +59,18 @@ class SiteDocumentTest {
         .hasSameSizeAs(jte.head().select("link[rel=stylesheet]"));
     assertThat(compose.head().select("script[src]"))
         .hasSameSizeAs(jte.head().select("script[src]"));
+  }
+
+  private static List<String> textWithoutIndentation(Element root) {
+    return root.nodeStream()
+        .filter(TextNode.class::isInstance)
+        .map(TextNode.class::cast)
+        .filter(text ->
+            !text.isBlank()
+                || !(text.previousSibling() instanceof Element
+                    || text.nextSibling() instanceof Element))
+        .map(TextNode::getWholeText)
+        .toList();
   }
 
   private static Stream<Arguments> pages() {

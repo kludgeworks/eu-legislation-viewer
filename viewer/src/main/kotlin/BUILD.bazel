@@ -7,6 +7,7 @@ js_library(
     name = "sources",
     srcs = [
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:sources",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:sources",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:sources",
     ],
     visibility = ["//viewer:__subpackages__"],

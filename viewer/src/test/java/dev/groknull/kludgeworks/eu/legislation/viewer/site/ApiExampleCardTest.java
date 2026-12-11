@@ -25,8 +25,7 @@ class ApiExampleCardTest {
   @ParameterizedTest
   @MethodSource("examples")
   void writesTheSameHtmlAsTheTemplate(ApiExample example) {
-    assertThat(ParsedHtml.tree(ApiExampleFixtures.apiExample(WORDS, example)))
-        .isEqualTo(ParsedHtml.tree(jte(example)));
+    HtmlParity.assertSameHtml(ApiExampleFixtures.apiExample(WORDS, example), jte(example));
   }
 
   /**
@@ -36,8 +35,8 @@ class ApiExampleCardTest {
   @ParameterizedTest
   @MethodSource("examples")
   void keepsTheLineBreaksAndSpacesOfEachBlock(ApiExample example) {
-    assertThat(ParsedHtml.rawPreContents(ApiExampleFixtures.apiExample(WORDS, example)))
-        .isEqualTo(ParsedHtml.rawPreContents(jte(example)))
+    assertThat(HtmlParity.rawPreContents(ApiExampleFixtures.apiExample(WORDS, example)))
+        .isEqualTo(HtmlParity.rawPreContents(jte(example)))
         .hasSize(example.body() == null ? 2 : 3);
   }
 
