@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AboutPage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.AboutView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
+import org.springframework.experimental.compose.servlet.ComposeHtml;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -22,12 +22,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 @SuppressWarnings("RequestMappingAnnotation")
 @Controller
 class AboutController {
-  private final Templates templates;
   private final Release release;
   private final ApiDocs docs;
 
-  AboutController(Templates templates, Release release, ApiDocs docs) {
-    this.templates = templates;
+  AboutController(Release release, ApiDocs docs) {
     this.release = release;
     this.docs = docs;
   }
@@ -40,14 +38,9 @@ class AboutController {
    * same frame.
    */
   @GetMapping(path = "/about", produces = MediaType.TEXT_HTML_VALUE)
-  ResponseEntity<String> about(Frame frame) {
+  ResponseEntity<ComposeHtml> about(Frame frame) {
     var sections = docs.read();
-    return ResponseEntity.ok()
-        .contentType(Requests.HTML)
-        .body(
-            templates
-                .catalogueAbout(
-                    frame, AboutPage.of(release.value(), sections.resources(), sections.problems()))
-                .render());
+    var view = AboutView.of(release.value(), sections.resources(), sections.problems());
+    return ResponseEntity.ok().contentType(Requests.HTML).body(CatalogueViews.about(frame, view));
   }
 }

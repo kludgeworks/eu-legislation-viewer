@@ -120,6 +120,7 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/jte",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views",
         "@maven//:com_fasterxml_jackson_core_jackson_annotations",
         "@maven//:gg_jte_jte_models",
         "@maven//:gg_jte_jte_models_runtime",
@@ -139,6 +140,7 @@ java_library(
         "@maven//:org_springframework_spring_webmvc",
         "@maven//:tools_jackson_core_jackson_core",
         "@maven//:tools_jackson_core_jackson_databind",
+        "@spring_compose_html//:webmvc",
     ],
 )
 
