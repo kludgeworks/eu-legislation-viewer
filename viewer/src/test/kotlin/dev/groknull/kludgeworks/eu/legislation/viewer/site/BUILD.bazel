@@ -5,6 +5,7 @@ compose_html_library(
     name = "compose_html_fixture",
     testonly = True,
     srcs = [
+        "ApiExampleFixtures.kt",
         "ComposeHtmlFixture.kt",
         "ComposeHtmlResponseFixtures.kt",
         "KitFixtures.kt",
