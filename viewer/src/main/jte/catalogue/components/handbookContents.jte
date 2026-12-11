@@ -26,7 +26,7 @@
     <li class="holder"><a class="entry" href="${contents.docs()}#problems">${words.say("api.problems")}</a>
       <ul class="list sub terms">
         @for(var problem : contents.problems())
-          <li><a class="entry" href="${contents.docs()}#${problem.name()}">${problem.name()}</a></li>
+          <li><a class="entry" href="${contents.docs()}#${problem}">${problem}</a></li>
         @endfor
       </ul>
     </li>

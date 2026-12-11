@@ -1,7 +1,11 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HandbookContents
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiResourceView
+@import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ApiTermView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
 @param Frame frame
 @param HandbookContents contents
+@param java.util.List<ApiResourceView> resources
+@param java.util.List<ApiTermView> problems
 @param dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExamples examples
 <%-- Shows the documentation of the API for people, on one page: how the API answers, each resource
      with its members and links, and each problem type, in the frame it shares with the About page
@@ -84,7 +88,7 @@
     <section id="resources">
       <h2 class="part">${words.say("api.resources")}</h2>
       <p>The examples are answers that the API gave, for the act 2015/1998.</p>
-      @for(var resource : contents.resources())
+      @for(var resource : resources)
         <section id="${resource.id()}">
           <h3 class="resource">${resource.title()}</h3>
           ${resource.html()}
@@ -94,7 +98,7 @@
 
     <section id="problems">
       <h2 class="part">${words.say("api.problems")}</h2>
-      @for(var problem : contents.problems())
+      @for(var problem : problems)
         <section id="${problem.name()}">
           <h3 class="resource mono">${problem.name()}</h3>
           ${problem.description()}
