@@ -10,6 +10,7 @@ java_test_suite(
     srcs = glob(["*Test.java"]),
     runner = "junit5",
     runtime_deps = [
+        "//viewer/src/main/jte",
         "//viewer/src/main/resources",
         "@maven//:org_apache_tomcat_embed_tomcat_embed_core",  # the servlet API, which the app compiles against only
         "@maven//:org_junit_jupiter_junit_jupiter_engine",

@@ -43,6 +43,7 @@
     "org.flywaydb:flyway-database-postgresql": 751277013,
     "org.hamcrest:hamcrest": -29695334,
     "org.jetbrains.compose.html.eap:html-core-eap-jvm": 1076242547,
+    "org.jetbrains.compose.html.eap:html-svg-eap-jvm": -2001381334,
     "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable": -1791927592,
     "org.jetbrains.kotlin:kotlin-stdlib": -1638557863,
     "org.jmolecules.integrations:jmolecules-archunit": -1728251600,
@@ -262,6 +263,7 @@
     "org.hibernate.validator:hibernate-validator": 1428941957,
     "org.jboss.logging:jboss-logging": 670094878,
     "org.jetbrains.compose.html.eap:html-core-eap-jvm": 1472847431,
+    "org.jetbrains.compose.html.eap:html-svg-eap-jvm": -537453025,
     "org.jetbrains.compose.html.eap:internal-html-core-runtime-eap-jvm": -942371925,
     "org.jetbrains.compose.html.eap:internal-html-serialization-eap-jvm": -1608747511,
     "org.jetbrains.compose.html:kotlinx-browser-common-subset-jvm": 1522400212,
@@ -1397,6 +1399,12 @@
     "org.jetbrains.compose.html.eap:html-core-eap-jvm": {
       "shasums": {
         "jar": "328a36992102f5a7c66a3d8af29276a21fee2350762b59ed253e749f2d845b3e"
+      },
+      "version": "0.0.2+dev8"
+    },
+    "org.jetbrains.compose.html.eap:html-svg-eap-jvm": {
+      "shasums": {
+        "jar": "0cffef38cb18af95973079d566f408a2cba145c09fddc3e9665ef5345fa57b75"
       },
       "version": "0.0.2+dev8"
     },
@@ -2812,6 +2820,13 @@
       "org.jetbrains.compose.html:kotlinx-browser-common-subset-jvm",
       "org.jetbrains.kotlin:kotlin-stdlib",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm"
+    ],
+    "org.jetbrains.compose.html.eap:html-svg-eap-jvm": [
+      "androidx.compose.runtime:runtime-desktop",
+      "org.jetbrains.compose.html.eap:html-core-eap-jvm",
+      "org.jetbrains.compose.html.eap:internal-html-core-runtime-eap-jvm",
+      "org.jetbrains.compose.html:kotlinx-browser-common-subset-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib"
     ],
     "org.jetbrains.compose.html.eap:internal-html-core-runtime-eap-jvm": [
       "androidx.compose.runtime:runtime-desktop",
@@ -5510,6 +5525,10 @@
       "org.jetbrains.compose.web.events",
       "org.jetbrains.compose.web.internal"
     ],
+    "org.jetbrains.compose.html.eap:html-svg-eap-jvm": [
+      "org.jetbrains.compose.web",
+      "org.jetbrains.compose.web.svg"
+    ],
     "org.jetbrains.compose.html.eap:internal-html-core-runtime-eap-jvm": [
       "org.jetbrains.compose.web.dom",
       "org.jetbrains.compose.web.internal.runtime"
@@ -7770,6 +7789,7 @@
       "org.hibernate.validator:hibernate-validator",
       "org.jboss.logging:jboss-logging",
       "org.jetbrains.compose.html.eap:html-core-eap-jvm",
+      "org.jetbrains.compose.html.eap:html-svg-eap-jvm",
       "org.jetbrains.compose.html.eap:internal-html-core-runtime-eap-jvm",
       "org.jetbrains.compose.html.eap:internal-html-serialization-eap-jvm",
       "org.jetbrains.compose.html:kotlinx-browser-common-subset-jvm",
@@ -8079,6 +8099,7 @@
       "org.hibernate.validator:hibernate-validator",
       "org.jboss.logging:jboss-logging",
       "org.jetbrains.compose.html.eap:html-core-eap-jvm",
+      "org.jetbrains.compose.html.eap:html-svg-eap-jvm",
       "org.jetbrains.compose.html.eap:internal-html-core-runtime-eap-jvm",
       "org.jetbrains.compose.html.eap:internal-html-serialization-eap-jvm",
       "org.jetbrains.compose.html:kotlinx-browser-common-subset-jvm",
@@ -8388,6 +8409,7 @@
       "org.hibernate.validator:hibernate-validator",
       "org.jboss.logging:jboss-logging",
       "org.jetbrains.compose.html.eap:html-core-eap-jvm",
+      "org.jetbrains.compose.html.eap:html-svg-eap-jvm",
       "org.jetbrains.compose.html.eap:internal-html-core-runtime-eap-jvm",
       "org.jetbrains.compose.html.eap:internal-html-serialization-eap-jvm",
       "org.jetbrains.compose.html:kotlinx-browser-common-subset-jvm",
