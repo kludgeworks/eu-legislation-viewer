@@ -31,6 +31,9 @@ import org.jspecify.annotations.Nullable;
  *   <li>Compares the doctype without regard to case.
  *   <li>Returns the original content of each {@code pre} for exact checks.
  * </ul>
+ *
+ * <p>Legal text is content: its whitespace is significant. {@link #assertSameLegalText} compares
+ * each of its text nodes exactly, and forgives only the order of attributes.
  */
 public final class HtmlParity {
   private static final Pattern INDENTATION = Pattern.compile("\\s*\\R\\s*");
@@ -45,6 +48,15 @@ public final class HtmlParity {
   public static void assertSameHtml(String actual, String expected) {
     assertSameHtml(
         Jsoup.parseBodyFragment(actual).body(), Jsoup.parseBodyFragment(expected).body());
+  }
+
+  /**
+   * Compares two fragments of legal text. Each text node is compared as it is, whitespace and
+   * whitespace-only nodes too. Attributes are compared in any order.
+   */
+  public static void assertSameLegalText(String actual, String expected) {
+    assertSameTree(
+        Jsoup.parseBodyFragment(actual).body(), Jsoup.parseBodyFragment(expected).body(), true);
   }
 
   /** Compares two complete documents, with their doctype and head. */

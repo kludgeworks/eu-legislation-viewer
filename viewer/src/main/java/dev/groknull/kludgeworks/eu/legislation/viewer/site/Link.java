@@ -37,10 +37,18 @@ public record Link(
 
   /**
    * Returns whether {@code href} has no scheme, or the scheme http or https. A renderer writes the
-   * address as it is, so an address with a different scheme, such as a script, is not a link.
+   * address as it is, so an address with a different scheme, such as a script, is not a link. An
+   * address that is not a URI is not a link either. The legal text checks its addresses with this
+   * too.
    */
-  private static boolean withinTheViewerOrOnTheWeb(String href) {
-    var scheme = URI.create(href).getScheme();
+  public static boolean withinTheViewerOrOnTheWeb(String href) {
+    URI address;
+    try {
+      address = URI.create(href);
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
+    var scheme = address.getScheme();
     return scheme == null || "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
   }
 

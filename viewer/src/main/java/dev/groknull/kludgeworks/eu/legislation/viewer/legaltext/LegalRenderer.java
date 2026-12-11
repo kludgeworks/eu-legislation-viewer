@@ -338,7 +338,7 @@ public class LegalRenderer {
   private void template(Element element, @Nullable String parent, TemplateOutput out) {
     switch (how(parent, element.name())) {
       case ByRow(Rows.Row row) ->
-          Rows.write(
+          JteRows.write(
               row,
               element,
               this,

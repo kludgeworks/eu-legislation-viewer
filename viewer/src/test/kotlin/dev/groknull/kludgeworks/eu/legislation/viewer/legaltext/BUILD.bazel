@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+load("//tools/build:defs.bzl", "compose_html_library")
+
+# The legal text's composables, rendered for its tests: an element as LegalText writes it, a row
+# alone, and how the dispatch writes an element. Associated with the views, so a fixture can reach
+# an internal composable and the dispatch
+compose_html_library(
+    name = "compose_html_fixture",
+    testonly = True,
+    srcs = glob(["*.kt"]),
+    associates = ["//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views"],
+    visibility = ["//viewer/src/test:__subpackages__"],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows",
+    ],
+)

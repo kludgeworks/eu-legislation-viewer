@@ -3,8 +3,10 @@
  * Legal text as HTML, for Java and for the browser.
  *
  * <ul>
- *   <li>{@link LegalRenderer} renders a legal text, an element at a time, with the templates in
- *       {@code src/main/jte/legal}. The comparison's pages use it.
+ *   <li>{@link LegalRenderer} renders a legal text, an element at a time, with the rows of {@code
+ *       Rows} and the templates in {@code src/main/jte/legaltext}. The comparison's pages use it.
+ *   <li>{@code LegalText} (Kotlin, {@code src/main/kotlin}) renders it with Compose HTML, from the
+ *       same rows. It is built beside the templates and replaces them element by element.
  *   <li>{@link JournalHeader} is the header of the Official Journal over a text, which {@code
  *       src/main/jte/legaltext/shared} shows.
  *   <li>{@link LegalTextController} serves a stored text, or some of its occurrences, as an htmx

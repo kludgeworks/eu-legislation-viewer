@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("//tools/build:defs.bzl", "compose_html_library")
+
+# The composables of the legal text: LegalText(element), one recursive composable, which writes the
+# rows of Rows itself and gives each element with logic to its own composable (OwnElements). In
+# the package of the Java legaltext module, so the module's ring (package-info.java) holds them
+# too. It reads the rows from their own target (legaltext:rows), not from the module, so that the
+# module can call it without a cycle
+compose_html_library(
+    name = "views",
+    srcs = glob(["*.kt"]),
+    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+    ],
+)
+
+# The sources as files, for the tests of the stylesheets
+js_library(
+    name = "sources",
+    srcs = glob(["*.kt"]),
+    visibility = ["//viewer:__subpackages__"],
+)

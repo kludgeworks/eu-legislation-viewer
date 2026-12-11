@@ -2,10 +2,15 @@
 load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_test_suite")
 
 # The legal text's templates on the converter's samples: one each, and running text as it reads
+# And the legal text in Compose HTML (LegalTextTest): the same HTML as the jte renderer for the rows,
+# text compared exactly, and every element of the schema a row or on the list of what is not ported
 java_test_suite(
     name = "legaltext",
     size = "small",
-    srcs = glob(["*Test.java"]),
+    srcs = glob(
+        ["*Test.java"],
+        exclude = ["ComposeViewsTest.java"],
+    ),
     data = ["//libs/formex-converter:legal-text.xsd"],
     jvm_flags = ["-Dlegal-text.xsd=$(rootpath //libs/formex-converter:legal-text.xsd)"],
     runner = "junit5",
@@ -19,13 +24,42 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:parity",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:compose_html_fixture",
         "@maven//:gg_jte_jte_runtime",
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_springframework_spring_core",
+    ],
+)
+
+# The Kotlin views of the legal text with their fixtures: each component has a fixture, and each
+# word of a fixture comes from the bundle (the text of a legal text is data)
+java_test_suite(
+    name = "compose-views",
+    size = "small",
+    srcs = ["ComposeViewsTest.java"],
+    runner = "junit5",
+    runtime_deps = [
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
+        "//viewer/src/main/resources",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:compose_html_fixture",
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose-views",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
     ],
 )
 

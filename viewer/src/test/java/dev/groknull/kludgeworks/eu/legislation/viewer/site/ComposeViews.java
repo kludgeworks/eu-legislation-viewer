@@ -295,7 +295,9 @@ public final class ComposeViews {
     if (type.isEnum()) {
       return List.of(type.getEnumConstants());
     }
-    var ofTheModule = views.stream().filter(type::isInstance).toList();
+    // A fixture that takes any value (Object) takes one that only its own test can give
+    var ofTheModule =
+        type == Object.class ? List.of() : views.stream().filter(type::isInstance).toList();
     return ofTheModule.isEmpty() ? SAMPLES.get(type) : ofTheModule;
   }
 

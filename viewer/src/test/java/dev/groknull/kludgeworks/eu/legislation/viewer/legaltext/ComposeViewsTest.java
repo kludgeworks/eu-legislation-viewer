@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ComposeViews;
+import java.util.List;
+import java.util.Map;
+import org.jspecify.annotations.NullMarked;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Checks the Kotlin views of the legal text with their fixtures: each component has a fixture, and
+ * each word of a fixture comes from the bundle ({@link ComposeViews}). The text of a legal text is
+ * data: a fixture takes an {@link Element}, and its strings are data, as a view's are.
+ */
+@NullMarked
+class ComposeViewsTest {
+  private static final Element PARAGRAPH =
+      e(
+          "p",
+          Map.of(),
+          t("In Article 3 "),
+          e("emphasis", Map.of("kind", "italic"), t("shall")),
+          t(" apply, see "),
+          e(
+              "ref",
+              Map.of("kind", "uri", "href", "https://eur-lex.europa.eu/eli/reg/2024/1/oj"),
+              t("Regulation (EU) 2024/1")),
+          e("eol", Map.of()),
+          t("next line"));
+
+  private static final Element FORMULA =
+      e(
+          "math",
+          Map.of(),
+          e(
+              "m:math",
+              Map.of("display", "block"),
+              new Element("m:mi", Map.of(), List.of(), "xy"),
+              new Element("m:mo", Map.of(), List.of(), "+"),
+              new Element("m:mn", Map.of(), List.of(), "12")));
+
+  private static final ComposeViews VIEWS =
+      ComposeViews.of(ComposeViewsTest.class, PARAGRAPH, FORMULA, e("body", Map.of(), PARAGRAPH));
+
+  private static Element e(String name, Map<String, String> attributes, Element... children) {
+    return new Element(name, attributes, List.of(children), "");
+  }
+
+  private static Element t(String value) {
+    return e("t", Map.of("v", value));
+  }
+
+  @Test
+  void eachComponentHasAFixture() {
+    assertThat(VIEWS.componentsWithoutFixture()).as("components that no fixture renders").isEmpty();
+  }
+
+  @Test
+  void eachWordOfAFixtureIsFromTheBundle() {
+    assertThat(VIEWS.wordsNotFromTheBundle()).as("words that a view writes as a literal").isEmpty();
+  }
+}

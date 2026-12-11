@@ -8,9 +8,13 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # Valkey
 java_library(
     name = "legaltext",
-    srcs = glob(["*.java"]),
+    srcs = glob(
+        ["*.java"],
+        exclude = ["Rows.java"],
+    ),
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
     deps = [
+        ":rows",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
@@ -30,10 +34,20 @@ java_library(
     ],
 )
 
+# The rows of the legal text (Rows): the elements with no logic, as data. Apart from the module, so
+# that the jte renderer here and the Compose renderer (//viewer/src/main/kotlin/.../legaltext:views)
+# read the same table, and the Java module can call the Kotlin views without a cycle
+java_library(
+    name = "rows",
+    srcs = ["Rows.java"],
+    visibility = ["//viewer:__subpackages__"],
+    deps = ["@maven//:org_jspecify_jspecify"],
+)
+
 # The rows of the legal text as a file, for the tests of the stylesheets (//viewer/src/test/css):
 # they find the classes that the legal text writes
 js_library(
-    name = "rows",
+    name = "rows-source",
     srcs = ["Rows.java"],
     visibility = ["//viewer:__subpackages__"],
 )
