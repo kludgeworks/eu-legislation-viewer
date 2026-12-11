@@ -2,10 +2,7 @@
 load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
-# The legaltext module: legal texts as HTML, from the rows of Rows and the templates of
-# src/main/jte/legaltext (the elements with logic), for every page
-# that shows legal text, and the /content fragments that pages transclude, their HTML cached in
-# Valkey
+# The cached Compose HTML renderer and the JTE renderer used in comparisons.
 java_library(
     name = "legaltext",
     srcs = glob(
@@ -23,6 +20,7 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
         "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:jakarta_validation_jakarta_validation_api",

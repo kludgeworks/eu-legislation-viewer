@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_test_suite")
 
 # The legal text's templates on the converter's samples: one each, and running text as it reads
 # And the legal text in Compose HTML (LegalTextTest): the same HTML as the jte renderer for the rows,
@@ -110,5 +110,32 @@ java_test_suite(
         "@maven//:org_springframework_spring_context",
         "@maven//:org_springframework_spring_test",
         "@maven//:org_springframework_spring_web",
+    ],
+)
+
+# Spring caching with the real HTML cache configuration and a mocked Redis connection.
+java_junit5_test(
+    name = "RenderedTextsTests",
+    size = "small",
+    srcs = ["RenderedTextsTests.java"],
+    data = ["@maven//:org_mockito_mockito_core"],
+    jvm_flags = ["-javaagent:$(rootpath @maven//:org_mockito_mockito_core)"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.RenderedTextsTests",
+    runtime_deps = [
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jsoup_jsoup",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_mockito_mockito_core",
+        "@maven//:org_springframework_data_spring_data_redis",
+        "@maven//:org_springframework_spring_context",
     ],
 )

@@ -3,6 +3,7 @@
 
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
 
+import androidx.compose.runtime.CompositionLocalProvider
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import org.jetbrains.compose.web.composeHtmlToString
 
@@ -10,4 +11,15 @@ import org.jetbrains.compose.web.composeHtmlToString
 private const val KEY = "legal-text"
 
 /** Returns [element] and everything in it as HTML, with no marker of hydration. */
-public fun html(element: Element): String = composeHtmlToString(hydratable = false, key = KEY) { LegalText(element) }
+public fun html(element: Element): String = html(listOf(element), images = null)
+
+/** Renders [elements] in order with the images of their text. */
+public fun html(
+    elements: List<Element>,
+    images: ImageBinding?,
+): String =
+    composeHtmlToString(hydratable = false, key = KEY) {
+        CompositionLocalProvider(LocalImageBinding provides images) {
+            elements.forEach { LegalText(it) }
+        }
+    }
