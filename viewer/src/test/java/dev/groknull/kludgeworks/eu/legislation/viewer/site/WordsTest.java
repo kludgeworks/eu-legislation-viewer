@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ibm.icu.text.MessageFormat;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words.Part;
 import gg.jte.output.StringOutput;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -22,11 +23,12 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
  * Tests the words of the viewer: the bundles, and how {@link Words} puts a {@link Message} into
- * words. The tests have their own English messages. Each other language of the tests has none, and
- * thus shows them in English, with its own days and lists.
+ * words. The tests have their own English messages and a few Dutch translations. Missing
+ * translations use the English pattern with the selected language's days and lists.
  */
 class WordsTest {
   private static final Properties MESSAGES = new Properties();
+  private static final Properties DUTCH_MESSAGES = new Properties();
 
   static {
     MESSAGES.setProperty("acts", "{count, plural, one {# act} other {# acts}}");
@@ -37,6 +39,10 @@ class WordsTest {
     MESSAGES.setProperty("state", "{tense, select, past {It applied.} other {It applies.}}");
     MESSAGES.setProperty("made", "{form, select, plain {{acts}} other {{did} by {acts}}}");
     MESSAGES.setProperty("title", "History on {day}");
+    MESSAGES.setProperty("opens", "(opens {place})");
+    DUTCH_MESSAGES.setProperty("by", "Door {acts}");
+    DUTCH_MESSAGES.setProperty("see", "Bekijk het");
+    DUTCH_MESSAGES.setProperty("opens", "(opent {place})");
   }
 
   private static final Locale DUTCH = Locale.forLanguageTag("nl");
@@ -71,6 +77,120 @@ class WordsTest {
   void choosesThePluralFormFromTheNumber() {
     assertThat(said(Message.of("acts").with("count", 1))).isEqualTo("1 act");
     assertThat(said(Message.of("acts").with("count", 3))).isEqualTo("3 acts");
+  }
+
+  @Test
+  void resolvesThePluralAsSaidWords() {
+    var message = Message.of("acts").with("count", 3);
+
+    assertThat(WORDS.parts(message)).containsExactly(new Part.Said("3 acts"));
+    assertThat(said(message)).isEqualTo("3 acts");
+  }
+
+  @Test
+  void resolvesTheLanguageOverrideOfANestedMessage() {
+    var day = Message.of("day").with("on", LocalDate.of(2021, 3, 12)).in(DUTCH);
+    var message = Message.of("by").with("acts", day);
+
+    assertThat(WORDS.parts(message))
+        .containsExactly(new Part.Said("By On "), new Part.Said("12 maart 2021"));
+    assertThat(said(message)).isEqualTo("By On 12 maart 2021");
+  }
+
+  @Test
+  void resolvesAListWithALinkAndAMessage() {
+    var message =
+        Message.of("by").with("acts", List.of(Link.naming("/a", "2017/815"), Message.of("see")));
+
+    assertThat(WORDS.parts(message))
+        .containsExactly(
+            new Part.Said("By "),
+            new Part.Linked("/a", List.of(new Part.Data("2017/815")), null, null),
+            new Part.Said(" and See it"));
+    assertThat(said(message)).isEqualTo("By <a href=\"/a\">2017/815</a> and See it");
+  }
+
+  @Test
+  void resolvesAlternativesWithCode() {
+    var message = Message.of("by").with("acts", new Alternatives(List.of(new Code("A<B"), "C")));
+
+    assertThat(WORDS.parts(message))
+        .containsExactly(
+            new Part.Said("By "), new Part.Coded("A<B"), new Part.Said(" or "), new Part.Data("C"));
+    assertThat(said(message)).isEqualTo("By <code>A&lt;B</code> or C");
+  }
+
+  @Test
+  void resolvesAnExternalLinkInTheLanguageOfItsMessage() {
+    var link =
+        Link.saying("/compare?from=1&to=2", Message.of("see"))
+            .titled("Title \"A\" & <B>")
+            .opening(Message.of("opens").with("place", "EUR-Lex"));
+    var message = Message.of("by").with("acts", link).in(DUTCH);
+
+    assertThat(WORDS.parts(message))
+        .containsExactly(
+            new Part.Said("Door "),
+            new Part.Linked(
+                "/compare?from=1&to=2",
+                List.of(new Part.Said("Bekijk het")),
+                "Title \"A\" & <B>",
+                List.of(new Part.Said("(opent "), new Part.Data("EUR-Lex"), new Part.Said(")"))));
+    assertThat(said(message))
+        .isEqualTo(
+            "Door <a href=\"/compare?from=1&amp;to=2\" title=\"Title &#34;A&#34; &amp; &lt;B>\""
+                + " rel=\"external\">Bekijk het<span aria-hidden=\"true\"> ↗</span>"
+                + "<span class=\"visually-hidden\"> (opent EUR-Lex)</span></a>");
+  }
+
+  @Test
+  void givesTheAnnouncementAsTextAndPreservesItsMarkupInSay() {
+    var places = new Alternatives(List.of(new Code("A<B"), Link.naming("/a", "A & B")));
+    var link =
+        Link.saying("/compare?from=1&to=2", Message.of("see"))
+            .titled("Title \"A\" & <B>")
+            .opening(Message.of("opens").with("place", places));
+    var message = Message.of("by").with("acts", link).in(DUTCH);
+
+    assertThat(WORDS.parts(message))
+        .containsExactly(
+            new Part.Said("Door "),
+            new Part.Linked(
+                "/compare?from=1&to=2",
+                List.of(new Part.Said("Bekijk het")),
+                "Title \"A\" & <B>",
+                List.of(
+                    new Part.Said("(opent "),
+                    new Part.Coded("A<B"),
+                    new Part.Said(" of "),
+                    new Part.Linked("/a", List.of(new Part.Data("A & B")), null, null),
+                    new Part.Said(")"))));
+    assertThat(said(message))
+        .isEqualTo(
+            "Door <a href=\"/compare?from=1&amp;to=2\" title=\"Title &#34;A&#34; &amp; &lt;B>\""
+                + " rel=\"external\">Bekijk het<span aria-hidden=\"true\"> ↗</span>"
+                + "<span class=\"visually-hidden\"> (opent <code>A&lt;B</code> of "
+                + "<a href=\"/a\">A &amp; B</a>)</span></a>");
+  }
+
+  @Test
+  void resolvesDataBeforeHtmlEscaping() {
+    var message = Message.of("by").with("acts", "A < B & \"C\"");
+
+    assertThat(WORDS.parts(message))
+        .containsExactly(new Part.Said("By "), new Part.Data("A < B & \"C\""));
+    assertThat(said(message)).isEqualTo("By A &lt; B &amp; \"C\"");
+  }
+
+  @Test
+  void resolvesPseudoLanguageWordsAndData() {
+    var pseudo = Words.pseudo();
+    var message = Message.of("site.results").with("words", "air");
+
+    assertThat(pseudo.parts(message))
+        .containsExactly(
+            new Part.Said("‹ Ŕéśúĺt́ś f́óŕ “"), new Part.Data("air"), new Part.Said("”"));
+    assertThat(said(pseudo, message)).isEqualTo("‹ Ŕéśúĺt́ś f́óŕ “air”");
   }
 
   @Test
@@ -224,10 +344,13 @@ class WordsTest {
   }
 
   private static Words words(Locale language) {
+    var translations = Map.of("en", MESSAGES, "nl", DUTCH_MESSAGES);
     return Words.in(
         language,
         (base, name) ->
-            base.equals(Words.BUNDLE) && name.equals("en") ? MESSAGES : new Properties());
+            base.equals(Words.BUNDLE)
+                ? translations.getOrDefault(name, new Properties())
+                : new Properties());
   }
 
   private static String said(Message message) {
