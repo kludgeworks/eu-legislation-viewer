@@ -14,8 +14,8 @@ SPDX-FileCopyrightText = "The Project Contributors"
 
 # Ours, without room for a header: versions, lock files, the source notes of the recorded files, the
 # viewer's icons, the API's documentation and REST Docs' templates of its examples, which a page
-# shows as they are, and the JSON Schema of its text and the repository's rulesets, which JSON has
-# no comment for
+# shows as they are, the JSON Schema of its text and the repository's rulesets, which JSON has no
+# comment for, and the ScriptKey type, which Bazel writes (//viewer/src/test/js:write_script_keys)
 [[annotations]]
 path = [
   ".bazelversion",
@@ -39,6 +39,7 @@ path = [
   "viewer/src/test/resources/restdocs/**/*.snippet",
   ".github/rulesets/*.json",
   "**/META-INF/jmolecules-stereotypes.json",
+  "viewer/src/test/js/script-keys.d.ts",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The Project Contributors"

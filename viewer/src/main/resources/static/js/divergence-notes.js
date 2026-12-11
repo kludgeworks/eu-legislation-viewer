@@ -43,7 +43,11 @@ const follows = (occurrence, label) => {
   );
 };
 
-/** The key of the words that a screen reader gets for each dot of the outline. */
+/**
+ * The key of the words that a screen reader gets for each dot of the outline.
+ *
+ * @type {Record<"has-prospective" | "has-pending", ScriptKey>}
+ */
 const DOTS = {
   "has-prospective": "dot.prospective",
   "has-pending": "dot.pending",

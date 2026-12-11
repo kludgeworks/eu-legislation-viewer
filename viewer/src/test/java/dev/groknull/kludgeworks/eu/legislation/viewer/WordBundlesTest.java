@@ -12,78 +12,54 @@ import java.lang.classfile.constantpool.StringEntry;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.regex.Pattern;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
-import java.util.zip.ZipInputStream;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Checks that every message key in {@code words.properties} and {@code scripts.properties} is used
- * by the compiled application, its templates or its scripts, and that script literals exist in
- * {@code scripts.properties}.
+ * Checks that every key in {@code words.properties} and {@code scripts.properties} is used by the
+ * compiled application, its templates or its scripts, and that the two bundles share no keys. A key
+ * that a script gives to {@code say} is checked by tsc ({@code //viewer/src/test/js:types}). A key
+ * in Java or in a template has {@code @PropertyKey}, which only an IDE checks.
  */
 @AutoBazelRepository
 @NullMarked
 class WordBundlesTest {
 
-  private static final String JAR =
-      "_main/viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/viewer-app.jar";
-  private static final Pattern JS_LITERAL = Pattern.compile("\"([^\"\\\\\\n]*)\"|'([^'\\\\\\n]*)'");
-  private static final Pattern JS_SAY =
-      Pattern.compile("\\bsay\\(\\s*(?:\"([^\"\\\\\\n]*)\"|'([^'\\\\\\n]*)')");
-  private static final Pattern DATA_KEY = Pattern.compile("data-key=\"([^\"\\\\\\n]+)\"");
+  private static final String VIEWER_CLASSES =
+      "classpath*:dev/groknull/kludgeworks/eu/legislation/viewer/**/*.class";
+  private static final String JTE_CLASSES = "classpath*:gg/jte/generated/precompiled/**/*.class";
+  private static final JsonMapper JSON = JsonMapper.builder().build();
 
   private static Set<String> wordKeys = Set.of();
   private static Set<String> scriptKeys = Set.of();
   private static Set<String> classStrings = Set.of();
   private static Set<String> jsStrings = Set.of();
-  private static Set<String> jsSayLiterals = Set.of();
 
   @BeforeAll
-  static void inspectApplicationJar() throws IOException {
-    var words = new Properties();
-    var scripts = new Properties();
+  static void inspectApplicationAndScripts() throws IOException {
+    var resolver = new PathMatchingResourcePatternResolver();
     var classes = new HashSet<String>();
-    var js = new HashSet<String>();
-    var says = new HashSet<String>();
+    scanClassStrings(resolver, VIEWER_CLASSES, "/src/test/", false, classes);
+    scanClassStrings(resolver, JTE_CLASSES, "/src/main/jte/", true, classes);
 
-    try (var app = new ZipFile(Path.of(runfiles().rlocation(JAR)).toFile())) {
-      var entries = app.entries();
-      while (entries.hasMoreElements()) {
-        var entry = entries.nextElement();
-        var name = entry.getName();
-        if (name.startsWith("BOOT-INF/classes/") && name.endsWith(".class")) {
-          var className = name.substring("BOOT-INF/classes/".length());
-          if (isApplicationOrTemplateClass(className)) {
-            readClassStrings(app.getInputStream(entry).readAllBytes(), classes);
-          }
-        } else if (isApplicationOrTemplateJar(name)) {
-          try (var jar = new ZipInputStream(app.getInputStream(entry))) {
-            scanLibraryJar(jar, classes);
-          }
-        } else if ("BOOT-INF/lib/viewer-resources.jar".equals(name)) {
-          try (var resources = new ZipInputStream(app.getInputStream(entry))) {
-            scanResourcesJar(resources, words, scripts, js, says);
-          }
-        }
-      }
-    }
-
-    wordKeys = new TreeSet<>(words.stringPropertyNames());
-    scriptKeys = new TreeSet<>(scripts.stringPropertyNames());
+    wordKeys = readBundleKeys("words.properties");
+    scriptKeys = readBundleKeys("scripts.properties");
     classStrings = classes;
-    jsStrings = js;
-    jsSayLiterals = says;
+    jsStrings = readJsStrings();
 
     assertThat(wordKeys).isNotEmpty();
     assertThat(scriptKeys).isNotEmpty();
     assertThat(classStrings).isNotEmpty();
+    assertThat(jsStrings).isNotEmpty();
   }
 
   @Test
@@ -108,74 +84,46 @@ class WordBundlesTest {
     assertThat(wordKeys).doesNotContainAnyElementsOf(scriptKeys);
   }
 
-  @Test
-  void everyScriptLiteralCallExistsInScriptsProperties() {
-    assertThat(jsSayLiterals).isNotEmpty();
-    assertThat(jsSayLiterals)
-        .as("literal keys passed to say(...) in static/js")
-        .allSatisfy(key -> assertThat(scriptKeys).contains(key));
-  }
-
-  private static boolean isApplicationOrTemplateClass(String className) {
-    return className.startsWith("dev/groknull/kludgeworks/eu/legislation/viewer/")
-        || className.startsWith("gg/jte/generated/precompiled/");
-  }
-
-  private static boolean isApplicationOrTemplateJar(String entryName) {
-    return entryName.startsWith("BOOT-INF/lib/dev.groknull.kludgeworks.eu.legislation.viewer")
-        || "BOOT-INF/lib/viewer.src.main.jte-jte.jar".equals(entryName);
-  }
-
-  private static void scanLibraryJar(ZipInputStream jar, Set<String> classes) throws IOException {
-    for (ZipEntry entry = jar.getNextEntry(); entry != null; entry = jar.getNextEntry()) {
-      var name = entry.getName();
-      if (name.endsWith(".class") && isApplicationOrTemplateClass(name)) {
-        readClassStrings(jar.readAllBytes(), classes);
-      }
-    }
-  }
-
-  private static void readClassStrings(byte[] bytes, Set<String> classes) {
-    var parsed = ClassFile.of().parse(bytes);
-    for (var entry : parsed.constantPool()) {
-      if (entry instanceof StringEntry literal) {
-        var value = literal.stringValue();
-        classes.add(value);
-        var key = DATA_KEY.matcher(value);
-        while (key.find()) {
-          classes.add(key.group(1));
-        }
-      }
-    }
-  }
-
-  private static void scanResourcesJar(
-      ZipInputStream resources,
-      Properties words,
-      Properties scripts,
-      Set<String> js,
-      Set<String> says)
+  private static void scanClassStrings(
+      PathMatchingResourcePatternResolver resolver,
+      String pattern,
+      String pathSegment,
+      boolean requireSegment,
+      Set<String> classes)
       throws IOException {
-    for (ZipEntry entry = resources.getNextEntry();
-        entry != null;
-        entry = resources.getNextEntry()) {
-      var name = entry.getName();
-      if ("words.properties".equals(name)) {
-        words.load(new InputStreamReader(resources, StandardCharsets.UTF_8));
-      } else if ("scripts.properties".equals(name)) {
-        scripts.load(new InputStreamReader(resources, StandardCharsets.UTF_8));
-      } else if (name.startsWith("static/js/") && name.endsWith(".js")) {
-        var source = new String(resources.readAllBytes(), StandardCharsets.UTF_8);
-        var literal = JS_LITERAL.matcher(source);
-        while (literal.find()) {
-          js.add(literal.group(1) != null ? literal.group(1) : literal.group(2));
-        }
-        var say = JS_SAY.matcher(source);
-        while (say.find()) {
-          says.add(say.group(1) != null ? say.group(1) : say.group(2));
+    for (Resource resource : resolver.getResources(pattern)) {
+      var location = resource.getURL().toExternalForm();
+      if (location.contains("/src/test/")) {
+        continue;
+      }
+      if (requireSegment && !location.contains(pathSegment)) {
+        continue;
+      }
+      try (var in = resource.getInputStream()) {
+        var parsed = ClassFile.of().parse(in.readAllBytes());
+        for (var entry : parsed.constantPool()) {
+          if (entry instanceof StringEntry literal) {
+            classes.add(literal.stringValue());
+          }
         }
       }
     }
+  }
+
+  private static Set<String> readBundleKeys(String resourceName) throws IOException {
+    var bundle = new Properties();
+    try (var reader =
+        new InputStreamReader(
+            new ClassPathResource(resourceName).getInputStream(), StandardCharsets.UTF_8)) {
+      bundle.load(reader);
+    }
+    return new TreeSet<>(bundle.stringPropertyNames());
+  }
+
+  private static Set<String> readJsStrings() throws IOException {
+    var runfile = Objects.requireNonNull(System.getProperty("viewer.js.strings"));
+    var file = Path.of(runfiles().rlocation(runfile)).toFile();
+    return Set.of(JSON.readValue(file, String[].class));
   }
 
   private static Runfiles runfiles() throws IOException {
