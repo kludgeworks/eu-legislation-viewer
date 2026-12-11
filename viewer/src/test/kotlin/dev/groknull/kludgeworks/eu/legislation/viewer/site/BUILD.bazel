@@ -9,6 +9,7 @@ compose_html_library(
         "ComposeHtmlResponseFixtures.kt",
         "KitFixtures.kt",
         "Rendering.kt",
+        "SiteDocumentFixtures.kt",
         "ThemeSwitchFixtures.kt",
         "WordsFixtures.kt",
     ],

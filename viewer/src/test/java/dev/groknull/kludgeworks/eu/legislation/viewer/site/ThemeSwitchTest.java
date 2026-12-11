@@ -2,21 +2,15 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.jsoup.select.NodeFilter.FilterResult.CONTINUE;
-import static org.jsoup.select.NodeFilter.FilterResult.REMOVE;
 
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import java.util.Arrays;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Stream;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
-import org.jsoup.nodes.Node;
-import org.jsoup.nodes.TextNode;
-import org.jsoup.parser.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -25,8 +19,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 
 /** Compares the Compose theme switch with the precompiled JTE template. */
 class ThemeSwitchTest {
-  private static final Set<String> WHITESPACE_SENSITIVE =
-      Set.of("pre", "textarea", "script", "style");
   private static final Words ENGLISH = Words.in(Words.SOURCE);
   private static final String HERE = "/?q=rail&type=regulation";
   private static final TemplateEngine TEMPLATES =
@@ -37,48 +29,7 @@ class ThemeSwitchTest {
   void writesTheSameParsedHtml(Words words, Theme theme) {
     var compose = body(ThemeSwitchFixtures.themeSwitch(words, theme, HERE));
     var jte = body(jte(words, theme));
-    removeIndentation(compose);
-    removeIndentation(jte);
-    // JTE writes self-closing SVG shapes, while Compose writes explicit end tags.
-    for (var element : jte.select("svg.icon > circle, svg.icon > rect, svg.icon > path")) {
-      element.tag().clear(Tag.SeenSelfClose);
-    }
-
-    assertSameTree(compose, jte);
-  }
-
-  /** Removes indentation emitted by the template and omitted by the composable. */
-  private static void removeIndentation(Element root) {
-    root.filter((node, depth) ->
-        node instanceof TextNode text
-                && text.isBlank()
-                && node.parent() instanceof Element parent
-                && !WHITESPACE_SENSITIVE.contains(parent.normalName())
-            ? REMOVE
-            : CONTINUE);
-  }
-
-  private static void assertSameTree(Node actual, Node expected) {
-    assertThat(actual).isExactlyInstanceOf(expected.getClass());
-    if (actual instanceof Element actualElement && expected instanceof Element expectedElement) {
-      var actualTag = actualElement.tag();
-      var expectedTag = expectedElement.tag();
-      assertThat(actualTag.name()).isEqualTo(expectedTag.name());
-      assertThat(actualTag.namespace()).isEqualTo(expectedTag.namespace());
-      assertThat(actualTag.isEmpty()).isEqualTo(expectedTag.isEmpty());
-      assertThat(actualTag.is(Tag.SeenSelfClose)).isEqualTo(expectedTag.is(Tag.SeenSelfClose));
-      // Compose serializes classes() last. Jsoup's Attributes equality ignores attribute order.
-      assertThat(actualElement.attributes()).isEqualTo(expectedElement.attributes());
-    } else {
-      assertThat(actual.outerHtml()).isEqualTo(expected.outerHtml());
-    }
-
-    assertThat(actual.childNodeSize())
-        .as("children of <%s>", actual.nodeName())
-        .isEqualTo(expected.childNodeSize());
-    for (int i = 0; i < actual.childNodeSize(); i++) {
-      assertSameTree(actual.childNode(i), expected.childNode(i));
-    }
+    HtmlParity.assertSameHtml(compose, jte);
   }
 
   @Test
