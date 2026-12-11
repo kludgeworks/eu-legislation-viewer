@@ -466,3 +466,27 @@ java_junit5_test(
         "@maven//:tools_jackson_core_jackson_databind",
     ],
 )
+
+# web/ComposeViewsTest.java
+# The Kotlin views of the comparison's web side with their fixtures: each component has a fixture, and
+# each word of a fixture comes from the bundle
+java_test_suite(
+    name = "compose-views",
+    size = "small",
+    srcs = ["web/ComposeViewsTest.java"],
+    runner = "junit5",
+    runtime_deps = [
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",
+        "//viewer/src/main/resources",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:compose_html_fixture",
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose-views",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)

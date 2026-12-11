@@ -18,3 +18,10 @@ public fun render(
     composeHtmlToString(hydratable = false) {
         CompositionLocalProvider(LocalWords provides words, content = content)
     }
+
+/** Returns the HTML that the content of [section] writes: authored prose, with the [examples]. */
+public fun prose(
+    words: Words,
+    section: ApiDocSection,
+    examples: ApiExamples,
+): String = render(words) { section.content(examples) }

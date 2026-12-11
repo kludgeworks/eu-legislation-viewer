@@ -22,3 +22,9 @@ public fun section(
     val section = apiDocSections.single { it.id == id }
     return render(words) { section.content(examples) }
 }
+
+/** Writes all the sections of the list, in its order. */
+public fun sections(
+    words: Words,
+    examples: ApiExamples,
+): String = render(words) { apiDocSections.forEach { it.content(examples) } }
