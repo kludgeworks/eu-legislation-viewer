@@ -4,6 +4,13 @@ load("//tools/build:defs.bzl", "compose_html_library")
 compose_html_library(
     name = "compose_html_fixture",
     testonly = True,
-    srcs = ["ComposeHtmlFixture.kt"],
+    srcs = [
+        "ComposeHtmlFixture.kt",
+        "Rendering.kt",
+    ],
     visibility = ["//viewer/src/test:__subpackages__"],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
+    ],
 )
