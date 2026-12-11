@@ -276,10 +276,10 @@ http_archive(
 http_archive(
     name = "spring_compose_html",
     build_file = "//tools/build:spring-compose-html.BUILD",
-    sha256 = "ecbe42870a6bb9bb1265d1103f1c307e67b44097f231c14520c08428e5ae48b1",
-    strip_prefix = "spring-compose-html-cc8ae84e2f9a01e1f5dd16da513dde628fbd1c71",
+    sha256 = "22bd1c834f8ea63545ec826b39a2b39da23df22f631336a2bccb176f86302f2f",
+    strip_prefix = "spring-compose-html-395ed0adf57ceb9539af771860bc84020518132b",
     type = "tar.gz",
-    urls = ["https://codeload.github.com/kludgeworks/spring-compose-html/tar.gz/cc8ae84e2f9a01e1f5dd16da513dde628fbd1c71"],
+    urls = ["https://codeload.github.com/kludgeworks/spring-compose-html/tar.gz/395ed0adf57ceb9539af771860bc84020518132b"],
 )
 
 # CDM, the ontology behind Cellar's RDF (Publications Office, CC BY 4.0): what every cdm:, cmr: and
