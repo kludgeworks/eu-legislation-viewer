@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+load("//tools/build:defs.bzl", "compose_html_library")
+
+compose_html_library(
+    name = "compose_html_fixture",
+    testonly = True,
+    srcs = ["ComposeHtmlFixture.kt"],
+    visibility = ["//viewer/src/test:__subpackages__"],
+)
