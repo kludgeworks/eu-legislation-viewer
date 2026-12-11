@@ -33,7 +33,7 @@ public final class Neighbours {
    * @return the tag of the act that last changed the neighbour, or empty if it is as in the
    *     original act
    */
-  @BusinessRule(group = RuleGroup.NEIGHBOURS, name = "last-change-of-a-neighbour")
+  @BusinessRule(group = RuleGroup.NEIGHBOURS, name = "last-change-of-a-neighbour", revision = 2)
   public static Optional<Tag> lastChangeOfANeighbour(
       List<Tag> tags, Map<ActIdentifier, LocalDate> firstIncluded) {
     @Nullable Tag last = null;

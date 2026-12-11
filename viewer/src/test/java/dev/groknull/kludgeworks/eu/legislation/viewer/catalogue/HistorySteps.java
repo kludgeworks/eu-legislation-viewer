@@ -113,14 +113,20 @@ public class HistorySteps {
         .isNotNegative();
   }
 
-  @Then("the text of {day} does not have {place}, {place} or {place}, and they are in {place}")
-  public void heldBy(LocalDate day, Place first, Place second, Place third, Place holder) {
+  @Then("the text of {day} does not have {place}, {place} or {place}")
+  public void doesNotHave(LocalDate day, Place first, Place second, Place third) {
+    var occurrences = TextOccurrences.of(text(day).eIds());
+    for (var place : List.of(first, second, third)) {
+      assertThat(PlaceWords.location(place).in(occurrences)).as(place.words()).isEmpty();
+    }
+  }
+
+  @Then("{place}, {place} and {place} are in {place} of the text of {day}")
+  public void heldBy(Place first, Place second, Place third, Place holder, LocalDate day) {
     var occurrences = TextOccurrences.of(text(day).eIds());
     var held = PlaceWords.location(holder).in(occurrences).orElseThrow().eIds();
     for (var place : List.of(first, second, third)) {
-      var location = PlaceWords.location(place);
-      assertThat(location.in(occurrences)).as(place.words()).isEmpty();
-      assertThat(location.around(occurrences).orElseThrow().eIds())
+      assertThat(PlaceWords.location(place).around(occurrences).orElseThrow().eIds())
           .as(place.words())
           .isEqualTo(held);
     }
@@ -245,10 +251,13 @@ public class HistorySteps {
     assertThat(text(day).title()).contains(act);
   }
 
-  @Then(
-      "the text tags it with {act}, which deleted it, and Cellar names no change of that act there")
+  @Then("the text tags it with {act}, which deleted it")
   public void deletedBy(ActIdentifier act) {
     assertThat(history.deletions()).anyMatch(each -> each.act().equals(act));
+  }
+
+  @Then("Cellar names no change of {act} there")
+  public void namesNoChange(ActIdentifier act) {
     assertThat(history.changes()).noneMatch(each -> each.act().equals(act));
   }
 
@@ -417,9 +426,13 @@ public class HistorySteps {
         .isEqualTo(Set.copyOf(acts));
   }
 
-  @Then("{act} is between the two texts, but none of its amendments count")
-  public void noneOf(ActIdentifier act) {
+  @Then("{act} is between the two texts")
+  public void between(ActIdentifier act) {
     assertThat(the.act().integratedBetween(version(from()), version(to()))).contains(act);
+  }
+
+  @Then("none of the amendments of {act} count")
+  public void noneOf(ActIdentifier act) {
     assertThat(counting()).noneMatch(each -> each.act().equals(act));
   }
 

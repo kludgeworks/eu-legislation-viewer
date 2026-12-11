@@ -216,7 +216,8 @@ Feature: The text and the law on a day
 
     Example: A text that the viewer does not make
       Given the act 2018/1862 as Cellar has it
-      And the viewer makes its texts where the converter has a sample, but not the text of 1 August 2022
+      And the viewer makes its texts where the converter has a sample
+      But the viewer does not make the text of 1 August 2022
       Then 2021/1133 makes no divergence
 
     Example: An act that a version includes
