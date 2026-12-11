@@ -364,8 +364,8 @@ class LegalTextTest {
 
   @Test
   void anElementThatIsNotPortedYetFailsWithItsUnit() {
-    assertThatThrownBy(() -> LegalTextFixtures.legalText(e("deleted", Map.of())))
-        .hasStackTraceContaining("Not ported yet: deleted (unit L1e)");
+    assertThatThrownBy(() -> LegalTextFixtures.legalText(e("diff:del", Map.of())))
+        .hasStackTraceContaining("Not ported yet: diff/del (unit L2b)");
     // Out of a row group, a num is a row
     assertThat(LegalTextFixtures.legalText(e("num", Map.of(), t("1."))))
         .isEqualTo("<span class=\"num\">1.</span>");
@@ -443,11 +443,21 @@ class LegalTextTest {
     assertThat(LegalTextFixtures.notPorted())
         .doesNotContainValue("L1b")
         .doesNotContainValue("L1c")
-        .containsEntry("footnotes/deleted", "L1e")
+        .doesNotContainValue("L1e")
         .containsEntry("diff/del", "L2b")
         .doesNotContainKeys(
-            "table", "td", "rowGroup", "rowGroup/num", "footnote", "footnoteRef", "occurrence");
+            "table",
+            "td",
+            "rowGroup",
+            "rowGroup/num",
+            "footnote",
+            "footnoteRef",
+            "occurrence",
+            "deleted",
+            "footnotes/deleted");
     assertThat(LegalTextFixtures.dispatch("rowGroup", "num")).isEqualTo("composable");
+    assertThat(LegalTextFixtures.dispatch(null, "deleted")).isEqualTo("composable");
+    assertThat(LegalTextFixtures.dispatch("footnotes", "deleted")).isEqualTo("composable");
   }
 
   /**

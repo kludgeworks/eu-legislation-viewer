@@ -90,7 +90,9 @@ class ComposeViewsTest {
               Map.of(),
               e("quote", Map.of(), e("number", Map.of("v", "6000"))),
               e("img", Map.of())),
-          e("figure", Map.of()));
+          e("figure", Map.of()),
+          e("deleted", Map.of("amendingAct", "2024/1", "modification", "deleted"), PARAGRAPH),
+          e("footnotes", Map.of(), e("deleted", Map.of())));
 
   private static Element e(String name, Map<String, String> attributes, Element... children) {
     return new Element(name, attributes, List.of(children), "");
