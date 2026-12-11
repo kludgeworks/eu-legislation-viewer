@@ -2,14 +2,13 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web
 
 import androidx.compose.runtime.Composable
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiAspect
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExampleCard
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExamples
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMember
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMembers
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Mono
 import org.jetbrains.compose.web.dom.A
-import org.jetbrains.compose.web.dom.DDescription
-import org.jetbrains.compose.web.dom.DList
-import org.jetbrains.compose.web.dom.DTerm
-import org.jetbrains.compose.web.dom.H4
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Text
 
@@ -24,18 +23,9 @@ internal fun RootSection(examples: ApiExamples) {
         Mono("/api")
         Text(". It has only links.")
     }
-    H4({ classes("aspect") }) { Text("Links") }
-    RootLinks()
-    P { Text("For example, find an act by its CELEX number:") }
-    ApiExampleCard(examples.of("act/lookup"))
-}
-
-/** Writes the links of the root, each with what it means. */
-@Composable
-private fun RootLinks() {
-    DList({ classes("api-members") }) {
-        DTerm({ classes("name") }) { Text("av:act") }
-        DDescription({ classes("meaning") }) {
+    ApiAspect("Links")
+    ApiMembers {
+        ApiMember("av:act") {
             Text("An ")
             A("#act") { Text("act") }
             Text(", by its CELEX number. A template with one variable, ")
@@ -46,11 +36,7 @@ private fun RootLinks() {
             Mono("12016E/TXT")
             Text(".")
         }
-        DTerm({
-            classes("name")
-            id("act-by-celex")
-        }) { Text("av:act-by-celex") }
-        DDescription({ classes("meaning") }) {
+        ApiMember("av:act-by-celex", id = "act-by-celex") {
             Text("Finds an act by a CELEX number, in the query parameter ")
             Mono("celex")
             Text(
@@ -60,19 +46,14 @@ private fun RootLinks() {
             Mono("02015R1998-20260322")
             Text(".")
         }
-        DTerm({
-            classes("name")
-            id("act-by-eli")
-        }) { Text("av:act-by-eli") }
-        DDescription({ classes("meaning") }) {
+        ApiMember("av:act-by-eli", id = "act-by-eli") {
             Text("Finds an act by its ELI, in the query parameter ")
             Mono("eli")
             Text(". For example, ")
             Mono("reg_impl/2015/1998")
             Text(". The answer redirects to the act.")
         }
-        DTerm({ classes("name") }) { Text("av:search") }
-        DDescription({ classes("meaning") }) {
+        ApiMember("av:search") {
             Text("Finds acts by the words of their title: a ")
             A("#search") { Text("search") }
             Text(". A template with the query parameters ")
@@ -83,7 +64,8 @@ private fun RootLinks() {
             Mono("page")
             Text(".")
         }
-        DTerm({ classes("name") }) { Text("service-doc") }
-        DDescription({ classes("meaning") }) { Text("This page.") }
+        ApiMember("service-doc") { Text("This page.") }
     }
+    P { Text("For example, find an act by its CELEX number:") }
+    ApiExampleCard(examples.of("act/lookup"))
 }

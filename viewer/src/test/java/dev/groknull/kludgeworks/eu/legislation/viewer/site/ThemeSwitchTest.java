@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.jsoup.Jsoup;
-import org.jsoup.nodes.Element;
+import org.jsoup.parser.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -27,9 +27,14 @@ class ThemeSwitchTest {
   @ParameterizedTest
   @MethodSource("choices")
   void writesTheSameParsedHtml(Words words, Theme theme) {
-    var compose = body(ThemeSwitchFixtures.themeSwitch(words, theme, HERE));
-    var jte = body(jte(words, theme));
+    var compose =
+        Jsoup.parseBodyFragment(ThemeSwitchFixtures.themeSwitch(words, theme, HERE)).body();
+    var jte = Jsoup.parseBodyFragment(jte(words, theme)).body();
     HtmlParity.assertSameHtml(compose, jte);
+
+    // Check the Compose spelling of the empty icons for every theme and language.
+    assertThat(compose.select("svg.icon > circle, svg.icon > rect, svg.icon > path"))
+        .noneMatch(shape -> shape.tag().is(Tag.SeenSelfClose));
   }
 
   @Test
@@ -72,11 +77,5 @@ class ThemeSwitchTest {
     var output = new StringOutput();
     TEMPLATES.render("site/theme.jte", Map.of("frame", frame), output);
     return output.toString();
-  }
-
-  private static Element body(String html) {
-    var document = Jsoup.parseBodyFragment(html);
-    document.outputSettings().prettyPrint(false);
-    return document.body();
   }
 }
