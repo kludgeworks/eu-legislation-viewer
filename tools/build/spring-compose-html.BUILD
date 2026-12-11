@@ -25,6 +25,8 @@ kt_jvm_library(
         "@maven//:androidx_compose_runtime_runtime_desktop",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:org_jetbrains_compose_html_eap_html_core_eap_jvm",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_web",
         "@maven//:org_springframework_spring_webmvc",
     ],
 )
