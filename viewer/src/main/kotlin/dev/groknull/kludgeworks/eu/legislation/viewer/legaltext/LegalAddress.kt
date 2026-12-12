@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
 
 /** The schemes that an address of the legal text can have. An address with no scheme stays in the viewer. */
-private val allowedSchemes = setOf("http", "https", "mailto", "ftp", "tel")
+private val allowedSchemes = setOf("http", "https", "mailto", "ftp", "tel", "urn")
 
 /**
  * Returns [address] as the law has it, or the empty string if its scheme is not allowed, such as a

@@ -19,6 +19,8 @@ class LegalAddressTest {
         "mailto:info@example.org",
         "ftp://example.org/f",
         "tel:+3222991111",
+        "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
+        "URN:ISBN:9789279000000",
         "/acts/2015/1998",
         "#note_1",
         "../x",
