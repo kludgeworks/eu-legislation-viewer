@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.build.rules;
 
-import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.List;
@@ -10,7 +9,7 @@ import java.util.function.IntSupplier;
 
 /**
  * Small classes for {@link RuleCallsTest}: each nested class is one case, and the test scans only
- * its classes. {@link Mark} stands for the viewer's mark, and {@link Marks} for its holder.
+ * its classes. {@link Mark} stands for the viewer's mark.
  */
 final class CallFixtures {
   /** The binary name of this class: each case's classes start with it. */
@@ -26,7 +25,6 @@ final class CallFixtures {
 
   /** Marks a method that applies a rule. */
   @Retention(RetentionPolicy.RUNTIME)
-  @Repeatable(Marks.class)
   @interface Mark {
     Group group();
 
@@ -35,13 +33,7 @@ final class CallFixtures {
     int revision() default 1;
   }
 
-  /** Holds the marks of a method that applies more than one rule. */
-  @Retention(RetentionPolicy.RUNTIME)
-  @interface Marks {
-    Mark[] value();
-  }
-
-  /** A rule method calls a rule method with two marks. */
+  /** A rule method calls a rule method of a later revision. */
   static final class Direct {
     private Direct() {}
 
@@ -50,8 +42,7 @@ final class CallFixtures {
       return reached(x) + 1;
     }
 
-    @Mark(group = Group.G, name = "reached")
-    @Mark(group = Group.H, name = "also-reached", revision = 2)
+    @Mark(group = Group.H, name = "reached", revision = 2)
     static int reached(int x) {
       return x * 2;
     }

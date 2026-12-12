@@ -17,9 +17,8 @@ import org.junit.jupiter.api.Test;
  * least one example, each example is in a rule, and no two rules of a feature have one name. It
  * also checks the tie between the rules and the code, both ways: each rule has a method of the
  * viewer that applies it ({@code @BusinessRule}), unless its examples are all known bugs, and each
- * such mark names a rule that a feature has. And it reports each place where a rule's method
- * reaches another rule's method ({@link RuleCalls}), one log line each. It fails on them only if
- * the system property {@value RuleCalls#FAIL} is true.
+ * such mark names a rule that a feature has. And it fails on each place where a rule's method
+ * reaches another rule's method ({@link RuleCalls}), and logs each place on one line.
  */
 @NullMarked
 class RulesCheckTest {
@@ -43,7 +42,7 @@ class RulesCheckTest {
   void eachRuleMethodReachesNoOtherRuleMethod() throws Exception {
     var scan = RuleCalls.report(RulesCheckTest.class.getClassLoader());
 
-    assertThat(RuleCalls.check(scan, RuleCalls.failing())).isEmpty();
+    assertThat(RuleCalls.check(scan)).isEmpty();
   }
 
   private static Path folder() throws java.io.IOException {

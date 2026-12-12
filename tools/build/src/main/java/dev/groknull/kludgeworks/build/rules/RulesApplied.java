@@ -7,8 +7,8 @@ import io.cucumber.messages.types.Tag;
 import java.io.File;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
-import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,14 +44,11 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>A rule's method reaches no other rule's method, directly or through another type. It can only
  * take a function as a parameter. {@link RuleCalls} finds where a method breaks this, from the
- * class files. For now it reports them and does not fail.
+ * class files. Each such place fails the check.
  */
 public final class RulesApplied {
   /** The mark on a method that applies a rule. */
   static final String MARK = "dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule";
-
-  /** The holder of the marks of a method that applies more than one rule. */
-  static final String MARKS = "dev.groknull.kludgeworks.eu.legislation.rules.BusinessRules";
 
   /** The JSON file, next to a run's messages, that gives the methods that apply each rule. */
   public static final String FILE = "rules-applied.json";
@@ -70,13 +67,13 @@ public final class RulesApplied {
   private RulesApplied() {}
 
   /**
-   * A method, a constructor, a constant of an enum or a type that applies a rule.
+   * A method that applies a rule.
    *
    * @param group the rule's group, as the enum names it: {@code WHO_MADE_A_CHANGE}
    * @param name the rule's name in its group: {@code tags-else-cellar}
    * @param revision the revision of the rule that it applies
    * @param type the binary name of the class, for example {@code ...comparison.Attribution}
-   * @param member the name of the method or of the constant, or empty for the type itself
+   * @param member the name of the method
    */
   public record Applied(String group, String name, int revision, String type, String member) {
 
@@ -88,7 +85,7 @@ public final class RulesApplied {
     /** Returns how the wiki names it: the class without its package, and the method. */
     public String method() {
       var simple = type.substring(type.lastIndexOf('.') + 1).replace('$', '.');
-      return member.isEmpty() ? simple : simple + "." + member;
+      return simple + "." + member;
     }
 
     /** Returns the path of its source file, from the root of the sources. */
@@ -134,15 +131,8 @@ public final class RulesApplied {
     for (var name : classes(PACKAGE)) {
       try {
         var type = Class.forName(name, false, loader);
-        marks(type, name, "", applied);
         for (var method : type.getDeclaredMethods()) {
-          marks(method, name, method.getName(), applied);
-        }
-        for (var constructor : type.getDeclaredConstructors()) {
-          marks(constructor, name, "<init>", applied);
-        }
-        for (var field : type.getDeclaredFields()) {
-          marks(field, name, field.getName(), applied);
+          mark(method, name, applied);
         }
       } catch (ClassNotFoundException | LinkageError e) {
         unread.add(name + ": " + e);
@@ -258,17 +248,11 @@ public final class RulesApplied {
     return result;
   }
 
-  /** Adds the marks on {@code element}: one, or the several that their holder has. */
-  private static void marks(
-      AnnotatedElement element, String type, String member, List<Applied> applied) {
-    for (Annotation annotation : element.getDeclaredAnnotations()) {
-      var name = annotation.annotationType().getName();
-      if (name.equals(MARK)) {
-        applied.add(applied(annotation, type, member));
-      } else if (name.equals(MARKS)) {
-        for (var each : (Annotation[]) value(annotation, "value")) {
-          applied.add(applied(each, type, member));
-        }
+  /** Adds the mark on {@code method}, if it has one. */
+  private static void mark(Method method, String type, List<Applied> applied) {
+    for (Annotation annotation : method.getDeclaredAnnotations()) {
+      if (annotation.annotationType().getName().equals(MARK)) {
+        applied.add(applied(annotation, type, method.getName()));
       }
     }
   }

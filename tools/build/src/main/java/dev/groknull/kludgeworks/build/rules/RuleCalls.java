@@ -44,18 +44,13 @@ import org.jspecify.annotations.Nullable;
  *       parameter goes nowhere: that is the exception.
  * </ul>
  *
- * <p>A mark on a constructor marks that constructor. A mark on a type marks each method that the
- * type declares, as one unit. A mark on a field marks no method. A call inside one unit is not a
- * finding.
+ * <p>The scan knows only a mark on a method. A call from a rule method to itself is not a finding.
  *
  * <p>A finding is a call from a rule method to another rule method (direct), or to a method without
  * a mark that reaches one (indirect). An indirect finding gives one shortest path, which stops at
- * the first rule method. The check fails on findings only if {@value #FAIL} is {@code true}.
+ * the first rule method. Each finding fails the check.
  */
 public final class RuleCalls {
-  /** The system property that makes the findings fail the check. It is {@code false} if not set. */
-  public static final String FAIL = "rules.calls.fail";
-
   private static final System.Logger LOG = System.getLogger(RuleCalls.class.getName());
 
   private static final String METAFACTORY = "Ljava/lang/invoke/LambdaMetafactory;";
@@ -65,23 +60,21 @@ public final class RuleCalls {
   /**
    * A call from a rule method that reaches another rule method.
    *
-   * @param caller the marks of the method that calls
+   * @param caller the mark of the method that calls
    * @param callerMethod the method that calls, as {@code Class.method}
    * @param direct whether the called method has a mark itself
-   * @param reached the marks of the rule method that the call reaches
+   * @param reached the mark of the rule method that the call reaches
    * @param reachedMethod the rule method that the call reaches
    * @param path the methods from the caller to the reached method, both included
    */
   public record Call(
-      List<RulesApplied.Applied> caller,
+      RulesApplied.Applied caller,
       String callerMethod,
       boolean direct,
-      List<RulesApplied.Applied> reached,
+      RulesApplied.Applied reached,
       String reachedMethod,
       List<String> path) {
     public Call {
-      caller = List.copyOf(caller);
-      reached = List.copyOf(reached);
       path = List.copyOf(path);
     }
 
@@ -92,11 +85,11 @@ public final class RuleCalls {
 
     /** Returns the finding as one line for a person. */
     public String describe() {
-      return rules(caller)
+      return caller.rule()
           + " ("
           + callerMethod
           + ") reaches "
-          + rules(reached)
+          + reached.rule()
           + " ("
           + reachedMethod
           + "), "
@@ -141,30 +134,21 @@ public final class RuleCalls {
 
   /** Scans the classes of the viewer that {@code loader} has. */
   public static Scan scan(ClassLoader loader) {
-    return scan(loader, RulesApplied.PACKAGE, RulesApplied.MARK, RulesApplied.MARKS);
+    return scan(loader, RulesApplied.PACKAGE, RulesApplied.MARK);
   }
 
   /**
-   * Scans the classes whose binary names start with {@code prefix}, and reads the marks {@code
-   * mark} and their holder {@code marks}, by their binary names.
+   * Scans the classes whose binary names start with {@code prefix}, and reads the mark {@code
+   * mark}, by its binary name.
    */
-  static Scan scan(ClassLoader loader, String prefix, String mark, String marks) {
-    return new Graph(descriptor(mark), descriptor(marks)).read(loader, prefix).calls();
-  }
-
-  /** Returns whether the findings fail the check: the system property {@value #FAIL}. */
-  public static boolean failing() {
-    return Boolean.parseBoolean(System.getProperty(FAIL, "false"));
+  static Scan scan(ClassLoader loader, String prefix, String mark) {
+    return new Graph(descriptor(mark)).read(loader, prefix).calls();
   }
 
   /**
-   * Returns the errors of a scan: none if {@code failing} is false, else one for each finding and
-   * for each class that it could not read.
+   * Returns the errors of a scan: one for each finding and for each class that it could not read.
    */
-  public static List<String> check(Scan scan, boolean failing) {
-    if (!failing) {
-      return List.of();
-    }
+  public static List<String> check(Scan scan) {
     var errors = new ArrayList<String>();
     scan.unread().forEach(each -> errors.add("could not read " + each));
     scan.calls().forEach(each -> errors.add(each.describe()));
@@ -182,10 +166,6 @@ public final class RuleCalls {
   static void log(Scan scan) {
     LOG.log(System.Logger.Level.INFO, scan.summary());
     scan.calls().forEach(each -> LOG.log(System.Logger.Level.INFO, each.describe()));
-  }
-
-  private static String rules(List<RulesApplied.Applied> applied) {
-    return String.join(",", applied.stream().map(RulesApplied.Applied::rule).toList());
   }
 
   private static String descriptor(String binaryName) {
@@ -215,24 +195,18 @@ public final class RuleCalls {
   /** A type of the scan: its supertypes, and the methods that it declares, by signature. */
   private record Type(String name, List<String> supertypes, Map<String, Method> declared) {}
 
-  /**
-   * The graph of calls between the methods of the scanned classes. The unit of a marked method is
-   * the method, or the type if the mark is on the type.
-   */
+  /** The graph of calls between the methods of the scanned classes. */
   private static final class Graph {
     private final String mark;
-    private final String marks;
     private final Map<String, Type> types = new TreeMap<>();
     private final Map<String, Set<String>> subtypes = new HashMap<>();
     private final Map<Method, List<Site>> sites = new LinkedHashMap<>();
     private final Map<Method, Set<Method>> edges = new HashMap<>();
-    private final Map<Method, List<RulesApplied.Applied>> marked = new LinkedHashMap<>();
-    private final Map<Method, String> units = new HashMap<>();
+    private final Map<Method, RulesApplied.Applied> marked = new LinkedHashMap<>();
     private final List<String> unread = new ArrayList<>();
 
-    Graph(String mark, String marks) {
+    Graph(String mark) {
       this.mark = mark;
-      this.marks = marks;
     }
 
     Graph read(ClassLoader loader, String prefix) {
@@ -263,28 +237,14 @@ public final class RuleCalls {
       model.interfaces().forEach(each -> supertypes.add(each.asInternalName()));
       supertypes.forEach(each -> subtypes.computeIfAbsent(each, key -> new HashSet<>()).add(name));
       var declared = new LinkedHashMap<String, Method>();
-      var typeMarks =
-          model
-              .findAttribute(Attributes.runtimeVisibleAnnotations())
-              .map(each -> marks(each.annotations(), name, ""))
-              .orElseGet(List::of);
       for (var method : model.methods()) {
         var each =
             new Method(name, method.methodName().stringValue(), method.methodType().stringValue());
         declared.put(each.signature(), each);
-        var own =
-            method
-                .findAttribute(Attributes.runtimeVisibleAnnotations())
-                .map(attribute -> marks(attribute.annotations(), name, each.name()))
-                .orElseGet(List::of);
-        if (!own.isEmpty()) {
-          marked.computeIfAbsent(each, key -> new ArrayList<>()).addAll(own);
-          units.put(each, each.owner() + "." + each.signature());
-        }
-        if (!typeMarks.isEmpty()) {
-          marked.computeIfAbsent(each, key -> new ArrayList<>()).addAll(typeMarks);
-          units.put(each, name);
-        }
+        method
+            .findAttribute(Attributes.runtimeVisibleAnnotations())
+            .flatMap(attribute -> mark(attribute.annotations(), name, each.name()))
+            .ifPresent(found -> marked.put(each, found));
         var calls = new ArrayList<Site>();
         method.code().ifPresent(code -> code.forEach(element -> site(element, calls)));
         sites.put(each, calls);
@@ -334,27 +294,13 @@ public final class RuleCalls {
               target.lookupDescriptor()));
     }
 
-    /** Returns the marks in {@code annotations}: one, or those that their holder has. */
-    private List<RulesApplied.Applied> marks(
+    /** Returns the mark in {@code annotations}, if they have it. */
+    private Optional<RulesApplied.Applied> mark(
         List<java.lang.classfile.Annotation> annotations, String type, String member) {
-      var found = new ArrayList<RulesApplied.Applied>();
-      for (var annotation : annotations) {
-        var name = annotation.classSymbol().descriptorString();
-        if (name.equals(mark)) {
-          found.add(applied(annotation, type, member));
-        } else if (name.equals(marks)) {
-          for (var element : annotation.elements()) {
-            if (element.value() instanceof AnnotationValue.OfArray array) {
-              for (var each : array.values()) {
-                if (each instanceof AnnotationValue.OfAnnotation nested) {
-                  found.add(applied(nested.annotation(), type, member));
-                }
-              }
-            }
-          }
-        }
-      }
-      return found;
+      return annotations.stream()
+          .filter(annotation -> annotation.classSymbol().descriptorString().equals(mark))
+          .findFirst()
+          .map(annotation -> applied(annotation, type, member));
     }
 
     private static RulesApplied.Applied applied(
@@ -428,12 +374,11 @@ public final class RuleCalls {
       for (var each : marked.entrySet()) {
         var caller = each.getKey();
         var shownCaller = caller.show();
-        var unit = Objects.requireNonNull(units.get(caller));
         for (var callee : edges.getOrDefault(caller, Set.of())) {
-          if (unit.equals(units.get(callee))) {
+          if (callee.equals(caller)) {
             continue;
           }
-          var path = path(callee, unit);
+          var path = path(callee, caller);
           if (path.isEmpty()) {
             continue;
           }
@@ -454,10 +399,10 @@ public final class RuleCalls {
     }
 
     /**
-     * Returns a shortest path from {@code start} to a marked method that is not of {@code unit}, or
-     * an empty path if it reaches none. The path does not go through {@code unit}.
+     * Returns a shortest path from {@code start} to a marked method that is not {@code caller}, or
+     * an empty path if it reaches none. The path does not go through {@code caller}.
      */
-    private List<Method> path(Method start, String unit) {
+    private List<Method> path(Method start, Method caller) {
       var from = new HashMap<Method, Method>();
       var queue = new ArrayDeque<Method>(List.of(start));
       var seen = new HashSet<Method>(List.of(start));
@@ -471,7 +416,7 @@ public final class RuleCalls {
           return path;
         }
         for (var next : edges.getOrDefault(method, Set.of())) {
-          if (!unit.equals(units.get(next)) && seen.add(next)) {
+          if (!next.equals(caller) && seen.add(next)) {
             from.put(next, method);
             queue.addLast(next);
           }

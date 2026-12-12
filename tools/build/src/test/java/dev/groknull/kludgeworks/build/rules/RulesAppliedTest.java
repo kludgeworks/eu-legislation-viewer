@@ -47,7 +47,7 @@ class RulesAppliedTest {
                 new RulesApplied.Applied(
                     WHO, "amendments-around-and-in-an-occurrence", 1, ATTRIBUTION, "amendmentsOf"),
                 new RulesApplied.Applied(WHO, "tags-else-cellar", 1, ATTRIBUTION, "of"),
-                new RulesApplied.Applied(WHO, "no-such-rule", 1, ATTRIBUTION + "$Step", "")),
+                new RulesApplied.Applied(WHO, "no-such-rule", 1, ATTRIBUTION + "$Step", "of")),
             List.of());
 
     assertThat(RulesApplied.check(documents, scan))
@@ -57,7 +57,7 @@ class RulesAppliedTest {
                 + " \"a-corrigendum-corrects\") on the method that does",
             "tags-else-cellar is revision 2, but Attribution.of applies revision 1: the rule"
                 + " changed meaning: check Attribution.of against it and set revision = 2",
-            "@BusinessRule names WHO_MADE_A_CHANGE/no-such-rule on Attribution.Step, but no"
+            "@BusinessRule names WHO_MADE_A_CHANGE/no-such-rule on Attribution.Step.of, but no"
                 + " feature has that rule");
   }
 
@@ -69,12 +69,12 @@ class RulesAppliedTest {
             new RulesApplied.Applied(
                 WHO, "amendments-around-and-in-an-occurrence", 1, ATTRIBUTION, "amendmentsOf"),
             new RulesApplied.Applied(
-                "THE_CHANGES_OF_ONE_ACT", "one-act-is-one-step", 3, ATTRIBUTION + "$Step", ""));
+                "THE_CHANGES_OF_ONE_ACT", "one-act-is-one-step", 3, ATTRIBUTION + "$Step", "of"));
 
     RulesApplied.write(file, applied);
 
     assertThat(RulesApplied.read(file)).isEqualTo(applied);
-    assertThat(applied.get(1).method()).isEqualTo("Attribution.Step");
+    assertThat(applied.get(1).method()).isEqualTo("Attribution.Step.of");
     assertThat(applied.get(1).rule()).isEqualTo("THE_CHANGES_OF_ONE_ACT/one-act-is-one-step");
     assertThat(applied.get(1).source())
         .isEqualTo("dev/groknull/kludgeworks/eu/legislation/viewer/comparison/Attribution.java");

@@ -56,4 +56,5 @@ does not state the rule again.
   rule. It decides nothing about the law.
 - If no act from the corpus uses a branch, remove the branch.
 
-`RulesCheckTest` checks the marks, the names and the calls between rule methods.
+`RulesCheckTest` checks the marks, the names and the calls between rule methods. The build fails if
+a rule method calls a different rule method, directly or through other code.

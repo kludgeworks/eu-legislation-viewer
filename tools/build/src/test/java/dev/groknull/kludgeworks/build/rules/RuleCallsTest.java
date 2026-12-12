@@ -17,20 +17,18 @@ class RuleCallsTest {
   private static final Logger LOGGER = Logger.getLogger(RuleCalls.class.getName());
 
   @Test
-  void findsADirectCallAndGivesEachMarkOfTheReachedMethod() {
+  void findsADirectCallAndGivesTheMarkOfTheReachedMethod() {
     var scan = scan("Direct");
 
     assertThat(scan.calls())
         .extracting(RuleCalls.Call::describe)
         .containsExactly(
-            "G/caller (CallFixtures.Direct.caller) reaches G/reached,H/also-reached"
+            "G/caller (CallFixtures.Direct.caller) reaches H/reached"
                 + " (CallFixtures.Direct.reached), direct: CallFixtures.Direct.caller ->"
                 + " CallFixtures.Direct.reached");
     assertThat(scan.direct()).isEqualTo(1);
     assertThat(scan.indirect()).isZero();
-    assertThat(scan.calls().getFirst().reached())
-        .extracting(RulesApplied.Applied::revision)
-        .containsExactly(1, 2);
+    assertThat(scan.calls().getFirst().reached().revision()).isEqualTo(2);
   }
 
   @Test
@@ -89,12 +87,11 @@ class RuleCallsTest {
   }
 
   @Test
-  void failsOnTheFindingsOnlyWhenSwitchedOn() {
+  void givesOneErrorForEachFinding() {
     var scan = scan("Direct");
 
-    assertThat(RuleCalls.failing()).isFalse();
-    assertThat(RuleCalls.check(scan, false)).isEmpty();
-    assertThat(RuleCalls.check(scan, true)).containsExactly(scan.calls().getFirst().describe());
+    assertThat(RuleCalls.check(scan)).containsExactly(scan.calls().getFirst().describe());
+    assertThat(RuleCalls.check(scan("Alone"))).isEmpty();
   }
 
   @Test
@@ -131,10 +128,7 @@ class RuleCallsTest {
   private static RuleCalls.Scan scan(String fixture) {
     var scan =
         RuleCalls.scan(
-            RuleCallsTest.class.getClassLoader(),
-            FIXTURES + "$" + fixture,
-            FIXTURES + "$Mark",
-            FIXTURES + "$Marks");
+            RuleCallsTest.class.getClassLoader(), FIXTURES + "$" + fixture, FIXTURES + "$Mark");
     assertThat(scan.unread()).isEmpty();
     return scan;
   }
