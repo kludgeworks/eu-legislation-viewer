@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
@@ -32,11 +33,10 @@ public final class SampleTexts {
       LegalTexts.samples()
           .filter(sample -> sample.endsWith(file))
           .findFirst()
-          .ifPresent(sample ->
-              texts.put(
-                  version,
-                  TextTags.of(
-                      Outlines.of(Decoder.element(Encoder.encode(LegalTexts.sample(sample)))))));
+          .ifPresent(sample -> {
+            var text = Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
+            texts.put(version, TextTags.of(Outlines.of(text).eIds(), Tagging.of(text)));
+          });
     }
     return texts;
   }

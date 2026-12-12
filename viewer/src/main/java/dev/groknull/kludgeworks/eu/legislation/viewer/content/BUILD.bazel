@@ -108,9 +108,9 @@ exports_files(
 )
 
 # The version of the outline rules, model.OutlinesVersion: the SHA-256 of Outlines, of the wording
-# of its titles (RunningText) and of the reading of the tags that an outline holds (Tagging, Tag,
-# Modification), so that a change to them outlines the kept texts again, the first time each is
-# outlined, with no migration and nothing to remember to change
+# of its titles (RunningText) and of the reading of the tags that the store keeps with an outline
+# (Tagging, Tag, Modification), so that a change to them outlines the kept texts again, with their
+# tags, the first time each is outlined, with no migration and nothing to remember to change
 genrule(
     name = "outlines_version",
     srcs = [

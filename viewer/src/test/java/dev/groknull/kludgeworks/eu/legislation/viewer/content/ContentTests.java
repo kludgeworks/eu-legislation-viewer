@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.stream.Stream;
@@ -141,10 +142,12 @@ class ContentTests {
   }
 
   @Test
-  void keepsTheTagsOfTheTextInTheOutline() {
-    var id = content.store(CELEX, Language.ENG, "test", LegalTexts.sample(SAMPLE));
+  void keepsTheTagsOfTheTextWhenItStoresIt() {
+    var text = LegalTexts.sample(SAMPLE);
+    var id = content.store(CELEX, Language.ENG, "test", text);
 
-    var tags = content.outline(id).orElseThrow().tags();
+    var tags = content.tags(id).orElseThrow();
+    assertThat(tags).isEqualTo(Tagging.of(LegalTexts.element(text)));
     assertThat(tags.occurrences())
         .hasSize(435)
         .containsEntry(
@@ -156,6 +159,60 @@ class ContentTests {
     assertThat(tags.deletedOccurrences())
         .containsEntry(
             "anx/pnt_6.1.3", List.of(new Tag("32019R0103", Modification.DELETED, Tag.On.WHOLE)));
+  }
+
+  @Test
+  void keepsTheOutlineAndTheTagsAsOneJsonObject() {
+    var id = content.store(CELEX, Language.ENG, "test", LegalTexts.sample(SAMPLE));
+
+    assertThat(
+            jdbc.sql("select jsonb_object_keys(outline) from text where id = ?")
+                .param(id.value())
+                .query(String.class)
+                .list())
+        .containsExactlyInAnyOrder("rules", "entries", "eIds", "tags");
+  }
+
+  @Test
+  void readsTheOutlineAndTheTagsOfAnOutlineKeptAsOneJsonObject() {
+    // A language that no other test stores, so that no outline of it is cached
+    var id = content.store(CELEX, Language.DEU, "test", LegalTexts.sample(SAMPLE));
+    jdbc.sql(
+            """
+            update text set outline = jsonb_build_object(
+              'rules', ?,
+              'entries', '[{"eId": "art_1", "kind": "article", "num": "Article 1",
+                "heading": "Objectives", "entries": []}]'::jsonb,
+              'eIds', '["art_1", "anx/pnt_6.1.3"]'::jsonb,
+              'tags', '{"occurrences": {"art_1": [{"act": "32017R0815",
+                  "modification": "REPLACED", "on": "WHOLE"}]},
+                "deletedOccurrences": {"anx/pnt_6.1.3": [{"act": "32019R0103",
+                  "modification": "DELETED", "on": "WHOLE"}]},
+                "title": [], "elsewhere": [],
+                "fromAround": {"art_1/pnt_a": {"tags": [{"act": "32017R0815",
+                  "modification": "REPLACED", "on": "WHOLE"}], "takenFrom": "art_1"}}}'::jsonb)
+            where id = ?
+            """)
+        .param(OutlinesVersion.value())
+        .param(id.value())
+        .update();
+
+    assertThat(content.outline(id))
+        .contains(
+            new Outline(
+                List.of(new Entry("art_1", "article", "Article 1", "Objectives", List.of())),
+                List.of("art_1", "anx/pnt_6.1.3")));
+    var replaced = new Tag("32017R0815", Modification.REPLACED, Tag.On.WHOLE);
+    assertThat(content.tags(id))
+        .contains(
+            new Tagging(
+                Map.of("art_1", List.of(replaced)),
+                Map.of(
+                    "anx/pnt_6.1.3",
+                    List.of(new Tag("32019R0103", Modification.DELETED, Tag.On.WHOLE))),
+                List.of(),
+                List.of(),
+                Map.of("art_1/pnt_a", new Tagging.TagsOf(List.of(replaced), "art_1"))));
   }
 
   @Test

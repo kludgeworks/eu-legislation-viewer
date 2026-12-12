@@ -9,10 +9,13 @@ import static org.jooq.impl.DSL.val;
 
 import com.github.luben.zstd.Zstd;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.TextStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -31,6 +34,9 @@ import tools.jackson.databind.node.ObjectNode;
  *       unique.
  *   <li>It compresses the JSON of each text with zstd. Postgres can compress only with pglz or lz4,
  *       which take about 60% more space.
+ *   <li>It keeps the outline and the tags of a text in the column {@code outline}, as one JSON
+ *       object: the members {@code entries} and {@code eIds} of the outline, the member {@code
+ *       tags}, and the member {@code rules}.
  * </ul>
  */
 @Repository
@@ -44,6 +50,9 @@ class JooqTextStore implements TextStore {
    * outline kept before it had this member has none.
    */
   private static final String RULES = "rules";
+
+  /** The member of an outline's JSON that holds the tags of the text. */
+  private static final String TAGS = "tags";
 
   private final DSLContext db;
   private final JsonMapper json;
@@ -86,7 +95,7 @@ class JooqTextStore implements TextStore {
       Language language,
       String converter,
       byte[] digest,
-      Outline outline,
+      Outlined outlined,
       String rules,
       byte[] json) {
     var body = Zstd.compress(json, LEVEL);
@@ -97,7 +106,7 @@ class JooqTextStore implements TextStore {
             .set(TEXT.DIGEST, digest)
             .set(TEXT.CONVERTER, converter)
             .set(TEXT.STORED_AT, currentInstant())
-            .set(TEXT.OUTLINE, outline(outline, rules))
+            .set(TEXT.OUTLINE, outline(outlined, rules))
             .set(TEXT.BODY, body)
             .returning(TEXT.ID)
             .fetchSingle(TEXT.ID);
@@ -128,26 +137,37 @@ class JooqTextStore implements TextStore {
   /**
    * {@inheritDoc}
    *
-   * <p>The version of the rules is the member {@code rules} of the outline's JSON.
+   * <p>The version of the rules is the member {@code rules} of the outline's JSON, and the tags are
+   * its member {@code tags}.
    */
   @Override
-  public Optional<Outline> outline(TextId text, String rules) {
+  public Optional<Outlined> outline(TextId text, String rules) {
     return db.select(TEXT.OUTLINE)
         .from(TEXT)
         .where(TEXT.ID.eq(text))
         .fetchOptional(row -> json.readTree(row.value1().data()))
         .filter(tree -> tree.has(RULES) && rules.equals(tree.get(RULES).asString()))
-        .map(tree -> json.treeToValue(((ObjectNode) tree).without(RULES), Outline.class));
+        .map(tree -> {
+          // Read the tags first: without removes the members from the tree itself
+          var tags = json.treeToValue(tree.get(TAGS), Tagging.class);
+          return new Outlined(
+              json.treeToValue(((ObjectNode) tree).without(List.of(RULES, TAGS)), Outline.class),
+              tags);
+        });
   }
 
   @Override
-  public void outline(TextId text, Outline outline, String rules) {
-    db.update(TEXT).set(TEXT.OUTLINE, outline(outline, rules)).where(TEXT.ID.eq(text)).execute();
+  public void outline(TextId text, Outlined outlined, String rules) {
+    db.update(TEXT).set(TEXT.OUTLINE, outline(outlined, rules)).where(TEXT.ID.eq(text)).execute();
   }
 
-  /** Returns the JSON of {@code outline}, with the version of the {@code rules} that made it. */
-  private JSONB outline(Outline outline, String rules) {
-    ObjectNode tree = json.valueToTree(outline);
+  /**
+   * Returns the JSON of the outline and the tags of {@code outlined}, with the version of the
+   * {@code rules} that made them.
+   */
+  private JSONB outline(Outlined outlined, String rules) {
+    ObjectNode tree = json.valueToTree(outlined.outline());
+    tree.set(TAGS, json.valueToTree(outlined.tags()));
     tree.put(RULES, rules);
     return JSONB.valueOf(json.writeValueAsString(tree));
   }

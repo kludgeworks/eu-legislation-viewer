@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,8 +60,15 @@ class AttributionService implements Attributions {
     }
     var before = content.outline(earlier.text()).orElseGet(Outline::empty);
     var outline = content.outline(later.text()).orElseGet(Outline::empty);
-    var laterTags = TextTags.of(outline);
-    var amended = act.amended(from, to, TextTags.of(before), laterTags, language);
+    var laterTags =
+        TextTags.of(outline.eIds(), content.tags(later.text()).orElseGet(Tagging::none));
+    var amended =
+        act.amended(
+            from,
+            to,
+            TextTags.of(before.eIds(), content.tags(earlier.text()).orElseGet(Tagging::none)),
+            laterTags,
+            language);
     var anyTables = comparison.get().differences().stream().anyMatch(d -> !d.tables().isEmpty());
     var tableSteps =
         anyTables

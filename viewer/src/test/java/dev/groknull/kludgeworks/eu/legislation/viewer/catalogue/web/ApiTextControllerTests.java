@@ -17,7 +17,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
@@ -98,8 +97,7 @@ class ApiTextControllerTests {
                             List.of(
                                 new Outline.Entry(
                                     "anx/pnt_1", "level", "1.", "AIRPORT SECURITY", List.of())))),
-                    List.of("anx", "anx/pnt_1"),
-                    Tagging.none())));
+                    List.of("anx", "anx/pnt_1"))));
   }
 
   @Test
