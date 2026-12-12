@@ -81843,10 +81843,7 @@
                <t v="Notwithstanding point NCO.SPEC.160, parachutists may carry smoke trail devices and exit the aircraft for the purpose of parachute display over congested areas of cities, towns or settlements or over an open-air assembly of persons, provided those devices are manufactured for that purpose."/>
             </p>
          </occurrence>
-         <occurrence eId="anx_VII/level_1/level_SUBPART-E/level_SECTION-5"
-                     kind="level"
-                     depth="3"
-                     rank="4">
+         <occurrence eId="anx_VII/level_SECTION-5" kind="level" depth="3" rank="4">
             <tag amendingAct="32014R0379"
                  modification="inserted"
                  location="AR:1;PT:8 .AND. AX:I;PT:7;PT:n"

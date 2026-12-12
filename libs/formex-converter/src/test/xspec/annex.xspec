@@ -405,6 +405,42 @@
               test="empty($x:result//*:occurrence[not(ancestor::*:deleted)][@eId = ('anx/pnt_3', 'anx/pnt_3.2')])"/>
   </x:scenario>
 
+  <x:scenario label="A deleted point 3 in ANNEX I and a live point 3 in ANNEX II">
+    <x:context xmlns="">
+      <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
+        <INFO.CONSLEG CONSLEG.REF="1990R2676" START.DATE="20090801" END.DATE="99999999"/>
+        <CONS.DOC><BIB.INSTANCE><LG.DOC>EN</LG.DOC></BIB.INSTANCE><ENACTING.TERMS/>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX I</P></TI></TITLE><CONTENTS><GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>5.</NO.P><TXT>five</TXT></NP></TI></TITLE><P>five</P><?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>deleted</TXT></NP></TI></TITLE><P>deleted</P></GR.SEQ><?CLG.MDFC ID="C1" IDREF="O1"?></GR.SEQ></CONTENTS></CONS.ANNEX>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX II</P></TI></TITLE><CONTENTS><GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>6.</NO.P><TXT>six</TXT></NP></TI></TITLE><P>six</P><GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>live</TXT></NP></TI></TITLE><P>live</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX>
+        </CONS.DOC>
+      </CONS.ACT>
+    </x:context>
+    <x:expect label="the deleted point 3 has the eId of ANNEX I"
+              test="$x:result//*:deleted//*:occurrence/@eId = 'anx_I/pnt_3'"/>
+    <x:expect label="the live point 3 of ANNEX II hangs off its annex: a deleted level holds its number against its own annex only"
+              test="$x:result//*:occurrence[not(ancestor::*:deleted)]/@eId = 'anx_II/pnt_3'"/>
+    <x:expect label="no live level has the eId of the deleted point"
+              test="empty($x:result//*:occurrence[not(ancestor::*:deleted)][@eId = 'anx_I/pnt_3'])"/>
+  </x:scenario>
+
+  <x:scenario label="A deleted point 3 and a live point 3, each under an unlabelled level, in two fragments of one annex">
+    <x:context xmlns="">
+      <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
+        <INFO.CONSLEG CONSLEG.REF="1990R2676" START.DATE="20090801" END.DATE="99999999"/>
+        <CONS.DOC><BIB.INSTANCE><LG.DOC>EN</LG.DOC></BIB.INSTANCE><ENACTING.TERMS/>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX</P></TI></TITLE><CONTENTS><GR.SEQ LEVEL="1"><P>wrapper</P><?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>deleted</TXT></NP></TI></TITLE><P>deleted</P></GR.SEQ><?CLG.MDFC ID="C1" IDREF="O1"?></GR.SEQ></CONTENTS></CONS.ANNEX>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX</P></TI></TITLE><CONTENTS><GR.SEQ LEVEL="1"><P>wrapper</P><GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>live</TXT></NP></TI></TITLE><P>live</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX>
+        </CONS.DOC>
+      </CONS.ACT>
+    </x:context>
+    <x:expect label="the fragments are one annex, and its unlabelled levels are numbered through them"
+              test="$x:result//*:occurrence[@kind = 'level'][not(*:num)]/@eId = ('anx/level_1', 'anx/level_2')"/>
+    <x:expect label="the deleted point 3 hangs off the annex"
+              test="$x:result//*:deleted//*:occurrence/@eId = 'anx/pnt_3'"/>
+    <x:expect label="the live point 3 stands in the second level, as it does with the two levels in one fragment"
+              test="$x:result//*:occurrence[not(ancestor::*:deleted)]/@eId = 'anx/level_2/pnt_3'"/>
+  </x:scenario>
+
   <x:scenario label="A level whose subtitle is a numbered line (02017R1509: II.A9. Goods)">
     <x:context xmlns="">
       <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">

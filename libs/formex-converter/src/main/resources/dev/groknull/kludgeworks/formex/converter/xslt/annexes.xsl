@@ -181,7 +181,7 @@
               <xsl:with-param name="ctx" as="xs:string*" select="($ctx, f:ids(($m, $own)))" tunnel="yes"/>
               <xsl:with-param name="pending" as="processing-instruction()*" select="$own" tunnel="yes"/>
               <xsl:with-param name="base" as="xs:string?" select="$eid" tunnel="yes"/>
-              <xsl:with-param name="levels" as="map(*)" select="map{'base': $eid, 'offset': count($parts[position() lt $i]/CONTENTS/GR.SEQ[f:level-label(.) = '']), 'earlier': ($parts[position() lt $i] ! root(.)) except root(.), 'ctx': ($ctx, f:ids($m))}" tunnel="yes"/>
+              <xsl:with-param name="levels" as="map(*)" select="map{'base': $eid, 'offset': f:fragment-offset($parts[position() lt $i]), 'earlier': ($parts[position() lt $i] ! root(.)) except root(.), 'ctx': ($ctx, f:ids($m))}" tunnel="yes"/>
               <xsl:with-param name="annexFragments" as="element()*" select="$parts" tunnel="yes"/>
               <!-- unnumbered top levels are numbered through all fragments -->
             </xsl:call-template>
@@ -370,22 +370,56 @@
                                            or self::CONS.DOC.GEN[parent::CONS.DOC.GEN or @TYPE = 'ANNEX']][1]"/>
   </xsl:function>
 
+  <!-- the unlabelled top levels of the fragments before a level's own, which number the unlabelled
+       top levels (level_2) through all the fragments of an annex -->
+  <xsl:function name="f:fragment-offset" as="xs:integer">
+    <xsl:param name="earlier" as="element()*"/>
+    <xsl:sequence select="count($earlier/CONTENTS/GR.SEQ[f:level-label(.) = ''])"/>
+  </xsl:function>
+
+  <!-- the outermost consolidated annex (CONS.ANNEX) that holds a level; one of the fragments of its annex -->
+  <xsl:function name="f:top-annex" as="element(CONS.ANNEX)?">
+    <xsl:param name="seq" as="element(GR.SEQ)"/>
+    <xsl:sequence select="f:level-scope($seq)[self::CONS.ANNEX]/ancestor-or-self::CONS.ANNEX[last()]"/>
+  </xsl:function>
+
+  <!-- the fragments that are one annex with this one, in order -->
+  <xsl:function name="f:annex-fragments" as="element(CONS.ANNEX)+" cache="yes">
+    <xsl:param name="annex" as="element(CONS.ANNEX)"/>
+    <xsl:sequence select="f:annex-groups($annex/../CONS.ANNEX)[some $m in ?* satisfies $m is $annex] ! ?*"/>
+  </xsl:function>
+
   <!-- where a level stands: the labels of the levels around it, outermost first, a level without a
-       label by its position (level_2) -->
+       label by its position in its annex (level_2), counted through the fragments as its eId is -->
   <xsl:function name="f:level-place" as="xs:string">
     <xsl:param name="seq" as="element(GR.SEQ)"/>
-    <xsl:sequence select="string-join($seq/ancestor::GR.SEQ ! (f:level-label(.)[. != ''], 'level_' || f:level-ordinal(.))[1], '/')"/>
+    <xsl:variable name="top" as="element(CONS.ANNEX)?" select="f:top-annex($seq)"/>
+    <xsl:sequence select="string-join($seq/ancestor::GR.SEQ !
+        (f:level-label(.)[. != ''],
+         'level_' || (f:level-ordinal(.) + (if (empty(ancestor::GR.SEQ) and exists($top)) then f:fragment-offset(f:annex-fragments($top)[. &lt;&lt; $top]) else 0)))[1], '/')"/>
+  </xsl:function>
+
+  <!-- whether two levels are in one annex, its fragments counted as one; a level that is not in a
+       consolidated annex is not tied to one -->
+  <xsl:function name="f:same-annex" as="xs:boolean">
+    <xsl:param name="level" as="element(GR.SEQ)"/>
+    <xsl:param name="against" as="element(GR.SEQ)"/>
+    <xsl:variable name="a" as="element(CONS.ANNEX)?" select="f:top-annex($level)"/>
+    <xsl:variable name="b" as="element(CONS.ANNEX)?" select="f:top-annex($against)"/>
+    <xsl:sequence select="empty($a) or empty($b) or $a is $b or exists(f:annex-fragments($a) intersect $b)"/>
   </xsl:function>
 
   <!-- A level holds on to its label against another level. The exception is a deleted placeholder
        against a level at its own place: that level took its number (point 6.1.3, deleted, and the
        point 6.1.3 inserted after it, are one eId). A deleted placeholder at a different place is a
        different provision and keeps its label: chapters 5 and 6 of the deleted annex of Regulation
-       2676/90 each have a point 3.2.2 -->
+       2676/90 each have a point 3.2.2. It holds it against the levels of its own annex only: the
+       annexes have eIds of their own -->
   <xsl:function name="f:holds-label" as="xs:boolean">
     <xsl:param name="level" as="element(GR.SEQ)"/>
     <xsl:param name="against" as="element(GR.SEQ)"/>
-    <xsl:sequence select="empty(f:covering($level)[f:is-deletion(.)]) or f:level-place($level) != f:level-place($against)"/>
+    <xsl:sequence select="empty(f:covering($level)[f:is-deletion(.)])
+        or (f:same-annex($level, $against) and f:level-place($level) != f:level-place($against))"/>
   </xsl:function>
 
   <!-- Numbered levels hang off the annex (anx/pnt_12.6.2), except
