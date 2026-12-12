@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ModuleScript
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.SiteBar
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.siteDocument
@@ -25,12 +26,14 @@ public fun act(
     address: ActAddress,
     page: ActPage,
     text: ReadyText?,
+    detail: ActDetail?,
 ): ComposeHtml =
     siteDocument(
         frame,
         page.title() ?: frame.words().text("site.name"),
+        head = { ModuleScript(frame.assets().actDetail()) },
         bar = { SiteBar(frame, end = { Languages(address, page.languages()) }) },
-    ) { TheAct(address, page, text) }
+    ) { TheAct(address, page, text, detail) }
 
 /** Returns the page for an address that is not the address of a page of an act. */
 public fun noPage(frame: Frame): ComposeHtml {

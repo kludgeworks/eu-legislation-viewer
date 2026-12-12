@@ -115,6 +115,7 @@ java_library(
     deps = [
         ":domain",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "@maven//:io_github_java_diff_utils_java_diff_utils",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",

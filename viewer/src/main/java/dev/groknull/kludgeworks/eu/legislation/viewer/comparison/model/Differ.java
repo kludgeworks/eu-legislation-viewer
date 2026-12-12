@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage.Citation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
@@ -8,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -122,8 +125,45 @@ public final class Differ {
     return new Element("footnotes", Map.of(ChangeFootnotes.COPIED, "true"), footnotes, "");
   }
 
+  /** Returns how the text cites an occurrence. */
+  public static Optional<Citation> citation(Element text, String eId) {
+    var occurrence = Occurrences.of(text).get(eId);
+    if (occurrence == null) {
+      return Optional.empty();
+    }
+    var sibling = Comparer.sibling(occurrence);
+    return Optional.of(Citation.of(sibling.kind(), sibling.num()));
+  }
+
   /** The corresponding occurrences in the stored texts, without comparison edit marks. */
   public record Wording(@Nullable Element before, @Nullable Element after) {}
+
+  /** Returns the wording of a provision in two texts, for a history entry at that provision. */
+  public static Wording wordingOf(Element earlier, Element later, ProvisionId provision) {
+    if (provision instanceof ProvisionId.Title) {
+      return new Wording(longTitle(earlier), longTitle(later));
+    }
+    var eId =
+        switch (provision) {
+          case ProvisionId.Occurrence occurrence -> occurrence.eId();
+          case ProvisionId.Deleted deleted -> deleted.eId();
+          case ProvisionId.Title ignored -> throw new IllegalStateException();
+        };
+    var before = Occurrences.of(earlier);
+    var after = Occurrences.of(later);
+    var is = after.get(eId);
+    var was = is == null ? before.get(eId) : Pairing.of(before, after).was(is);
+    return new Wording(was == null ? null : was.element(), is == null ? null : is.element());
+  }
+
+  private static @Nullable Element longTitle(Element text) {
+    return text.children().stream()
+        .filter(child -> child.name().equals("preface"))
+        .flatMap(preface -> preface.children().stream())
+        .filter(child -> child.name().equals("longTitle"))
+        .findFirst()
+        .orElse(null);
+  }
 
   public static Wording wording(Element earlier, Element later, Difference difference) {
     var before = Occurrences.of(earlier);

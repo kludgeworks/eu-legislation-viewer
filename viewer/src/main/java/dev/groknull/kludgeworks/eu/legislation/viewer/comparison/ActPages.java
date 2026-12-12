@@ -47,4 +47,8 @@ public interface ActPages {
   Optional<ActPage.OpenChange> change(ActPage page, DifferenceId difference);
 
   Optional<ActPage.History> history(ActPage page, ProvisionId provision);
+
+  /** Reads the provision in the two texts of the selected act of its history. */
+  Optional<ActPage.HistoricalChange> historicalChange(
+      ActPage historical, ActPage.History history, ActPage.HistoryEntry entry);
 }

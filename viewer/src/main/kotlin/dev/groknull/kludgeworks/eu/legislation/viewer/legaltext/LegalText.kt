@@ -27,9 +27,18 @@ public fun LegalChildren(
     filter: (Element) -> Boolean = { true },
 ) {
     val parent = element.name()
+    val historyTag = LocalHistoryTag.current
+    val provision =
+        when (parent) {
+            "occurrence" -> occurrenceId(element)
+            "preface", "longTitle" -> "title"
+            else -> null
+        }
+    val firstTag = element.children().firstOrNull { it.name() == "tag" }
     for (child in element.children()) {
         if (filter(child)) {
-            Dispatched(child, parent)
+            val control = if (child === firstTag && provision != null) historyTag?.invoke(provision) else null
+            if (control == null) Dispatched(child, parent) else control()
         }
     }
 }

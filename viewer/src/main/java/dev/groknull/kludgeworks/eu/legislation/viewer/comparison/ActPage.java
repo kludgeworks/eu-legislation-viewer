@@ -143,10 +143,77 @@ public record ActPage(
     }
   }
 
-  /** The wording on each side in the stored text. An insertion or deletion has one side. */
-  public record OpenChange(Change change, @Nullable Element before, @Nullable Element after) {}
+  /** The kind and number of a provision as the legal text cites it. */
+  public record Citation(String kind, String number) {
+    public static Citation of(String kind, String number) {
+      return new Citation(kind, number.strip().replaceFirst("(?<=\\d)\\.$", ""));
+    }
+  }
 
-  public record History(ProvisionId provision, List<HistoryEntry> changes) {
+  /** The wording and attribution of an opened change. */
+  public sealed interface Wording permits OpenChange, HistoricalChange {
+    Citation citation();
+
+    @Nullable Element before();
+
+    @Nullable Element after();
+
+    List<ByAct> madeBy();
+
+    List<ByAct> oneOf();
+
+    Modification modificationWithoutAnAct();
+  }
+
+  /** The wording on each side in the stored text. An insertion or deletion has one side. */
+  public record OpenChange(Change change, @Nullable Element before, @Nullable Element after)
+      implements Wording {
+    @Override
+    public List<ByAct> madeBy() {
+      return change.madeBy();
+    }
+
+    @Override
+    public List<ByAct> oneOf() {
+      return change.oneOf();
+    }
+
+    @Override
+    public Modification modificationWithoutAnAct() {
+      return change.difference().modificationWithoutAnAct();
+    }
+
+    @Override
+    public Citation citation() {
+      var occurrence = change.difference().occurrence();
+      return Citation.of(occurrence.kind(), occurrence.num());
+    }
+
+    public ProvisionId provision() {
+      return ProvisionId.ofPath(change.id().path());
+    }
+  }
+
+  /** The wording of a provision before and after one act in its history. */
+  public record HistoricalChange(
+      Citation citation, @Nullable Element before, @Nullable Element after, List<ByAct> madeBy)
+      implements Wording {
+    public HistoricalChange {
+      madeBy = List.copyOf(madeBy);
+    }
+
+    @Override
+    public List<ByAct> oneOf() {
+      return List.of();
+    }
+
+    @Override
+    public Modification modificationWithoutAnAct() {
+      return Modification.AMENDED;
+    }
+  }
+
+  public record History(ProvisionId provision, Citation citation, List<HistoryEntry> changes) {
     public History {
       changes = List.copyOf(changes);
     }

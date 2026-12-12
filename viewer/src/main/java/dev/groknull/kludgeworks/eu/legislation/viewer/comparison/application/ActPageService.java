@@ -32,6 +32,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenAChangeApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
@@ -481,6 +482,7 @@ class ActPageService implements ActPages {
                     act,
                     page.language(),
                     provision,
+                    citation(page, later, provision),
                     ProvisionOnADay.history(act, page.language(), later.version(), provision, tags),
                     content
                         .outlined(later.id())
@@ -496,10 +498,89 @@ class ActPageService implements ActPages {
     return history;
   }
 
+  private ActPage.Citation citation(ActPage page, ActPage.StoredText later, ProvisionId provision) {
+    if (provision instanceof ProvisionId.Title) {
+      return ActPage.Citation.of("title", "");
+    }
+    var difference = DifferenceId.ofPath(provision.path());
+    for (var change : page.changes()) {
+      if (change.id().equals(difference)) {
+        var occurrence = change.difference().occurrence();
+        return ActPage.Citation.of(occurrence.kind(), occurrence.num());
+      }
+    }
+    return content
+        .read(later.id())
+        .flatMap(element -> Differ.citation(element, difference.eId()))
+        .orElseGet(() -> ActPage.Citation.of("", ""));
+  }
+
+  @Override
+  public Optional<ActPage.HistoricalChange> historicalChange(
+      ActPage historical, ActPage.History history, ActPage.HistoryEntry entry) {
+    if (!(historical.texts() instanceof ActPage.Ready(var earlier, var later)) || earlier == null) {
+      return Optional.empty();
+    }
+    var amendment = entry.reference().act();
+    var provision = history.provision();
+    var id = DifferenceId.ofPath(provision.path());
+    var exact =
+        historical.changes().stream()
+            .filter(each ->
+                each.id().equals(id)
+                    || (entry.modifications().contains(Modification.DELETED)
+                        && each.id().equals(new DifferenceId(true, id.eId()))))
+            .filter(each ->
+                each.madeBy().stream().anyMatch(by -> by.reference().act().equals(amendment)))
+            .findFirst();
+    if (exact.isPresent()) {
+      return change(historical, exact.get().id())
+          .map(open ->
+              new ActPage.HistoricalChange(
+                  open.citation(),
+                  open.before(),
+                  open.after(),
+                  open.madeBy().stream()
+                      .filter(by -> by.reference().act().equals(amendment))
+                      .toList()));
+    }
+    return content
+        .read(earlier.id())
+        .flatMap(before ->
+            content
+                .read(later.id())
+                .flatMap(after -> {
+                  var wording = Differ.wordingOf(before, after, provision);
+                  if (wording.before() == null && wording.after() == null) {
+                    return Optional.empty();
+                  }
+                  var applicability =
+                      Optional.ofNullable(entry.applying())
+                          .flatMap(applying ->
+                              WhenAChangeApplies.theClauseOfTheDate(amendment, applying))
+                          .orElse(null);
+                  var by =
+                      entry.modifications().stream()
+                          .map(modification ->
+                              new ActPage.ByAct(
+                                  entry.reference(), modification, applicability, null))
+                          .toList();
+                  return Optional.of(
+                      new ActPage.HistoricalChange(
+                          history.citation(), wording.before(), wording.after(), by));
+                }));
+  }
+
   private static ActPage.History historyOf(
-      Act act, Language language, ProvisionId provision, ProvisionHistory facts, List<Tag> tags) {
+      Act act,
+      Language language,
+      ProvisionId provision,
+      ActPage.Citation citation,
+      ProvisionHistory facts,
+      List<Tag> tags) {
     return new ActPage.History(
         provision,
+        citation,
         facts.acts().stream().map(each -> historyEntry(act, language, each, facts, tags)).toList());
   }
 

@@ -89,3 +89,7 @@ public fun changesInPositionServer(
             Text(number.toString())
         }
     }
+
+/** Renders wording of a change at the provision in the legal text. */
+public fun excerpt(element: Element): String =
+    composeHtmlToString(hydratable = false, validateStrictly = true) { LegalExcerpt(element, null) }

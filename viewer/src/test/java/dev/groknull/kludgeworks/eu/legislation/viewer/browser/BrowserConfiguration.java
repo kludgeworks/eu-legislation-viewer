@@ -5,14 +5,18 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.PlaywrightException;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ActStore;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.TextProgressStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.nio.file.Path;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationRunner;
@@ -52,20 +56,40 @@ class BrowserConfiguration {
   }
 
   @Bean
-  ApplicationRunner sampleAct(ActStore acts, Content content) {
+  ApplicationRunner sampleAct(ActStore acts, Content content, TextProgressStore progress) {
     return args -> {
       var act = RecordedActs.act(new ActIdentifier("32015R1998"));
-      acts.add(act);
+      var samples =
+          LegalTexts.samples()
+              .collect(
+                  Collectors.toMap(
+                      path -> Path.of(path).getFileName().toString(),
+                      Function.identity(),
+                      (first, _) -> first));
+      // The offline catalogue advertises the versions whose texts the browser can read.
       var versions =
-          act.timeline().versions().stream().map(Version::celex).collect(Collectors.toSet());
-      LegalTexts.samples()
-          .forEach(path -> {
-            var name = Path.of(path).getFileName().toString();
-            var celex = name.substring(0, name.length() - ".xml".length());
-            if (versions.contains(celex)) {
-              content.store(celex, Language.ENG, "test", LegalTexts.sample(path));
-            }
-          });
+          act.versions(Language.ENG).stream()
+              .filter(version -> samples.containsKey(version.celex() + ".xml"))
+              .toList();
+      acts.add(
+          new Act(
+              act.id(),
+              act.eli(),
+              act.type(),
+              act.titles(),
+              act.dateOfDocument(),
+              act.inForce(),
+              act.endOfValidity(),
+              act.repealedBy(),
+              new Timeline(versions),
+              act.dates(),
+              act.amendments(),
+              act.publications()));
+      for (var version : versions) {
+        var path = Objects.requireNonNull(samples.get(version.celex() + ".xml"));
+        content.store(version.celex(), Language.ENG, "test", LegalTexts.sample(path));
+        progress.keep(version.celex(), Language.ENG);
+      }
     };
   }
 }

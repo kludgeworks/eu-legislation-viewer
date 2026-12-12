@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language
@@ -41,6 +42,7 @@ internal fun TheAct(
     address: ActAddress,
     page: ActPage,
     text: ReadyText?,
+    detail: ActDetail? = null,
 ) {
     val textLabel = said("act.text.label")
     val outlineLabel = said("act.outline.label")
@@ -67,7 +69,7 @@ internal fun TheAct(
                 classes("act-text")
                 ariaLabel(textLabel)
             }) {
-                TextOrState(address, page, text)
+                TextOrState(address, page, text, detail)
             }
             if (page.outline().isNotEmpty()) {
                 Nav({
@@ -158,6 +160,7 @@ private fun TextOrState(
     address: ActAddress,
     page: ActPage,
     ready: ReadyText?,
+    detail: ActDetail?,
 ) {
     when (val texts = page.texts()) {
         is ActPage.Ready -> {
@@ -165,8 +168,25 @@ private fun TextOrState(
                 P({ classes("state") }) { Say("act.text.failed") }
             } else {
                 val text = ready.text
-                LegalTextWithChanges(text.element(), ready.images, ready.deletedImages) { number ->
-                    text.sign(number).orElse(null)?.let { ActSign(it) }
+                val withHistory = page.withAHistory().toSet()
+                LegalTextWithChanges(
+                    text.element(),
+                    ready.images,
+                    ready.deletedImages,
+                    historyTag = { path ->
+                        val provision = ProvisionId.ofPath(path)
+                        if (provision in withHistory) {
+                            { HistoryTag(ActDetailAddress(address, null, provision, null), detail) }
+                        } else {
+                            null
+                        }
+                    },
+                ) { number ->
+                    text.sign(number).orElse(null)?.let {
+                        val change = ActDetailAddress(address, it.change().id(), null, null)
+                        ActSign(it, change)
+                        DetailSlot(change, detail)
+                    }
                 }
             }
         }
@@ -208,10 +228,22 @@ private fun TextOrState(
  * its sign says so by its class.
  */
 @Composable
-private fun ActSign(sign: ActText.Sign) {
+private fun ActSign(
+    sign: ActText.Sign,
+    address: ActDetailAddress,
+) {
     val acts = sign.acts().map { it.cited() }
     val possible = sign.possibleActs().map { it.cited() }
-    Span({
+    val label =
+        if (acts.isNotEmpty() || possible.isNotEmpty()) {
+            said(Message.of("act.change.open").with("acts", acts.ifEmpty { possible }))
+        } else {
+            said("act.change.open.unknown")
+        }
+    A(address.href(), {
+        id(address.opener)
+        ariaLabel(label)
+        opens(address)
         classes("act-sign")
         if (!sign.counts()) classes("other")
     }) {
@@ -224,6 +256,10 @@ private fun ActSign(sign: ActText.Sign) {
                 Span({ classes("acts") }) {
                     Say(Message.of("act.sign.possible").with("acts", Alternatives(possible)))
                 }
+            }
+
+            else -> {
+                Say("act.change.open.unknown")
             }
         }
         for (day in sign.differentDays()) {

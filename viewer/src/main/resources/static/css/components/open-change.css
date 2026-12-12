@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: MIT */
+
+@layer components {
+  @scope (.open-change) {
+    :scope {
+      background: var(--surface);
+      border: var(--border-thin) solid var(--line);
+      color: var(--ink);
+      margin-block: var(--space-3);
+      padding: var(--space-4);
+      scroll-margin-block-start: var(--sticky-top);
+      text-align: start;
+    }
+
+    .summary,
+    .links,
+    .side {
+      font-family: var(--font-words);
+      font-size: var(--text-s);
+    }
+
+    .summary {
+      margin-block: 0 var(--space-4);
+    }
+
+    .wording {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .wording-side {
+      min-inline-size: 0;
+      overflow: auto;
+      overflow-wrap: anywhere;
+
+      @supports (overscroll-behavior: contain) {
+        overscroll-behavior: contain;
+      }
+
+      @supports (scrollbar-gutter: stable) {
+        scrollbar-gutter: stable;
+      }
+    }
+
+    .side {
+      color: var(--ink2);
+      font-weight: var(--weight-medium);
+      margin-block: 0 var(--space-2);
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      margin-block: var(--space-4) 0;
+    }
+  }
+}

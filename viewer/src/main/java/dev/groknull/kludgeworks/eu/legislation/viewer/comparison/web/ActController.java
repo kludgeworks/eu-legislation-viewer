@@ -7,16 +7,20 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPages;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import jakarta.servlet.http.HttpServletRequest;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +33,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.ServletRequestPathUtils;
+import org.springframework.web.util.UriUtils;
 
 /**
  * The place The act: the text after one amending act, with the changes of that act in their
@@ -54,6 +59,8 @@ class ActController {
   /** After how many seconds a reader can try again when the Publications Office did not answer. */
   private static final String RETRY_AFTER = "2";
 
+  private static final Pattern DETAIL = Pattern.compile("^(.+?)/(changes|history)/(.*)$");
+
   private final Lookups lookups;
   private final ActPages pages;
   private final ImageBindings images;
@@ -76,11 +83,41 @@ class ActController {
       @RequestParam(name = "with", required = false) @Nullable String with,
       Frame frame) {
     var path = ServletRequestPathUtils.getParsedRequestPath(request).pathWithinApplication();
-    var parsed = ActAddress.parse(path.value(), with);
+    var detailPath = DETAIL.matcher(path.value());
+    var fragment = detailPath.matches();
+    var parsed = ActAddress.parse(fragment ? detailPath.group(1) : path.value(), with);
     if (parsed.isEmpty()) {
       return CompletableFuture.completedFuture(noPage(frame));
     }
     var address = parsed.get();
+    ActDetailAddress detail;
+    try {
+      var change = request.getParameter("change");
+      var history = request.getParameter("history");
+      var amendment = request.getParameter("amendment");
+      if (fragment) {
+        var key = UriUtils.decode(detailPath.group(3), StandardCharsets.UTF_8);
+        if (key.isEmpty()) {
+          return CompletableFuture.completedFuture(noPage(frame));
+        }
+        if (detailPath.group(2).equals("changes")) {
+          change = key;
+          history = null;
+        } else {
+          history = key;
+        }
+      }
+      detail =
+          change == null && history == null && amendment == null
+              ? null
+              : new ActDetailAddress(
+                  address,
+                  change == null ? null : DifferenceId.ofPath(change),
+                  history == null ? null : ProvisionId.ofPath(history),
+                  amendment == null ? null : new ActIdentifier(amendment));
+    } catch (IllegalArgumentException e) {
+      return CompletableFuture.completedFuture(noPage(frame));
+    }
     // A copy: the time limit is of this request, not of the lookup that other requests share.
     return lookups
         .lookUp(address.eli())
@@ -91,11 +128,17 @@ class ActController {
             LOG.debug("No answer for {} from the Publications Office", address.path(), failure);
             return notAnswered(frame, address);
           }
-          return act.map(found -> page(frame, address, found)).orElseGet(() -> noAct(frame));
+          return act.map(found -> page(frame, address, found, detail, fragment))
+              .orElseGet(() -> noAct(frame));
         });
   }
 
-  private ResponseEntity<ComposeHtml> page(Frame frame, ActAddress address, Act act) {
+  private ResponseEntity<ComposeHtml> page(
+      Frame frame,
+      ActAddress address,
+      Act act,
+      @Nullable ActDetailAddress detail,
+      boolean fragment) {
     var language = address.language();
     if (act.versions(language).isEmpty()) {
       return noPage(frame);
@@ -121,8 +164,73 @@ class ActController {
         || (address.with() != null && !lists(page, address.with()))) {
       return noPage(frame);
     }
-    var html = ActViews.act(frame, address, page, ready(page).orElse(null));
+    var opened = detail == null ? Optional.<ActDetail>empty() : detail(page, detail);
+    if (detail != null && opened.isEmpty()) {
+      return noPage(frame);
+    }
+    var html =
+        fragment
+            ? ActDetails.actDetail(frame, opened.orElseThrow())
+            : ActViews.act(frame, address, page, ready(page).orElse(null), opened.orElse(null));
     return ResponseEntity.ok().contentType(Requests.HTML).body(html);
+  }
+
+  private Optional<ActDetail> detail(ActPage page, ActDetailAddress address) {
+    var provision = address.getProvision();
+    var difference = address.getDifference();
+    var amendment = address.getAmendment();
+    if (provision == null) {
+      return difference == null || amendment != null
+          ? Optional.empty()
+          : pages.change(page, difference).map(change -> wording(page, address, change));
+    }
+    if (difference != null
+        && (!difference.path().equals(provision.path())
+            || page.changes().stream().noneMatch(change -> change.id().equals(difference)))) {
+      return Optional.empty();
+    }
+    var history = pages.history(page, provision).filter(each -> !each.changes().isEmpty());
+    if (amendment == null) {
+      return history.map(each -> new ActDetail.History(address, each));
+    }
+    return history.flatMap(each ->
+        each.changes().stream()
+            .filter(entry -> entry.reference().act().equals(amendment))
+            .findFirst()
+            .flatMap(entry -> {
+              var historical =
+                  pages.open(
+                      page.act(), page.language(), new ActPages.Selection.After(amendment), null);
+              return pages
+                  .historicalChange(historical, each, entry)
+                  .map(change -> wording(historical, address, change, provision));
+            }));
+  }
+
+  private ActDetail.Wording wording(
+      ActPage text, ActDetailAddress address, ActPage.OpenChange change) {
+    return wording(text, address, change, change.provision());
+  }
+
+  private ActDetail.Wording wording(
+      ActPage text, ActDetailAddress address, ActPage.Wording change, ProvisionId provision) {
+    var ready = (ActPage.Ready) text.texts();
+    var history =
+        address.getProvision() != null
+                || text.withAHistory().contains(provision)
+                || (provision instanceof ProvisionId.Deleted
+                    && pages
+                        .history(text, provision)
+                        .filter(each -> !each.changes().isEmpty())
+                        .isPresent())
+            ? provision
+            : null;
+    return new ActDetail.Wording(
+        address,
+        change,
+        history,
+        ready.earlier() == null ? null : images.of(ready.earlier().id()),
+        images.of(ready.later().id()));
   }
 
   /** Gathers the text of a page whose texts are ready, with the images of its two texts. */

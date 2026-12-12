@@ -8,10 +8,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification
@@ -215,3 +217,54 @@ public fun notAnswered(words: Words): String = render(words) { NotAnswered("/eli
 
 /** Writes the language links of The act, as the site bar shows them. */
 public fun languages(words: Words): String = render(words) { Languages(ADDRESS, setOf(Language.ENG, Language.NLD)) }
+
+/** Writes one change with two amending acts, one with an event that sets its day. */
+public fun openChange(words: Words): String =
+    render(words) {
+        val by = CHANGE.madeBy().single()
+        val day = requireNotNull(by.different())
+        val dated = Applicability.Applies(SELECTED.act(), day, listOf(), listOf(), listOf())
+        val event = Applying.SetBy(listOf(ARTICLE_3))
+        val changed =
+            ActPage.Change(
+                DIFFERENCE,
+                listOf(
+                    ActPage.ByAct(SELECTED, by.modification(), dated, day),
+                    ActPage.ByAct(
+                        EVENT,
+                        Modification.AMENDED,
+                        Applicability.Applies(EVENT.act(), event, ARTICLE_3.clause().provisions(), listOf(), listOf()),
+                        null,
+                    ),
+                ),
+                listOf(),
+                null,
+                true,
+            )
+        val opened = ActPage.OpenChange(changed, null, null)
+        OpenChange(
+            ActDetail.Wording(
+                ActDetailAddress(ADDRESS, changed.id(), null, null),
+                opened,
+                opened.provision(),
+                null,
+                null,
+            ),
+        )
+    }
+
+/** Writes the history mark and its open panel. */
+public fun provisionHistory(words: Words): String =
+    render(words) {
+        val provision = ProvisionId.Occurrence(DIFFERENCE.eId())
+        val address = ActDetailAddress(ADDRESS, null, provision, null)
+        val history =
+            ActPage.History(
+                provision,
+                ActPage.Citation.of("point", "1.2"),
+                listOf(
+                    ActPage.HistoryEntry(EVENT, listOf(Modification.REPLACED), Applying.SetBy(listOf(ARTICLE_3))),
+                ),
+            )
+        HistoryTag(address, ActDetail.History(address, history))
+    }

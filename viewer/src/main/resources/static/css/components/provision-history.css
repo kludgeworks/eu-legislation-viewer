@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: MIT */
+
+@layer components {
+  @scope (.provision-history) {
+    :scope {
+      background: var(--surface);
+      border: var(--border-thin) solid var(--line);
+      color: var(--ink);
+      font-family: var(--font-words);
+      font-size: var(--text-s);
+      margin-block: var(--space-3);
+      padding: var(--space-4);
+      scroll-margin-block-start: var(--sticky-top);
+      text-align: start;
+    }
+
+    .history-title {
+      font: inherit;
+      font-weight: var(--weight-strong);
+      margin: 0;
+    }
+
+    .history-entries {
+      display: grid;
+      gap: var(--space-2);
+      list-style-type: "";
+      margin-block: var(--space-3);
+      padding: 0;
+    }
+  }
+}

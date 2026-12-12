@@ -12,6 +12,7 @@ import org.jetbrains.compose.web.dom.Div
 internal val diffElements: List<OwnElement> = listOf(Ported("diff/del") { DiffDeletion(it) })
 
 private val LocalChangeSign = staticCompositionLocalOf<(@Composable (Int) -> Unit)?> { null }
+internal val LocalHistoryTag = staticCompositionLocalOf<((String) -> (@Composable () -> Unit)?)?> { null }
 internal val LocalOmitSourceIds = staticCompositionLocalOf { false }
 
 /** Writes the later text with edits in position and the sign of each numbered change. */
@@ -20,12 +21,28 @@ public fun LegalTextWithChanges(
     element: Element,
     images: ImageBinding? = LocalImageBinding.current,
     deletedImages: ImageBinding? = LocalDeletedImageBinding.current,
+    historyTag: ((String) -> (@Composable () -> Unit)?)? = null,
     changeSign: @Composable (Int) -> Unit,
 ) {
     CompositionLocalProvider(
         LocalImageBinding provides images,
         LocalDeletedImageBinding provides deletedImages,
         LocalChangeSign provides changeSign,
+        LocalHistoryTag provides historyTag,
+    ) {
+        LegalText(element)
+    }
+}
+
+/** Writes the wording of one side of a change within the legal text. */
+@Composable
+public fun LegalExcerpt(
+    element: Element,
+    images: ImageBinding?,
+) {
+    CompositionLocalProvider(
+        LocalOmitSourceIds provides true,
+        LocalImageBinding provides images,
     ) {
         LegalText(element)
     }

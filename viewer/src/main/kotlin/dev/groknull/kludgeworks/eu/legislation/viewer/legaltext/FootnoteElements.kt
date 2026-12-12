@@ -20,10 +20,11 @@ internal val footnoteElements: List<OwnElement> =
 /** Writes a footnote with its parenthesized marker and body. */
 @Composable
 internal fun Footnote(element: Element) {
+    val anchor = element.attribute("diff:note-id") ?: occurrenceId(element)
     Div({
         classes("footnote")
         footnoteDiffClass(element)
-        (element.attribute("diff:note-id") ?: element.attribute("eId"))?.let { id(it) }
+        anchor?.let { id(it) }
     }) {
         Span({ classes("footnote-marker") }) { Text("(${element.attribute("marker").orEmpty()})") }
         LegalChildren(element)

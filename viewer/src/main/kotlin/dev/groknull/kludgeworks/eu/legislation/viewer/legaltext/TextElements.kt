@@ -151,10 +151,13 @@ internal data class TextTag(
 /** Writes the text-tag control that opens the history of the amended provision. */
 @Composable
 internal fun AmendmentTag(tag: TextTag) {
+    val standalone = LocalHistoryTag.current == null && !LocalOmitSourceIds.current
     TagElement<HTMLElement>("text-tag", {
         classes("tag")
-        role("button")
-        tabIndex(0)
+        if (standalone) {
+            role("button")
+            tabIndex(0)
+        }
         tag.amendingAct?.let { data("act", it) }
         tag.modification?.let { data("modification", it) }
     }) {}

@@ -83,6 +83,22 @@ class DiffElementsTest {
     assertThat(html.select("img")).isEmpty();
   }
 
+  @Test
+  void excerptsKeepTheWordingWithoutDuplicatingTheTextsAnchors() {
+    var occurrence =
+        e(
+            "occurrence",
+            Map.of("kind", "point", "eId", "anx/pnt_a"),
+            e("num", Map.of(), t("(a)")),
+            p(t("The provision.")),
+            e("footnote", Map.of("eId", "note_1", "marker", "1"), p(t("The footnote."))));
+
+    var html = Jsoup.parseBodyFragment(LegalTextFixtures.excerpt(occurrence));
+
+    assertThat(html.text()).isEqualTo("(a) The provision. (1) The footnote.");
+    assertThat(html.select("[id]")).isEmpty();
+  }
+
   private static String compose(Element element) {
     return LegalTextFixtures.inComparison(
         element,

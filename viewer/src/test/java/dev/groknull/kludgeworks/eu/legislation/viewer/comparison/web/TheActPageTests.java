@@ -22,6 +22,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.io.UnsupportedEncodingException;
+import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
@@ -136,6 +137,120 @@ class TheActPageTests {
     assertThat(html.select(".act-languages a[hreflang=nl]").attr("href"))
         .isEqualTo("/eli/reg_impl/2015/1998/nld/after/32026R0449");
     assertNoIdentifierOfTheData(html);
+  }
+
+  @Test
+  void opensPointCInAFragmentAndAtItsSign() throws UnsupportedEncodingException {
+    prepared(AVSEC, "02015R1998-20260101", "02015R1998-20260322", "02015R1998-20261001");
+    var html = page(AFTER_2026_449);
+    var point = Objects.requireNonNull(html.getElementById("anx/pnt_8.1.2.3/pnt_c"));
+    var sign = Objects.requireNonNull(point.selectFirst("a.act-sign"));
+    assertThat(sign.attr("hx-get")).isEqualTo(AFTER_2026_449 + "/changes/anx/pnt_8.1.2.3/pnt_c");
+    assertThat(sign.attr("aria-label")).isEqualTo("Open change by 2026/449");
+
+    var open = fragment(sign.attr("hx-get"));
+    assertThat(open.select(".summary").text())
+        .isEqualTo(
+            "2026/449 replaced point (c). Applies from 1 October 2026 · Article 2 of 2026/449");
+    assertThat(open.select(".wording > div").eachText())
+        .containsExactly(
+            "Before (c) x-ray equipment;",
+            "After (c) x-ray equipment applied in accordance with Attachment 6-J to the Annex to "
+                + "Implementing Decision C(2015) 8005;");
+    assertThat(open.select(".links a").eachText())
+        .containsExactly("History of point (c)", "2026/449 on EUR-Lex", "Close");
+    assertThat(open.select(".links a").get(1).attr("href"))
+        .startsWith("https://eur-lex.europa.eu/");
+    assertThat(open.select("[data-act-detail-close]").attr("href"))
+        .isEqualTo("%s#%s", AFTER_2026_449, sign.id());
+    assertThat(open.select(".wording [id]")).isEmpty();
+    assertThat(page(sign.attr("href")).select(sign.attr("hx-target") + " .open-change").text())
+        .isEqualTo(open.select(".open-change").text());
+    assertThat(point.select(":scope > a.tag").attr("hx-get"))
+        .isEqualTo(AFTER_2026_449 + "/history/anx/pnt_8.1.2.3/pnt_c");
+    assertThat(html.select("[id='anx/pnt_8.1.2.3/pnt_d'] > a.tag")).isEmpty();
+    assertThat(
+            fragment(open.select(".links a").getFirst().attr("hx-get"))
+                .select(".provision-history h2")
+                .text())
+        .isEqualTo("History of point (c)");
+  }
+
+  @Test
+  void opensTheChangeOfAnActThatDoesNotCount() throws UnsupportedEncodingException {
+    prepared(
+        AVSEC,
+        "02015R1998-20200702",
+        "02015R1998-20210315",
+        "02015R1998-20210701",
+        "02015R1998-20211231",
+        "02015R1998-20220301");
+    var address = "/eli/reg_impl/2015/1998/eng/after/32021R0255";
+    var route = address + "/changes/deleted/anx/level_ATTACHMENT-3-B/level_1/level_1";
+    var html = page(address);
+    var sign =
+        html.select("a.act-sign.other").stream()
+            .filter(each -> each.attr("hx-get").equals(route))
+            .findFirst()
+            .orElseThrow();
+    assertThat(sign.text()).isEqualTo("2019/413");
+    assertThat(fragment(route).select(".summary").text())
+        .startsWith("2019/413 deleted")
+        .contains("Applies from the day in Article 3 of 2019/413.");
+  }
+
+  @Test
+  void opensHistoryInPublicationOrderAndShowsTheSelectedActsWording()
+      throws UnsupportedEncodingException {
+    var act = new ActIdentifier("32008R0767");
+    prepared(
+        act,
+        "02008R0767-20260612",
+        "02008R0767-20251012",
+        "02008R0767-20231227",
+        "02008R0767-20230803",
+        "02008R0767-20220803",
+        "02008R0767-20210803",
+        "02008R0767-20190611",
+        "02008R0767-20171229");
+    var address = "/eli/reg/2008/767/eng/after/32024R1356";
+    var route = address + "/history/art_6/par_2";
+    var tag = page(address).select("[id='art_6/par_2'] > a.tag").first();
+    assertThat(tag).isNotNull();
+    assertThat(tag.attr("hx-get")).isEqualTo(route);
+    var history = fragment(route);
+    assertThat(history.select("h2").text()).isEqualTo("History of paragraph 2");
+    assertThat(history.select("li a").eachText())
+        .map(line -> line.split(" ", 2)[0])
+        .containsExactly("2024/1356", "2021/1152", "2021/1134", "2019/817");
+    var older = history.select("li a").get(1);
+    assertThat(older.attr("hx-get")).isEqualTo("%s?amendment=32021R1152", route);
+    var change = fragment(older.attr("hx-get"));
+    assertThat(change.select(".summary").text()).startsWith("2021/1152 replaced paragraph 2.");
+    assertThat(change.select(".wording > div").eachText())
+        .hasSize(2)
+        .allSatisfy(text -> assertThat(text).contains("duly authorised staff"));
+    assertThat(change.select(".wording > div").get(0).text())
+        .isNotEqualTo(change.select(".wording > div").get(1).text());
+    var throughArticle = fragment(history.select("li a").get(2).attr("hx-get"));
+    assertThat(throughArticle.select(".summary").text()).startsWith("2021/1134");
+    assertThat(throughArticle.select(".wording > div").eachText())
+        .hasSize(2)
+        .allSatisfy(text -> assertThat(text).contains("duly authorised staff"));
+    assertThat(page(older.attr("href")).select(tag.attr("hx-target") + " .open-change").text())
+        .isEqualTo(change.select(".open-change").text());
+  }
+
+  @Test
+  void answersNotFoundForMissingDetailAddresses() {
+    prepared(AVSEC, "02015R1998-20260101", "02015R1998-20260322", "02015R1998-20261001");
+    assertThat(get("/eli/reg_impl/2015/1998/xxx/changes/art_1")).hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(get("/eli/reg/2099/1/eng/history/art_1")).hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(get(AFTER_2026_449 + "/changes/art_999")).hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(get(AFTER_2026_449 + "/history/art_999")).hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(get(AFTER_2026_449 + "/history/anx/pnt_8.1.2.3/pnt_c?amendment=32099R0001"))
+        .hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(get(AFTER_2026_449 + "?change=art_999")).hasStatus(HttpStatus.NOT_FOUND);
   }
 
   @Test
@@ -314,8 +429,16 @@ class TheActPageTests {
     return Jsoup.parse(html);
   }
 
+  private Document fragment(String uri) throws UnsupportedEncodingException {
+    var result = get(uri);
+    assertThat(result).hasStatusOk().hasContentType("text/html;charset=UTF-8");
+    var html = result.getResponse().getContentAsString();
+    assertThat(html).startsWith("<section").doesNotContain("<!doctype");
+    return Jsoup.parse(html);
+  }
+
   private MvcTestResult get(String uri) {
-    return mvc.get().uri(uri).exchange(WAIT);
+    return mvc.get().uri(URI.create(uri)).exchange(WAIT);
   }
 
   private Act catalogued(ActIdentifier id) {

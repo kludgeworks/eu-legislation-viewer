@@ -154,6 +154,8 @@ class ActPageTests {
         .hasSize(page.changes().size() - page.count())
         .allSatisfy(sign -> assertThat(sign.acts()).isEmpty());
     var opened = service.change(page, POINT_C).orElseThrow();
+    assertThat(opened.citation()).isEqualTo(new ActPage.Citation("point", "(c)"));
+    assertThat(opened.provision()).isEqualTo(new ProvisionId.Occurrence(POINT_C.eId()));
     assertThat(opened.before()).isNotNull().isNotEqualTo(opened.after());
     assertThat(opened.after()).isNotNull();
     assertThat(opened.before().toString()).doesNotContain("diff:");
@@ -175,8 +177,16 @@ class ActPageTests {
         .singleElement()
         .satisfies(section -> assertThat(section.holdsChanges()).isTrue());
     var history = service.history(page, new ProvisionId.Occurrence(POINT_C.eId())).orElseThrow();
+    assertThat(history.citation()).isEqualTo(opened.citation());
     assertThat(history.changes()).isNotEmpty();
     var latest = history.changes().getFirst();
+    assertThat(service.historicalChange(page, history, latest))
+        .hasValueSatisfying(change -> {
+          assertThat(change.citation()).isEqualTo(opened.citation());
+          assertThat(change.before()).isEqualTo(opened.before());
+          assertThat(change.after()).isEqualTo(opened.after());
+          assertThat(change.madeBy()).isEqualTo(opened.madeBy());
+        });
     assertThat(latest.reference().act()).isEqualTo(FEBRUARY_2026);
     assertThat(latest.modifications()).contains(Modification.REPLACED);
     assertThat(latest.applying())
