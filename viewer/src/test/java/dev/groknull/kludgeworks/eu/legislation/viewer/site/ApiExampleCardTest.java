@@ -69,7 +69,7 @@ class ApiExampleCardTest {
    */
   @Test
   void writesTheTextOfEachBlockAsItIs() {
-    assertThat(HtmlParity.rawPreContents(ApiExampleFixtures.apiExample(WORDS, WRITTEN)))
+    assertThat(SameHtml.rawPreContents(ApiExampleFixtures.apiExample(WORDS, WRITTEN)))
         .containsExactly(
             "<code class=\"language-json\">\n{\n  \"a\" : [ 1,\n    2 ],\n"
                 + "  \"b\" : \"&lt;i&gt; &amp; 'c'\"\n}\n\n</code>",

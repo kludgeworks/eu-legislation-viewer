@@ -31,8 +31,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /**
  * Tests the history of an act in the API, with the catalogue mocked. The act is the act of {@link
- * OneActCellar}, as {@code HistoryControllerTests} shows it on the page: the two get the same
- * history.
+ * OneActCellar}.
  */
 @WebMvcTest(ApiHistoryController.class)
 @Import({

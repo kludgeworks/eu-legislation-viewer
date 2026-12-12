@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The notice at the top of every page (site/page.jte): the viewer has no legal effect. It stays in
- * view when the page scrolls. */
+/* The notice at the top of every page (site/SiteNotice.kt): the viewer has no legal effect. It
+ * stays in view when the page scrolls. */
 @layer components {
   @scope (.site-notice) {
     :scope {

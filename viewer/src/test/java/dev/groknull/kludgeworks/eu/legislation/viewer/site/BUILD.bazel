@@ -3,16 +3,15 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library", "java_test_suite")
 
 # The site module: the theme switch, the date wording, and the words of the viewer: the bundles
 # (src/main/resources/words*.properties, scripts*.properties) and how a message goes into words.
-# And the build of the pages in Kotlin: Java renders a Compose HTML view (ComposeHtmlTest), a
-# component writes what its jte template writes (ThemeSwitchTest), and an example of the API shows
-# its recorded exchange as it is (ApiExampleCardTest)
+# And the build of the pages in Kotlin: Java renders a Compose HTML view (ComposeHtmlTest), the
+# document of a page and the theme switch (SiteDocumentTest, ThemeSwitchTest), and an example of
+# the API shows its recorded exchange as it is (ApiExampleCardTest)
 java_test_suite(
     name = "site",
     size = "small",
     srcs = glob(["*Test.java"]),
     runner = "junit5",
     runtime_deps = [
-        "//viewer/src/main/jte",
         "//viewer/src/main/resources",
         "@maven//:org_apache_tomcat_embed_tomcat_embed_core",  # the servlet API, which the app compiles against only
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
@@ -21,12 +20,11 @@ java_test_suite(
     ],
     deps = [
         ":compose-views",
-        ":parity",
+        ":fixtures",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
         "@maven//:com_ibm_icu_icu4j",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
@@ -74,15 +72,15 @@ java_test_suite(
     ],
 )
 
-# What a test of a Compose view needs: the HTML as a parser reads it, to compare it with its jte
-# template (HtmlParity), the recorded examples of the API (RecordedApiExamples), and the frame of a
-# whole page (SampleFrames)
+# What a test of a Compose view needs: the HTML as a parser reads it, to compare it with the HTML
+# that it expects (SameHtml), the recorded examples of the API (RecordedApiExamples), and the frame
+# of a whole page (SampleFrames)
 java_library(
-    name = "parity",
+    name = "fixtures",
     testonly = True,
     srcs = [
-        "HtmlParity.java",
         "RecordedApiExamples.java",
+        "SameHtml.java",
         "SampleFrames.java",
     ],
     visibility = ["//viewer/src/test:__subpackages__"],
@@ -109,7 +107,7 @@ java_library(
         "@maven//:org_apache_tomcat_embed_tomcat_embed_core",  # the servlet API, which the app compiles against only
     ],
     deps = [
-        ":parity",
+        ":fixtures",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * The base of every page (site/page.jte): the colour variables and the size variables, the body,
+ * The base of every page (site/SiteDocument.kt): the colour variables and the size variables, the body,
  * the page area, and the classes that every component can use. The notice, the site bar and the
  * theme switch are components (components/site-notice.css, site-bar.css, theme-switch.css).
  */
@@ -163,8 +163,6 @@
   }
 
   /* A custom element that only adds behaviour takes no box. */
-  act-outline,
-  elapsed-time,
   theme-switch {
     display: contents;
   }
@@ -182,70 +180,8 @@
     white-space: nowrap;
   }
 
-  /* A button that looks like a link. For example, "Show the outline" of an annex. */
-  .link {
-    background: none;
-    border: 0;
-    color: var(--accent);
-    cursor: pointer;
-    font: inherit;
-    padding: 0;
-    text-decoration: underline;
-  }
-
   /* A code or a number in the font with one width, for example a CELEX number. */
   .mono {
     font-family: var(--font-mono);
-  }
-}
-
-/* The animations of the stylesheets of the components. A stylesheet of a component is one @scope
- * block, and an animation has its name for the whole page. looking-pulse and looking-slow are of
- * the lookup of an act (components/looking.css). */
-@layer base {
-  @keyframes looking-pulse {
-    50% {
-      opacity: 0.4;
-    }
-  }
-
-  @keyframes looking-slow {
-    to {
-      visibility: visible;
-    }
-  }
-
-  /* A part that shows only after a wait (components/skeleton.css, components/loading-part.css,
-   * pages/act-page.css). */
-  @keyframes appear {
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes skeleton-shimmer {
-    from {
-      background-position: 100% 0;
-    }
-
-    to {
-      background-position: 0 0;
-    }
-  }
-
-  @keyframes loading-bar-sweep {
-    from {
-      transform: translateX(-100%);
-    }
-
-    to {
-      transform: translateX(340%);
-    }
-  }
-
-  @keyframes act-page-arrive {
-    from {
-      opacity: 0;
-    }
   }
 }

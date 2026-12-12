@@ -1,14 +1,8 @@
 // SPDX-License-Identifier: MIT
 /**
- * The web side of the catalogue module. It serves the pages of an act: the page of a version,
- * {@link VersionController}, and the compare page, {@link CompareController}, with the preparation
- * that both show while the act is prepared. The pages use the typed facade of their templates in
- * {@code src/main/jte/catalogue}.
- *
- * <p>Other modules fill fragments of the pages, by address: htmx transcludes the text of a version
- * from the content module, and the changes and the counted acts of a comparison from the comparison
- * module. The pages know those modules only by the addresses of their fragments. No Java of another
- * module's web side is used here.
+ * The web side of the catalogue module: the catalogue in the API (the {@code Api*Controller}
+ * classes), its documentation, {@link ApiDocsController}, and the About page, {@link
+ * AboutController}. The pages are Kotlin views in Compose HTML.
  */
 @InfrastructureRing
 @NullMarked

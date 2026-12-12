@@ -45,14 +45,6 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "The Project Contributors"
 SPDX-License-Identifier = "MIT"
 
-# Ours, without room for a header: the jte templates, where a header's comment would leak whitespace into
-# the page
-[[annotations]]
-path = "viewer/src/main/jte/**"
-precedence = "aggregate"
-SPDX-FileCopyrightText = "The Project Contributors"
-SPDX-License-Identifier = "MIT"
-
 # Ours, without room for a header: the HTML that the legal text's tests expect, which must be the
 # renderer's string, byte for byte
 [[annotations]]

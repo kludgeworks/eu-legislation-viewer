@@ -34,8 +34,8 @@ public record Element(
   }
 
   /**
-   * Returns its attribute {@code name}. Returns null if it has none, so that a template leaves out
-   * the HTML attribute.
+   * Returns its attribute {@code name}. Returns null if it has none, so that a view leaves out the
+   * HTML attribute.
    */
   public @Nullable String attribute(String name) {
     return attributes.get(name);

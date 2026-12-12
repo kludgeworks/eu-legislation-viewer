@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.site.HtmlParity.assertSameLegalText;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.site.SameHtml.assertSameLegalText;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;

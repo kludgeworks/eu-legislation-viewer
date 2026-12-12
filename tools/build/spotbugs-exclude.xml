@@ -6,11 +6,6 @@
     <Package name="~.*\.infra\.jooq(\..*)?" />
   </Match>
 
-  <!-- Generated code: jte templates -->
-  <Match>
-    <Package name="~gg\.jte\.generated(\..*)?" />
-  </Match>
-
   <!-- Generated code: RecordBuilder generated classes -->
   <Match>
     <Class name="~.*Builder(\$.*)?" />
@@ -82,10 +77,11 @@
   </Match>
 
   <!--
-    WI (Wiring Issue): LegalHtml.instead() produces an immutable modified prototype copy with 'new',
-    which sb-contrib flags because LegalHtml is also configured as a Spring bean.
+    WI (Wiring Issue): AddressLinks and ComparisonLinks make their link builder factory with 'new' in
+    a static initializer, to give it the resolver of API addresses. sb-contrib takes them for beans.
   -->
   <Match>
+    <Class name="~dev\.groknull\.kludgeworks\.eu\.legislation\.viewer\.(catalogue\.web\.AddressLinks|comparison\.web\.ComparisonLinks)" />
     <Bug code="WI" />
   </Match>
 
@@ -148,14 +144,6 @@
   <Match>
     <Class name="dev.groknull.kludgeworks.build.postgres.Postgres" />
     <Bug code="SECCI,SECUSS,SECHCP" />
-  </Match>
-
-  <!--
-    CE (Class Envy): CompareView.Card builds card view data from Act models.
-  -->
-  <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.CompareView$Card" />
-    <Bug code="CE" />
   </Match>
 
   <!--

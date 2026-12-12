@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.testing.LegalTextDiagnosticsKt;
 import java.io.File;
@@ -433,48 +432,6 @@ class LegalTextTest {
   void outOfARowGroupANumIsARow() {
     assertThat(LegalTextFixtures.legalText(e("num", Map.of(), t("1."))))
         .isEqualTo("<span class=\"num\">1.</span>");
-  }
-
-  @Test
-  void anOverrideIsForAnOccurrenceOnly() {
-    var text =
-        e(
-            "body",
-            Map.of(),
-            e("occurrence", Map.of("eId", "art_1"), e("p", Map.of(), t("kept"))),
-            e("preamble", Map.of("eId", "art_1"), e("p", Map.of(), t("same"))),
-            e("occurrence", Map.of("eId", "art_2"), t("different id")),
-            e("occurrence", Map.of(), t("no id")));
-
-    assertThat(LegalTextDiagnosticsKt.overridden(text, "art_1"))
-        .isEqualTo(
-            "<div class=\"body\">instead <p class=\"norm\">kept</p>"
-                + "<section id=\"art_1\" class=\"preamble\"><p class=\"norm\">same</p></section>"
-                + "<div id=\"art_2\" class=\"occurrence occurrence-\">different id</div>"
-                + "<div class=\"occurrence occurrence-\">no id</div></div>");
-    // The override writes the default occurrence once.
-    var asIs = LegalTextDiagnosticsKt.asIs(text, "art_1");
-    assertThat(asIs).isEqualTo(LegalTextFixtures.legalText(text));
-    EXPECTED.assertSame("override-as-is", asIs);
-  }
-
-  @Test
-  void asIsStillAppliesTheOverrideOfANestedOccurrence() {
-    var text =
-        e(
-            "occurrence",
-            Map.of("eId", "art_1"),
-            e("occurrence", Map.of("eId", "art_1__para_1"), t("original")));
-    var compose = LegalTextDiagnosticsKt.nestedOverride(text, "art_1", "art_1__para_1");
-    assertThat(compose)
-        .isEqualTo("<div id=\"art_1\" class=\"occurrence occurrence-\">nested replacement</div>");
-  }
-
-  @Test
-  void theAmbientValuesHaveTheirDefaultsAndReachTheSubtree() {
-    assertThat(LegalTextDiagnosticsKt.ambientDefaults()).isEqualTo(" deleted=false images=null");
-    assertThat(LegalTextDiagnosticsKt.inDeletedSubtree(e("p", Map.of(), t("kept")), new TextId(7)))
-        .isEqualTo("<p class=\"norm\">kept</p> deleted=true images=7");
   }
 
   @Test

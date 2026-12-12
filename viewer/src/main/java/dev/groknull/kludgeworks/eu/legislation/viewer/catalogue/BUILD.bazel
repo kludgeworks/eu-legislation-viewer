@@ -104,7 +104,7 @@ jooq_tables(
 )
 
 # web/
-# The catalogue module's web side: the home page, and a version's page, its text by htmx
+# The catalogue module's web side: the API, its documentation and the About page
 java_library(
     name = "web",
     srcs = glob(["web/*.java"]),
@@ -119,13 +119,9 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/main/jte",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "@maven//:com_fasterxml_jackson_core_jackson_annotations",
-        "@maven//:gg_jte_jte_models",
-        "@maven//:gg_jte_jte_models_runtime",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:io_github_wimdeblauwe_htmx_spring_boot",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:jakarta_validation_jakarta_validation_api",
@@ -146,10 +142,8 @@ java_library(
 )
 
 # web/view/
-# What the catalogue's pages show (home, an act's masthead and timeline, a version's Reading
-# card, the compare page's cards, the preparing and failure panels), worked out for their
-# templates (src/main/jte/catalogue): its own target, so the templates can take it while
-# catalogue/web renders them
+# What the About page and the documentation of the API show: its own target, so the Kotlin views
+# can take it while catalogue/web renders them
 java_library(
     name = "view",
     srcs = glob(["web/view/*.java"]),
@@ -161,7 +155,6 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:org_jetbrains_annotations",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",
         "@maven//:org_jspecify_jspecify",

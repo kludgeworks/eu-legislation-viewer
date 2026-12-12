@@ -442,10 +442,9 @@ public final class ComposeViews {
 
   private static List<Frame> frames() {
     var assets = Frame.Assets.of(new MockHttpServletRequest());
-    var here = "/?q=rail&type=regulation";
+    var here = "/about";
     return List.of(
-        new Frame(Theme.DARK, here, assets, new Frame.Results("rail", here), WORDS),
-        new Frame(Theme.SYSTEM, here, assets, null, WORDS));
+        new Frame(Theme.DARK, here, assets, WORDS), new Frame(Theme.SYSTEM, here, assets, WORDS));
   }
 
   private record Located(String location, ClassModel model) {}

@@ -6,7 +6,6 @@ load("@rules_java//java:java_library.bzl", "java_library")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("//tools/bzl/rules:jooq_sources.bzl", "jooq_sources")
-load("//tools/bzl/rules:jte_sources.bzl", "jte_sources")
 
 def _project_version_impl(ctx):
     """Write the release version from Bazel's stable workspace status."""
@@ -292,62 +291,6 @@ jooq_tables = macro(
             configurable = False,
             mandatory = True,
             doc = "The Java package the classes are generated into: the module's infra.jooq.",
-        ),
-    },
-)
-
-def _jte_library_impl(name, visibility, srcs, root, models_exclude, deps, **kwargs):
-    sources = name + "_sources"
-    jte_sources(
-        name = sources,
-        srcs = srcs,
-        root = root,
-        models_exclude = models_exclude,
-    )
-    java_library(
-        name = name,
-        srcs = [":" + sources],
-        # jte's code, not ours: no Error Prone, doclint or lint warnings
-        javacopts = ["-XepDisableAllChecks", "-Xdoclint:none", "-Xlint:none"],
-        deps = (deps or []) + [
-            "@maven//:gg_jte_jte_runtime",
-            "@maven//:gg_jte_jte_models",
-            "@maven//:gg_jte_jte_models_runtime",
-            "@maven//:org_jspecify_jspecify",
-        ],
-        visibility = visibility,
-        **_clean_kwargs(kwargs)
-    )
-
-jte_library = macro(
-    implementation = _jte_library_impl,
-    inherit_attrs = "common",
-    doc = """Templates, precompiled: a java_library of their classes and jte-models' typed facade.
-
-    jte generates the templates' Java (JteGenerate), as its Maven and Gradle plugins do, into the
-    package TemplateEngine.createPrecompiled loads from; so the app runs them without jte's
-    compiler (gg.jte.use-precompiled-templates). The facade (Templates, StaticTemplates,
-    DynamicTemplates) calls each template by its path: site/page.jte is sitePage(…). The
-    generated code is jte's, so it is left out of our checks.
-    """,
-    attrs = {
-        "deps": attr.label_list(
-            doc = "What the templates refer to: the types of their @params and imports.",
-        ),
-        "models_exclude": attr.string(
-            configurable = False,
-            doc = "Pattern of templates omitted from the facade, matched against generated class names.",
-        ),
-        "root": attr.string(
-            configurable = False,
-            default = ".",
-            doc = "Templates' root directory relative to this package (defaults to the package directory).",
-        ),
-        "srcs": attr.label_list(
-            allow_files = [".jte"],
-            configurable = False,
-            mandatory = True,
-            doc = "The .jte templates, all below root.",
         ),
     },
 )

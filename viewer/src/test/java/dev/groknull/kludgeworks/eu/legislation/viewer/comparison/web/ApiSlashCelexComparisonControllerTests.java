@@ -84,7 +84,7 @@ class ApiSlashCelexComparisonControllerTests {
     ApiComparisonController.class,
     ApiComparisonAddressResolver.class,
     ApiConfiguration.class,
-    FragmentFixtures.ActLinks.class,
+    ComparisonFixtures.ActLinks.class,
     ComparisonLinks.class,
     ComparisonModelAssembler.class,
     ComparisonPreparingModelAssembler.class,
@@ -109,7 +109,7 @@ class ApiSlashCelexComparisonControllerTests {
     var held = new LinkedHashMap<Version, Text>();
     held.put(versions.get(1), new Text.Ready(EARLIER));
     held.put(versions.get(2), new Text.Ready(LATER));
-    var difference = FragmentFixtures.difference();
+    var difference = ComparisonFixtures.difference();
     var comparison = new Comparison(EARLIER, LATER, List.of(difference), List.of(), null);
     when(laws.of(any(), any(), any()))
         .thenAnswer(asked ->

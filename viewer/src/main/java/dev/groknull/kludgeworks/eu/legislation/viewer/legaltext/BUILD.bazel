@@ -2,8 +2,7 @@
 load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
-# The cached Compose HTML renderer, its controller, and LegalHtml, which gives the comparison's jte
-# pages the legal text
+# The cached Compose HTML renderer of the legal text, and its controller
 java_library(
     name = "legaltext",
     srcs = glob(
@@ -22,7 +21,6 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:jakarta_validation_jakarta_validation_api",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",

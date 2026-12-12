@@ -70,7 +70,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Import({
   ApiConfiguration.class,
   ActComparisonLinks.class,
-  FragmentFixtures.ActLinks.class,
+  ComparisonFixtures.ActLinks.class,
   ComparisonLinks.class,
   ComparisonModelAssembler.class,
   ComparisonPreparingModelAssembler.class,
@@ -132,7 +132,7 @@ class ApiComparisonControllerTests {
                 "",
                 "Screening.",
                 List.of(new PublicText.Run(PublicText.Run.Op.INSERT, "Screening."))));
-    var difference = FragmentFixtures.difference();
+    var difference = ComparisonFixtures.difference();
     when(comparisons.between(EARLIER, LATER))
         .thenReturn(
             Optional.of(new Comparison(EARLIER, LATER, List.of(difference), List.of(), null)));

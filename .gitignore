@@ -15,12 +15,11 @@
 /CLAUDE.md
 
 # local tool configuration and output (dist/: release:artifact's JAR; formex-corpus/: corpus:fetch's
-# mirror of Cellar; text-compare/: text:compare's references and reports; ui-snapshots/:
-# ui:snapshots's pages; viewer/spring-modulith-docs/: mise run modules)
+# mirror of Cellar; text-compare/: text:compare's references and reports;
+# viewer/spring-modulith-docs/: mise run modules)
 /dist/
 formex-corpus/
 text-compare/
-ui-snapshots/
 viewer/spring-modulith-docs/
 # the database's documentation and diagrams, written by mise run db:diagram
 docs/database/

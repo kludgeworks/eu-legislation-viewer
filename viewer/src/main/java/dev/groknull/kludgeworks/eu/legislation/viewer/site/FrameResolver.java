@@ -15,7 +15,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * Gives a handler the {@link Frame} of the page that its request asks for. A handler of a page
- * takes the frame as an argument, and passes it to the template of the page.
+ * takes the frame as an argument, and passes it to the Kotlin view of the page.
  */
 @Component
 class FrameResolver implements HandlerMethodArgumentResolver, WebMvcConfigurer {

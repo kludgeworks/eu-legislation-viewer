@@ -37,10 +37,7 @@ internal val diffElements: List<OwnElement> =
 @Composable
 internal fun DiffDeletion(element: Element) {
     Del({ classes("diff") }) {
-        CompositionLocalProvider(
-            LocalDeleted provides true,
-            LocalImageBinding provides LocalDeletedImageBinding.current,
-        ) {
+        CompositionLocalProvider(LocalImageBinding provides LocalDeletedImageBinding.current) {
             LegalChildren(element)
         }
     }

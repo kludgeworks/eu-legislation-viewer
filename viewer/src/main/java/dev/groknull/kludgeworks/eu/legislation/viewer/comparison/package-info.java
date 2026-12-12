@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: MIT
 /**
- * Comparisons tell how the texts of two versions differ, provision by provision. The module also
- * owns the comparison page, which shows them.
+ * Comparisons tell how the texts of two versions differ, provision by provision.
  *
  * <p>Texts are known by their identities in the content module, so a comparison is of two texts,
- * whatever acts and versions they are. The page knows the acts and versions from the catalogue's
- * API: which versions to compare and which acts made a difference. When the catalogue tells that
- * the texts of two neighbouring versions are built, the module works out their comparison before a
- * reader asks for it.
+ * whatever acts and versions they are. When the catalogue tells that the texts of two neighbouring
+ * versions are built, the module works out their comparison before a reader asks for it.
  *
  * <p>A comparison is kept with the version of the rules that worked it out, which the build takes
  * from their sources. A kept comparison of another version is worked out again when it is read.
@@ -21,8 +18,8 @@
  *       the rules that find the differences.
  *   <li>The {@code application} package is the application ring. It compares two stored texts and
  *       keeps the comparison.
- *   <li>The infrastructure keeps the comparisons in Postgres. It also serves the comparison page,
- *       in {@code web}, with what the page shows worked out in {@code web.view}.
+ *   <li>The infrastructure keeps the comparisons in Postgres. It also serves the comparisons in the
+ *       API, in {@code web}.
  * </ul>
  */
 @ApplicationModule(displayName = "Comparison")

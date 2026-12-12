@@ -102,15 +102,6 @@ private fun SiteIcons(icons: Frame.Assets.Icons) {
 private fun SiteScripts(assets: Frame.Assets) {
     Script(InlineScript(assets.imports())) { type(ScriptType.ImportMap) }
     DeferredScript(assets.htmx())
-    DeferredScript(assets.sse())
     ModuleScript(assets.theme())
-    ModuleScript(assets.clock())
-    ModuleScript(assets.outline())
     ModuleScript(assets.words())
-    ModuleScript(assets.tags())
-    ModuleScript(assets.divergenceNotes())
-    ModuleScript(assets.sidenotes())
-    ModuleScript(assets.copy())
-    ModuleScript(assets.daypicker())
-    ModuleScript(assets.loading())
 }

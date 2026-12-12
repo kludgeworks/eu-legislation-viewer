@@ -50,9 +50,7 @@ public record AboutView(
             .with("eurlex", Link.naming(EUR_LEX, "EUR-Lex").toEurLex()),
         Message.of("about.what.source")
             .with("api", Link.saying(contents.docs(), Message.of("api.heading"))),
-        List.of(
-            new Cookie(Frame.THEME, Message.of("about.privacy.theme")),
-            new Cookie(Frame.SEARCH, Message.of("about.privacy.search"))),
+        List.of(new Cookie(Frame.THEME, Message.of("about.privacy.theme"))),
         release,
         contents);
   }

@@ -75,7 +75,7 @@ class HandbookTest {
   /** The contents stay in view beside the page, and the page is the article. */
   @Test
   void putsTheContentsBesideThePage() {
-    var frame = SampleFrames.of(Theme.DARK, "/about", null, WORDS);
+    var frame = SampleFrames.of(Theme.DARK, "/about", WORDS);
     var page =
         Jsoup.parse(
             HandbookViewFixtures.handbook(

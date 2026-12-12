@@ -146,7 +146,6 @@ local linters = new Mapping<String, Step> {
         "**/scripts.properties",
         "docs/design.md",
         "**/*.java",
-        "**/*.jte",
         // the prose of the documentation of the API, in Kotlin (the ApiDocProse View)
         "viewer/src/main/kotlin/**/web/*Section.kt",
         "viewer/src/main/kotlin/**/web/ApiDoc*.kt",
@@ -181,8 +180,8 @@ local linters = new Mapping<String, Step> {
   // working tree has the corpus that git ignores, and its words trip the generic rules of gitleaks
   ["gitleaks"] = (Builtins.gitleaks) { check = "gitleaks git --redact --verbose --no-banner" }
   ["semgrep"] = new Step {
-    // .kt, .jte, .css, .js and .sql are here for the text rules of the project (semgrep/rules.yaml)
-    glob = List("**/*.java", "**/*.kt", "**/*.py", "**/*.jte", "**/*.css", "**/*.js", "**/*.sql")
+    // .kt, .css, .js and .sql are here for the text rules of the project (semgrep/rules.yaml)
+    glob = List("**/*.java", "**/*.kt", "**/*.py", "**/*.css", "**/*.js", "**/*.sql")
     exclude = verbatimCellarResponses + vendored + generated
     batch = true
     check =

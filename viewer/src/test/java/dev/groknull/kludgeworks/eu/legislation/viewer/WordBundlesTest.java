@@ -26,9 +26,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Checks that every key in {@code words.properties} and {@code scripts.properties} is used by the
- * compiled application, its templates or its scripts, and that the two bundles share no keys. A key
- * that a script gives to {@code say} is checked by tsc ({@code //viewer/src/test/js:types}). A key
- * in Java or in a template has {@code @PropertyKey}, which only an IDE checks.
+ * compiled application (Java and Kotlin) or its scripts, and that the two bundles share no keys. A
+ * key that a script gives to {@code say} is checked by tsc ({@code //viewer/src/test/js:types}). A
+ * key in Java has {@code @PropertyKey}, which only an IDE checks.
  */
 @AutoBazelRepository
 @NullMarked
@@ -36,7 +36,6 @@ class WordBundlesTest {
 
   private static final String VIEWER_CLASSES =
       "classpath*:dev/groknull/kludgeworks/eu/legislation/viewer/**/*.class";
-  private static final String JTE_CLASSES = "classpath*:gg/jte/generated/precompiled/**/*.class";
   private static final JsonMapper JSON = JsonMapper.builder().build();
 
   private static Set<String> wordKeys = Set.of();
@@ -48,8 +47,7 @@ class WordBundlesTest {
   static void inspectApplicationAndScripts() throws IOException {
     var resolver = new PathMatchingResourcePatternResolver();
     var classes = new HashSet<String>();
-    scanClassStrings(resolver, VIEWER_CLASSES, "/src/test/", false, classes);
-    scanClassStrings(resolver, JTE_CLASSES, "/src/main/jte/", true, classes);
+    scanClassStrings(resolver, VIEWER_CLASSES, classes);
 
     wordKeys = readBundleKeys("words.properties");
     scriptKeys = readBundleKeys("scripts.properties");
@@ -85,18 +83,10 @@ class WordBundlesTest {
   }
 
   private static void scanClassStrings(
-      PathMatchingResourcePatternResolver resolver,
-      String pattern,
-      String pathSegment,
-      boolean requireSegment,
-      Set<String> classes)
+      PathMatchingResourcePatternResolver resolver, String pattern, Set<String> classes)
       throws IOException {
     for (Resource resource : resolver.getResources(pattern)) {
-      var location = resource.getURL().toExternalForm();
-      if (location.contains("/src/test/")) {
-        continue;
-      }
-      if (requireSegment && !location.contains(pathSegment)) {
+      if (resource.getURL().toExternalForm().contains("/src/test/")) {
         continue;
       }
       try (var in = resource.getInputStream()) {

@@ -664,22 +664,5 @@
     .signature {
       margin-block-start: 1.5rem;
     }
-
-    /* The ledger of two texts: the From column shows only the words that a provision lost, and the To
- * column only the words that it gained. */
-    :where(:scope).ledger .from ins.diff,
-    :where(:scope).ledger .to del.diff,
-    :where(:scope).ledger .from .footnote-ins,
-    :where(:scope).ledger .to .footnote-del {
-      display: none;
-    }
-
-    /* A deleted occurrence in the Whole text: its words are struck through in red, with no tint. */
-    .differences[data-view="whole"]
-      :scope
-      .difference[data-kind="deleted"]
-      del.diff {
-      background: none;
-    }
   }
 }

@@ -4,7 +4,7 @@ load("//tools/build:defs.bzl", "spring_boot_jar")
 
 # The application: ViewerApplication and, at run time, its modules, its configuration and
 # migrations,
-# and the starters: web (with jte and htmx, and HAL for the API), the store (Postgres, Flyway, jOOQ, Modulith's event
+# and the starters: web (with htmx, and HAL for the API), the store (Postgres, Flyway, jOOQ, Modulith's event
 # registry), Valkey (the broadcast events, cached HTML), Caffeine (cached outlines) and
 # observability (OpenTelemetry, Modulith's insight, JDBC spans)
 java_library(
@@ -29,7 +29,6 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:application",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:infra",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:model",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:view",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:web",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:application",
@@ -51,7 +50,6 @@ java_library(
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "//viewer/src/main/resources",
-        "@maven//:gg_jte_jte_spring_boot_starter_4",
         "@maven//:io_github_wimdeblauwe_htmx_spring_boot",
         "@maven//:net_ttddyy_observation_datasource_micrometer_spring_boot",
         "@maven//:org_flywaydb_flyway_database_postgresql",
@@ -74,7 +72,6 @@ java_library(
         "@maven//:org_webjars_webjars_locator_lite",
     ],
     deps = [
-        "//viewer/src/main/jte",
         "@maven//:org_apache_tomcat_embed_tomcat_embed_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_slf4j_slf4j_api",

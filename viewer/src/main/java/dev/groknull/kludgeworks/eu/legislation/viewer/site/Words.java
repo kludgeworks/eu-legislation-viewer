@@ -7,9 +7,6 @@ import com.ibm.icu.text.MessageFormat;
 import com.ibm.icu.text.MessagePattern;
 import com.ibm.icu.util.TimeZone;
 import com.ibm.icu.util.ULocale;
-import gg.jte.Content;
-import gg.jte.html.HtmlTemplateOutput;
-import gg.jte.html.OwaspHtmlTemplateOutput;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
@@ -32,8 +29,8 @@ import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The words of the viewer in one language. It puts a {@link Message} into words. A template calls
- * {@link #say} where HTML goes, and {@link #text} where the value of an attribute goes.
+ * The words of the viewer in one language. It puts a {@link Message} into words: {@link #parts}
+ * where HTML goes, and {@link #text} where the value of an attribute goes.
  *
  * <p>The words are in the bundles {@code words.properties} and {@code words_{language}.properties},
  * in the syntax of ICU MessageFormat. English is the source: a message that a language does not
@@ -44,8 +41,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>ICU gets each number, and thus chooses the plural form. It also gets the name of each constant
  * of an enum, and thus chooses a form. Each other argument goes in as a slot. The words between the
- * slots and the contents of the slots become typed parts. The HTML renderer uses jte to escape
- * their text.
+ * slots and the contents of the slots become typed parts. The HTML renderer escapes their text.
  */
 public final class Words {
 
@@ -157,19 +153,6 @@ public final class Words {
     return pseudo ? PSEUDO : language.toLanguageTag();
   }
 
-  /** Returns the message {@code key} in words, as HTML. */
-  public Content say(@PropertyKey(resourceBundle = BUNDLE) String key) {
-    return say(Message.of(key));
-  }
-
-  /** Returns {@code message} in words, as HTML. */
-  public Content say(Message message) {
-    return out ->
-        write(
-            parts(message),
-            out instanceof HtmlTemplateOutput html ? html : new OwaspHtmlTemplateOutput(out));
-  }
-
   /** Returns the message as resolved parts in display order. */
   public List<Part> parts(Message message) {
     return parts(message, language);
@@ -221,7 +204,7 @@ public final class Words {
   }
 
   /**
-   * Returns {@code message} in words, as text for an attribute. The template escapes it.
+   * Returns {@code message} in words, as text for an attribute. The view escapes it.
    *
    * @throws IllegalArgumentException if the message has a link
    */
@@ -345,43 +328,6 @@ public final class Words {
   private static String slot(List<Slot> slots, Slot slot) {
     slots.add(slot);
     return String.valueOf(OPEN) + (slots.size() - 1) + CLOSE;
-  }
-
-  private static void write(List<Part> parts, HtmlTemplateOutput out) {
-    for (var part : parts) {
-      switch (part) {
-        case Part.Said(String text) -> out.writeUserContent(text);
-        case Part.Data(String text) -> out.writeUserContent(text);
-        case Part.Coded(String text) -> {
-          out.writeContent("<code>");
-          out.writeUserContent(text);
-          out.writeContent("</code>");
-        }
-        case Part.Linked link -> write(link, out);
-      }
-    }
-  }
-
-  private static void write(Part.Linked link, HtmlTemplateOutput out) {
-    out.writeContent("<a href=\"");
-    out.setContext("a", "href");
-    out.writeUserContent(link.href());
-    var title = link.title();
-    if (title != null) {
-      out.writeContent("\" title=\"");
-      out.setContext("a", "title");
-      out.writeUserContent(title);
-    }
-    out.setContext("a", null);
-    out.writeContent(link.external() ? "\" rel=\"external\">" : "\">");
-    write(link.label(), out);
-    var opens = link.opens();
-    if (opens != null) {
-      out.writeContent("<span aria-hidden=\"true\"> ↗</span><span class=\"visually-hidden\"> ");
-      write(opens, out);
-      out.writeContent("</span>");
-    }
-    out.writeContent("</a>");
   }
 
   private String mark(String words) {

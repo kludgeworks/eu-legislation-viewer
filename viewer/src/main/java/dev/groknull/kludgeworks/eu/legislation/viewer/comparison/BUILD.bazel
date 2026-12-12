@@ -93,8 +93,7 @@ java_library(
 )
 
 # web/
-# The comparison module's web side: the comparison page, its differences and the acts between its
-# versions by htmx
+# The comparison module's web side: the comparisons in the API, and their documentation
 java_library(
     name = "web",
     srcs = glob(["web/*.java"]),
@@ -102,18 +101,14 @@ java_library(
     deps = [
         ":comparison",
         ":model",
-        ":view",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/main/jte",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "@maven//:com_fasterxml_jackson_core_jackson_annotations",
-        "@maven//:gg_jte_jte_models",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:jakarta_validation_jakarta_validation_api",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",
@@ -124,27 +119,6 @@ java_library(
         "@maven//:org_springframework_spring_core",
         "@maven//:org_springframework_spring_web",
         "@maven//:org_springframework_spring_webmvc",
-    ],
-)
-
-# web/view/
-# What the comparison's fragments of the compare page show (the Differences view, the
-# sidenotes, the outline), worked out for its templates (src/main/jte/comparison): its own target, so the
-# templates can take it while comparison/web renders them
-java_library(
-    name = "view",
-    srcs = glob(["web/view/*.java"]),
-    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
-    deps = [
-        ":comparison",
-        ":model",
-        "//tools/build:record_builder",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "@maven//:org_jmolecules_jmolecules_onion_architecture",
-        "@maven//:org_jspecify_jspecify",
     ],
 )
 

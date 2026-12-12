@@ -190,26 +190,6 @@ java_binary(
     ],
 )
 
-# jte templates as Java sources, with jte-models' typed facade (the macro jte_library)
-java_binary(
-    name = "jte_generate",
-    srcs = [
-        "JteGenerate.java",
-        "SourceJar.java",
-        "TemplatePolicy.java",
-    ],
-    main_class = "dev.groknull.kludgeworks.build.JteGenerate",
-    runtime_deps = [
-        "@maven//:gg_jte_jte_jspecify_nullmarked",
-        "@maven//:gg_jte_jte_models",
-    ],
-    deps = [
-        ":package_info",
-        "@maven//:gg_jte_jte",
-        "@maven//:gg_jte_jte_runtime",
-    ],
-)
-
 # Resolves Bazel symlink paths before running PMD 7.29+ or CPD
 java_library(
     name = "pmd_cli_lib",

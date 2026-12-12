@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,7 +10,6 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.servlet.resource.ResourceUrlProvider;
 import org.springframework.web.servlet.resource.ResourceUrlProviderExposingInterceptor;
-import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.WebUtils;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -24,23 +20,19 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>the site bar
  *   <li>the notice
  *   <li>the theme switch
- *   <li>the link back to the results of a search
  * </ul>
  *
  * <p>A handler of a page takes the frame as an argument, which {@link FrameResolver} makes from the
- * request. The handler passes the frame to the template of its page, for the layout.
+ * request. The handler passes the frame to the Kotlin view of its page, for the layout.
  *
  * @param theme the colour theme of the reader, from the {@link #THEME} cookie. It is {@link
  *     Theme#SYSTEM} if there is no cookie.
  * @param here the path and query of the page. The theme switch comes back to it.
  * @param assets the locations of the stylesheet and scripts of the page
- * @param results the last search of the reader, from the {@link #SEARCH} cookie. It is none if
- *     there is no cookie.
  * @param words the words of the viewer in the language of the reader: the language of the {@link
  *     #LANGUAGE} cookie, or else the first language of the browser that the frame has
  */
-public record Frame(
-    Theme theme, String here, Assets assets, @Nullable Results results, Words words) {
+public record Frame(Theme theme, String here, Assets assets, Words words) {
   /** The cookie that keeps the theme of the reader. */
   public static final String THEME = "theme";
 
@@ -49,13 +41,6 @@ public record Frame(
    * language, for example {@code en-GB}. The legal text has its own language, in its address.
    */
   public static final String LANGUAGE = "language";
-
-  /**
-   * The cookie that keeps the last search of the reader for a while. It holds the query of the home
-   * page. For example, {@code q=aviation+security&amp;type=regulation}. Thus the address of an act
-   * does not need to carry the search.
-   */
-  public static final String SEARCH = "search";
 
   /** Returns the frame of the page that {@code request} asks for. */
   static Frame of(HttpServletRequest request) {
@@ -66,41 +51,8 @@ public record Frame(
         Theme.ofCode(cookie == null ? null : cookie.getValue()).orElse(Theme.SYSTEM),
         request.getRequestURI() + (query == null ? "" : "?" + query),
         Assets.of(request),
-        Results.of(WebUtils.getCookie(request, SEARCH)),
         Words.of(
             language == null ? null : language.getValue(), Collections.list(request.getLocales())));
-  }
-
-  /**
-   * The results of a search, as the site bar links back to them. For example, "‹ Results for
-   * “aviation security”".
-   *
-   * @param words what the reader searched for, as they typed it
-   * @param href the address of the results. It is built again from the words and the kind in the
-   *     cookie. It is not taken from the cookie.
-   */
-  public record Results(String words, String href) {
-    static @Nullable Results of(@Nullable Cookie cookie) {
-      if (cookie == null) {
-        return null;
-      }
-      var query =
-          UriComponentsBuilder.fromUriString("/?" + cookie.getValue()).build().getQueryParams();
-      var words = decoded(query.getFirst("q"));
-      if (words == null || words.isBlank()) {
-        return null;
-      }
-      var type = decoded(query.getFirst("type"));
-      var href = UriComponentsBuilder.fromPath("/").queryParam("q", words);
-      if (type != null) {
-        href.queryParam("type", type);
-      }
-      return new Results(words, href.encode().build().toUriString());
-    }
-
-    private static @Nullable String decoded(@Nullable String value) {
-      return value == null ? null : URLDecoder.decode(value, StandardCharsets.UTF_8);
-    }
   }
 
   /**
@@ -113,17 +65,8 @@ public record Frame(
       List<String> css,
       String imports,
       String htmx,
-      String sse,
       String theme,
-      String clock,
-      String outline,
       String words,
-      String tags,
-      String divergenceNotes,
-      String sidenotes,
-      String copy,
-      String daypicker,
-      String loading,
       String highlight,
       String highlightHttp,
       String examples,
@@ -143,61 +86,17 @@ public record Frame(
           List.of(
               url(urls, request, "/css/site.css"),
               url(urls, request, "/css/legaltext.css"),
-              url(urls, request, "/css/pages/act-page.css"),
-              url(urls, request, "/css/pages/history.css"),
-              url(urls, request, "/css/pages/outlined.css"),
-              url(urls, request, "/css/pages/amending.css"),
-              url(urls, request, "/css/pages/home.css"),
-              url(urls, request, "/css/pages/act-lookup.css"),
               url(urls, request, "/css/pages/handbook.css"),
               url(urls, request, "/css/pages/api-docs.css"),
               url(urls, request, "/css/components/site-notice.css"),
               url(urls, request, "/css/components/site-bar.css"),
               url(urls, request, "/css/components/theme-switch.css"),
-              url(urls, request, "/css/components/button.css"),
-              url(urls, request, "/css/components/skeleton.css"),
-              url(urls, request, "/css/components/loading-part.css"),
-              url(urls, request, "/css/components/compare-steps.css"),
-              url(urls, request, "/css/components/act-status.css"),
-              url(urls, request, "/css/components/amending-acts.css"),
-              url(urls, request, "/css/components/amending-status.css"),
-              url(urls, request, "/css/components/change-groups.css"),
-              url(urls, request, "/css/components/change-sequence.css"),
-              url(urls, request, "/css/components/corrigenda.css"),
-              url(urls, request, "/css/components/days-between.css"),
-              url(urls, request, "/css/components/act-head.css"),
-              url(urls, request, "/css/components/day-control.css"),
-              url(urls, request, "/css/components/journal-link.css"),
-              url(urls, request, "/css/components/outline.css"),
-              url(urls, request, "/css/components/reading-card.css"),
-              url(urls, request, "/css/components/read-text.css"),
-              url(urls, request, "/css/components/failure-panel.css"),
-              url(urls, request, "/css/components/preparing.css"),
-              url(urls, request, "/css/components/arriving.css"),
-              url(urls, request, "/css/components/period.css"),
-              url(urls, request, "/css/components/controls.css"),
-              url(urls, request, "/css/components/differences.css"),
-              url(urls, request, "/css/components/sidenote.css"),
-              url(urls, request, "/css/components/ledger.css"),
-              url(urls, request, "/css/components/annex-fold.css"),
-              url(urls, request, "/css/components/find-act.css"),
-              url(urls, request, "/css/components/looking.css"),
-              url(urls, request, "/css/components/search-results.css"),
               url(urls, request, "/css/components/handbook-contents.css"),
               url(urls, request, "/css/components/api-example.css")),
           imports(urls, request),
           url(urls, request, "/webjars/htmx.org/dist/htmx.min.js"),
-          url(urls, request, "/webjars/htmx.org/dist/ext/hx-sse.min.js"),
           url(urls, request, "/js/theme.js"),
-          url(urls, request, "/js/clock.js"),
-          url(urls, request, "/js/outline.js"),
           url(urls, request, "/js/words.js"),
-          url(urls, request, "/js/tags.js"),
-          url(urls, request, "/js/divergence-notes.js"),
-          url(urls, request, "/js/sidenotes.js"),
-          url(urls, request, "/js/copy.js"),
-          url(urls, request, "/js/daypicker.js"),
-          url(urls, request, "/js/loading.js"),
           url(urls, request, "/webjars/highlightjs__cdn-assets/highlight.min.js"),
           url(urls, request, "/webjars/highlightjs__cdn-assets/languages/http.min.js"),
           url(urls, request, "/js/examples.js"),

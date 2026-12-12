@@ -26,7 +26,7 @@ class AboutControllerTests {
 
     assertThat(page.select("article section").eachAttr("id"))
         .containsExactly("what", "privacy", "build");
-    assertThat(page.select("#privacy dt").eachText()).containsExactly("theme", "search");
+    assertThat(page.select("#privacy dt").eachText()).containsExactly("theme");
     assertThat(page.select("#build .mono").text()).isEqualTo("2026.11.7");
   }
 
@@ -62,7 +62,7 @@ class AboutControllerTests {
             .map(asset -> asset.hasAttr("src") ? asset.attr("src") : asset.attr("href"))
             .toList();
     assertThat(assets)
-        .hasSize(56)
+        .hasSize(12)
         .allSatisfy(asset -> {
           assertThat(asset).matches(".*-[0-9a-f]{32}\\.(css|js)");
           assertThat(mvc.get().uri(asset)).hasStatusOk();

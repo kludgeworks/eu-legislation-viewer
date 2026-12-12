@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ibm.icu.text.MessageFormat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words.Part;
-import gg.jte.output.StringOutput;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -138,9 +137,9 @@ class WordsTest {
                 List.of(new Part.Said("(opent "), new Part.Data("EUR-Lex"), new Part.Said(")"))));
     assertThat(said(message))
         .isEqualTo(
-            "Door <a href=\"/compare?from=1&amp;to=2\" title=\"Title &#34;A&#34; &amp; &lt;B>\""
-                + " rel=\"external\">Bekijk het<span aria-hidden=\"true\"> ↗</span>"
-                + "<span class=\"visually-hidden\"> (opent EUR-Lex)</span></a>");
+            "Door <a href=\"/compare?from=1&amp;to=2\" title=\"Title &quot;A&quot; &amp;"
+                + " &lt;B&gt;\" rel=\"external\">Bekijk het<span aria-hidden=\"true\">"
+                + " ↗</span><span class=\"visually-hidden\"> (opent EUR-Lex)</span></a>");
   }
 
   @Test
@@ -167,10 +166,10 @@ class WordsTest {
                     new Part.Said(")"))));
     assertThat(said(message))
         .isEqualTo(
-            "Door <a href=\"/compare?from=1&amp;to=2\" title=\"Title &#34;A&#34; &amp; &lt;B>\""
-                + " rel=\"external\">Bekijk het<span aria-hidden=\"true\"> ↗</span>"
-                + "<span class=\"visually-hidden\"> (opent <code>A&lt;B</code> of "
-                + "<a href=\"/a\">A &amp; B</a>)</span></a>");
+            "Door <a href=\"/compare?from=1&amp;to=2\" title=\"Title &quot;A&quot; &amp;"
+                + " &lt;B&gt;\" rel=\"external\">Bekijk het<span aria-hidden=\"true\">"
+                + " ↗</span><span class=\"visually-hidden\"> (opent <code>A&lt;B</code> of <a"
+                + " href=\"/a\">A &amp; B</a>)</span></a>");
   }
 
   @Test
@@ -185,12 +184,12 @@ class WordsTest {
   @Test
   void resolvesPseudoLanguageWordsAndData() {
     var pseudo = Words.pseudo();
-    var message = Message.of("site.results").with("words", "air");
+    var message = Message.of("about.what.source").with("api", "air");
+    var marked = pseudo.text(message);
 
-    assertThat(pseudo.parts(message))
-        .containsExactly(
-            new Part.Said("‹ Ŕéśúĺt́ś f́óŕ “"), new Part.Data("air"), new Part.Said("”"));
-    assertThat(said(pseudo, message)).isEqualTo("‹ Ŕéśúĺt́ś f́óŕ “air”");
+    assertThat(pseudo.parts(message)).contains(new Part.Data("air"));
+    assertThat(marked).isNotEqualTo(Words.in(Words.SOURCE).text(message));
+    assertThat(said(pseudo, message)).isEqualTo(marked);
   }
 
   @Test
@@ -285,8 +284,10 @@ class WordsTest {
     var pseudo = Words.pseudo();
 
     assertThat(pseudo.language()).isEqualTo("en-XA");
-    assertThat(pseudo.text(Message.of("site.results").with("words", "air")))
-        .isEqualTo("‹ Ŕéśúĺt́ś f́óŕ “air”");
+    var message = Message.of("about.what.source").with("api", "air");
+    var marked = pseudo.text(message);
+    assertThat(marked).isNotEqualTo(Words.in(Words.SOURCE).text(message)).endsWith(" air.");
+    assertThat(marked.replace("\u0301", "")).isEqualTo(Words.in(Words.SOURCE).text(message));
   }
 
   @Test
@@ -317,13 +318,14 @@ class WordsTest {
 
   @Test
   void theScriptsOfThePagesGetTheirWordsFromTheBundle() {
+    var rows = "Rows that are the same in the two texts: {rows}";
     assertThat(Words.in(Locale.UK).scripts())
-        .containsEntry("tag.replaced", "Replaced by {act}")
+        .containsEntry("fold.rows", rows)
         .containsEntry("image", "[image]");
-    assertThat(Words.pseudo().scripts().get("tag.replaced"))
-        .isNotEqualTo("Replaced by {act}")
-        .endsWith(" {act}")
-        .matches(marked -> marked.replace("\u0301", "").equals("Replaced by {act}"));
+    assertThat(Words.pseudo().scripts().get("fold.rows"))
+        .isNotEqualTo(rows)
+        .endsWith(" {rows}")
+        .matches(marked -> marked.replace("\u0301", "").equals(rows));
   }
 
   @Test
@@ -358,9 +360,7 @@ class WordsTest {
   }
 
   private static String said(Words words, Message message) {
-    var out = new StringOutput();
-    words.say(message).writeTo(out);
-    return out.toString();
+    return WordsFixtures.say(words, message);
   }
 
   /** The translations of bundle {@code base}, by their language. */

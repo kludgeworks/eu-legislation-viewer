@@ -6,30 +6,20 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import gg.jte.generated.precompiled.StaticTemplates;
-import gg.jte.generated.precompiled.Templates;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
 /**
- * Gives a controller test of an act's pages, with {@code @WebMvcTest}, what it needs beside the
- * controller and its mocked modules. That is the templates of the pages, as the app has them, and
- * the open streams of the pages. In the app, {@code PagesConfiguration} gives the templates, but
- * the test slice leaves them out, and it leaves out each component. The tests of the catalogue's
- * pages use it.
+ * Gives a controller test of the catalogue, with {@code @WebMvcTest}, what it needs beside the
+ * controller and its mocked modules: the components that the test slice leaves out, such as the
+ * open streams.
  */
 @TestConfiguration(proxyBeanMethods = false)
 @Import({CataloguedTesting.class, OpenStreams.class})
 public class ControllerTesting {
-  @Bean
-  Templates templates() {
-    return new StaticTemplates();
-  }
-
   /**
    * The act of {@link OneActCellar} while it is prepared in {@code language}. None of its texts is
    * built yet.

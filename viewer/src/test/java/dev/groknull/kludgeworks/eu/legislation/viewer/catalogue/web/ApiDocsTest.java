@@ -155,7 +155,7 @@ class ApiDocsTest {
   }
 
   private static String page() {
-    var frame = SampleFrames.of(Theme.LIGHT, "/api/docs", null, WORDS);
+    var frame = SampleFrames.of(Theme.LIGHT, "/api/docs", WORDS);
     var view =
         new ApiDocsView(
             HandbookContents.ofDocs(

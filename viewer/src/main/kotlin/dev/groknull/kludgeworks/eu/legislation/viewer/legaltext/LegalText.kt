@@ -34,30 +34,9 @@ public fun LegalChildren(
     }
 }
 
-/** The name of the element that a page can override by its eId ([LocalOccurrenceOverrides]). */
-private const val OCCURRENCE = "occurrence"
-
-/** Writes [element] in [parent]: an occurrence with an override as the override says, else as it is. */
+/** Writes [element] in [parent] with its row or its own composable. */
 @Composable
 internal fun Dispatched(
-    element: Element,
-    parent: String?,
-) {
-    val eId = if (element.name() == OCCURRENCE) element.attribute("eId") else null
-    val override = if (eId == null) null else LocalOccurrenceOverrides.current[eId]
-    if (override == null) {
-        AsIs(element, parent)
-    } else {
-        override(element, asIs)
-    }
-}
-
-/** Writes an element as it is, with no override, for an override: at the top of what it writes. */
-private val asIs: @Composable (Element) -> Unit = { element -> AsIs(element, parent = null) }
-
-/** Writes [element] in [parent] with its row or its own composable, with no override. */
-@Composable
-internal fun AsIs(
     element: Element,
     parent: String?,
 ) {

@@ -13,9 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
- * The open streams of the preparations of acts, as server-sent events. A page that waits for a text
- * has one ({@link PreparationController}), and so has a client of the API ({@link
- * ApiPreparationController}). Each writes its events in its own way, its {@link Sender}.
+ * The open streams of the preparations of acts, as server-sent events, for the clients of the API
+ * ({@link ApiPreparationController}). The controller writes the events, its {@link Sender}.
  *
  * <ul>
  *   <li>A stream sends the preparation when it opens.

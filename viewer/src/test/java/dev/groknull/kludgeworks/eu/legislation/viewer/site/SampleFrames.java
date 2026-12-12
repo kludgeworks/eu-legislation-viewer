@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 /**
@@ -12,7 +11,7 @@ public final class SampleFrames {
   private SampleFrames() {}
 
   /** Returns the frame of the page at {@code here}, in the {@code theme} and the {@code words}. */
-  public static Frame of(Theme theme, String here, Frame.@Nullable Results results, Words words) {
-    return new Frame(theme, here, Frame.Assets.of(new MockHttpServletRequest()), results, words);
+  public static Frame of(Theme theme, String here, Words words) {
+    return new Frame(theme, here, Frame.Assets.of(new MockHttpServletRequest()), words);
   }
 }

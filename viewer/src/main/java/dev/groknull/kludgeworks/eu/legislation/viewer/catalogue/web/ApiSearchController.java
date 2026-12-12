@@ -17,13 +17,15 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * The search for acts by the words of their title, in the API. It gives the same acts as the home
- * page gives for the same words: {@link Searches}. For example, {@code
- * /api/acts?q=aviation+security&type=regulation}.
+ * The search for acts by the words of their title, in the API ({@link Searches}). For example,
+ * {@code /api/acts?q=aviation+security&type=regulation}.
  */
 @RestController
 @RequestMapping(produces = {MediaTypes.HAL_JSON_VALUE, MediaType.APPLICATION_JSON_VALUE})
 class ApiSearchController {
+  /** How many acts a page of results has. */
+  static final int PAGE = 20;
+
   private final Searches search;
   private final SearchModelAssembler assembler;
 
@@ -55,7 +57,7 @@ class ApiSearchController {
     if (page < 1) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not a page: " + page);
     }
-    var size = HomeController.PAGE;
+    var size = PAGE;
     var query =
         Searches.Query.of(q, kind, (page - 1) * size, size)
             .orElseThrow(

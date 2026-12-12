@@ -5,13 +5,11 @@
  * <ul>
  *   <li>{@code LegalText} (Kotlin, {@code src/main/kotlin}) renders a legal text with Compose HTML,
  *       from the rows of {@code Rows}. It serves the cached text and occurrence fragments.
- *   <li>{@link LegalHtml} gives the comparison's jte pages the legal text from {@code LegalText},
- *       with the occurrences that a page writes itself.
  *   <li>{@link JournalHeader} is the header of the Official Journal over a text, which {@code
  *       LegalText} shows.
  *   <li>{@link LegalTextController} serves a stored text, or some of its occurrences, as an htmx
- *       fragment at {@code /content/{id}}, which pages transclude. Browsers ask again each time,
- *       and get 304 while the release and the text are the same.
+ *       fragment at {@code /content/{id}}. Browsers ask again each time, and get 304 while the
+ *       release and the text are the same.
  *   <li>{@link RenderedTexts} renders texts, whole or their occurrences from one eId to another,
  *       and keeps their HTML in Valkey, by the release and the identity of the text ({@link
  *       HtmlCacheConfiguration}).

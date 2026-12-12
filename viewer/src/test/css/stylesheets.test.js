@@ -122,7 +122,7 @@ describe("the stylesheet of a component", () => {
   );
 
   test.each(COMPONENTS)(
-    "each class of $path is in a template or a page script",
+    "each class of $path is in a Kotlin view or a page script",
     ({ root }) => {
       const text = users()
         .map((user) => user.text)
@@ -138,43 +138,8 @@ describe("the stylesheet of a component", () => {
   );
 });
 
-/**
- * The stylesheets whose scope has legal text in it, each with the classes that it shares with the
- * legal text: the classes that the stylesheet of the legal text names, and the classes that the
- * legal text writes. A rule with such a class also applies in the legal text, and it wins over the
- * rule of the legal text. Thus each shared class is here on purpose:
- * - `tag` and `deleted`: the view hides or colours the tags and the kept deletions.
- * - `occurrence`: the Whole text puts each difference in its occurrence.
- * - `table-frame`: Read lays out only the tables near the screen.
- * - `ledger`, `from`, `to`, `difference` and `differences` are classes of the comparison that the
- *   stylesheet of the legal text names: it shows the edits of each column of the ledger.
- *
- * A stylesheet that has legal text below it and stops at it (`@scope (…) to (.legal-text)`) is not
- * here: its rules do not apply in the legal text.
- *
- * @type {Record<string, string[]>}
- */
-const WITH_LEGAL_TEXT = {
-  "components/annex-fold.css": [],
-  "components/change-sequence.css": ["deleted", "tag"],
-  "components/differences.css": [
-    "deleted",
-    "difference",
-    "differences",
-    "ledger",
-    "occurrence",
-    "tag",
-  ],
-  "components/ledger.css": ["deleted", "from", "ledger", "tag", "to"],
-  "components/read-text.css": ["table-frame", "tag"],
-  "components/sidenote.css": [],
-  "pages/act-page.css": [],
-  "pages/outlined.css": [],
-};
-
-describe("a stylesheet with legal text in its scope", () => {
+describe("the stylesheet of the legal text", () => {
   const legal = SHEETS.find((sheet) => sheet.path === "legaltext.css");
-  const law = new Set([...(legal ? classes(legal.root) : []), ...written()]);
 
   test("the stylesheet of the legal text is one @scope block of .legal-text", () => {
     const layer = legal ? rules(legal.root)[0] : undefined;
@@ -208,16 +173,4 @@ describe("a stylesheet with legal text in its scope", () => {
       expect.arrayContaining(["content", "norm", "diff", "figure", "tag"]),
     );
   });
-
-  test.each(Object.entries(WITH_LEGAL_TEXT))(
-    "%s shares only these classes with the legal text: %j",
-    (path, shared) => {
-      const sheet = SHEETS.find((each) => each.path === path);
-      expect(sheet).toBeDefined();
-      const found = sheet
-        ? [...classes(sheet.root)].filter((name) => law.has(name)).toSorted()
-        : [];
-      expect(found).toEqual(shared);
-    },
-  );
 });

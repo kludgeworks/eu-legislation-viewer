@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.testing.LegalTextDiagnosticsKt;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -78,7 +77,7 @@ class TextElementsTest {
   }
 
   @Test
-  void writesDefinitionPartsInOrderAndBypassesOnlyTheEntryOverride() {
+  void writesDefinitionPartsInOrder() {
     var entry =
         e(
             "occurrence",
@@ -88,22 +87,15 @@ class TextElementsTest {
             e("num", Map.of(), t("1.")),
             e("tag", Map.of("amendingAct", "32024R0001", "modification", "inserted")),
             e("num", Map.of(), t("a.")),
-            e("heading", Map.of(), t(" Other term")),
-            e("p", Map.of(), e("occurrence", Map.of("eId", ENTRY), t("nested"))));
+            e("heading", Map.of(), t(" Other term")));
     var definitions =
         e("list", Map.of("kind", "none", "separator", "<&"), entry, e("p", Map.of(), t("After")));
-    var compose = LegalTextDiagnosticsKt.overridden(definitions, ENTRY);
+    var compose = LegalTextFixtures.legalText(definitions);
     EXPECTED.assertSame("definition-entries", compose);
     assertThat(compose)
         .contains("occurrence occurrence-definition numbered", "id=\"def_1\"", "data-depth=\"2\"")
         .contains("</text-tag><span class=\"num\">1.</span><span class=\"num\">a.</span> ")
-        .contains(" <span class=\"separator\">&lt;&amp;</span> <p class=\"norm\">First line</p>")
-        .contains("<p class=\"norm\">instead nested</p>");
-
-    var ordinary =
-        e("list", Map.of("kind", "none"), e("occurrence", Map.of("eId", ENTRY), t("item")));
-    EXPECTED.assertSame("definition-ordinary", LegalTextDiagnosticsKt.overridden(ordinary, ENTRY));
-    assertThat(LegalTextDiagnosticsKt.overridden(ordinary, ENTRY)).contains(">instead item</div>");
+        .contains(" <span class=\"separator\">&lt;&amp;</span> <p class=\"norm\">First line</p>");
   }
 
   /** Numbers that are grouped and numbers that stay as written. */

@@ -21,7 +21,7 @@ private val titleNames = setOf("num", "heading", "subheading")
 /** The children moved ahead of the body when the title runs in. */
 private val runInPreludeNames = setOf("tag", "num", "heading")
 
-/** Writes the occurrence itself, including any title, after dispatch has resolved overrides. */
+/** Writes the occurrence itself, including any title. */
 @Composable
 internal fun Occurrence(element: Element) {
     val rank = element.attribute("rank")

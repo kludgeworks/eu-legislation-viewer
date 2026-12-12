@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_test_suite")
 
 # The legal text in Compose HTML: each fixture against the HTML that it expects (ExpectedHtml, in
 # //viewer/src/test/resources/legaltext), text compared exactly, every element of the schema a row
@@ -30,9 +30,8 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:parity",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:fixtures",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:compose_html_fixture",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
@@ -140,18 +139,5 @@ java_junit5_test(
         "@maven//:org_mockito_mockito_core",
         "@maven//:org_springframework_data_spring_data_redis",
         "@maven//:org_springframework_spring_context",
-    ],
-)
-
-# The renderer of the legal text bound to the texts of a comparison, for the tests of the
-# comparison's pages
-java_library(
-    name = "comparison-renderers",
-    testonly = True,
-    srcs = ["ComparisonRenderers.java"],
-    visibility = ["//viewer/src/test:__subpackages__"],
-    deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
     ],
 )

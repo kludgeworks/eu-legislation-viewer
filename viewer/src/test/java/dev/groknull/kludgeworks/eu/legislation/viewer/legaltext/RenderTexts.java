@@ -16,9 +16,9 @@ import java.nio.file.Path;
  *
  * <p>Each text is stored and read back with {@link Encoder} and {@link Decoder}, and rendered by
  * the legal text in Compose HTML ({@link LegalTextViews}), with no images bound. The page frame is
- * a plain copy of the one that {@code site/page.jte} and {@code catalogue/read.jte} write. The
- * stylesheets are at {@code /css/*.css}. {@code text:survey} compares these pages with EUR-Lex. No
- * database or Cellar is necessary.
+ * a plain page with the stylesheets of the site and of the legal text. The stylesheets are at
+ * {@code /css/*.css}. {@code text:survey} compares these pages with EUR-Lex. No database or Cellar
+ * is necessary.
  *
  * <pre>
  * bazel run …:render_texts -- {folder} {out} {language}
