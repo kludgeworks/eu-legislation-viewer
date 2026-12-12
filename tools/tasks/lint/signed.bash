@@ -15,17 +15,24 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../lib/ui.bash"
 
 # Prints the commits up to $1 that no remote has and that have no good signature. $2 is the commit
 # that the remote has for the ref, or empty. %G? is G only for a good signature from a known key.
+# It fails if git cannot list the commits: a list that is empty because git failed is not a pass.
 unsigned_up_to() {
-	local range=("$1" --not --remotes)
+	local commits range=("$1" --not --remotes)
 	if [[ -n "$2" ]] && git rev-parse --verify --quiet "$2^{commit}" >/dev/null; then
 		range=("$1" "^$2" --not --remotes)
 	fi
-	git log --format='%G? %h %s' "${range[@]}" | grep -v '^G ' || true
+	# log.showSignature adds the words of the verifier to the list: --no-show-signature keeps them out
+	commits=$(git log --no-show-signature --format='%G? %h %s' "${range[@]}") || return 1
+	if [[ -n "$commits" ]]; then
+		# grep exits with 1 when each commit has a good signature
+		printf '%s\n' "$commits" | grep -v '^G ' || [[ $? -eq 1 ]]
+	fi
 }
 
+cannot_list="git cannot list the commits of the push, so their signatures are not checked. Repair the repository, then push"
 unsigned=""
 if [[ -t 0 ]]; then
-	unsigned=$(unsigned_up_to HEAD "")
+	unsigned=$(unsigned_up_to HEAD "") || die "$cannot_list"
 else
 	while read -r _ local_commit _ remote_commit; do
 		# git gives zeros for a commit that does not exist: the push deletes the ref, or the ref is new
@@ -35,7 +42,8 @@ else
 		if [[ "$remote_commit" =~ ^0+$ ]]; then
 			remote_commit=""
 		fi
-		unsigned+=$(unsigned_up_to "$local_commit" "$remote_commit")$'\n'
+		found=$(unsigned_up_to "$local_commit" "$remote_commit") || die "$cannot_list"
+		unsigned+=$found$'\n'
 	done
 	unsigned=$(printf '%s' "$unsigned" | sort -u | sed '/^$/d')
 fi

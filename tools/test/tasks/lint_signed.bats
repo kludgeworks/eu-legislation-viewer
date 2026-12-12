@@ -13,6 +13,8 @@ setup() {
 	key stranger
 	printf 'tests@example.invalid %s\n' "$(cat "$BATS_TEST_TMPDIR/known.pub")" >"$BATS_TEST_TMPDIR/allowed"
 	git -C "$repo" config gpg.format ssh
+	# a person's own git config can name a different program to sign with
+	git -C "$repo" config gpg.ssh.program ssh-keygen
 	git -C "$repo" config gpg.ssh.allowedSignersFile "$BATS_TEST_TMPDIR/allowed"
 }
 
@@ -143,4 +145,35 @@ $(pushed feature)"
 	lint_signed ""
 
 	[ "$status" -eq 0 ]
+}
+
+@test "passes for good signatures when git is set to show the words of the verifier" {
+	git -C "$repo" config log.showSignature true
+	add_commit b.txt known
+
+	lint_signed "$(pushed HEAD origin/main)"
+
+	[ "$status" -eq 0 ]
+}
+
+@test "fails for a commit without a signature when git is set to show the words of the verifier" {
+	git -C "$repo" config log.showSignature true
+	add_commit b.txt known
+	add_commit c.txt
+
+	lint_signed "$(pushed HEAD origin/main)"
+
+	[ "$status" -ne 0 ]
+	[[ "$output" = *"add c.txt"* ]] || false
+}
+
+@test "fails when git cannot list the commits of the push" {
+	add_commit b.txt
+	# a remote-tracking ref without its commit: git log stops before it lists a commit
+	printf '%s\n' 1111111111111111111111111111111111111111 >"$repo/.git/refs/remotes/origin/dead"
+
+	lint_signed "$(pushed HEAD origin/main)"
+
+	[ "$status" -ne 0 ]
+	[[ "$output" = *"cannot list the commits"* ]] || false
 }
