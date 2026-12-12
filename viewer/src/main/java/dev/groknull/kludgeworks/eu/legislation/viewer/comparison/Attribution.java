@@ -109,9 +109,7 @@ public record Attribution(
   /**
    * Returns Cellar's amendments of the occurrence of {@code difference}: those around it and in it
    * ({@link WhoMadeAChange#amendmentsAroundAndInside}), of the acts that can have changed it while
-   * the law had it ({@link WhoMadeAChange#actChangesOnlyWhatTheLawHas}). For a live provision with
-   * the number of a deleted provision that the later text keeps, these are the acts from the act
-   * that inserted the live provision.
+   * the law had it ({@link WhoMadeAChange#actChangesOnlyWhatTheLawHas}).
    *
    * @param amended Cellar's amendments that count, by occurrence ({@link Act#amended})
    * @param later the tags of the later text
@@ -135,6 +133,7 @@ public record Attribution(
             .flatMap(Optional::stream)
             .map(Version::date)
             .toList();
+    var atTheNumber = amended.byOccurrence().getOrDefault(eId, List.of());
     return WhoMadeAChange.amendmentsAroundAndInside(amended, difference).stream()
         .filter(each ->
             WhoMadeAChange.actChangesOnlyWhatTheLawHas(
@@ -142,7 +141,9 @@ public record Attribution(
                 List.of(),
                 difference.kind(),
                 keepsADeletion,
-                insertions))
+                insertions,
+                atTheNumber.contains(each),
+                later.deletedOccurrencesOf(each.act()).contains(eId)))
         .toList();
   }
 
@@ -209,7 +210,9 @@ public record Attribution(
                 removed,
                 kind,
                 false,
-                List.of());
+                List.of(),
+                false,
+                false);
 
     var parts = new LinkedHashMap<ActIdentifier, Version>();
     for (var tag : tags) {
