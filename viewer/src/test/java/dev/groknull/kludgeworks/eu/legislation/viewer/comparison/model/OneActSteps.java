@@ -179,7 +179,8 @@ public class OneActSteps {
                         included,
                         from,
                         to,
-                        difference,
+                        difference.kind(),
+                        difference.tags().later(),
                         Attribution.amendmentsOf(
                             amended,
                             difference,

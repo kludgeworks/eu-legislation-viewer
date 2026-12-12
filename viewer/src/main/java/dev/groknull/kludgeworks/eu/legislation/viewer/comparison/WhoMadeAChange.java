@@ -144,6 +144,7 @@ public final class WhoMadeAChange {
    * corrigenda are between the two texts, and one text is the first text that includes each of
    * them.
    *
+   * @param between the acts between the two texts, in the order of the texts
    * @param included the acts that each text includes
    * @param from the version of the earlier text
    * @param to the version of the later text
@@ -152,9 +153,9 @@ public final class WhoMadeAChange {
    *     first text that has the change ({@link #firstTextWithTheChange}).
    */
   @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "no-act-named")
-  public static List<ActIdentifier> noActNamed(Inclusions included, Version from, Version to) {
-    var candidates =
-        included.between(from, to).stream().filter(each -> !each.corrigendum()).toList();
+  public static List<ActIdentifier> noActNamed(
+      List<ActIdentifier> between, Inclusions included, Version from, Version to) {
+    var candidates = between.stream().filter(each -> !each.corrigendum()).toList();
     var texts =
         candidates.stream()
             .map(each -> Applicability.firstIncluding(included, from, to, each))
@@ -480,18 +481,26 @@ public final class WhoMadeAChange {
     }
   }
 
-  /** One consecutive step where a table cell or whole row changed, was inserted, or was deleted. */
-  public record CellStep(
+  /**
+   * A cell or a row of a table in one step from a text to the next text: the step changed, inserted
+   * or deleted it.
+   *
+   * @param from the version of the earlier text of the step
+   * @param to the version of the later text of the step
+   * @param kind what the step did to the cell or the row
+   * @param table the table that holds it
+   * @param row its row. Null if the step inserted or deleted the whole table.
+   * @param cell the cell. Null for a row, or if the step inserted or deleted the whole table.
+   * @param occurrence the occurrence that holds the table
+   */
+  public record CellInAStep(
       Version from,
       Version to,
       Kind kind,
-      List<Difference.Tag> tags,
-      List<Difference.Tag> earlierTags) {
-    public CellStep {
-      tags = List.copyOf(tags);
-      earlierTags = List.copyOf(earlierTags);
-    }
-  }
+      Difference.Table table,
+      Difference.@Nullable TableRow row,
+      Difference.@Nullable TableCell cell,
+      Difference.OccurrenceTables occurrence) {}
 
   /** Result of attributing one cell or whole row across its change steps. */
   public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
@@ -552,55 +561,40 @@ public final class WhoMadeAChange {
   }
 
   /**
-   * Joins a cell's or whole row's position across consecutive steps using {@code (occurrence eId,
-   * cell position)} in the shared intermediate texts. Because the later text of one step is the
-   * earlier text of the next, an unchanged row or cell shifts only by insertions and deletions
-   * before it. A cell keeps its column while the row has the same number of cells, also when the
-   * words of the column change. An inserted column starts its chain at that step and carries no
-   * history before it.
+   * Finds the same cell or row of a table in each step from a text to the next text, between the
+   * two texts of the comparison. A row keeps its place: the rows that a step inserted or deleted
+   * before it do not count. A cell keeps its column while its row has the same number of cells,
+   * also if the words of the column change. A cell that a step inserted in its row has no steps
+   * before that step.
    *
-   * @param eId the eId of the enclosing difference
-   * @param tableIndex 0-based table index in the endpoint later text (or earlier text if deleted)
-   * @param rowIndex 0-based row index in the endpoint later text (or earlier text if deleted)
-   * @param cellIndex 0-based cell index in the endpoint later text (or earlier text if deleted), or
-   *     {@code -1} when tracing a whole row coordinate
-   * @param deleted whether the endpoint cell or row is absent from the endpoint later text
-   * @param fallbackTags the tags of the endpoint cell or row ({@link #tagsOfACell}), used when no
-   *     step tables are provided
-   * @param fallbackEarlierTags the earlier tags of the endpoint cell or row
-   * @param steps consecutive step table summaries in chronological order, or empty for a single
-   *     endpoint comparison
-   * @param from endpoint earlier version (used when {@code steps} is empty)
-   * @param to endpoint later version (used when {@code steps} is empty)
-   * @return chronological list of {@link CellStep}s where this cell or row changed
+   * @param eId the eId of the occurrence that holds the table
+   * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
+   * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
+   * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
+   *     {@code -1} for a whole row.
+   * @param deleted whether the later text of the comparison does not have the cell or the row
+   * @param steps the differing tables of each step, oldest first
+   * @return the steps that changed, inserted or deleted the cell or the row, oldest first
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "the-same-cell-in-each-text",
       revision = 2)
-  public static List<CellStep> tableCellSteps(
+  public static List<CellInAStep> tableCellSteps(
       String eId,
       int tableIndex,
       int rowIndex,
       int cellIndex,
       boolean deleted,
-      Kind endpointKind,
-      List<Difference.Tag> fallbackTags,
-      List<Difference.Tag> fallbackEarlierTags,
-      List<StepTables> steps,
-      Version from,
-      Version to) {
-    if (steps.isEmpty()) {
-      return List.of(new CellStep(from, to, endpointKind, fallbackTags, fallbackEarlierTags));
-    }
+      List<StepTables> steps) {
     return deleted
         ? traceForward(eId, tableIndex, rowIndex, cellIndex, steps)
         : traceBackward(eId, tableIndex, rowIndex, cellIndex, steps);
   }
 
-  private static List<CellStep> traceBackward(
+  private static List<CellInAStep> traceBackward(
       String eId, int tableIdx, int rowIdx, int cellIdx, List<StepTables> steps) {
-    var collected = new ArrayList<CellStep>();
+    var collected = new ArrayList<CellInAStep>();
     int curTable = tableIdx;
     int curRow = rowIdx;
     int curCell = cellIdx;
@@ -620,12 +614,7 @@ public final class WhoMadeAChange {
         var row = findLaterRow(foundTable.rows(), curRow);
         var cell = row == null || curCell < 0 ? null : findLaterCell(row.cells(), curCell);
         collected.add(
-            new CellStep(
-                step.from(),
-                step.to(),
-                Kind.INSERTED,
-                pickTags(cell, row, foundTable, occ),
-                List.of()));
+            new CellInAStep(step.from(), step.to(), Kind.INSERTED, foundTable, row, cell, occ));
         break;
       }
       var foundRow = findLaterRow(foundTable.rows(), curRow);
@@ -637,22 +626,13 @@ public final class WhoMadeAChange {
       if (foundRow.kind() == Kind.INSERTED) {
         var cell = curCell < 0 ? null : findLaterCell(foundRow.cells(), curCell);
         collected.add(
-            new CellStep(
-                step.from(),
-                step.to(),
-                Kind.INSERTED,
-                pickTags(cell, foundRow, foundTable, occ),
-                List.of()));
+            new CellInAStep(
+                step.from(), step.to(), Kind.INSERTED, foundTable, foundRow, cell, occ));
         break;
       }
       if (curCell < 0) {
         collected.add(
-            new CellStep(
-                step.from(),
-                step.to(),
-                Kind.CHANGED,
-                pickTags(null, foundRow, foundTable, occ),
-                foundRow.earlierTags()));
+            new CellInAStep(step.from(), step.to(), Kind.CHANGED, foundTable, foundRow, null, occ));
         curRow = foundRow.index().earlier();
         curTable = foundTable.index().earlier();
         continue;
@@ -665,12 +645,8 @@ public final class WhoMadeAChange {
         continue;
       }
       collected.add(
-          new CellStep(
-              step.from(),
-              step.to(),
-              foundCell.kind(),
-              pickTags(foundCell, foundRow, foundTable, occ),
-              foundCell.earlierTags()));
+          new CellInAStep(
+              step.from(), step.to(), foundCell.kind(), foundTable, foundRow, foundCell, occ));
       if (foundCell.kind() == Kind.INSERTED || foundCell.index().earlier() < 0) {
         break;
       }
@@ -682,9 +658,9 @@ public final class WhoMadeAChange {
     return List.copyOf(collected);
   }
 
-  private static List<CellStep> traceForward(
+  private static List<CellInAStep> traceForward(
       String eId, int tableIdx, int rowIdx, int cellIdx, List<StepTables> steps) {
-    var collected = new ArrayList<CellStep>();
+    var collected = new ArrayList<CellInAStep>();
     int curTable = tableIdx;
     int curRow = rowIdx;
     int curCell = cellIdx;
@@ -701,8 +677,7 @@ public final class WhoMadeAChange {
       }
       if (foundTable.index().later() == -1) {
         collected.add(
-            new CellStep(
-                step.from(), step.to(), Kind.DELETED, deletedTags(foundTable, occ), List.of()));
+            new CellInAStep(step.from(), step.to(), Kind.DELETED, foundTable, null, null, occ));
         break;
       }
       var foundRow = findEarlierRow(foundTable.rows(), curRow);
@@ -713,18 +688,12 @@ public final class WhoMadeAChange {
       }
       if (foundRow.kind() == Kind.DELETED) {
         collected.add(
-            new CellStep(
-                step.from(), step.to(), Kind.DELETED, deletedTags(foundTable, occ), List.of()));
+            new CellInAStep(step.from(), step.to(), Kind.DELETED, foundTable, foundRow, null, occ));
         break;
       }
       if (curCell < 0) {
         collected.add(
-            new CellStep(
-                step.from(),
-                step.to(),
-                Kind.CHANGED,
-                pickTags(null, foundRow, foundTable, occ),
-                foundRow.earlierTags()));
+            new CellInAStep(step.from(), step.to(), Kind.CHANGED, foundTable, foundRow, null, occ));
         curRow = foundRow.index().later();
         curTable = foundTable.index().later();
         continue;
@@ -737,15 +706,8 @@ public final class WhoMadeAChange {
         continue;
       }
       collected.add(
-          new CellStep(
-              step.from(),
-              step.to(),
-              foundCell.kind(),
-              // The earlier text tags a deleted cell with the acts that made it.
-              foundCell.kind() == Kind.DELETED
-                  ? deletedTags(foundTable, occ)
-                  : pickTags(foundCell, foundRow, foundTable, occ),
-              foundCell.earlierTags()));
+          new CellInAStep(
+              step.from(), step.to(), foundCell.kind(), foundTable, foundRow, foundCell, occ));
       if (foundCell.kind() == Kind.DELETED || foundCell.index().later() < 0) {
         break;
       }
@@ -754,31 +716,6 @@ public final class WhoMadeAChange {
       curTable = foundTable.index().later();
     }
     return List.copyOf(collected);
-  }
-
-  /**
-   * The tags that tell who deleted a cell or a row: those of its table in the later text, else
-   * those of the occurrence. The tags of the earlier text name the acts that made it.
-   */
-  private static List<Difference.Tag> deletedTags(
-      Difference.Table table, Difference.OccurrenceTables occurrence) {
-    return tagsOfACell(
-        List.of(),
-        List.of(),
-        table.index().later() < 0 ? List.of() : table.tags(),
-        occurrence.tags());
-  }
-
-  private static List<Difference.Tag> pickTags(
-      Difference.@Nullable TableCell cell,
-      Difference.@Nullable TableRow row,
-      Difference.Table table,
-      Difference.OccurrenceTables occurrence) {
-    return tagsOfACell(
-        cell == null ? List.of() : cell.tags(),
-        row == null ? List.of() : cell == null ? tagsOfARow(row) : row.tags(),
-        table.tags(),
-        occurrence.tags());
   }
 
   private static Difference.@Nullable Table findLaterTable(
@@ -920,77 +857,35 @@ public final class WhoMadeAChange {
   }
 
   /**
-   * Attributes one table cell or whole row from the consecutive steps where it changed. Each step
-   * reads the tags of the cell ({@link #tagsOfACell}), as the steps of an occurrence read its tags.
-   * Acts that tag the same cell in one step changed it together. If no step names an act, Cellar's
-   * amendments of the occurrence name the acts of which one made the change: Cellar records an
-   * amendment for an occurrence, never for a cell ({@link #tagsElseCellar}). Else the rule {@link
-   * #noActNamed} applies, or the change first appears in the text of a step.
+   * A cell or a row of a table gets no act from Cellar as the act that made its change: Cellar
+   * records an amendment for an occurrence, not for a cell. The steps of the cell are the steps
+   * where its tags name an act. If no tag names an act, Cellar's acts for the occurrence are only
+   * the acts of which one made the change. If Cellar names no act, and the cell changed in one
+   * step, the acts of which one made that step are those of the cell. Else the sidenote names no
+   * act, and the change first appears in the text of the first step.
    *
-   * @param from the earlier version of the comparison
-   * @param to the later version of the comparison
-   * @param amendments Cellar's amendments of the occurrence. Only the acts between the two texts
-   *     count ({@link #onlyActsBetweenTheTexts}).
+   * @param ofEachStep who made the cell or the row in each step, by the version of the later text
+   *     of the step, oldest first. The tags of the cell in the step name the acts.
+   * @param byCellar the acts that Cellar's amendments of the occurrence name, if they are between
+   *     the two texts
+   * @return who made the cell or the row, and the text where its change first appears if nothing
+   *     names an act
    */
   @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar", revision = 2)
   public static CellAttributionResult actsOfATableCell(
-      dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act act,
-      Inclusions included,
-      String eId,
-      Version from,
-      Version to,
-      List<CellStep> steps,
-      List<Amendment> amendments) {
-    var namedSteps = new ArrayList<Attribution.Step>();
-    List<ActIdentifier> candidates = List.of();
-    @Nullable Version firstAppeared = null;
-
-    for (var step : steps) {
-      var synthetic =
-          DifferenceBuilder.builder()
-              .eId(eId)
-              .kind(step.kind())
-              .occurrence(new Difference.Sibling(eId, "point", ""))
-              .shown(
-                  new dev.groknull.kludgeworks.eu.legislation.viewer.content.Element(
-                      "t", Map.of(), List.of(), ""))
-              .inserted(0)
-              .deleted(0)
-              .where(Difference.Where.outermost())
-              .before(Difference.Before.nothing())
-              .tags(new Difference.Tags(step.tags(), step.earlierTags()))
-              .tables(List.of())
-              .build();
-      var stepAttr =
-          Attribution.of(act, included, step.from(), step.to(), synthetic, List.of(), List.of());
-      if (!stepAttr.steps().isEmpty()) {
-        namedSteps.addAll(stepAttr.steps());
-      } else {
-        if (firstAppeared == null) {
-          firstAppeared = step.to();
-        }
-        if (steps.size() == 1 && !stepAttr.candidates().isEmpty()) {
-          candidates = stepAttr.candidates();
-          break;
-        }
-      }
+      List<Map.Entry<Version, Attribution>> ofEachStep, List<ActIdentifier> byCellar) {
+    var named = ofEachStep.stream().flatMap(step -> step.getValue().steps().stream()).toList();
+    if (!named.isEmpty()) {
+      return new CellAttributionResult(Attribution.inSteps(named), null);
     }
-    if (!namedSteps.isEmpty()) {
-      return new CellAttributionResult(Attribution.inSteps(namedSteps), null);
+    if (!byCellar.isEmpty()) {
+      return new CellAttributionResult(Attribution.oneOf(byCellar), null);
     }
-    var between = included.between(from, to);
-    var cellar =
-        amendments.stream()
-            .map(Amendment::act)
-            .filter(each -> onlyActsBetweenTheTexts(between.contains(each), false))
-            .distinct()
-            .toList();
-    if (!cellar.isEmpty()) {
-      return new CellAttributionResult(Attribution.oneOf(cellar), null);
+    if (ofEachStep.size() == 1 && !ofEachStep.getFirst().getValue().candidates().isEmpty()) {
+      return new CellAttributionResult(
+          Attribution.oneOf(ofEachStep.getFirst().getValue().candidates()), null);
     }
-    if (!candidates.isEmpty()) {
-      return new CellAttributionResult(Attribution.oneOf(candidates), null);
-    }
-    return new CellAttributionResult(Attribution.NONE, firstAppeared);
+    return new CellAttributionResult(
+        Attribution.NONE, ofEachStep.isEmpty() ? null : ofEachStep.getFirst().getKey());
   }
 }
