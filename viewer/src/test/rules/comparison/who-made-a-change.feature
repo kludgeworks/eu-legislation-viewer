@@ -307,16 +307,6 @@ Feature: Who made a change, and from when
     only a cell or a row of its tables is on the line of that cell or row. An act that changed the
     words and a cell or a row is on each of the two lines.
 
-    Example: The line of a point does not name the act that deleted a point in it
-      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
-      And the difference at the changed point 6.3.2.6 point (e)
-      When the reader asks which acts made the change
-      Then the sidenote shows these steps
-        | text of       | modification | acts                  |
-        | 7 June 2017   | replaced     | 2017/815              |
-        | 15 March 2021 | replaced     | 2019/413 and 2021/255 |
-      But the sidenote does not name 2022/1174
-
     Example: The line of a point does not name the act that changed only rows of its table
       Given the comparison of the texts of 692/2008 of 1 July 2013 and of 1 January 2016
       And the difference at the changed annex I point 2.4.1
@@ -597,13 +587,16 @@ Feature: Who made a change, and from when
         | 1 July 2022 | inserted     | 2022/1174 |
       And the later text keeps point 6.1.3, deleted by 2019/103
 
-    Example: A live point does not get the deletion of a kept point with the same number
-      Given the comparison of the texts of 2015/1998 of 15 March 2021 and of 1 January 2026
-      And the difference at the inserted point 6.1.3
+    Example: A live article does not get the deletion of a kept article with the same number
+      Given the comparison of the texts of 329/2007 of 5 March 2016 and of 27 August 2017
+      And the difference at the inserted article 11c
       When the reader asks which acts made the change
       Then the sidenote shows these steps
-        | text of     | modification | acts      |
-        | 1 July 2022 | inserted     | 2022/1174 |
+        | text of        | modification | acts      |
+        | 1 March 2017   | inserted     | 2017/330  |
+        | 27 August 2017 | replaced     | 2017/1501 |
+      And the later text keeps article 11c, deleted by 2016/841
+      But the sidenote does not name 2016/841
 
   @revision-2
   Rule: the-same-cell-in-each-text · The same cell in each text

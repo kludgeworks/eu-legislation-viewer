@@ -107,14 +107,16 @@ exports_files(
     visibility = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:__pkg__"],
 )
 
-# The version of the outline rules, model.OutlinesVersion: the SHA-256 of Outlines, of the wording
-# of its titles (RunningText) and of the reading of the tags that the store keeps with an outline
-# (Tagging, Tag, Modification), so that a change to them outlines the kept texts again, with their
-# tags, the first time each is outlined, with no migration and nothing to remember to change
+# The version of the outline rules, model.OutlinesVersion: the SHA-256 of Outlines, of the outline
+# that it makes and the store keeps as JSON (Outline), of the wording of its titles (RunningText)
+# and of the reading of the tags that the store keeps with an outline (Tagging, Tag, Modification),
+# so that a change to them outlines the kept texts again, with their tags, the first time each is
+# outlined, with no migration and nothing to remember to change
 genrule(
     name = "outlines_version",
     srcs = [
         "Modification.java",
+        "Outline.java",
         "Tag.java",
         "Tagging.java",
         "model/Outlines.java",

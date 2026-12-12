@@ -154,8 +154,8 @@ class ApiComparisonControllerTests {
                   act.amended(
                       from,
                       to,
-                      TextTags.of(List.of(), Tagging.none()),
-                      TextTags.of(List.of(), Tagging.none()),
+                      TextTags.of(Outline.empty(), Tagging.none()),
+                      TextTags.of(Outline.empty(), Tagging.none()),
                       versions.language()),
                   List.of(
                       Attributed.of(
@@ -405,8 +405,8 @@ class ApiComparisonControllerTests {
                       act.amended(
                           from,
                           to,
-                          TextTags.of(List.of(), Tagging.none()),
-                          TextTags.of(List.of(), Tagging.none()),
+                          TextTags.of(Outline.empty(), Tagging.none()),
+                          TextTags.of(Outline.empty(), Tagging.none()),
                           versions.language()),
                       both.differences().stream()
                           .map(each ->
@@ -527,8 +527,8 @@ class ApiComparisonControllerTests {
                       act.amended(
                           from,
                           to,
-                          TextTags.of(List.of(), Tagging.none()),
-                          TextTags.of(List.of(), Tagging.none()),
+                          TextTags.of(Outline.empty(), Tagging.none()),
+                          TextTags.of(Outline.empty(), Tagging.none()),
                           versions.language()),
                       List.of(
                           Attributed.of(

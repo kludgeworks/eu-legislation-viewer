@@ -28,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,7 +98,8 @@ class ApiTextControllerTests {
                             List.of(
                                 new Outline.Entry(
                                     "anx/pnt_1", "level", "1.", "AIRPORT SECURITY", List.of())))),
-                    List.of("anx", "anx/pnt_1"))));
+                    List.of("anx", "anx/pnt_1"),
+                    Set.of("anx", "anx/pnt_1"))));
   }
 
   @Test

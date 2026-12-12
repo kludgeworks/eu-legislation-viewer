@@ -86,11 +86,13 @@ public record Location(String code) {
   /**
    * Returns the occurrences of a text that it is, as {@link #in(List)} does ({@link
    * Places#aPlaceIsTheOccurrencesItNames}). Use this to find many locations in one text: {@code
-   * occurrences} are made one time. It does not know the tags of the text: where the text keeps a
-   * deleted provision and has a live provision with the same number, use {@link Act#place}.
+   * occurrences} are made one time. It does not know the change or the kept deletions of the text:
+   * where the text keeps a deleted provision and has a live provision with the same number, use
+   * {@link Act#place}.
    */
   public Optional<Found> in(TextOccurrences occurrences) {
-    return Places.aPlaceIsTheOccurrencesItNames(this, occurrences, Set.of(), Map.of());
+    return Places.aPlaceIsTheOccurrencesItNames(
+        this, Amendment.Role.OTHER, occurrences, Set.of(), eId -> false);
   }
 
   /**

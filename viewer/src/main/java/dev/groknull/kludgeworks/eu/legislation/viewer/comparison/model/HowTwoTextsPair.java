@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -244,9 +244,9 @@ final class HowTwoTextsPair {
      * @param eachAroundPairs whether each occurrence that the two are in pairs
      * @param theOnlyOnes whether no other occurrence that pairs with none has that segment in the
      *     two occurrences that hold the two, the nearest that pair with each other
-     * @param sayTheSameOrAreAlike whether the two say the same in their own blocks without their
-     *     num, or are alike in them from {@link Likeness#MINIMUM}. The rule asks it last, because
-     *     the reading is costly.
+     * @param words what the two say in their own blocks without their num ({@link Words}). A
+     *     function, because the reading is costly: the rule asks it last, only for a pair that
+     *     meets the other conditions.
      */
     record Further(
         Occurrence was,
@@ -255,9 +255,17 @@ final class HowTwoTextsPair {
         String isNum,
         boolean eachAroundPairs,
         boolean theOnlyOnes,
-        BooleanSupplier sayTheSameOrAreAlike)
+        Supplier<Words> words)
         implements Moved {}
   }
+
+  /**
+   * What two occurrences say in their own blocks without their num.
+   *
+   * @param same whether the two say the same
+   * @param likeness how alike the two are, from 0 to 1 ({@link Likeness#of})
+   */
+  record Words(boolean same, double likeness) {}
 
   /**
    * An occurrence that moved pairs with the occurrence that it was.
@@ -273,9 +281,13 @@ final class HowTwoTextsPair {
    *       May 2016 has it four occurrences down.
    * </ul>
    *
+   * <p>Two occurrences are alike if half or more of all their words are in the two: a likeness of
+   * {@link Likeness#MINIMUM} or more. For example, point 6.8.3.6 of 2015/1998, from 7 June 2017 to
+   * 15 March 2021, has a likeness of 0.55 and pairs. Point 6.8.3.7 has 0.40 and does not.
+   *
    * @param moved the occurrences that can be one occurrence, moved
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence")
+  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence", revision = 2)
   static List<Pair> movedOccurrence(Moved moved) {
     return switch (moved) {
       case Moved.IntoOrOutOf(var earlier, var later) -> {
@@ -299,13 +311,17 @@ final class HowTwoTextsPair {
         }
         yield pairs;
       }
-      case Moved.Further further ->
-          further.eachAroundPairs()
-                  && further.theOnlyOnes()
-                  && further.wasNum().equals(further.isNum())
-                  && further.sayTheSameOrAreAlike().getAsBoolean()
-              ? List.of(new Pair(further.was(), further.is()))
-              : List.of();
+      case Moved.Further further -> {
+        if (!further.eachAroundPairs()
+            || !further.theOnlyOnes()
+            || !further.wasNum().equals(further.isNum())) {
+          yield List.of();
+        }
+        var words = further.words().get();
+        yield words.same() || words.likeness() >= Likeness.MINIMUM
+            ? List.of(new Pair(further.was(), further.is()))
+            : List.of();
+      }
     };
   }
 
@@ -376,15 +392,11 @@ final class HowTwoTextsPair {
     return from.name().equals(to.name()) && PIECES.contains(to.name());
   }
 
-  /**
-   * Returns whether {@code earlier} and {@code later} say the same in their own blocks without the
-   * num, or are alike in them from {@link Likeness#MINIMUM}.
-   */
-  static boolean sayTheSameOrAreAlike(Occurrence earlier, Occurrence later) {
+  /** Returns what {@code earlier} and {@code later} say in their own blocks without the num. */
+  static Words words(Occurrence earlier, Occurrence later) {
     var was = said(earlier, Set.of("num"));
     var is = said(later, Set.of("num"));
-    return was.equals(is)
-        || Likeness.of(Likeness.words(was), Likeness.words(is)) >= Likeness.MINIMUM;
+    return new Words(was.equals(is), Likeness.of(Likeness.words(was), Likeness.words(is)));
   }
 
   /**

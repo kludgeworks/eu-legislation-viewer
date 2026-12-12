@@ -106,11 +106,13 @@ public record Tagging(
    * occurrence with all that is in it. For example, the text of 2015/1998 of 22 March 2026 tags
    * point 1.2.2.3 with 2026/449, which replaced it. Point 1.2.2.3 point (a) has no tags of its own,
    * so it has the tag of 2026/449, taken from point 1.2.2.3. The tags outside the tables of an
-   * occurrence are found in the same way, with the tags in its tables not counted as its own.
+   * occurrence are found in the same way, with the tags in its tables not counted as its own. For
+   * example, the text of 692/2008 of 4 February 2015 tags only the table of Annex III, point 3.8,
+   * indent 5, so outside its table the indent has the tag of 630/2012, taken from point 3.8.
    *
    * @param text the element of a text, {@code legalText}
    */
-  @BusinessRule(group = RuleGroup.THE_TAGS_OF_A_TEXT, name = "tags-of-an-occurrence", revision = 6)
+  @BusinessRule(group = RuleGroup.THE_TAGS_OF_A_TEXT, name = "tags-of-an-occurrence", revision = 7)
   public static Tagging of(Element text) {
     var reading = new Reading();
     reading.read(text, null, null, false, false);

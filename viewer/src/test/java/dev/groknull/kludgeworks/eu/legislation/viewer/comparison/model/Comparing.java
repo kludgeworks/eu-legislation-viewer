@@ -28,12 +28,13 @@ import org.jspecify.annotations.Nullable;
  * each step class that asks for it in its constructor.
  *
  * <p>The texts of the versions are the converter's sample texts, where it has them: 2015/1998 has
- * its original text and the texts of 29 February 2016, 16 February 2020, 2 July 2020, 15 March
- * 2021, 31 December 2021, and of 1 January, 22 March and 1 October 2026. Directive 2013/36 has the
- * texts of 17 January 2025 and of 11 January 2026, and 767/2008 the text of each of its versions.
- * For the tables, 692/2008 has the texts of 31 July 2008, 19 June 2011, 4 June and 2 August 2012,
- * 19 March and 1 July 2013, 4 February 2015 and 1 January 2016, and 2018/2019 the texts of 20
- * February and 23 June 2025.
+ * its original text and the texts of 29 February 2016, 7 June 2017, 16 February 2020, 2 July 2020,
+ * 15 March 2021, 31 December 2021, and of 1 January, 22 March and 1 October 2026. Directive 2013/36
+ * has the texts of 17 January 2025 and of 11 January 2026, and 767/2008 the text of each of its
+ * versions. For the tables, 692/2008 has the texts of 31 July 2008, 19 June 2011, 4 June and 2
+ * August 2012, 19 March and 1 July 2013, 4 February 2015 and 1 January 2016, and 2018/2019 the
+ * texts of 20 February and 23 June 2025. 329/2007 has the texts of 5 March 2016 and of 27 August
+ * 2017.
  */
 public class Comparing {
   private @Nullable Act act;
@@ -106,7 +107,7 @@ public class Comparing {
    * its tags.
    */
   static TextTags tags(Element text) {
-    return TextTags.of(Outlines.of(text).eIds(), Tagging.of(text));
+    return TextTags.of(Outlines.of(text), Tagging.of(text));
   }
 
   /** Returns the eId of the one occurrence of {@code text} that is {@code place}. */

@@ -26,6 +26,7 @@ public class TagsSteps {
   private @Nullable Tagging tagging;
   private List<String> eIds = List.of();
   private List<Found> tags = List.of();
+  private boolean withoutTables;
 
   /**
    * A tag as the steps compare it: its act, its modification, and the eId of the occurrence that it
@@ -42,11 +43,17 @@ public class TagsSteps {
 
   @When("the reader asks for the tags of {place}")
   public void tagsOf(Place place) {
-    var found = tagging().tagsOf(eId(place));
+    var eId = eId(place);
+    var found = withoutTables ? tagging().tagsOutsideTables(eId) : tagging().tagsOf(eId);
     tags =
         found.tags().stream()
             .map(tag -> new Found(tag.act(), tag.modification(), found.takenFrom()))
             .toList();
+  }
+
+  @Given("the tags in the tables do not count")
+  public void theTagsInTheTablesDoNotCount() {
+    withoutTables = true;
   }
 
   @When("the reader asks for the tags of the deleted {place}")

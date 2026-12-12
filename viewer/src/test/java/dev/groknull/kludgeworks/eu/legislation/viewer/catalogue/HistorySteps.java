@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 public class HistorySteps {
   private final TheAct the;
   private ProvisionHistory history =
-      new ProvisionHistory(new ProvisionId.Title(), List.of(), List.of(), List.of());
+      new ProvisionHistory(new ProvisionId.Title(), List.of(), List.of(), List.of(), List.of());
   private @Nullable LocalDate historyDay;
   private @Nullable LocalDate from;
   private @Nullable LocalDate to;
@@ -282,7 +282,7 @@ public class HistorySteps {
         .anyMatch(each -> each.place().words().equals(place.words()) && from.equals(each.from()));
     var onTheDay =
         ProvisionOnADay.of(
-            the.overTime(Language.ENG), version(day), history.provision(), text(day), day);
+            the.overTime(Language.ENG), version(day), history.provision(), the.texts(), day);
     assertThat(onTheDay.deletions())
         .filteredOn(each -> each.act().equals(act))
         .singleElement()
@@ -301,10 +301,30 @@ public class HistorySteps {
     assertThat(historyOf(day, place).acts()).doesNotContain(act);
   }
 
+  @Then("the text of {day} has no link to the history of {place}")
+  public void noHistoryLink(LocalDate day, Place place) {
+    var provision = new ProvisionId.Occurrence(occurrence(day, place));
+    assertThat(text(day).has(provision)).isTrue();
+    assertThat(ProvisionOnADay.withAHistory(the.act(), Language.ENG, version(day), the.texts()))
+        .doesNotContain(provision);
+  }
+
   @Then("{act} changed it at {place}")
   public void changedAt(ActIdentifier act, Place place) {
     assertThat(history.changes())
         .anyMatch(each -> each.act().equals(act) && each.place().words().equals(place.words()));
+  }
+
+  @Then("its only change by {act} is the {role} at {place}, from {day}")
+  public void onlyChange(ActIdentifier act, Amendment.Role role, Place place, LocalDate from) {
+    assertThat(history.changes())
+        .filteredOn(each -> each.act().equals(act))
+        .singleElement()
+        .satisfies(each -> {
+          assertThat(each.role()).isEqualTo(role);
+          assertThat(each.place().words()).isEqualTo(place.words());
+          assertThat(each.from()).isEqualTo(from);
+        });
   }
 
   @Then("the text tags it with {act}, which Cellar names no change of there")
@@ -397,7 +417,7 @@ public class HistorySteps {
   /** Returns the history of {@code provision} in the text of {@code day}. */
   private ProvisionHistory historyOf(LocalDate day, ProvisionId provision) {
     historyDay = day;
-    return ProvisionOnADay.history(the.act(), Language.ENG, provision, text(day));
+    return ProvisionOnADay.history(the.act(), Language.ENG, version(day), provision, the.texts());
   }
 
   /** Returns the eId of the occurrence that {@code place} names in the text of {@code day}. */

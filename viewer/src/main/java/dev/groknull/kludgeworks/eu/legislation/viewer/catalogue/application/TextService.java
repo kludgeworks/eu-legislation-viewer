@@ -157,7 +157,7 @@ class TextService implements Texts {
                 content
                     .outlined(ready.text())
                     .ifPresent(outlined ->
-                        tags.put(version, TextTags.of(outlined.outline().eIds(), outlined.tags())));
+                        tags.put(version, TextTags.of(outlined.outline(), outlined.tags())));
             case Text.Waiting _, Text.Converting _, Text.Failed _ -> {
               // not built: it gives no tags
             }

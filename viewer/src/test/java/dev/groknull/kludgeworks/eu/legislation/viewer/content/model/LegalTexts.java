@@ -25,7 +25,7 @@ import net.sf.saxon.s9api.XdmNodeKind;
 
 /**
  * Gives legal texts for the tests. The texts are the converter's expected output for its fixtures,
- * parsed. There are 229 documents, in every Formex version the converter handles. Some have MathML.
+ * parsed. There are 267 documents, in every Formex version the converter handles. Some have MathML.
  *
  * <p>This class also gives a text's element as the converter wrote it, and the canonical form of a
  * text, to compare a decoded text with the original. The canonical form has the elements,

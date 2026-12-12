@@ -63,10 +63,9 @@ class AttributionService implements Attributions {
     var laterOutlined = content.outlined(later.text()).orElseGet(AttributionService::none);
     var before = earlierOutlined.outline();
     var outline = laterOutlined.outline();
-    var laterTags = TextTags.of(outline.eIds(), laterOutlined.tags());
+    var laterTags = TextTags.of(outline, laterOutlined.tags());
     var amended =
-        act.amended(
-            from, to, TextTags.of(before.eIds(), earlierOutlined.tags()), laterTags, language);
+        act.amended(from, to, TextTags.of(before, earlierOutlined.tags()), laterTags, language);
     var anyTables = comparison.get().differences().stream().anyMatch(d -> !d.tables().isEmpty());
     var tableSteps =
         anyTables
