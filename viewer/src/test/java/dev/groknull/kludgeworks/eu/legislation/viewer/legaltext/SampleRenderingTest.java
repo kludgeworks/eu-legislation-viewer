@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
  * bound. Each renders with the strict check of HTML, and the default mode writes the same string.
  */
 class SampleRenderingTest {
-  private static final int SAMPLE_COUNT = 268;
+  private static final int SAMPLE_COUNT = 271;
   private static final String MISSING = "missing-eId";
   private static final TextId TEXT = new TextId(1);
   private static final String IMAGE_VERSION = "sample";
@@ -87,7 +87,7 @@ class SampleRenderingTest {
                       () -> assertOccurrences("nested " + inside, nestedOccurrence, images),
                       () -> assertOccurrences("range " + first + " to " + last, range, images));
                 }));
-    assertThat(counts).containsExactly(249, 171, 440, SAMPLE_COUNT);
+    assertThat(counts).containsExactly(252, 174, 446, SAMPLE_COUNT);
     System.out.printf(
         "Rendered %d first, %d nested and %d range roots across %d samples in two image modes%n",
         counts[0], counts[1], counts[2], counts[3]);

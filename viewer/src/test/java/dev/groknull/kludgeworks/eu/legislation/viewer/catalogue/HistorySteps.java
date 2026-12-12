@@ -20,10 +20,10 @@ import org.jspecify.annotations.Nullable;
  * TheHistoryOfAnAct#amendingActs}), the changes of an amending act ({@link
  * TheHistoryOfAnAct#changesOfAnAmendingAct}), the corrigenda ({@link
  * TheHistoryOfAnAct#corrigendaOfAnAct}), the two texts and the occurrences of a change ({@link
- * TheHistoryOfAnAct#textsOfAnAmendingAct}, {@link TheHistoryOfAnAct#occurrencesOfAChange}), the
+ * TheHistoryOfAnAct#twoTextsOfAnAmendingAct}, {@link TheHistoryOfAnAct#occurrencesOfAChange}), the
  * other acts of a version ({@link TheHistoryOfAnAct#otherActsOfItsVersion}), the history of a
- * provision ({@link ProvisionOnADay#history}), the amending acts between two days ({@link
- * TheHistoryOfAnAct#amendingActsBetweenTwoDays}) and the days of change ({@link
+ * provision ({@link TheHistoryOfAnAct#historyOfAProvision}), the amending acts between two days
+ * ({@link TheHistoryOfAnAct#amendingActsBetweenTwoDays}) and the days of change ({@link
  * TheHistoryOfAnAct#daysOfChange}). They read the act of the scenario and the texts of its versions
  * that are built ({@link TheAct}), in English unless a step names the language.
  */
@@ -53,6 +53,18 @@ public class HistorySteps {
   @Then("{act} is not an amending act of the act in {language}")
   public void notAmending(ActIdentifier act, Language language) {
     assertThat(the.amendingActs(language)).doesNotContain(act);
+  }
+
+  @Then("the versions through {day} name {act} as an amending act in {language}")
+  public void amendingThrough(LocalDate day, ActIdentifier act, Language language) {
+    var included = the.act().inclusions(language, the.texts());
+    var inText =
+        included.timeline().versions().stream()
+            .filter(version -> !version.date().isAfter(day))
+            .flatMap(version -> included.of(version).stream())
+            .toList();
+    assertThat(TheHistoryOfAnAct.amendingActs(the.act().id(), inText, List.of(), language))
+        .contains(act);
   }
 
   @Then("no version of the act is in {language}")
@@ -155,33 +167,44 @@ public class HistorySteps {
 
   @Then("the changes of {act} show between the texts of {day} and of {day}")
   public void texts(ActIdentifier act, LocalDate earlier, LocalDate later) {
-    assertThat(ActOverTime.textsOf(the.act(), act, Language.ENG))
-        .anySatisfy(step -> {
-          assertThat(step.later().date()).isEqualTo(later);
-          assertThat(step.before().map(Version::date)).contains(earlier);
-        });
+    var pair = textsOf(act).orElseThrow();
+    assertThat(pair.later().date()).isEqualTo(later);
+    assertThat(pair.earlier()).isNotNull();
+    assertThat(Objects.requireNonNull(pair.earlier()).date()).isEqualTo(earlier);
   }
 
-  @Then("{int} texts show changes of {act}")
-  public void countOfTexts(int count, ActIdentifier act) {
-    assertThat(ActOverTime.textsOf(the.act(), act, Language.ENG)).hasSize(count);
+  @Then("the changes of {act} first show between the texts of {day} and of {day}")
+  public void firstTexts(ActIdentifier act, LocalDate earlier, LocalDate later) {
+    var pair = textsOf(act).orElseThrow();
+    assertThat(pair.first().date()).isEqualTo(later);
+    assertThat(Objects.requireNonNull(pair.earlier()).date()).isEqualTo(earlier);
+  }
+
+  private Inclusions included() {
+    return the.act().inclusions(Language.ENG, the.texts());
+  }
+
+  private java.util.Optional<TheHistoryOfAnAct.AmendmentTexts> textsOf(ActIdentifier act) {
+    return ActOverTime.textsOf(the.act(), act, included());
+  }
+
+  @Then("the act as adopted has only the text of {day}")
+  public void adopted(LocalDate day) {
+    var pair = textsOf(the.act().id()).orElseThrow();
+    assertThat(pair.later().date()).isEqualTo(day);
+    assertThat(pair.earlier()).isNull();
   }
 
   @Then("no texts show the changes of {act}")
   public void noTexts(ActIdentifier act) {
-    assertThat(ActOverTime.textsOf(the.act(), act, Language.ENG)).isEmpty();
+    assertThat(textsOf(act)).isEmpty();
   }
 
   @Then("the occurrences of the change of {act} at {place} are {place} of the later text")
   public void occurrences(ActIdentifier act, Place place, Place occurrence) {
-    var later = text(ActOverTime.textsOf(the.act(), act, Language.ENG).getFirst().later().date());
-    var earlier =
-        text(
-            ActOverTime.textsOf(the.act(), act, Language.ENG)
-                .getFirst()
-                .before()
-                .orElseThrow()
-                .date());
+    var pair = textsOf(act).orElseThrow();
+    var later = text(pair.first().date());
+    var earlier = text(Objects.requireNonNull(pair.earlier()).date());
     var changes =
         the.changes(act, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
@@ -205,7 +228,7 @@ public class HistorySteps {
   public void others(ActIdentifier act, List<ActIdentifier> others) {
     assertThat(
             TheHistoryOfAnAct.otherActsOfItsVersion(
-                act, ActOverTime.textsOf(the.act(), act, Language.ENG)))
+                act, textsOf(act).map(pair -> included().of(pair.first())).orElseGet(List::of)))
         .containsExactlyElementsOf(others);
   }
 
@@ -213,17 +236,13 @@ public class HistorySteps {
   public void noOthers(ActIdentifier act) {
     assertThat(
             TheHistoryOfAnAct.otherActsOfItsVersion(
-                act, ActOverTime.textsOf(the.act(), act, Language.ENG)))
+                act, textsOf(act).map(pair -> included().of(pair.first())).orElseGet(List::of)))
         .isEmpty();
   }
 
   @Then("the first version with {act} is the version of {day}")
   public void firstVersion(ActIdentifier act, LocalDate day) {
-    assertThat(
-            ActOverTime.textsOf(the.act(), act, Language.ENG).stream()
-                .findFirst()
-                .map(step -> step.later().date()))
-        .contains(day);
+    assertThat(textsOf(act).map(pair -> pair.first().date())).contains(day);
   }
 
   @Then("in the text of {day}, the acts that changed {place} are, newest first, {acts}")

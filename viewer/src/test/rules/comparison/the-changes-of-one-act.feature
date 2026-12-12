@@ -1,40 +1,33 @@
 # SPDX-License-Identifier: MIT
 Feature: The changes of one act
-  The reader can limit a comparison to the changes of one act. The page of an amending act shows
-  them.
+  The text after an amending act shows the changes of that act between its two texts. A comparison
+  of two texts can also show only the changes of one act.
 
-  Rule: one-act-is-one-step · The changes of one act are one step
-    Limited to one act, the changes are those between the first text that includes the act and the
-    text immediately before it. So the changes of two acts that one text first includes are the same
-    changes.
+  # The decisions of the viewer
 
-    Example: The changes of an act are those of the text that first includes it
-      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 1 October 2026
-      When the reader limits the comparison to 2026/449
-      Then its changes are those from the text of 1 January 2026 to the text of 22 March 2026
+  # The owner decided this rule on 7 December 2026. The owner has not yet decided the case of more
+  # than one possible act: for now, the difference counts for each possible act.
+  @revision-2
+  Rule: this-act-or-a-different-act · The changes that count for one act
+    A difference is a change of the act that made it. It keeps the name of that act. A difference
+    that a different act made is not a change of the act. If the data names more than one possible
+    act, the difference is a change of each possible act, and it names all of them. A difference
+    for which the data names no act is not a change of the act. The number of changes of the act is
+    the number of differences that are its changes.
 
-    Example: Two acts that one text first includes have the same changes
-      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 1 October 2026
-      When the reader limits the comparison to 2019/413
-      Then its changes are those from the text of 2 July 2020 to the text of 15 March 2021
-      When the reader limits the comparison to 2021/255
-      Then its changes are those from the text of 2 July 2020 to the text of 15 March 2021
-
-  Rule: this-act-or-a-different-act · The changes that this act or a different act made
-    One of two or more acts can make a difference while the data does not say which act
-    (no-act-named). Then the page of each of these acts lists the difference apart from its own
-    changes. It also names the other acts.
-
-    Background:
+    Example: Two possible acts made the changes
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      Then 3 differences count for 2021/255 and 2019/413 as possible acts
 
-    Example: The page of one of two acts
-      When the reader opens the page of 2021/255
-      Then the page lists 3 differences apart, by this act or by 2019/413
+    Example: A different act made a change
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      Then a difference made by 2019/413 counts for 2019/413 and not for 2021/255
 
-    Example: The page of the other act
-      When the reader opens the page of 2019/413
-      Then the page lists 3 differences apart, by this act or by 2021/255
+    Example: The changes of 2026/449 between its two texts
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 1 October 2026
+      Then the comparison has 73 differences
+      And 71 differences count for 2026/449
+      And the data names no act for 2 differences
 
   Rule: chapter-the-annex-keeps-flat · The changes of an act in a chapter that the annex keeps flat
     Cellar can give a chapter of an annex as the place of a change, while the text keeps the chapter

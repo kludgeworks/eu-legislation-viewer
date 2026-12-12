@@ -120,8 +120,9 @@ public record AmendingHistory(
       LocalDate today,
       Map<Version, TextTags> built) {
     var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
-    var shown = ActOverTime.textsOf(act, amending, language);
-    var texts = texts(shown, built).orElse(null);
+    var included = act.timeline(language).map(timeline -> Inclusions.of(timeline, built));
+    var shown = included.flatMap(each -> ActOverTime.textsOf(act, amending, each));
+    var texts = shown.flatMap(pair -> texts(pair, built)).orElse(null);
     var dated = DatedAct.of(act, amending);
     var changes =
         ActOverTime.changesOf(act, amending, language, latest).stream()
@@ -137,7 +138,9 @@ public record AmendingHistory(
         dated.applying(Set.of()).orElse(null),
         changes,
         parts(dated, changes, day),
-        TheHistoryOfAnAct.otherActsOfItsVersion(amending, shown),
+        TheHistoryOfAnAct.otherActsOfItsVersion(
+            amending,
+            shown.flatMap(pair -> included.map(each -> each.of(pair.first()))).orElseGet(List::of)),
         ActOverTime.corrigendaOf(act, amending, language).stream()
             .map(each ->
                 new History.Corrigendum(
@@ -181,18 +184,14 @@ public record AmendingHistory(
         .toList();
   }
 
-  /** Returns the first two texts of {@code steps}, if the two are built. */
   private static Optional<TwoTexts> texts(
-      List<TheHistoryOfAnAct.Step> steps, Map<Version, TextTags> built) {
-    return steps.stream()
-        .findFirst()
-        .flatMap(step ->
-            step.before()
-                .flatMap(earlier ->
-                    Optional.ofNullable(built.get(earlier))
-                        .flatMap(before ->
-                            Optional.ofNullable(built.get(step.later()))
-                                .map(
-                                    after -> new TwoTexts(earlier, step.later(), before, after)))));
+      TheHistoryOfAnAct.AmendmentTexts pair, Map<Version, TextTags> built) {
+    var earlier = pair.earlier();
+    return earlier == null
+        ? Optional.empty()
+        : Optional.ofNullable(built.get(earlier))
+            .flatMap(before ->
+                Optional.ofNullable(built.get(pair.first()))
+                    .map(after -> new TwoTexts(earlier, pair.first(), before, after)));
   }
 }

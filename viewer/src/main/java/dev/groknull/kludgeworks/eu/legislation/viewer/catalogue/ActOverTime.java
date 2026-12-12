@@ -113,9 +113,21 @@ public record ActOverTime(
 
   /** Returns the amending acts of {@code act}, in their order: the oldest is first. */
   public static List<ActIdentifier> amendingActsOf(Act act, Language language) {
-    return TheHistoryOfAnAct.amendingActs(
-            act.id(), act.versions(language), act.timeline().versions(), act.amendments(), language)
-        .stream()
+    var named =
+        act.timeline(language)
+            .map(timeline -> Inclusions.listed(timeline))
+            .orElseGet(() -> Inclusions.listed(act.timeline()));
+    return amendingActsOf(act, language, named);
+  }
+
+  /** Returns the amending acts, including those that the text tags before Cellar lists them. */
+  public static List<ActIdentifier> amendingActsOf(
+      Act act, Language language, Inclusions included) {
+    var named =
+        included.timeline().versions().stream()
+            .flatMap(each -> included.of(each).stream())
+            .toList();
+    return TheHistoryOfAnAct.amendingActs(act.id(), named, act.amendments(), language).stream()
         .sorted(TheHistoryOfAnAct.orderOfTheAmendingActs(act))
         .toList();
   }
@@ -163,13 +175,21 @@ public record ActOverTime(
         act.amendments(), amending, language, latest.eIds(), places, holders);
   }
 
-  /**
-   * Returns the texts of {@code amending} in {@code language} ({@link
-   * TheHistoryOfAnAct#textsOfAnAmendingAct}), from what {@code act} holds.
-   */
-  public static List<TheHistoryOfAnAct.Step> textsOf(
-      Act act, ActIdentifier amending, Language language) {
-    return TheHistoryOfAnAct.textsOfAnAmendingAct(amending, act.versions(language));
+  /** Returns the texts of the selected act in the language. */
+  public static Optional<TheHistoryOfAnAct.AmendmentTexts> textsOf(
+      Act act, ActIdentifier selected, Inclusions included) {
+    return textsOf(act, selected, included, included.timeline().versions());
+  }
+
+  /** Returns the texts of the selected act within the supplied versions. */
+  public static Optional<TheHistoryOfAnAct.AmendmentTexts> textsOf(
+      Act act, ActIdentifier selected, Inclusions included, List<Version> versions) {
+    var containing =
+        versions.stream()
+            .filter(version -> included.includes(version, selected))
+            .collect(java.util.stream.Collectors.toSet());
+    return TheHistoryOfAnAct.twoTextsOfAnAmendingAct(
+        selected.equals(act.id()), versions, containing);
   }
 
   /** Works out {@code amending}, an act that amends {@code act}, for each day. */

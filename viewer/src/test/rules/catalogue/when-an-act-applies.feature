@@ -125,6 +125,15 @@ Feature: When an act applies
       Then the date of application of 2019/413 is a placeholder
       And 2019/413 has no day from which the whole act applies
 
+    Example: The general day and a later day for a part
+      Given the act 2015/1998 as Cellar has it
+      Then 2026/449 applies from 22 March 2026
+
+    Example: A whole act applies after it enters into force
+      Given the act 2015/1998 as Cellar has it
+      Then 2015/2426 enters into force on 11 January 2016
+      And 2015/2426 applies from 29 February 2016
+
   Rule: date-for-a-part · A date for a part does not move the whole act
     A date for a part is an exception for that part only. The whole act applies from its own date.
 

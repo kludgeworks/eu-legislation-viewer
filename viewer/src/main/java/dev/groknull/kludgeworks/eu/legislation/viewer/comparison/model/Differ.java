@@ -121,4 +121,24 @@ public final class Differ {
   static Element footnotes(List<Element> footnotes) {
     return new Element("footnotes", Map.of(ChangeFootnotes.COPIED, "true"), footnotes, "");
   }
+
+  /** The corresponding occurrences in the stored texts, without comparison edit marks. */
+  public record Wording(@Nullable Element before, @Nullable Element after) {}
+
+  public static Wording wording(Element earlier, Element later, Difference difference) {
+    var before = Occurrences.of(earlier);
+    var after = Occurrences.of(later);
+    var eId = difference.eId();
+    var was = before.get(eId);
+    var is = after.get(eId);
+    return switch (difference.kind()) {
+      case DELETED -> new Wording(was == null ? null : was.element(), null);
+      case INSERTED -> new Wording(null, is == null ? null : is.element());
+      case CHANGED -> {
+        var paired = is == null ? null : Pairing.of(before, after).was(is);
+        yield new Wording(
+            paired == null ? null : paired.element(), is == null ? null : is.element());
+      }
+    };
+  }
 }

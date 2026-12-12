@@ -5,19 +5,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Then;
-import io.cucumber.java.en.When;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import org.jspecify.annotations.Nullable;
 
 /**
- * The steps of what a comparison covers: its two days, its two versions, the version of a day in a
- * language, and the acts between its versions. The timeline is the act's in English.
+ * The steps of what a comparison covers: its two versions, the version of a day in a language, and
+ * the acts between its versions. The timeline is the act's in English.
  */
 public class CoverSteps {
   private final TheAct the;
-  private Timeline.@Nullable TwoDays days;
 
   public CoverSteps(TheAct the) {
     this.the = the;
@@ -25,31 +22,6 @@ public class CoverSteps {
 
   private Timeline english() {
     return the.act().timeline().in(Language.ENG).orElseThrow();
-  }
-
-  @When("the reader gives no days on {day}")
-  public void noDays(LocalDate today) {
-    days = english().twoDays(null, null, today);
-  }
-
-  @When("the reader gives From {day} and To {day}")
-  public void both(LocalDate from, LocalDate to) {
-    days = english().twoDays(from, to, to);
-  }
-
-  @When("the reader gives only To {day}")
-  public void onlyTo(LocalDate to) {
-    days = english().twoDays(null, to, to);
-  }
-
-  @When("the reader gives only From {day}, on {day}")
-  public void onlyFrom(LocalDate from, LocalDate today) {
-    days = english().twoDays(from, null, today);
-  }
-
-  @Then("the comparison is from {day} to {day}")
-  public void comparison(LocalDate from, LocalDate to) {
-    assertThat(Objects.requireNonNull(days)).isEqualTo(new Timeline.TwoDays(from, to));
   }
 
   @Then("a comparison is of the versions of {day} and of {day}")

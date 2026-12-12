@@ -210,47 +210,12 @@ public final class Timeline {
   }
 
   /**
-   * The two days of a comparison: From, the earlier day, and To, the later day. A day need not be
-   * the first day of a version: the address of a comparison keeps the days that the reader asked
-   * for.
-   *
-   * @param from the earlier day
-   * @param to the later day, or the same day
-   */
-  public record TwoDays(LocalDate from, LocalDate to) {
-    public TwoDays {
-      if (from.isAfter(to)) {
-        throw new IllegalArgumentException("From is after To: " + from + ", " + to);
-      }
-    }
-  }
-
-  /**
    * The two versions that a comparison is between.
    *
    * @param from the version of the earlier day
    * @param to the version of the later day, or the same version
    */
   public record TwoVersions(Version from, Version to) {}
-
-  /**
-   * Returns the two days of a comparison of the versions of this timeline, in one language, from
-   * the days that the reader gave ({@link WhatAComparisonCovers#theTwoDaysOfAComparison}). {@code
-   * today} is the day on which the reader asks ({@link TheVersionsOfAnAct#today}).
-   */
-  public TwoDays twoDays(@Nullable LocalDate from, @Nullable LocalDate to, LocalDate today) {
-    return WhatAComparisonCovers.theTwoDaysOfAComparison(this, this::applicableOn, from, to, today);
-  }
-
-  /**
-   * Returns the day on which a comparison from the first version can end, where the reader asked
-   * for a From before the first version: {@code to}, or the first day of the second version if
-   * {@code to} is before the first version also.
-   */
-  public LocalDate endFromTheFirst(LocalDate to) {
-    var first = first();
-    return startsAfter(to) ? successor(first).map(Version::date).orElseGet(first::date) : to;
-  }
 
   /**
    * Returns the versions that start on {@code from} and on {@code to}: the two versions of a

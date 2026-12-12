@@ -3,10 +3,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -21,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * days, From not after To. {@link #of} is the one place that finds them.
  *
  * <p>A comparison can be limited to the changes of one act. That act is between the two versions,
- * and the comparison is then of the two texts of its changes ({@link Inclusion}).
+ * and the comparison is then of the two texts of its changes ({@link AmendmentTexts}).
  *
  * @param act the act
  * @param versions the versions of the act in the language, with the acts that each includes
@@ -37,7 +39,7 @@ public record Ends(
     Version from,
     Version to,
     @Nullable ActIdentifier only,
-    @Nullable Inclusion inclusion) {
+    @Nullable AmendmentTexts inclusion) {
 
   /**
    * Returns the ends of the comparison of {@code act} at a canonical address.
@@ -80,8 +82,15 @@ public record Ends(
         .included()
         .oneBetween(earlier, later, only)
         .flatMap(one ->
-            TheChangesOfOneAct.oneActIsOneStep(
-                    timeline.get(), versions.included(), earlier, later, one)
+            ActOverTime.textsOf(
+                    act,
+                    one,
+                    versions.included(),
+                    timeline.get().versions().stream()
+                        .filter(version ->
+                            version.date().isAfter(earlier.date())
+                                && !version.date().isAfter(later.date()))
+                        .toList())
                 .map(inclusion -> new Ends(act, versions, earlier, later, one, inclusion)));
   }
 
@@ -145,14 +154,14 @@ public record Ends(
    * changes of {@link #only}, or {@link #from}.
    */
   public Version earlier() {
-    return inclusion == null ? from : inclusion.before();
+    return inclusion == null || inclusion.earlier() == null ? from : inclusion.earlier();
   }
 
   /**
-   * Returns the version of the later text that the comparison compares: the first text with the
+   * Returns the version of the later text that the comparison compares: the last text with new
    * changes of {@link #only}, or {@link #to}.
    */
   public Version later() {
-    return inclusion == null ? to : inclusion.first();
+    return inclusion == null ? to : inclusion.later();
   }
 }

@@ -32,31 +32,18 @@ public final class TheHistoryOfAnAct {
 
   private TheHistoryOfAnAct() {}
 
-  /**
-   * A text that shows changes of an amending act, with the text before it.
-   *
-   * @param later a version that includes the act
-   * @param earlier the version before it. Null if there is none.
-   */
-  public record Step(Version later, @Nullable Version earlier) {
-
-    /** Returns the version before {@link #later}, or empty if there is none. */
-    public Optional<Version> before() {
-      return Optional.ofNullable(earlier);
-    }
-  }
+  /** The texts of the act, with the first text that includes it. */
+  public record AmendmentTexts(@Nullable Version earlier, Version first, Version later) {}
 
   /**
-   * The amending acts of an act: the acts that its versions in the language integrate, and the acts
-   * whose amendments Cellar annotates. If no version is in the language, all its versions count.
-   * For example, no version of 692/2008 is in Irish, and its versions integrate 519/2013, which
-   * Cellar annotates no amendment of. The act itself, the corrigenda, and an act that corrects only
-   * other languages are left out.
+   * The amending acts of an act: the acts that its versions in the language include, and the acts
+   * whose amendments Cellar annotates. If no version is in the language, the acts that Cellar lists
+   * for all versions count. For example, no version of 692/2008 is in Irish, and its versions
+   * integrate 519/2013, which Cellar annotates no amendment of. The act itself, the corrigenda, and
+   * an act that corrects only other languages are left out.
    *
    * @param act the act itself
-   * @param inTheLanguage the versions of the act in the language ({@link Act#versions}). Empty if
-   *     no version is in the language.
-   * @param versions all the versions of the act
+   * @param included the acts that the versions include
    * @param amendments Cellar's amendments of the act, with the languages of each
    * @param language the language of the text
    * @return the amending acts, in no order
@@ -64,16 +51,13 @@ public final class TheHistoryOfAnAct {
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-amending-acts-of-an-act",
-      revision = 2)
+      revision = 3)
   public static List<ActIdentifier> amendingActs(
       ActIdentifier act,
-      List<Version> inTheLanguage,
-      List<Version> versions,
+      List<ActIdentifier> included,
       List<Amendment> amendments,
       Language language) {
-    var named = new LinkedHashSet<ActIdentifier>();
-    (inTheLanguage.isEmpty() ? versions : inTheLanguage)
-        .forEach(each -> named.addAll(each.integrates()));
+    var named = new LinkedHashSet<>(included);
     amendments.forEach(each -> named.add(each.act()));
     return named.stream()
         .filter(each ->
@@ -175,24 +159,32 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * Each text that includes an amending act shows changes of the act, together with the text before
-   * it. An act with parts that apply from different days has more than one such text.
+   * The later text is the last text to include a new change of the act. The earlier text precedes
+   * the first text that includes it. The act as adopted has only its original text. An amending act
+   * that no text includes has no texts.
    *
-   * @param amending the amending act
-   * @param versions the versions of the act in the language, the oldest first ({@link
-   *     Act#versions})
-   * @return one step for each version that includes {@code amending}, the oldest first
+   * @param adopted whether the reader selected the act as adopted
+   * @param versions the versions in text order
+   * @param includesAct the versions that include new changes of the selected act
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-texts-of-an-amending-act")
-  public static List<Step> textsOfAnAmendingAct(ActIdentifier amending, List<Version> versions) {
-    var steps = new ArrayList<Step>();
-    for (var i = 0; i < versions.size(); i++) {
-      var later = versions.get(i);
-      if (later.integrates().contains(amending)) {
-        steps.add(new Step(later, i > 0 ? versions.get(i - 1) : null));
-      }
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "two-texts-of-an-amending-act")
+  public static Optional<AmendmentTexts> twoTextsOfAnAmendingAct(
+      boolean adopted, List<Version> versions, Set<Version> includesAct) {
+    if (adopted) {
+      return versions.stream()
+          .filter(version -> version.kind() == Version.Kind.ORIGINAL)
+          .findFirst()
+          .map(original -> new AmendmentTexts(null, original, original));
     }
-    return List.copyOf(steps);
+    var containing = versions.stream().filter(includesAct::contains).toList();
+    if (containing.isEmpty()) {
+      return Optional.empty();
+    }
+    var first = containing.getFirst();
+    var index = versions.indexOf(first);
+    return Optional.of(
+        new AmendmentTexts(
+            index == 0 ? null : versions.get(index - 1), first, containing.getLast()));
   }
 
   /**
@@ -215,19 +207,12 @@ public final class TheHistoryOfAnAct {
    * For a change with no tag, the data does not say which act of the version made it: the amending
    * act, or one of the other acts that its first version integrates. Corrigenda do not count.
    *
-   * @param texts the texts of {@code amending}
+   * @param first the acts that the first text includes
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-other-acts-of-its-version")
   public static List<ActIdentifier> otherActsOfItsVersion(
-      ActIdentifier amending, List<Step> texts) {
-    return texts.stream()
-        .findFirst()
-        .map(Step::later)
-        .map(Version::integrates)
-        .orElseGet(List::of)
-        .stream()
-        .filter(each -> !each.corrigendum() && !each.equals(amending))
-        .toList();
+      ActIdentifier amending, List<ActIdentifier> first) {
+    return first.stream().filter(each -> !each.corrigendum() && !each.equals(amending)).toList();
   }
 
   /**

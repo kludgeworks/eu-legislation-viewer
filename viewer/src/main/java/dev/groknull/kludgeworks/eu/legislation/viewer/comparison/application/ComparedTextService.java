@@ -5,14 +5,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
@@ -41,8 +39,7 @@ import org.springframework.stereotype.Service;
 /**
  * Gives what the fragments of a comparison and the API show. It gets what the rules need and that a
  * request does not have: the act, the preparation of its texts, the comparison and the texts. The
- * rules are the domain's: {@link Ends#of}, {@link Attribution}, {@link Alternatives} and {@link
- * LastChange}.
+ * rules are the domain's: {@link Ends#of}, {@link Attribution} and {@link LastChange}.
  */
 @Service
 public class ComparedTextService implements ComparedTexts {
@@ -69,12 +66,6 @@ public class ComparedTextService implements ComparedTexts {
     this.content = content;
     this.laws = laws;
     this.histories = histories;
-  }
-
-  @Override
-  public Optional<Ends> ends(
-      Eli eli, Language language, LocalDate from, LocalDate to, @Nullable String only) {
-    return acts.find(eli).flatMap(act -> ends(act, language, from, to, only));
   }
 
   @Override
@@ -156,15 +147,6 @@ public class ComparedTextService implements ComparedTexts {
         .map(attributed ->
             TheChangesOfOneAct.chapterTheAnnexKeepsFlat(attributed.each(), eIds, only))
         .map(made -> new AtAPlace(made, made.isEmpty() ? null : only));
-  }
-
-  @Override
-  public Optional<Alternatives> either(Ends ends) {
-    var only = ends.only();
-    return only == null
-        ? Optional.empty()
-        : attributed(ends, null)
-            .map(attributed -> TheChangesOfOneAct.thisActOrAnother(only, attributed.each()));
   }
 
   @Override

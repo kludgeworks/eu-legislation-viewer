@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
@@ -20,7 +19,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
@@ -46,32 +44,14 @@ public class HistoryService implements Histories {
   }
 
   @Override
-  public History of(
-      Eli eli,
-      Language language,
-      @Nullable LocalDate on,
-      @Nullable LocalDate from,
-      @Nullable LocalDate to) {
-    return history(CataloguedActs.act(lookups, eli), language, on, from, to);
-  }
-
-  @Override
   public History between(ActIdentifier id, Language language, LocalDate from, LocalDate to) {
-    return history(CataloguedActs.act(lookups, id), language, to, from, to);
-  }
-
-  private History history(
-      Act act,
-      Language language,
-      @Nullable LocalDate on,
-      @Nullable LocalDate from,
-      @Nullable LocalDate to) {
-    var today = today();
-    var days = Days.asked(on, from, to, today);
-    var history = ActOverTime.of(act, language).on(days.day(), today);
-    return Optional.ofNullable(days.first())
-        .map(first -> history.between(first, laws.of(act, language, built(act, language))))
-        .orElse(history);
+    var act = CataloguedActs.act(lookups, id);
+    var earlier = from.isBefore(to) ? from : to;
+    var later = from.isBefore(to) ? to : from;
+    var history = ActOverTime.of(act, language).on(later, today());
+    return earlier.equals(later)
+        ? history
+        : history.between(earlier, laws.of(act, language, built(act, language)));
   }
 
   @Override
@@ -89,8 +69,7 @@ public class HistoryService implements Histories {
     return ActOverTime.of(act, language);
   }
 
-  @Override
-  public Optional<ProvisionOnADay> provision(
+  private Optional<ProvisionOnADay> provision(
       Act act, Language language, LocalDate day, ProvisionId provision) {
     if (act.timeline().startsAfter(day)) {
       return Optional.empty();
@@ -111,12 +90,6 @@ public class HistoryService implements Histories {
   }
 
   @Override
-  public List<ProvisionId> provisionsWithAHistory(
-      ActOverTime overTime, Version reading, Map<Version, TextTags> texts) {
-    return ProvisionOnADay.withAHistory(overTime.act(), overTime.language(), reading, texts);
-  }
-
-  @Override
   public ComparedDays compared(
       ActOverTime overTime,
       Version from,
@@ -129,29 +102,11 @@ public class HistoryService implements Histories {
 
   @Override
   public Optional<AmendingHistory> amending(
-      Eli eli, ActIdentifier amending, Language language, @Nullable LocalDate on) {
-    return amending(CataloguedActs.act(lookups, eli), amending, language, on);
-  }
-
-  @Override
-  public Optional<AmendingHistory> amending(
       ActIdentifier id, ActIdentifier amending, Language language, LocalDate day) {
-    return amending(CataloguedActs.act(lookups, id), amending, language, day);
-  }
-
-  private Optional<AmendingHistory> amending(
-      Act act, ActIdentifier amending, Language language, @Nullable LocalDate on) {
-    var today = today();
+    var act = CataloguedActs.act(lookups, id);
     return Optional.of(amending)
         .filter(ActOverTime.amendingActsOf(act, language)::contains)
-        .map(each ->
-            AmendingHistory.of(
-                act,
-                each,
-                language,
-                Optional.ofNullable(on).orElse(today),
-                today,
-                built(act, language)));
+        .map(each -> AmendingHistory.of(act, each, language, day, today(), built(act, language)));
   }
 
   private LocalDate today() {
@@ -161,27 +116,5 @@ public class HistoryService implements Histories {
   /** Returns the tags of the texts of {@code act} in {@code language} that are built. */
   private Map<Version, TextTags> built(Act act, Language language) {
     return texts.tags(texts.preparation(act, language));
-  }
-
-  /**
-   * The days that a reader asks the history for.
-   *
-   * @param first the first of two days. Null for one day.
-   * @param day the day. With two days, it is the second day.
-   */
-  private record Days(@Nullable LocalDate first, LocalDate day) {
-
-    /**
-     * Returns the days that the reader asks for: the two days {@code from} and {@code to}, in their
-     * order, if the reader gives the two and they are not the same. Else the day {@code on}, or
-     * {@code today} if the reader gives no day.
-     */
-    static Days asked(
-        @Nullable LocalDate on, @Nullable LocalDate from, @Nullable LocalDate to, LocalDate today) {
-      if (from == null || to == null || from.equals(to)) {
-        return new Days(null, Optional.ofNullable(on).orElse(today));
-      }
-      return from.isBefore(to) ? new Days(from, to) : new Days(to, from);
-    }
   }
 }

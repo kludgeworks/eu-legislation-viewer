@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -13,23 +12,15 @@ import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The comparison of two texts of an act, as its fragments and the API show it. A controller asks
- * here, and only here, for what a fragment shows. It gets the {@link Ends} of the comparison from
- * its address, and then asks for an answer with them.
- */
+/** The comparison of two texts of an act. An address or a selection gives its {@link Ends}. */
 public interface ComparedTexts {
 
   /**
    * Returns the ends of the comparison of the act at a canonical address ({@link Ends#of}). Empty
-   * if no act has the ELI, or if the address is not canonical.
+   * if no act has the number, or if the address is not canonical.
    *
    * @param only the CELEX number of the act that the address limits the comparison to, or null
    */
-  Optional<Ends> ends(
-      Eli act, Language language, LocalDate from, LocalDate to, @Nullable String only);
-
-  /** Returns the ends of the comparison of the act with the CELEX number {@code act}. */
   Optional<Ends> ends(
       ActIdentifier act, Language language, LocalDate from, LocalDate to, @Nullable String only);
 
@@ -72,13 +63,6 @@ public interface ComparedTexts {
    * TheChangesOfOneAct#chapterTheAnnexKeepsFlat}). Empty if either text is not built.
    */
   Optional<AtAPlace> at(Ends ends, List<String> eIds);
-
-  /**
-   * Returns the differences that the act of the comparison or another act of its version made,
-   * where the data does not say which ({@link Alternatives}). Empty if the comparison is not
-   * limited to one act, or if either text is not built.
-   */
-  Optional<Alternatives> either(Ends ends);
 
   /**
    * Returns Cellar's amendments between the two versions, at the occurrences of their texts. Empty

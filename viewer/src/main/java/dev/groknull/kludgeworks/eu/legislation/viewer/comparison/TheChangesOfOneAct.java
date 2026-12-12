@@ -4,15 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * The feature "The changes of one act": one function for each of its rules. A rule reads facts and
@@ -23,49 +17,15 @@ public final class TheChangesOfOneAct {
   private TheChangesOfOneAct() {}
 
   /**
-   * Limited to one act, the changes are those between the first text that includes the act and the
-   * text just before it. So the changes of two acts that one text first includes are the same
-   * changes.
-   *
-   * @param timeline the versions of the act in the language
-   * @param included the acts that each text includes
-   * @param from the version of the earlier text
-   * @param to the version of the later text
-   * @param act the one act
-   * @return the two texts of the changes of the act. Empty if no version after {@code from}, up to
-   *     {@code to}, includes the act.
+   * A difference counts for the selected act if that act made it. If the data names several
+   * possible acts, the difference counts for each of them.
    */
-  @BusinessRule(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "one-act-is-one-step")
-  public static Optional<Inclusion> oneActIsOneStep(
-      Timeline timeline, Inclusions included, Version from, Version to, ActIdentifier act) {
-    return timeline.versions().stream()
-        .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
-        .filter(v -> included.includes(v, act))
-        .findFirst()
-        .map(first -> new Inclusion(timeline.predecessor(first).orElse(first), first));
-  }
-
-  /**
-   * One of two or more acts can make a difference while the data does not say which act. Then the
-   * page of each of these acts lists the difference apart from its own changes. It also names the
-   * other acts.
-   *
-   * @param act the act of the page
-   * @param attributed the differences, each with who made it
-   * @return the differences that the act or another act made, with the other acts
-   */
-  @BusinessRule(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "this-act-or-a-different-act")
-  public static Alternatives thisActOrAnother(ActIdentifier act, List<Attributed> attributed) {
-    var differences = new ArrayList<Difference>();
-    var others = new LinkedHashSet<ActIdentifier>();
-    for (var each : attributed) {
-      var candidates = each.made().attribution().candidates();
-      if (candidates.contains(act)) {
-        differences.add(each.difference());
-        candidates.stream().filter(other -> !other.equals(act)).forEach(others::add);
-      }
-    }
-    return new Alternatives(differences, List.copyOf(others));
+  @BusinessRule(
+      group = RuleGroup.THE_CHANGES_OF_ONE_ACT,
+      name = "this-act-or-a-different-act",
+      revision = 2)
+  public static boolean thisActOrADifferentAct(ActIdentifier act, Attribution attribution) {
+    return attribution.acts().contains(act) || attribution.candidates().contains(act);
   }
 
   /**

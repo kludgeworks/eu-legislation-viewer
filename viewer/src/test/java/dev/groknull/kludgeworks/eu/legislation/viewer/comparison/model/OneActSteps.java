@@ -4,23 +4,21 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Inclusion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules about the changes of one act, and about the differences that one of
@@ -31,24 +29,11 @@ import org.jspecify.annotations.Nullable;
 public class OneActSteps {
   private final Comparing comparing;
 
-  private @Nullable Inclusion inclusion;
   private List<Attributed> unnamed = List.of();
-  private @Nullable Alternatives alternatives;
   private List<Difference> changes = List.of();
 
   public OneActSteps(Comparing comparing) {
     this.comparing = comparing;
-  }
-
-  @When("the reader limits the comparison to {act}")
-  public void limitedTo(ActIdentifier act) {
-    inclusion = inclusion(act);
-  }
-
-  @Then("its changes are those from the text of {day} to the text of {day}")
-  public void itsChanges(LocalDate before, LocalDate first) {
-    var found = Objects.requireNonNull(inclusion, "no act given");
-    assertThat(List.of(found.before().date(), found.first().date())).containsExactly(before, first);
   }
 
   @When("the reader asks which acts made the differences that the data names no act for")
@@ -74,25 +59,61 @@ public class OneActSteps {
         .allSatisfy(each -> assertThat(each.made().attribution().candidates()).isEmpty());
   }
 
-  @When("the reader opens the page of {act}")
-  public void pageOf(ActIdentifier act) {
-    var found = inclusion(act);
-    alternatives =
-        TheChangesOfOneAct.thisActOrAnother(act, attributed(found.before(), found.first()));
+  @Then("{int} differences count for {act} and {act} as possible acts")
+  public void possibleActs(int count, ActIdentifier first, ActIdentifier second) {
+    var found =
+        attributed(comparing.from(), comparing.to()).stream()
+            .map(each -> each.made().attribution())
+            .filter(each -> !each.candidates().isEmpty())
+            .toList();
+    assertThat(found)
+        .hasSize(count)
+        .allSatisfy(each -> {
+          assertThat(each.candidates()).containsExactlyInAnyOrder(first, second);
+          assertThat(TheChangesOfOneAct.thisActOrADifferentAct(first, each)).isTrue();
+          assertThat(TheChangesOfOneAct.thisActOrADifferentAct(second, each)).isTrue();
+        });
   }
 
-  @Then("the page lists {int} differences apart, by this act or by {acts}")
-  public void listedApart(int count, List<ActIdentifier> others) {
-    var found = Objects.requireNonNull(alternatives, "no page opened");
-    assertThat(found.differences()).hasSize(count);
-    assertThat(found.others()).containsExactlyElementsOf(others);
+  @Then("the comparison has {int} differences")
+  public void numberOfDifferences(int count) {
+    assertThat(Differ.differences(comparing.earlier(), comparing.later()).differences())
+        .hasSize(count);
+  }
+
+  @Then("{int} differences count for {act}")
+  public void countFor(int count, ActIdentifier act) {
+    assertThat(attributed(comparing.from(), comparing.to()))
+        .filteredOn(
+            each -> TheChangesOfOneAct.thisActOrADifferentAct(act, each.made().attribution()))
+        .hasSize(count);
+  }
+
+  @Then("the data names no act for {int} differences")
+  public void noActNamed(int count) {
+    assertThat(attributed(comparing.from(), comparing.to()))
+        .filteredOn(each ->
+            each.made().attribution().acts().isEmpty()
+                && each.made().attribution().candidates().isEmpty())
+        .hasSize(count);
+  }
+
+  @Then("a difference made by {act} counts for {act} and not for {act}")
+  public void countsForTheAct(ActIdentifier made, ActIdentifier counts, ActIdentifier other) {
+    assertThat(attributed(comparing.from(), comparing.to()))
+        .anySatisfy(each -> {
+          var attribution = each.made().attribution();
+          assertThat(attribution.acts()).containsExactly(made);
+          assertThat(TheChangesOfOneAct.thisActOrADifferentAct(counts, attribution)).isTrue();
+          assertThat(TheChangesOfOneAct.thisActOrADifferentAct(other, attribution)).isFalse();
+        });
   }
 
   @When("the reader asks for the changes of {act} at {place}")
   public void changesAt(ActIdentifier act, Place place) {
     var found = inclusion(act);
-    var attributed = attributed(found.before(), found.first());
-    var later = Occurrences.of(Comparing.text(found.first()));
+    var attributed = attributed(Objects.requireNonNull(found.earlier()), found.later());
+    var later = Occurrences.of(Comparing.text(found.later()));
     var at =
         PlaceWords.location(place)
             .in(List.copyOf(later.byEId().keySet()))
@@ -143,13 +164,15 @@ public class OneActSteps {
   }
 
   /** Returns the texts of the changes of {@code act} in the comparison. */
-  private Inclusion inclusion(ActIdentifier act) {
-    return TheChangesOfOneAct.oneActIsOneStep(
-            comparing.act().timeline(),
-            Inclusions.listed(comparing.act().timeline()),
-            comparing.from(),
-            comparing.to(),
-            act)
+  private AmendmentTexts inclusion(ActIdentifier act) {
+    var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
+    return ActOverTime.textsOf(
+            comparing.act(),
+            act,
+            Inclusions.listed(timeline),
+            timeline.versions().stream()
+                .filter(version -> !version.date().isAfter(comparing.to().date()))
+                .toList())
         .orElseThrow(() -> new AssertionError("No text includes " + act.cited()));
   }
 

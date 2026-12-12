@@ -3,34 +3,18 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The histories of acts. A page and the API ask here, and only here, for what they show of the
- * history of an act: they give what the request has, and put the answer into their own form. The
- * answer applies the rules of the state on a day and of the history.
+ * The histories of acts for the API, with the rules of history and the state on a day applied.
  *
  * <p>Each method gets the act without waiting for the Publications Office: it throws {@link
  * NotCatalogued} if the viewer looks the act up, and {@link NoSuchAct} if no act has the
  * identifier.
  */
 public interface Histories {
-
-  /**
-   * Returns the history of the act that {@code act} names, by its changes to the text in {@code
-   * language}. The history is on the day {@code on}, or on today if the reader gives no day. If the
-   * reader gives two days that are not the same, {@code from} and {@code to}, the history is of
-   * these two days, in their order.
-   */
-  History of(
-      Eli act,
-      Language language,
-      @Nullable LocalDate on,
-      @Nullable LocalDate from,
-      @Nullable LocalDate to);
 
   /** Returns the history of the act with the CELEX number {@code act} on {@code day}. */
   History of(ActIdentifier act, Language language, LocalDate day);
@@ -52,27 +36,12 @@ public interface Histories {
   ActOverTime overTime(Act act, Language language);
 
   /**
-   * Returns the history of the provision {@code provision} of the text of {@code act} on {@code
-   * day}, in {@code language}, on that day. Empty on a day before the act, if the text is not
-   * built, or if it does not have the provision.
-   */
-  Optional<ProvisionOnADay> provision(
-      Act act, Language language, LocalDate day, ProvisionId provision);
-
-  /**
    * Returns the history of the provision {@code provision} of the text of the act with the CELEX
-   * number {@code act} on {@code day}, as {@link #provision(Act, Language, LocalDate, ProvisionId)}
-   * does.
+   * number {@code act} on {@code day}. Returns empty if the text of that day does not have the
+   * provision or is not built.
    */
   Optional<ProvisionOnADay> provision(
       ActIdentifier act, Language language, LocalDate day, ProvisionId provision);
-
-  /**
-   * Returns the provisions of the text of {@code reading} that have a history to show. Empty if the
-   * text is not built.
-   */
-  List<ProvisionId> provisionsWithAHistory(
-      ActOverTime overTime, Version reading, Map<Version, TextTags> texts);
 
   /**
    * Returns what the comparison of the texts of {@code from} and {@code to} covers.
@@ -87,14 +56,6 @@ public interface Histories {
       @Nullable String occurrence,
       LocalDate toDay,
       Map<Version, TextTags> texts);
-
-  /**
-   * Returns {@code amending} in the history of the act that {@code act} names, on the day {@code
-   * on}, or on today if the reader gives no day. Returns empty if {@code amending} is not an
-   * amending act of the act in {@code language}.
-   */
-  Optional<AmendingHistory> amending(
-      Eli act, ActIdentifier amending, Language language, @Nullable LocalDate on);
 
   /**
    * Returns {@code amending} in the history of the act with the CELEX number {@code act}, on {@code
