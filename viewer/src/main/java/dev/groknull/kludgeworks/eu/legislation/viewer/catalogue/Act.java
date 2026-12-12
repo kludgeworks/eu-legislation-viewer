@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -281,6 +282,51 @@ public record Act(
    */
   public Optional<Timeline> timeline(Language language) {
     return timeline.in(language);
+  }
+
+  /**
+   * Returns the versions in {@code language}, the oldest first ({@link #timeline(Language)}).
+   * Returns none if no version has that language.
+   */
+  public List<Version> versions(Language language) {
+    return timeline(language).map(Timeline::versions).orElseGet(List::of);
+  }
+
+  /**
+   * Returns the acts that Cellar names for this act in {@code language}: the acts that its versions
+   * in the language integrate, and the act of each amendment. If no version has the language, the
+   * acts that all its versions integrate.
+   */
+  public Set<ActIdentifier> named(Language language) {
+    var found = new LinkedHashSet<ActIdentifier>();
+    timeline(language).orElse(timeline).versions().forEach(each -> found.addAll(each.integrates()));
+    amendments.forEach(each -> found.add(each.act()));
+    return found;
+  }
+
+  /**
+   * Returns the position in {@code text} of each of Cellar's amendments of {@code amending}: the
+   * index in the eIds of the text of the first occurrence of its place ({@link #place}). Where the
+   * text does not have the place, it is the occurrence that holds the place ({@link
+   * Places#aPlaceTheTextDoesNotHave}). An amendment with neither has no position.
+   *
+   * @param text the tags of the text
+   * @param amending the amending act
+   */
+  public Map<Amendment, Integer> positions(TextTags text, ActIdentifier amending) {
+    var eIds = text.eIds();
+    var occurrences = TextOccurrences.of(eIds);
+    var positions = new LinkedHashMap<Amendment, Integer>();
+    for (var amendment : amendments) {
+      if (!amendment.act().equals(amending)) {
+        continue;
+      }
+      place(amendment, occurrences, text)
+          .or(() -> Places.aPlaceTheTextDoesNotHave(amendment.location(), occurrences))
+          .ifPresent(
+              found -> positions.putIfAbsent(amendment, eIds.indexOf(found.eIds().getFirst())));
+    }
+    return positions;
   }
 
   /**

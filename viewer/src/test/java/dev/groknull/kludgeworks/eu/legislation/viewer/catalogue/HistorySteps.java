@@ -134,18 +134,18 @@ public class HistorySteps {
 
   @Then("the corrigenda of {act} in {language} are {acts}")
   public void corrigenda(ActIdentifier act, Language language, List<ActIdentifier> corrigenda) {
-    assertThat(TheHistoryOfAnAct.corrigendaOfAnAct(the.act(), act, language))
+    assertThat(ActOverTime.corrigendaOf(the.act(), act, language))
         .containsExactlyElementsOf(corrigenda);
   }
 
   @Then("the corrigenda of {act} in {language} are none")
   public void noCorrigenda(ActIdentifier act, Language language) {
-    assertThat(TheHistoryOfAnAct.corrigendaOfAnAct(the.act(), act, language)).isEmpty();
+    assertThat(ActOverTime.corrigendaOf(the.act(), act, language)).isEmpty();
   }
 
   @Then("the changes of {act} show between the texts of {day} and of {day}")
   public void texts(ActIdentifier act, LocalDate earlier, LocalDate later) {
-    assertThat(TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG))
+    assertThat(ActOverTime.textsOf(the.act(), act, Language.ENG))
         .anySatisfy(step -> {
           assertThat(step.later().date()).isEqualTo(later);
           assertThat(step.before().map(Version::date)).contains(earlier);
@@ -154,25 +154,20 @@ public class HistorySteps {
 
   @Then("{int} texts show changes of {act}")
   public void countOfTexts(int count, ActIdentifier act) {
-    assertThat(TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)).hasSize(count);
+    assertThat(ActOverTime.textsOf(the.act(), act, Language.ENG)).hasSize(count);
   }
 
   @Then("no texts show the changes of {act}")
   public void noTexts(ActIdentifier act) {
-    assertThat(TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)).isEmpty();
+    assertThat(ActOverTime.textsOf(the.act(), act, Language.ENG)).isEmpty();
   }
 
   @Then("the occurrences of the change of {act} at {place} are {place} of the later text")
   public void occurrences(ActIdentifier act, Place place, Place occurrence) {
-    var later =
-        text(
-            TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)
-                .getFirst()
-                .later()
-                .date());
+    var later = text(ActOverTime.textsOf(the.act(), act, Language.ENG).getFirst().later().date());
     var earlier =
         text(
-            TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)
+            ActOverTime.textsOf(the.act(), act, Language.ENG)
                 .getFirst()
                 .before()
                 .orElseThrow()
@@ -200,7 +195,7 @@ public class HistorySteps {
   public void others(ActIdentifier act, List<ActIdentifier> others) {
     assertThat(
             TheHistoryOfAnAct.otherActsOfItsVersion(
-                act, TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)))
+                act, ActOverTime.textsOf(the.act(), act, Language.ENG)))
         .containsExactlyElementsOf(others);
   }
 
@@ -208,14 +203,14 @@ public class HistorySteps {
   public void noOthers(ActIdentifier act) {
     assertThat(
             TheHistoryOfAnAct.otherActsOfItsVersion(
-                act, TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)))
+                act, ActOverTime.textsOf(the.act(), act, Language.ENG)))
         .isEmpty();
   }
 
   @Then("the first version with {act} is the version of {day}")
   public void firstVersion(ActIdentifier act, LocalDate day) {
     assertThat(
-            TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG).stream()
+            ActOverTime.textsOf(the.act(), act, Language.ENG).stream()
                 .findFirst()
                 .map(step -> step.later().date()))
         .contains(day);
@@ -438,7 +433,7 @@ public class HistorySteps {
   @Then("Cellar's amendment of {act} at {place} does not count: it applies from {day}")
   public void after(ActIdentifier act, Place place, LocalDate day) {
     var at =
-        TheHistoryOfAnAct.changesOfAnAmendingAct(the.act(), act, Language.ENG, null).stream()
+        the.changes(act, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
     assertThat(at).as("%s at %s", act.cited(), place.words()).isNotEmpty();

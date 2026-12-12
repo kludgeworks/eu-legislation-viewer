@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -40,17 +41,23 @@ public final class WhatAComparisonCovers {
    * </ol>
    *
    * @param timeline the versions of the act in one language
+   * @param versionOfADay gives the version that applies on a day, or empty before the first version
+   *     applies ({@link Timeline#applicableOn(LocalDate)})
    * @param from the day From that the reader gives, or null
    * @param to the day To that the reader gives, or null
    * @param today the day on which the reader asks
    */
   @BusinessRule(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-two-days-of-a-comparison")
   public static TwoDays theTwoDaysOfAComparison(
-      Timeline timeline, @Nullable LocalDate from, @Nullable LocalDate to, LocalDate today) {
-    var later = to != null ? to : timeline.applicableOn(today).orElseGet(timeline::latest).date();
+      Timeline timeline,
+      Function<LocalDate, Optional<Version>> versionOfADay,
+      @Nullable LocalDate from,
+      @Nullable LocalDate to,
+      LocalDate today) {
+    var later = to != null ? to : versionOfADay.apply(today).orElseGet(timeline::latest).date();
     var earlier = from;
     if (earlier == null) {
-      var version = timeline.applicableOn(later);
+      var version = versionOfADay.apply(later);
       var predecessor = version.flatMap(timeline::predecessor);
       if (version.isEmpty() || predecessor.isPresent()) {
         earlier = predecessor.map(Version::date).orElse(later);

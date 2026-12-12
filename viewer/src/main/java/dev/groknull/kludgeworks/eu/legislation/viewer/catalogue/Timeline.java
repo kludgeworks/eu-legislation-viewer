@@ -239,7 +239,7 @@ public final class Timeline {
    * today} is the day on which the reader asks ({@link TheVersionsOfAnAct#today}).
    */
   public TwoDays twoDays(@Nullable LocalDate from, @Nullable LocalDate to, LocalDate today) {
-    return WhatAComparisonCovers.theTwoDaysOfAComparison(this, from, to, today);
+    return WhatAComparisonCovers.theTwoDaysOfAComparison(this, this::applicableOn, from, to, today);
   }
 
   /**
