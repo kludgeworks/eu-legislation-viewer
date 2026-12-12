@@ -190,7 +190,7 @@ public record ProvisionOnADay(
    */
   public static ProvisionHistory history(
       Act act, Language language, ProvisionId provision, TextTags text) {
-    var newestFirst = TheHistoryOfAnAct.orderOfTheAmendingActs(act).reversed();
+    var order = TheHistoryOfAnAct.orderOfTheAmendingActs(act);
     return switch (provision) {
       case ProvisionId.Occurrence occurrence ->
           TheHistoryOfAnAct.historyOfAProvision(
@@ -199,13 +199,13 @@ public record ProvisionOnADay(
               occurrence,
               act.places(text),
               text.tagsOf(occurrence.eId()),
-              newestFirst);
+              order);
       case ProvisionId.Deleted deleted ->
           TheHistoryOfAnAct.historyOfADeletedProvision(
-              act.id(), language, deleted, act.places(text), text, newestFirst);
+              act.id(), language, deleted, act.places(text), text, order);
       case ProvisionId.Title title ->
           TheHistoryOfAnAct.historyOfTheTitle(
-              act.id(), language, title, act.amendments(), text.title(), newestFirst);
+              act.id(), language, title, act.amendments(), text.title(), order.reversed());
     };
   }
 

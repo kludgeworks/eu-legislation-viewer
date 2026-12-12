@@ -6,6 +6,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.S
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -98,7 +100,7 @@ public record ActOverTime(
                 new History.Corrigendum(
                     each,
                     History.Reference.of(act, each, language),
-                    changesOf(act, each, language, Map.of())))
+                    changesOf(act, each, language, null)))
             .toList();
     return new ActOverTime(
         act,
@@ -111,7 +113,8 @@ public record ActOverTime(
 
   /** Returns the amending acts of {@code act}, in their order: the oldest is first. */
   public static List<ActIdentifier> amendingActsOf(Act act, Language language) {
-    return TheHistoryOfAnAct.amendingActs(act.id(), act.named(language), act.amendments(), language)
+    return TheHistoryOfAnAct.amendingActs(
+            act.id(), act.versions(language), act.timeline().versions(), act.amendments(), language)
         .stream()
         .sorted(TheHistoryOfAnAct.orderOfTheAmendingActs(act))
         .toList();
@@ -123,21 +126,41 @@ public record ActOverTime(
    */
   public static List<ActIdentifier> corrigendaOf(
       Act act, ActIdentifier corrected, Language language) {
+    var named = new LinkedHashSet<ActIdentifier>();
+    act.versions(language).forEach(each -> named.addAll(each.integrates()));
+    act.amendments().forEach(each -> named.add(each.act()));
     return TheHistoryOfAnAct.corrigendaOfAnAct(
-        corrected, act.named(language), act.amendments(), act.publications(), language);
+        corrected, named, act.amendments(), act.publications(), language);
   }
 
   /**
    * Returns the changes of {@code amending} in {@code language} ({@link
-   * TheHistoryOfAnAct#changesOfAnAmendingAct}), from what {@code act} holds.
+   * TheHistoryOfAnAct#changesOfAnAmendingAct}), from what {@code act} holds. It gives the rule the
+   * place of each change of {@code amending} in {@code latest} ({@link Act#place}), and the
+   * occurrence that holds the place ({@link Places#aPlaceTheTextDoesNotHave}).
    *
-   * @param positions the position of each change in the latest text that is built ({@link
-   *     Act#positions}). Empty if no text is built.
+   * @param latest the tags of the latest text that is built ({@link
+   *     TheHistoryOfAnAct#latestBuiltText}). Null if no text is built.
    */
   public static List<Amendment> changesOf(
-      Act act, ActIdentifier amending, Language language, Map<Amendment, Integer> positions) {
+      Act act, ActIdentifier amending, Language language, @Nullable TextTags latest) {
+    if (latest == null) {
+      return TheHistoryOfAnAct.changesOfAnAmendingAct(
+          act.amendments(), amending, language, List.of(), Map.of(), Map.of());
+    }
+    var occurrences = TextOccurrences.of(latest.eIds());
+    var places = new HashMap<Amendment, Location.Found>();
+    var holders = new HashMap<Amendment, Location.Found>();
+    for (var amendment : act.amendments()) {
+      if (amendment.act().equals(amending)) {
+        Act.place(amendment, occurrences, latest)
+            .ifPresent(found -> places.putIfAbsent(amendment, found));
+        Places.aPlaceTheTextDoesNotHave(amendment.location(), occurrences)
+            .ifPresent(found -> holders.putIfAbsent(amendment, found));
+      }
+    }
     return TheHistoryOfAnAct.changesOfAnAmendingAct(
-        act.amendments(), amending, language, positions);
+        act.amendments(), amending, language, latest.eIds(), places, holders);
   }
 
   /**
@@ -152,7 +175,7 @@ public record ActOverTime(
   /** Works out {@code amending}, an act that amends {@code act}, for each day. */
   public static Amending amending(Act act, ActIdentifier amending, Language language) {
     var dated = DatedAct.of(act, amending);
-    var changes = changesOf(act, amending, language, Map.of());
+    var changes = changesOf(act, amending, language, null);
     var states = changes.stream().map(change -> dated.state(ActDates.days(change))).toList();
     return new Amending(
         amending,

@@ -63,12 +63,13 @@ public record History(
    * @param law the text and the law of the act over time, in the language
    */
   public History between(LocalDate first, LawOverTime law) {
+    var earlier = law.on(first).shown();
+    var later = law.on(day).shown();
     var found =
         TheHistoryOfAnAct.amendingActsBetweenTwoDays(
-            act,
-            law.on(first).shown(),
-            law.on(day).shown(),
-            amendingActs.stream().map(AmendingAct::act).toList());
+            earlier == null || later == null ? null : act.integratedBetween(earlier, later),
+            amendingActs.stream().map(AmendingAct::act).toList(),
+            null);
     var between = found.map(Set::copyOf).orElseGet(Set::of);
     return new History(
         act,

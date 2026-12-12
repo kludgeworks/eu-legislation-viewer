@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,22 +47,33 @@ public final class TheHistoryOfAnAct {
 
   /**
    * The amending acts of an act: the acts that its versions in the language integrate, and the acts
-   * whose amendments Cellar annotates. The act itself, the corrigenda, and an act that corrects
-   * only other languages are left out.
+   * whose amendments Cellar annotates. If no version is in the language, all its versions count.
+   * For example, no version of 692/2008 is in Irish, and its versions integrate 519/2013, which
+   * Cellar annotates no amendment of. The act itself, the corrigenda, and an act that corrects only
+   * other languages are left out.
    *
    * @param act the act itself
-   * @param named the acts that Cellar names for the act in the language: in its versions in the
-   *     language, or in an amendment ({@link Act#named})
+   * @param inTheLanguage the versions of the act in the language ({@link Act#versions}). Empty if
+   *     no version is in the language.
+   * @param versions all the versions of the act
    * @param amendments Cellar's amendments of the act, with the languages of each
    * @param language the language of the text
    * @return the amending acts, in no order
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-amending-acts-of-an-act")
+  @BusinessRule(
+      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
+      name = "the-amending-acts-of-an-act",
+      revision = 2)
   public static List<ActIdentifier> amendingActs(
       ActIdentifier act,
-      Collection<ActIdentifier> named,
+      List<Version> inTheLanguage,
+      List<Version> versions,
       List<Amendment> amendments,
       Language language) {
+    var named = new LinkedHashSet<ActIdentifier>();
+    (inTheLanguage.isEmpty() ? versions : inTheLanguage)
+        .forEach(each -> named.addAll(each.integrates()));
+    amendments.forEach(each -> named.add(each.act()));
     return named.stream()
         .filter(each ->
             !each.equals(act) && !each.corrigendum() && inLanguage(amendments, each, language))
@@ -90,25 +102,36 @@ public final class TheHistoryOfAnAct {
 
   /**
    * The changes of an amending act are Cellar's amendments of it that change the text in the
-   * language. They are in the order of the latest text that is built. While no text is built, they
+   * language. They are in the order of the latest text that is built: a change has the position of
+   * its place in that text. A place that the text does not have has the position of the occurrence
+   * that holds it. A change with neither is after the others. While no text is built, the changes
    * are in the order of the data.
    *
    * @param amendments Cellar's amendments of the act, in the order of the data
    * @param amending the amending act
    * @param language the language of the text
-   * @param positions the position of each change in the latest text that is built ({@link
-   *     Act#positions}). Empty if no text is built. A change with no position is after the others,
-   *     in the order of the data.
+   * @param latest the eIds of the latest text that is built, in their order. Empty if no text is
+   *     built.
+   * @param places the place in that text of each change that it has ({@link Act#place})
+   * @param holders the occurrence of that text that holds the place of each change, where the text
+   *     does not have the place ({@link Places#aPlaceTheTextDoesNotHave})
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-changes-of-an-amending-act")
   public static List<Amendment> changesOfAnAmendingAct(
       List<Amendment> amendments,
       ActIdentifier amending,
       Language language,
-      Map<Amendment, Integer> positions) {
+      List<String> latest,
+      Map<Amendment, Found> places,
+      Map<Amendment, Found> holders) {
     return amendments.stream()
         .filter(each -> each.act().equals(amending) && each.changes(language))
-        .sorted(Comparator.comparing(change -> positions.getOrDefault(change, Integer.MAX_VALUE)))
+        .sorted(
+            Comparator.comparing(change ->
+                Optional.ofNullable(places.get(change))
+                    .or(() -> Optional.ofNullable(holders.get(change)))
+                    .map(found -> latest.indexOf(found.eIds().getFirst()))
+                    .orElse(Integer.MAX_VALUE)))
         .toList();
   }
 
@@ -126,7 +149,8 @@ public final class TheHistoryOfAnAct {
    * corrigendum is published only in the languages that it corrects.
    *
    * @param corrected the act that the corrigenda correct: the act itself or an amending act
-   * @param named the acts that Cellar names for the act in the language ({@link Act#named})
+   * @param named the acts that Cellar names for the act in the language: the acts that its versions
+   *     in the language integrate, and the act of each amendment
    * @param amendments Cellar's amendments of the act, with the languages of each
    * @param publications how each act that Cellar names was published, with its titles
    * @param language the language of the text
@@ -216,7 +240,7 @@ public final class TheHistoryOfAnAct {
    * @param provision the provision of the text
    * @param places the place of each change in the text ({@link Act#places})
    * @param tags the acts of the tags of the provision ({@link TextTags#tagsOf})
-   * @param newestFirst the order of the amending acts, the newest first
+   * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
@@ -228,7 +252,8 @@ public final class TheHistoryOfAnAct {
       ProvisionId.Occurrence provision,
       List<PlacedChange> places,
       Set<ActIdentifier> tags,
-      Comparator<ActIdentifier> newestFirst) {
+      Comparator<ActIdentifier> order) {
+    var newestFirst = order.reversed();
     var occurrence = provision.eId();
     var changes =
         places.stream()
@@ -249,9 +274,10 @@ public final class TheHistoryOfAnAct {
   /**
    * The history of a deleted provision that the text keeps is its own history: the changes whose
    * place is the deleted provision ({@link Act#places}). Where the text has no live provision at
-   * its number, each change at that number is a change of the deleted provision. For example,
-   * Cellar names a repeal of 2019/2072 at Article 2 of 2018/2019, and the text of 23 June 2025 has
-   * only the deleted Article 2.
+   * its number, each change at that number is a change of the deleted provision. For example, the
+   * text of 2015/1998 of 22 March 2026 has only the deleted point 6.8.1.7, which 2026/449 deleted,
+   * and its history also has the changes of 2021/255 and 2020/910 at that point. The newest act is
+   * first.
    *
    * <p>The text tags the deleted provision with the act that deleted it. Where Cellar has no change
    * of that act at the deleted provision, the act deleted it, as its tag says. The day of the
@@ -263,19 +289,20 @@ public final class TheHistoryOfAnAct {
    * @param provision the deleted provision, as a kept deletion of {@code text}
    * @param places the place of each change in the text ({@link Act#places})
    * @param text the tags of the text
-   * @param newestFirst the order of the amending acts, the newest first
+   * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-history-of-a-deleted-provision",
-      revision = 2)
+      revision = 3)
   public static ProvisionHistory historyOfADeletedProvision(
       ActIdentifier act,
       Language language,
       ProvisionId.Deleted provision,
       List<PlacedChange> places,
       TextTags text,
-      Comparator<ActIdentifier> newestFirst) {
+      Comparator<ActIdentifier> order) {
+    var newestFirst = order.reversed();
     var eId = provision.eId();
     var live = text.live(eId);
     var changes =
@@ -357,12 +384,14 @@ public final class TheHistoryOfAnAct {
 
   /**
    * The amending acts between two days are those that the text of the later day includes and the
-   * text of the earlier day does not.
+   * text of the earlier day does not, in the order of the amending acts. For one provision, they
+   * are those of them that are in the history of the provision.
    *
-   * @param earlier the version whose text a comparison shows for the earlier day, or null if that
-   *     day is before the first version
-   * @param later the version whose text a comparison shows for the later day, or null
+   * @param included the acts that the versions after the version of the earlier day, up to and
+   *     including the version of the later day, include. Null if one of the days is before the
+   *     first version of the act: the act has no text on that day.
    * @param amendingActs the amending acts of the act, oldest first
+   * @param provision the history of the one provision, or null for the whole act
    * @return the amending acts between the days, oldest first. Empty if one of the days is before
    *     the first version of the act.
    */
@@ -370,29 +399,18 @@ public final class TheHistoryOfAnAct {
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-amending-acts-between-two-days")
   public static Optional<List<ActIdentifier>> amendingActsBetweenTwoDays(
-      Act act,
-      @Nullable Version earlier,
-      @Nullable Version later,
-      List<ActIdentifier> amendingActs) {
-    if (earlier == null || later == null) {
+      @Nullable Collection<ActIdentifier> included,
+      List<ActIdentifier> amendingActs,
+      @Nullable ProvisionHistory provision) {
+    if (included == null) {
       return Optional.empty();
     }
-    var between = act.integratedBetween(earlier, later);
-    return Optional.of(amendingActs.stream().filter(between::contains).toList());
-  }
-
-  /**
-   * The history of a provision between two days has the amending acts between these days.
-   *
-   * @param provision the history of the provision
-   * @param between the amending acts between the two days
-   */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-amending-acts-between-two-days")
-  public static List<ActIdentifier> actsOfAProvisionBetweenTwoDays(
-      ProvisionHistory provision, Collection<ActIdentifier> between) {
-    return provision.acts().stream().filter(between::contains).toList();
+    var changed = provision == null ? null : Set.copyOf(provision.acts());
+    return Optional.of(
+        amendingActs.stream()
+            .filter(included::contains)
+            .filter(each -> changed == null || changed.contains(each))
+            .toList());
   }
 
   /**

@@ -124,12 +124,7 @@ public record AmendingHistory(
     var texts = texts(shown, built).orElse(null);
     var dated = DatedAct.of(act, amending);
     var changes =
-        ActOverTime.changesOf(
-                act,
-                amending,
-                language,
-                latest == null ? Map.of() : act.positions(latest, amending))
-            .stream()
+        ActOverTime.changesOf(act, amending, language, latest).stream()
             .map(change -> change(act, dated, change, day, texts))
             .toList();
     return new AmendingHistory(
@@ -148,7 +143,7 @@ public record AmendingHistory(
                 new History.Corrigendum(
                     each,
                     History.Reference.of(act, each, language),
-                    ActOverTime.changesOf(act, each, language, Map.of())))
+                    ActOverTime.changesOf(act, each, language, null)))
             .toList(),
         ActOverTime.of(act, language));
   }
