@@ -65,6 +65,7 @@ Feature: How the occurrences of two texts pair
       And point 14 of the later text pairs with point 13 of the earlier text
       And point 15 of the later text pairs with point 14 of the earlier text
 
+  @revision-2
   Rule: moved-occurrence · An occurrence that moved
     An occurrence that moved into the occurrence before it, or out of it, pairs with what it was.
     The two must have the same number. If none of the two has a number, they must have words that
@@ -79,6 +80,9 @@ Feature: How the occurrences of two texts pair
     If these conditions are correct for more than one occurrence, the occurrence that moved pairs
     with none. An occurrence in an inserted or deleted occurrence shows whole with it, so it does
     not pair.
+
+    Two occurrences have alike words if half or more of all their words are in the two
+    occurrences.
 
     Example: A point that moved into the point before it
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
@@ -96,6 +100,10 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       Then point 6.8.3.6 of the later text pairs with point 6.8.3.6 of the earlier text
 
+    Example: A point that moved to a different place, with more than half of its words the same
+      Given the comparison of the texts of 2015/1998 of 7 June 2017 and of 15 March 2021
+      Then point 6.8.3.6 of the later text pairs with point 6.8.3.6 of the earlier text
+
     Example: A point in an inserted occurrence does not pair
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 22 March 2026
       Then point 12.9.3.14 of the later text has no pair in the earlier text
@@ -104,7 +112,7 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020
       Then point 6.8.5.1 point (a) of the later text has no pair in the earlier text
 
-    Example: A point that moved to a different place but says other things
+    Example: A point that moved to a different place, with less than half of its words the same
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       Then point 6.8.3.7 of the later text has no pair in the earlier text
 

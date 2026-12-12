@@ -301,7 +301,7 @@ final class Pairing {
                   eachAroundPairs,
                   eachAroundPairs
                       && pairing.alone(before, after, was, is, from, segment.getValue()),
-                  () -> HowTwoTextsPair.sayTheSameOrAreAlike(was, is));
+                  () -> HowTwoTextsPair.words(was, is));
           var pairs = HowTwoTextsPair.movedOccurrence(further);
           if (!pairs.isEmpty()) {
             found.add(pairs.getFirst());

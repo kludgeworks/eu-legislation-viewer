@@ -145,8 +145,9 @@ public final class RulesApplied {
   /**
    * Checks the marks against the rules of {@code documents}, in both directions. Each rule has a
    * method that applies it, unless all its examples are known bugs: the domain does not apply such
-   * a rule yet. Each mark names a rule that a feature has. And a mark has the rule's revision: if
-   * not, the rule changed its meaning after the method was checked against it.
+   * a rule yet. Each mark names a rule that a feature has. One rule has one method: two methods
+   * with a mark of the same rule fail. And a mark has the rule's revision: if not, the rule changed
+   * its meaning after the method was checked against it.
    */
   public static List<String> check(List<GherkinDocument> documents, Scan scan) {
     var errors = new ArrayList<String>();
@@ -171,6 +172,15 @@ public final class RulesApplied {
                   + "\") on the method that does");
         }
         continue;
+      }
+      if (marks.size() > 1) {
+        errors.add(
+            text.id()
+                + " has "
+                + marks.size()
+                + " methods that apply it: "
+                + String.join(", ", marks.stream().map(Applied::method).toList())
+                + ": one rule has one method: keep the mark on one of them");
       }
       var revision = revision(text.rule());
       for (var mark : marks) {

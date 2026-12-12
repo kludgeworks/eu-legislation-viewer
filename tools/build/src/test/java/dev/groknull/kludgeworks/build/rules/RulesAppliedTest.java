@@ -62,6 +62,30 @@ class RulesAppliedTest {
   }
 
   @Test
+  void findsARuleWithTwoMethods() {
+    var documents =
+        documents(
+            """
+            Feature: Who made a change
+              Rule: tags-else-cellar · The tags, else Cellar, name the acts
+                Example: One
+                  Then it is told
+            """);
+    var scan =
+        new RulesApplied.Scan(
+            List.of(
+                new RulesApplied.Applied(WHO, "tags-else-cellar", 1, ATTRIBUTION, "of"),
+                new RulesApplied.Applied(
+                    WHO, "tags-else-cellar", 1, ATTRIBUTION + "$Step", "named")),
+            List.of());
+
+    assertThat(RulesApplied.check(documents, scan))
+        .containsExactly(
+            "tags-else-cellar has 2 methods that apply it: Attribution.of, Attribution.Step.named:"
+                + " one rule has one method: keep the mark on one of them");
+  }
+
+  @Test
   void savesTheMarksAndReadsThemBack() throws IOException {
     var file = Files.createTempFile("rules-applied", ".json");
     var applied =

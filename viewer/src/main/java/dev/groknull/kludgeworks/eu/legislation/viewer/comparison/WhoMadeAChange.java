@@ -437,28 +437,55 @@ public final class WhoMadeAChange {
     };
   }
 
+  /** What names an act as one that changed an occurrence. */
+  public sealed interface NamedBy {
+
+    /** A tag of the occurrence in the later text. */
+    record Tagged() implements NamedBy {}
+
+    /**
+     * Cellar's amendment of the occurrence, of an occurrence around it or of one in it.
+     *
+     * @param laterKeepsADeletionWithItsNumber whether the later text keeps a deleted provision with
+     *     the number of the occurrence
+     * @param insertionsFirstIncluded the date of the first text between the two texts that includes
+     *     each act that the later text tags as the act that inserted the occurrence whole
+     * @param atTheNumber whether Cellar names the amendment at the number of the occurrence
+     * @param deletedTheKeptProvision whether the later text tags the act as the act that deleted
+     *     the kept provision with that number
+     */
+    record Cellar(
+        boolean laterKeepsADeletionWithItsNumber,
+        List<LocalDate> insertionsFirstIncluded,
+        boolean atTheNumber,
+        boolean deletedTheKeptProvision)
+        implements NamedBy {
+      public Cellar {
+        insertionsFirstIncluded = List.copyOf(insertionsFirstIncluded);
+      }
+    }
+  }
+
   /**
    * An act can change an occurrence only while the law has the occurrence: up to the act that
    * deleted it, as Cellar records it. The law has it up to the first text that includes one of
    * Cellar's deletions or repeals of it. A consolidated text can still print it after that. An act
    * that a later text first includes changed the occurrence around it, or what took its place, not
-   * the occurrence. If nothing takes it out, each act can have changed it.
+   * the occurrence. If nothing takes it out, each act can have changed it. This applies to an act
+   * that a tag names and to an act that Cellar names.
    *
    * <p>Where the later text keeps a deleted provision with the number of a live provision, an act
    * changes the live provision only from the act that inserted it. The deletion of the kept
-   * provision is not a change of the live provision: Cellar names it at the same number.
+   * provision is not a change of the live provision. This applies only to an act that Cellar names:
+   * Cellar names a change at a number, which can be that of the kept provision. A tag of the live
+   * provision is on the live provision.
    *
+   * @param namedBy what names the act: a tag, or Cellar's amendment with the facts of the kept
+   *     provision
    * @param firstIncluded the date of the first text between the two texts that includes the act.
    *     Null if none does.
    * @param removalsFirstIncluded the same date for each act that took the occurrence out of the law
    * @param kind the kind of the difference of the occurrence
-   * @param laterKeepsADeletionWithItsNumber whether the later text keeps a deleted provision with
-   *     the number of the occurrence
-   * @param insertionsFirstIncluded the same date for each act that the later text tags as the act
-   *     that inserted the occurrence whole
-   * @param atTheNumber whether Cellar names the change of the act at the number of the occurrence
-   * @param deletedTheKeptProvision whether the later text tags the act as the act that deleted the
-   *     kept provision with that number
    * @return whether the act can have changed the occurrence
    */
   @BusinessRule(
@@ -466,27 +493,28 @@ public final class WhoMadeAChange {
       name = "act-changes-only-what-the-law-has",
       revision = 3)
   public static boolean actChangesOnlyWhatTheLawHas(
+      NamedBy namedBy,
       @Nullable LocalDate firstIncluded,
       List<LocalDate> removalsFirstIncluded,
-      Kind kind,
-      boolean laterKeepsADeletionWithItsNumber,
-      List<LocalDate> insertionsFirstIncluded,
-      boolean atTheNumber,
-      boolean deletedTheKeptProvision) {
-    // An act can replace the live provision whole after its insertion. Then the later text does
-    // not tag the insertion, and only this keeps the deletion from the live provision. No sample
-    // text has that case.
-    if (kind != Kind.DELETED && atTheNumber && deletedTheKeptProvision) {
-      return false;
+      Kind kind) {
+    var live = kind != Kind.DELETED;
+    var inserted = Optional.<LocalDate>empty();
+    if (namedBy instanceof NamedBy.Cellar cellar) {
+      // An act can replace the live provision whole after its insertion. Then the later text does
+      // not tag the insertion, and only this keeps the deletion from the live provision. For
+      // example, 329/2007 from 5 March 2016 to 27 August 2017, Article 11c: 2016/841 deleted the
+      // kept article, 2017/330 inserted the live one and 2017/1501 replaced it whole.
+      if (live && cellar.atTheNumber() && cellar.deletedTheKeptProvision()) {
+        return false;
+      }
+      if (live && cellar.laterKeepsADeletionWithItsNumber()) {
+        inserted = cellar.insertionsFirstIncluded().stream().min(Comparator.naturalOrder());
+      }
     }
     if (firstIncluded == null) {
       return true;
     }
     var removed = removalsFirstIncluded.stream().min(Comparator.naturalOrder());
-    var inserted =
-        kind != Kind.DELETED && laterKeepsADeletionWithItsNumber
-            ? insertionsFirstIncluded.stream().min(Comparator.naturalOrder())
-            : Optional.<LocalDate>empty();
     return (removed.isEmpty() || !firstIncluded.isAfter(removed.get()))
         && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.get()));
   }

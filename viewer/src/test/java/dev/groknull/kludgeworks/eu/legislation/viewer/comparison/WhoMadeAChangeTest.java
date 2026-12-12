@@ -51,6 +51,32 @@ class WhoMadeAChangeTest {
   }
 
   @Test
+  void anActThatATagNamesAfterTheRemovalDidNotChangeTheOccurrence() {
+    assertThat(
+            WhoMadeAChange.actChangesOnlyWhatTheLawHas(
+                new WhoMadeAChange.NamedBy.Tagged(),
+                FIRST_INCLUDED,
+                List.of(FIRST_INCLUDED.minusDays(1)),
+                Kind.DELETED))
+        .isFalse();
+  }
+
+  @Test
+  void anActThatATagNamesIsNotCheckedAgainstTheInsertionOfTheLiveProvision() {
+    var cellar =
+        new WhoMadeAChange.NamedBy.Cellar(true, List.of(FIRST_INCLUDED.plusDays(1)), false, false);
+
+    assertThat(
+            WhoMadeAChange.actChangesOnlyWhatTheLawHas(
+                cellar, FIRST_INCLUDED, List.of(), Kind.INSERTED))
+        .isFalse();
+    assertThat(
+            WhoMadeAChange.actChangesOnlyWhatTheLawHas(
+                new WhoMadeAChange.NamedBy.Tagged(), FIRST_INCLUDED, List.of(), Kind.INSERTED))
+        .isTrue();
+  }
+
+  @Test
   void cellarsDeletionOfTheKeptProvisionIsNotAChangeOfTheLiveProvisionReplacedWhole() {
     var deleter = new ActIdentifier("32019R0103");
     var replacer = new ActIdentifier("32022R1174");
@@ -88,7 +114,10 @@ class WhoMadeAChangeTest {
 
   private static boolean rule(Kind kind, boolean atTheNumber, boolean deletedTheKeptProvision) {
     return WhoMadeAChange.actChangesOnlyWhatTheLawHas(
-        FIRST_INCLUDED, List.of(), kind, true, List.of(), atTheNumber, deletedTheKeptProvision);
+        new WhoMadeAChange.NamedBy.Cellar(true, List.of(), atTheNumber, deletedTheKeptProvision),
+        FIRST_INCLUDED,
+        List.of(),
+        kind);
   }
 
   private static Amendment amendment(ActIdentifier act, Role role) {
