@@ -57,22 +57,16 @@ private val asIs: @Composable (Element) -> Unit = { element -> AsIs(element, par
 
 /** Writes [element] in [parent] with its row or its own composable, with no override. */
 @Composable
-private fun AsIs(
+internal fun AsIs(
     element: Element,
     parent: String?,
 ) {
     when (val how = how(parent, element.name())) {
         is ByRow -> RowElement(how.row, element)
         is Ported -> how.content(element)
-        is NotPorted -> throw NotPortedYet(how)
         null -> throw UnknownLegalElement(element.name(), parent)
     }
 }
-
-/** An element whose composable is not written yet: unit [NotPorted.unit] ports it. */
-internal class NotPortedYet(
-    element: NotPorted,
-) : UnsupportedOperationException("Not ported yet: ${element.path} (unit ${element.unit})")
 
 /** An element that has no row and no composable: the legal text does not have it. */
 internal class UnknownLegalElement(

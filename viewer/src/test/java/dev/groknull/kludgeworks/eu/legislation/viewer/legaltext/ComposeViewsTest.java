@@ -92,7 +92,12 @@ class ComposeViewsTest {
               e("img", Map.of())),
           e("figure", Map.of()),
           e("deleted", Map.of("amendingAct", "2024/1", "modification", "deleted"), PARAGRAPH),
-          e("footnotes", Map.of(), e("deleted", Map.of())));
+          e("footnotes", Map.of(), e("deleted", Map.of())),
+          e("p", Map.of(), e("diff:del", Map.of(), t("old words"))),
+          e(
+              "table",
+              Map.of(),
+              e("diff:rows", Map.of("columns", "1", "rows", "3", "href", "/rows"))));
 
   private static Element e(String name, Map<String, String> attributes, Element... children) {
     return new Element(name, attributes, List.of(children), "");

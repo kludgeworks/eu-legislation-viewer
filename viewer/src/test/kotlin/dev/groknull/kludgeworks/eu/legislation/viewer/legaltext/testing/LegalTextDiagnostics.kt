@@ -11,7 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalText
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LocalDeleted
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LocalImageBinding
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LocalOccurrenceOverrides
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.NotPorted
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.OccurrenceOverride
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.Ported
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.dispatchCacheSize
@@ -84,8 +83,8 @@ public fun ambientDefaults(): String =
     }
 
 /**
- * Returns how the element [name] is written in [parent] (none for null): `row`, `composable`,
- * `not ported yet (L1b)`, or `unknown`.
+ * Returns how the element [name] is written in [parent] (none for null): `row`, `composable`, or
+ * `unknown`.
  */
 public fun dispatch(
     parent: String?,
@@ -94,15 +93,8 @@ public fun dispatch(
     when (val how = how(parent, name)) {
         is ByRow -> "row"
         is Ported -> "composable"
-        is NotPorted -> "not ported yet (${how.unit})"
         null -> "unknown"
     }
-
-/** Returns the paths of the elements with logic that are not ported yet, each with its unit. */
-public fun notPorted(): Map<String, String> =
-    ownElements.values
-        .filterIsInstance<NotPorted>()
-        .associate { it.path to it.unit }
 
 /** Returns the paths of the elements with logic: each has a jte template today. */
 public fun ownPaths(): Set<String> = ownElements.keys

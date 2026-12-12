@@ -2,11 +2,11 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
-@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
+@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml
 @import java.util.List
 @param Words words
 @param List<DifferencesView.Shown> shown
-@param LegalRenderer html
+@param LegalHtml html
 @param CompareAddress page
 @param Message lead = null
 <%-- Shows the differences at one place of a comparison: the wording of one change of an amending

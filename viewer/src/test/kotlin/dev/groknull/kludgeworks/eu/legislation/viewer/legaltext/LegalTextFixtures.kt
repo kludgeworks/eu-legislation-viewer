@@ -43,3 +43,21 @@ public fun journal(header: JournalHeader): String =
     composeHtmlToString(hydratable = false, validateStrictly = true) {
         OfficialJournalHeader(header)
     }
+
+/**
+ * Renders [element] in a comparison: the deleted parts with the images of [before], the other
+ * parts with the images of [after].
+ */
+public fun inComparison(
+    element: Element,
+    before: ImageBinding?,
+    after: ImageBinding?,
+): String =
+    composeHtmlToString(hydratable = false, validateStrictly = true) {
+        CompositionLocalProvider(
+            LocalImageBinding provides after,
+            LocalDeletedImageBinding provides before,
+        ) {
+            LegalText(element)
+        }
+    }

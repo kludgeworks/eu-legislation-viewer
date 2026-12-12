@@ -27,12 +27,6 @@ internal class Ported(
     val content: @Composable (Element) -> Unit,
 ) : OwnElement
 
-/** An element that has a jte template and no composable yet: [unit] writes it. To write it fails. */
-internal class NotPorted(
-    override val path: String,
-    val unit: String,
-) : OwnElement
-
 /**
  * The elements with logic, by path. Each list is in its own file, so that the unit that ports a
  * group changes only that file.

@@ -24,6 +24,12 @@ public val LocalDeleted: ProvidableCompositionLocal<Boolean> = staticComposition
 public val LocalImageBinding: ProvidableCompositionLocal<ImageBinding?> = staticCompositionLocalOf { null }
 
 /**
+ * The images of the text that the deleted parts of a comparison come from. Null by default: a
+ * deleted image is then a span.
+ */
+public val LocalDeletedImageBinding: ProvidableCompositionLocal<ImageBinding?> = staticCompositionLocalOf { null }
+
+/**
  * The images of one text: the [text], the names of its image [files], and the [version] of the
  * images, for their addresses. The page resolves it before it composes.
  */

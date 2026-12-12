@@ -20,7 +20,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.DifferVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.time.LocalDate;
@@ -59,7 +59,7 @@ class DifferenceControllerTests {
   @MockitoBean Comparisons comparisons;
   @MockitoBean Attributions attributions;
   @MockitoBean Content content;
-  @MockitoBean LegalRenderer html;
+  @MockitoBean LegalHtml html;
 
   @BeforeEach
   void act() {

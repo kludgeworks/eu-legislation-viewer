@@ -3,7 +3,7 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ControlsView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView
-@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
+@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import java.util.List
 @import java.util.Map
@@ -13,7 +13,7 @@
 @param OutlineView outline
 @param Map<Integer, SidenoteView> sidenotes
 @param SidenotePieces pieces
-@param LegalRenderer html
+@param LegalHtml html
 @param String occurrences
 @param CompareAddress page
 @param List<ControlsView.ViewLink> views

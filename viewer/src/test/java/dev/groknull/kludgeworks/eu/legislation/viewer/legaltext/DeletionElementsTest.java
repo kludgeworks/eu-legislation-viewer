@@ -84,7 +84,18 @@ class DeletionElementsTest {
                     "deleted",
                     Map.of("amendingAct", "2024/1", "modification", "deleted"),
                     note("old_1", "2", " First note. "),
-                    note("old_2", "3", "Second note.")))));
+                    note("old_2", "3", "Second note.")))),
+        Arguments.of(
+            "a tag of the deletion beside a note",
+            e(
+                "footnotes",
+                Map.of(),
+                note("kept", "1", "Live note."),
+                e(
+                    "deleted",
+                    Map.of("amendingAct", "2024/1", "modification", "deleted"),
+                    e("tag", Map.of("amendingAct", "32024R0001", "modification", "deleted")),
+                    note("old_1", "2", "First note.")))));
   }
 
   @ParameterizedTest(name = "{0}")

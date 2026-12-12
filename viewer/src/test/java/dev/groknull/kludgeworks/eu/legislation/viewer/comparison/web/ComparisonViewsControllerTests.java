@@ -12,7 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,7 +42,7 @@ class ComparisonViewsControllerTests {
   @MockitoBean Comparisons comparisons;
   @MockitoBean Attributions attributions;
   @MockitoBean Content content;
-  @MockitoBean LegalRenderer html;
+  @MockitoBean LegalHtml html;
 
   @BeforeEach
   void act() {

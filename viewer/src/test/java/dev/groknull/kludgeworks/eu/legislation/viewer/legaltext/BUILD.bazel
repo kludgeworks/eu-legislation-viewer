@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
 
 # The legal text's templates on the converter's samples: one each, and running text as it reads
 # And the legal text in Compose HTML (LegalTextTest): the same HTML as the jte renderer for the rows,
-# text compared exactly, and every element of the schema a row or on the list of what is not ported
+# text compared exactly, and every element of the schema a row or a composable
 java_test_suite(
     name = "legaltext",
     size = "small",
@@ -139,5 +139,20 @@ java_junit5_test(
         "@maven//:org_mockito_mockito_core",
         "@maven//:org_springframework_data_spring_data_redis",
         "@maven//:org_springframework_spring_context",
+    ],
+)
+
+# The two renderers of the legal text bound to the texts of a comparison, for the tests of the
+# comparison's pages: they compare the Compose HTML renderer with the jte renderer on real texts
+java_library(
+    name = "comparison-renderers",
+    testonly = True,
+    srcs = ["ComparisonRenderers.java"],
+    visibility = ["//viewer/src/test:__subpackages__"],
+    runtime_deps = ["//viewer/src/main/jte"],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
+        "@maven//:gg_jte_jte_runtime",
     ],
 )

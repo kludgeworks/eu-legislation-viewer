@@ -12,7 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOne
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
@@ -90,7 +90,7 @@ class DifferenceController {
       Comparisons comparisons,
       Content content,
       Templates templates,
-      LegalRenderer html,
+      LegalHtml html,
       Release release) {
     this.compared = compared;
     this.comparisons = comparisons;

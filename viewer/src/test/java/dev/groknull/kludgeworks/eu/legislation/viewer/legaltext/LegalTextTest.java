@@ -157,12 +157,12 @@ class LegalTextTest {
   }
 
   @Test
-  void aFoldedRowInARowGroupStillReportsItsPortingUnit() {
-    var rows = e("diff:rows", Map.of("columns", "2", "rows", "4"));
+  void writesAFoldedRowInARowGroupAsJteDoes() {
+    var rows = e("diff:rows", Map.of("columns", "2", "rows", "4", "href", "/rows?a=1&b=2"));
     var group = e("rowGroup", Map.of(), rows);
+    var compose = LegalTextFixtures.legalText(group);
     assertThat(jte(group)).contains("<tr class=\"rows-fold\">");
-    assertThatThrownBy(() -> LegalTextFixtures.legalText(group))
-        .hasStackTraceContaining("Not ported yet: diff/rows (unit L2b)");
+    assertSameLegalText("<table>" + compose + "</table>", "<table>" + jte(group) + "</table>");
   }
 
   @Test
@@ -434,10 +434,7 @@ class LegalTextTest {
   }
 
   @Test
-  void anElementThatIsNotPortedYetFailsWithItsUnit() {
-    assertThatThrownBy(() -> LegalTextFixtures.legalText(e("diff:del", Map.of())))
-        .hasStackTraceContaining("Not ported yet: diff/del (unit L2b)");
-    // Out of a row group, a num is a row
+  void outOfARowGroupANumIsARow() {
     assertThat(LegalTextFixtures.legalText(e("num", Map.of(), t("1."))))
         .isEqualTo("<span class=\"num\">1.</span>");
   }
@@ -534,22 +531,9 @@ class LegalTextTest {
     assertThat(templates).hasSizeGreaterThan(15);
     assertThat(new TreeSet<>(LegalTextDiagnosticsKt.ownPaths())).isEqualTo(templates);
     assertThat(LegalTextDiagnosticsKt.ported())
-        .contains("legalText", "list", "number", "quote", "figure", "img", "tag");
-    assertThat(LegalTextDiagnosticsKt.notPorted())
-        .doesNotContainValue("L1b")
-        .doesNotContainValue("L1c")
-        .doesNotContainValue("L1e")
-        .containsEntry("diff/del", "L2b")
-        .doesNotContainKeys(
-            "table",
-            "td",
-            "rowGroup",
-            "rowGroup/num",
-            "footnote",
-            "footnoteRef",
-            "occurrence",
-            "deleted",
-            "footnotes/deleted");
+        .contains("legalText", "list", "number", "quote", "figure", "img", "tag")
+        .contains("diff/del", "diff/rows")
+        .isEqualTo(LegalTextDiagnosticsKt.ownPaths());
     assertThat(LegalTextDiagnosticsKt.dispatch("rowGroup", "num")).isEqualTo("composable");
     assertThat(LegalTextDiagnosticsKt.dispatch(null, "deleted")).isEqualTo("composable");
     assertThat(LegalTextDiagnosticsKt.dispatch("footnotes", "deleted")).isEqualTo("composable");

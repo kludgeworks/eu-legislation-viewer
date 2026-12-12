@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
  * Configures the templates of the pages, and their clock.
  *
  * <p>The pages use the typed facade of jte-models on the templates that {@code jte_library}
- * precompiled. The legal text uses its templates by name, through {@code LegalRenderer}, on the
- * {@code TemplateEngine} that the jte starter configures.
+ * precompiled. The legal text in the pages comes from the Compose HTML renderer, through the
+ * legal-text module.
  */
 @Configuration(proxyBeanMethods = false)
 class PagesConfiguration {

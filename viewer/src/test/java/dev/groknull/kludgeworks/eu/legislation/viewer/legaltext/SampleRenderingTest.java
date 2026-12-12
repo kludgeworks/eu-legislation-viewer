@@ -49,9 +49,20 @@ class SampleRenderingTest {
                   assertAll(
                       path,
                       () -> assertParity(List.of(text), null),
-                      () -> assertParity(List.of(text), images));
+                      () -> assertParity(List.of(text), images),
+                      () -> assertSameInBothModes(List.of(text), null),
+                      () -> assertSameInBothModes(List.of(text), images));
                 }));
     System.out.printf("Compared %d whole texts in two image modes%n", samples.size());
+  }
+
+  /**
+   * Asserts that the default mode, which the stored texts use ({@link RenderedTexts}), writes the
+   * same string as the strict mode, which the other tests check.
+   */
+  private static void assertSameInBothModes(List<Element> elements, @Nullable ImageBinding images) {
+    assertThat(LegalTextViews.html(elements, images))
+        .isEqualTo(LegalTextDiagnosticsKt.renderLegalText(elements, images, true));
   }
 
   @Test

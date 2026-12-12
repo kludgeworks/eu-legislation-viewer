@@ -2,13 +2,13 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
-@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
+@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml
 @import java.util.List
 @param Words words
 @param Message heading
 @param List<DifferencesView.Shown> shown
 @param boolean open
-@param LegalRenderer html
+@param LegalHtml html
 @param CompareAddress page
 <%-- Shows the differences that the act of a page or another act of its version made, where the
      data does not say which. The page of an amending act loads it under its own changes. The

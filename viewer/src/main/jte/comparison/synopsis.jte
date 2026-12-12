@@ -5,7 +5,7 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ControlsView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView
-@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
+@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml
 @import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 @import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 @import java.util.List
@@ -18,7 +18,7 @@
 @param SidenotePieces pieces
 @param Map<String, Element> neighbours
 @param Map<String, SidenoteView.History> histories
-@param LegalRenderer html
+@param LegalHtml html
 @param LocalDate from
 @param LocalDate to
 @param List<ControlsView.ViewLink> views

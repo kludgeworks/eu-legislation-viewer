@@ -5,7 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml;
 import gg.jte.Content;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,7 +42,7 @@ final class WholeText {
   static Content of(
       Element later,
       List<DifferencesView.Shown> shown,
-      LegalRenderer html,
+      LegalHtml html,
       Function<DifferencesView.Shown, Element> occurrence,
       BiFunction<DifferencesView.Shown, Content, Content> edited) {
     var occurrences = new HashSet<String>();
@@ -66,7 +66,7 @@ final class WholeText {
             .add(each);
       }
     }
-    var instead = new HashMap<String, LegalRenderer.Otherwise>();
+    var instead = new HashMap<String, LegalHtml.Otherwise>();
     var eIds = new HashSet<String>(at.keySet());
     eIds.addAll(before.keySet());
     eIds.addAll(after.keySet());
@@ -106,7 +106,7 @@ final class WholeText {
 
   private static Content deletion(
       DifferencesView.Shown deleted,
-      LegalRenderer html,
+      LegalHtml html,
       Function<DifferencesView.Shown, Element> occurrence,
       BiFunction<DifferencesView.Shown, Content, Content> edited) {
     return edited.apply(deleted, html.deleted().asIs(occurrence.apply(deleted)));

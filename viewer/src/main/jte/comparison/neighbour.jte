@@ -2,13 +2,13 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling
 @import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 @import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
-@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer
+@import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
 @param Words words
 @param Sibling occurrence
 @param Element element
 @param SidenoteView.History history = null
-@param LegalRenderer html
+@param LegalHtml html
 <%-- Shows a difference's neighbour in the Synopsis ledger. The neighbour is an occurrence that is the
      same in both texts. Both columns show it as the later text has it. The last column shows, in
      grey, what last made the occurrence as it is and when that change applies. --%>
