@@ -39,6 +39,7 @@ class WordsTest {
     MESSAGES.setProperty("made", "{form, select, plain {{acts}} other {{did} by {acts}}}");
     MESSAGES.setProperty("title", "History on {day}");
     MESSAGES.setProperty("opens", "(opens {place})");
+    MESSAGES.setProperty("journal.opens", "(opens EUR-Lex)");
     DUTCH_MESSAGES.setProperty("by", "Door {acts}");
     DUTCH_MESSAGES.setProperty("see", "Bekijk het");
     DUTCH_MESSAGES.setProperty("opens", "(opent {place})");
@@ -140,6 +141,29 @@ class WordsTest {
             "Door <a href=\"/compare?from=1&amp;to=2\" title=\"Title &quot;A&quot; &amp;"
                 + " &lt;B&gt;\" rel=\"external\">Bekijk het<span aria-hidden=\"true\">"
                 + " ↗</span><span class=\"visually-hidden\"> (opent EUR-Lex)</span></a>");
+  }
+
+  /**
+   * A link that says "EUR-Lex" and opens EUR-Lex does not say "EUR-Lex" again to a screen reader.
+   */
+  @Test
+  void saysEurLexOneTime() {
+    var href = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32015R1998";
+    var eurLex = Message.of("by").with("acts", Link.naming(href, "EUR-Lex").toEurLex());
+    var number = Message.of("by").with("acts", Link.naming(href, "2015/1998").toEurLex());
+
+    assertThat(WORDS.parts(eurLex))
+        .containsExactly(
+            new Part.Said("By "),
+            new Part.Linked(href, List.of(new Part.Data("EUR-Lex")), null, List.of()));
+    assertThat(WORDS.parts(number))
+        .last()
+        .isEqualTo(
+            new Part.Linked(
+                href,
+                List.of(new Part.Data("2015/1998")),
+                null,
+                List.of(new Part.Said("(opens EUR-Lex)"))));
   }
 
   @Test

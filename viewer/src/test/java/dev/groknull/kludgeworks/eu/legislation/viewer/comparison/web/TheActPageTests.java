@@ -288,7 +288,7 @@ class TheActPageTests {
     assertThat(late).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
     var html = Jsoup.parse(late.getResponse().getContentAsString());
     assertThat(Objects.requireNonNull(html.selectFirst("main p")).text())
-        .isEqualTo("The Publications Office did not answer yet. Try again after some seconds.");
+        .isEqualTo("The Publications Office did not answer in time. Try again after some seconds.");
     assertThat(html.select("main a").attr("href")).isEqualTo("/eli/reg/2099/2/eng");
     assertThat(failed).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
     assertThat(Jsoup.parse(failed.getResponse().getContentAsString()).select("main a").attr("href"))

@@ -26,8 +26,31 @@ public record FindView(String typed, Answer answer) {
   /** No act has what the reader typed. */
   public record NotFound() implements Answer {}
 
-  /** The Publications Office did not answer in time. The reader can try again. */
+  /** The Publications Office did not answer in the time limit. The reader can try again. */
   public record NotAnswered() implements Answer {}
+
+  /**
+   * The lookup of the act failed for a reason other than the time limit.
+   *
+   * @param unavailable true if the Publications Office gave an error: the reader can try again
+   *     later. False if its answer was one that the viewer cannot read.
+   */
+  public record Failed(boolean unavailable) implements Answer {}
+
+  /**
+   * The reader typed the CELEX number of a document of a type that the viewer does not cover: not a
+   * regulation, a directive or a decision. For example, a judgment.
+   *
+   * @param eurLex the address of the document on EUR-Lex
+   */
+  public record NotCovered(URI eurLex) implements Answer {}
+
+  /**
+   * The list of acts has no page with the number that the reader asked for.
+   *
+   * @param first the address of the first page of the list
+   */
+  public record NoSuchPage(String first) implements Answer {}
 
   /**
    * The acts that match what the reader typed, the closest match first.
@@ -42,7 +65,7 @@ public record FindView(String typed, Answer answer) {
   }
 
   /**
-   * One act that the viewer has no page for yet, because the act has no ELI.
+   * One act that the viewer has no page for, because the act has no ELI.
    *
    * @param act the act
    */
@@ -51,12 +74,12 @@ public record FindView(String typed, Answer answer) {
   /**
    * An act in the answer.
    *
-   * @param number the number of the act, for example {@code 2015/1998}. Null for an act that has no
-   *     number, such as an agreement: its CELEX number is an identifier of the data, which a page
-   *     does not show.
+   * @param number the number of the act as the Official Journal writes it, for example {@code
+   *     2015/1998} or {@code 2531/98}. Null for an act that has no such number, such as an
+   *     agreement: its CELEX number is an identifier of the data, which a page does not show.
    * @param title the full title of the act, as the Official Journal gives it
    * @param page the address of the page of the act after its last amending act, or null if the
-   *     viewer has no page for the act yet
+   *     viewer has no page for the act
    * @param eurLex the address of the act on EUR-Lex
    */
   public record Entry(@Nullable String number, String title, @Nullable String page, URI eurLex) {}
@@ -73,7 +96,7 @@ public record FindView(String typed, Answer answer) {
   public static Entry entry(Searches.Match match, Language language) {
     var eli = match.eli();
     return new Entry(
-        match.id().number().orElse(null),
+        match.number().orElse(null),
         match.title(),
         eli == null ? null : ActAddress.last(eli, language).href(),
         eli == null ? match.id().eurLex(language) : eli.eurLex(language));
@@ -87,7 +110,7 @@ public record FindView(String typed, Answer answer) {
     var title = act.title(language).or(() -> act.title(Language.ENG)).orElse("");
     var eli = act.eli();
     return new Entry(
-        act.id().number().isPresent() ? act.cited(act.id()) : null,
+        act.number(act.id()).orElse(null),
         title,
         eli == null ? null : ActAddress.last(eli, language).href(),
         act.eurLex(act.id(), language));

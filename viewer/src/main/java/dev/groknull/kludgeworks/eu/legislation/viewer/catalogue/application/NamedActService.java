@@ -144,7 +144,11 @@ public class NamedActService implements NamedActs {
   private Optional<Named> named(String words, Searches.Kind kind) {
     var named = Named.of(words);
     if (named.isEmpty() && kind == Searches.Kind.ALL) {
-      named = search.identified(words).map(id -> Named.of("indexed identifier", id));
+      named =
+          search
+              .numbered(words)
+              .filter(acts -> acts.size() == 1)
+              .map(acts -> Named.of("indexed identifier", acts.getFirst().id()));
     }
     return named;
   }

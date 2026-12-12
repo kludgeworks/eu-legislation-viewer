@@ -6,29 +6,55 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
- * The steps of the rules of the search: how a typed citation reads ({@link Citation#read}, {@link
- * Search#aYearOfTwoDigits}), and the act that it names ({@link Search#aCitationGoesToOneAct}). The
- * acts that it can name are given as the catalogue has them, each with its resource type: the acts
- * whose year and number are its two numbers.
+ * The steps of the rules of the search: how the Official Journal writes the number of an act
+ * ({@link Search#theNumberAsWritten}), which numbers of a typed citation can be a year ({@link
+ * Search#aYearOfTwoDigits}), and the acts that a citation names ({@link
+ * Search#aCitationGoesToOneAct}). The acts that it can name are given as the catalogue has them,
+ * each with its resource type and its English title: the acts whose year and number are its two
+ * numbers. A step names an act as the rules cite it ({@link Cited}), or by its CELEX number where
+ * the rules cite no such act, for example a regulation from before 1999.
  */
 public class SearchSteps {
+  /** The CELEX number of a regulation, a directive or a decision. */
+  private static final Pattern CELEX = Pattern.compile("3\\d{4}[RLD]\\d{4}");
+
   private List<Citation.Candidate> candidates = List.of();
   private Optional<Citation> citation = Optional.empty();
+
+  @Then("the Official Journal writes the numbers of these acts:")
+  public void written(List<Map<String, String>> rows) {
+    for (var row : rows) {
+      var written =
+          Search.theNumberAsWritten(
+              act(Objects.requireNonNull(row.get("act"))),
+              Objects.requireNonNull(row.get("title")));
+      assertThat(written.map(each -> (each.no() ? "No " : "") + each.number()))
+          .as(row.get("act"))
+          .contains(row.get("number"));
+    }
+  }
 
   @Given("these acts have the year and the number of the citation:")
   public void candidates(List<Map<String, String>> rows) {
     candidates =
         rows.stream()
-            .map(row ->
-                new Citation.Candidate(
-                    Cited.act(Objects.requireNonNull(row.get("act"))),
-                    new ResourceType(Objects.requireNonNull(row.get("type")))))
+            .map(row -> {
+              var act = act(Objects.requireNonNull(row.get("act")));
+              var title = Objects.requireNonNull(row.get("title"));
+              return new Citation.Candidate(
+                  act,
+                  new ResourceType(Objects.requireNonNull(row.get("type"))),
+                  title,
+                  Search.theNumberAsWritten(act, title).orElse(null));
+            })
             .toList();
   }
 
@@ -37,28 +63,40 @@ public class SearchSteps {
     citation = Citation.read(typed);
   }
 
-  @Then("the search goes to {act}")
-  public void goesTo(ActIdentifier act) {
-    assertThat(Search.aCitationGoesToOneAct(citation(), candidates)).contains(act);
+  @Then("^the search goes to (.+)$")
+  public void goesTo(String act) {
+    assertThat(Search.aCitationGoesToOneAct(citation(), candidates)).containsExactly(act(act));
   }
 
-  @Then("the reader gets the list")
-  public void getsTheList() {
+  @Then("^the reader gets the list of (.+)$")
+  public void getsTheList(String acts) {
+    assertThat(Search.aCitationGoesToOneAct(citation(), candidates))
+        .containsExactlyInAnyOrderElementsOf(
+            Arrays.stream(acts.split(", | and ")).map(SearchSteps::act).toList());
+  }
+
+  @Then("the citation names no act")
+  public void namesNone() {
     assertThat(Search.aCitationGoesToOneAct(citation(), candidates)).isEmpty();
   }
 
-  @Then("its numbers are {int} and {int}")
-  public void numbers(int first, int second) {
-    assertThat(citation().first()).as("the first number").isEqualTo(first);
-    assertThat(citation().second()).as("the second number").isEqualTo(second);
+  @Then("the number {string} can be the year {int}")
+  public void year(String number, int year) {
+    assertThat(List.of(citation().first(), citation().second())).contains(number);
+    assertThat(Search.aYearOfTwoDigits(number)).hasValue(year);
   }
 
-  @Then("it is no citation")
-  public void none() {
-    assertThat(citation).isEmpty();
+  @Then("the number {string} can be no year")
+  public void noYear(String number) {
+    assertThat(List.of(citation().first(), citation().second())).contains(number);
+    assertThat(Search.aYearOfTwoDigits(number)).isEmpty();
   }
 
   private Citation citation() {
     return citation.orElseThrow(() -> new AssertionError("The reader typed no citation"));
+  }
+
+  private static ActIdentifier act(String cited) {
+    return CELEX.matcher(cited).matches() ? new ActIdentifier(cited) : Cited.act(cited);
   }
 }

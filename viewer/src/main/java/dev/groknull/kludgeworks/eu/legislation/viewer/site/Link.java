@@ -61,9 +61,20 @@ public record Link(
     return new Link(href, null, data, null, null);
   }
 
+  /** What a link that opens EUR-Lex says, as data: its name. */
+  private static final String EUR_LEX = "EUR-Lex";
+
   /** Returns this link as a link that leaves the viewer and opens EUR-Lex. */
   public Link toEurLex() {
     return opening(Message.of("journal.opens"));
+  }
+
+  /**
+   * Returns whether the link says where it opens: a link that says "EUR-Lex" and opens EUR-Lex. A
+   * reader who does not see the arrow then does not hear "EUR-Lex" two times.
+   */
+  public boolean saysWhereItOpens() {
+    return EUR_LEX.equals(data) && Message.of("journal.opens").equals(opens);
   }
 
   /** Returns this link as a link that leaves the viewer, with {@code where} it opens. */

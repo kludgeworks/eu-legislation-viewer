@@ -87,6 +87,21 @@ public record Act(
   }
 
   /**
+   * Returns the number of {@code each}, this act or an act that its versions integrate, as the
+   * Official Journal writes it, without "No" ({@link Search#theNumberAsWritten}). For example,
+   * 2531/98 for Regulation (EC) No 2531/98. The rule reads the English title of the act, if the
+   * catalogue has it. Empty for an act whose number the rule does not give, such as a corrigendum.
+   */
+  public Optional<String> number(ActIdentifier each) {
+    var title =
+        publication(each)
+            .flatMap(publication -> publication.title(Language.ENG))
+            .or(() -> each.equals(id) ? title(Language.ENG) : Optional.empty())
+            .orElse("");
+    return Search.theNumberAsWritten(each, title).map(WrittenNumber::number);
+  }
+
+  /**
    * Returns how {@code each}, this act or an act that its versions integrate, is cited, as {@link
    * ActIdentifier#cited}. Since 2015 EU acts share one numbering, so the number alone is clear. An
    * older act also needs its kind, in short form, which its English title gives. For example, "Reg.
@@ -94,7 +109,7 @@ public record Act(
    * a no-break space after "No". If the catalogue has no such title, it is the number alone.
    */
   public String cited(ActIdentifier each) {
-    var plain = each.cited();
+    var plain = each.corrigendum() ? each.cited() : number(each).orElseGet(each::cited);
     if (each.corrigendum() || each.numberedAlone()) {
       return plain;
     }

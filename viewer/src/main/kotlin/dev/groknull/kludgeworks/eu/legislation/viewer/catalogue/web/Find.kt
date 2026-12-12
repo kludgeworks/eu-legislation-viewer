@@ -51,6 +51,28 @@ internal fun Find(view: FindView) {
                 P({ classes("answer") }) { Say("find.unanswered") }
             }
 
+            is FindView.Failed -> {
+                P({ classes("answer") }) {
+                    Say(if (answer.unavailable()) "find.failed" else "find.unreadable")
+                }
+            }
+
+            is FindView.NotCovered -> {
+                P({ classes("answer") }) {
+                    Say(Message.of("find.notcovered").with("eurlex", eurLex(answer.eurLex().toString())))
+                }
+            }
+
+            is FindView.NoSuchPage -> {
+                P({ classes("answer") }) {
+                    Say(
+                        Message
+                            .of("find.nosuchpage")
+                            .with("first", Link.saying(answer.first(), Message.of("find.first"))),
+                    )
+                }
+            }
+
             is FindView.NoPage -> {
                 NoPage(answer.act())
             }
@@ -101,7 +123,7 @@ private fun FindField(
     }
 }
 
-/** Writes the one act that the viewer has no page for yet. */
+/** Writes the one act that the viewer has no page for. */
 @Composable
 private fun NoPage(act: FindView.Entry) {
     Div({ classes("answer") }) {
@@ -148,8 +170,11 @@ private fun Act(act: FindView.Entry) {
     Span({ classes("title") }) { Text(act.title()) }
 }
 
-/** The words that the viewer has no page for the act yet, with the link to the act on EUR-Lex. */
-private fun noPage(act: FindView.Entry): Message =
-    Message
-        .of("find.nopage")
-        .with("eurlex", Link.saying(act.eurLex().toString(), Message.of("find.eurlex")).toEurLex())
+/** The words that the viewer has no page for the act, with the link to the act on EUR-Lex. */
+private fun noPage(act: FindView.Entry): Message {
+    val link = eurLex(act.eurLex().toString())
+    return Message.of("find.nopage").with("eurlex", link)
+}
+
+/** The link to [href] on EUR-Lex, which says "EUR-Lex". */
+private fun eurLex(href: String): Link = Link.saying(href, Message.of("find.eurlex")).toEurLex()

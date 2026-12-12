@@ -67,9 +67,11 @@ private fun SayParts(parts: List<Words.Part>) {
                     SayParts(part.label())
                     part.opens()?.let { opens ->
                         Span(attrs = { ariaHidden() }) { Text(" ↗") }
-                        Span(attrs = { classes("visually-hidden") }) {
-                            Text(" ")
-                            SayParts(opens)
+                        if (opens.isNotEmpty()) {
+                            Span(attrs = { classes("visually-hidden") }) {
+                                Text(" ")
+                                SayParts(opens)
+                            }
                         }
                     }
                 }

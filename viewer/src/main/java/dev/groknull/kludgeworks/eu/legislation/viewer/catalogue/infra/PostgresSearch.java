@@ -17,6 +17,7 @@ import static org.jooq.impl.DSL.ln;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
+import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.substring;
@@ -40,6 +41,7 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -52,6 +54,7 @@ import org.jooq.Record;
 import org.jooq.Record6;
 import org.jooq.Record8;
 import org.jooq.Result;
+import org.jooq.Row2;
 import org.jooq.Select;
 import org.jooq.SelectConditionStep;
 import org.jooq.Table;
@@ -102,35 +105,78 @@ class PostgresSearch implements Searches {
   }
 
   @Override
-  public Optional<ActIdentifier> identified(String typed) {
+  public Optional<List<Match>> numbered(String typed) {
     var citation = Citation.read(typed);
     if (citation.isEmpty()) {
       return Optional.empty();
     }
-    return Observation.createNotStarted("catalogue.search.identify", observations)
-        .observe(() -> identify(citation.get()));
+    return Optional.of(
+        Objects.requireNonNull(
+            Observation.createNotStarted("catalogue.search.identify", observations)
+                .observe(() -> numbered(citation.get()))));
   }
 
   /**
-   * Returns the one act that {@code citation} names, if it names exactly one: of the acts whose
-   * year and number are its two numbers, in either order ({@link Search#aCitationGoesToOneAct}).
+   * Returns the acts that {@code citation} names ({@link Search#aCitationGoesToOneAct}). The
+   * candidates are the acts whose year and number are its two numbers, in either order, where a
+   * number can be a year ({@link Search#aYearOfTwoDigits}). Each has its number as written ({@link
+   * Search#theNumberAsWritten}).
    */
-  private Optional<ActIdentifier> identify(Citation citation) {
+  private List<Match> numbered(Citation citation) {
     var work = CATALOGUE_SEARCH_WORK;
-    var condition =
-        work.ACT_YEAR
-            .eq(citation.first())
-            .and(work.NATURAL_NUMBER.eq(citation.second()))
-            .or(work.ACT_YEAR.eq(citation.second()).and(work.NATURAL_NUMBER.eq(citation.first())));
+    var expression = CATALOGUE_SEARCH_EXPRESSION;
+    List<Row2<Integer, Integer>> pairs = new ArrayList<>();
+    Search.aYearOfTwoDigits(citation.first())
+        .ifPresent(year -> pairs.add(row(year, Integer.parseInt(citation.second()))));
+    Search.aYearOfTwoDigits(citation.second())
+        .ifPresent(year -> pairs.add(row(year, Integer.parseInt(citation.first()))));
+    if (pairs.isEmpty()) {
+      return List.of();
+    }
     var candidates =
         catalogue
-            .select(work.CELEX, work.RESOURCE_TYPE)
+            .select(work.CELEX, work.RESOURCE_TYPE, expression.TITLE)
             .from(work)
-            .where(condition)
-            .fetch(row ->
-                new Citation.Candidate(
-                    row.value1(), row.value2() == null ? null : ResourceType.ofUri(row.value2())));
-    return Search.aCitationGoesToOneAct(citation, candidates);
+            .leftJoin(expression)
+            .on(expression.CELEX.eq(work.CELEX), expression.LANGUAGE_CODE.eq(Language.ENG))
+            .where(row(work.ACT_YEAR, work.NATURAL_NUMBER).in(pairs))
+            .orderBy(work.CELEX)
+            .fetch(row -> {
+              var title = Objects.requireNonNullElse(row.value3(), "");
+              return new Citation.Candidate(
+                  row.value1(),
+                  row.value2() == null ? null : ResourceType.ofUri(row.value2()),
+                  title,
+                  Search.theNumberAsWritten(row.value1(), title).orElse(null));
+            });
+    var named = Search.aCitationGoesToOneAct(citation, candidates);
+    LOG.debug("Citation {}: {} candidates, names {}", citation.numbers(), candidates.size(), named);
+    if (named.isEmpty()) {
+      return List.of();
+    }
+    var amendment = CATALOGUE_SEARCH_AMENDMENT;
+    var rows =
+        catalogue
+            .select(
+                inline(false).as(TYPO),
+                work.CELEX,
+                work.ELI,
+                work.RESOURCE_TYPE,
+                work.IN_FORCE,
+                expression.TITLE,
+                amendment.AMENDS,
+                amendment.AMENDS_ELI)
+            .from(work)
+            .join(expression)
+            .on(expression.CELEX.eq(work.CELEX), expression.LANGUAGE_CODE.eq(Language.ENG))
+            .leftJoin(amendment)
+            .on(amendment.ACT.eq(work.CELEX))
+            .where(work.CELEX.in(named))
+            .orderBy(work.CELEX, amendment.AMENDS)
+            .fetch();
+    var acts = new ArrayList<>(read(rows, named.size()).acts());
+    acts.sort(Comparator.comparingInt(match -> named.indexOf(match.id())));
+    return List.copyOf(acts);
   }
 
   @Override
@@ -160,7 +206,13 @@ class PostgresSearch implements Searches {
                   unquotedName("pg_trgm", "word_similarity_threshold"),
                   inline(tuning.typoThreshold()))
               .execute();
-          return read(local(query), query.size(), observation);
+          var rows = local(query);
+          observation.lowCardinalityKeyValue(
+              "result",
+              rows.isEmpty()
+                  ? "empty"
+                  : Boolean.TRUE.equals(rows.getFirst().value1()) ? "typo" : "lexical");
+          return read(rows, query.size());
         }));
   }
 
@@ -334,13 +386,8 @@ class PostgresSearch implements Searches {
                       ActIdentifier,
                       String>>
           rows,
-      int limit,
-      Observation observation) {
+      int limit) {
     List<Match> acts = new ArrayList<>();
-    var result =
-        rows.isEmpty()
-            ? "empty"
-            : Boolean.TRUE.equals(rows.getFirst().value1()) ? "typo" : "lexical";
     var at = 0;
     while (at < rows.size() && acts.size() < limit) {
       var first = rows.get(at);
@@ -365,8 +412,7 @@ class PostgresSearch implements Searches {
               amends));
     }
     var more = at < rows.size();
-    observation.lowCardinalityKeyValue("result", result);
-    LOG.debug("Postgres search returned {} acts ({}, more={})", acts.size(), result, more);
+    LOG.debug("Postgres search returned {} acts (more={})", acts.size(), more);
     return new Found(acts, more);
   }
 }

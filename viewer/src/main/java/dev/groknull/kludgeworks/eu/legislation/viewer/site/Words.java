@@ -25,6 +25,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
+import java.util.regex.Pattern;
 import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
@@ -56,7 +57,10 @@ public final class Words {
     /** Data displayed as code. */
     record Coded(String text) implements Part {}
 
-    /** A link with its resolved label, hover title and resolved opening announcement. */
+    /**
+     * A link with its resolved label, hover title and resolved opening announcement. The
+     * announcement is empty for a link whose label says where it opens.
+     */
     record Linked(String href, List<Part> label, @Nullable String title, @Nullable List<Part> opens)
         implements Part {
       public Linked {
@@ -198,9 +202,40 @@ public final class Words {
         says == null
             ? List.<Part>of(new Part.Data(Objects.requireNonNull(link.data())))
             : parts(says, inLanguage);
-    var opens = link.opens();
+    var announcement = link.opens();
+    var opens = announcement == null ? null : parts(announcement, inLanguage);
     return new Part.Linked(
-        link.href(), label, link.title(), opens == null ? null : parts(opens, inLanguage));
+        link.href(),
+        label,
+        link.title(),
+        opens == null ? null : says(label, opens) ? List.of() : opens);
+  }
+
+  /**
+   * Returns whether the announcement {@code opens} of a link only says what its {@code label} says
+   * already: the label is a word of the announcement. For example, a link that says "EUR-Lex" and
+   * opens EUR-Lex. A reader who does not see the arrow then does not hear the name two times.
+   */
+  private static boolean says(List<Part> label, List<Part> opens) {
+    var said = text(label).strip();
+    return !said.isEmpty()
+        && Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(said) + "(?![\\p{L}\\p{N}])")
+            .matcher(text(opens))
+            .find();
+  }
+
+  /** Returns the text of {@code parts}, without the parts of a link in them. */
+  private static String text(List<Part> parts) {
+    var text = new StringBuilder();
+    for (var part : parts) {
+      switch (part) {
+        case Part.Said said -> text.append(said.text());
+        case Part.Data data -> text.append(data.text());
+        case Part.Coded coded -> text.append(coded.text());
+        case Part.Linked _ -> {}
+      }
+    }
+    return text.toString();
   }
 
   /** Returns the message {@code key} in words, as text for an attribute. */
