@@ -4,15 +4,14 @@ Feature: The text of a version
   version in that language. The ingest module makes each text.
 
   # A reader must not read the text of one version with the date of a different version.
-  @revision-2
+  @revision-3
   Rule: the-formex-of-a-different-document · The viewer refuses the Formex of a different document
     Sometimes Cellar files the Formex of one document with the CELEX number of a different document.
     The viewer refuses the Formex in these cases:
     - It is the Formex of a different version of the consolidation: it is a consolidated text, and
       the date on which it starts is not the date in the CELEX number.
-    - It is the Formex of a document of a different type: it is a consolidated text with the CELEX
-      number of a document of the Official Journal, or it is a document of the Official Journal with
-      the CELEX number of a consolidated version.
+    - It is the Formex of a document of a different type: one is a consolidated text, and the
+      other is a document of the Official Journal.
 
     Example: The Formex of a different version of the consolidation
       Given Cellar files the English Formex of the consolidated text of 1 October 2016 with the number 02013D0255-20160529

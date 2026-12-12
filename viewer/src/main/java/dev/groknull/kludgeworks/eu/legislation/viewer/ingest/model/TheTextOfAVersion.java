@@ -18,10 +18,10 @@ public final class TheTextOfAVersion {
   /**
    * Sometimes Cellar files the Formex of one document with the CELEX number of a different
    * document. The viewer refuses the Formex in these cases. It is a consolidated text, and the date
-   * on which it starts is not the date in the CELEX number. Or it is a consolidated text with the
-   * CELEX number of a document of the Official Journal. Or it is a document of the Official Journal
-   * with the CELEX number of a consolidated version. The CELEX number of a consolidated version
-   * starts with 0 and ends with the date, for example 02013D0255-20160529.
+   * on which it starts is not the date in the CELEX number. Or it is the Formex of a document of a
+   * different type: one is a consolidated text, and the other is a document of the Official
+   * Journal. The CELEX number of a consolidated version starts with 0 and ends with the date, for
+   * example 02013D0255-20160529.
    *
    * @param filedUnder the CELEX number that Cellar files the Formex with
    * @param consolidated whether the Formex is a consolidated text
@@ -32,7 +32,7 @@ public final class TheTextOfAVersion {
   @BusinessRule(
       group = RuleGroup.THE_TEXT_OF_A_VERSION,
       name = "the-formex-of-a-different-document",
-      revision = 2)
+      revision = 3)
   public static boolean theFormexOfADifferentDocument(
       String filedUnder, boolean consolidated, @Nullable LocalDate starts) {
     if (filedUnder.startsWith("0") != consolidated) {
