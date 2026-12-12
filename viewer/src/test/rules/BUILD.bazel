@@ -38,8 +38,8 @@ filegroup(
 
 # Each rule has a name and an example, on each build, not only when the wiki is written. And
 # each rule has a method of the viewer that applies it (@BusinessRule), unless its examples are all
-# known bugs, and each such mark names a rule of a feature. The viewer's classes are on the test's
-# classpath for that.
+# known bugs, and each such mark names a rule of a feature. And no rule method reaches another rule
+# method. The viewer's classes are on the test's classpath for that.
 java_junit5_test(
     name = "RulesCheckTest",
     size = "small",

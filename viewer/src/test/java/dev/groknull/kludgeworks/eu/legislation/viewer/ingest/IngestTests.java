@@ -97,6 +97,8 @@ class IngestTests {
   @Test
   void failsAnotherVersionsFormexFiledUnderTheNumber() {
     assertFails(CONSOLIDATION, Language.ITA, Failure.MISFILED);
+    // Another attempt gets the same Formex: the viewer does not try again.
+    assertThat(Failure.MISFILED.retryable()).as("another attempt").isFalse();
   }
 
   @Test

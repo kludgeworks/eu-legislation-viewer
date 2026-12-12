@@ -71,7 +71,7 @@ public class TheAct {
 
   /** The changes of {@code amending}, in the order of the data. */
   public List<Amendment> changes(ActIdentifier amending, Language language) {
-    return TheHistoryOfAnAct.changesOfAnAmendingAct(act(), amending, language, null);
+    return ActOverTime.changesOf(act(), amending, language, null);
   }
 
   /** The one change of {@code amending} to the English text at {@code place}. */
@@ -86,14 +86,21 @@ public class TheAct {
 
   /** The changes of {@code amending} to the English text, in the order of the text. */
   public List<Amendment> changesInTextOrder(ActIdentifier amending) {
-    return TheHistoryOfAnAct.changesOfAnAmendingAct(
-        act(), amending, Language.ENG, latest().orElse(null));
+    return ActOverTime.changesOf(act(), amending, Language.ENG, latest().orElse(null));
   }
 
-  /** The amending acts between two days, by the English texts that are built. */
-  public Optional<List<ActIdentifier>> between(LocalDate from, LocalDate to) {
+  /**
+   * The amending acts between two days, by the English texts that are built: of the whole act, or
+   * of the one provision whose history is {@code provision}.
+   */
+  public Optional<List<ActIdentifier>> between(
+      LocalDate from, LocalDate to, @Nullable ProvisionHistory provision) {
     var law = LawOverTime.of(act(), Language.ENG, texts);
+    var earlier = law.on(from).shown();
+    var later = law.on(to).shown();
     return TheHistoryOfAnAct.amendingActsBetweenTwoDays(
-        act(), law.on(from).shown(), law.on(to).shown(), amendingActs(Language.ENG));
+        earlier == null || later == null ? null : act().integratedBetween(earlier, later),
+        amendingActs(Language.ENG),
+        provision);
   }
 }

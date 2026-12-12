@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -25,10 +24,9 @@ import java.util.Set;
  * block. These include the occurrences in kept deletions, so that a place that Cellar names at a
  * deleted provision finds it.
  *
- * <p>It also holds the tags of the text, as {@link Tagging#of} reads them.
- *
  * <p>{@link OutlinesVersion} is the version of these rules, of the rules of {@link RunningText} and
- * of the rules of {@link Tagging}. A kept outline that other rules made is made again.
+ * of the rules of {@code Tagging}, which reads the tags that the store keeps with the outline. A
+ * kept outline that other rules made is made again.
  */
 public final class Outlines {
 
@@ -51,10 +49,7 @@ public final class Outlines {
   public static Outline of(Element text) {
     var outlines = new Outlines();
     outlines.walk(text, false);
-    return new Outline(
-        outlines.outermost.stream().map(Occurrence::entry).toList(),
-        outlines.eIds,
-        Tagging.of(text));
+    return new Outline(outlines.outermost.stream().map(Occurrence::entry).toList(), outlines.eIds);
   }
 
   /**

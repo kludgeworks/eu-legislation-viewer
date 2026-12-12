@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 /**
  * The application ring of the content module. {@link ContentService} stores, reads and outlines
- * texts. Each of these is a unit of work that is observed and logged. The service uses a store of
- * texts, {@link TextStore}, which this ring declares and the infrastructure provides.
+ * texts, and gives their tags. Each of these is a unit of work that is observed and logged. The
+ * service uses a store of texts, {@link TextStore}, which this ring declares and the infrastructure
+ * provides.
  */
 @ApplicationRing
 @NullMarked

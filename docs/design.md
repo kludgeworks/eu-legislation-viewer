@@ -98,11 +98,16 @@ not on the page. It does not show as empty.
 - A corrigendum is a statement below the list, with a link to EUR-Lex. It is not an entry.
 - The clause that sets a day shows when the reader opens one change.
 
+## Business rules
+
+A business rule is something that the viewer must know to show EU legislation correctly, and that
+the EU's data does not state. We find each rule in the corpus, and an act from the corpus shows it.
+
 ## Where other information is
 
 | Information                            | Example                                                               | Place                                           |
 | -------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------- |
-| A rule about the law or about the data | From which day an act applies when it gives only its entry into force | The catalogue of business rules                 |
+| A business rule                        | From which day an act applies when it gives only its entry into force | The catalogue of business rules                 |
 | The meaning of a term of the law       | What a provision is                                                   | The catalogue of business rules                 |
 | What a page does for a task            | The sign at a changed provision opens the change                      | The browser test of that task                   |
 | A limit with a number                  | How many lines a page has above the legal text                        | A test that counts it and fails above the limit |

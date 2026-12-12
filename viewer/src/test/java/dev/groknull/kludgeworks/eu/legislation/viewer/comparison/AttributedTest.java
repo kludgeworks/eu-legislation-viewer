@@ -831,13 +831,13 @@ class AttributedTest {
   }
 
   @Test
-  void aRowWhoseCellsAllNameOneActTakesItInEachStep() {
+  void aRowWhoseOneCellWithTagsNamesAnActTakesItInEachStep() {
     var s0 = version("02015R1998-20200702");
     var s1 = version("02015R1998-20210315");
     var s2 = version("02015R1998-20211231");
     var inserted = List.of(new Tag("32021R0255", Modification.INSERTED, null));
     var row =
-        insertedRow(1, insertedCell(0, "Substance", inserted), insertedCell(1, "Limit", inserted));
+        insertedRow(1, insertedCell(0, "Substance", inserted), insertedCell(1, "Limit", List.of()));
     var table = new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
     var step1 =
         new WhoMadeAChange.StepTables(

@@ -14,9 +14,10 @@ import org.springframework.validation.annotation.Validated;
 
 /**
  * Configures the cache of outlines, in the process, with Caffeine. It keeps the outlines of the
- * texts read last, by the identity of the text, up to {@code viewer.content.outline-cache.size}. A
- * text identity is never used again, so no entry is ever wrong and none is invalidated: an outline
- * of a text that was replaced is not asked for again, and is evicted in time.
+ * texts read last, each with the tags of its text, by the identity of the text, up to {@code
+ * viewer.content.outline-cache.size}. A text identity is never used again, so no entry is ever
+ * wrong and none is invalidated: an outline of a text that was replaced is not asked for again, and
+ * is evicted in time.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(OutlineCacheConfiguration.OutlineCacheProperties.class)
@@ -34,7 +35,8 @@ class OutlineCacheConfiguration {
   /**
    * The settings of the cache of outlines, the {@code viewer.content.outline-cache.*} properties.
    *
-   * @param size how many outlines are kept. An outline is about 100 KB of JSON, at most 500 KB.
+   * @param size how many outlines are kept. An outline with its tags is about 100 KB of JSON, at
+   *     most 500 KB.
    */
   @ConfigurationProperties("viewer.content.outline-cache")
   @Validated

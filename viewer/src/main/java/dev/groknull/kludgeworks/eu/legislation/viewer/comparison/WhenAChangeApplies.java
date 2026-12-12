@@ -53,8 +53,8 @@ public final class WhenAChangeApplies {
 
   /**
    * The sidenote names the clause of the act that sets the date. The acts that amended that clause
-   * moved the date, and the sidenote names them. A clause can set a day that Cellar does not know.
-   * If Cellar names no such clause, the sidenote says nothing of when the change applies.
+   * moved the date, and the sidenote names them. If Cellar does not know the day and names no
+   * clause, the sidenote says nothing of when the change applies.
    *
    * @param amending the act that made the change
    * @param applying when the act applies, as its dates tell

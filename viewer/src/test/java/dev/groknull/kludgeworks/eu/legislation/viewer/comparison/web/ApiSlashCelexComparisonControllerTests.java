@@ -29,6 +29,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
@@ -154,8 +155,8 @@ class ApiSlashCelexComparisonControllerTests {
                   act.amended(
                       from,
                       to,
-                      TextTags.of(Outline.empty()),
-                      TextTags.of(Outline.empty()),
+                      TextTags.of(List.of(), Tagging.none()),
+                      TextTags.of(List.of(), Tagging.none()),
                       shown.language()),
                   List.of(
                       Attributed.of(

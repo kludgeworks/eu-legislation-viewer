@@ -7,8 +7,8 @@ import io.cucumber.messages.types.Tag;
 import java.io.File;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
-import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,6 +27,10 @@ import java.util.jar.JarFile;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Ties the business rules to the methods that apply them. A method of the viewer that applies a
@@ -37,16 +41,17 @@ import java.util.zip.ZipEntry;
  * <p>This class finds those marks on the classpath, checks them against the rules of the features
  * in both directions, and saves them for the wiki ({@value #FILE}, next to the run's messages). It
  * reads the mark by its name, so the tools do not depend on the viewer.
+ *
+ * <p>A rule's method reaches no other rule's method, directly or through another type. It can only
+ * take a function as a parameter. {@link RuleCalls} finds where a method breaks this, from the
+ * class files. Each such place fails the check.
  */
 public final class RulesApplied {
   /** The mark on a method that applies a rule. */
   static final String MARK = "dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule";
 
-  /** The holder of the marks of a method that applies more than one rule. */
-  static final String MARKS = "dev.groknull.kludgeworks.eu.legislation.rules.BusinessRules";
-
-  /** The file, next to a run's messages, that gives the methods that apply each rule. */
-  public static final String FILE = "rules-applied.tsv";
+  /** The JSON file, next to a run's messages, that gives the methods that apply each rule. */
+  public static final String FILE = "rules-applied.json";
 
   /** The packages whose classes are read: the viewer's. */
   public static final String PACKAGE = "dev.groknull.kludgeworks.eu.legislation.";
@@ -54,16 +59,21 @@ public final class RulesApplied {
   /** The tag of a rule's revision: {@code @revision-2}. */
   private static final Pattern REVISION = Pattern.compile("^@revision-(\\d+)$");
 
+  private static final JsonMapper MAPPER =
+      JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
+
+  private static final TypeReference<List<Applied>> APPLIED_LIST = new TypeReference<>() {};
+
   private RulesApplied() {}
 
   /**
-   * A method, a constructor, a constant of an enum or a type that applies a rule.
+   * A method that applies a rule.
    *
    * @param group the rule's group, as the enum names it: {@code WHO_MADE_A_CHANGE}
    * @param name the rule's name in its group: {@code tags-else-cellar}
    * @param revision the revision of the rule that it applies
    * @param type the binary name of the class, for example {@code ...comparison.Attribution}
-   * @param member the name of the method or of the constant, or empty for the type itself
+   * @param member the name of the method
    */
   public record Applied(String group, String name, int revision, String type, String member) {
 
@@ -75,7 +85,7 @@ public final class RulesApplied {
     /** Returns how the wiki names it: the class without its package, and the method. */
     public String method() {
       var simple = type.substring(type.lastIndexOf('.') + 1).replace('$', '.');
-      return member.isEmpty() ? simple : simple + "." + member;
+      return simple + "." + member;
     }
 
     /** Returns the path of its source file, from the root of the sources. */
@@ -118,18 +128,11 @@ public final class RulesApplied {
   public static Scan scan(ClassLoader loader) {
     var applied = new ArrayList<Applied>();
     var unread = new ArrayList<String>();
-    for (var name : classes()) {
+    for (var name : classes(PACKAGE)) {
       try {
         var type = Class.forName(name, false, loader);
-        marks(type, name, "", applied);
         for (var method : type.getDeclaredMethods()) {
-          marks(method, name, method.getName(), applied);
-        }
-        for (var constructor : type.getDeclaredConstructors()) {
-          marks(constructor, name, "<init>", applied);
-        }
-        for (var field : type.getDeclaredFields()) {
-          marks(field, name, field.getName(), applied);
+          mark(method, name, applied);
         }
       } catch (ClassNotFoundException | LinkageError e) {
         unread.add(name + ": " + e);
@@ -214,20 +217,13 @@ public final class RulesApplied {
     return tags.stream().anyMatch(tag -> tag.getName().equals(RulesWiki.KNOWN_BUG));
   }
 
-  /** Saves the marks for the wiki, one line each: the group, name, revision, class and method. */
+  /** Saves the marks for the wiki as a JSON array, one object for each mark. */
   public static void write(Path file, List<Applied> applied) throws IOException {
-    var lines =
-        applied.stream()
-            .map(each ->
-                String.join(
-                    "\t",
-                    each.group(),
-                    each.name(),
-                    String.valueOf(each.revision()),
-                    each.type(),
-                    each.member()))
-            .toList();
-    Files.write(file, lines);
+    try (var out = Files.newOutputStream(file)) {
+      MAPPER.writeValue(out, applied);
+    } catch (JacksonException e) {
+      throw new IOException("Cannot write " + file, e);
+    }
   }
 
   /** Reads the marks that {@link #write} saved. A file that is not there has none. */
@@ -235,20 +231,11 @@ public final class RulesApplied {
     if (!Files.exists(file)) {
       return List.of();
     }
-    try (var lines = Files.lines(file)) {
-      return lines.filter(line -> !line.isBlank()).map(RulesApplied::applied).toList();
+    try (var in = Files.newInputStream(file)) {
+      return MAPPER.readValue(in, APPLIED_LIST);
+    } catch (JacksonException e) {
+      throw new IOException("Cannot read " + file, e);
     }
-  }
-
-  /** Reads one line that {@link #write} saved, by its tabs. */
-  private static Applied applied(String line) {
-    var cells = List.of(line.split("\t", -1));
-    return new Applied(
-        cells.get(0),
-        cells.get(1),
-        Integer.parseInt(cells.get(2)),
-        cells.get(3),
-        cells.size() > 4 ? cells.get(4) : "");
   }
 
   /** Returns the methods that apply each rule, by {@link #key}, each once. */
@@ -261,17 +248,11 @@ public final class RulesApplied {
     return result;
   }
 
-  /** Adds the marks on {@code element}: one, or the several that their holder has. */
-  private static void marks(
-      AnnotatedElement element, String type, String member, List<Applied> applied) {
-    for (Annotation annotation : element.getDeclaredAnnotations()) {
-      var name = annotation.annotationType().getName();
-      if (name.equals(MARK)) {
-        applied.add(applied(annotation, type, member));
-      } else if (name.equals(MARKS)) {
-        for (var each : (Annotation[]) value(annotation, "value")) {
-          applied.add(applied(each, type, member));
-        }
+  /** Adds the mark on {@code method}, if it has one. */
+  private static void mark(Method method, String type, List<Applied> applied) {
+    for (Annotation annotation : method.getDeclaredAnnotations()) {
+      if (annotation.annotationType().getName().equals(MARK)) {
+        applied.add(applied(annotation, type, method.getName()));
       }
     }
   }
@@ -294,10 +275,11 @@ public final class RulesApplied {
   }
 
   /**
-   * Returns the names of the viewer's classes on the classpath. Bazel can give a classpath as one
-   * jar whose manifest names the others, so the manifest's Class-Path is read too.
+   * Returns the binary names of the classes on the classpath that start with {@code prefix}. Bazel
+   * can give a classpath as one jar whose manifest names the others, so the manifest's Class-Path
+   * is read too.
    */
-  private static Set<String> classes() {
+  static Set<String> classes(String prefix) {
     var names = new TreeSet<String>();
     var seen = new LinkedHashSet<Path>();
     var queue = new ArrayList<Path>();
@@ -306,7 +288,7 @@ public final class RulesApplied {
         queue.add(Path.of(entry).toAbsolutePath().normalize());
       }
     }
-    var prefix = PACKAGE.replace('.', '/');
+    var start = prefix.replace('.', '/');
     while (!queue.isEmpty()) {
       var path = queue.removeFirst();
       if (!seen.add(path) || !Files.exists(path)) {
@@ -316,7 +298,7 @@ public final class RulesApplied {
         try (Stream<Path> files = Files.walk(path)) {
           files
               .map(file -> path.relativize(file).toString().replace(File.separatorChar, '/'))
-              .filter(file -> file.startsWith(prefix) && file.endsWith(".class"))
+              .filter(file -> file.startsWith(start) && file.endsWith(".class"))
               .filter(file -> !file.endsWith("-info.class"))
               .forEach(file -> names.add(className(file)));
         } catch (IOException e) {
@@ -344,7 +326,7 @@ public final class RulesApplied {
         }
         jar.stream()
             .map(ZipEntry::getName)
-            .filter(file -> file.startsWith(prefix) && file.endsWith(".class"))
+            .filter(file -> file.startsWith(start) && file.endsWith(".class"))
             .filter(file -> !file.endsWith("-info.class"))
             .forEach(file -> names.add(className(file)));
       } catch (IOException e) {

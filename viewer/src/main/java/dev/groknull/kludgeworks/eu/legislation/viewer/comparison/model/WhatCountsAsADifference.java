@@ -11,7 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Edits.Edited;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.HashSet;
 import java.util.List;
@@ -19,7 +18,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "What counts as a difference, and how its edits show": one function for each of its
@@ -150,22 +148,32 @@ final class WhatCountsAsADifference {
     return Optional.of(earlierHasOne ? Side.LATER : Side.EARLIER);
   }
 
+  /** What the edits of a text show. */
+  enum Shown {
+    /** All the words of the later text, inserted. */
+    ALL_INSERTED,
+    /** All the words of the earlier text, deleted, as the earlier text has them. */
+    ALL_DELETED,
+    /** The words of the later text, and the words of the earlier text deleted where they stood. */
+    EDITS_BETWEEN
+  }
+
   /**
    * What the edits show. Text of both texts shows the words of the later text, and the words of the
    * earlier text deleted where they stood. Text of only the later text shows all its words
    * inserted. Text of only the earlier text shows all its words deleted, as the earlier text has
    * them.
    *
-   * @param was the text as the earlier text has it. Null if only the later text has it.
-   * @param is the text as the later text has it. Null if only the earlier text has it.
-   * @return the text with its edits
+   * @param inTheEarlierText whether the earlier text has the text
+   * @param inTheLaterText whether the later text has the text
+   * @return what the edits of the text show
    */
   @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "what-the-edits-show")
-  static Edited whatTheEditsShow(@Nullable Element was, @Nullable Element is) {
-    if (was == null) {
-      return Edits.all(Objects.requireNonNull(is), Edits.INSERTED);
+  static Shown whatTheEditsShow(boolean inTheEarlierText, boolean inTheLaterText) {
+    if (!inTheEarlierText) {
+      return Shown.ALL_INSERTED;
     }
-    return is == null ? Edits.all(was, Edits.DELETED) : Edits.between(was, is);
+    return inTheLaterText ? Shown.EDITS_BETWEEN : Shown.ALL_DELETED;
   }
 
   /**
@@ -321,20 +329,13 @@ final class WhatCountsAsADifference {
    * The words of a figure: an image counts as one word, and each word of its caption and its
    * description counts as a word.
    *
-   * @param figure the figure element
+   * @param hasImage whether the figure has an image
+   * @param wordsOfItsCaptionAndDescription how many words its caption and its description have
    * @return how many words the figure has
    */
   @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "words-of-a-figure")
-  static int wordsOfAFigure(Element figure) {
-    var words = figureHasFile(figure) ? 1 : 0;
-    for (var child : figure.children()) {
-      for (var token : Wording.said(Wording.tokens(child))) {
-        if (whatAWordIs(token)) {
-          words++;
-        }
-      }
-    }
-    return words;
+  static int wordsOfAFigure(boolean hasImage, int wordsOfItsCaptionAndDescription) {
+    return (hasImage ? 1 : 0) + wordsOfItsCaptionAndDescription;
   }
 
   /** Returns whether {@code figure} references an image file via a non-empty {@code src}. */

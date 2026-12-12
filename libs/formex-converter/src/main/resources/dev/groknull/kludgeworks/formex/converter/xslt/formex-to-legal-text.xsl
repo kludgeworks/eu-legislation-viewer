@@ -18,15 +18,14 @@
     must be set, as the package descriptor's files and the annexes resolve against it;
   - parameter celex: the document's CELEX number, as Cellar has it: required for an OJ act, which
     Formex doesn't carry; for a consolidation, over the one its Formex approximates, which is used
-    without it. The document must be the one it names: a consolidation for a consolidation's
-    number (sector 0), of the version its date names;
+    without it. The converter does not check that the document is the one it names: the result
+    states what the document is (legalText/@kind, and legalText/@version for a consolidation);
   - parameter converter: the converter's version, stamped on every document (legalText/@converter);
     read from ../version.txt, so the stylesheets and version.txt stay side by side;
   - a refusal is a dynamic error, raised with error(), whose description is the reason and whose
     code is in the namespace https://kludgeworks.groknull.dev/ns/formex-converter: f:out-of-scope
     (not a legal act), f:unknown (Formex the converter doesn't handle yet), f:celex (an OJ act
-    without the celex parameter), f:misfiled (a document that isn't the one the celex parameter
-    names: Cellar files another document's Formex under it), f:date (a date that isn't one).
+    without the celex parameter), f:date (a date that isn't one).
   Large documents may need the processor's XML entity limits lifted: Formex has no DTD, but a 104 MB
   annex has over 100,000 entity references (&amp;), above the JDK's default limit.
 -->
@@ -166,19 +165,13 @@
          (1957E9999): its consolidation is named after the edition, 02016E/TXT-20250315 -->
     <!-- Cellar can hold another document's Formex under a CELEX number: a corrigendum under a
          consolidation's (01997L0024-20131211), or another version of the consolidation
-         (02013D0255-20140723 holds the version of 2016-10-01) -->
+         (02013D0255-20140723 holds the version of 2016-10-01). The caller decides that from
+         @kind and @version of the result: the given number is used as it is -->
     <xsl:variable name="document-celex" as="xs:string" select="
         if (not($celex[normalize-space()])) then
           if ($treaty) then '0' || substring(f:celex($doc/FAM.COMP/BIB.DATA/NO.CELEX), 2) || '-' || $info/@START.DATE
           else if ($consolidated) then '0' || $info/@CONSLEG.REF || '-' || $info/@START.DATE
           else error(xs:QName('f:celex'), 'An OJ act needs the $celex parameter')
-        else if (starts-with($celex, '0') ne $consolidated) then
-          error(xs:QName('f:misfiled'), 'The $celex parameter is ' || (if ($consolidated) then 'an OJ act''s' else 'a consolidation''s')
-              || ' (' || $celex || '), but the document is ' || (if ($consolidated) then 'a consolidation' else 'an OJ act')
-              || ' (Formex ' || local-name($act) || ')')
-        else if ($consolidated and not(ends-with($celex, '-' || $info/@START.DATE))) then
-          error(xs:QName('f:misfiled'), 'The $celex parameter is a consolidation''s (' || $celex
-              || '), but the document is its version of ' || $info/@START.DATE)
         else $celex"/>
     <!-- a consolidation's act is its base act, whatever its sector (an agreement, 22002A0430(02)):
          CONSLEG.REF only names the consolidation (2002A2430) -->

@@ -164,7 +164,6 @@ RULES_GLUE = [
     "model/ModificationSteps.java",
     "model/OneActSteps.java",
     "model/PairingSteps.java",
-    "model/TagsSteps.java",
     "model/Types.java",
 ]
 

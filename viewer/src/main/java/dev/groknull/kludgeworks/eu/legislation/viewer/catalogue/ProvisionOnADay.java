@@ -95,13 +95,7 @@ public record ProvisionOnADay(
       ActOverTime overTime, Version reading, ProvisionId provision, TextTags text, LocalDate day) {
     var act = overTime.act();
     var language = overTime.language();
-    var history =
-        TheHistoryOfAnAct.historyOfAProvision(
-            act,
-            language,
-            provision,
-            text,
-            TheHistoryOfAnAct.orderOfTheAmendingActs(act).reversed());
+    var history = history(act, language, provision, text);
     var changes =
         history.changes().stream()
             .map(change -> {
@@ -156,7 +150,7 @@ public record ProvisionOnADay(
         history.acts().stream()
             .filter(each -> !each.corrigendum())
             .flatMap(each ->
-                TheHistoryOfAnAct.textsOfAnAmendingAct(act, each, language).stream()
+                ActOverTime.textsOf(act, each, language).stream()
                     .limit(1)
                     .map(TheHistoryOfAnAct.Step::later))
             .sorted(Comparator.comparing(Version::date))
@@ -175,17 +169,44 @@ public record ProvisionOnADay(
       return List.of();
     }
     var provisions = new ArrayList<ProvisionId>();
-    TheHistoryOfAnAct.changedOccurrences(act, text, language).keySet().stream()
+    TheHistoryOfAnAct.changedOccurrences(act.places(text), language).keySet().stream()
         .filter(text::live)
         .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
     var title = new ProvisionId.Title();
-    if (!TheHistoryOfAnAct.historyOfAProvision(
-            act, language, title, text, TheHistoryOfAnAct.orderOfTheAmendingActs(act).reversed())
-        .acts()
-        .isEmpty()) {
+    if (!history(act, language, title, text).acts().isEmpty()) {
       provisions.add(title);
     }
     return provisions;
+  }
+
+  /**
+   * Returns the acts that changed {@code provision} of {@code text}. It applies the rule of the
+   * kind of the provision: a provision of the text ({@link TheHistoryOfAnAct#historyOfAProvision}),
+   * a deleted provision that the text keeps ({@link TheHistoryOfAnAct#historyOfADeletedProvision}),
+   * or the title of the act ({@link TheHistoryOfAnAct#historyOfTheTitle}). The place of each change
+   * in the text is found one time ({@link Act#places}).
+   *
+   * @param text the tags of the text that has the provision
+   */
+  public static ProvisionHistory history(
+      Act act, Language language, ProvisionId provision, TextTags text) {
+    var order = TheHistoryOfAnAct.orderOfTheAmendingActs(act);
+    return switch (provision) {
+      case ProvisionId.Occurrence occurrence ->
+          TheHistoryOfAnAct.historyOfAProvision(
+              act.id(),
+              language,
+              occurrence,
+              act.places(text),
+              text.tagsOf(occurrence.eId()),
+              order);
+      case ProvisionId.Deleted deleted ->
+          TheHistoryOfAnAct.historyOfADeletedProvision(
+              act.id(), language, deleted, act.places(text), text, order);
+      case ProvisionId.Title title ->
+          TheHistoryOfAnAct.historyOfTheTitle(
+              act.id(), language, title, act.amendments(), text.title(), order.reversed());
+    };
   }
 
   /** Returns the amending acts of the history, without its corrigenda. The newest is first. */

@@ -4,19 +4,20 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences.Walk;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "Places": one function for each of its rules. A rule reads facts and gives one new
- * fact. It does not call another rule: {@link Location} applies the rules that find a place. The
- * facts are how far the codes of a location go in a text ({@link TextOccurrences#walk}), and the
- * words of Cellar for each code.
+ * fact. It does not call another rule: {@link Location} and {@link Act#place} apply the rules that
+ * find a place. The facts are the occurrences of a text ({@link TextOccurrences}), its tags, and
+ * the words of Cellar for each code.
  */
 public final class Places {
 
@@ -25,6 +26,19 @@ public final class Places {
    * subdivisions. For example, {@code {AR|http://…/fd_370/AR}}.
    */
   private static final Pattern CODE = Pattern.compile("\\{([^|}]*)\\|([^}]*)}");
+
+  /**
+   * Codes that may only frame what our eIds keep flat. Such a code is passed when no occurrence has
+   * it.
+   */
+  private static final Set<String> FRAMES = Set.of("TIT", "CHA", "SCT", "SECTION", "SBS", "PRT");
+
+  /**
+   * Codes of an occurrence that our eIds do not always number. Where no occurrence has the number,
+   * the location is in the occurrence found so far. {@code P} is a part of an annex in some acts
+   * and a paragraph of a point in others.
+   */
+  private static final Set<String> WITHIN = Set.of("ALN", "PA", "P");
 
   private Places() {}
 
@@ -52,19 +66,43 @@ public final class Places {
    * not number, such as a subparagraph or a sentence, is in the occurrence that holds it. A range
    * of points is each occurrence from the first point to the last.
    *
-   * <p>The viewer does not guess. A place that finds no occurrence, or that finds several
-   * occurrences where it names one, finds none.
+   * <p>A text can keep a deleted provision and have a live provision with the same number. The two
+   * have one eId. The live provision has the tag of the act that inserted it. The place of a change
+   * of the act that deleted the kept provision is the kept provision. The place of each other
+   * change at that number is the live provision. For example, the text of 2015/1998 of 22 March
+   * 2026 keeps point 6.1.3 of its annex, deleted by 2019/103, and has the point 6.1.3 that
+   * 2022/1174 inserted.
    *
-   * @param walk how far the place goes in the text
+   * <p>A place that finds no occurrence, or that finds more than one occurrence where it names one,
+   * finds none.
+   *
+   * @param location the place, as Cellar codes it
+   * @param text the occurrences of the text
+   * @param deletedByItsAct the eIds of the deleted provisions that the text keeps, and that the act
+   *     of the change deleted
+   * @param tagged the occurrences that each act tags in the text, by act ({@link
+   *     TextTags#occurrences})
+   * @return the occurrences that the place is, or empty if it finds none
    */
   @BusinessRule(
       group = RuleGroup.PLACES,
       name = "a-place-is-the-occurrences-it-names",
-      revision = 2)
-  public static Optional<Found> aPlaceIsTheOccurrencesItNames(Walk walk) {
-    return walk instanceof Walk.Reached reached
-        ? Optional.of(new Found(reached.eIds(), reached.within()))
-        : Optional.empty();
+      revision = 3)
+  public static Optional<Found> aPlaceIsTheOccurrencesItNames(
+      Location location,
+      TextOccurrences text,
+      Set<String> deletedByItsAct,
+      Map<ActIdentifier, Set<String>> tagged) {
+    if (!(walk(location, text) instanceof Walk.Reached reached)) {
+      return Optional.empty();
+    }
+    var kept =
+        reached.eIds().stream()
+            .filter(eId ->
+                deletedByItsAct.contains(eId)
+                    && tagged.values().stream().anyMatch(each -> each.contains(eId)))
+            .collect(Collectors.toUnmodifiableSet());
+    return Optional.of(new Found(reached.eIds(), reached.within(), kept));
   }
 
   /**
@@ -79,27 +117,167 @@ public final class Places {
    * the place is the nearest one: the point that holds a point, else the occurrence of the codes
    * before it.
    *
-   * @param walk how far the place goes in the text
+   * @param location the place, as Cellar codes it
    * @param text the occurrences of the text
    */
   @BusinessRule(group = RuleGroup.PLACES, name = "a-place-the-text-does-not-have")
-  public static Optional<Found> aPlaceTheTextDoesNotHave(Walk walk, TextOccurrences text) {
-    if (!(walk instanceof Walk.Missing missing)) {
+  public static Optional<Found> aPlaceTheTextDoesNotHave(Location location, TextOccurrences text) {
+    if (!(walk(location, text) instanceof Walk.Missing missing)) {
       return Optional.empty();
     }
     var number = missing.number();
     List<String> found = List.of();
     if (number != null) {
       for (var upper = upper(number); upper != null && found.isEmpty(); upper = upper(upper)) {
-        found = text.numbered(missing, upper);
+        found = text.below(missing.at(), missing.outer(), missing.names(), upper);
       }
       var alone = withoutLetters(number);
       if (found.isEmpty() && !alone.equals(number)) {
-        found = text.numbered(missing, alone);
+        found = text.below(missing.at(), missing.outer(), missing.names(), alone);
       }
     }
     var holder = found.size() == 1 ? found.getFirst() : missing.at();
     return holder.isEmpty() ? Optional.empty() : Optional.of(new Found(List.of(holder), true));
+  }
+
+  /**
+   * How far a location goes in a text: the viewer reads its codes from the outermost in, and finds
+   * the occurrence of each code below the occurrence of the code before it. The rules tell what the
+   * place is.
+   */
+  private sealed interface Walk {
+
+    /**
+     * Each code found its occurrence.
+     *
+     * @param eIds the occurrence, or for a range of points each occurrence from the first to the
+     *     last, in document order
+     * @param within whether the location is finer than the occurrence: it ends in a part that the
+     *     text does not number, for example a sentence
+     */
+    record Reached(List<String> eIds, boolean within) implements Walk {
+      public Reached {
+        eIds = List.copyOf(eIds);
+      }
+    }
+
+    /**
+     * A code found no occurrence: the text does not have the place.
+     *
+     * @param at the occurrence found so far. Empty if the first code found none.
+     * @param outer the occurrence that {@code at} is in, if {@code at} is a frame such as a
+     *     chapter. What follows a frame can be beside it. Else null.
+     * @param names the names of the code in an eId. Empty if the viewer does not know the code.
+     * @param number the number that found no occurrence. Null for a code that the viewer does not
+     *     know, and for a range of points.
+     */
+    record Missing(String at, @Nullable String outer, List<String> names, @Nullable String number)
+        implements Walk {
+      public Missing {
+        names = List.copyOf(names);
+      }
+    }
+
+    /** A code found several occurrences, or nothing that a place can be in. */
+    record DeadEnd() implements Walk {}
+  }
+
+  /** Returns how far {@code location} goes in {@code text}. */
+  private static Walk walk(Location location, TextOccurrences text) {
+    var tokens = location.tokens();
+    var at = "";
+    // The occurrence in which a frame, such as a chapter, was found. What follows the frame may be
+    // beside it, not in it.
+    String outer = null;
+    var within = false;
+    for (var i = 0; i < tokens.size(); i++) {
+      var token = tokens.get(i);
+      var next = i + 1 < tokens.size() ? tokens.get(i + 1) : null;
+      var numbered = Location.isNumber(next);
+      if (Location.FINER.contains(token)) {
+        within = true;
+        i += numbered ? 1 : 0;
+        continue;
+      }
+      var names = Location.NAMES.get(token);
+      if (names == null) {
+        return new Walk.Missing(at, null, List.of(), null);
+      }
+      if (!numbered || next == null) {
+        if (!token.equals("AN")) {
+          within = true;
+          continue;
+        }
+        var annex = text.annex();
+        if (annex == null) {
+          return new Walk.DeadEnd();
+        }
+        at = annex;
+        continue;
+      }
+      i++;
+      var number = Location.number(next);
+      if (number.contains("-") && (token.equals("PO") || token.equals("PTA"))) {
+        return range(text, at, outer, names, number, within);
+      }
+      var found = text.below(at, outer, names, number);
+      // a numbered paragraph coded as a point
+      if (found.isEmpty() && (token.equals("PO") || token.equals("PT")) && isDigits(number)) {
+        found = text.below(at, outer, List.of("par"), number);
+      }
+      // a numbered point coded as a paragraph, for example a definition of an article
+      if (found.isEmpty() && token.equals("PA") && text.has(at + "/pnt_" + number)) {
+        found = List.of(at + "/pnt_" + number);
+      }
+      var in = at;
+      outer = null;
+      if (found.size() == 1) {
+        at = found.getFirst();
+        if (FRAMES.contains(token)) {
+          outer = in;
+        }
+      } else if (found.isEmpty() && FRAMES.contains(token)) {
+        // a frame our eIds don't have
+      } else if (found.isEmpty() && WITHIN.contains(token)) {
+        // A subparagraph or a paragraph that our occurrences do not number, for example one of a
+        // point.
+        within = true;
+      } else if (found.isEmpty()) {
+        return new Walk.Missing(at, outer, names, number);
+      } else {
+        return new Walk.DeadEnd();
+      }
+    }
+    return at.isEmpty() ? new Walk.DeadEnd() : new Walk.Reached(List.of(at), within);
+  }
+
+  /**
+   * Returns how far a range of points goes, for example {@code 11.3.2-11.3.5}, below {@code at}:
+   * each occurrence from its first point to its last. The text does not have the range if neither
+   * end is there.
+   */
+  private static Walk range(
+      TextOccurrences text,
+      String at,
+      @Nullable String outer,
+      List<String> names,
+      String number,
+      boolean within) {
+    var ends = number.split("-", 2);
+    var first = text.below(at, outer, names, ends[0]);
+    var last = text.below(at, outer, names, ends[1]);
+    if (first.size() == 1 && last.size() == 1) {
+      var eIds = text.eIds();
+      return new Walk.Reached(
+          eIds.subList(eIds.indexOf(first.getFirst()), eIds.indexOf(last.getFirst()) + 1), within);
+    }
+    return first.isEmpty() && last.isEmpty()
+        ? new Walk.Missing(at, null, List.of(), null)
+        : new Walk.DeadEnd();
+  }
+
+  private static boolean isDigits(String value) {
+    return !value.isEmpty() && value.chars().allMatch(Character::isDigit);
   }
 
   /**

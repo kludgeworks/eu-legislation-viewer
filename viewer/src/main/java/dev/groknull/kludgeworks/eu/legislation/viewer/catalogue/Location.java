@@ -86,10 +86,11 @@ public record Location(String code) {
   /**
    * Returns the occurrences of a text that it is, as {@link #in(List)} does ({@link
    * Places#aPlaceIsTheOccurrencesItNames}). Use this to find many locations in one text: {@code
-   * occurrences} are made one time.
+   * occurrences} are made one time. It does not know the tags of the text: where the text keeps a
+   * deleted provision and has a live provision with the same number, use {@link Act#place}.
    */
   public Optional<Found> in(TextOccurrences occurrences) {
-    return Places.aPlaceIsTheOccurrencesItNames(occurrences.walk(this));
+    return Places.aPlaceIsTheOccurrencesItNames(this, occurrences, Set.of(), Map.of());
   }
 
   /**
@@ -107,9 +108,7 @@ public record Location(String code) {
    * ({@link Places#aPlaceTheTextDoesNotHave}).
    */
   public Optional<Found> around(TextOccurrences occurrences) {
-    var walk = occurrences.walk(this);
-    return Places.aPlaceIsTheOccurrencesItNames(walk)
-        .or(() -> Places.aPlaceTheTextDoesNotHave(walk, occurrences));
+    return in(occurrences).or(() -> Places.aPlaceTheTextDoesNotHave(this, occurrences));
   }
 
   /**
@@ -157,11 +156,27 @@ public record Location(String code) {
    * @param eIds the occurrence, or for a range each occurrence in it, in document order
    * @param within whether the location is finer than the occurrence that it is in. For example, a
    *     sentence, or a subparagraph that our occurrences do not number.
+   * @param keptDeletions the eIds of {@code eIds} where the location is a deleted provision that
+   *     the text keeps, and not the live provision with the same eId
    */
   @ValueObject
-  public record Found(List<String> eIds, boolean within) {
+  public record Found(List<String> eIds, boolean within, Set<String> keptDeletions) {
     public Found {
       eIds = List.copyOf(eIds);
+      keptDeletions = Set.copyOf(keptDeletions);
+    }
+
+    /** The occurrences that a location is, with no kept deletion among them. */
+    public Found(List<String> eIds, boolean within) {
+      this(eIds, within, Set.of());
+    }
+
+    /**
+     * Returns {@link #eIds} without {@link #keptDeletions}: the occurrences where the location is
+     * not a kept deletion with the eId of a live provision.
+     */
+    public List<String> live() {
+      return eIds.stream().filter(eId -> !keptDeletions.contains(eId)).toList();
     }
   }
 

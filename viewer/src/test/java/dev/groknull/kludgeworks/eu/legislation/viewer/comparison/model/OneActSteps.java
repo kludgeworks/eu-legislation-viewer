@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -15,8 +14,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Inclusion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -163,12 +160,7 @@ public class OneActSteps {
     var amended =
         comparing
             .act()
-            .amended(
-                from,
-                to,
-                TextTags.of(Outlines.of(earlier)),
-                TextTags.of(Outlines.of(later)),
-                Language.ENG);
+            .amended(from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
     var included = Inclusions.listed(comparing.act().timeline());
     return Differ.differences(earlier, later).differences().stream()
         .map(difference ->
@@ -180,14 +172,10 @@ public class OneActSteps {
                         included,
                         from,
                         to,
-                        difference,
-                        WhoMadeAChange.amendmentsAroundAndInside(
-                            amended,
-                            difference,
-                            TextTags.of(Outlines.of(later)),
-                            included,
-                            from,
-                            to),
+                        difference.kind(),
+                        difference.tags().later(),
+                        Attribution.amendmentsOf(
+                            amended, difference, Comparing.tags(later), included, from, to),
                         Attribution.removalsOf(amended, difference))),
                 List.of()))
         .toList();

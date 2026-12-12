@@ -47,16 +47,36 @@ public final class TheHistoryOfAnAct {
 
   /**
    * The amending acts of an act: the acts that its versions in the language integrate, and the acts
-   * whose amendments Cellar annotates. The act itself, the corrigenda, and an act that corrects
-   * only other languages are left out.
+   * whose amendments Cellar annotates. If no version is in the language, all its versions count.
+   * For example, no version of 692/2008 is in Irish, and its versions integrate 519/2013, which
+   * Cellar annotates no amendment of. The act itself, the corrigenda, and an act that corrects only
+   * other languages are left out.
    *
+   * @param act the act itself
+   * @param inTheLanguage the versions of the act in the language ({@link Act#versions}). Empty if
+   *     no version is in the language.
+   * @param versions all the versions of the act
+   * @param amendments Cellar's amendments of the act, with the languages of each
+   * @param language the language of the text
    * @return the amending acts, in no order
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-amending-acts-of-an-act")
-  public static List<ActIdentifier> amendingActs(Act act, Language language) {
-    return named(act, language).stream()
+  @BusinessRule(
+      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
+      name = "the-amending-acts-of-an-act",
+      revision = 2)
+  public static List<ActIdentifier> amendingActs(
+      ActIdentifier act,
+      List<Version> inTheLanguage,
+      List<Version> versions,
+      List<Amendment> amendments,
+      Language language) {
+    var named = new LinkedHashSet<ActIdentifier>();
+    (inTheLanguage.isEmpty() ? versions : inTheLanguage)
+        .forEach(each -> named.addAll(each.integrates()));
+    amendments.forEach(each -> named.add(each.act()));
+    return named.stream()
         .filter(each ->
-            !each.equals(act.id()) && !each.corrigendum() && inLanguage(act, each, language))
+            !each.equals(act) && !each.corrigendum() && inLanguage(amendments, each, language))
         .toList();
   }
 
@@ -82,32 +102,35 @@ public final class TheHistoryOfAnAct {
 
   /**
    * The changes of an amending act are Cellar's amendments of it that change the text in the
-   * language. They are in the order of the latest text that is built. While no text is built, they
+   * language. They are in the order of the latest text that is built: a change has the position of
+   * its place in that text. A place that the text does not have has the position of the occurrence
+   * that holds it. A change with neither is after the others. While no text is built, the changes
    * are in the order of the data.
    *
-   * @param latest the tags of the latest text that is built ({@link #latestBuiltText}). Null if no
-   *     text is built.
+   * @param amendments Cellar's amendments of the act, in the order of the data
+   * @param amending the amending act
+   * @param language the language of the text
+   * @param latest the eIds of the latest text that is built, in their order. Empty if no text is
+   *     built.
+   * @param places the place in that text of each change that it has ({@link Act#place})
+   * @param holders the occurrence of that text that holds the place of each change, where the text
+   *     does not have the place ({@link Places#aPlaceTheTextDoesNotHave})
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-changes-of-an-amending-act")
   public static List<Amendment> changesOfAnAmendingAct(
-      Act act, ActIdentifier amending, Language language, @Nullable TextTags latest) {
-    var changes =
-        act.amendments().stream()
-            .filter(each -> each.act().equals(amending) && each.changes(language))
-            .toList();
-    if (latest == null) {
-      return changes;
-    }
-    var eIds = latest.eIds();
-    var occurrences = TextOccurrences.of(eIds);
-    return changes.stream()
+      List<Amendment> amendments,
+      ActIdentifier amending,
+      Language language,
+      List<String> latest,
+      Map<Amendment, Found> places,
+      Map<Amendment, Found> holders) {
+    return amendments.stream()
+        .filter(each -> each.act().equals(amending) && each.changes(language))
         .sorted(
             Comparator.comparing(change ->
-                change
-                    .location()
-                    .in(occurrences)
-                    .or(() -> change.location().around(occurrences))
-                    .map(found -> eIds.indexOf(found.eIds().getFirst()))
+                Optional.ofNullable(places.get(change))
+                    .or(() -> Optional.ofNullable(holders.get(change)))
+                    .map(found -> latest.indexOf(found.eIds().getFirst()))
                     .orElse(Integer.MAX_VALUE)))
         .toList();
   }
@@ -115,7 +138,7 @@ public final class TheHistoryOfAnAct {
   /** Returns the tags of the latest text of {@code act} that is built, or empty if none is. */
   public static Optional<TextTags> latestBuiltText(
       Act act, Language language, Map<Version, TextTags> built) {
-    return act.timeline(language).map(Timeline::versions).orElseGet(List::of).reversed().stream()
+    return act.versions(language).reversed().stream()
         .map(built::get)
         .filter(Objects::nonNull)
         .findFirst();
@@ -124,15 +147,26 @@ public final class TheHistoryOfAnAct {
   /**
    * The corrigenda of an act that change its text in the language, in the order of their numbers. A
    * corrigendum is published only in the languages that it corrects.
+   *
+   * @param corrected the act that the corrigenda correct: the act itself or an amending act
+   * @param named the acts that Cellar names for the act in the language: the acts that its versions
+   *     in the language integrate, and the act of each amendment
+   * @param amendments Cellar's amendments of the act, with the languages of each
+   * @param publications how each act that Cellar names was published, with its titles
+   * @param language the language of the text
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-corrigenda-of-an-act")
   public static List<ActIdentifier> corrigendaOfAnAct(
-      Act act, ActIdentifier corrected, Language language) {
-    return named(act, language).stream()
+      ActIdentifier corrected,
+      Collection<ActIdentifier> named,
+      List<Amendment> amendments,
+      Map<ActIdentifier, Publication> publications,
+      Language language) {
+    return named.stream()
         .filter(each -> each.corrected().filter(corrected::equals).isPresent())
-        .filter(each -> inLanguage(act, each, language))
+        .filter(each -> inLanguage(amendments, each, language))
         .filter(each ->
-            act.publication(each)
+            Optional.ofNullable(publications.get(each))
                 .map(publication -> publication.title(language).isPresent())
                 .orElse(true))
         .sorted(Comparator.comparing(ActIdentifier::celex))
@@ -143,17 +177,21 @@ public final class TheHistoryOfAnAct {
    * Each text that includes an amending act shows changes of the act, together with the text before
    * it. An act with parts that apply from different days has more than one such text.
    *
+   * @param amending the amending act
+   * @param versions the versions of the act in the language, the oldest first ({@link
+   *     Act#versions})
    * @return one step for each version that includes {@code amending}, the oldest first
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-texts-of-an-amending-act")
-  public static List<Step> textsOfAnAmendingAct(
-      Act act, ActIdentifier amending, Language language) {
-    var timeline = act.timeline(language);
-    return timeline.map(Timeline::versions).orElseGet(List::of).stream()
-        .filter(version -> version.integrates().contains(amending))
-        .map(later ->
-            new Step(later, timeline.flatMap(each -> each.predecessor(later)).orElse(null)))
-        .toList();
+  public static List<Step> textsOfAnAmendingAct(ActIdentifier amending, List<Version> versions) {
+    var steps = new ArrayList<Step>();
+    for (var i = 0; i < versions.size(); i++) {
+      var later = versions.get(i);
+      if (later.integrates().contains(amending)) {
+        steps.add(new Step(later, i > 0 ? versions.get(i - 1) : null));
+      }
+    }
+    return List.copyOf(steps);
   }
 
   /**
@@ -161,18 +199,15 @@ public final class TheHistoryOfAnAct {
    * occurrences that the place is in. Only if the later text does not have the place are they those
    * of the earlier text.
    *
-   * @param later the occurrences of the later text
-   * @param earlier the occurrences of the earlier text
+   * @param inTheLaterText the place of the change in the later text ({@link Act#place}). Null if
+   *     that text does not have it.
+   * @param inTheEarlierText the same for the earlier text
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-occurrences-of-a-change")
   public static List<String> occurrencesOfAChange(
-      Amendment change, List<String> later, List<String> earlier) {
-    return change
-        .location()
-        .in(later)
-        .or(() -> change.location().in(earlier))
-        .map(Location.Found::eIds)
-        .orElseGet(List::of);
+      @Nullable Found inTheLaterText, @Nullable Found inTheEarlierText) {
+    var found = inTheLaterText != null ? inTheLaterText : inTheEarlierText;
+    return found == null ? List.of() : found.eIds();
   }
 
   /**
@@ -195,80 +230,54 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * The acts that changed one provision: a provision of the text, a deleted provision that the text
-   * keeps, or the title of the act. The newest act is first.
+   * The acts that changed one provision of the text: the acts with a change at it, at a part of it
+   * that the text does not number, or at an occurrence that holds it, and the acts that the text
+   * tags it with. The place of a change is its place by the rules of places ({@link Act#places}): a
+   * change whose place is a deleted provision that the text keeps is not a change of a live
+   * provision with the same number. The newest act is first.
    *
-   * <ul>
-   *   <li>A provision of the text: the acts with a change at it, at a part of it that the text does
-   *       not number, or at an occurrence that holds it, and the acts that the text tags it with.
-   *       The tags of the provision are those that {@link
-   *       dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf} gives it, as a
-   *       comparison does: the tags on it and on its parts that the text does not number, words
-   *       that an act deleted in it among them. A provision without tags of its own takes the tags
-   *       on the nearest provision around it that an act replaced or inserted whole. A deleted
-   *       provision that the text keeps is not a part of the provision around it. Its act did not
-   *       change a provision with the same number ({@link #liveOccurrencesOfAChange}).
-   *   <li>A deleted provision that the text keeps: {@link #historyOfADeletedProvision}.
-   *   <li>The title of the act: {@link #historyOfTheTitle}.
-   * </ul>
-   *
-   * @param provision the provision in {@code text}
-   * @param text the tags of the text that the reader reads
-   * @param newestFirst the order of the amending acts
+   * @param act the act itself. It is not in its own history.
+   * @param provision the provision of the text
+   * @param places the place of each change in the text ({@link Act#places})
+   * @param tags the acts of the tags of the provision ({@link TextTags#tagsOf})
+   * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-history-of-a-provision",
-      revision = 4)
+      revision = 5)
   public static ProvisionHistory historyOfAProvision(
-      Act act,
+      ActIdentifier act,
       Language language,
-      ProvisionId provision,
-      TextTags text,
-      Comparator<ActIdentifier> newestFirst) {
-    return switch (provision) {
-      case ProvisionId.Occurrence(var occurrence) -> {
-        var occurrences = TextOccurrences.of(text.eIds());
-        var changes =
-            act.amendments().stream()
-                .filter(amendment -> amendment.changes(language))
-                .filter(amendment ->
-                    amendment
-                        .location()
-                        .in(occurrences)
-                        .filter(found -> {
-                          var live = liveOccurrencesOfAChange(amendment, found, text);
-                          return live.contains(occurrence)
-                              || (!found.within()
-                                  && live.stream()
-                                      .anyMatch(holder -> Amended.in(occurrence, holder)));
-                        })
-                        .isPresent())
-                .sorted(Comparator.comparing(Amendment::act, newestFirst))
-                .toList();
-        yield new ProvisionHistory(
-            provision,
-            changes,
-            tagging(act, text.tagsOf(occurrence), changes, newestFirst),
-            List.of());
-      }
-      case ProvisionId.Deleted deleted ->
-          historyOfADeletedProvision(act, language, deleted, text, newestFirst);
-      case ProvisionId.Title title -> historyOfTheTitle(act, language, title, text, newestFirst);
-    };
+      ProvisionId.Occurrence provision,
+      List<PlacedChange> places,
+      Set<ActIdentifier> tags,
+      Comparator<ActIdentifier> order) {
+    var newestFirst = order.reversed();
+    var occurrence = provision.eId();
+    var changes =
+        places.stream()
+            .filter(each -> each.change().changes(language))
+            .filter(each -> {
+              var live = each.place().live();
+              return live.contains(occurrence)
+                  || (!each.place().within()
+                      && live.stream().anyMatch(holder -> Amended.in(occurrence, holder)));
+            })
+            .map(PlacedChange::change)
+            .sorted(Comparator.comparing(Amendment::act, newestFirst))
+            .toList();
+    return new ProvisionHistory(
+        provision, changes, tagging(act, tags, changes, newestFirst), List.of());
   }
 
   /**
-   * The history of a deleted provision that the text keeps is its own history. It is not the
-   * history of the provision around it, and not the history of a live provision with the same
-   * number.
-   *
-   * <p>A change at the number of the deleted provision, or at a part of it that the text does not
-   * number, is a change of the deleted provision if the text has no live provision at that number.
-   * Where the text also has a live provision at that number, it is a change of the deleted
-   * provision only if its act deleted that provision ({@link #liveOccurrencesOfAChange}). For
-   * example, Cellar names a repeal of 2019/2072 at Article 2 of 2018/2019, and the text of 23 June
-   * 2025 has only the deleted Article 2.
+   * The history of a deleted provision that the text keeps is its own history: the changes whose
+   * place is the deleted provision ({@link Act#places}). Where the text has no live provision at
+   * its number, each change at that number is a change of the deleted provision. For example, the
+   * text of 2015/1998 of 22 March 2026 has only the deleted point 6.8.1.7, which 2026/449 deleted,
+   * and its history also has the changes of 2021/255 and 2020/910 at that point. The newest act is
+   * first.
    *
    * <p>The text tags the deleted provision with the act that deleted it. Where Cellar has no change
    * of that act at the deleted provision, the act deleted it, as its tag says. The day of the
@@ -276,32 +285,33 @@ public final class TheHistoryOfAnAct {
    * provision. For example, 810/2009 deleted point (b) of Article 4(1) of 767/2008. Cellar names an
    * amendment of 810/2009 at Article 4(1), from 5 April 2010, and no change at point (b).
    *
+   * @param act the act itself. It is not in its own history.
    * @param provision the deleted provision, as a kept deletion of {@code text}
+   * @param places the place of each change in the text ({@link Act#places})
+   * @param text the tags of the text
+   * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-a-deleted-provision")
+      name = "the-history-of-a-deleted-provision",
+      revision = 3)
   public static ProvisionHistory historyOfADeletedProvision(
-      Act act,
+      ActIdentifier act,
       Language language,
       ProvisionId.Deleted provision,
+      List<PlacedChange> places,
       TextTags text,
-      Comparator<ActIdentifier> newestFirst) {
+      Comparator<ActIdentifier> order) {
+    var newestFirst = order.reversed();
     var eId = provision.eId();
-    var occurrences = TextOccurrences.of(text.eIds());
     var live = text.live(eId);
     var changes =
-        act.amendments().stream()
-            .filter(amendment -> amendment.changes(language))
-            .filter(amendment ->
-                amendment
-                    .location()
-                    .in(occurrences)
-                    .filter(found ->
-                        found.eIds().contains(eId)
-                            && (!live
-                                || !liveOccurrencesOfAChange(amendment, found, text).contains(eId)))
-                    .isPresent())
+        places.stream()
+            .filter(each -> each.change().changes(language))
+            .filter(each ->
+                each.place().eIds().contains(eId)
+                    && (!live || each.place().keptDeletions().contains(eId)))
+            .map(PlacedChange::change)
             .sorted(Comparator.comparing(Amendment::act, newestFirst))
             .toList();
     var named = changes.stream().map(Amendment::act).collect(Collectors.toUnmodifiableSet());
@@ -309,23 +319,19 @@ public final class TheHistoryOfAnAct {
         text.deletedOccurrences().entrySet().stream()
             .filter(each -> each.getValue().contains(eId))
             .map(Map.Entry::getKey)
-            .filter(each -> !each.equals(act.id()) && !named.contains(each))
+            .filter(each -> !each.equals(act) && !named.contains(each))
             .sorted(newestFirst)
             .map(deleting ->
                 new ProvisionHistory.Deletion(
                     deleting,
-                    act.amendments().stream()
-                        .filter(amendment ->
-                            amendment.act().equals(deleting) && amendment.changes(language))
-                        .filter(amendment ->
-                            amendment
-                                .location()
-                                .in(occurrences)
-                                .filter(found ->
-                                    !found.within()
-                                        && liveOccurrencesOfAChange(amendment, found, text).stream()
-                                            .anyMatch(holder -> Amended.in(eId, holder)))
-                                .isPresent())
+                    places.stream()
+                        .filter(each ->
+                            each.change().act().equals(deleting) && each.change().changes(language))
+                        .filter(each ->
+                            !each.place().within()
+                                && each.place().live().stream()
+                                    .anyMatch(holder -> Amended.in(eId, holder)))
+                        .map(PlacedChange::change)
                         .toList()))
             .toList();
     return new ProvisionHistory(provision, changes, List.of(), deletions);
@@ -337,22 +343,27 @@ public final class TheHistoryOfAnAct {
    * Location#isTheTitle}). For example, 2019/2034 replaced the title of Directive 2013/36, from 25
    * December 2019.
    *
-   * @param title the title of the act of {@code text}
+   * @param act the act itself. It is not in its own history.
+   * @param title the title of the act
+   * @param amendments Cellar's amendments of the act
+   * @param tags the acts that the text tags in the title
+   * @param newestFirst the order of the amending acts, the newest first
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-the-title")
   public static ProvisionHistory historyOfTheTitle(
-      Act act,
+      ActIdentifier act,
       Language language,
       ProvisionId.Title title,
-      TextTags text,
+      List<Amendment> amendments,
+      Set<ActIdentifier> tags,
       Comparator<ActIdentifier> newestFirst) {
     var changes =
-        act.amendments().stream()
+        amendments.stream()
             .filter(amendment -> amendment.changes(language) && amendment.location().isTheTitle())
             .sorted(Comparator.comparing(Amendment::act, newestFirst))
             .toList();
     return new ProvisionHistory(
-        title, changes, tagging(act, text.title(), changes, newestFirst), List.of());
+        title, changes, tagging(act, tags, changes, newestFirst), List.of());
   }
 
   /**
@@ -360,55 +371,27 @@ public final class TheHistoryOfAnAct {
    * itself is left out.
    */
   private static List<ActIdentifier> tagging(
-      Act act,
+      ActIdentifier act,
       Collection<ActIdentifier> tags,
       List<Amendment> changes,
       Comparator<ActIdentifier> newestFirst) {
     var named = changes.stream().map(Amendment::act).collect(Collectors.toUnmodifiableSet());
     return tags.stream()
-        .filter(each -> !each.equals(act.id()) && !named.contains(each))
+        .filter(each -> !each.equals(act) && !named.contains(each))
         .sorted(newestFirst)
         .toList();
   }
 
   /**
-   * A number can be the number of a deleted provision that the text keeps, and of a live provision
-   * after it. The text tags the live provision: an act inserted it after the deletion. If the act
-   * of a change deleted the provision that the text keeps at the place of the change, the change is
-   * a change of the deleted provision. It is not a change of the live provision with the same
-   * number. For example, Cellar names a deletion of 2019/103 at point 6.1.3 of the annex of
-   * 2015/1998. The text of 22 March 2026 keeps that point, deleted by 2019/103, before the point
-   * 6.1.3 that 2022/1174 inserted.
-   *
-   * <p>Where the text has only the deleted provision at the number, the change stays at the number.
-   * The text has no live provision there, and the change is a change of the deleted provision
-   * ({@link #historyOfADeletedProvision}).
-   *
-   * @param found where the place of {@code change} is in {@code text}
-   * @return the eIds of {@code found} without those where the change is a change of a deleted
-   *     provision with the number of a live provision
-   */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "amendments-around-and-in-an-occurrence",
-      revision = 3)
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "a-deletion-in-a-provision")
-  public static List<String> liveOccurrencesOfAChange(
-      Amendment change, Found found, TextTags text) {
-    var deleted = text.deletedOccurrencesOf(change.act());
-    return found.eIds().stream()
-        .filter(eId -> !deleted.contains(eId) || text.tagging(eId).isEmpty())
-        .toList();
-  }
-
-  /**
    * The amending acts between two days are those that the text of the later day includes and the
-   * text of the earlier day does not.
+   * text of the earlier day does not, in the order of the amending acts. For one provision, they
+   * are those of them that are in the history of the provision.
    *
-   * @param earlier the version whose text a comparison shows for the earlier day, or null if that
-   *     day is before the first version
-   * @param later the version whose text a comparison shows for the later day, or null
+   * @param included the acts that the versions after the version of the earlier day, up to and
+   *     including the version of the later day, include. Null if one of the days is before the
+   *     first version of the act: the act has no text on that day.
    * @param amendingActs the amending acts of the act, oldest first
+   * @param provision the history of the one provision, or null for the whole act
    * @return the amending acts between the days, oldest first. Empty if one of the days is before
    *     the first version of the act.
    */
@@ -416,29 +399,18 @@ public final class TheHistoryOfAnAct {
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-amending-acts-between-two-days")
   public static Optional<List<ActIdentifier>> amendingActsBetweenTwoDays(
-      Act act,
-      @Nullable Version earlier,
-      @Nullable Version later,
-      List<ActIdentifier> amendingActs) {
-    if (earlier == null || later == null) {
+      @Nullable Collection<ActIdentifier> included,
+      List<ActIdentifier> amendingActs,
+      @Nullable ProvisionHistory provision) {
+    if (included == null) {
       return Optional.empty();
     }
-    var between = act.integratedBetween(earlier, later);
-    return Optional.of(amendingActs.stream().filter(between::contains).toList());
-  }
-
-  /**
-   * The history of a provision between two days has the amending acts between these days.
-   *
-   * @param provision the history of the provision
-   * @param between the amending acts between the two days
-   */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-amending-acts-between-two-days")
-  public static List<ActIdentifier> actsOfAProvisionBetweenTwoDays(
-      ProvisionHistory provision, Collection<ActIdentifier> between) {
-    return provision.acts().stream().filter(between::contains).toList();
+    var changed = provision == null ? null : Set.copyOf(provision.acts());
+    return Optional.of(
+        amendingActs.stream()
+            .filter(included::contains)
+            .filter(each -> changed == null || changed.contains(each))
+            .toList());
   }
 
   /**
@@ -474,41 +446,33 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * Returns the changes that Cellar annotates at each live occurrence of {@code text} ({@link
-   * #liveOccurrencesOfAChange}).
+   * Returns the changes that Cellar annotates at each occurrence of a text that change it in {@code
+   * language}, by the eId of the occurrence. A change whose place is a deleted provision that the
+   * text keeps is not at the live provision with the same eId ({@link Location.Found#live}).
+   *
+   * @param places the place of each change in the text ({@link Act#places})
    */
   public static Map<String, List<Amendment>> changedOccurrences(
-      Act act, TextTags text, Language language) {
+      List<PlacedChange> places, Language language) {
     var byOccurrence = new LinkedHashMap<String, List<Amendment>>();
-    var occurrences = TextOccurrences.of(text.eIds());
-    for (var amendment : act.amendments()) {
-      if (amendment.changes(language)) {
-        amendment
-            .location()
-            .in(occurrences)
-            .ifPresent(found ->
-                liveOccurrencesOfAChange(amendment, found, text)
-                    .forEach(eId ->
-                        byOccurrence.computeIfAbsent(eId, _ -> new ArrayList<>()).add(amendment)));
+    for (var each : places) {
+      if (each.change().changes(language)) {
+        each.place()
+            .live()
+            .forEach(eId ->
+                byOccurrence.computeIfAbsent(eId, _ -> new ArrayList<>()).add(each.change()));
       }
     }
     return byOccurrence;
   }
 
-  /** Returns the acts that the data names for {@code act}: in its versions, or in an amendment. */
-  private static Set<ActIdentifier> named(Act act, Language language) {
-    var found = new LinkedHashSet<ActIdentifier>();
-    act.timeline(language)
-        .orElseGet(act::timeline)
-        .versions()
-        .forEach(each -> found.addAll(each.integrates()));
-    act.amendments().forEach(each -> found.add(each.act()));
-    return found;
-  }
-
-  /** Returns whether {@code amending} can change the text in {@code language}. */
-  static boolean inLanguage(Act act, ActIdentifier amending, Language language) {
-    var own = act.amendments().stream().filter(each -> each.act().equals(amending)).toList();
+  /**
+   * Returns whether {@code amending} can change the text in {@code language}.
+   *
+   * @param amendments Cellar's amendments of the act, with the languages of each
+   */
+  static boolean inLanguage(List<Amendment> amendments, ActIdentifier amending, Language language) {
+    var own = amendments.stream().filter(each -> each.act().equals(amending)).toList();
     return own.isEmpty()
         || own.stream()
             .anyMatch(each -> each.languages().isEmpty() || each.languages().contains(language));

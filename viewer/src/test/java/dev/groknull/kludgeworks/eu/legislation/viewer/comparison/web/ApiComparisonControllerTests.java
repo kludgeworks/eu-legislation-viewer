@@ -37,6 +37,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.io.UnsupportedEncodingException;
@@ -153,8 +154,8 @@ class ApiComparisonControllerTests {
                   act.amended(
                       from,
                       to,
-                      TextTags.of(Outline.empty()),
-                      TextTags.of(Outline.empty()),
+                      TextTags.of(List.of(), Tagging.none()),
+                      TextTags.of(List.of(), Tagging.none()),
                       versions.language()),
                   List.of(
                       Attributed.of(
@@ -404,8 +405,8 @@ class ApiComparisonControllerTests {
                       act.amended(
                           from,
                           to,
-                          TextTags.of(Outline.empty()),
-                          TextTags.of(Outline.empty()),
+                          TextTags.of(List.of(), Tagging.none()),
+                          TextTags.of(List.of(), Tagging.none()),
                           versions.language()),
                       both.differences().stream()
                           .map(each ->
@@ -526,8 +527,8 @@ class ApiComparisonControllerTests {
                       act.amended(
                           from,
                           to,
-                          TextTags.of(Outline.empty()),
-                          TextTags.of(Outline.empty()),
+                          TextTags.of(List.of(), Tagging.none()),
+                          TextTags.of(List.of(), Tagging.none()),
                           versions.language()),
                       List.of(
                           Attributed.of(
