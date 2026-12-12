@@ -107,7 +107,7 @@ public class Comparing {
    * its tags.
    */
   static TextTags tags(Element text) {
-    return TextTags.of(Outlines.of(text).eIds(), Tagging.of(text));
+    return TextTags.of(Outlines.of(text), Tagging.of(text));
   }
 
   /** Returns the eId of the one occurrence of {@code text} that is {@code place}. */

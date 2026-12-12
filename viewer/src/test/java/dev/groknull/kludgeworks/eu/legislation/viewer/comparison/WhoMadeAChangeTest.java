@@ -87,6 +87,7 @@ class WhoMadeAChangeTest {
     var later =
         new TextTags(
             List.of(eId),
+            Set.of(eId),
             Map.of(),
             Map.of(deleter, Set.of(eId)),
             Set.of(deleter, replacer),

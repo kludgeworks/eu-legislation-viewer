@@ -15,7 +15,7 @@ import java.util.Objects;
 /**
  * The words of the catalogue's rules, as the domain's types: the parameter types of the steps
  * ({@code {act}}, {@code {acts}}, {@code {day}}, {@code {days}}, {@code {language}}, {@code
- * {place}}, {@code {state}}).
+ * {place}}, {@code {role}}, {@code {state}}).
  */
 public class CatalogueTypes {
   private static final DateTimeFormatter DAY =
@@ -74,6 +74,22 @@ public class CatalogueTypes {
   @ParameterType("[A-Z]{1,8}(?: (?:[A-Z]{1,8}|[0-9(][^ ]*))*")
   public Location location(String code) {
     return new Location(code);
+  }
+
+  /**
+   * What a change did at its place, as a noun in the words of the law. For example, "insertion" for
+   * Cellar's addition.
+   */
+  @ParameterType("insertion|deletion|repeal|replacement|amendment")
+  public Amendment.Role role(String words) {
+    return switch (words) {
+      case "insertion" -> Amendment.Role.ADDITION;
+      case "deletion" -> Amendment.Role.DELETION;
+      case "repeal" -> Amendment.Role.REPEAL;
+      case "replacement" -> Amendment.Role.REPLACEMENT;
+      case "amendment" -> Amendment.Role.AMENDMENT;
+      default -> throw new IllegalArgumentException("Not a role of the rules: " + words);
+    };
   }
 
   /** The state of an act, or of one change, on a day, in the words of the rules. */

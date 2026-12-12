@@ -24,6 +24,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -209,8 +210,8 @@ public class ComparedTextService implements ComparedTexts {
   private TextTags tags(TextId text) {
     return content
         .outlined(text)
-        .map(outlined -> TextTags.of(outlined.outline().eIds(), outlined.tags()))
-        .orElseGet(() -> TextTags.of(List.of(), Tagging.none()));
+        .map(outlined -> TextTags.of(outlined.outline(), outlined.tags()))
+        .orElseGet(() -> TextTags.of(Outline.empty(), Tagging.none()));
   }
 
   private static List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {

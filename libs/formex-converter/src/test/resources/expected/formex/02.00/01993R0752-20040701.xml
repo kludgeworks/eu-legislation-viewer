@@ -1,0 +1,1538 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<legalText xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           act="31993R0752"
+           kind="consolidated"
+           xsi:schemaLocation="https://kludgeworks.groknull.dev/ns/legal-text/1 https://kludgeworks.groknull.dev/schema/legal-text/1.0/legal-text.xsd"
+           version="2004-07-01"
+           xml:lang="en"
+           formexVersion="02.00"
+           converter="1.0.0">
+   <source celex="01993R0752-20040701">
+      <publication series="L" number="77" date="1993-03-31" page="24"/>
+   </source>
+   <lifecycle produced="2004-12-16" sequence="002.002.0">
+      <eventRef type="amendment" act="31998R1526" date="1998-07-16" label="M1">
+         <publication series="L" number="201" date="1998-07-17" page="47"/>
+         <longTitle>
+            <p>
+               <docType>
+                  <emphasis kind="uc">
+                     <t v="Commission Regulation"/>
+                  </emphasis>
+               </docType>
+               <t v=" "/>
+               <docNumber>
+                  <t v="(EC) No 1526/98"/>
+               </docNumber>
+            </p>
+            <p>
+               <t v="of "/>
+               <docDate date="1998-07-16">
+                  <t v="16 July 1998"/>
+               </docDate>
+            </p>
+            <p>
+               <docPurpose>
+                  <t v="amending Commission Regulation (EEC) No 752/93 laying down provisions for the implementation of Council Regulation (EEC) No 3911/92 on the export of cultural goods"/>
+               </docPurpose>
+            </p>
+         </longTitle>
+      </eventRef>
+      <eventRef type="amendment" act="32004R0656" date="2004-04-07" label="M2">
+         <publication series="L" number="104" date="2004-04-08" page="50"/>
+         <longTitle>
+            <p>
+               <docType>
+                  <emphasis kind="uc">
+                     <t v="Commission Regulation"/>
+                  </emphasis>
+               </docType>
+               <t v=" "/>
+               <docNumber>
+                  <t v="(EC) No 656/2004"/>
+               </docNumber>
+            </p>
+            <p>
+               <t v="of "/>
+               <docDate date="2004-04-07">
+                  <t v="7 April 2004"/>
+               </docDate>
+            </p>
+            <p>
+               <docPurpose>
+                  <t v="amending Regulation (EEC) No 752/93 laying down provisions for the implementation of Council Regulation (EEC) No 3911/92 on the export of cultural goods"/>
+               </docPurpose>
+            </p>
+         </longTitle>
+      </eventRef>
+      <eventRef type="corrigendum"
+                act="32004R0656R(01)"
+                date="2004-06-08"
+                label="C1">
+         <publication series="L" number="203" date="2004-06-08" page="14"/>
+         <longTitle>
+            <p>
+               <t v="Corrigendum to Commission Regulation (EC) No 656/2004 of "/>
+               <date date="2004-04-07">
+                  <t v="7 April 2004"/>
+               </date>
+               <t v=" amending Regulation (EEC) No 752/93 laying down provisions for the implementation of Council Regulation (EEC) No 3911/92 on the export of cultural goods"/>
+            </p>
+            <p>
+               <t v="("/>
+               <ref kind="oj" series="L" number="104" date="2004-04-08">
+                  <t v="Official Journal of the European Union L 104 of 8 April 2004"/>
+               </ref>
+               <t v=")"/>
+            </p>
+         </longTitle>
+      </eventRef>
+   </lifecycle>
+   <preface>
+      <longTitle>
+         <p>
+            <docType>
+               <emphasis kind="uc">
+                  <t v="Commission Regulation"/>
+               </emphasis>
+            </docType>
+            <t v=" "/>
+            <docNumber>
+               <t v="(EEC) No 752/93"/>
+            </docNumber>
+         </p>
+         <p>
+            <t v="of "/>
+            <docDate date="1993-03-30">
+               <t v="30 March 1993"/>
+            </docDate>
+         </p>
+         <p>
+            <docPurpose>
+               <t v="laying down provisions for the implementation of Council Regulation (EEC) No 3911/92 on the export of cultural goods"/>
+            </docPurpose>
+         </p>
+      </longTitle>
+   </preface>
+   <preamble eId="pbl_1">
+      <formula name="actingEntity">
+         <p>
+            <t v="THE COMMISSION OF THE EUROPEAN COMMUNITIES,"/>
+         </p>
+      </formula>
+      <citations>
+         <occurrence eId="pbl_1/cit_1" kind="citation">
+            <p>
+               <t v="Having regard to the Treaty establishing the European Economic Community,"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/cit_2" kind="citation">
+            <p>
+               <t v="Having regard to Council Regulation (EEC) No 3911/92 of "/>
+               <date date="1992-12-09">
+                  <t v="9 December 1992"/>
+               </date>
+               <footnoteRef href="#note_1" marker="1"/>
+               <t v=" on the export of cultural goods, and in particular Article 7 thereof,"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/cit_3" kind="citation">
+            <p>
+               <t v="After consulting the Advisory Committee on Cultural Goods,"/>
+            </p>
+         </occurrence>
+      </citations>
+      <recitals>
+         <occurrence eId="pbl_1/rct_1" kind="recital">
+            <p>
+               <t v="Whereas it is necessary to adopt provisions for the implementation of Regulation (EEC) No 3911/92, which provides, "/>
+               <emphasis kind="i">
+                  <t v="inter alia,"/>
+               </emphasis>
+               <t v=" for the establishment of an export licensing system for certain categories of cultural goods defined in the Annex to that Regulation;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_2" kind="recital">
+            <p>
+               <t v="Whereas in order to ensure that the export licences provided for by the said Regulation are uniform it is necessary to lay down rules governing the drawing up, issuing and use of the form; whereas to that end a specimen licence should be drawn up;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_3" kind="recital">
+            <p>
+               <t v="Whereas export licences must be made out in one of the official languages of the Community,"/>
+            </p>
+         </occurrence>
+      </recitals>
+      <formula name="enactingFormula">
+         <p>
+            <t v="HAS ADOPTED THIS REGULATION:"/>
+         </p>
+      </formula>
+   </preamble>
+   <body>
+      <occurrence eId="sct_I" kind="division" rank="1">
+         <num>
+            <t v="SECTION I"/>
+         </num>
+         <subheading>
+            <t v="Form of licence"/>
+         </subheading>
+         <occurrence eId="art_1" kind="article" rank="2">
+            <tag amendingAct="31998R1526"
+                 modification="replaced"
+                 location="AR:1;PT:1"
+                 tagId="O001001M001000"/>
+            <num>
+               <t v="Article 1"/>
+            </num>
+            <occurrence eId="art_1/par_1" kind="paragraph">
+               <num>
+                  <t v="1."/>
+               </num>
+               <p>
+                  <t v="There shall be three types of licences for the export of cultural goods which shall be issued and used in accordance with Council Regulation (EEC) No 3911/92, hereinafter called the "/>
+                  <quote startQuote="‘" endQuote="’">
+                     <t v="Basic Regulation"/>
+                  </quote>
+                  <t v=", and with this implementing Regulation:"/>
+               </p>
+               <list kind="dash">
+                  <occurrence eId="art_1/par_1/idt_1" kind="indent">
+                     <p>
+                        <t v="the standard licence,"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_1/par_1/idt_2" kind="indent">
+                     <p>
+                        <t v="the specific open licence,"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_1/par_1/idt_3" kind="indent">
+                     <p>
+                        <t v="the general open licence."/>
+                     </p>
+                  </occurrence>
+               </list>
+            </occurrence>
+            <occurrence eId="art_1/par_2" kind="paragraph">
+               <num>
+                  <t v="2."/>
+               </num>
+               <p>
+                  <t v="The use of export licences shall in no way affect obligations connected with export formalities or related documents."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_1/par_3" kind="paragraph">
+               <tag amendingAct="31998R1526"
+                    modification="inserted"
+                    location="AR:1;PT:2"
+                    tagId="O001001M002000"/>
+               <num>
+                  <t v="3."/>
+               </num>
+               <p>
+                  <t v="Export licence forms shall be provided on request by the competent authority or authorities referred to in Article 2 (2) of the basic Regulation."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <deleted>
+            <tag amendingAct="31998R1526"
+                 modification="deleted"
+                 location="AR:1;PT:2"
+                 tagId="O001001M003000"/>
+            <occurrence eId="art_2" kind="article" rank="2">
+               <num>
+                  <t v="Article 2"/>
+               </num>
+               <p>
+                  <t v="Export licence forms shall be provided on request by the competent authority or authorities referred to in Article 2 (2) of the basic Regulation."/>
+               </p>
+            </occurrence>
+         </deleted>
+         <occurrence eId="art_2" kind="article" rank="2">
+            <tag amendingAct="31998R1526"
+                 modification="inserted"
+                 location="AR:1;PT:3"
+                 tagId="O001001M004000"/>
+            <num>
+               <t v="Article 2"/>
+            </num>
+            <occurrence eId="art_2/par_1" kind="paragraph">
+               <num>
+                  <t v="1."/>
+               </num>
+               <p>
+                  <t v="A standard licence shall normally be used for each export subject to the Basic Regulation. However each individual Member State concerned may decide whether or not it wishes to issue any specific or general open licences which may be used instead if the specific conditions relating to them are fulfilled as set out in Articles 10 and 13."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_2/par_2" kind="paragraph">
+               <num>
+                  <t v="2."/>
+               </num>
+               <p>
+                  <t v="A specific open licence shall cover the repeated temporary export of a specific cultural good by a particular person or organisation as set out in Article 10."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_2/par_3" kind="paragraph">
+               <num>
+                  <t v="3."/>
+               </num>
+               <p>
+                  <t v="A general open licence shall cover any temporary export of any of those cultural goods that form part of the permanent collection of a museum or other institution, as set out in Article 13."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_2/par_4" kind="paragraph">
+               <num>
+                  <t v="4."/>
+               </num>
+               <p>
+                  <t v="A Member State may revoke any specific or general open licence at any time if the conditions under which it was issued are no longer met. It shall inform the Commission immediately if the licence issued is not recovered and could be used irregularly. The Commission shall immediately inform the other Member States."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_2/par_5" kind="paragraph">
+               <num>
+                  <t v="5."/>
+               </num>
+               <p>
+                  <t v="Member States may introduce whatever reasonable measures they deem necessary in their national territory to monitor the use of their own open licences."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <deleted>
+            <tag amendingAct="31998R1526"
+                 modification="deleted"
+                 location="AR:1;PT:4"
+                 tagId="O001001M005000"/>
+            <occurrence eId="art_3" kind="article" rank="2">
+               <num>
+                  <t v="Article 3"/>
+               </num>
+               <occurrence eId="art_3/par_1" kind="paragraph">
+                  <num>
+                     <t v="1."/>
+                  </num>
+                  <p>
+                     <t v="The form shall be printed on white paper without mechanical pulp, dressed for writing purposes and weighing not less than 55 grams per square metre."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_3/par_2" kind="paragraph">
+                  <num>
+                     <t v="2."/>
+                  </num>
+                  <p>
+                     <t v="Forms shall measure 210 × 297 mm."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_3/par_3" kind="paragraph">
+                  <num>
+                     <t v="3."/>
+                  </num>
+                  <p>
+                     <t v="Forms shall be printed and filled out in an official language of the Communities designated by the competent authorities of the issuing Member State. The competent authorities of the Member State in which the form is presented may ask for it to be translated into the language, or one of the official languages, of that Member State. In this case, the translation costs shall be met by the licence holder."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_3/par_4" kind="paragraph">
+                  <num>
+                     <t v="4."/>
+                  </num>
+                  <p>
+                     <t v="Member States shall be responsible:"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="art_3/par_4/idt_1" kind="indent">
+                        <p>
+                           <t v="for having the forms printed, bearing the printer's name and address or identifying mark,"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="art_3/par_4/idt_2" kind="indent">
+                        <p>
+                           <t v="for taking any measure necessary in order to avoid the forging of forms. The means of identification adopted by Member States for this purpose shall be notified to the Commission, for communication to the competent authorities of the other Member States."/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="art_3/par_5" kind="paragraph">
+                  <num>
+                     <t v="5."/>
+                  </num>
+                  <p>
+                     <t v="Forms shall preferably be filled in by mechanical or electronic means. However, the application may be filled in legibly by hand; in the latter case it shall be written in ink and in block capitals. Whatever the process used, forms shall not contain erasures, overwritten words or other alterations."/>
+                  </p>
+               </occurrence>
+            </occurrence>
+         </deleted>
+      </occurrence>
+      <occurrence eId="sct_II" kind="division" rank="1">
+         <num>
+            <changed amendingAct="31998R1526"
+                     modification="replaced"
+                     location="AR:1;PT:4"
+                     tagId="O001001M006000">
+               <t v="SECTION II"/>
+            </changed>
+         </num>
+         <subheading>
+            <changed amendingAct="31998R1526"
+                     modification="replaced"
+                     location="AR:1;PT:4"
+                     tagId="O001001M006000">
+               <t v="The standard licence"/>
+            </changed>
+         </subheading>
+         <occurrence eId="art_3" kind="article" rank="2">
+            <tag amendingAct="31998R1526"
+                 modification="inserted"
+                 location="AR:1;PT:4"
+                 tagId="O001001M007000"/>
+            <num>
+               <t v="Article 3"/>
+            </num>
+            <occurrence eId="art_3/par_1" kind="paragraph">
+               <num>
+                  <t v="1."/>
+               </num>
+               <p>
+                  <changed amendingAct="31998R1526"
+                           modification="inserted"
+                           location="AR:1;PT:5"
+                           tagId="O001001M008000">
+                     <t v="Standard licences shall be issued on the form, a model of which is in Annex I. "/>
+                  </changed>
+                  <t v="The form shall be printed on white paper without mechanical pulp, dressed for writing purposes and weighing not less than 55 grams per square metre."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_3/par_2" kind="paragraph">
+               <num>
+                  <t v="2."/>
+               </num>
+               <p>
+                  <t v="Forms shall measure 210 × 297 mm."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_3/par_3" kind="paragraph">
+               <num>
+                  <changed amendingAct="32004R0656"
+                           modification="replaced"
+                           location="AR:1;PT:1"
+                           tagId="O002001M001000">
+                     <t v="3."/>
+                  </changed>
+               </num>
+               <p>
+                  <changed amendingAct="32004R0656"
+                           modification="replaced"
+                           location="AR:1;PT:1"
+                           tagId="O002001M001000">
+                     <t v="Forms shall be produced in printed or electronic form and filled out in an official language of the Communities designated by the competent authorities of the issuing Member State. "/>
+                  </changed>
+                  <t v=" The competent authorities of the Member State in which the form is presented may ask for it to be translated into the language, or one of the official languages, of that Member State. In this case, the translation costs shall be met by the licence holder."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_3/par_4" kind="paragraph">
+               <num>
+                  <t v="4."/>
+               </num>
+               <p>
+                  <t v="Member States shall be responsible:"/>
+               </p>
+               <list kind="dash">
+                  <occurrence eId="art_3/par_4/idt_1" kind="indent">
+                     <p>
+                        <t v="for having the forms printed, bearing the printer's name and address or identifying mark,"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_3/par_4/idt_2" kind="indent">
+                     <p>
+                        <t v="for taking any measure necessary in order to avoid the forging of forms. The means of identification adopted by Member States for this purpose shall be notified to the Commission, for communication to the competent authorities of the other Member States."/>
+                     </p>
+                  </occurrence>
+               </list>
+            </occurrence>
+            <occurrence eId="art_3/par_5" kind="paragraph">
+               <num>
+                  <t v="5."/>
+               </num>
+               <p>
+                  <t v="Forms shall preferably be filled in by mechanical or electronic means. However, the application may be filled in legibly by hand; in the latter case it shall be written in ink and in block capitals. Whatever the process used, forms shall not contain erasures, overwritten words or other alterations."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_4" kind="article" rank="2">
+            <num>
+               <t v="Article 4"/>
+            </num>
+            <occurrence eId="art_4/par_1" kind="paragraph">
+               <num>
+                  <t v="1."/>
+               </num>
+               <p>
+                  <t v="Without prejudice to paragraph 3, a separate export licence shall be issued for each consignment of cultural goods."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_4/par_2" kind="paragraph">
+               <num>
+                  <t v="2."/>
+               </num>
+               <p>
+                  <t v="For the purposes of paragraph 1 a consignment shall mean either a single cultural object of a number of cultural objects."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_4/par_3" kind="paragraph">
+               <num>
+                  <t v="3."/>
+               </num>
+               <p>
+                  <t v="Where a consignment comprises of a number of cultural objects, it is for the competent authorities to determine whether one or several export licences should be issued for the consignment in question."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_5" kind="article" rank="2">
+            <num>
+               <t v="Article 5"/>
+            </num>
+            <p>
+               <t v="The form shall comprise three sheets:"/>
+            </p>
+            <list kind="dash">
+               <occurrence eId="art_5/idt_1" kind="indent">
+                  <p>
+                     <t v="one sheet, marked as No 1, which shall constitute the application,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_5/idt_2" kind="indent">
+                  <p>
+                     <t v="one sheet, marked as No 2, for the holder,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_5/idt_3" kind="indent">
+                  <p>
+                     <t v="one sheet, marked as No 3, which shall be returned to the issuing authority."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="art_6" kind="article" rank="2">
+            <num>
+               <t v="Article 6"/>
+            </num>
+            <occurrence eId="art_6/par_1" kind="paragraph">
+               <num>
+                  <changed amendingAct="32004R0656"
+                           modification="replaced"
+                           location="AR:1;PT:2"
+                           tagId="O002001M002000">
+                     <t v="1."/>
+                  </changed>
+               </num>
+               <p>
+                  <changed amendingAct="32004R0656"
+                           modification="replaced"
+                           location="AR:1;PT:2"
+                           tagId="O002001M002000">
+                     <t v="The applicant shall complete boxes 1, 3, 6 to 21, 24 and, if necessary, 25 of the application and the other sheets except where pre-printing of the box or boxes is authorised. "/>
+                  </changed>
+                  <t v=" However, Member States may provide that only the application need be completed."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_6/par_2" kind="paragraph">
+               <num>
+                  <t v="2."/>
+               </num>
+               <p>
+                  <t v="The application shall be accompanied by:"/>
+               </p>
+               <list kind="dash">
+                  <occurrence eId="art_6/par_2/idt_1" kind="indent">
+                     <p>
+                        <t v="documentation providing all relevant information on the cultural object(s) and its (their) legal status at the time when the application is made, by means of any supporting documents (invoices, expert appraisals etc). where appropriate,"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_6/par_2/idt_2" kind="indent">
+                     <p>
+                        <t v="a duly authenticated photograph or, where appropriate and at the discretion of the competent authorities, photographs in black and white or in colour (measuring at least 8 cm by 12 cm) of the cultural goods in question."/>
+                     </p>
+                     <p>
+                        <t v="This requirement may be replaced, where appropriate and at the discretion of the competent authorities, by a detailed list of the cultural goods."/>
+                     </p>
+                  </occurrence>
+               </list>
+            </occurrence>
+            <occurrence eId="art_6/par_3" kind="paragraph">
+               <num>
+                  <t v="3."/>
+               </num>
+               <p>
+                  <t v="The competent authorities may require, for the purposes of issuing an export licence, the physical presentation of the cultural goods to be exported."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_6/par_4" kind="paragraph">
+               <num>
+                  <t v="4."/>
+               </num>
+               <p>
+                  <t v="Any costs incurred by the application of paragraphs 2 and 3 shall be met by the applicant requesting the export licence."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_6/par_5" kind="paragraph">
+               <num>
+                  <t v="5."/>
+               </num>
+               <p>
+                  <t v="In order that an export licence may be granted, the duly completed form shall be presented to the competent authorities designated by the Member States pursuant to Article 2 (2) of the basic Regulation. When the authority has granted the export licence, copy 1 shall be kept by that authority and the remaining copies shall be returned to the holder of the export licence or to his authorized representative."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_7" kind="article" rank="2">
+            <num>
+               <t v="Article 7"/>
+            </num>
+            <p>
+               <t v="The following shall be presented in support of the export declaration:"/>
+            </p>
+            <list kind="dash">
+               <occurrence eId="art_7/idt_1" kind="indent">
+                  <p>
+                     <t v="the sheet for the holder,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_7/idt_2" kind="indent">
+                  <p>
+                     <t v="the sheet to be returned to the issuing authority."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="art_8" kind="article" rank="2">
+            <num>
+               <t v="Article 8"/>
+            </num>
+            <occurrence eId="art_8/par_1" kind="paragraph">
+               <num>
+                  <changed amendingAct="32004R0656"
+                           modification="replaced"
+                           location="AR:1;PT:3;PT:a"
+                           tagId="O002001M003000">
+                     <t v="1."/>
+                  </changed>
+               </num>
+               <occurrence eId="art_8/par_1/sub_1" kind="subparagraph">
+                  <tag amendingAct="32004R0656"
+                       modification="replaced"
+                       location="AR:1;PT:3;PT:a"
+                       tagId="O002001M003000"/>
+                  <p>
+                     <t v="The customs office responsible for handling the export declaration shall ensure that the entries on the export declaration or, if applicable, the ATA carnet, correspond to the entries on the export licence and that a reference to the export licence is entered in box 44 of the export declaration or on the counterfoil of the ATA carnet."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_8/par_1/sub_2" kind="subparagraph">
+                  <p>
+                     <t v="It shall take suitable measures for identification purposes. The measures may consist in the affixation of a seal or stamp of the customs office. The export licence form, a copy of which is attached to sheet 3 of the single administrative document, shall be returned to the issuing authority."/>
+                  </p>
+               </occurrence>
+            </occurrence>
+            <occurrence eId="art_8/par_2" kind="paragraph">
+               <tag amendingAct="32004R0656"
+                    modification="replaced"
+                    location="AR:1;PT:3;PT:b"
+                    tagId="O002001M004000"/>
+               <num>
+                  <t v="2."/>
+               </num>
+               <p>
+                  <t v="After completing box 23 in copies 2 and 3, the customs office authorised to accept the export declaration shall return to the declarant or to his/her authorised representative the sheet intended for the holder."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_8/par_3" kind="paragraph">
+               <num>
+                  <t v="3."/>
+               </num>
+               <p>
+                  <t v="The authorization form, which shall be returned to the issuing authority, must accompany the consignment to the customs office at the point of exit from the Community. "/>
+                  <changed amendingAct="32004R0656"
+                           modification="replaced"
+                           location="AR:1;PT:3;PT:c"
+                           tagId="O002001M005000">
+                     <t v="The customs office shall affix its stamp to box 26 of the form and return it to the issuing authority."/>
+                  </changed>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_9" kind="article" rank="2">
+            <num>
+               <t v="Article 9"/>
+            </num>
+            <occurrence eId="art_9/par_1" kind="paragraph">
+               <num>
+                  <t v="1."/>
+               </num>
+               <p>
+                  <t v="The period of validity of export licences shall not exceed twelve months from the date of issue."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_9/par_2" kind="paragraph">
+               <num>
+                  <t v="2."/>
+               </num>
+               <p>
+                  <t v="In the case of an application for temporary exportation, the competent authorities may specify the time limit within which the cultural goods must be reimported into the issuing Member State."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_9/par_3" kind="paragraph">
+               <num>
+                  <t v="3."/>
+               </num>
+               <p>
+                  <t v="Where an export licence expires without having been used, the holder shall immediately return to the issuing authority the sheets in his possession."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <deleted>
+            <tag amendingAct="31998R1526"
+                 modification="deleted"
+                 location="AR:1;PT:6"
+                 tagId="O001001M009000"/>
+            <occurrence eId="art_10" kind="article" rank="2">
+               <num>
+                  <t v="Article 10"/>
+               </num>
+               <p>
+                  <t v="The provisions of Title IX of Commission Regulation (EEC) No 1214/92"/>
+                  <footnoteRef href="#note_2" marker="2"/>
+                  <t v=" and Article 22 (6) of Appendix I to the Convention on a common transit procedure concluded on "/>
+                  <date date="1987-05-20">
+                     <t v="20 May 1987"/>
+                  </date>
+                  <footnoteRef href="#note_3" marker="2"/>
+                  <t v=" between the Community and the EFTA countries shall apply when goods covered by this Regulation pass through the territory of an EFTA country in the course of their movement within the Community."/>
+               </p>
+            </occurrence>
+         </deleted>
+      </occurrence>
+      <occurrence eId="sct_III" kind="division" rank="1">
+         <tag amendingAct="31998R1526"
+              modification="inserted"
+              location="AR:1;PT:6"
+              tagId="O001001M010000"/>
+         <num>
+            <t v="SECTION III"/>
+         </num>
+         <subheading>
+            <t v="Open licences"/>
+         </subheading>
+         <occurrence eId="sct_III/cpt_1" kind="division" rank="2">
+            <num>
+               <t v="CHAPTER 1"/>
+            </num>
+            <subheading>
+               <t v="Specific open licences"/>
+            </subheading>
+            <occurrence eId="art_10" kind="article" rank="3">
+               <num>
+                  <t v="Article 10"/>
+               </num>
+               <occurrence eId="art_10/par_1" kind="paragraph">
+                  <num>
+                     <t v="1."/>
+                  </num>
+                  <p>
+                     <t v="Specific open licences may be issued for a specific cultural good which is liable to be temporarily exported from the Community on a regular basis for use and/or exhibition in a third country. The cultural good must be owned by, or be in the legitimate possession of, the particular person or organisation that uses and or exhibits the good."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_10/par_2" kind="paragraph">
+                  <num>
+                     <t v="2."/>
+                  </num>
+                  <p>
+                     <t v="A licence may only be issued provided the authorities are convinced that the person or organisation concerned offers all the guarantees considered necessary for the good to be returned in good condition to the Community and that the good can be so described or marked that there will be no doubt at the moment of temporary export that the good being exported is that described in the specific open licence."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_10/par_3" kind="paragraph">
+                  <num>
+                     <t v="3."/>
+                  </num>
+                  <p>
+                     <t v="A licence may not be valid for a period that exceeds five years."/>
+                  </p>
+               </occurrence>
+            </occurrence>
+            <occurrence eId="art_11" kind="article" rank="3">
+               <num>
+                  <t v="Article 11"/>
+               </num>
+               <occurrence eId="art_11/unp_1" kind="paragraph">
+                  <p>
+                     <t v="The licence shall be presented in support of a written export declaration or be available in other cases for production with the cultural goods for examination upon request."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_11/unp_2" kind="paragraph">
+                  <p>
+                     <t v="The competent authorities of the Member State in which the licence is presented may ask for it to be translated into the language, or one of the official languages, of that Member State. In this case, the translation costs shall be met by the licence holder."/>
+                  </p>
+               </occurrence>
+            </occurrence>
+            <occurrence eId="art_12" kind="article" rank="3">
+               <num>
+                  <t v="Article 12"/>
+               </num>
+               <occurrence eId="art_12/par_1" kind="paragraph">
+                  <num>
+                     <t v="1."/>
+                  </num>
+                  <p>
+                     <t v="The customs office authorised to accept the export declaration shall ensure that the goods presented are those described on the export licence and that a reference is made to that licence in box 44 of the export declaration if a written declaration is required."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_12/par_2" kind="paragraph">
+                  <num>
+                     <t v="2."/>
+                  </num>
+                  <p>
+                     <t v="If a written declaration is required then the licence must be attached to copy 3 of the single administrative document and accompany the good to the customs office at the point of exit from the customs territory of the Community. Where copy 3 of the single administrative document is made available to the exporter or his representative, the licence shall also be made available to him for use on a subsequent occasion."/>
+                  </p>
+               </occurrence>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="sct_III/cpt_2" kind="division" rank="2">
+            <num>
+               <t v="CHAPTER 2"/>
+            </num>
+            <subheading>
+               <t v="General open licences"/>
+            </subheading>
+            <occurrence eId="art_13" kind="article" rank="3">
+               <num>
+                  <t v="Article 13"/>
+               </num>
+               <occurrence eId="art_13/par_1" kind="paragraph">
+                  <num>
+                     <t v="1."/>
+                  </num>
+                  <p>
+                     <t v="General open licences may be issued to museums or other institutions to cover the temporary export of any of the goods that belong to their permanent collection that are liable to be temporarily exported from the Community on a regular basis for exhibition in a third country."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_13/par_2" kind="paragraph">
+                  <num>
+                     <t v="2."/>
+                  </num>
+                  <p>
+                     <t v="A licence may only be issued if the authorities are convinced that the institution offers all the guarantees considered necessary for the good to be returned in good condition to the Community. The licence may be used to cover any combination of goods in the permanent collection at any one occasion of temporary export. It can be used to cover a series of different combinations of goods either consecutively or concurrently."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_13/par_3" kind="paragraph">
+                  <num>
+                     <t v="3."/>
+                  </num>
+                  <p>
+                     <t v="A licence may not be valid for a period that exceeds five years."/>
+                  </p>
+               </occurrence>
+            </occurrence>
+            <occurrence eId="art_14" kind="article" rank="3">
+               <num>
+                  <t v="Article 14"/>
+               </num>
+               <occurrence eId="art_14/unp_1" kind="paragraph">
+                  <p>
+                     <t v="The licence shall be presented in support of the export declaration."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_14/unp_2" kind="paragraph">
+                  <p>
+                     <t v="The competent authorities of the Member State in which the licence is presented may ask for it to be translated into the language, or one of the official languages, of that Member State. In this case, the translation costs shall be met by the licence holder."/>
+                  </p>
+               </occurrence>
+            </occurrence>
+            <occurrence eId="art_15" kind="article" rank="3">
+               <num>
+                  <t v="Article 15"/>
+               </num>
+               <occurrence eId="art_15/par_1" kind="paragraph">
+                  <num>
+                     <t v="1."/>
+                  </num>
+                  <p>
+                     <t v="The customs office authorised to accept the export declaration shall ensure that the licence is presented together with a list of the goods being exported and which are also described in the export declaration. The list shall be on the headed paper of the institution and each page shall be signed by one of the persons from the institution and named on the licence. Each page shall also be stamped with the stamp of the institution as placed on the licence. A reference to the licence must be made in box 44 of the export declaration."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_15/par_2" kind="paragraph">
+                  <num>
+                     <t v="2."/>
+                  </num>
+                  <p>
+                     <t v="The licence shall be attached to copy 3 of the single administrative document and must accompany the consignment to the customs office at the point of exit from the customs territory of the Community. Where copy 3 of the single administrative document is made available to the exporter or his representative the licence shall also be made available to him for use on a subsequent occasion."/>
+                  </p>
+               </occurrence>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="sct_III/cpt_3" kind="division" rank="2">
+            <num>
+               <t v="CHAPTER 3"/>
+            </num>
+            <subheading>
+               <t v="Forms for the licences"/>
+            </subheading>
+            <occurrence eId="art_16" kind="article" rank="3">
+               <num>
+                  <t v="Article 16"/>
+               </num>
+               <occurrence eId="art_16/par_1" kind="paragraph">
+                  <num>
+                     <t v="1."/>
+                  </num>
+                  <p>
+                     <t v="Specific open licences shall be issued on the form, a model of which is in Annex II."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_16/par_2" kind="paragraph">
+                  <num>
+                     <t v="2."/>
+                  </num>
+                  <p>
+                     <t v="General open licences shall be issued on the form a model of which is in Annex III."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_16/par_3" kind="paragraph">
+                  <tag amendingAct="32004R0656"
+                       modification="replaced"
+                       location="AR:1;PT:4"
+                       tagId="O002001M006000"/>
+                  <num>
+                     <t v="3."/>
+                  </num>
+                  <p>
+                     <t v="The licence form shall be produced in printed or electronic form in one or more of the official languages of the Community."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_16/par_4" kind="paragraph">
+                  <num>
+                     <t v="4."/>
+                  </num>
+                  <p>
+                     <t v="The licence shall measure 210 × 297 mm. A tolerance of up to minus 5 mm or plus 8 mm in the length shall be allowed. The paper used shall be white, free of mechanical pulp, dressed for writing purposes and weigh at least 55 g/m"/>
+                     <emphasis kind="sup">
+                        <t v="2"/>
+                     </emphasis>
+                     <t v=". It shall have a printed guilloche pattern background in light blue such as to reveal any falsification by mechanical or chemical means."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_16/par_5" kind="paragraph">
+                  <num>
+                     <t v="5."/>
+                  </num>
+                  <occurrence eId="art_16/par_5/sub_1" kind="subparagraph">
+                     <p>
+                        <t v="The second sheet of the licence, which shall not have a guilloche pattern background, is for the exporter's own use or records only."/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_16/par_5/sub_2" kind="subparagraph">
+                     <p>
+                        <t v="The application form to be used shall be prescribed by the Member State concerned."/>
+                     </p>
+                  </occurrence>
+               </occurrence>
+               <occurrence eId="art_16/par_6" kind="paragraph">
+                  <num>
+                     <t v="6."/>
+                  </num>
+                  <p>
+                     <t v="Member States may reserve the right to print the licence forms or may have them printed by approved printers. In the latter case, each must bear a reference to such approval. Each form must bear the name and address of the printer or a mark by which the printer can be identified. It shall also bear a serial number, either printed or stamped, by which it can be identified."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_16/par_7" kind="paragraph">
+                  <num>
+                     <t v="7."/>
+                  </num>
+                  <p>
+                     <t v="Member States shall be responsible for taking any measure necessary in order to avoid the forging of licences. The means of identification adopted by Member States for this purpose shall be notified to the Commission, for communication to the competent authorities of the other Member States."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_16/par_8" kind="paragraph">
+                  <num>
+                     <t v="8."/>
+                  </num>
+                  <p>
+                     <t v="Licences shall be made out by mechanical or electronic means. In exceptional circumstances they may be made out by black ball point pen in block capitals. They shall not contain erasures, overwritten words or other alterations."/>
+                  </p>
+               </occurrence>
+            </occurrence>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="sct_IV" kind="division" rank="1">
+         <num>
+            <changed amendingAct="31998R1526"
+                     modification="inserted"
+                     location="AR:1;PT:7"
+                     tagId="O001001M011000">
+               <t v="SECTION IV"/>
+            </changed>
+         </num>
+         <subheading>
+            <changed amendingAct="31998R1526"
+                     modification="inserted"
+                     location="AR:1;PT:7"
+                     tagId="O001001M011000">
+               <t v="General provisions"/>
+            </changed>
+         </subheading>
+         <occurrence eId="art_17" kind="article" rank="2">
+            <num>
+               <t v="Article"/>
+               <changed amendingAct="31998R1526"
+                        modification="replaced"
+                        location="AR:1;PT:6"
+                        tagId="O001001M012000">
+                  <t v=" 17"/>
+               </changed>
+            </num>
+            <p>
+               <t v="This Regulation shall enter into force on "/>
+               <date date="1993-04-01">
+                  <t v="1 April 1993"/>
+               </date>
+               <t v="."/>
+            </p>
+         </occurrence>
+      </occurrence>
+   </body>
+   <conclusions>
+      <p>
+         <t v="This Regulation shall be binding in its entirety and directly applicable in all Member States."/>
+      </p>
+   </conclusions>
+   <annexes>
+      <occurrence eId="anx_I" kind="annex" eurlexAnchor="1" rank="1">
+         <tag amendingAct="32004R0656"
+              modification="replaced"
+              location="AR:1;PT:5 .AND. AX:0"
+              tagId="O002001M007000"/>
+         <num>
+            <t v="ANNEX I"/>
+         </num>
+         <subheading>
+            <t v="MODEL STANDARD EXPORT LICENCE FORM"/>
+         </subheading>
+         <occurrence eId="anx_I/level_1" kind="level" depth="1">
+            <figure src="L_2004104EN.01005301.tif"/>
+            <figure src="L_2004104EN.01005401.tif"/>
+         </occurrence>
+         <occurrence eId="anx_I/level_2" kind="level" depth="1">
+            <figure src="L_2004203EN.01001501.tif" content="form">
+               <tag amendingAct="32004R0656R(01)"
+                    modification="replaced"
+                    location="TO"
+                    tagId="O002002M001000"/>
+               <description>
+                  <p>
+                     <t v="2 HOLDER’S SHEET"/>
+                  </p>
+                  <p>
+                     <t v="EUROPEAN COMMUNITYCULTURAL GOODS"/>
+                  </p>
+                  <p>
+                     <t v="1 Applicant (name and address)"/>
+                  </p>
+                  <p>
+                     <t v="2 Export licence No"/>
+                  </p>
+                  <p>
+                     <t v="Valid until"/>
+                  </p>
+                  <p>
+                     <t v="3 Consignee (address and country of destination)"/>
+                  </p>
+                  <p>
+                     <t v="4 PERMANENT TEMPORARY Date for reimportation"/>
+                  </p>
+                  <p>
+                     <t v="6 Applicant’s representative (name and address)"/>
+                  </p>
+                  <p>
+                     <t v="5 Issuing authority (name, address and Member State)"/>
+                  </p>
+                  <p>
+                     <t v="7 Owner of the object(s) (name and address)"/>
+                  </p>
+                  <p>
+                     <t v="8 Description in terms of the Annex to Regulation (EEC) No 3911/92 Category(ies) of the cultural good(s)"/>
+                  </p>
+                  <p>
+                     <t v="9 Description of the cultural good(s)"/>
+                  </p>
+                  <p>
+                     <t v="10 CN code"/>
+                  </p>
+                  <p>
+                     <t v="11 Number/quantity"/>
+                  </p>
+                  <p>
+                     <t v="12 Value in national currency"/>
+                  </p>
+                  <p>
+                     <t v="(If this space is insufficient you may continue on one or more supplementary pages which should be copied in triplicate and should contain the information in boxes 9 to 20)"/>
+                  </p>
+                  <p>
+                     <t v="13 Purpose of export of the cultural good(s)/reason for which the licence is requested"/>
+                  </p>
+                  <p>
+                     <t v="Criteria to be used for identification"/>
+                  </p>
+                  <p>
+                     <t v="14 Title or subject"/>
+                  </p>
+                  <p>
+                     <t v="15 Measurements"/>
+                  </p>
+                  <p>
+                     <t v="16 Dating"/>
+                  </p>
+                  <p>
+                     <t v="17 Other characteristics"/>
+                  </p>
+                  <p>
+                     <t v="18 Documents submitted/specific indications relating to identification Photograph (in colour) Bibliography List Catalogue Identification marks Proof of value"/>
+                  </p>
+                  <p>
+                     <t v="19 Artist, period, workshop and/or style"/>
+                  </p>
+                  <p>
+                     <t v="20 Medium or technique"/>
+                  </p>
+                  <p>
+                     <t v="23 FOR COMPLETION BY CUSTOMS OFFICE OF EXPORT Signature and stamp Customs office Member State Export Declaration No of"/>
+                  </p>
+                  <p>
+                     <t v="22 Signature and stamp of issuing authority Place and date"/>
+                  </p>
+               </description>
+            </figure>
+            <figure src="L_2004104EN.01005601.tif"/>
+         </occurrence>
+         <occurrence eId="anx_I/level_3" kind="level" depth="1">
+            <figure src="L_2004203EN.01001601.tif" content="form">
+               <tag amendingAct="32004R0656R(01)"
+                    modification="replaced"
+                    location="TO"
+                    tagId="O002002M002000"/>
+               <description>
+                  <p>
+                     <t v="3 SHEET TO RETURN TO ISSUING AUTHORITY"/>
+                  </p>
+                  <p>
+                     <t v="EUROPEAN COMMUNITYCULTURAL GOODS"/>
+                  </p>
+                  <p>
+                     <t v="1 Applicant (name and address)"/>
+                  </p>
+                  <p>
+                     <t v="2 Export licence No"/>
+                  </p>
+                  <p>
+                     <t v="Valid until"/>
+                  </p>
+                  <p>
+                     <t v="3 Consignee (address and country of destination)"/>
+                  </p>
+                  <p>
+                     <t v="4 PERMANENT TEMPORARY Date for reimportation"/>
+                  </p>
+                  <p>
+                     <t v="6 Applicant’s representative (name and address)"/>
+                  </p>
+                  <p>
+                     <t v="5 Issuing authority (name, address and Member State)"/>
+                  </p>
+                  <p>
+                     <t v="7 Owner of the object(s) (name and address)"/>
+                  </p>
+                  <p>
+                     <t v="8 Description in terms of the Annex to Regulation (EEC) No 3911/92 Category(ies) of the cultural good(s)"/>
+                  </p>
+                  <p>
+                     <t v="9 Description of the cultural good(s)"/>
+                  </p>
+                  <p>
+                     <t v="10 CN code"/>
+                  </p>
+                  <p>
+                     <t v="11 Number/quantity"/>
+                  </p>
+                  <p>
+                     <t v="12 Value in national currency"/>
+                  </p>
+                  <p>
+                     <t v="(If this space is insufficient you may continue on one or more supplementary pages which should be copied in triplicate and should contain the information in boxes 9 to 20)"/>
+                  </p>
+                  <p>
+                     <t v="13 Purpose of export of the cultural good(s)/reason for which the licence is requested"/>
+                  </p>
+                  <p>
+                     <t v="Criteria to be used for identification"/>
+                  </p>
+                  <p>
+                     <t v="14 Title or subject"/>
+                  </p>
+                  <p>
+                     <t v="15 Measurements"/>
+                  </p>
+                  <p>
+                     <t v="16 Dating"/>
+                  </p>
+                  <p>
+                     <t v="17 Other characteristics"/>
+                  </p>
+                  <p>
+                     <t v="18 Documents submitted/specific indications relating to identification Photograph (in colour) Bibliography List Catalogue Identification marks Proof of value"/>
+                  </p>
+                  <p>
+                     <t v="19 Artist, period, workshop and/or style"/>
+                  </p>
+                  <p>
+                     <t v="20 Medium or technique"/>
+                  </p>
+                  <p>
+                     <t v="23 FOR COMPLETION BY CUSTOMS OFFICE OF EXPORT Signature and stamp Customs office Member State Export Declaration No of"/>
+                  </p>
+                  <p>
+                     <t v="22 Signature and stamp of issuing authority Place and date"/>
+                  </p>
+               </description>
+            </figure>
+            <figure src="L_2004104EN.01005801.tif"/>
+         </occurrence>
+         <occurrence eId="anx_I/level_4" kind="level" depth="1" rank="2">
+            <heading>
+               <t v="EXPLANATORY NOTES"/>
+            </heading>
+         </occurrence>
+         <occurrence eId="anx_I/pnt_1"
+                     kind="level"
+                     depth="2"
+                     numbered="true"
+                     rank="3">
+            <num>
+               <t v="1."/>
+            </num>
+            <heading>
+               <t v="General"/>
+            </heading>
+            <occurrence eId="anx_I/pnt_1/pnt_1.1" kind="point" numbered="true">
+               <num>
+                  <t v="1.1."/>
+               </num>
+               <p>
+                  <t v="Licences are required for the export of cultural goods to protect the cultural heritage of the Member States pursuant to Regulation (EEC) No 3911/92 of "/>
+                  <date date="1992-12-09">
+                     <t v="9 December 1992"/>
+                  </date>
+                  <t v="."/>
+               </p>
+               <p>
+                  <t v="Commission Regulation (EEC) No 752/93 of "/>
+                  <date date="1993-03-30">
+                     <t v="30 March 1993"/>
+                  </date>
+                  <t v=" sets out the form in which standard export licences are to be drawn up. It is intended to guarantee standardised checks on the export of cultural goods outside the Community's borders."/>
+               </p>
+               <p>
+                  <t v="Commission Regulation (EC) No 1526/98 of "/>
+                  <date date="1998-07-16">
+                     <t v="16 July 1998"/>
+                  </date>
+                  <t v=" provided for two other types of export licence, namely:"/>
+               </p>
+               <list kind="dash">
+                  <occurrence eId="anx_I/pnt_1/pnt_1.1/idt_1" kind="indent">
+                     <p>
+                        <t v="specific open licences, to be issued for specific cultural goods which are liable to be temporarily exported from the Community on a regular basis for use and/or exhibition in a third country,"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="anx_I/pnt_1/pnt_1.1/idt_2" kind="indent">
+                     <p>
+                        <t v="general open licences, to be issued to museums or other institutions to cover the temporary export of any of the goods that belong to their permanent collections that are liable to be temporarily exported from the Community on a regular basis for exhibition in a third country."/>
+                     </p>
+                  </occurrence>
+               </list>
+            </occurrence>
+            <occurrence eId="anx_I/pnt_1/pnt_1.2" kind="point" numbered="true">
+               <num>
+                  <t v="1.2."/>
+               </num>
+               <p>
+                  <t v="Three copies of the standard export licence form must be completed legibly and indelibly, preferably by mechanical or electronic means. If they are handwritten, they must be completed in ink and in capital letters. They must under no circumstances contain erasures, overwritten words or other alterations."/>
+               </p>
+            </occurrence>
+            <occurrence eId="anx_I/pnt_1/pnt_1.3" kind="point" numbered="true">
+               <num>
+                  <t v="1.3."/>
+               </num>
+               <p>
+                  <t v="Any unused box must be lined crossed out so that nothing can be added."/>
+               </p>
+               <p>
+                  <t v="The copies can be identified by their numbering and function, indicated in the left-hand margin. They should be ordered in the set as follows:"/>
+               </p>
+               <list kind="dash">
+                  <occurrence eId="anx_I/pnt_1/pnt_1.3/idt_1" kind="indent">
+                     <p>
+                        <t v="Copy No 1: application to be kept by the issuing authority (indicate in each Member State the identity of that authority); in the case of additional lists, as many copies of No 1 as necessary must be used; it is up to the competent issuing authorities to establish whether more than one export licence should be issued,"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="anx_I/pnt_1/pnt_1.3/idt_2" kind="indent">
+                     <p>
+                        <t v="Copy No 2: to be presented in support of the export declaration at the competent customs office of export and kept by the licence holder after it has been stamped by that office,"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="anx_I/pnt_1/pnt_1.3/idt_3" kind="indent">
+                     <p>
+                        <t v="Copy No 3: to be presented at the competent customs office of export and to accompany the consignment thereafter until its arrival at the customs office of exit from the Community; the customs office of exit stamps this copy and then returns it to the issuing authority."/>
+                     </p>
+                  </occurrence>
+               </list>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="anx_I/pnt_2"
+                     kind="level"
+                     depth="2"
+                     numbered="true"
+                     rank="3">
+            <num>
+               <t v="2."/>
+            </num>
+            <heading>
+               <t v="Headings"/>
+            </heading>
+            <p>
+               <t v="Box 1: Applicant: Name of individual or company and full residential address or address of company headquarters"/>
+            </p>
+            <p>
+               <t v="Box 2: Export licence: For completion by competent authorities"/>
+            </p>
+            <p>
+               <t v="Box 3: Consignee: Name and full address of consignee, including the third country to which the good is being permanently or temporarily exported"/>
+            </p>
+            <p>
+               <t v="Box 4: Indicate whether export is permanent or temporary"/>
+            </p>
+            <p>
+               <t v="Box 5: Issuing authority: Name of the competent authority and the Member State issuing the authorisation"/>
+            </p>
+            <p>
+               <t v="Box 6: Applicant's representative: To be completed only where the applicant is using an authorised representative"/>
+            </p>
+            <p>
+               <t v="Box 7: Owner of the object(s): Name and address"/>
+            </p>
+            <p>
+               <t v="Box 8: Description in terms of the Annex to Regulation (EEC) No 3911/92. Category/-ies of cultural good(s): These goods are classified in categories numbered 1 to 14. Enter only the corresponding number."/>
+            </p>
+            <p>
+               <t v="Box 9: Description of the cultural good(s): State the exact nature of the good(s) (for example painting, sculpture, bas-relief, negative matrix or positive copy in the case of films, furniture or objects, musical instruments) and give an objective description of the appearance of the good(s)."/>
+            </p>
+            <list kind="dash">
+               <occurrence eId="anx_I/pnt_2/idt_1" kind="indent">
+                  <p>
+                     <t v="For category 12 objects: state the type of collection and/or geographical origin."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/pnt_2/idt_2" kind="indent">
+                  <p>
+                     <t v="For scientific collections and specimens: give the scientific name."/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/pnt_2/idt_3" kind="indent">
+                  <p>
+                     <t v="For archaeological collections composed of a large number of objects: it is enough to give a generic description, which should be accompanied by an attestation or certificate issued by the scientific or archaeological body or institution and a list of the objects."/>
+                  </p>
+               </occurrence>
+            </list>
+            <p>
+               <t v="If there is not enough room to describe all the objects, the applicant must add any extra pages needed."/>
+            </p>
+            <p>
+               <t v="Box 10: CN-code: As an indicator, state Combined Nomenclature code."/>
+            </p>
+            <p>
+               <t v="Box 11: Number/quantity: State the number of items, particularly where they form a set."/>
+            </p>
+            <p>
+               <t v="In the case of films, indicate the number of reels, format and length."/>
+            </p>
+            <p>
+               <t v="Box 12: Value in national currency: State the value of the good(s) in national currency."/>
+            </p>
+            <p>
+               <t v="Box 13: Purpose of export of the cultural good(s)/reason for which the licence is requested: State whether the good to be exported has been sold or is intended to be sold, exhibited, valued, repaired or put to any other use, and whether its return is compulsory."/>
+            </p>
+            <p>
+               <t v="Box 14: Title or subject: If the work does not have an exact name, indicate its subject with a summary of the appearance of the object or, in the case of films, the subject."/>
+            </p>
+            <p>
+               <t v="For scientific instruments or other objects for which it is not possible to specify a title or subject, it is sufficient to complete Box 9."/>
+            </p>
+            <p>
+               <t v="Box 15: Measurements: Measurements (in centimetres) of the good(s) and any supports"/>
+            </p>
+            <p>
+               <t v="In the case of complex or unusual shapes, indicate the measurements in this order: H x L x D (height, width, depth)."/>
+            </p>
+            <p>
+               <t v="Box 16: Dating: Where no precise date is known, indicate the century and part of the century (first quarter, first half) or millennium (categories 1 to 6)."/>
+            </p>
+            <p>
+               <t v="For antique goods to which age specifications apply (more than 50 or 100 years old or between 50 and 100 years old), and for which it is not sufficient to indicate the century, specify a year, even if approximate (e.g. around 1890, approximately 1950)."/>
+            </p>
+            <p>
+               <t v="For films, if date not known, specify decade."/>
+            </p>
+            <p>
+               <t v="In the case of sets (archives and libraries), indicate earliest and latest dates."/>
+            </p>
+            <p>
+               <t v="Box 17: Other characteristics: Give any other information on formal aspects that could be useful for identification, e.g. historical antecedents, conditions of execution, former owners, state of preservation and restoration, bibliography, electronic code or marking."/>
+            </p>
+            <p>
+               <t v="Box 18: Documents submitted/specific indications relating to identification: Indicate with crosses in the appropriate squares."/>
+            </p>
+            <p>
+               <t v="Box 19: Artist, period, workshop and/or style: Give the artist's name if known and recorded. If the works are collaborative products or copies, indicate the artists or the artist copied, if known. If the work is only attributed to a single artist, enter "/>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="Attributed to…"/>
+               </quote>
+               <t v="."/>
+            </p>
+            <p>
+               <t v="If the artist is not known, state the workshop, school or style (e.g. workshop of Velazquez, Venetian school, Ming period, Louis XV-style or Victorian-style)."/>
+            </p>
+            <p>
+               <t v="In the case of printed matter, state the name of the publisher, the place and the year of publication."/>
+            </p>
+            <p>
+               <t v="Box 20: Medium or technique: The information given in this box should be as precise as possible. Indicate the materials used and specify the technique employed (e.g. oil painting, woodcuts, charcoal or pencil drawing, lost wax casting, nitrate film, etc.)."/>
+            </p>
+            <p>
+               <t v="Box 21 (Copy 1): Application: Must be completed by the applicant or his/her representative, who must vouch for the correctness of the information supplied in the application and supporting documents."/>
+            </p>
+            <p>
+               <t v="Box 22: Signature and stamp of issuing authority: To be entered by the competent authority, with place and date, on the three copies of licence."/>
+            </p>
+            <p>
+               <t v="Box 23 (Copies 2 and 3): For completion by customs office of export: To be entered by the customs office where the export transactions are carried out and the export licence is presented."/>
+            </p>
+            <p>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="Customs office of export"/>
+               </quote>
+               <t v=" means the office where the export declaration is submitted and export formalities are carried out."/>
+            </p>
+            <p>
+               <t v="Box 24: Photograph(s) of the cultural good(s): A colour photograph (at least 9 x 12 cm) must be attached with glue. To facilitate the identification of three-dimensional objects, photographs may be required of the different facets."/>
+            </p>
+            <p>
+               <t v="The competent authority must endorse the photograph with a signature and the stamp of the issuing authority."/>
+            </p>
+            <p>
+               <t v="The competent authorities may require other photographs."/>
+            </p>
+            <p>
+               <t v="Box 25: Supplementary pages: State the number of additional pages used, if any."/>
+            </p>
+            <p>
+               <t v="Box 26 (copies 2 and 3): Customs office of exit: To be completed by the customs office of exit"/>
+            </p>
+            <p>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="Customs office of exit"/>
+               </quote>
+               <t v=" means the last customs office before the goods leave the customs territory of the Community."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="anx_II" kind="annex" eurlexAnchor="2" rank="1">
+         <tag amendingAct="31998R1526"
+              modification="inserted"
+              location="AR:1;PT:9 .AND. AX:I"
+              tagId="O001001M014000"/>
+         <num>
+            <t v="ANNEX II"/>
+         </num>
+         <subheading>
+            <t v="Model of form for specific open licences and copies thereof"/>
+         </subheading>
+         <occurrence eId="anx_II/level_1" kind="level" depth="1">
+            <figure src="L_1998201EN.01005101.tif"/>
+            <figure src="L_1998201EN.01005301.tif"/>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="anx_III" kind="annex" eurlexAnchor="3" rank="1">
+         <tag amendingAct="31998R1526"
+              modification="inserted"
+              location="AR:1;PT:10 .AND. AX:II"
+              tagId="O001001M015000"/>
+         <num>
+            <t v="ANNEX III"/>
+         </num>
+         <subheading>
+            <t v="Model of form for general open licences and copies thereof"/>
+         </subheading>
+         <occurrence eId="anx_III/level_1" kind="level" depth="1">
+            <figure src="L_1998201EN.01005501.tif"/>
+            <figure src="L_1998201EN.01005701.tif"/>
+         </occurrence>
+      </occurrence>
+   </annexes>
+   <footnotes>
+      <footnote eId="note_1" marker="1" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="395"
+                 date="1992-12-31"
+                 page="1">
+               <t v="OJ No L 395, 31. 12. 1992, p. 1"/>
+            </ref>
+            <t v="."/>
+         </p>
+      </footnote>
+      <deleted>
+         <tag amendingAct="31998R1526"
+              modification="deleted"
+              location="AR:1;PT:6"
+              tagId="O001001M009000"/>
+         <footnote eId="note_2" marker="2" kind="footnote">
+            <p>
+               <ref kind="oj"
+                    series="L"
+                    number="132"
+                    date="1992-05-16"
+                    page="1">
+                  <t v="OJ No L 132, 16. 5. 1992, p. 1"/>
+               </ref>
+               <t v="."/>
+            </p>
+         </footnote>
+         <footnote eId="note_3" marker="2" kind="footnote">
+            <p>
+               <ref kind="oj"
+                    series="L"
+                    number="226"
+                    date="1987-08-13"
+                    page="2">
+                  <t v="OJ No L 226, 13. 8. 1987, p. 2"/>
+               </ref>
+               <t v=", as amended by Decision No 1/91 of the EEC-EFTA Joint Committee on Common Transit of "/>
+               <date date="1991-09-19">
+                  <t v="19 September 1991"/>
+               </date>
+               <t v=", (OJ "/>
+               <ref kind="oj" series="L" number="402" date="1992-12-31">
+                  <t v="No L 402, 31. 12. 1992"/>
+               </ref>
+               <t v=")."/>
+            </p>
+         </footnote>
+      </deleted>
+   </footnotes>
+</legalText>
+

@@ -224,3 +224,13 @@ English texts are converter samples (05.51/02007R0329-20160305 and 05.51/02007R0
 The text of 27 August 2017 keeps the deleted article, tagged with 2016/841, beside the live one,
 and tags the live one only with 2017/1501. Cellar names all three acts at AR 11c. The rule
 act-changes-only-what-the-law-has uses it.
+
+31993R0752: Commission Regulation (EEC) No 752/93 (the export of cultural goods), repealed by
+Implementing Regulation (EU) No 1081/2012. Recorded 2026-12-12 with the queries above, celex
+31993R0752: act-, versions-, languages-, dates-, titles-, amendments- and
+publications-31993R0752.json. 4 consolidations. Its English text of 1 July 2004 is a converter
+sample (libs/formex-converter fixture 02.00/01993R0752-20040701). 1526/98 deleted Article 10 and
+inserted a new Article 10, both from 1 September 1998: Cellar names an ADDITION and a DELETION at
+AR 10. The text keeps the deleted Article 10 and has the new one, which has no tag of its own: it
+takes its tag from Section III, which 1526/98 inserted. The rule a-place-is-the-occurrences-it-names
+uses it.

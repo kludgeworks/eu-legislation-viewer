@@ -67,8 +67,8 @@ class CompareParityTest {
       AVSEC.amended(
           AVSEC.timeline().versions().getFirst(),
           AVSEC.timeline().versions().getFirst(),
-          TextTags.of(List.of(), Tagging.none()),
-          TextTags.of(List.of(), Tagging.none()),
+          TextTags.of(Outline.empty(), Tagging.none()),
+          TextTags.of(Outline.empty(), Tagging.none()),
           Language.ENG);
 
   /** A difference of a comparison of two versions in sequence, with who made it. */

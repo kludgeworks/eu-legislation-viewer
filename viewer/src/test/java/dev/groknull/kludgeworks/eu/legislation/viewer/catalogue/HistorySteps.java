@@ -315,6 +315,18 @@ public class HistorySteps {
         .anyMatch(each -> each.act().equals(act) && each.place().words().equals(place.words()));
   }
 
+  @Then("its only change by {act} is the {role} at {place}, from {day}")
+  public void onlyChange(ActIdentifier act, Amendment.Role role, Place place, LocalDate from) {
+    assertThat(history.changes())
+        .filteredOn(each -> each.act().equals(act))
+        .singleElement()
+        .satisfies(each -> {
+          assertThat(each.role()).isEqualTo(role);
+          assertThat(each.place().words()).isEqualTo(place.words());
+          assertThat(each.from()).isEqualTo(from);
+        });
+  }
+
   @Then("the text tags it with {act}, which Cellar names no change of there")
   public void tagging(ActIdentifier act) {
     assertThat(history.tagging()).contains(act);

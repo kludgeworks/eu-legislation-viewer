@@ -242,8 +242,9 @@ public record Act(
 
   /**
    * Returns the place of {@code change} in a text: the occurrences of the text that its location
-   * names ({@link Places#aPlaceIsTheOccurrencesItNames}). The tags of the text tell where the place
-   * is a deleted provision that the text keeps, and not the live provision with the same number.
+   * names ({@link Places#aPlaceIsTheOccurrencesItNames}). What the change did, the kept deletions
+   * of the text and its live provisions tell where the place is a deleted provision that the text
+   * keeps, and not the live provision with the same number.
    *
    * @param occurrences the occurrences of the text, made ready one time
    * @param text the tags of the same text
@@ -253,9 +254,10 @@ public record Act(
       Amendment change, TextOccurrences occurrences, TextTags text) {
     return Places.aPlaceIsTheOccurrencesItNames(
         change.location(),
+        change.role(),
         occurrences,
         text.deletedOccurrencesOf(change.act()),
-        text.occurrences());
+        text::live);
   }
 
   /**

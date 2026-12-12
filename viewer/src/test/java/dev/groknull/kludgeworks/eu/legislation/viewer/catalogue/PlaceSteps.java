@@ -16,9 +16,10 @@ import java.util.function.Function;
 /**
  * The steps of the rules of places: which occurrences of a text the place of a change is ({@link
  * Act#place}), or the occurrence that holds it ({@link Location#around}). A change is named by its
- * act and its place as the pages name it. Each change of the act at that place must give the same
- * answer. An expected occurrence is named as a page names it too, and found in the text. A change
- * can also be named by its act and its place in Cellar's codes, to say how a page names it.
+ * act and its place as the pages name it, and also by what it did there. Each change of the act at
+ * that place must give the same answer. An expected occurrence is named as a page names it too, and
+ * found in the text. A change can also be named by its act and its place in Cellar's codes, to say
+ * how a page names it.
  */
 public class PlaceSteps {
   private final TheAct the;
@@ -41,6 +42,25 @@ public class PlaceSteps {
     assertThat(tags(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
     assertThat(placesOf(day, act, place))
         .as("%s at %s in the text of %s", act.cited(), place.words(), day)
+        .containsOnly(Optional.of(new Found(List.of(eId), false, Set.of(eId))));
+  }
+
+  @Then("in the text of {day}, the {role} of {act} at {place} is {place}")
+  public void is(
+      LocalDate day, Amendment.Role role, ActIdentifier act, Place place, Place occurrence) {
+    var text = text(day);
+    assertThat(placesOf(day, role, act, place))
+        .as("the %s of %s at %s in the text of %s", role, act.cited(), place.words(), day)
+        .containsOnly(Optional.of(new Found(List.of(eId(text, occurrence)), false)));
+  }
+
+  @Then("in the text of {day}, the {role} of {act} at {place} is the deleted {place}")
+  public void isTheKeptDeletion(
+      LocalDate day, Amendment.Role role, ActIdentifier act, Place place, Place occurrence) {
+    var eId = eId(text(day), occurrence);
+    assertThat(tags(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
+    assertThat(placesOf(day, role, act, place))
+        .as("the %s of %s at %s in the text of %s", role, act.cited(), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId), false, Set.of(eId))));
   }
 
@@ -115,6 +135,22 @@ public class PlaceSteps {
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
     assertThat(changes).as("the changes of %s at %s", act.cited(), place.words()).isNotEmpty();
+    return changes.stream().map(each -> Act.place(each, text, tags)).toList();
+  }
+
+  /**
+   * Returns the place of each change of {@code act} at {@code place} that did {@code role} there,
+   * in the text of {@code day}, as {@link #placesOf(LocalDate, ActIdentifier, Place)} does.
+   */
+  private List<Optional<Found>> placesOf(
+      LocalDate day, Amendment.Role role, ActIdentifier act, Place place) {
+    var tags = tags(day);
+    var text = TextOccurrences.of(tags.eIds());
+    var changes =
+        the.changes(act, Language.ENG).stream()
+            .filter(each -> each.place().words().equals(place.words()) && each.role() == role)
+            .toList();
+    assertThat(changes).as("the %s of %s at %s", role, act.cited(), place.words()).isNotEmpty();
     return changes.stream().map(each -> Act.place(each, text, tags)).toList();
   }
 
