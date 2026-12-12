@@ -70,6 +70,9 @@ jobs:
         run: mise run check
       - if: steps.prepare.outputs.tag != ''
         run: tools/tasks/release/db-migrations.bash --final
+      - name: Install Chromium and its system libraries
+        if: steps.prepare.outputs.tag != ''
+        run: bazel run //viewer:playwright -- install --with-deps --only-shell chromium
       - if: steps.prepare.outputs.tag != ''
         run: bazel test //...
 

@@ -63,6 +63,31 @@ mise run test         # every test
 
 `mise tasks` lists the rest; each has `--help`.
 
+### Browser tests
+
+Start Docker. Install the Chromium version for this build, then run the tests.
+
+```sh
+bazel run //viewer:playwright -- install --only-shell chromium
+bazel test //viewer:browser_tests
+```
+
+On Linux, add `--with-deps` to the install command to install system libraries.
+CI and the release workflow do this before the tests with Docker. Playwright uses its local browser cache.
+Run the install command again after a Playwright update or if the test reports a missing browser.
+
+Add a `*BrowserTests.java` file in the viewer test package `browser`. Use the same package
+and JUnit import as `AboutBrowserTests`. The suite finds the file.
+
+```java
+class NextBrowserTests extends ViewerBrowserTest {
+  @Test void opensAbout() { page().navigate(baseUrl() + "/about"); }
+}
+```
+
+The viewer runs on a free port and has the English sample texts of 2015/1998.
+Each test gets its own page and browser context.
+
 ## Contributing
 
 Bug reports and ideas are welcome as [issues](../../issues). Please open one before a large pull request.

@@ -20,3 +20,16 @@ alias(
     name = "jar",
     actual = "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app",
 )
+
+# bazel test //viewer:browser_tests
+test_suite(
+    name = "browser_tests",
+    tests = ["//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/browser:browser_tests"],
+)
+
+# bazel run //viewer:playwright -- install --only-shell chromium
+alias(
+    name = "playwright",
+    testonly = True,
+    actual = "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/browser:playwright",
+)

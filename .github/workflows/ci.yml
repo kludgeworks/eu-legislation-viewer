@@ -72,6 +72,8 @@ jobs:
           # fast-checks saves the disk cache: one job saves it, so the two don't race
           cache-save: false
 
+      - name: Install Chromium and its system libraries
+        run: bazel run //viewer:playwright -- install --with-deps --only-shell chromium
       - name: Test, with Docker
         run: bazel test //... --test_tag_filters=requires-docker
       - run: bazel build //viewer:jar

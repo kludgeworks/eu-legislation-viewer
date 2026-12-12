@@ -13,6 +13,7 @@
     "com.h3xstream.findsecbugs:findsecbugs-plugin": -947761330,
     "com.ibm.icu:icu4j": -791647820,
     "com.mebigfatguy.sb-contrib:sb-contrib": -1065052473,
+    "com.microsoft.playwright:playwright": 2008628503,
     "com.networknt:json-schema-validator": -704756318,
     "com.uber.nullaway:nullaway": 1270940884,
     "dev.matrixlab.webp4j:webp4j-core": 797374564,
@@ -136,6 +137,9 @@
     "com.ibm.icu:icu4j": 1185608975,
     "com.jayway.jsonpath:json-path": 1854456359,
     "com.mebigfatguy.sb-contrib:sb-contrib": 203577479,
+    "com.microsoft.playwright:driver": -355440046,
+    "com.microsoft.playwright:driver-bundle": -1430510613,
+    "com.microsoft.playwright:playwright": 1537272230,
     "com.networknt:json-schema-validator": -769249380,
     "com.palantir.javapoet:javapoet": -2014275507,
     "com.samskivert:jmustache": 1730384904,
@@ -651,6 +655,24 @@
         "jar": "78c7106ec5f7a4fda676d39a3dc1ec38c6b542addfc8f5f871bdfdf0cdad43ee"
       },
       "version": "7.7.4"
+    },
+    "com.microsoft.playwright:driver": {
+      "shasums": {
+        "jar": "710e06ecc44f04e9cbcffe810432b1784099ba200657e3beccf1f60069fc608c"
+      },
+      "version": "1.65.2"
+    },
+    "com.microsoft.playwright:driver-bundle": {
+      "shasums": {
+        "jar": "d23c7c21ac3736b8025cafe048d017b27ee363bc7eb78e351fb78a486af265ba"
+      },
+      "version": "1.65.2"
+    },
+    "com.microsoft.playwright:playwright": {
+      "shasums": {
+        "jar": "ce6fe4f50644cc21c8d98b5b29d355497255f17cd51cbbd537c84cef53eb69a0"
+      },
+      "version": "1.65.2"
     },
     "com.networknt:json-schema-validator": {
       "shasums": {
@@ -2354,6 +2376,13 @@
       "jakarta.annotation:jakarta.annotation-api",
       "jakarta.xml.bind:jakarta.xml.bind-api"
     ],
+    "com.microsoft.playwright:playwright": [
+      "com.google.code.gson:gson",
+      "com.microsoft.playwright:driver",
+      "com.microsoft.playwright:driver-bundle",
+      "org.jspecify:jspecify",
+      "org.opentest4j:opentest4j"
+    ],
     "com.networknt:json-schema-validator": [
       "com.ethlo.time:itu",
       "org.slf4j:slf4j-api",
@@ -3808,6 +3837,18 @@
       "com.mebigfatguy.fbcontrib.debug",
       "com.mebigfatguy.fbcontrib.detect",
       "com.mebigfatguy.fbcontrib.utils"
+    ],
+    "com.microsoft.playwright:driver": [
+      "com.microsoft.playwright.impl.driver",
+      "com.microsoft.playwright.impl.driver.jar"
+    ],
+    "com.microsoft.playwright:playwright": [
+      "com.microsoft.playwright",
+      "com.microsoft.playwright.assertions",
+      "com.microsoft.playwright.impl",
+      "com.microsoft.playwright.impl.junit",
+      "com.microsoft.playwright.junit",
+      "com.microsoft.playwright.options"
     ],
     "com.networknt:json-schema-validator": [
       "com.networknt.org.apache.commons.validator.routines",
@@ -7542,6 +7583,9 @@
       "com.ibm.icu:icu4j",
       "com.jayway.jsonpath:json-path",
       "com.mebigfatguy.sb-contrib:sb-contrib",
+      "com.microsoft.playwright:driver",
+      "com.microsoft.playwright:driver-bundle",
+      "com.microsoft.playwright:playwright",
       "com.networknt:json-schema-validator",
       "com.palantir.javapoet:javapoet",
       "com.samskivert:jmustache",
@@ -7844,6 +7888,9 @@
       "com.ibm.icu:icu4j",
       "com.jayway.jsonpath:json-path",
       "com.mebigfatguy.sb-contrib:sb-contrib",
+      "com.microsoft.playwright:driver",
+      "com.microsoft.playwright:driver-bundle",
+      "com.microsoft.playwright:playwright",
       "com.networknt:json-schema-validator",
       "com.palantir.javapoet:javapoet",
       "com.samskivert:jmustache",
@@ -8146,6 +8193,9 @@
       "com.ibm.icu:icu4j",
       "com.jayway.jsonpath:json-path",
       "com.mebigfatguy.sb-contrib:sb-contrib",
+      "com.microsoft.playwright:driver",
+      "com.microsoft.playwright:driver-bundle",
+      "com.microsoft.playwright:playwright",
       "com.networknt:json-schema-validator",
       "com.palantir.javapoet:javapoet",
       "com.samskivert:jmustache",
