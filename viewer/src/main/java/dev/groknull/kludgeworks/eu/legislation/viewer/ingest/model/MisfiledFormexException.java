@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model;
 /**
  * The Formex that Cellar files under the CELEX number belongs to another document. It is another
  * version of the consolidation, or the Formex of an OJ act under the number of a consolidation. The
- * message names both documents.
+ * message gives the number, and what the document is.
  */
 public final class MisfiledFormexException extends ConversionException {
 

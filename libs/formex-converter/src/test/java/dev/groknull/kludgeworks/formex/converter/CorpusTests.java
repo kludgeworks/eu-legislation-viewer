@@ -75,9 +75,10 @@ final class CorpusTests {
         .as("%s", manifestation)
         .isValidAgainst(CorpusTests.class.getResource("schema/legal-text.xsd"));
     var violations = RULES.violations(legalText);
-    if (violations.stream().anyMatch(v -> "version-in-celex".equals(v.id()))) {
+    if (!violations.isEmpty()
+        && violations.stream().allMatch(v -> "version-in-celex".equals(v.id()))) {
       // Cellar files the Formex of another version of the consolidation under the number: the
-      // result states that version, and the viewer refuses it
+      // result states that version, and the viewer refuses it. Another violation still fails.
       abort(manifestation + ": " + violations);
     }
     assertThat(violations).as("%s: breaks legal-text.sch", manifestation).isEmpty();

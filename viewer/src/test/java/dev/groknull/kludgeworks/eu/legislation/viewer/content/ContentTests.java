@@ -225,6 +225,7 @@ class ContentTests {
         .update();
 
     assertThat(content.outline(id)).contains(Outlines.of(LegalTexts.element(text)));
+    assertThat(content.tags(id)).contains(Tagging.of(LegalTexts.element(text)));
     assertThat(
             jdbc.sql("select outline ->> 'rules' from text where id = ?")
                 .param(id.value())
