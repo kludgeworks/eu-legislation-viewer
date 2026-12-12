@@ -131,3 +131,14 @@ bats_test(
         "//tools/tasks:lint/deps.bash",
     ],
 )
+
+bats_test(
+    name = "lint_signed",
+    size = "small",
+    srcs = ["lint_signed.bats"],
+    data = [
+        "test_helper.bash",
+        "//tools/lib:ui.bash",
+        "//tools/tasks:lint/signed.bash",
+    ],
+)
