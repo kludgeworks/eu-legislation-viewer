@@ -165,7 +165,10 @@ class TheHistoryOfAnActTest {
 
   @Test
   void theOccurrencesWithAChangeOfTheirOwnAreThePlacesThatTheTextHas() {
-    assertThat(TheHistoryOfAnAct.changedOccurrences(ACT.places(TEXT), Language.ENG).keySet())
+    assertThat(
+            TheHistoryOfAnAct.changedOccurrences(
+                    ACT.places(TEXT), Language.ENG, Set.of(PHASED, SIMPLE))
+                .keySet())
         .containsExactly("art_3/pnt_8", "art_20/par_1");
   }
 }

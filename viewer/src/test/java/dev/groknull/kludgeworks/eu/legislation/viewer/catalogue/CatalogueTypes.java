@@ -26,8 +26,8 @@ public class CatalogueTypes {
    * Cited}).
    */
   @ParameterType(
-      "\\d{1,4}/\\d{1,4}|Directive \\d{4}/\\d+|Decision"
-          + " \\d{4}/\\d+|2\\d{4}A(?:\\d{5}|\\d{4}\\(\\d{2}\\))")
+      "\\d{1,4}/\\d{1,4}|Directive \\d{4}/\\d+|Decision \\d{4}/\\d+|Corrigendum \\d+ to"
+          + " \\d{1,4}/\\d{1,4}|2\\d{4}A(?:\\d{5}|\\d{4}\\(\\d{2}\\))")
   public ActIdentifier act(String cited) {
     return Cited.act(cited);
   }

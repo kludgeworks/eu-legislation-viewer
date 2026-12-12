@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -234,30 +235,34 @@ public final class TheHistoryOfAnAct {
    * that the text does not number, or at an occurrence that holds it, and the acts that the text
    * tags it with. The place of a change is its place by the rules of places ({@link Act#places}): a
    * change whose place is a deleted provision that the text keeps is not a change of a live
-   * provision with the same number. The newest act is first.
+   * provision with the same number. The history names only acts that the text includes. Each act
+   * counts once. The newest act is first.
    *
    * @param act the act itself. It is not in its own history.
    * @param provision the provision of the text
    * @param places the place of each change in the text ({@link Act#places})
    * @param tags the acts of the tags of the provision ({@link TextTags#tagsOf})
+   * @param included the acts that the text includes
    * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-history-of-a-provision",
-      revision = 5)
+      revision = 6)
   public static ProvisionHistory historyOfAProvision(
       ActIdentifier act,
       Language language,
       ProvisionId.Occurrence provision,
       List<PlacedChange> places,
       Set<ActIdentifier> tags,
+      Set<ActIdentifier> included,
       Comparator<ActIdentifier> order) {
     var newestFirst = order.reversed();
     var occurrence = provision.eId();
     var changes =
         places.stream()
-            .filter(each -> each.change().changes(language))
+            .filter(
+                each -> included.contains(each.change().act()) && each.change().changes(language))
             .filter(each -> {
               var live = each.place().live();
               return live.contains(occurrence)
@@ -267,8 +272,9 @@ public final class TheHistoryOfAnAct {
             .map(PlacedChange::change)
             .sorted(Comparator.comparing(Amendment::act, newestFirst))
             .toList();
+    var tagging = tagging(act, tags, changes, newestFirst);
     return new ProvisionHistory(
-        provision, changes, tagging(act, tags, changes, newestFirst), List.of());
+        provision, historyActs(changes, tagging, newestFirst), changes, tagging, List.of());
   }
 
   /**
@@ -276,8 +282,8 @@ public final class TheHistoryOfAnAct {
    * place is the deleted provision ({@link Act#places}). Where the text has no live provision at
    * its number, each change at that number is a change of the deleted provision. For example, the
    * text of 2015/1998 of 22 March 2026 has only the deleted point 6.8.1.7, which 2026/449 deleted,
-   * and its history also has the changes of 2021/255 and 2020/910 at that point. The newest act is
-   * first.
+   * and its history also has the changes of 2021/255 and 2020/910 at that point. The history names
+   * only acts that the text includes. The newest act is first.
    *
    * <p>The text tags the deleted provision with the act that deleted it. Where Cellar has no change
    * of that act at the deleted provision, the act deleted it, as its tag says. The day of the
@@ -289,25 +295,28 @@ public final class TheHistoryOfAnAct {
    * @param provision the deleted provision, as a kept deletion of {@code text}
    * @param places the place of each change in the text ({@link Act#places})
    * @param text the tags of the text
+   * @param included the acts that the text includes
    * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
       name = "the-history-of-a-deleted-provision",
-      revision = 3)
+      revision = 4)
   public static ProvisionHistory historyOfADeletedProvision(
       ActIdentifier act,
       Language language,
       ProvisionId.Deleted provision,
       List<PlacedChange> places,
       TextTags text,
+      Set<ActIdentifier> included,
       Comparator<ActIdentifier> order) {
     var newestFirst = order.reversed();
     var eId = provision.eId();
     var live = text.live(eId);
     var changes =
         places.stream()
-            .filter(each -> each.change().changes(language))
+            .filter(
+                each -> included.contains(each.change().act()) && each.change().changes(language))
             .filter(each ->
                 each.place().eIds().contains(eId)
                     && (!live || each.place().keptDeletions().contains(eId)))
@@ -334,36 +343,52 @@ public final class TheHistoryOfAnAct {
                         .map(PlacedChange::change)
                         .toList()))
             .toList();
-    return new ProvisionHistory(provision, changes, List.of(), deletions);
+    return new ProvisionHistory(
+        provision,
+        historyActs(
+            changes, deletions.stream().map(ProvisionHistory.Deletion::act).toList(), newestFirst),
+        changes,
+        List.of(),
+        deletions);
   }
 
   /**
    * The title of the act has a history: the changes that Cellar names at the title, and the acts
    * that the text tags in the title. Cellar names the title by the code {@code TIT} alone ({@link
    * Location#isTheTitle}). For example, 2019/2034 replaced the title of Directive 2013/36, from 25
-   * December 2019.
+   * December 2019. The history names only acts that the text includes.
    *
    * @param act the act itself. It is not in its own history.
    * @param title the title of the act
    * @param amendments Cellar's amendments of the act
    * @param tags the acts that the text tags in the title
-   * @param newestFirst the order of the amending acts, the newest first
+   * @param included the acts that the text includes
+   * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-the-title")
+  @BusinessRule(
+      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
+      name = "the-history-of-the-title",
+      revision = 2)
   public static ProvisionHistory historyOfTheTitle(
       ActIdentifier act,
       Language language,
       ProvisionId.Title title,
       List<Amendment> amendments,
       Set<ActIdentifier> tags,
-      Comparator<ActIdentifier> newestFirst) {
+      Set<ActIdentifier> included,
+      Comparator<ActIdentifier> order) {
+    var newestFirst = order.reversed();
     var changes =
         amendments.stream()
-            .filter(amendment -> amendment.changes(language) && amendment.location().isTheTitle())
+            .filter(amendment ->
+                included.contains(amendment.act())
+                    && amendment.changes(language)
+                    && amendment.location().isTheTitle())
             .sorted(Comparator.comparing(Amendment::act, newestFirst))
             .toList();
+    var tagging = tagging(act, tags, changes, newestFirst);
     return new ProvisionHistory(
-        title, changes, tagging(act, tags, changes, newestFirst), List.of());
+        title, historyActs(changes, tagging, newestFirst), changes, tagging, List.of());
   }
 
   /**
@@ -380,6 +405,14 @@ public final class TheHistoryOfAnAct {
         .filter(each -> !each.equals(act) && !named.contains(each))
         .sorted(newestFirst)
         .toList();
+  }
+
+  /** Returns the acts of the changes and tags, each one time, newest first. */
+  private static List<ActIdentifier> historyActs(
+      List<Amendment> changes, List<ActIdentifier> tags, Comparator<ActIdentifier> newestFirst) {
+    var acts = new HashSet<>(tags);
+    changes.forEach(change -> acts.add(change.act()));
+    return acts.stream().sorted(newestFirst).toList();
   }
 
   /**
@@ -450,13 +483,14 @@ public final class TheHistoryOfAnAct {
    * language}, by the eId of the occurrence. A change whose place is a deleted provision that the
    * text keeps is not at the live provision with the same eId ({@link Location.Found#live}).
    *
+   * @param included the acts that the text includes
    * @param places the place of each change in the text ({@link Act#places})
    */
   public static Map<String, List<Amendment>> changedOccurrences(
-      List<PlacedChange> places, Language language) {
+      List<PlacedChange> places, Language language, Set<ActIdentifier> included) {
     var byOccurrence = new LinkedHashMap<String, List<Amendment>>();
     for (var each : places) {
-      if (each.change().changes(language)) {
+      if (included.contains(each.change().act()) && each.change().changes(language)) {
         each.place()
             .live()
             .forEach(eId ->

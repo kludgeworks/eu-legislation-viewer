@@ -46,7 +46,7 @@ public record ComparedDays(
           overTime, included.stream().filter(amending::contains).toList(), null);
     }
     var provision =
-        ProvisionOnADay.of(overTime, to, new ProvisionId.Occurrence(occurrence), text, toDay);
+        ProvisionOnADay.of(overTime, to, new ProvisionId.Occurrence(occurrence), texts, toDay);
     return new ComparedDays(
         overTime,
         TheHistoryOfAnAct.amendingActsBetweenTwoDays(included, amending, provision.history())

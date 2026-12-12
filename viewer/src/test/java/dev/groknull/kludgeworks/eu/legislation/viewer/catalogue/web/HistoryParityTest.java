@@ -272,7 +272,8 @@ class HistoryParityTest {
       String celex, LocalDate day, ProvisionId provision, TextTags text) {
     var act = RecordedActs.act(new ActIdentifier(celex));
     var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
-    return ProvisionOnADay.of(ActOverTime.of(act, Language.ENG), reading, provision, text, day);
+    return ProvisionOnADay.of(
+        ActOverTime.of(act, Language.ENG), reading, provision, Map.of(reading, text), day);
   }
 
   private static History history(String celex, LocalDate day) {
