@@ -20,6 +20,7 @@ java_library(
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_springframework_modulith_spring_modulith_api",
         "@maven//:org_springframework_modulith_spring_modulith_events_api",
+        "@maven//:org_springframework_spring_web",
     ],
 )
 
