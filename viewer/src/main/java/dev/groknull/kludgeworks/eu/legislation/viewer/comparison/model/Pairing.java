@@ -3,11 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Moved;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.ReadOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Siblings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -250,7 +252,25 @@ final class Pairing {
     if (from.isEmpty() || to.isEmpty()) {
       return;
     }
-    HowTwoTextsPair.movedOccurrence(new Moved.IntoOrOutOf(from, to)).forEach(found::add);
+    HowTwoTextsPair.movedOccurrence(
+            new Moved.IntoOrOutOf(
+                from.stream().map(Pairing::read).toList(), to.stream().map(Pairing::read).toList()))
+        .forEach(found::add);
+  }
+
+  /** Returns {@code occurrence} as the comparison reads it: its num and its words. */
+  private static ReadOccurrence read(Occurrence occurrence) {
+    return new ReadOccurrence(
+        occurrence, num(occurrence), Likeness.words(HowTwoTextsPair.substantive(occurrence)));
+  }
+
+  /** Returns what the num of {@code occurrence} says, as the comparison reads it, or "". */
+  private static String num(Occurrence occurrence) {
+    return occurrence.blocks().stream()
+        .filter(block -> block.name().equals("num"))
+        .findFirst()
+        .map(block -> WhatCountsAsADifference.fullStopAfterANumberIsNoChange(Wording.key(block)))
+        .orElse("");
   }
 
   /**
@@ -261,9 +281,11 @@ final class Pairing {
     var found = pairing.new Found();
     var earlier = pairing.alone(before, true);
     var later = pairing.alone(after, false);
+    var nums = new IdentityHashMap<Occurrence, String>();
     for (var segment : later.entrySet()) {
       var from = earlier.getOrDefault(segment.getKey(), List.of());
       for (var is : segment.getValue()) {
+        var isNum = nums.computeIfAbsent(is, Pairing::num);
         for (var was : from) {
           if (found.pairsEarlier(was) || found.pairsLater(is)) {
             continue;
@@ -274,9 +296,12 @@ final class Pairing {
               new Moved.Further(
                   was,
                   is,
+                  nums.computeIfAbsent(was, Pairing::num),
+                  isNum,
                   eachAroundPairs,
                   eachAroundPairs
-                      && pairing.alone(before, after, was, is, from, segment.getValue()));
+                      && pairing.alone(before, after, was, is, from, segment.getValue()),
+                  () -> HowTwoTextsPair.sayTheSameOrAreAlike(was, is));
           var pairs = HowTwoTextsPair.movedOccurrence(further);
           if (!pairs.isEmpty()) {
             found.add(pairs.getFirst());

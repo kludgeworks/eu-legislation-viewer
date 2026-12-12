@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.ReadBlock;
 import java.text.BreakIterator;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -122,22 +122,20 @@ final class Likeness {
   }
 
   /** Pairs the pieces that are alike, in order, with the greatest likeness in all. */
-  static void alike(List<Element> from, List<Element> to, int[] sourceOf) {
-    var earlier = from.stream().map(piece -> words(Wording.of(piece))).toList();
-    var later = to.stream().map(piece -> words(Wording.of(piece))).toList();
+  static void alike(List<ReadBlock> from, List<ReadBlock> to, int[] sourceOf) {
     var found =
         best(
             from.size(),
             to.size(),
             (i, j) ->
                 from.get(i).name().equals(to.get(j).name())
-                    ? of(earlier.get(i), later.get(j))
+                    ? of(from.get(i).words(), to.get(j).words())
                     : 0.0);
     System.arraycopy(found, 0, sourceOf, 0, found.length);
   }
 
   /** Pairs the pieces left between two pairs, in order, while they have the same name. */
-  static void rest(List<Element> from, List<Element> to, int[] sourceOf) {
+  static void rest(List<ReadBlock> from, List<ReadBlock> to, int[] sourceOf) {
     var source = 0;
     var target = 0;
     while (target < to.size()) {

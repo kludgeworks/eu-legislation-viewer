@@ -207,9 +207,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
 
   /** Returns {@code element} with every word in it shown inserted, or shown deleted. */
   private static Edited edits(Element element, boolean inserted) {
-    return inserted
-        ? WhatCountsAsADifference.whatTheEditsShow(null, element)
-        : WhatCountsAsADifference.whatTheEditsShow(element, null);
+    return inserted ? Edits.show(null, element) : Edits.show(element, null);
   }
 
   /**
