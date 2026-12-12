@@ -97,6 +97,19 @@ class LookupServiceTest {
     assertThat(catalogue.asked).hasValue(2);
   }
 
+  /**
+   * The act of a consolidated text is found by the CELEX number of that text, in the background.
+   */
+  @Test
+  void findsTheActOfAConsolidatedText() throws Exception {
+    catalogue.answers.add(() -> Optional.of(OneActCellar.ACT));
+
+    var lookup = lookups.lookUpByVersion("02015R1998-20260322");
+
+    assertThat(lookup.get(10, TimeUnit.SECONDS)).contains(OneActCellar.ACT);
+    assertThat(catalogue.asked).hasValue(1);
+  }
+
   private static void waitFor(CountDownLatch latch) {
     try {
       latch.await(10, TimeUnit.SECONDS);

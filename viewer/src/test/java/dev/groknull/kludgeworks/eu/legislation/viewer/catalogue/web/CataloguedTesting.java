@@ -33,6 +33,12 @@ public class CataloguedTesting {
       public CompletableFuture<Optional<Act>> lookUp(ActIdentifier id) {
         return CompletableFuture.supplyAsync(() -> acts.getObject().find(id), Runnable::run);
       }
+
+      @Override
+      public CompletableFuture<Optional<Act>> lookUpByVersion(String celex) {
+        return CompletableFuture.supplyAsync(
+            () -> acts.getObject().findByVersion(celex), Runnable::run);
+      }
     };
   }
 

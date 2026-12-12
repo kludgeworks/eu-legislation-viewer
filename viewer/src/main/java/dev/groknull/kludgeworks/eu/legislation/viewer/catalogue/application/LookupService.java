@@ -55,6 +55,21 @@ class LookupService implements Lookups {
     return lookUp(id, id.celex(), () -> acts.catalogued(id), () -> acts.find(id));
   }
 
+  @Override
+  public CompletableFuture<Optional<Act>> lookUpByVersion(String celex) {
+    return lookUp(
+        new ByVersion(celex),
+        "the consolidated text " + celex,
+        Optional::empty,
+        () -> acts.findByVersion(celex));
+  }
+
+  /**
+   * The key of the lookup of the act of a consolidated text, apart from the keys of the lookups by
+   * CELEX number and by ELI.
+   */
+  private record ByVersion(String celex) {}
+
   private CompletableFuture<Optional<Act>> lookUp(
       Object key, String name, Supplier<Optional<Act>> catalogued, Supplier<Optional<Act>> find) {
     var held = catalogued.get();

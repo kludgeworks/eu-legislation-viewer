@@ -88,6 +88,7 @@ public record Frame(Theme theme, String here, Assets assets, Words words) {
               url(urls, request, "/css/legaltext.css"),
               url(urls, request, "/css/pages/handbook.css"),
               url(urls, request, "/css/pages/api-docs.css"),
+              url(urls, request, "/css/pages/find.css"),
               url(urls, request, "/css/components/site-notice.css"),
               url(urls, request, "/css/components/site-bar.css"),
               url(urls, request, "/css/components/theme-switch.css"),

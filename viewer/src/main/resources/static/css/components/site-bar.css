@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The site bar, below the notice (site/SiteBar.kt): the name of the viewer, and the theme switch
- * at the end. */
+/* The site bar, below the notice (site/SiteBar.kt): the name of the viewer, which links to Find,
+ * the field of Find in a compact form, the theme switch, and the content of the page at the end. */
 @layer components {
   @scope (.site-bar) {
     :scope {
@@ -23,11 +23,50 @@
       font-size: var(--text-l);
       font-weight: var(--weight-strong);
       gap: var(--space-4);
+      text-decoration: none;
+    }
+
+    .find {
+      display: flex;
+      flex-basis: var(--measure-rail);
+      flex-wrap: nowrap;
+      gap: var(--space-2);
+      min-inline-size: 0;
+    }
+
+    .field {
+      background: var(--bg);
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-s);
+      color: var(--ink);
+      flex-grow: 1;
+      font: inherit;
+      font-size: var(--text-m);
+      min-block-size: var(--control-s);
+      min-inline-size: 0;
+      padding-inline: var(--space-4);
+    }
+
+    .go {
+      background: var(--surface2);
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-s);
+      color: var(--ink);
+      font: inherit;
+      font-size: var(--text-m);
+      min-block-size: var(--control-s);
+      padding-inline: var(--space-4);
     }
 
     .theme-switch {
       align-self: center;
       margin-inline-start: auto;
+    }
+
+    @media (hover: hover) {
+      .go:hover {
+        background: var(--hover);
+      }
     }
   }
 }

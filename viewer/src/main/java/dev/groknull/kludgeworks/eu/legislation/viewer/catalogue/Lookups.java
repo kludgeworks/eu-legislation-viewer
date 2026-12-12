@@ -31,4 +31,12 @@ public interface Lookups {
 
   /** Returns the lookup of the act with the CELEX number {@code id}, as {@link #lookUp(Eli)}. */
   CompletableFuture<Optional<Act>> lookUp(ActIdentifier id);
+
+  /**
+   * Returns the lookup of the act that has the consolidated text with the CELEX number {@code
+   * celex}, for example {@code 02015R1998-20260322} ({@link Acts#findByVersion}). It always runs in
+   * the background, also for an act that the catalogue has, unless it runs already or its answer is
+   * kept.
+   */
+  CompletableFuture<Optional<Act>> lookUpByVersion(String celex);
 }

@@ -9,6 +9,7 @@ compose_html_library(
     testonly = True,
     srcs = [
         "ApiDocSectionFixtures.kt",
+        "FindFixtures.kt",
         "HandbookViewFixtures.kt",
     ],
     associates = ["//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views"],

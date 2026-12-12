@@ -1,0 +1,91 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The page Find (catalogue/web/Find.kt): the field, with its label as the heading of the page, and
+ * the answer below it, in one column of reading width. */
+@layer layout {
+  @scope (.find-page) {
+    :scope {
+      color: var(--ink2);
+      margin-inline: auto;
+      max-inline-size: var(--measure-text);
+      padding-block: var(--space-9);
+    }
+
+    .label {
+      color: var(--ink);
+      font-family: var(--font-title);
+      font-size: var(--text-2xl);
+      font-weight: var(--weight-strong);
+      line-height: var(--leading-title);
+      margin: 0 0 var(--space-5);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .field {
+      background: var(--bg);
+      border: var(--border-thin) solid var(--line-strong);
+      border-radius: var(--radius-m);
+      color: var(--ink);
+      flex-basis: 12rem;
+      flex-grow: 1;
+      font: inherit;
+      min-block-size: var(--control-l);
+      min-inline-size: 0;
+      padding-inline: var(--space-5);
+    }
+
+    .go {
+      background: var(--accent-fill);
+      border: 0;
+      border-radius: var(--radius-m);
+      color: var(--on-fill);
+      font: inherit;
+      font-weight: var(--weight-medium);
+      min-block-size: var(--control-l);
+      padding-inline: var(--space-6);
+    }
+
+    .takes {
+      color: var(--muted);
+      font-size: var(--text-m);
+      margin: var(--space-4) 0 0;
+    }
+
+    .answer {
+      margin: var(--space-8) 0 0;
+    }
+
+    .matches {
+      display: grid;
+      gap: var(--space-5);
+      list-style-type: "";
+      margin: var(--space-8) 0 0;
+      padding: 0;
+    }
+
+    .act {
+      display: block;
+      margin: 0;
+    }
+
+    .number {
+      font-weight: var(--weight-strong);
+    }
+
+    .no-page {
+      color: var(--muted);
+      font-size: var(--text-m);
+      margin: var(--space-2) 0 0;
+    }
+
+    .next {
+      display: inline-block;
+      margin-block-start: var(--space-7);
+    }
+  }
+}

@@ -33,6 +33,12 @@ public fun withHead(
         },
     ) { SampleParagraph() }.render()
 
+/**
+ * Renders the site bar of the page Find, with no field, and with content of the page at its end.
+ */
+public fun siteBarWithEnd(frame: Frame): String =
+    render(frame.words()) { SiteBar(frame, find = false) { P { Text("English · Français") } } }
+
 @Composable
 private fun SampleParagraph() {
     P { Text("A < B & C") }
