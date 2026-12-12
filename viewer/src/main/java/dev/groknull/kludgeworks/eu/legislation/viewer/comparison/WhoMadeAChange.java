@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -22,7 +21,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -62,13 +60,12 @@ public final class WhoMadeAChange {
    * that tell which act deleted it. Other tags can tell it:
    *
    * <ul>
-   *   <li>If the later text keeps the occurrence as a kept deletion, the act of that deletion
-   *       deleted it.
-   *   <li>If not, an act that replaced the whole occurrence around it deleted it with the rest: the
-   *       nearest such occurrence.
+   *   <li>the tag of the kept deletion, if the later text keeps the occurrence
+   *   <li>else the tag of an act that replaced the whole occurrence around it: the nearest such
+   *       occurrence
    * </ul>
    *
-   * <p>If neither applies, no tag names the act.
+   * <p>If none of the two applies, no tag names the act.
    *
    * @param ofTheKeptDeletion the tags of the kept deletion. Null if the later text does not keep
    *     the occurrence.
@@ -78,7 +75,7 @@ public final class WhoMadeAChange {
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "who-deleted-an-occurrence",
-      revision = 2)
+      revision = 3)
   public static List<Tag> whoDeletedAnOccurrence(
       @Nullable List<Tag> ofTheKeptDeletion, List<List<Tag>> ofReplacementsAround) {
     if (ofTheKeptDeletion != null) {
@@ -224,98 +221,17 @@ public final class WhoMadeAChange {
    * The amendments of an occurrence in Cellar include those of an occurrence around it. If the
    * comparison shows the whole occurrence as inserted or deleted, they also include those of the
    * occurrences in it. A point numbered under a point, which the text keeps beside it, counts as in
-   * it ({@link Amended#of}). An amendment at the number of a deleted provision that a text keeps,
-   * by the act that deleted it, is not an amendment of a live provision with the same number
-   * ({@link dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act#amended}).
-   *
-   * <p>{@code amended} has the amendments by eId. A deletion is at the occurrence of the earlier
-   * text, so the deletion of a kept provision is also at the eId of a live provision of the later
-   * text with the same number. The live provision does not take it. For example, Cellar names a
-   * deletion of 2019/103 at point 6.1.3 of the annex of 2015/1998. The text of 1 January 2026 keeps
-   * that point, deleted by 2019/103, before the point 6.1.3 that 2022/1174 inserted.
-   *
-   * <p>At such a number, an act that came before the live provision did not change it ({@link
-   * #liveProvisionStartsAtItsInsertion}).
+   * it ({@link Amended#of}).
    *
    * @param amended Cellar's amendments that count, by occurrence
    * @param difference the difference of the occurrence
-   * @param later the tags of the later text
-   * @param included the acts that each version includes
-   * @param from the version of the earlier text
-   * @param to the version of the later text
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "amendments-around-and-in-an-occurrence",
-      revision = 3)
-  public static List<Amendment> amendmentsAroundAndInside(
-      Amended amended,
-      Difference difference,
-      TextTags later,
-      Inclusions included,
-      Version from,
-      Version to) {
-    var found = amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
-    if (difference.kind() == Kind.DELETED) {
-      return found;
-    }
-    var atTheNumber = amended.byOccurrence().getOrDefault(difference.eId(), List.of());
-    var texts =
-        included.timeline().versions().stream()
-            .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
-            .toList();
-    Function<ActIdentifier, @Nullable LocalDate> firstIncluded =
-        act ->
-            texts.stream()
-                .filter(v -> included.includes(v, act))
-                .findFirst()
-                .map(Version::date)
-                .orElse(null);
-    var keptDeletion =
-        later.deletedOccurrences().values().stream()
-            .anyMatch(eIds -> eIds.contains(difference.eId()));
-    var inserted =
-        keptDeletion
-            ? later.insertedWhole(difference.eId()).stream()
-                .map(firstIncluded)
-                .filter(Objects::nonNull)
-                .min(Comparator.naturalOrder())
-                .orElse(null)
-            : null;
-    return found.stream()
-        .filter(each ->
-            !atTheNumber.contains(each)
-                || !later.deletedOccurrencesOf(each.act()).contains(difference.eId()))
-        .filter(
-            each -> liveProvisionStartsAtItsInsertion(firstIncluded.apply(each.act()), inserted))
-        .toList();
-  }
-
-  /**
-   * A number can be the number of a deleted provision that the later text keeps, and of a live
-   * provision after it. An act changes the live provision only from the act that inserted it. An
-   * act that a text includes before the first text with the inserting act changed the deleted
-   * provision, or the provisions around it, not the live provision. For example, the text of 1
-   * January 2026 of 2015/1998 keeps point 6.1.3, deleted by 2019/103, before the point 6.1.3 that
-   * 2022/1174 inserted. Cellar names 2019/413 at chapter 6, and the text of 15 March 2021 first
-   * includes 2019/413. The text of 1 July 2022 first includes 2022/1174. So 2019/413 did not change
-   * the live point 6.1.3.
-   *
-   * @param firstIncluded the date of the first text between the two texts that includes the act.
-   *     Null if none does.
-   * @param insertionFirstIncluded the same date for the act that inserted the live provision. Null
-   *     if the later text keeps no deleted provision with its number, or if no text between the two
-   *     texts includes an act that the tags of the provision name as inserting it.
-   * @return whether the act can have changed the live provision
-   */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "live-provision-starts-at-its-insertion")
-  public static boolean liveProvisionStartsAtItsInsertion(
-      @Nullable LocalDate firstIncluded, @Nullable LocalDate insertionFirstIncluded) {
-    return insertionFirstIncluded == null
-        || firstIncluded == null
-        || !firstIncluded.isBefore(insertionFirstIncluded);
+      revision = 4)
+  public static List<Amendment> amendmentsAroundAndInside(Amended amended, Difference difference) {
+    return amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
   }
 
   /**
@@ -514,16 +430,43 @@ public final class WhoMadeAChange {
    * that a later text first includes changed the occurrence around it, or what took its place, not
    * the occurrence. If nothing takes it out, each act can have changed it.
    *
+   * <p>Where the later text keeps a deleted provision with the number of a live provision, an act
+   * changes the live provision only from the act that inserted it. For example, the text of 1
+   * January 2026 of 2015/1998 keeps point 6.1.3, deleted by 2019/103, and has the point 6.1.3 that
+   * 2022/1174 inserted. The text of 15 March 2021 first includes 2019/413, which Cellar names at
+   * chapter 6. So 2019/413 did not change the live point 6.1.3.
+   *
    * @param firstIncluded the date of the first text between the two texts that includes the act.
    *     Null if none does.
    * @param removalsFirstIncluded the same date for each act that took the occurrence out of the law
+   * @param kind the kind of the difference of the occurrence. An occurrence that is not deleted is
+   *     a live provision of the later text.
+   * @param laterKeepsADeletionWithItsNumber whether the later text keeps a deleted provision with
+   *     the number of the occurrence
+   * @param insertionsFirstIncluded the same date for each act that the later text tags as the act
+   *     that inserted the occurrence whole
    * @return whether the act can have changed the occurrence
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-changes-only-what-the-law-has")
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "act-changes-only-what-the-law-has",
+      revision = 2)
   public static boolean actChangesOnlyWhatTheLawHas(
-      @Nullable LocalDate firstIncluded, List<LocalDate> removalsFirstIncluded) {
+      @Nullable LocalDate firstIncluded,
+      List<LocalDate> removalsFirstIncluded,
+      Kind kind,
+      boolean laterKeepsADeletionWithItsNumber,
+      List<LocalDate> insertionsFirstIncluded) {
+    if (firstIncluded == null) {
+      return true;
+    }
     var removed = removalsFirstIncluded.stream().min(Comparator.naturalOrder());
-    return removed.isEmpty() || firstIncluded == null || !firstIncluded.isAfter(removed.get());
+    var inserted =
+        kind != Kind.DELETED && laterKeepsADeletionWithItsNumber
+            ? insertionsFirstIncluded.stream().min(Comparator.naturalOrder())
+            : Optional.<LocalDate>empty();
+    return (removed.isEmpty() || !firstIncluded.isAfter(removed.get()))
+        && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.get()));
   }
 
   /**

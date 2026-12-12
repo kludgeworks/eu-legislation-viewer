@@ -87,13 +87,11 @@ public record Tagging(
    * Returns the tags of the occurrence {@code eId}, as {@link #tagsOf(String)} does, with only the
    * own tags that {@code own} accepts as its own. For example, a comparison that compares the
    * tables of an occurrence by their rows takes the tags in the tables as tags of the rows, not of
-   * the occurrence.
+   * the occurrence. The tags are those that {@link #of} read: it applies the rule
+   * tags-of-an-occurrence. The viewer reads the tags thus for each occurrence that it reads the
+   * tags of: the occurrence of a difference, a neighbour of a difference, and a provision whose
+   * history it gives.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-a-provision",
-      revision = 4)
   public TagsOf tagsOf(String eId, Predicate<Tag> own) {
     var itsOwn = occurrences.getOrDefault(eId, List.of()).stream().filter(own).toList();
     return itsOwn.isEmpty()
@@ -102,16 +100,17 @@ public record Tagging(
   }
 
   /**
-   * Returns the tags of {@code text}, by the part of the text that each tag is on.
+   * Returns the tags of {@code text}, by the part of the text that each tag is on. The own tags of
+   * an occurrence are the tags on it and on its parts that have no number: its words, its
+   * paragraphs without a number, its tables, and the words that an act deleted in it. A deleted
+   * provision that the text keeps is not a part of the occurrence around it: its tags are the tags
+   * of the act that deleted it ({@link #deletedOccurrences}). An occurrence without tags gets the
+   * tags on the nearest occurrence around it that an act put in its form whole ({@link
+   * #fromAround}).
    *
    * @param text the element of a text, {@code legalText}
    */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-a-provision",
-      revision = 4)
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 5)
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "a-deletion-in-a-provision")
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 6)
   public static Tagging of(Element text) {
     var reading = new Reading();
     reading.read(text, null, null, false, false);

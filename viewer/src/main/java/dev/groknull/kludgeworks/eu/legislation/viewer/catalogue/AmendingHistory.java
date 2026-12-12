@@ -158,7 +158,12 @@ public record AmendingHistory(
         texts == null
             ? List.of()
             : TheHistoryOfAnAct.occurrencesOfAChange(
-                change, texts.after().eIds(), texts.before().eIds()));
+                place(change, texts.after()), place(change, texts.before())));
+  }
+
+  /** Returns the place of {@code change} in {@code text} ({@link Act#place}), or null. */
+  private static Location.@Nullable Found place(Amendment change, TextTags text) {
+    return Act.place(change, TextOccurrences.of(text.eIds()), text).orElse(null);
   }
 
   private static List<Part> parts(DatedAct dated, List<Change> changes, LocalDate day) {

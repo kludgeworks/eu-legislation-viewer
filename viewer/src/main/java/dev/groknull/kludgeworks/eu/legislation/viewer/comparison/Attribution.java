@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.util.ArrayList;
@@ -106,6 +107,58 @@ public record Attribution(
   }
 
   /**
+   * Returns Cellar's amendments of the occurrence of {@code difference}: those around it and in it
+   * ({@link WhoMadeAChange#amendmentsAroundAndInside}), of the acts that can have changed it while
+   * the law had it ({@link WhoMadeAChange#actChangesOnlyWhatTheLawHas}). For a live provision with
+   * the number of a deleted provision that the later text keeps, these are the acts from the act
+   * that inserted the live provision.
+   *
+   * @param amended Cellar's amendments that count, by occurrence ({@link Act#amended})
+   * @param later the tags of the later text
+   * @param included the acts that each version includes
+   * @param from the version of the earlier text
+   * @param to the version of the later text
+   */
+  public static List<Amendment> amendmentsOf(
+      Amended amended,
+      Difference difference,
+      TextTags later,
+      Inclusions included,
+      Version from,
+      Version to) {
+    var firstIncluded = firstIncluded(included, from, to);
+    var eId = difference.eId();
+    var keepsADeletion = later.keeps(eId);
+    var insertions =
+        later.insertedWhole(eId).stream()
+            .map(firstIncluded)
+            .flatMap(Optional::stream)
+            .map(Version::date)
+            .toList();
+    return WhoMadeAChange.amendmentsAroundAndInside(amended, difference).stream()
+        .filter(each ->
+            WhoMadeAChange.actChangesOnlyWhatTheLawHas(
+                firstIncluded.apply(each.act()).map(Version::date).orElse(null),
+                List.of(),
+                difference.kind(),
+                keepsADeletion,
+                insertions))
+        .toList();
+  }
+
+  /**
+   * Returns, for an act, the first version after {@code from}, up to {@code to}, that includes it.
+   */
+  private static Function<ActIdentifier, Optional<Version>> firstIncluded(
+      Inclusions included, Version from, Version to) {
+    var texts =
+        included.timeline().versions().stream()
+            .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
+            .toList();
+    return each -> texts.stream().filter(v -> included.includes(v, each)).findFirst();
+  }
+
+  /**
    * Returns who made {@code difference}, in the comparison of the version {@code from} of {@code
    * act} with the version {@code to}. It applies the rules of {@link WhoMadeAChange} in order:
    *
@@ -121,7 +174,7 @@ public record Attribution(
    * @param included the acts that each version includes: Cellar's lists, and the acts that the
    *     built texts tag first
    * @param amendments Cellar's amendments of the occurrence, by the acts between the two versions
-   *     ({@link WhoMadeAChange#amendmentsAroundAndInside})
+   *     ({@link #amendmentsOf})
    * @param removals Cellar's amendments that take the occurrence out of the text ({@link
    *     #removalsOf})
    */
@@ -149,7 +202,11 @@ public record Attribution(
     Predicate<ActIdentifier> stands =
         each ->
             WhoMadeAChange.actChangesOnlyWhatTheLawHas(
-                firstWith.apply(each).map(Version::date).orElse(null), removed);
+                firstWith.apply(each).map(Version::date).orElse(null),
+                removed,
+                difference.kind(),
+                false,
+                List.of());
 
     var parts = new LinkedHashMap<ActIdentifier, Version>();
     for (var tag : difference.tags().later()) {

@@ -22,8 +22,8 @@ import org.jspecify.annotations.Nullable;
  * TheHistoryOfAnAct#corrigendaOfAnAct}), the two texts and the occurrences of a change ({@link
  * TheHistoryOfAnAct#textsOfAnAmendingAct}, {@link TheHistoryOfAnAct#occurrencesOfAChange}), the
  * other acts of a version ({@link TheHistoryOfAnAct#otherActsOfItsVersion}), the history of a
- * provision ({@link TheHistoryOfAnAct#historyOfAProvision}), the amending acts between two days
- * ({@link TheHistoryOfAnAct#amendingActsBetweenTwoDays}) and the days of change ({@link
+ * provision ({@link ProvisionOnADay#history}), the amending acts between two days ({@link
+ * TheHistoryOfAnAct#amendingActsBetweenTwoDays}) and the days of change ({@link
  * TheHistoryOfAnAct#daysOfChange}). They read the act of the scenario and the texts of its versions
  * that are built ({@link TheAct}), in English unless a step names the language.
  */
@@ -165,27 +165,31 @@ public class HistorySteps {
   @Then("the occurrences of the change of {act} at {place} are {place} of the later text")
   public void occurrences(ActIdentifier act, Place place, Place occurrence) {
     var later =
-        text(TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)
+        text(
+            TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)
                 .getFirst()
                 .later()
-                .date())
-            .eIds();
+                .date());
     var earlier =
-        text(TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)
+        text(
+            TheHistoryOfAnAct.textsOfAnAmendingAct(the.act(), act, Language.ENG)
                 .getFirst()
                 .before()
                 .orElseThrow()
-                .date())
-            .eIds();
+                .date());
     var changes =
         the.changes(act, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
     assertThat(changes).as("%s at %s", act.cited(), place.words()).hasSize(1);
-    var found = TheHistoryOfAnAct.occurrencesOfAChange(changes.getFirst(), later, earlier);
+    var change = changes.getFirst();
+    var found =
+        TheHistoryOfAnAct.occurrencesOfAChange(
+            Act.place(change, TextOccurrences.of(later.eIds()), later).orElse(null),
+            Act.place(change, TextOccurrences.of(earlier.eIds()), earlier).orElse(null));
     var expected =
         PlaceWords.location(occurrence)
-            .in(TextOccurrences.of(later))
+            .in(TextOccurrences.of(later.eIds()))
             .orElseThrow(() ->
                 new AssertionError("No " + occurrence.words() + " in the later text: " + found))
             .eIds();
@@ -392,12 +396,7 @@ public class HistorySteps {
   /** Returns the history of {@code provision} in the text of {@code day}. */
   private ProvisionHistory historyOf(LocalDate day, ProvisionId provision) {
     historyDay = day;
-    return TheHistoryOfAnAct.historyOfAProvision(
-        the.act(),
-        Language.ENG,
-        provision,
-        text(day),
-        TheHistoryOfAnAct.orderOfTheAmendingActs(the.act()).reversed());
+    return ProvisionOnADay.history(the.act(), Language.ENG, provision, text(day));
   }
 
   /** Returns the eId of the occurrence that {@code place} names in the text of {@code day}. */
