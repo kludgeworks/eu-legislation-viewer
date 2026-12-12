@@ -58,12 +58,13 @@ public class HistorySteps {
   @Then("the versions through {day} name {act} as an amending act in {language}")
   public void amendingThrough(LocalDate day, ActIdentifier act, Language language) {
     var included = the.act().inclusions(language, the.texts());
-    var inText =
-        included.timeline().versions().stream()
-            .filter(version -> !version.date().isAfter(day))
-            .flatMap(version -> included.of(version).stream())
-            .toList();
-    assertThat(TheHistoryOfAnAct.amendingActs(the.act().id(), inText, List.of(), language))
+    var inText = new java.util.LinkedHashMap<Version, List<ActIdentifier>>();
+    included.timeline().versions().stream()
+        .filter(version -> !version.date().isAfter(day))
+        .forEach(version -> inText.put(version, included.of(version)));
+    assertThat(
+            TheHistoryOfAnAct.amendingActs(
+                the.act().id(), inText, java.util.Map.of(), List.of(), language))
         .contains(act);
   }
 
@@ -173,11 +174,9 @@ public class HistorySteps {
     assertThat(Objects.requireNonNull(pair.earlier()).date()).isEqualTo(earlier);
   }
 
-  @Then("the changes of {act} first show between the texts of {day} and of {day}")
-  public void firstTexts(ActIdentifier act, LocalDate earlier, LocalDate later) {
-    var pair = textsOf(act).orElseThrow();
-    assertThat(pair.first().date()).isEqualTo(later);
-    assertThat(Objects.requireNonNull(pair.earlier()).date()).isEqualTo(earlier);
+  @Then("the first text of {act} is the text of {day}")
+  public void firstText(ActIdentifier act, LocalDate day) {
+    assertThat(textsOf(act).map(pair -> pair.first().date())).contains(day);
   }
 
   private Inclusions included() {
@@ -185,7 +184,7 @@ public class HistorySteps {
   }
 
   private java.util.Optional<TheHistoryOfAnAct.AmendmentTexts> textsOf(ActIdentifier act) {
-    return ActOverTime.textsOf(the.act(), act, included());
+    return ActOverTime.textsOf(the.act(), act, included(), the.texts());
   }
 
   @Then("the act as adopted has only the text of {day}")
@@ -200,10 +199,11 @@ public class HistorySteps {
     assertThat(textsOf(act)).isEmpty();
   }
 
-  @Then("the occurrences of the change of {act} at {place} are {place} of the later text")
-  public void occurrences(ActIdentifier act, Place place, Place occurrence) {
+  @Then("the occurrences of the change of {act} at {place} are {place} of the first text of {act}")
+  public void occurrences(ActIdentifier act, Place place, Place occurrence, ActIdentifier of) {
+    assertThat(of).isEqualTo(act);
     var pair = textsOf(act).orElseThrow();
-    var later = text(pair.first().date());
+    var first = text(pair.first().date());
     var earlier = text(Objects.requireNonNull(pair.earlier()).date());
     var changes =
         the.changes(act, Language.ENG).stream()
@@ -213,13 +213,13 @@ public class HistorySteps {
     var change = changes.getFirst();
     var found =
         TheHistoryOfAnAct.occurrencesOfAChange(
-            Act.place(change, TextOccurrences.of(later.eIds()), later).orElse(null),
+            Act.place(change, TextOccurrences.of(first.eIds()), first).orElse(null),
             Act.place(change, TextOccurrences.of(earlier.eIds()), earlier).orElse(null));
     var expected =
         PlaceWords.location(occurrence)
-            .in(TextOccurrences.of(later.eIds()))
+            .in(TextOccurrences.of(first.eIds()))
             .orElseThrow(() ->
-                new AssertionError("No " + occurrence.words() + " in the later text: " + found))
+                new AssertionError("No " + occurrence.words() + " in the first text: " + found))
             .eIds();
     assertThat(found).isEqualTo(expected);
   }

@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.OccurrenceAround;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -150,6 +151,17 @@ public record Occurrences(
   /** Returns the occurrence {@code eId}. Returns null if there is no such occurrence. */
   public @Nullable Occurrence get(String eId) {
     return byEId.get(eId);
+  }
+
+  /**
+   * Returns the occurrence of this text around the occurrence {@code eId}, whose element is in the
+   * occurrence {@code parent} of this text ({@link OccurrenceAround}). For a level of an annex that
+   * legal-text keeps flat, it is the level that holds it, not {@code parent}. Returns null if no
+   * occurrence of this text holds it.
+   */
+  public @Nullable Occurrence around(String eId, @Nullable String parent) {
+    var around = OccurrenceAround.of(eId, parent, byEId::containsKey);
+    return around == null ? null : get(around);
   }
 
   /**

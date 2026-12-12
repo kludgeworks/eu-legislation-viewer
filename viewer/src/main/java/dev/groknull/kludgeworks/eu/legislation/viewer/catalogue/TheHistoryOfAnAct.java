@@ -32,18 +32,28 @@ public final class TheHistoryOfAnAct {
 
   private TheHistoryOfAnAct() {}
 
-  /** The texts of the act, with the first text that includes it. */
+  /**
+   * The two texts of an amending act ({@link #twoTextsOfAnAmendingAct}), with its first text.
+   *
+   * @param earlier the earlier text: the text before the first text of the act. Null for the act as
+   *     adopted, and for an act that the first text of the act includes.
+   * @param first the first text of the amending act: the first text that includes it
+   * @param later the later text: the last text in which a change of the act shows for the first
+   *     time
+   */
   public record AmendmentTexts(@Nullable Version earlier, Version first, Version later) {}
 
   /**
    * The amending acts of an act: the acts that its versions in the language include, and the acts
-   * whose amendments Cellar annotates. If no version is in the language, the acts that Cellar lists
-   * for all versions count. For example, no version of 692/2008 is in Irish, and its versions
+   * whose amendments Cellar annotates. If no version is in the language, the acts that all its
+   * versions include count. For example, no version of 692/2008 is in Irish, and its versions
    * integrate 519/2013, which Cellar annotates no amendment of. The act itself, the corrigenda, and
    * an act that corrects only other languages are left out.
    *
    * @param act the act itself
-   * @param included the acts that the versions include
+   * @param inTheLanguage the acts that each version in the language includes, by version ({@link
+   *     Inclusions#of(Version)}). Empty if no version is in the language.
+   * @param inAllVersions the acts that Cellar lists for each version of the act, by version
    * @param amendments Cellar's amendments of the act, with the languages of each
    * @param language the language of the text
    * @return the amending acts, in no order
@@ -54,10 +64,12 @@ public final class TheHistoryOfAnAct {
       revision = 3)
   public static List<ActIdentifier> amendingActs(
       ActIdentifier act,
-      List<ActIdentifier> included,
+      Map<Version, List<ActIdentifier>> inTheLanguage,
+      Map<Version, List<ActIdentifier>> inAllVersions,
       List<Amendment> amendments,
       Language language) {
-    var named = new LinkedHashSet<>(included);
+    var named = new LinkedHashSet<ActIdentifier>();
+    (inTheLanguage.isEmpty() ? inAllVersions : inTheLanguage).values().forEach(named::addAll);
     amendments.forEach(each -> named.add(each.act()));
     return named.stream()
         .filter(each ->
@@ -159,47 +171,72 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * The later text is the last text to include a new change of the act. The earlier text precedes
-   * the first text that includes it. The act as adopted has only its original text. An amending act
-   * that no text includes has no texts.
+   * The later text is the last text in which a change of the act shows for the first time: the
+   * first text of the act, or a later text in which an occurrence has a tag of the act that the
+   * same occurrence does not have in the text before. Only texts that are built count. A text is
+   * compared with the last built text before it, from the first text of the act on. The earlier
+   * text is the text before the first text of the act. An amending act that no text includes has no
+   * texts. The act as adopted has its original text and no earlier text. For example, the text of
+   * 17 January 2025 of Directive 2013/36 has 3 occurrences with a tag of Directive 2024/1619, and
+   * the text of 11 January 2026 has 152. The later text of 2024/1619 is thus the text of 11 January
+   * 2026, not its first text of 29 July 2024.
    *
    * @param adopted whether the reader selected the act as adopted
    * @param versions the versions in text order
-   * @param includesAct the versions that include new changes of the selected act
+   * @param includesAct the versions that include the act: the versions that Cellar lists it for,
+   *     and the version whose text tags it first ({@link Inclusions#includes})
+   * @param tagged for each version whose text is built, the places of its text with a tag of the
+   *     act ({@link TextTags#placesOf}). A version whose text is not built has no entry.
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "two-texts-of-an-amending-act")
   public static Optional<AmendmentTexts> twoTextsOfAnAmendingAct(
-      boolean adopted, List<Version> versions, Set<Version> includesAct) {
+      boolean adopted,
+      List<Version> versions,
+      Set<Version> includesAct,
+      Map<Version, Set<String>> tagged) {
     if (adopted) {
       return versions.stream()
           .filter(version -> version.kind() == Version.Kind.ORIGINAL)
           .findFirst()
           .map(original -> new AmendmentTexts(null, original, original));
     }
-    var containing = versions.stream().filter(includesAct::contains).toList();
-    if (containing.isEmpty()) {
+    var first = versions.stream().filter(includesAct::contains).findFirst();
+    if (first.isEmpty()) {
       return Optional.empty();
     }
-    var first = containing.getFirst();
-    var index = versions.indexOf(first);
+    var index = versions.indexOf(first.get());
+    var later = first.get();
+    Set<String> before = tagged.get(later);
+    for (var version : versions.subList(index + 1, versions.size())) {
+      var places = tagged.get(version);
+      if (places == null) {
+        continue;
+      }
+      if (before != null && !before.containsAll(places)) {
+        later = version;
+      }
+      before = places;
+    }
     return Optional.of(
-        new AmendmentTexts(
-            index == 0 ? null : versions.get(index - 1), first, containing.getLast()));
+        new AmendmentTexts(index == 0 ? null : versions.get(index - 1), first.get(), later));
   }
 
   /**
-   * The occurrences of a change are those of the later text: the place itself, or else the
-   * occurrences that the place is in. Only if the later text does not have the place are they those
-   * of the earlier text.
+   * The occurrences of a change are those of the first text of its amending act: the place itself,
+   * or else the occurrences that the place is in. Only if that text does not have the place are
+   * they those of the text before it.
    *
-   * @param inTheLaterText the place of the change in the later text ({@link Act#place}). Null if
-   *     that text does not have it.
-   * @param inTheEarlierText the same for the earlier text
+   * @param inTheFirstText the place of the change in the first text of its amending act ({@link
+   *     Act#place}). Null if that text does not have it.
+   * @param inTheTextBefore the same for the text before the first text
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-occurrences-of-a-change")
+  @BusinessRule(
+      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
+      name = "the-occurrences-of-a-change",
+      revision = 2)
   public static List<String> occurrencesOfAChange(
-      @Nullable Found inTheLaterText, @Nullable Found inTheEarlierText) {
-    var found = inTheLaterText != null ? inTheLaterText : inTheEarlierText;
+      @Nullable Found inTheFirstText, @Nullable Found inTheTextBefore) {
+    var found = inTheFirstText != null ? inTheFirstText : inTheTextBefore;
     return found == null ? List.of() : found.eIds();
   }
 
@@ -207,7 +244,7 @@ public final class TheHistoryOfAnAct {
    * For a change with no tag, the data does not say which act of the version made it: the amending
    * act, or one of the other acts that its first version integrates. Corrigenda do not count.
    *
-   * @param first the acts that the first text includes
+   * @param first the acts that the first text of the amending act includes
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-other-acts-of-its-version")
   public static List<ActIdentifier> otherActsOfItsVersion(

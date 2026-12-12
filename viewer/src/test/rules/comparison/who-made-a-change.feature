@@ -104,6 +104,13 @@ Feature: Who made a change, and from when
         | act      | modification | taken from   |
         | 2026/449 | replaced     | point 12.4.2.1 |
 
+    Example: An act replaced whole the level of an annex that holds a deleted level
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      Then 2019/413 deleted each of these levels, by its tag on the level around it
+        | level 1 in level 1 of Attachment 3-B |
+        | level 1 in level 1 of Attachment 4-B |
+        | level 2 of Attachment 6-F            |
+
     Example: Nothing in the later text names the act
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
       And the difference at the deleted article 23 paragraph 1 point (a)
@@ -202,13 +209,16 @@ Feature: Who made a change, and from when
     It tells the reader that the data does not identify the act. If the conditions are not correct,
     the sidenote names no act.
 
+    # In the law, only 2021/1134 changed Article 9 (its Article 1, point 10). 2021/1152 did not
+    # change it. The later text puts points 1 to 6 of Article 9 in a new first subparagraph, and the
+    # comparison pairs by number, so no tag and no amendment of Cellar is at these 7 differences.
     Example: One text is the first text that includes two acts, and no data identifies the act
-      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      Given the comparison of the texts of 767/2008 of 11 June 2019 and of 3 August 2021
       When the reader asks which acts made the differences that the data names no act for
-      Then one of 2019/413 and 2021/255 made 3 differences, and the data does not identify the act
+      Then one of 2021/1134 and 2021/1152 made 7 differences, and the data does not identify the act
 
     Example: Two texts between the two texts of the comparison first include acts
-      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
+      Given the comparison of the texts of 767/2008 of 11 June 2019 and of 27 December 2023
       When the reader asks which acts made the differences that the data names no act for
       Then the sidenote names no act for each of them
 

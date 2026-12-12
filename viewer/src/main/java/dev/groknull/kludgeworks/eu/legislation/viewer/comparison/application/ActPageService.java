@@ -7,15 +7,16 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -24,7 +25,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPages;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
@@ -40,12 +40,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -83,17 +81,15 @@ class ActPageService implements ActPages {
     var started = System.nanoTime();
     var act = acts.catalogued(id).orElseGet(() -> CataloguedActs.act(lookups, id));
     var preparation = texts.prepare(act, language);
+    var tags = texts.tags(preparation);
     var timeline = act.timeline(language);
-    var included = timeline.map(each -> act.inclusions(language, texts.tags(preparation)));
-    var ordered =
-        included
-            .map(each -> ActOverTime.amendingActsOf(act, language, each))
-            .orElseGet(() -> ActOverTime.amendingActsOf(act, language));
+    var included = timeline.map(each -> act.inclusions(language, tags));
+    var ordered = ActOverTime.amendingActsOf(act, language, included.orElse(null));
     var selected =
         switch (selection) {
           case Selection.Adopted ignored -> act.id();
           case Selection.After(var amendment) -> amendment;
-          case Selection.Last ignored -> ordered.isEmpty() ? act.id() : ordered.getLast();
+          case Selection.Last ignored -> last(act, ordered, included.orElse(null));
         };
     var lines = new LinkedHashMap<ActIdentifier, ActPage.ActLine>();
     lines.put(act.id(), line(act, language, act.id(), selected));
@@ -121,6 +117,7 @@ class ActPageService implements ActPages {
                 reading(
                     act,
                     new Versions(language, each.timeline(), preparation, each),
+                    tags,
                     selected,
                     comparedWith,
                     lines))
@@ -136,6 +133,7 @@ class ActPageService implements ActPages {
             reading.texts(),
             reading.changes(),
             reading.outline(),
+            reading.withAHistory(),
             ordered.isEmpty() ? List.of() : List.copyOf(lines.values()),
             corrigenda,
             languages);
@@ -151,9 +149,43 @@ class ActPageService implements ActPages {
     return page;
   }
 
+  /**
+   * Returns the text after the selected act: the last amending act in the order of the list that a
+   * text includes, or the act as adopted if a text includes none.
+   *
+   * @param included what the versions in the language include. Null if no version is in it.
+   */
+  private static ActIdentifier last(
+      Act act, List<ActIdentifier> ordered, @Nullable Inclusions included) {
+    if (included == null) {
+      return act.id();
+    }
+    var versions = included.timeline().versions();
+    return ordered.reversed().stream()
+        .filter(each -> versions.stream().anyMatch(version -> included.includes(version, each)))
+        .findFirst()
+        .orElseGet(act::id);
+  }
+
+  /**
+   * Returns whether the text of each version from {@code first} on is built or failed. The later
+   * text of an amending act comes from the texts that are built ({@link
+   * TheHistoryOfAnAct#twoTextsOfAnAmendingAct}), so it can still move while one of them is not
+   * settled. This holds also for a version that appeared after the act was prepared ({@link
+   * dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation#arriving}). A version that
+   * the preparation does not hold gets no text from it.
+   */
+  private static boolean settledFrom(Versions versions, Version first) {
+    var all = versions.timeline().versions();
+    return all.subList(all.indexOf(first), all.size()).stream()
+        .map(version -> versions.preparation().texts().get(version))
+        .allMatch(text -> text == null || text.settled());
+  }
+
   private Reading reading(
       Act act,
       Versions versions,
+      Map<Version, TextTags> tags,
       ActIdentifier selected,
       @Nullable ActIdentifier comparedWith,
       Map<ActIdentifier, ActPage.ActLine> lines) {
@@ -161,19 +193,25 @@ class ActPageService implements ActPages {
     if (preparation.preparing()) {
       return Reading.state(new ActPage.Preparing(preparation));
     }
-    var pair = ActOverTime.textsOf(act, selected, versions.included());
+    var language = versions.language();
+    var pair = ActOverTime.textsOf(act, selected, versions.included(), tags);
     var other =
         Optional.ofNullable(comparedWith)
-            .flatMap(each -> ActOverTime.textsOf(act, each, versions.included()));
+            .flatMap(each -> ActOverTime.textsOf(act, each, versions.included(), tags));
     if (pair.isEmpty() || (comparedWith != null && other.isEmpty())) {
       return Reading.state(new ActPage.NoText());
     }
-    var to = pair.get().later();
-    var from =
-        other.map(TheHistoryOfAnAct.AmendmentTexts::later).orElseGet(() -> pair.get().earlier());
-    if (from != null && from.date().isAfter(to.date())) {
-      throw new IllegalArgumentException("The text compared with must precede the selected text");
+    if (!settledFrom(versions, pair.get().first())
+        || other.filter(each -> !settledFrom(versions, each.first())).isPresent()) {
+      return Reading.state(new ActPage.Preparing(preparation));
     }
+    var selectedText = pair.get().later();
+    var otherText =
+        other.map(TheHistoryOfAnAct.AmendmentTexts::later).orElseGet(() -> pair.get().earlier());
+    // The two texts of a comparison are in the order of the texts.
+    var inOrder = otherText == null || !otherText.date().isAfter(selectedText.date());
+    var to = inOrder ? selectedText : otherText;
+    var from = inOrder ? otherText : selectedText;
     var after = preparation.texts().get(to);
     var before = from == null ? null : preparation.texts().get(from);
     if (after == null
@@ -194,67 +232,46 @@ class ActPageService implements ActPages {
     if (from == null || from.equals(to)) {
       return content
           .outline(later.text())
-          .map(outline -> new Reading(ready, List.of(), mark(outline, List.of())))
+          .map(outline ->
+              new Reading(
+                  ready,
+                  List.of(),
+                  mark(outline, List.of()),
+                  ProvisionOnADay.withAHistory(act, language, to, tags)))
           .orElseGet(() -> Reading.state(new ActPage.Failed(preparation)));
     }
     var ends = new Ends(act, versions, from, to, null, null);
     return compared
         .attributed(ends, null)
         .map(comparison -> {
-          var steps = new HashMap<Version, Map<DifferenceId, Attributed.Made>>();
           var changes =
               comparison.each().stream()
                   .map(each ->
                       change(
                           act,
-                          versions.language(),
+                          language,
                           selected,
                           comparedWith != null,
                           each.difference(),
-                          made(ends, each, steps),
+                          each.made(),
                           lines))
                   .toList();
-          return new Reading(ready, changes, mark(comparison.outline(), changes));
+          return new Reading(
+              ready,
+              changes,
+              mark(comparison.outline(), changes),
+              ProvisionOnADay.withAHistory(act, language, to, tags));
         })
         .orElseGet(() -> Reading.state(new ActPage.Failed(preparation)));
   }
 
-  /**
-   * Across several texts the attribution can name only the first text with a difference. Ask for
-   * that step's attribution to retain the possible acts that it names.
-   */
-  private Attributed.Made made(
-      Ends ends, Attributed change, Map<Version, Map<DifferenceId, Attributed.Made>> steps) {
-    var made = change.made();
-    if (made.appeared() == null || !made.attribution().unattributed()) {
-      return made;
-    }
-    var first = made.appeared().version();
-    var earlier = ends.timeline().predecessor(first).orElseThrow();
-    if (earlier.equals(ends.earlier()) && first.equals(ends.later())) {
-      return made;
-    }
-    var possible =
-        steps
-            .computeIfAbsent(first, ignored -> possibleInStep(ends, earlier, first))
-            .get(DifferenceId.of(change.difference()));
-    return possible == null ? made : possible;
-  }
-
-  private Map<DifferenceId, Attributed.Made> possibleInStep(
-      Ends ends, Version earlier, Version first) {
-    var step = new Ends(ends.act(), ends.versions(), earlier, first, null, null);
-    return compared.attributed(step, null).stream()
-        .map(Attributions.Compared::each)
-        .flatMap(List::stream)
-        .filter(each -> !each.made().attribution().candidates().isEmpty())
-        .collect(Collectors.toMap(each -> DifferenceId.of(each.difference()), Attributed::made));
-  }
-
   private record Reading(
-      ActPage.Texts texts, List<ActPage.Change> changes, List<ActPage.Section> outline) {
+      ActPage.Texts texts,
+      List<ActPage.Change> changes,
+      List<ActPage.Section> outline,
+      List<ProvisionId> withAHistory) {
     static Reading state(ActPage.Texts texts) {
-      return new Reading(texts, List.of(), List.of());
+      return new Reading(texts, List.of(), List.of(), List.of());
     }
   }
 
@@ -344,17 +361,19 @@ class ActPageService implements ActPages {
             .filter(value -> value.act().equals(each))
             .reduce((first, last) -> last)
             .orElse(null);
-    var day =
-        applicability instanceof Applicability.Applies(_, Applying.From from, _, _, _)
-            ? from.day()
-            : null;
     var general =
         Optional.ofNullable(lines.get(each)).map(ActPage.ActLine::appliesFrom).orElse(null);
+    var different =
+        applicability instanceof Applicability.Applies applied
+            ? switch (applied.applying()) {
+              case Applying.From from -> from.day().equals(general) ? null : from;
+              case Applying.InForce inForce -> inForce.day().equals(general) ? null : inForce;
+              case Applying.FromMoreThanOneDay choice -> choice;
+              case Applying.SetBy event -> event;
+            }
+            : null;
     return new ActPage.ByAct(
-        reference(act, language, each),
-        modification,
-        applicability,
-        Objects.equals(day, general) ? null : day);
+        reference(act, language, each), modification, applicability, different);
   }
 
   private static List<ActPage.Section> mark(Outline outline, List<ActPage.Change> changes) {
@@ -468,22 +487,24 @@ class ActPageService implements ActPages {
     };
   }
 
+  /**
+   * Returns the entry of {@code each} in the history: what it did, by its tags at the provision,
+   * else by its changes in Cellar ({@link WhoMadeAChange#tagsElseCellar}), and from when.
+   */
   private static ActPage.HistoryEntry historyEntry(
       Act act, Language language, ActIdentifier each, ProvisionHistory facts, List<Tag> tags) {
     var changes = facts.changes().stream().filter(change -> change.act().equals(each)).toList();
     var days = new LinkedHashSet<LocalDate>();
     changes.forEach(change -> days.addAll(ActDates.days(change)));
-    var modifications = new LinkedHashSet<Modification>();
+    var byTags = new LinkedHashMap<ActIdentifier, Modification>();
     tags.stream()
         .filter(tag -> tag.act().equals(each.celex()))
-        .map(Tag::modification)
-        .forEach(modifications::add);
-    if (modifications.isEmpty()) {
-      changes.stream()
-          .map(Amendment::role)
-          .map(WhoMadeAChange::modificationFromCellar)
-          .forEach(modifications::add);
-    }
+        .forEach(tag -> byTags.putIfAbsent(each, tag.modification()));
+    var byCellar = new LinkedHashMap<ActIdentifier, Modification>();
+    changes.forEach(
+        change -> byCellar.putIfAbsent(each, WhoMadeAChange.modificationFromCellar(change.role())));
+    var modifications =
+        new LinkedHashSet<>(WhoMadeAChange.tagsElseCellar(byTags, byCellar, Map.of()).values());
     for (var deletion : facts.deletions()) {
       if (deletion.act().equals(each)) {
         modifications.add(Modification.DELETED);

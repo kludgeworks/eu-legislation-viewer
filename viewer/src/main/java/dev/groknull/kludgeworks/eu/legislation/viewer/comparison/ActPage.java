@@ -18,7 +18,16 @@ import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
-/** The text after the selected act and the facts that belong with it. */
+/**
+ * The text after the selected act and the facts that belong with it.
+ *
+ * @param outline the outline of the later text, with the provisions that have a change marked
+ * @param withAHistory the provisions of the later text that have a history to open: the live
+ *     provisions with a change of their own by an act that the text includes, and the title if it
+ *     has a history ({@link
+ *     dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay#withAHistory}).
+ *     Empty if the text is not ready.
+ */
 @ValueObject
 public record ActPage(
     ActIdentifier act,
@@ -30,12 +39,14 @@ public record ActPage(
     Texts texts,
     List<Change> changes,
     List<Section> outline,
+    List<ProvisionId> withAHistory,
     List<ActLine> amendingActs,
     List<Reference> corrigenda,
     Set<Language> languages) {
   public ActPage {
     changes = List.copyOf(changes);
     outline = List.copyOf(outline);
+    withAHistory = List.copyOf(withAHistory);
     amendingActs = List.copyOf(amendingActs);
     corrigenda = List.copyOf(corrigenda);
     languages = Set.copyOf(languages);
@@ -93,12 +104,31 @@ public record ActPage(
     }
   }
 
-  /** An act's modification and the available facts about its application. */
+  /**
+   * An act's modification and the available facts about its application.
+   *
+   * @param applicability when the change applies, with the clause that sets its day. Null where the
+   *     data says nothing.
+   * @param different when the change applies, where it is not the day from which the act applies in
+   *     general ({@link ActLine#appliesFrom}): a different day, more than one day of which the data
+   *     does not say which, or a clause that sets the day by an event, without a day. Null where
+   *     the change applies from the general day, or where the data says nothing.
+   */
   public record ByAct(
       Reference reference,
       Modification modification,
       @Nullable Applicability applicability,
-      @Nullable LocalDate differentDay) {}
+      @Nullable Applying different) {
+
+    /** Returns the day from which the change applies, if it is one day and not the general day. */
+    public @Nullable LocalDate differentDay() {
+      return switch (different) {
+        case Applying.From from -> from.day();
+        case Applying.InForce inForce -> inForce.day();
+        case null, default -> null;
+      };
+    }
+  }
 
   public record Section(
       String eId,

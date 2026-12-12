@@ -18,6 +18,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -59,42 +60,11 @@ public class OneActSteps {
         .allSatisfy(each -> assertThat(each.made().attribution().candidates()).isEmpty());
   }
 
-  @Then("{int} differences count for {act} and {act} as possible acts")
-  public void possibleActs(int count, ActIdentifier first, ActIdentifier second) {
-    var found =
-        attributed(comparing.from(), comparing.to()).stream()
-            .map(each -> each.made().attribution())
-            .filter(each -> !each.candidates().isEmpty())
-            .toList();
-    assertThat(found)
-        .hasSize(count)
-        .allSatisfy(each -> {
-          assertThat(each.candidates()).containsExactlyInAnyOrder(first, second);
-          assertThat(TheChangesOfOneAct.thisActOrADifferentAct(first, each)).isTrue();
-          assertThat(TheChangesOfOneAct.thisActOrADifferentAct(second, each)).isTrue();
-        });
-  }
-
-  @Then("the comparison has {int} differences")
-  public void numberOfDifferences(int count) {
-    assertThat(Differ.differences(comparing.earlier(), comparing.later()).differences())
-        .hasSize(count);
-  }
-
   @Then("{int} differences count for {act}")
   public void countFor(int count, ActIdentifier act) {
     assertThat(attributed(comparing.from(), comparing.to()))
         .filteredOn(
             each -> TheChangesOfOneAct.thisActOrADifferentAct(act, each.made().attribution()))
-        .hasSize(count);
-  }
-
-  @Then("the data names no act for {int} differences")
-  public void noActNamed(int count) {
-    assertThat(attributed(comparing.from(), comparing.to()))
-        .filteredOn(each ->
-            each.made().attribution().acts().isEmpty()
-                && each.made().attribution().candidates().isEmpty())
         .hasSize(count);
   }
 
@@ -170,6 +140,7 @@ public class OneActSteps {
             comparing.act(),
             act,
             Inclusions.listed(timeline),
+            Map.of(),
             timeline.versions().stream()
                 .filter(version -> !version.date().isAfter(comparing.to().date()))
                 .toList())

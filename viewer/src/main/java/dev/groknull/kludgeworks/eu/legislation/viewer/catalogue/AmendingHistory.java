@@ -23,8 +23,9 @@ import org.jspecify.annotations.Nullable;
  * @param today today, for the tense of the words and the links
  * @param latest the tags of the latest text of the act that is built: the changes have its order.
  *     Null if no text is built.
- * @param texts the two texts that show the wording of the changes. Null if no version integrates
- *     the amending act, or if one of the two texts is not built.
+ * @param texts the two texts that show the wording of the changes: the first text of the amending
+ *     act and the text before it. Null if no version includes the amending act, or if one of the
+ *     two texts is not built.
  * @param stands how the amending act stands on the day
  * @param applying when the amending act applies, as its dates tell. Null if Cellar has no dates of
  *     it.
@@ -32,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  *     built, else in the order of the data
  * @param parts the changes by the day from which they apply, in the order of the days. The changes
  *     with no such day are last.
- * @param otherActs the other acts that the first version with the amending act integrates
+ * @param otherActs the other acts that the first text of the amending act includes
  * @param corrigenda the corrigenda of the amending act that correct the text in the language
  * @param overTime what the rules tell of the act for each day. It has the act, and the language of
  *     the text whose changes count.
@@ -69,10 +70,12 @@ public record AmendingHistory(
   }
 
   /**
-   * The two texts that show the wording of the changes of an amending act, with their tags.
+   * The two texts that show the wording of the changes of an amending act, with their tags. They
+   * are not the two texts of the amending act ({@link TheHistoryOfAnAct#twoTextsOfAnAmendingAct}):
+   * the second is the first text of the act, not its later text.
    *
-   * @param earlier the version before the first version that integrates the act
-   * @param later the first version that integrates the act
+   * @param earlier the version before the first text of the act
+   * @param later the first text of the act: the first version that includes it
    * @param before the tags of the text of {@code earlier}
    * @param after the tags of the text of {@code later}
    */
@@ -121,7 +124,7 @@ public record AmendingHistory(
       Map<Version, TextTags> built) {
     var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
     var included = act.timeline(language).map(timeline -> Inclusions.of(timeline, built));
-    var shown = included.flatMap(each -> ActOverTime.textsOf(act, amending, each));
+    var shown = included.flatMap(each -> ActOverTime.textsOf(act, amending, each, built));
     var texts = shown.flatMap(pair -> texts(pair, built)).orElse(null);
     var dated = DatedAct.of(act, amending);
     var changes =

@@ -17,15 +17,16 @@ public final class TheChangesOfOneAct {
   private TheChangesOfOneAct() {}
 
   /**
-   * A difference counts for the selected act if that act made it. If the data names several
-   * possible acts, the difference counts for each of them.
+   * A difference counts for the selected act if that act made it. A difference that a different act
+   * made does not count. A difference for which the data names no act does not count, also where
+   * the sidenote names the acts of which one made it ({@link WhoMadeAChange#noActNamed}).
    */
   @BusinessRule(
       group = RuleGroup.THE_CHANGES_OF_ONE_ACT,
       name = "this-act-or-a-different-act",
       revision = 2)
   public static boolean thisActOrADifferentAct(ActIdentifier act, Attribution attribution) {
-    return attribution.acts().contains(act) || attribution.candidates().contains(act);
+    return attribution.acts().contains(act);
   }
 
   /**

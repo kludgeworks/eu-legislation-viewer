@@ -17,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Cell
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -29,6 +30,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -241,6 +243,80 @@ public class MadeBySteps {
 
   private boolean isBuilt(Version version) {
     return (built == null || built.contains(version.date())) && Comparing.hasText(version);
+  }
+
+  @Then("the difference is not a change of {act}")
+  public void notAChangeOf(ActIdentifier act) {
+    assertThat(TheChangesOfOneAct.thisActOrADifferentAct(act, attribution)).isFalse();
+  }
+
+  /**
+   * Each deleted level of an annex in {@code levels} has the tags of {@code act}, which replaced
+   * whole a level around it, and the sidenote names only {@code act}. A level is written "level 1
+   * in level 1 of Attachment 3-B" or "level 2 of Attachment 6-F".
+   */
+  @Then("{act} deleted each of these levels, by its tag on the level around it")
+  public void deletedByTheLevelAround(ActIdentifier act, List<String> levels) {
+    var differences = Differ.differences(comparing.earlier(), comparing.later()).differences();
+    var amended =
+        comparing
+            .act()
+            .amended(
+                comparing.from(),
+                comparing.to(),
+                Comparing.tags(comparing.earlier()),
+                Comparing.tags(comparing.later()),
+                Language.ENG);
+    var included = Inclusions.listed(comparing.act().timeline());
+    for (var level : levels) {
+      var eId = levelOfAnAttachment(level);
+      var found =
+          differences.stream()
+              .filter(each -> each.eId().equals(eId) && each.kind() == Kind.DELETED)
+              .findFirst()
+              .orElseThrow(() -> new AssertionError("No deleted " + level));
+      assertThat(found.tags().later())
+          .as(level)
+          .isNotEmpty()
+          .allSatisfy(tag -> {
+            assertThat(tag.act()).isEqualTo(act.celex());
+            assertThat(tag.modification()).isEqualTo(Modification.REPLACED);
+            assertThat(eId).startsWith(Objects.requireNonNull(tag.in()) + "/");
+          });
+      var made =
+          Attribution.of(
+              comparing.act(),
+              included,
+              comparing.from(),
+              comparing.to(),
+              found.kind(),
+              found.tags().later(),
+              Attribution.amendmentsOf(
+                  amended,
+                  found,
+                  Comparing.tags(comparing.later()),
+                  included,
+                  comparing.from(),
+                  comparing.to()),
+              Attribution.removalsOf(amended, found));
+      assertThat(made.acts()).as(level).containsExactly(act);
+      assertThat(made.candidates()).as(level).isEmpty();
+    }
+  }
+
+  /** Returns the eId of a level of an attachment of the annex, as the steps write it. */
+  private static String levelOfAnAttachment(String words) {
+    var nested = Pattern.compile("level (\\d+) in level (\\d+) of Attachment (\\S+)");
+    var matcher = nested.matcher(words);
+    if (matcher.matches()) {
+      return "anx/level_ATTACHMENT-%s/level_%s/level_%s"
+          .formatted(matcher.group(3), matcher.group(2), matcher.group(1));
+    }
+    matcher = Pattern.compile("level (\\d+) of Attachment (\\S+)").matcher(words);
+    if (matcher.matches()) {
+      return "anx/level_ATTACHMENT-%s/level_%s".formatted(matcher.group(2), matcher.group(1));
+    }
+    throw new AssertionError("Not a level of an attachment: " + words);
   }
 
   @Then("the sidenote does not name {act}")

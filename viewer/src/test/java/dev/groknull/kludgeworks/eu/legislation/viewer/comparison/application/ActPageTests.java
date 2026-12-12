@@ -101,6 +101,9 @@ class ActPageTests {
     assertThat(page.unamended()).isFalse();
     assertThat(page.changes()).extracting(ActPage.Change::id).doesNotHaveDuplicates();
 
+    // 73 counts annex points 12.9.3.14 and 12.9.3.15 two times: the comparison shows each as a
+    // deletion that names no act and as an insertion. The true number of provisions that differ is
+    // 71.
     assertThat(page.changes()).hasSize(73);
     assertThat(page.count()).isEqualTo(71);
     assertThat(page.changes().stream().filter(change -> !change.counts()))
@@ -137,6 +140,9 @@ class ActPageTests {
               .extracting(ActDate.Provision::cited)
               .containsExactly("Article 2");
         });
+    assertThat(page.withAHistory())
+        .contains(new ProvisionId.Occurrence(POINT_C.eId()))
+        .doesNotHaveDuplicates();
     assertThat(sections(page.outline()).filter(section -> section.eId().equals("anx/pnt_8.1.2")))
         .singleElement()
         .satisfies(section -> assertThat(section.holdsChanges()).isTrue());
@@ -179,24 +185,32 @@ class ActPageTests {
         .containsExactly("Article 3");
 
     assertThat(page.changes()).hasSize(104);
-    assertThat(page.count()).isEqualTo(48);
+    assertThat(page.count()).isEqualTo(45);
     assertThat(page.changes().stream().filter(change -> !change.counts()))
-        .hasSize(56)
+        .hasSize(59)
         .allMatch(change -> !change.madeBy().isEmpty());
-    assertThat(page.changes().stream().filter(change -> !change.oneOf().isEmpty()))
-        .hasSize(3)
-        .allSatisfy(change -> {
-          assertThat(change.counts()).isTrue();
-          assertThat(change.oneOf())
-              .extracting(by -> by.reference().act())
-              .containsExactlyInAnyOrder(FEBRUARY_2021, EVENT);
-        });
+    assertThat(page.changes()).allMatch(change -> change.oneOf().isEmpty());
+    for (var level :
+        List.of(
+            "anx/level_ATTACHMENT-3-B/level_1/level_1",
+            "anx/level_ATTACHMENT-4-B/level_1/level_1",
+            "anx/level_ATTACHMENT-6-F/level_2")) {
+      assertThat(page.changes())
+          .filteredOn(change -> change.id().equals(new DifferenceId(true, level)))
+          .singleElement()
+          .satisfies(change -> {
+            assertThat(change.counts()).isFalse();
+            assertThat(change.madeBy())
+                .extracting(by -> by.reference().act())
+                .containsExactly(EVENT);
+          });
+    }
     assertThat(
             page.changes().stream()
                 .filter(change ->
                     change.madeBy().stream()
                         .anyMatch(by -> !by.reference().act().equals(FEBRUARY_2021))))
-        .hasSize(64);
+        .hasSize(67);
     assertThat(
             page.changes().stream()
                 .filter(change ->
@@ -216,6 +230,12 @@ class ActPageTests {
                 .extracting(change -> change.reference().act())
                 .doesNotContain(FEBRUARY_2026)
                 .doesNotHaveDuplicates());
+    assertThat(service.history(page, new ProvisionId.Occurrence(POINT_C.eId())))
+        .hasValueSatisfying(history ->
+            assertThat(history.changes())
+                .extracting(change -> change.reference().act())
+                .doesNotContain(FEBRUARY_2026)
+                .doesNotHaveDuplicates());
     var comparison = service.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2021), EVENT);
     assertTexts(comparison, "02015R1998-20210315", "02015R1998-20220301");
     assertThat(Objects.requireNonNull(comparison.comparedWith()).reference().act())
@@ -226,6 +246,10 @@ class ActPageTests {
         .anySatisfy(change ->
             assertThat(change.madeBy())
                 .anyMatch(by -> !by.reference().act().equals(FEBRUARY_2021)));
+    var reversed = service.open(AVSEC, ENGLISH, new Selection.After(EVENT), FEBRUARY_2021);
+    assertTexts(reversed, "02015R1998-20210315", "02015R1998-20220301");
+    assertThat(Objects.requireNonNull(reversed.comparedWith()).reference().act())
+        .isEqualTo(FEBRUARY_2021);
   }
 
   @Test
@@ -269,6 +293,28 @@ class ActPageTests {
     when(texts.prepare(act, ENGLISH)).thenReturn(absent);
     assertThat(service.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null).texts())
         .isEqualTo(new ActPage.Failed(absent));
+  }
+
+  @Test
+  void waitsWhileATextAfterTheFirstTextOfTheActIsNotBuilt() {
+    prepared(AVSEC, "02015R1998-20260101", "02015R1998-20260322", "02015R1998-20261001");
+    var act = RecordedActs.act(AVSEC);
+    var settled = texts.prepare(act, ENGLISH);
+    var statuses = new LinkedHashMap<>(settled.texts());
+    var arriving =
+        statuses.keySet().stream()
+            .filter(version -> version.celex().equals("02015R1998-20261001"))
+            .findFirst()
+            .orElseThrow();
+    statuses.put(arriving, new Text.Waiting(0));
+    var preparation =
+        new Preparation(AVSEC, ENGLISH, Instant.EPOCH, Instant.EPOCH, statuses, List.of(), 0);
+    when(texts.prepare(act, ENGLISH)).thenReturn(preparation);
+    when(texts.preparation(act, ENGLISH)).thenReturn(preparation);
+    var service = new ActPageService(acts, mock(), texts, compared, content);
+
+    assertThat(service.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null).texts())
+        .isEqualTo(new ActPage.Preparing(preparation));
   }
 
   @Test

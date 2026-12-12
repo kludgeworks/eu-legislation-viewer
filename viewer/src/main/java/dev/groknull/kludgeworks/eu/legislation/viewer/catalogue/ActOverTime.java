@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -113,21 +115,29 @@ public record ActOverTime(
 
   /** Returns the amending acts of {@code act}, in their order: the oldest is first. */
   public static List<ActIdentifier> amendingActsOf(Act act, Language language) {
-    var named =
-        act.timeline(language)
-            .map(timeline -> Inclusions.listed(timeline))
-            .orElseGet(() -> Inclusions.listed(act.timeline()));
-    return amendingActsOf(act, language, named);
+    return amendingActsOf(
+        act, language, act.timeline(language).map(Inclusions::listed).orElse(null));
   }
 
-  /** Returns the amending acts, including those that the text tags before Cellar lists them. */
+  /**
+   * Returns the amending acts of {@code act} in {@code language}, in their order: the oldest is
+   * first ({@link TheHistoryOfAnAct#amendingActs}). They include the acts that a text tags before
+   * Cellar lists them.
+   *
+   * @param included what the versions in {@code language} include. Null if no version is in the
+   *     language.
+   */
   public static List<ActIdentifier> amendingActsOf(
-      Act act, Language language, Inclusions included) {
-    var named =
-        included.timeline().versions().stream()
-            .flatMap(each -> included.of(each).stream())
-            .toList();
-    return TheHistoryOfAnAct.amendingActs(act.id(), named, act.amendments(), language).stream()
+      Act act, Language language, @Nullable Inclusions included) {
+    var inTheLanguage = new LinkedHashMap<Version, List<ActIdentifier>>();
+    if (included != null) {
+      included.timeline().versions().forEach(each -> inTheLanguage.put(each, included.of(each)));
+    }
+    var inAllVersions = new LinkedHashMap<Version, List<ActIdentifier>>();
+    act.timeline().versions().forEach(each -> inAllVersions.put(each, each.integrates()));
+    return TheHistoryOfAnAct.amendingActs(
+            act.id(), inTheLanguage, inAllVersions, act.amendments(), language)
+        .stream()
         .sorted(TheHistoryOfAnAct.orderOfTheAmendingActs(act))
         .toList();
   }
@@ -175,21 +185,42 @@ public record ActOverTime(
         act.amendments(), amending, language, latest.eIds(), places, holders);
   }
 
-  /** Returns the texts of the selected act in the language. */
+  /**
+   * Returns the two texts of {@code selected} ({@link TheHistoryOfAnAct#twoTextsOfAnAmendingAct}),
+   * with its first text. It gives the rule the versions that include {@code selected}, and for each
+   * version whose text is built the places with a tag of {@code selected}.
+   *
+   * @param included what the versions of the act in a language include
+   * @param texts the tags of the texts of the act in that language that are built, by version
+   */
   public static Optional<TheHistoryOfAnAct.AmendmentTexts> textsOf(
-      Act act, ActIdentifier selected, Inclusions included) {
-    return textsOf(act, selected, included, included.timeline().versions());
+      Act act, ActIdentifier selected, Inclusions included, Map<Version, TextTags> texts) {
+    return textsOf(act, selected, included, texts, included.timeline().versions());
   }
 
-  /** Returns the texts of the selected act within the supplied versions. */
+  /**
+   * Returns the two texts of {@code selected}, as {@link #textsOf(Act, ActIdentifier, Inclusions,
+   * Map)} does, among {@code versions} only.
+   */
   public static Optional<TheHistoryOfAnAct.AmendmentTexts> textsOf(
-      Act act, ActIdentifier selected, Inclusions included, List<Version> versions) {
+      Act act,
+      ActIdentifier selected,
+      Inclusions included,
+      Map<Version, TextTags> texts,
+      List<Version> versions) {
+    var adopted = selected.equals(act.id());
     var containing =
         versions.stream()
             .filter(version -> included.includes(version, selected))
-            .collect(java.util.stream.Collectors.toSet());
-    return TheHistoryOfAnAct.twoTextsOfAnAmendingAct(
-        selected.equals(act.id()), versions, containing);
+            .collect(Collectors.toUnmodifiableSet());
+    var tagged = new HashMap<Version, Set<String>>();
+    for (var version : versions) {
+      var text = texts.get(version);
+      if (text != null) {
+        tagged.put(version, text.placesOf(selected));
+      }
+    }
+    return TheHistoryOfAnAct.twoTextsOfAnAmendingAct(adopted, versions, containing, tagged);
   }
 
   /** Works out {@code amending}, an act that amends {@code act}, for each day. */

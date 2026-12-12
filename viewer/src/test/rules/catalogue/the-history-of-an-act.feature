@@ -9,6 +9,8 @@ Feature: The history of an act
   These rules read the versions and the amendments that Cellar gives, and the tags of the texts that
   the viewer makes.
 
+  The first text of an amending act is the first text that includes it.
+
   @revision-3
   Rule: the-amending-acts-of-an-act · The amending acts of an act
     They are the acts that its versions in the language include, and the acts that Cellar
@@ -134,20 +136,22 @@ Feature: The history of an act
       Then the corrigenda of 2017/815 in English are none
       But the corrigenda of 2017/815 in German are Corrigendum 1 to 2017/815
 
+  @revision-2
   Rule: the-occurrences-of-a-change · The occurrences of a change
-    The occurrences of a change are those of the later text, if it has the place itself. If none of
-    the two texts has the place itself, they are the occurrences that the place is in.
+    The occurrences of a change are those of the first text of its amending act, if that text has
+    the place itself. If that text and the text before it do not have the place itself, they are the
+    occurrences that the place is in.
 
-    Example: The later text has the place
+    Example: The first text of the act has the place
       Given the act 2018/1862 as Cellar has it
       And the viewer makes its texts where the converter has a sample
-      Then the occurrences of the change of 2022/1190 at article 79 paragraph 7 are article 79 paragraph 7 of the later text
+      Then the occurrences of the change of 2022/1190 at article 79 paragraph 7 are article 79 paragraph 7 of the first text of 2022/1190
 
-    Example: None of the two texts has the place itself
+    Example: The two texts do not have the place itself
       Given the act 767/2008 as Cellar has it
       And the viewer makes its texts where the converter has a sample
-      Then the changes of 810/2009 first show between the texts of 2 September 2008 and of 5 April 2010
-      And the occurrences of the change of 810/2009 at article 9.4 are article 9 point 4 of the later text
+      Then the first text of 810/2009 is the text of 5 April 2010
+      And the occurrences of the change of 810/2009 at article 9.4 are article 9 point 4 of the first text of 810/2009
 
   Rule: the-other-acts-of-its-version · A change that one of two acts made
     The text tags most changes with the act that made them. If the first version with an act
@@ -412,16 +416,22 @@ Feature: The history of an act
   # includes the act, with the text before it.
   Rule: two-texts-of-an-amending-act · The two texts of an amending act
     The later text is the last text in which a change of the act shows for the first time.
+    A change of the act shows for the first time in a text if an occurrence has a new tag of the
+    act. A tag is new if the same occurrence does not have it in the text before. Only the texts
+    that the viewer made count.
+
     The earlier text is the text before the first text that includes the act.
     An amending act that no text includes has no texts.
     The act as adopted has its original text and no earlier text.
 
     Example: An act with changes from two days
       Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
       Then the changes of 2026/449 show between the texts of 1 January 2026 and of 1 October 2026
 
     Example: Other acts change the text in between
       Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
       Then the changes of 2021/255 show between the texts of 2 July 2020 and of 1 March 2022
 
     Example: One text includes the act
@@ -431,7 +441,13 @@ Feature: The history of an act
     Example: One text first includes two acts
       Given the act 2015/1998 as Cellar has it
       Then the changes of 2019/413 show between the texts of 2 July 2020 and of 15 March 2021
-      And the first version with 2021/255 is the version of 15 March 2021
+      And the first text of 2021/255 is the text of 15 March 2021
+
+    Example: Cellar lists the act for one text, and a later text has more of its tags
+      Given the act Directive 2013/36 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the first text of Directive 2024/1619 is the text of 29 July 2024
+      And the changes of Directive 2024/1619 show between the texts of 9 January 2024 and of 11 January 2026
 
     Example: No text includes the act
       Given the act 2018/1862 as Cellar has it

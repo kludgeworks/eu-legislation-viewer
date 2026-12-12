@@ -86,6 +86,7 @@ public record Ends(
                     act,
                     one,
                     versions.included(),
+                    tags,
                     timeline.get().versions().stream()
                         .filter(version ->
                             version.date().isAfter(earlier.date())

@@ -14,12 +14,18 @@ public interface ActPages {
 
     record After(ActIdentifier amendment) implements Selection {}
 
+    /**
+     * The text after the last amending act that a text includes, in the order of the list of
+     * amending acts. If a text includes none, the act as adopted.
+     */
     record Last() implements Selection {}
   }
 
   /**
-   * Opens the selected text. If supplied, comparedWith names the amending act of the earlier text.
-   * It can name an act with the same text as the selection.
+   * Opens the selected text. If supplied, comparedWith names the amending act of the other text of
+   * a comparison: the later text of that act. The two texts are in the order of the texts, so the
+   * text of comparedWith can be the earlier or the later text. It can name an act with the same
+   * text as the selection.
    */
   ActPage open(
       ActIdentifier act,

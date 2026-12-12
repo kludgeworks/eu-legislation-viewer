@@ -5,29 +5,33 @@ Feature: The changes of one act
 
   # The decisions of the viewer
 
-  # The owner decided this rule on 7 December 2026. The owner has not yet decided the case of more
-  # than one possible act: for now, the difference counts for each possible act.
+  # The owner decided this rule on 7 December 2026.
+  # Known fault, to fix in a different unit: 2026/449 replaced annex points 12.9.3.14 and 12.9.3.15
+  # of 2015/1998 (Annex, point 34). The text of 22 March 2026 puts the two points in a new level, and
+  # the comparison pairs by number. So between the texts of 1 January 2026 and of 1 October 2026 it
+  # shows each point as a deletion that names no act and an insertion. The page must show one change
+  # of 2026/449 at each point.
   @revision-2
   Rule: this-act-or-a-different-act · The changes that count for one act
     A difference is a change of the act that made it. It keeps the name of that act. A difference
-    that a different act made is not a change of the act. If the data names more than one possible
-    act, the difference is a change of each possible act, and it names all of them. A difference
-    for which the data names no act is not a change of the act. The number of changes of the act is
-    the number of differences that are its changes.
-
-    Example: Two possible acts made the changes
-      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
-      Then 3 differences count for 2021/255 and 2019/413 as possible acts
+    that a different act made is not a change of the act. A difference for which the data names no
+    act is not a change of the act. The number of changes of the act is the number of differences
+    that are its changes.
 
     Example: A different act made a change
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
       Then a difference made by 2019/413 counts for 2019/413 and not for 2021/255
 
-    Example: The changes of 2026/449 between its two texts
+    Example: The data names no act for a difference
+      Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
+      And the difference at the changed article 98 paragraph 1 point (i)
+      When the reader asks which acts made the change
+      Then the sidenote names no act
+      And the difference is not a change of Directive 2024/1619
+
+    Example: The number of changes of 2026/449 between its two texts
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 1 October 2026
-      Then the comparison has 73 differences
-      And 71 differences count for 2026/449
-      And the data names no act for 2 differences
+      Then 71 differences count for 2026/449
 
   Rule: chapter-the-annex-keeps-flat · The changes of an act in a chapter that the annex keeps flat
     Cellar can give a chapter of an annex as the place of a change, while the text keeps the chapter
