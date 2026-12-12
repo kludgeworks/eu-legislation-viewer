@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.SequencedSet;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
@@ -31,10 +30,11 @@ import org.jspecify.annotations.Nullable;
  * @param elsewhere the other tags of the text: the tags in a part that is not an occurrence and not
  *     the title, for example a deleted footnote or the conclusions, and the tags in an occurrence
  *     that a kept deletion holds
- * @param fromAround the tags on the nearest occurrence around each occurrence that an act put in
- *     its form whole ({@link Tag.On#WHOLE}), with that occurrence, by the eId of the occurrence in
- *     it. An occurrence that no such occurrence holds, and an occurrence that a kept deletion
- *     holds, are left out. Where two occurrences have the same eId, the first counts.
+ * @param tags the tags of each occurrence, by its eId ({@link #tagsOf(String)}): its own tags, each
+ *     act and modification one time, else the tags from around it. An occurrence without tags is
+ *     left out.
+ * @param outsideTables the tags of each occurrence with the tags in its tables not counted, by its
+ *     eId ({@link #tagsOutsideTables}). An occurrence without such tags is left out.
  */
 @ValueObject
 public record Tagging(
@@ -42,14 +42,16 @@ public record Tagging(
     Map<String, List<Tag>> deletedOccurrences,
     List<Tag> title,
     List<Tag> elsewhere,
-    Map<String, TagsOf> fromAround) {
+    Map<String, TagsOf> tags,
+    Map<String, TagsOf> outsideTables) {
 
   public Tagging {
     occurrences = copy(occurrences);
     deletedOccurrences = copy(deletedOccurrences);
     title = List.copyOf(title);
     elsewhere = List.copyOf(elsewhere);
-    fromAround = Map.copyOf(fromAround);
+    tags = Map.copyOf(tags);
+    outsideTables = Map.copyOf(outsideTables);
   }
 
   /**
@@ -66,47 +68,45 @@ public record Tagging(
     }
   }
 
+  private static final TagsOf NONE = new TagsOf(List.of(), null);
+
   /** Returns the tagging of a text that has no tags. */
   public static Tagging none() {
-    return new Tagging(Map.of(), Map.of(), List.of(), List.of(), Map.of());
+    return new Tagging(Map.of(), Map.of(), List.of(), List.of(), Map.of(), Map.of());
   }
 
   /**
-   * Returns the tags of the occurrence {@code eId}: its own tags ({@link #occurrences}), each once
-   * and in order. An occurrence without tags of its own takes the tags on the nearest occurrence
-   * around it that an act put in its form whole ({@link Tag.On#WHOLE}): the act replaced or
-   * inserted that occurrence with all that is in it. For example, the text of 2015/1998 of 22 March
-   * 2026 tags point 1.2.2.3 with 2026/449, which replaced it. Point 1.2.2.3 point (a) has no tags
-   * of its own, so it has the tag of 2026/449, taken from point 1.2.2.3.
+   * Returns the tags of the occurrence {@code eId}, as {@link #of} gave them: its own tags, each
+   * act and modification one time, in order, else the tags from around it. Empty if it has none.
    */
   public TagsOf tagsOf(String eId) {
-    return tagsOf(eId, tag -> true);
+    return tags.getOrDefault(eId, NONE);
   }
 
   /**
-   * Returns the tags of the occurrence {@code eId}, as {@link #tagsOf(String)} does, with only the
-   * own tags that {@code own} accepts as its own. For example, a comparison that compares the
-   * tables of an occurrence by their rows takes the tags in the tables as tags of the rows, not of
-   * the occurrence. The tags are those that {@link #of} read: it applies the rule
-   * tags-of-an-occurrence. The viewer reads the tags thus for each occurrence that it reads the
-   * tags of: the occurrence of a difference, a neighbour of a difference, and a provision whose
-   * history it gives.
+   * Returns the tags of the occurrence {@code eId} with the tags in its tables not counted, as
+   * {@link #of} gave them. For example, a comparison that compares the tables of an occurrence by
+   * their rows takes the tags in the tables as tags of the rows, not of the occurrence.
    */
-  public TagsOf tagsOf(String eId, Predicate<Tag> own) {
-    var itsOwn = occurrences.getOrDefault(eId, List.of()).stream().filter(own).toList();
-    return itsOwn.isEmpty()
-        ? fromAround.getOrDefault(eId, new TagsOf(List.of(), null))
-        : new TagsOf(itsOwn, null);
+  public TagsOf tagsOutsideTables(String eId) {
+    return outsideTables.getOrDefault(eId, NONE);
   }
 
   /**
-   * Returns the tags of {@code text}, by the part of the text that each tag is on. The own tags of
-   * an occurrence are the tags on it and on its parts that have no number: its words, its
-   * paragraphs without a number, its tables, and the words that an act deleted in it. A deleted
-   * provision that the text keeps is not a part of the occurrence around it: its tags are the tags
-   * of the act that deleted it ({@link #deletedOccurrences}). An occurrence without tags gets the
-   * tags on the nearest occurrence around it that an act put in its form whole ({@link
-   * #fromAround}).
+   * Returns the tags of {@code text}, by the part of the text that each tag is on, and the tags of
+   * each occurrence. The own tags of an occurrence are the tags on it and on its parts that have no
+   * number: its words, its paragraphs without a number, its tables, and the words that an act
+   * deleted in it. A deleted provision that the text keeps is not a part of the occurrence around
+   * it: its tags are the tags of the act that deleted it ({@link #deletedOccurrences}).
+   *
+   * <p>The tags of an occurrence are its own tags, each act and modification one time, in order. A
+   * tag that is on a table and also on a different part of the occurrence counts one time, as the
+   * tag on that part. An occurrence without own tags gets the tags on the nearest occurrence around
+   * it that an act put in its form whole ({@link Tag.On#WHOLE}): the act replaced or inserted that
+   * occurrence with all that is in it. For example, the text of 2015/1998 of 22 March 2026 tags
+   * point 1.2.2.3 with 2026/449, which replaced it. Point 1.2.2.3 point (a) has no tags of its own,
+   * so it has the tag of 2026/449, taken from point 1.2.2.3. The tags outside the tables of an
+   * occurrence are found in the same way, with the tags in its tables not counted as its own.
    *
    * @param text the element of a text, {@code legalText}
    */
@@ -114,12 +114,60 @@ public record Tagging(
   public static Tagging of(Element text) {
     var reading = new Reading();
     reading.read(text, null, null, false, false);
+    var tags = new LinkedHashMap<String, TagsOf>();
+    var outsideTables = new LinkedHashMap<String, TagsOf>();
+    var eIds = new LinkedHashSet<>(reading.occurrences.keySet());
+    eIds.addAll(reading.fromAround.keySet());
+    for (var eId : eIds) {
+      var own = List.copyOf(reading.occurrences.getOrDefault(eId, new LinkedHashSet<>()));
+      var around = reading.fromAround.getOrDefault(eId, NONE);
+      var all = ownElseAround(own, around);
+      if (!all.tags().isEmpty()) {
+        tags.put(eId, all);
+      }
+      var outside =
+          ownElseAround(own.stream().filter(tag -> tag.on() != Tag.On.TABLE).toList(), around);
+      if (!outside.tags().isEmpty()) {
+        outsideTables.put(eId, outside);
+      }
+    }
     return new Tagging(
         lists(reading.occurrences),
         reading.deletedOccurrences,
         List.copyOf(reading.title),
         List.copyOf(reading.elsewhere),
-        reading.fromAround);
+        tags,
+        outsideTables);
+  }
+
+  /**
+   * Returns {@code own}, each act and modification one time, in order, else {@code around}. Of the
+   * tags of one act and modification, the one on the whole occurrence counts, else the one on a
+   * part that is not a table.
+   */
+  private static TagsOf ownElseAround(List<Tag> own, TagsOf around) {
+    if (own.isEmpty()) {
+      return around;
+    }
+    var once = new LinkedHashMap<Map.Entry<String, Modification>, Tag>();
+    for (var tag : own) {
+      once.merge(
+          Map.entry(tag.act(), tag.modification()),
+          tag,
+          (first, other) -> rank(other) < rank(first) ? other : first);
+    }
+    return new TagsOf(List.copyOf(once.values()), null);
+  }
+
+  /**
+   * Returns the rank of the part that {@code tag} is on: the whole occurrence first, a table last.
+   */
+  private static int rank(Tag tag) {
+    return switch (tag.on()) {
+      case WHOLE -> 0;
+      case PART -> 1;
+      case TABLE -> 2;
+    };
   }
 
   private static Map<String, List<Tag>> copy(Map<String, List<Tag>> tags) {

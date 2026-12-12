@@ -48,6 +48,7 @@ public class MadeBySteps {
   private List<Amendment> removals = List.of();
   private Attribution attribution = Attribution.NONE;
   private @Nullable Attributed attributed;
+  private List<Difference.Tag> rowTags = List.of();
 
   public MadeBySteps(Comparing comparing) {
     this.comparing = comparing;
@@ -103,18 +104,56 @@ public class MadeBySteps {
 
   @Then("the tags of the difference are")
   public void theTagsOfTheDifferenceAre(List<Types.TagRow> rows) {
-    var later = Occurrences.of(comparing.later());
     assertThat(Objects.requireNonNull(difference, "no difference given").tags().later())
-        .containsExactlyElementsOf(
-            rows.stream()
-                .map(row ->
-                    new Difference.Tag(
-                        row.act().celex(),
-                        row.modification(),
-                        row.takenFrom() == null
-                            ? null
-                            : Comparing.eId(Objects.requireNonNull(row.takenFrom()), later)))
-                .toList());
+        .containsExactlyElementsOf(tags(rows));
+  }
+
+  /**
+   * Reads the tags of the row {@code row} of the first table of the difference, a row that the
+   * later text has: row 1 is the first {@code tr} of the table. The facts are those of the
+   * difference: the tags on the row, in each of its cells that differ, on its table, and of the
+   * occurrence outside its tables.
+   */
+  @When("the reader asks for the tags of row {int}")
+  public void tagsOfARow(int row) {
+    var found = Objects.requireNonNull(difference, "no difference given");
+    var table = found.tables().getFirst();
+    var tr =
+        table.rows().stream()
+            .filter(each -> each.index().later() == row - 1)
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("Row " + row + " does not differ"));
+    rowTags =
+        WhoMadeAChange.tagsOfACellAndARow(
+            List.of(),
+            tr.tags(),
+            tr.cells().stream().map(Difference.TableCell::tags).toList(),
+            table.tags(),
+            found.tags().later());
+  }
+
+  /**
+   * Checks the tags of the row, each one time. The tags of a cell can name an act and a
+   * modification more than one time: for example, the cell in row 5, column 2 of annex point 1 of
+   * 2018/2019 of 23 June 2025 has 2025/1088, replaced, two times.
+   */
+  @Then("the tags of the row are")
+  public void theTagsOfTheRowAre(List<Types.TagRow> rows) {
+    assertThat(rowTags.stream().distinct().toList()).containsExactlyElementsOf(tags(rows));
+  }
+
+  /** Returns the tags of {@code rows}. A place that a tag was taken from is in the later text. */
+  private List<Difference.Tag> tags(List<Types.TagRow> rows) {
+    var later = Occurrences.of(comparing.later());
+    return rows.stream()
+        .map(row ->
+            new Difference.Tag(
+                row.act().celex(),
+                row.modification(),
+                row.takenFrom() == null
+                    ? null
+                    : Comparing.eId(Objects.requireNonNull(row.takenFrom()), later)))
+        .toList();
   }
 
   @Then("the difference has no tags")

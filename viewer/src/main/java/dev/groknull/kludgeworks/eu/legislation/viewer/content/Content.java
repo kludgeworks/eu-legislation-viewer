@@ -70,6 +70,13 @@ public interface Content {
    */
   Optional<Tagging> tags(TextId text);
 
+  /**
+   * Returns the outline and the tags of the text, from one read, kept when the text was stored.
+   * Returns none if no such text is stored. A caller that needs the two uses this, so that they are
+   * of the same text also if the text is replaced between two reads.
+   */
+  Optional<Outlined> outlined(TextId text);
+
   /** Returns whether the text is stored. */
   boolean contains(TextId text);
 

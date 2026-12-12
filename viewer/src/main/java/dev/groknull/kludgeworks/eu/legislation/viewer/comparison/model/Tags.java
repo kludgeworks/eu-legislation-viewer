@@ -34,7 +34,7 @@ final class Tags {
    * Returns the tags of {@code occurrence}, in {@code occurrences}, as {@link #of(Occurrence,
    * Occurrences)} does. If {@code outsideTables} is true, the tags in its tables are not its own:
    * the cells and the rows of a table that differs have their own tags ({@link
-   * WhoMadeAChange#tagsOfACell}).
+   * WhoMadeAChange#tagsOfACellAndARow}).
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
@@ -43,9 +43,9 @@ final class Tags {
   static List<Difference.Tag> of(
       Occurrence occurrence, Occurrences occurrences, boolean outsideTables) {
     var found =
-        occurrences
-            .tags()
-            .tagsOf(occurrence.eId(), tag -> !outsideTables || tag.on() != Tag.On.TABLE);
+        outsideTables
+            ? occurrences.tags().tagsOutsideTables(occurrence.eId())
+            : occurrences.tags().tagsOf(occurrence.eId());
     return found.tags().stream().map(tag -> tag(tag, found.takenFrom())).distinct().toList();
   }
 
@@ -71,7 +71,9 @@ final class Tags {
     var kept = after.tags().deletedOccurrences().get(occurrence.eId());
     return WhoMadeAChange.whoDeletedAnOccurrence(
         kept == null ? null : kept.stream().map(tag -> tag(tag, null)).distinct().toList(),
-        replaced);
+        replaced,
+        List.of(),
+        List.of());
   }
 
   /**

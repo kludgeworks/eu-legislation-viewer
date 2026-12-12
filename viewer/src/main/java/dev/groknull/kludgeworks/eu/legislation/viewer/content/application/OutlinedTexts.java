@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.content.application;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.OutlinesVersion;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
@@ -63,7 +67,7 @@ class OutlinedTexts {
     return store
         .json(text)
         .map(json -> {
-          var outlined = Outlined.of(Decoder.element(json));
+          var outlined = OutlinedTexts.outline(Decoder.element(json));
           store.outline(text, outlined, OutlinesVersion.value());
           LOG.info(
               "Outlined text {} again, by the outline rules {}: {} occurrences tagged, {} deleted"
@@ -75,6 +79,15 @@ class OutlinedTexts {
               millis(start));
           return outlined;
         });
+  }
+
+  /**
+   * Returns the outline and the tags of {@code text} ({@link Outlines#of}, {@link Tagging#of}).
+   *
+   * @param text the element of a text, {@code legalText}
+   */
+  static Outlined outline(Element text) {
+    return new Outlined(Outlines.of(text), Tagging.of(text));
   }
 
   private static long millis(long since) {

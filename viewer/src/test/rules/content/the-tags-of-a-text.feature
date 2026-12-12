@@ -29,6 +29,14 @@ Feature: The tags of a text
         | 2017/815  | replaced     |            |
         | 2022/1174 | deleted      |            |
 
+    Example: A tag on the table of a point and on its words is there one time
+      Given the consolidated version of 692/2008 of 1 January 2016
+      When the reader asks for the tags of annex I appendix 6 point 1
+      Then the tags are
+        | act      | modification | taken from |
+        | 459/2012 | replaced     |            |
+        | 136/2014 | replaced     |            |
+
     Example: Words that an act deleted in a point are a tag of the point
       Given the consolidated version of Directive 2013/36 of 11 January 2026
       When the reader asks for the tags of article 18 point (e)
@@ -63,9 +71,9 @@ Feature: The tags of a text
         | act      | modification | taken from    |
         | 2026/449 | replaced     | point 1.2.2.3 |
 
-    Example: A neighbour without tags gets the tag of the point that an act replaced whole
+    Example: A point without tags gets the tag of the point that an act inserted whole
       Given the consolidated version of 2015/1998 of 22 March 2026
-      When the reader asks for the tags of the neighbour point 1.2.2.3 point (a)
+      When the reader asks for the tags of point 6.0.6 point (a)
       Then the tags are
-        | act      | modification | taken from    |
-        | 2026/449 | replaced     | point 1.2.2.3 |
+        | act       | modification | taken from  |
+        | 2024/1255 | inserted     | point 6.0.6 |

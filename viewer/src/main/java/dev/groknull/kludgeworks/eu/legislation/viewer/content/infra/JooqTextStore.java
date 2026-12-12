@@ -9,9 +9,9 @@ import static org.jooq.impl.DSL.val;
 
 import com.github.luben.zstd.Zstd;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.TextStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.Collection;

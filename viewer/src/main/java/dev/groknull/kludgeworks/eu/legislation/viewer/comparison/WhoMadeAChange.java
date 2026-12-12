@@ -67,24 +67,37 @@ public final class WhoMadeAChange {
    *
    * <p>If none of the two applies, no tag names the act.
    *
+   * <p>The same applies to a deleted row or cell of a table. The earlier text tags it with the acts
+   * that made it, not with the act that deleted it. The tags of its table in the later text tell
+   * which act deleted it, else the tags of the occurrence that holds the table.
+   *
    * @param ofTheKeptDeletion the tags of the kept deletion. Null if the later text does not keep
    *     the occurrence.
    * @param ofReplacementsAround the tags that say that an act replaced an occurrence around it
-   *     whole, for each such occurrence, the nearest first
+   *     whole, for each such occurrence, the nearest first. Empty for a row or a cell.
+   * @param ofTheTable for a row or a cell: the tags of its table in the later text. Empty for an
+   *     occurrence, and for a table that the later text does not have.
+   * @param ofTheOccurrence for a row or a cell: the tags of the occurrence that holds its table, in
+   *     the later text. Empty for an occurrence.
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "who-deleted-an-occurrence",
       revision = 3)
   public static List<Tag> whoDeletedAnOccurrence(
-      @Nullable List<Tag> ofTheKeptDeletion, List<List<Tag>> ofReplacementsAround) {
+      @Nullable List<Tag> ofTheKeptDeletion,
+      List<List<Tag>> ofReplacementsAround,
+      List<Tag> ofTheTable,
+      List<Tag> ofTheOccurrence) {
     if (ofTheKeptDeletion != null) {
       return ofTheKeptDeletion;
     }
-    return ofReplacementsAround.stream()
-        .filter(tags -> !tags.isEmpty())
-        .findFirst()
-        .orElseGet(List::of);
+    for (var tags : ofReplacementsAround) {
+      if (!tags.isEmpty()) {
+        return tags;
+      }
+    }
+    return ofTheTable.isEmpty() ? ofTheOccurrence : ofTheTable;
   }
 
   /**
@@ -97,7 +110,7 @@ public final class WhoMadeAChange {
    *     has
    * @return the acts that the sidenote names: those of the tags, then those that only Cellar names
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar", revision = 2)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar", revision = 3)
   public static Map<ActIdentifier, Modification> tagsElseCellar(
       Map<ActIdentifier, Modification> byTags,
       Map<ActIdentifier, Modification> byCellar,
@@ -514,49 +527,36 @@ public final class WhoMadeAChange {
   public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
 
   /**
-   * Returns the tags of a cell or a row of a table. A cell or a row without tags of its own takes
-   * the tags of the nearest part around it that has some: its row, its table, and then the
-   * occurrence that holds the table. The tags of that occurrence are those of its words outside its
-   * tables, or else those of the nearest occurrence around it ({@link
-   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
+   * Returns the tags of a cell or a row of a table that the later text has. The own tags of a cell
+   * are the tags in the cell. The own tags of a row are the tags on the row. A row without tags on
+   * it, that has one cell with tags, gets the tags of that cell. A cell or a row without tags gets
+   * those of the nearest part around it that has some: its row, its table, and then the occurrence
+   * that holds the table. The tags of that occurrence are those of its words outside its tables.
    *
-   * @param cell the tags in the cell
-   * @param row the tags on its row
+   * @param cell the tags in the cell. Empty for a row.
+   * @param row the tags on the row
+   * @param cells for a row: the tags in each of its cells, in order. Empty for a cell.
    * @param table the tags on its table
-   * @param occurrence the tags of the occurrence that holds the table
+   * @param occurrence the tags of the occurrence that holds the table, outside its tables
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "tags-of-a-cell-and-a-row",
-      revision = 2)
-  public static List<Difference.Tag> tagsOfACell(
+      revision = 3)
+  public static List<Difference.Tag> tagsOfACellAndARow(
       List<Difference.Tag> cell,
       List<Difference.Tag> row,
+      List<List<Difference.Tag>> cells,
       List<Difference.Tag> table,
       List<Difference.Tag> occurrence) {
-    for (var tags : List.of(cell, row, table)) {
+    var tagged = cells.stream().filter(tags -> !tags.isEmpty()).toList();
+    var ofTheOneTaggedCell = tagged.size() == 1 ? tagged.getFirst() : List.<Difference.Tag>of();
+    for (var tags : List.of(cell, row, ofTheOneTaggedCell, table)) {
       if (!tags.isEmpty()) {
         return tags;
       }
     }
     return occurrence;
-  }
-
-  /**
-   * Returns the own tags of a row of a table: the tags on the row, else the tags that each of its
-   * tagged cells has, where they all have the same. Cells with different tags give the row no tags
-   * of its own: each of them has its own line.
-   */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "tags-of-a-cell-and-a-row",
-      revision = 2)
-  public static List<Difference.Tag> tagsOfARow(Difference.TableRow row) {
-    if (!row.tags().isEmpty()) {
-      return row.tags();
-    }
-    var shared = cellTagsOf(row);
-    return shared.size() == 1 ? shared.getFirst() : List.of();
   }
 
   /** Returns the distinct tags of the tagged cells of {@code row}, in the order of the cells. */
@@ -573,7 +573,8 @@ public final class WhoMadeAChange {
    * two texts of the comparison. A row keeps its place: the rows that a step inserted or deleted
    * before it do not count. A cell keeps its column while its row has the same number of cells,
    * also if the words of the column change. A cell that a step inserted in its row has no steps
-   * before that step.
+   * before that step. If the two texts of the comparison have no text between them, the cell or the
+   * row has one step: the comparison.
    *
    * @param eId the eId of the occurrence that holds the table
    * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
@@ -581,7 +582,9 @@ public final class WhoMadeAChange {
    * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
    *     {@code -1} for a whole row.
    * @param deleted whether the later text of the comparison does not have the cell or the row
-   * @param steps the differing tables of each step, oldest first
+   * @param steps the differing tables of each step between texts with no text between them, oldest
+   *     first. Empty if the two texts of the comparison have no text between them.
+   * @param inTheComparison the cell or the row in the comparison of the two texts
    * @return the steps that changed, inserted or deleted the cell or the row, oldest first
    */
   @BusinessRule(
@@ -594,7 +597,11 @@ public final class WhoMadeAChange {
       int rowIndex,
       int cellIndex,
       boolean deleted,
-      List<StepTables> steps) {
+      List<StepTables> steps,
+      CellInAStep inTheComparison) {
+    if (steps.isEmpty()) {
+      return List.of(inTheComparison);
+    }
     return deleted
         ? traceForward(eId, tableIndex, rowIndex, cellIndex, steps)
         : traceBackward(eId, tableIndex, rowIndex, cellIndex, steps);
@@ -865,22 +872,22 @@ public final class WhoMadeAChange {
   }
 
   /**
-   * A cell or a row of a table gets no act from Cellar as the act that made its change: Cellar
-   * records an amendment for an occurrence, not for a cell. The steps of the cell are the steps
-   * where its tags name an act. If no tag names an act, Cellar's acts for the occurrence are only
-   * the acts of which one made the change. If Cellar names no act, and the cell changed in one
-   * step, the acts of which one made that step are those of the cell. Else the sidenote names no
-   * act, and the change first appears in the text of the first step.
+   * The tags of a cell or a row name the acts that made its change: in each step, the acts that its
+   * tags in the later text of the step name. Cellar gives no act as the act that made the change of
+   * a cell or a row: Cellar records an amendment for an occurrence, not for a cell. If no tag names
+   * an act, Cellar's acts for the occurrence are the acts of which one made the change. If Cellar
+   * names no act, and the cell changed in one step, the acts of which one made that step are those
+   * of the cell. Else no act is named, and the change first appears in the text of the first step.
    *
-   * @param ofEachStep who made the cell or the row in each step, by the version of the later text
-   *     of the step, oldest first. The tags of the cell in the step name the acts.
+   * @param ofEachStep what the tags of the cell or the row name in each step, by the version of the
+   *     later text of the step, oldest first. These name no act from Cellar.
    * @param byCellar the acts that Cellar's amendments of the occurrence name, if they are between
    *     the two texts
    * @return who made the cell or the row, and the text where its change first appears if nothing
    *     names an act
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar", revision = 2)
-  public static CellAttributionResult actsOfATableCell(
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-name-the-acts-of-a-cell")
+  public static CellAttributionResult tagsNameTheActsOfACell(
       List<Map.Entry<Version, Attribution>> ofEachStep, List<ActIdentifier> byCellar) {
     var named = ofEachStep.stream().flatMap(step -> step.getValue().steps().stream()).toList();
     if (!named.isEmpty()) {
