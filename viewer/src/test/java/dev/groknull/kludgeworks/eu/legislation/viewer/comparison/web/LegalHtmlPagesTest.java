@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
@@ -35,6 +36,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jsoup.Jsoup;
 import org.jspecify.annotations.Nullable;
@@ -108,12 +111,100 @@ class LegalHtmlPagesTest {
                               compared.parts().stream()
                                   .map(part ->
                                       (Executable)
-                                          () ->
-                                              assertThat(part.render(compared.compose()))
-                                                  .isNotNull())));
+                                          () -> {
+                                            var html = part.render(compared.compose());
+                                            assertThat(html).isNotNull();
+                                            assertThat(
+                                                    Jsoup.parseBodyFragment(html)
+                                                        .select("legal-text-hole"))
+                                                .isEmpty();
+                                          })));
                     }));
     System.out.printf("Cases in the %d pairs: %s%n", PAIRS.size(), found);
     assertThat(found.keySet()).as("the cases of the pairs").containsAll(CASES);
+  }
+
+  @Test
+  void fillingEachHoleWithItsOccurrenceGivesTheTextWithoutHoles() {
+    var largestPath = "";
+    var largestLength = 0;
+    var largestIdCount = 0;
+    var largestNanos = 0L;
+    for (var pair : PAIRS) {
+      var compared = Compared.of(pair.get(0), pair.get(1));
+      var expected = write(compared.legalHtml().element(compared.later()));
+      var shownIds =
+          compared.shown().stream()
+              .map(each -> each.difference().eId())
+              .collect(Collectors.toSet());
+      assertSameHtml(pair, "shown differences", expected, fillHoles(compared, shownIds));
+
+      var allIds = new HashSet<String>();
+      collectIds(compared.later(), allIds);
+      var start = System.nanoTime();
+      var actual = fillHoles(compared, allIds);
+      var elapsed = System.nanoTime() - start;
+      assertSameHtml(pair, "all occurrences", expected, actual);
+      if (expected.length() > largestLength) {
+        largestPath = pair.get(1);
+        largestLength = expected.length();
+        largestIdCount = allIds.size();
+        largestNanos = elapsed;
+      }
+    }
+    System.out.printf(
+        Locale.ROOT,
+        "Fill every hole in %s (%,d eIds, %,d characters): %.1f ms%n",
+        largestPath,
+        largestIdCount,
+        largestLength,
+        largestNanos / 1_000_000.0);
+  }
+
+  private static String fillHoles(Compared compared, Set<String> eIds) {
+    var overrides = new HashMap<String, LegalHtml.Otherwise>();
+    for (var eId : eIds) {
+      overrides.put(eId, (occurrence, html) -> html.asIs(occurrence));
+    }
+    return write(compared.legalHtml().instead(overrides).element(compared.later()));
+  }
+
+  private static void assertSameHtml(
+      List<String> pair, String caseName, String expected, String actual) {
+    if (expected.equals(actual)) {
+      return;
+    }
+    var index = 0;
+    var commonLength = Math.min(expected.length(), actual.length());
+    while (index < commonLength && expected.charAt(index) == actual.charAt(index)) {
+      index++;
+    }
+    fail(
+        "%s (%s) differs at character %d%nWithout overrides near eId %s:%n%s%nWith holes filled near eId %s:%n%s"
+            .formatted(
+                String.join(" to ", pair),
+                caseName,
+                index,
+                nearbyEId(expected, index),
+                excerpt(expected, index),
+                nearbyEId(actual, index),
+                excerpt(actual, index)));
+  }
+
+  private static String nearbyEId(String html, int index) {
+    var ids = Pattern.compile("<div id=\"([^\"]+)\" class=\"occurrence ").matcher(html);
+    String eId = null;
+    while (ids.find()) {
+      if (ids.start() > index) {
+        return eId == null ? ids.group(1) : eId;
+      }
+      eId = ids.group(1);
+    }
+    return Objects.requireNonNullElse(eId, "(none)");
+  }
+
+  private static String excerpt(String html, int index) {
+    return html.substring(Math.max(0, index - 100), Math.min(html.length(), index + 100));
   }
 
   /**
@@ -216,10 +307,10 @@ class LegalHtmlPagesTest {
    */
   private static void assertWholeText(String label, Compared compared) {
     var html = write(wholeText(compared));
-    assertThat(html).doesNotContain("legal-text-hole");
+    var document = Jsoup.parseBodyFragment(html);
+    assertThat(document.select("legal-text-hole")).isEmpty();
     var kept = new HashSet<String>();
     collectKeptDeletions(compared.later(), false, kept);
-    var document = Jsoup.parseBodyFragment(html);
     for (var each : compared.shown()) {
       var eId = each.difference().eId();
       var number = "article[data-number=" + each.number() + "]";

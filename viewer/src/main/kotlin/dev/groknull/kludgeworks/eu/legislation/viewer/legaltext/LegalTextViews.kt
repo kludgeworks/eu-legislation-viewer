@@ -71,14 +71,16 @@ public fun pieces(
 ): List<LegalPiece> {
     val indexes = IdentityHashMap<Element, Int>()
     val occurrences = ArrayList<Element>()
-    if (holes.isNotEmpty()) indexed(element, holes, indexes, occurrences)
+    if (holes.isNotEmpty()) indexed(element, holes, asIs, indexes, occurrences)
     val hole: OccurrenceOverride = { occurrence, _ -> Hole(indexes.getValue(occurrence)) }
+    val overrides = HashMap<String, OccurrenceOverride>()
+    for (occurrence in occurrences) occurrence.attribute("eId")?.let { overrides[it] = hole }
     val html =
         composeHtmlToString(hydratable = false, key = PIECES_KEY) {
             CompositionLocalProvider(
                 LocalImageBinding provides images,
                 LocalDeletedImageBinding provides deletedImages,
-                LocalOccurrenceOverrides provides holes.associateWith { hole },
+                LocalOccurrenceOverrides provides overrides,
             ) {
                 if (asIs) AsIs(element, parent = null) else LegalText(element)
             }
@@ -86,19 +88,27 @@ public fun pieces(
     return split(html, occurrences)
 }
 
-/** Gives an index to each occurrence in [element] whose eId is in [holes], in the order of the text. */
+/**
+ * Gives an index to each occurrence that this call writes as a hole, in the order of the text: an
+ * occurrence in [element] whose eId is in [holes]. It does not look into a hole, because the page
+ * writes what is in it. With [asIs], [element] itself is no hole. Thus each call looks only at the
+ * part of the text that it writes, and a page that fills each hole reads the text one time.
+ */
 private fun indexed(
     element: Element,
     holes: Set<String>,
+    asIs: Boolean,
     indexes: IdentityHashMap<Element, Int>,
     occurrences: MutableList<Element>,
 ) {
-    if (element.name() == "occurrence" && element.attribute("eId") in holes) {
+    val eId = if (element.name() == "occurrence") element.attribute("eId") else null
+    if (!asIs && eId != null && eId in holes) {
         indexes[element] = occurrences.size
         occurrences.add(element)
+        return
     }
     for (child in element.children()) {
-        indexed(child, holes, indexes, occurrences)
+        indexed(child, holes, false, indexes, occurrences)
     }
 }
 

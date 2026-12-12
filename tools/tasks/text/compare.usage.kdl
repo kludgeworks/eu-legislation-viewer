@@ -21,7 +21,7 @@ long_about """
     - aligned: the same line, set elsewhere across the column (left, centred, right, or indented)
     - styled: the same line in another face (bold, italic)
 
-    The differences are then grouped into patterns, by kind and by the elements that made the lines (EUR-Lex's classes, ours: each legal-text element's template writes its name as a class): one pattern is one thing to fix. The patterns are printed, most frequent first, with an example each; text-compare/reports/{celex}.md lists every difference.
+    The differences are then grouped into patterns, by kind and by the elements that made the lines (EUR-Lex's classes, ours: the renderer writes the name of each legal-text element as a class): one pattern is one thing to fix. The patterns are printed, most frequent first, with an example each; text-compare/reports/{celex}.md lists every difference.
     """
 
 arg "<page>..." help="A version's page: http://127.0.0.1:8080/eli/…/{date}/{language}"

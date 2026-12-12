@@ -54,6 +54,30 @@ class LegalHtmlTest {
   }
 
   @Test
+  void rendersAnOccurrenceWithoutAnEIdWithOverrides() {
+    var article = e("occurrence", Map.of("kind", "article"));
+    var html = HTML.instead(Map.of("art_9", (element, renderer) -> renderer.asIs(element)));
+    var out = new StringOutput();
+
+    html.element(article).writeTo(out);
+
+    assertThat(out.toString()).isEqualTo("<div class=\"occurrence occurrence-article\"></div>");
+  }
+
+  @Test
+  void asIsFillsAnInnerHoleWithTheSameEId() {
+    var outer = occurrence("art_1", occurrence("art_1"));
+    var html =
+        HTML.instead(Map.of("art_1", (element, renderer) -> out -> out.writeContent("Inner.")));
+    var out = new StringOutput();
+
+    html.asIs(outer).writeTo(out);
+
+    assertThat(out.toString())
+        .isEqualTo("<div id=\"art_1\" class=\"occurrence occurrence-article\">Inner.</div>");
+  }
+
+  @Test
   void aHoleInAHoleIsInThePiecesOfTheOuterOccurrenceAsItIs() {
     var inner = occurrence("art_1/para_1", p(t("Inner.")));
     var outer = occurrence("art_1", p(t("Outer.")), inner, p(t("After.")));
