@@ -81,6 +81,14 @@ public record ActPage(
 
   public record Ready(@Nullable StoredText earlier, StoredText later) implements Texts {}
 
+  /**
+   * The text after the selected act as it reads, without the changes of a comparison.
+   *
+   * @param text the stored text
+   * @param element its legal text
+   */
+  public record PlainText(StoredText text, Element element) {}
+
   public record Preparing(Preparation preparation) implements Texts {}
 
   public record Failed(Preparation preparation) implements Texts {}

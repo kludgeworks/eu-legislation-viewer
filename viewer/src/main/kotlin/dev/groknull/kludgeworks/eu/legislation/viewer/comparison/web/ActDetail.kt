@@ -42,8 +42,8 @@ public data class ActDetailAddress(
     internal val closed: String get() = "${page.href()}#$opener"
 
     internal fun href(): String {
-        val start = if (page.with() == null) "?" else "&"
-        return page.href() + parameters(start, includeDetail = true) + "#$slot"
+        val href = page.href()
+        return href + parameters(if ('?' in href) "&" else "?", includeDetail = true) + "#$slot"
     }
 
     internal fun fragment(): String {

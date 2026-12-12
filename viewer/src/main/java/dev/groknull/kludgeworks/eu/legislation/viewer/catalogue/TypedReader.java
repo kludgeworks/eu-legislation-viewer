@@ -79,7 +79,7 @@ final class TypedReader {
           .flatMap(value -> celex(value).stream())
           .findFirst();
     }
-    return ActAddress.parse(path, null).map(address -> new ByEli(address.eli()));
+    return ActAddress.parse(path, null, null).map(address -> new ByEli(address.eli()));
   }
 
   /**

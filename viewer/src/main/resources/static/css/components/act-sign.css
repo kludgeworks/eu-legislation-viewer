@@ -15,6 +15,13 @@
       gap: 0 var(--space-4);
     }
 
+    /* The change of the step (js/act-steps.js). */
+    :scope.stepped {
+      border-radius: var(--radius-s);
+      outline: var(--border-medium) solid var(--accent);
+      outline-offset: var(--space-1);
+    }
+
     :scope.other {
       color: var(--muted);
       font-weight: var(--weight-normal);

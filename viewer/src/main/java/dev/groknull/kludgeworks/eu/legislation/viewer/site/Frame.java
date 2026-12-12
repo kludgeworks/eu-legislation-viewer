@@ -65,12 +65,14 @@ public record Frame(Theme theme, String here, Assets assets, Words words) {
       List<String> css,
       String imports,
       String htmx,
+      String htmxSse,
       String theme,
       String words,
       String highlight,
       String highlightHttp,
       String examples,
       String actDetail,
+      String actSteps,
       Icons icons) {
     /** The page scripts that another page script can import, by their paths without a hash. */
     private static final List<String> MODULES = List.of("/js/words.js");
@@ -101,12 +103,14 @@ public record Frame(Theme theme, String here, Assets assets, Words words) {
               url(urls, request, "/css/components/provision-history.css")),
           imports(urls, request),
           url(urls, request, "/webjars/htmx.org/dist/htmx.min.js"),
+          url(urls, request, "/webjars/htmx.org/dist/ext/hx-sse.min.js"),
           url(urls, request, "/js/theme.js"),
           url(urls, request, "/js/words.js"),
           url(urls, request, "/webjars/highlightjs__cdn-assets/highlight.min.js"),
           url(urls, request, "/webjars/highlightjs__cdn-assets/languages/http.min.js"),
           url(urls, request, "/js/examples.js"),
           url(urls, request, "/js/act-detail.js"),
+          url(urls, request, "/js/act-steps.js"),
           new Icons(
               url(urls, request, "/favicon.svg"),
               url(urls, request, "/favicon.ico"),

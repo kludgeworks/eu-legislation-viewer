@@ -1,29 +1,39 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.broadcast.Broadcast;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationChanged;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPages;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.EventStreams;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.OpenStreams;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
 import org.springframework.experimental.compose.servlet.ComposeHtml;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -31,7 +41,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.web.util.ServletRequestPathUtils;
 import org.springframework.web.util.UriUtils;
 
@@ -43,6 +56,10 @@ import org.springframework.web.util.UriUtils;
  * <p>It finds the act by its ELI. If the catalogue does not have the act yet, it waits for the
  * Publications Office for at most {@link #WAIT}. It asks {@link ActPages} for the page and its
  * text, and gathers the images of the texts. It decides nothing about the law.
+ *
+ * <p>The same address also answers a page that waits for its texts. A request that accepts only
+ * server-sent events gets the progress of the preparation, and a {@code POST} tries again the texts
+ * that failed.
  */
 /*
  * A handler takes the frame of its page as a Frame, which the site module gives. The check knows
@@ -61,31 +78,57 @@ class ActController {
 
   private static final Pattern DETAIL = Pattern.compile("^(.+?)/(changes|history)/(.*)$");
 
+  /** How long the stream of a page that waits for its texts lasts. */
+  private static final Duration LASTS = Duration.ofMinutes(10);
+
+  /** The event that ends the stream of a page: its texts are no longer prepared. */
+  static final String SETTLED = "settled";
+
   private final Lookups lookups;
   private final ActPages pages;
   private final ImageBindings images;
+  private final Texts texts;
+  private final EventStreams<Waiting> streams;
 
-  ActController(Lookups lookups, ActPages pages, ImageBindings images) {
+  ActController(
+      Lookups lookups, ActPages pages, ImageBindings images, Texts texts, OpenStreams open) {
     this.lookups = lookups;
     this.pages = pages;
     this.images = images;
+    this.texts = texts;
+    this.streams = new EventStreams<>(open, LASTS, this::send);
   }
+
+  /**
+   * A page that waits for its texts.
+   *
+   * @param act the act
+   * @param address the address of the page
+   * @param frame the frame of the request that opened the stream, for its words
+   */
+  private record Waiting(ActIdentifier act, ActAddress address, Frame frame) {}
 
   /**
    * Returns the page of the act at the address of the request. Answers 404 if the address is none
    * of the forms of {@link ActAddress}, if no act has its ELI, or if the act does not have its
    * language, its amending act or its compared act. Answers 503 with a page that says so if the
    * Publications Office did not answer in time.
+   *
+   * <p>It is the answer of the address also to a request that accepts any type: only a request that
+   * accepts server-sent events and not HTML gets {@link #preparation}.
    */
-  @GetMapping(path = "/eli/**", produces = MediaType.TEXT_HTML_VALUE)
+  @GetMapping(
+      path = "/eli/**",
+      produces = {MediaType.TEXT_HTML_VALUE, MediaType.ALL_VALUE})
   CompletableFuture<ResponseEntity<ComposeHtml>> act(
       HttpServletRequest request,
       @RequestParam(name = "with", required = false) @Nullable String with,
+      @RequestParam(name = "changes", required = false) @Nullable String changes,
       Frame frame) {
     var path = ServletRequestPathUtils.getParsedRequestPath(request).pathWithinApplication();
     var detailPath = DETAIL.matcher(path.value());
     var fragment = detailPath.matches();
-    var parsed = ActAddress.parse(fragment ? detailPath.group(1) : path.value(), with);
+    var parsed = ActAddress.parse(fragment ? detailPath.group(1) : path.value(), with, changes);
     if (parsed.isEmpty()) {
       return CompletableFuture.completedFuture(noPage(frame));
     }
@@ -133,6 +176,125 @@ class ActController {
         });
   }
 
+  /**
+   * Returns the progress of the preparation of the texts of the page at the address of the request,
+   * as server-sent events. Each event without a name has the words of the progress, as HTML, when
+   * the stream opens and each time the preparation of the act in the language changes. When the
+   * page no longer waits, the event {@code settled} ends the stream, and the page loads its
+   * content. The stream also ends after {@link #LASTS}, or when the reader leaves the page.
+   *
+   * <p>Answers 404 if the address is none of the forms of {@link ActAddress}, if no act has its
+   * ELI, or if the act has no version in its language. Answers 503 if the Publications Office did
+   * not answer in time.
+   */
+  @GetMapping(path = "/eli/**", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  SseEmitter preparation(
+      HttpServletRequest request,
+      @RequestParam(name = "with", required = false) @Nullable String with,
+      @RequestParam(name = "changes", required = false) @Nullable String changes,
+      Frame frame) {
+    var address = addressOf(request, with, changes);
+    var act = found(address);
+    LOG.debug("A page of {} in {} follows its preparation", act.id(), address.language());
+    return streams.open(new Waiting(act.id(), address, frame));
+  }
+
+  /**
+   * Tries again the texts of the act in the language of the address that failed in a way that
+   * trying again may help, and sends the reader back to the page with 303. Answers 404 as {@link
+   * #preparation} does.
+   */
+  @PostMapping(path = "/eli/**")
+  ResponseEntity<Void> retry(
+      HttpServletRequest request,
+      @RequestParam(name = "with", required = false) @Nullable String with,
+      @RequestParam(name = "changes", required = false) @Nullable String changes) {
+    var address = addressOf(request, with, changes);
+    var act = found(address);
+    var language = address.language();
+    if (texts.preparation(act, language).retryable()) {
+      texts.retry(act, language);
+      LOG.info("Trying again the texts of {} in {} that failed, for a page", act.id(), language);
+    }
+    return ResponseEntity.status(HttpStatus.SEE_OTHER)
+        .header(HttpHeaders.LOCATION, address.href())
+        .build();
+  }
+
+  /** Sends the state of the preparation to the streams of the pages of the act in the language. */
+  @EventListener
+  void on(Broadcast<PreparationChanged> broadcast) {
+    var changed = broadcast.event();
+    streams.changed(waiting ->
+        waiting.address().language() == changed.language() && waiting.act().equals(changed.act()));
+  }
+
+  /**
+   * Sends the progress of the page's preparation, or the event {@code settled} if the page no
+   * longer waits for its texts.
+   *
+   * @return whether the page no longer waits, so the stream ends
+   */
+  private boolean send(SseEmitter emitter, Waiting waiting) throws IOException {
+    var preparing = preparing(waiting);
+    if (preparing.isPresent()) {
+      var progress = ActViews.progress(waiting.frame(), preparing.get().preparation());
+      emitter.send(SseEmitter.event().data(progress.render()));
+      return false;
+    }
+    emitter.send(SseEmitter.event().name(SETTLED).data(""));
+    return true;
+  }
+
+  /** Returns the state of a waiting page, if it still waits for its texts. */
+  private Optional<ActPage.Preparing> preparing(Waiting waiting) {
+    var address = waiting.address();
+    try {
+      return pages
+                  .open(waiting.act(), address.language(), selection(address), address.with())
+                  .texts()
+              instanceof ActPage.Preparing preparing
+          ? Optional.of(preparing)
+          : Optional.empty();
+    } catch (NotCatalogued | NoSuchAct | IllegalArgumentException e) {
+      // The page that loads says what it is.
+      LOG.debug("The page {} no longer waits: {}", address.href(), e.toString());
+      return Optional.empty();
+    }
+  }
+
+  private static ActAddress addressOf(
+      HttpServletRequest request, @Nullable String with, @Nullable String changes) {
+    var path = ServletRequestPathUtils.getParsedRequestPath(request).pathWithinApplication();
+    return ActAddress.parse(path.value(), with, changes).orElseThrow(Requests::notFound);
+  }
+
+  /** Returns the act of the address if it has a version in the language of the address. */
+  private Act found(ActAddress address) {
+    Optional<Act> act;
+    try {
+      act =
+          lookups
+              .lookUp(address.eli())
+              .copy()
+              .orTimeout(WAIT.toMillis(), TimeUnit.MILLISECONDS)
+              .join();
+    } catch (CompletionException e) {
+      LOG.debug("No answer for {} from the Publications Office", address.path(), e);
+      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+    }
+    return act.filter(found -> !found.versions(address.language()).isEmpty())
+        .orElseThrow(Requests::notFound);
+  }
+
+  private static ActPages.Selection selection(ActAddress address) {
+    return switch (address.text()) {
+      case ActAddress.Text.Last ignored -> new ActPages.Selection.Last();
+      case ActAddress.Text.Adopted ignored -> new ActPages.Selection.Adopted();
+      case ActAddress.Text.After(var amendment) -> new ActPages.Selection.After(amendment);
+    };
+  }
+
   private ResponseEntity<ComposeHtml> page(
       Frame frame,
       ActAddress address,
@@ -143,15 +305,9 @@ class ActController {
     if (act.versions(language).isEmpty()) {
       return noPage(frame);
     }
-    var selection =
-        switch (address.text()) {
-          case ActAddress.Text.Last ignored -> new ActPages.Selection.Last();
-          case ActAddress.Text.Adopted ignored -> new ActPages.Selection.Adopted();
-          case ActAddress.Text.After(var amendment) -> new ActPages.Selection.After(amendment);
-        };
     ActPage page;
     try {
-      page = pages.open(act.id(), language, selection, address.with());
+      page = pages.open(act.id(), language, selection(address), address.with());
     } catch (NotCatalogued e) {
       return notAnswered(frame, address);
     } catch (NoSuchAct e) {
@@ -171,7 +327,12 @@ class ActController {
     var html =
         fragment
             ? ActDetails.actDetail(frame, opened.orElseThrow())
-            : ActViews.act(frame, address, page, ready(page).orElse(null), opened.orElse(null));
+            : ActViews.act(
+                frame,
+                address,
+                page,
+                (address.changesHidden() ? plain(page) : ready(page)).orElse(null),
+                opened.orElse(null));
     return ResponseEntity.ok().contentType(Requests.HTML).body(html);
   }
 
@@ -243,6 +404,15 @@ class ActController {
         .map(text ->
             new ReadyText(
                 text, images.of(later.id()), earlier == null ? null : images.of(earlier.id())));
+  }
+
+  /** Gathers the text after the selected act as it reads, without the changes, with its images. */
+  private Optional<ReadyText> plain(ActPage page) {
+    return pages
+        .plainText(page)
+        .map(plain ->
+            new ReadyText(
+                new ActText(plain.element(), List.of()), images.of(plain.text().id()), null));
   }
 
   /** Returns whether {@code amendment} is an amending act of the page, not the act as adopted. */

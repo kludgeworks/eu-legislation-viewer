@@ -26,6 +26,11 @@ class ActAddressTest {
         ActAddress.last(IMPLEMENTING, Language.ENG)
             .after(AMENDING)
             .comparedWith(new ActIdentifier("32021R0255")),
+        ActAddress.last(IMPLEMENTING, Language.ENG).after(AMENDING).withChanges(false),
+        ActAddress.last(IMPLEMENTING, Language.ENG)
+            .after(AMENDING)
+            .comparedWith(new ActIdentifier("32021R0255"))
+            .withChanges(false),
         ActAddress.last(new Eli("dec", 2007, "44(1)"), Language.FRA).adopted(),
         ActAddress.last(new Eli("reg/2002/979/corrigendum/2003-12-19/1"), Language.ENG)
             .after(AMENDING));
@@ -63,6 +68,37 @@ class ActAddressTest {
   }
 
   @Test
+  void buildsAndReadsTheTextWithoutTheChanges() {
+    var address =
+        ActAddress.last(IMPLEMENTING, Language.ENG)
+            .after(AMENDING)
+            .comparedWith(new ActIdentifier("32021R0255"))
+            .withChanges(false);
+
+    assertThat(address.href())
+        .isEqualTo("/eli/reg_impl/2015/1998/eng/after/32026R0449?with=32021R0255&changes=hidden");
+    assertThat(address.withChanges(true).href())
+        .isEqualTo("/eli/reg_impl/2015/1998/eng/after/32026R0449?with=32021R0255");
+    assertThat(ActAddress.parse(address.path(), "32021R0255", "hidden")).contains(address);
+  }
+
+  @Test
+  void anotherTextKeepsTheChangesHiddenAndAnotherLanguageToo() {
+    var hidden = ActAddress.last(IMPLEMENTING, Language.ENG).withChanges(false);
+
+    assertThat(hidden.after(AMENDING).changesHidden()).isTrue();
+    assertThat(hidden.adopted().changesHidden()).isTrue();
+    assertThat(hidden.in(Language.FRA).href())
+        .isEqualTo("/eli/reg_impl/2015/1998/fra?changes=hidden");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "shown", "HIDDEN", "hidden "})
+  void refusesAChangesParameterThatIsNotHidden(String changes) {
+    assertThat(ActAddress.parse("/eli/reg_impl/2015/1998/eng", null, changes)).isEmpty();
+  }
+
+  @Test
   void aTextOfAnotherFormDropsTheComparedAct() {
     var compared = ActAddress.last(IMPLEMENTING, Language.ENG).comparedWith(AMENDING);
 
@@ -90,7 +126,9 @@ class ActAddressTest {
   void parsesWhatItBuilds(ActAddress address) {
     assertThat(
             ActAddress.parse(
-                address.path(), address.with() == null ? null : address.with().celex()))
+                address.path(),
+                address.with() == null ? null : address.with().celex(),
+                address.changesHidden() ? "hidden" : null))
         .contains(address);
   }
 
@@ -98,7 +136,7 @@ class ActAddressTest {
   void readsAnEliWithMoreThanThreeSegments() {
     var path = "/eli/reg/2002/979/corrigendum/2003-12-19/1/eng/after/32026R0449";
 
-    var address = ActAddress.parse(path, null).orElseThrow();
+    var address = ActAddress.parse(path, null, null).orElseThrow();
 
     assertThat(address.eli().path()).isEqualTo("reg/2002/979/corrigendum/2003-12-19/1");
     assertThat(address.path()).isEqualTo(path);
@@ -106,7 +144,7 @@ class ActAddressTest {
 
   @Test
   void readsTheCompareParameter() {
-    assertThat(ActAddress.parse("/eli/reg_impl/2015/1998/eng/after/32026R0449", "32021R0255"))
+    assertThat(ActAddress.parse("/eli/reg_impl/2015/1998/eng/after/32026R0449", "32021R0255", null))
         .contains(
             ActAddress.last(IMPLEMENTING, Language.ENG)
                 .after(AMENDING)
@@ -115,7 +153,7 @@ class ActAddressTest {
 
   @Test
   void readsAPercentEncodedPath() {
-    assertThat(ActAddress.parse("/eli/dec/2007/44%281%29/fra/adopted", null))
+    assertThat(ActAddress.parse("/eli/dec/2007/44%281%29/fra/adopted", null, null))
         .contains(ActAddress.last(new Eli("dec", 2007, "44(1)"), Language.FRA).adopted());
   }
 
@@ -143,12 +181,12 @@ class ActAddressTest {
         "/eli/reg_impl/2015/1998/eng/%zz"
       })
   void refusesAPathThatIsNotOneOfTheForms(String path) {
-    assertThat(ActAddress.parse(path, null)).isEmpty();
+    assertThat(ActAddress.parse(path, null, null)).isEmpty();
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"", " ", "0201", "02015R1998-20260322", "32021 R0255"})
   void refusesACompareParameterThatIsNotACelexNumber(String with) {
-    assertThat(ActAddress.parse("/eli/reg_impl/2015/1998/eng", with)).isEmpty();
+    assertThat(ActAddress.parse("/eli/reg_impl/2015/1998/eng", with, null)).isEmpty();
   }
 }

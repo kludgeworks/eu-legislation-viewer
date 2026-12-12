@@ -12,8 +12,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.EventStreams;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.OpenStreams;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import org.jspecify.annotations.Nullable;
@@ -49,7 +52,10 @@ class ApiPreparationController {
 
   private static final String PREPARATION = ApiActResources.ACT + "/preparations/{language}";
 
-  private final PreparationStreams streams;
+  /** How long a stream lasts before the client is asked to connect again. */
+  private static final Duration LASTS = Duration.ofMinutes(10);
+
+  private final EventStreams<Followed> streams;
   private final Acts acts;
   private final Catalogued catalogued;
   private final Texts texts;
@@ -65,7 +71,9 @@ class ApiPreparationController {
     this.catalogued = catalogued;
     this.texts = texts;
     this.assembler = assembler;
-    this.streams = new PreparationStreams(open, this::send);
+    this.streams =
+        new EventStreams<>(
+            open, LASTS, (emitter, followed) -> send(emitter, followed.act(), followed.language()));
   }
 
   /**
@@ -120,14 +128,19 @@ class ApiPreparationController {
   @GetMapping(path = PREPARATION + "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   SseEmitter events(ApiActAddress address) {
     var act = found(address.act());
-    return streams.open(act.id(), in(act, address.language()));
+    return streams.open(new Followed(act.id(), in(act, address.language())));
   }
 
   /** Sends the preparation that changed to each client that follows it. */
   @EventListener
   void on(Broadcast<PreparationChanged> broadcast) {
-    streams.changed(broadcast.event());
+    var changed = broadcast.event();
+    streams.changed(followed ->
+        followed.language() == changed.language() && followed.act().equals(changed.act()));
   }
+
+  /** The preparation that a stream follows: of the act, in the language. */
+  private record Followed(ActIdentifier act, Language language) {}
 
   /** Returns a failure as the API writes it. For example, {@code no-formex}. */
   static String code(Failure failure) {

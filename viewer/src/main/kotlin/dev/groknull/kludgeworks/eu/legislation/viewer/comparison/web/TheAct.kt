@@ -62,8 +62,8 @@ internal fun TheAct(
                     )
                 }
             }
-            WhichText(page, text?.text)
         }
+        WhichText(address, page, text?.text)
         Div({ classes("act-columns") }) {
             Article({
                 classes("act-text")
@@ -77,7 +77,7 @@ internal fun TheAct(
                     ariaLabel(outlineLabel)
                 }) {
                     H2({ classes("label") }) { Say("act.outline.label") }
-                    Sections(page.outline())
+                    Sections(page.outline(), marked = !address.changesHidden())
                 }
             }
             Aside({
@@ -90,9 +90,14 @@ internal fun TheAct(
     }
 }
 
-/** Writes the line that says which text this is, and the number of changes with a link to the first. */
+/**
+ * Writes the line that says which text this is, the act it is compared with, the number of changes
+ * with the step to the previous and the next, and the control that hides or shows the changes. It
+ * is a child of the page, not of its head, so that it stays in view while the text scrolls.
+ */
 @Composable
 private fun WhichText(
+    address: ActAddress,
     page: ActPage,
     text: ActText?,
 ) {
@@ -113,13 +118,10 @@ private fun WhichText(
                     },
                 )
             }
+            EndComparison(address)
         }
-        text?.first()?.orElse(null)?.let { first ->
-            Text(" ")
-            A(href = "#change-${first.number()}", attrs = { classes("count") }) {
-                Say(Message.of("act.changes").with("count", page.count()))
-            }
-        }
+        Steps(address, page, text)
+        if (text != null) ChangesSwitch(address, page)
     }
 }
 
@@ -165,10 +167,12 @@ private fun TextOrState(
     when (val texts = page.texts()) {
         is ActPage.Ready -> {
             if (ready == null) {
-                P({ classes("state") }) { Say("act.text.failed") }
+                FailedState(address, null)
             } else {
                 val text = ready.text
                 val withHistory = page.withAHistory().toSet()
+                val counted = text.signs().filter { it.counts() }
+                val nextOf = counted.zipWithNext().associate { (sign, next) -> sign.number() to next }
                 LegalTextWithChanges(
                     text.element(),
                     ready.images,
@@ -185,6 +189,7 @@ private fun TextOrState(
                     text.sign(number).orElse(null)?.let {
                         val change = ActDetailAddress(address, it.change().id(), null, null)
                         ActSign(it, change)
+                        if (it.counts()) NextChange(nextOf[it.number()])
                         DetailSlot(change, detail)
                     }
                 }
@@ -192,22 +197,11 @@ private fun TextOrState(
         }
 
         is ActPage.Preparing -> {
-            val preparation = texts.preparation()
-            P({ classes("state") }) {
-                Say(
-                    Message
-                        .of("act.text.preparing")
-                        .with("ready", preparation.ready())
-                        .with("all", preparation.size()),
-                )
-            }
-            P({ classes("state") }) {
-                A(href = address.href()) { Say("act.text.again") }
-            }
+            PreparingState(address, texts.preparation())
         }
 
         is ActPage.Failed -> {
-            P({ classes("state") }) { Say("act.text.failed") }
+            FailedState(address, texts.preparation())
         }
 
         is ActPage.NoText -> {
@@ -246,6 +240,7 @@ private fun ActSign(
         opens(address)
         classes("act-sign")
         if (!sign.counts()) classes("other")
+        sign.step()?.let { attr("data-step", it.toString()) }
     }) {
         when {
             acts.isNotEmpty() -> {
@@ -268,21 +263,27 @@ private fun ActSign(
     }
 }
 
-/** Writes the outline: each part links to its provision in the text. */
+/**
+ * Writes the outline: each part links to its provision in the text. A changed part has its mark
+ * only if [marked], while the changes show.
+ */
 @Composable
-private fun Sections(sections: List<ActPage.Section>) {
+private fun Sections(
+    sections: List<ActPage.Section>,
+    marked: Boolean,
+) {
     Ul({ classes("sections") }) {
         for (section in sections) {
             Li {
                 A(href = "#${section.eId()}", attrs = { classes("section") }) {
                     Text(listOf(section.number(), section.heading()).filter { it.isNotBlank() }.joinToString(" "))
                 }
-                if (section.changed() || section.holdsChanges()) {
+                if (marked && (section.changed() || section.holdsChanges())) {
                     Text(" ")
                     Span({ classes("changed") }) { Say("act.outline.changed") }
                 }
                 if (section.children().isNotEmpty()) {
-                    Sections(section.children())
+                    Sections(section.children(), marked)
                 }
             }
         }
@@ -323,6 +324,7 @@ private fun AmendingActs(
                 }
             }
         }
+        CompareWith(address, page)
     }
     if (page.corrigenda().isNotEmpty()) {
         P({ classes("corrigenda") }) {

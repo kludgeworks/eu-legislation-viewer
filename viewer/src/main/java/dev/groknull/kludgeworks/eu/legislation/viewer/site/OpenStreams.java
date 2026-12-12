@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
+package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 
 import java.time.Duration;
 import java.util.Set;
@@ -21,7 +21,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * ends each stream, so the page or the client connects again at once, to a viewer that runs.
  */
 @Component
-class OpenStreams {
+public class OpenStreams {
   private static final Logger LOG = LoggerFactory.getLogger(OpenStreams.class);
 
   private final Set<SseEmitter> open = ConcurrentHashMap.newKeySet();
@@ -31,7 +31,7 @@ class OpenStreams {
    * Opens a stream that lasts {@code lasts}, and then asks the client to connect again. A stream
    * that opens while the viewer stops ends at once.
    */
-  SseEmitter open(Duration lasts) {
+  public SseEmitter open(Duration lasts) {
     var emitter = new SseEmitter(lasts.toMillis());
     emitter.onCompletion(() -> open.remove(emitter));
     emitter.onTimeout(() -> open.remove(emitter));
@@ -49,7 +49,7 @@ class OpenStreams {
    * callbacks alone do not remove such a stream. For example, the stream of a preparation that is
    * ready ends before the controller returns it.
    */
-  void end(SseEmitter emitter) {
+  public void end(SseEmitter emitter) {
     emitter.complete();
     open.remove(emitter);
   }

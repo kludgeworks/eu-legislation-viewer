@@ -44,6 +44,13 @@ public interface ActPages {
    */
   Optional<ActText> text(ActPage page);
 
+  /**
+   * Returns the text after the selected act of the page as it reads: no removed words, no deleted
+   * provisions and no signs. In a comparison, it is the text of the selected act, also when the
+   * text of the compared act is the later one. Returns empty unless the text is ready and stored.
+   */
+  Optional<ActPage.PlainText> plainText(ActPage page);
+
   Optional<ActPage.OpenChange> change(ActPage page, DifferenceId difference);
 
   Optional<ActPage.History> history(ActPage page, ProvisionId provision);

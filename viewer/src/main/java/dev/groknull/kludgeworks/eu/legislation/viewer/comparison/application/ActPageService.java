@@ -434,6 +434,33 @@ class ActPageService implements ActPages {
   }
 
   @Override
+  public Optional<ActPage.PlainText> plainText(ActPage page) {
+    var selected =
+        page.comparedWith() == null
+            ? page
+            : open(
+                page.act(),
+                page.language(),
+                page.selected().adopted()
+                    ? new Selection.Adopted()
+                    : new Selection.After(page.selected().reference().act()),
+                null);
+    if (!(selected.texts() instanceof ActPage.Ready(_, var later))) {
+      return Optional.empty();
+    }
+    var started = System.nanoTime();
+    var text = content.read(later.id()).map(element -> new ActPage.PlainText(later, element));
+    LOG.info(
+        "Read the plain text of {} in {} after {}: {} results, {} ms",
+        page.act(),
+        page.language(),
+        page.selected().reference().act(),
+        text.stream().count(),
+        TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
+    return text;
+  }
+
+  @Override
   public Optional<ActPage.OpenChange> change(ActPage page, DifferenceId difference) {
     if (!(page.texts() instanceof ActPage.Ready(var earlier, var later)) || earlier == null) {
       return Optional.empty();

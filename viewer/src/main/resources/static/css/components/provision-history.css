@@ -10,7 +10,7 @@
       font-size: var(--text-s);
       margin-block: var(--space-3);
       padding: var(--space-4);
-      scroll-margin-block-start: var(--sticky-top);
+      scroll-margin-block-start: var(--scroll-top);
       text-align: start;
     }
 

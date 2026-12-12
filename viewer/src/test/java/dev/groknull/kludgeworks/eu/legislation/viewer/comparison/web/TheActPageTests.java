@@ -3,23 +3,29 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.broadcast.Broadcast;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationChanged;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPages;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
@@ -37,8 +43,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -70,6 +79,7 @@ class TheActPageTests {
   @Autowired MockMvcTester mvc;
   @Autowired Content content;
   @Autowired ActPages pages;
+  @Autowired ApplicationEventPublisher events;
   @MockitoBean Acts acts;
   @MockitoBean Texts texts;
 
@@ -118,7 +128,7 @@ class TheActPageTests {
     assertThat(lines.select("[aria-current=page] .number").eachText()).containsExactly("2026/449");
     assertThat(lines.select("[aria-current=page]").attr("href")).isEqualTo(AFTER_2026_449);
     assertThat(lines.eachAttr("href"))
-        .allSatisfy(href -> assertThat(ActAddress.parse(href, null)).isPresent());
+        .allSatisfy(href -> assertThat(ActAddress.parse(href, null, null)).isPresent());
     var event = lines.stream().filter(line -> line.text().startsWith("2019/413")).findFirst();
     assertThat(event)
         .hasValueSatisfying(line ->
@@ -321,6 +331,186 @@ class TheActPageTests {
     assertThat(html.select(".act-acts [aria-current=page]").attr("href"))
         .isEqualTo("/eli/reg_impl/2015/1998/eng/after/32021R0255");
     assertNoIdentifierOfTheData(html);
+  }
+
+  @Test
+  void stepsThroughTheChangesThatCountInTheOrderOfTheText() throws UnsupportedEncodingException {
+    prepared(AVSEC, "02015R1998-20260101", "02015R1998-20260322", "02015R1998-20261001");
+    var page = pages.open(AVSEC, ENGLISH, new ActPages.Selection.After(FEBRUARY_2026), null);
+    var counted =
+        pages.text(page).orElseThrow().signs().stream().filter(ActText.Sign::counts).toList();
+
+    var html = page(AFTER_2026_449);
+
+    var steps = html.select(".which .steps");
+    assertThat(steps.attr("data-count")).isEqualTo(String.valueOf(page.count()));
+    assertThat(steps.select("a.count").attr("href"))
+        .isEqualTo("#change-%d", counted.getFirst().number());
+    assertThat(steps.select("button").eachText()).containsExactly("Previous", "Next");
+    assertThat(steps.select("button").eachAttr("type")).containsOnly("button");
+    assertThat(html.select("a.act-sign[data-step]").eachAttr("data-step"))
+        .hasSize(page.count())
+        .containsExactlyElementsOf(
+            counted.stream().map(sign -> String.valueOf(sign.step())).toList());
+    assertThat(html.select(".next-change").eachAttr("href"))
+        .containsExactlyElementsOf(
+            counted.stream().skip(1).map(sign -> "#change-" + sign.number()).toList());
+    assertThat(html.select(".which a.switch").text()).isEqualTo("Hide the changes");
+    assertThat(html.select(".which a.switch").attr("href"))
+        .isEqualTo("%s?changes=hidden", AFTER_2026_449);
+  }
+
+  @Test
+  void hidesTheChangesAndShowsThePlainLaterText() throws UnsupportedEncodingException {
+    prepared(AVSEC, "02015R1998-20260101", "02015R1998-20260322", "02015R1998-20261001");
+    var page = pages.open(AVSEC, ENGLISH, new ActPages.Selection.After(FEBRUARY_2026), null);
+    var plain = pages.plainText(page).orElseThrow();
+
+    var html = page(AFTER_2026_449 + "?changes=hidden");
+
+    assertThat(html.select(".which .selected").text())
+        .isEqualTo("After 2026/449. Applies from 22 March 2026.");
+    assertThat(html.select(".which .count").text()).isEqualTo("%d changes", page.count());
+    assertThat(html.select(".which .steps, .which a.count, .which button")).isEmpty();
+    assertThat(html.select(".which a.switch").text()).isEqualTo("Show the changes");
+    assertThat(html.select(".which a.switch").attr("href")).isEqualTo(AFTER_2026_449);
+    var text = html.select(".act-text");
+    assertThat(text.select(".legal-text")).isNotEmpty();
+    // The legal text marks the words that an act put in (ins.changed), with no colour. The marks of
+    // a comparison are ins.diff and del.
+    assertThat(
+            text.select(".change-sign, .act-sign, .next-change, del, ins.diff, .change, .removed"))
+        .isEmpty();
+    assertThat(text.select("[hx-get*=/changes/]")).isEmpty();
+    assertThat(html.select(".act-outline .changed")).isEmpty();
+    assertThat(html.select(".act-outline a.section")).isNotEmpty();
+    assertThat(Objects.requireNonNull(html.getElementById("anx/pnt_8.1.2.3/pnt_c")).text())
+        .isEqualTo(
+            "(c) x-ray equipment applied in accordance with Attachment 6-J to the Annex to "
+                + "Implementing Decision C(2015) 8005;");
+    assertThat(text.select("[id]").eachAttr("id"))
+        .containsAll(
+            html.select(".act-outline a.section").eachAttr("href").stream()
+                .map(href -> href.substring(1))
+                .toList());
+    assertThat(plain.text()).isEqualTo(((ActPage.Ready) page.texts()).later());
+    assertThat(html.select(".act-acts .line[aria-current=page]").attr("href"))
+        .isEqualTo("%s?changes=hidden", AFTER_2026_449);
+    assertNoIdentifierOfTheData(html);
+  }
+
+  @Test
+  void comparesWithEachActOfTheListAndEndsTheComparison() throws UnsupportedEncodingException {
+    prepared(
+        AVSEC,
+        "02015R1998-20200702",
+        "02015R1998-20210315",
+        "02015R1998-20210701",
+        "02015R1998-20211231",
+        "02015R1998-20220301");
+    var address = "/eli/reg_impl/2015/1998/eng/after/32021R0255";
+    var page = pages.open(AVSEC, ENGLISH, new ActPages.Selection.After(FEBRUARY_2021), null);
+
+    var html = page(address);
+
+    var form = html.select(".act-acts form.compare");
+    assertThat(form.attr("method")).isEqualToIgnoringCase("get");
+    assertThat(form.attr("action")).isEqualTo(address);
+    assertThat(form.select("label").text()).isEqualTo("Compare with a different amending act");
+    var choices = form.select("select[name=with] option");
+    assertThat(choices.eachAttr("value"))
+        .containsExactlyElementsOf(
+            page.amendingActs().stream()
+                .filter(line -> !line.selected())
+                .map(line -> line.reference().act().celex())
+                .toList());
+    assertThat(choices.first()).isNotNull();
+    assertThat(Objects.requireNonNull(choices.first()).text()).isEqualTo("2015/1998 as adopted");
+    assertThat(choices.eachAttr("value"))
+        .allSatisfy(with -> assertThat(get(address + "?with=" + with)).hasStatusOk());
+
+    var compared = page(address + "?with=32019R0413");
+    assertThat(compared.select(".which .compared").text())
+        .isEqualTo("Compared with the text after 2019/413.");
+    assertThat(compared.select(".which a.end").text()).isEqualTo("End the comparison");
+    assertThat(compared.select(".which a.end").attr("href")).isEqualTo(address);
+    assertThat(compared.select(".act-acts option[selected]").attr("value")).isEqualTo("32019R0413");
+    assertThat(compared.select(".act-sign")).isNotEmpty();
+    assertThat(compared.select(".act-sign.other")).isEmpty();
+    assertThat(compared.select(".act-sign .acts").eachText())
+        .allSatisfy(acts -> assertThat(acts).isNotBlank());
+    var hidden = page(address + "?with=32019R0413&changes=hidden");
+    assertThat(hidden.select(".act-text .change-sign")).isEmpty();
+    assertThat(hidden.select(".which a.switch").attr("href"))
+        .isEqualTo("%s?with=32019R0413", address);
+  }
+
+  @Test
+  void streamsTheProgressOfThePreparationAndItsEnd() throws Exception {
+    var act = catalogued(AVSEC);
+    var statuses = new LinkedHashMap<Version, Text>();
+    act.versions(ENGLISH).forEach(version -> statuses.put(version, new Text.Waiting(0)));
+    var waiting = new Preparation(AVSEC, ENGLISH, Instant.EPOCH, null, statuses, List.of(), 0);
+    when(texts.prepare(act, ENGLISH)).thenReturn(waiting);
+
+    var html = page(AFTER_2026_449);
+    var progress = Objects.requireNonNull(html.selectFirst(".act-text [hx-sse:connect]"));
+    assertThat(progress.attr("hx-sse:connect")).isEqualTo(AFTER_2026_449);
+    assertThat(progress.attr("hx-sse:close")).isEqualTo("settled");
+    assertThat(html.select(".act-text .preparing").attr("hx-trigger")).isEqualTo("settled");
+    assertThat(html.select(".act-text .preparing").attr("hx-get")).isEqualTo(AFTER_2026_449);
+    assertThat(html.select("head script[src*=hx-sse]")).hasSize(1);
+
+    var stream =
+        mvc.get()
+            .uri(URI.create(progress.attr("hx-sse:connect")))
+            .accept(MediaType.TEXT_EVENT_STREAM)
+            .asyncExchange();
+    assertThat(stream.getResponse().getContentType()).startsWith("text/event-stream");
+    assertThat(stream.getResponse().getContentAsString())
+        .isEqualTo(
+            "data: The viewer is preparing the texts of this act. 0 of %d texts are ready.\n\n",
+            statuses.size());
+
+    prepared(AVSEC, "02015R1998-20260101", "02015R1998-20260322", "02015R1998-20261001");
+    events.publishEvent(new Broadcast<>(new PreparationChanged(AVSEC, ENGLISH)));
+
+    assertThat(stream.getResponse().getContentAsString())
+        .matches("data: [^\\n]* texts are ready\\.\n\nevent:settled\ndata: ?\n\n");
+    assertThat(page(AFTER_2026_449).select("[hx-sse:connect], head script[src*=hx-sse]")).isEmpty();
+    // With the extension of htmx, each request of the page also accepts server-sent events.
+    assertThat(
+            mvc.get()
+                .uri(URI.create(AFTER_2026_449))
+                .header(HttpHeaders.ACCEPT, "text/html, text/event-stream")
+                .exchange(WAIT))
+        .hasStatusOk()
+        .hasContentType("text/html;charset=UTF-8");
+  }
+
+  @Test
+  void triesAgainTheTextsThatFailed() throws UnsupportedEncodingException {
+    var act = catalogued(AVSEC);
+    var statuses = new LinkedHashMap<Version, Text>();
+    act.versions(ENGLISH)
+        .forEach(version -> statuses.put(version, new Text.Failed(Failure.ERROR, null)));
+    var failed =
+        new Preparation(AVSEC, ENGLISH, Instant.EPOCH, Instant.EPOCH, statuses, List.of(), 0);
+    when(texts.prepare(act, ENGLISH)).thenReturn(failed);
+    when(texts.preparation(act, ENGLISH)).thenReturn(failed);
+
+    var html = page(AFTER_2026_449);
+
+    assertThat(html.select(".act-text .state").text())
+        .isEqualTo("The preparation of this text failed.");
+    var form = html.select(".act-text form.retry");
+    assertThat(form.attr("method")).isEqualToIgnoringCase("post");
+    assertThat(form.attr("action")).isEqualTo(AFTER_2026_449);
+    assertThat(form.select("button").text()).isEqualTo("Try again");
+    assertThat(mvc.post().uri(URI.create(form.attr("action"))).exchange(WAIT))
+        .hasStatus(HttpStatus.SEE_OTHER)
+        .hasHeader(HttpHeaders.LOCATION, AFTER_2026_449);
+    verify(texts).retry(act, ENGLISH);
   }
 
   @Test

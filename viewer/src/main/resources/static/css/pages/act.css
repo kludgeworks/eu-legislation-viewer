@@ -7,12 +7,18 @@
 @layer layout {
   @scope (.act-page) {
     :scope {
+      /* The height of the line that says which text this is: one row, or two where the narrow
+       * window wraps it. Each place that a link or a step scrolls to stops below the notice and
+       * this line: the scroll margin of the page (site.css) takes its value from --scroll-top. */
+      --which-size: calc(var(--which-rows, 1) * 2.75rem);
+      --scroll-top: calc(var(--sticky-top) + var(--which-size));
+
       color: var(--ink2);
       padding-block: var(--space-4) var(--space-9);
     }
 
     .act-head {
-      margin-block-end: var(--space-7);
+      margin-block-end: var(--space-4);
     }
 
     .heading {
@@ -39,9 +45,15 @@
       margin: 0;
     }
 
+    /* The line stays in view below the notice while the text scrolls. */
     .which {
+      background: var(--bg);
       color: var(--ink);
-      margin: var(--space-4) 0 0;
+      inset-block-start: var(--sticky-top);
+      margin: 0 0 var(--space-5);
+      padding-block: var(--space-3);
+      position: sticky;
+      z-index: var(--layer-raised);
     }
 
     .compared {
@@ -51,6 +63,51 @@
     .count {
       font-weight: var(--weight-medium);
       margin-inline-start: var(--space-4);
+    }
+
+    /* The step to the previous and the next change (ActControls.kt, js/act-steps.js). Without the
+     * script, the number of changes is a link to the first, and each change has a link to the
+     * next. */
+    .steps {
+      margin-inline-start: var(--space-4);
+    }
+
+    .steps .count {
+      margin-inline-start: 0;
+    }
+
+    .step {
+      font-weight: var(--weight-medium);
+      margin-inline-end: var(--space-3);
+    }
+
+    .step-button,
+    .compare-button {
+      background: var(--surface);
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-s);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-size: var(--text-s);
+      margin-inline-end: var(--space-2);
+      padding: var(--space-1) var(--space-3);
+    }
+
+    .step-button:disabled {
+      color: var(--disabled);
+      cursor: default;
+    }
+
+    .switch,
+    .end {
+      margin-inline-start: var(--space-4);
+    }
+
+    .next-change {
+      display: block;
+      font-family: var(--font-words);
+      font-size: var(--text-xs);
     }
 
     .act-columns {
@@ -83,8 +140,8 @@
     .act-outline,
     .act-acts {
       align-self: start;
-      inset-block-start: var(--sticky-top);
-      max-block-size: calc(100dvb - var(--sticky-top) - var(--space-6));
+      inset-block-start: var(--scroll-top);
+      max-block-size: calc(100dvb - var(--scroll-top) - var(--space-6));
       overflow: hidden auto;
       position: sticky;
 
@@ -183,6 +240,47 @@
       font-size: var(--text-s);
     }
 
+    /* Compare with a different amending act (ActControls.kt): a form that works without the script. */
+    .compare {
+      display: grid;
+      gap: var(--space-3);
+      justify-items: start;
+      margin-block-end: var(--space-6);
+    }
+
+    .compare .label {
+      margin: 0;
+    }
+
+    .choice {
+      background: var(--surface);
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-s);
+      color: var(--ink);
+      font: inherit;
+      font-size: var(--text-s);
+      padding: var(--space-1) var(--space-2);
+    }
+
+    .retry {
+      margin-block-start: var(--space-4);
+    }
+
+    /* With the script, the step of the line replaces the links to the next change. */
+    @media (scripting: enabled) {
+      .next-change {
+        display: none;
+      }
+    }
+
+    @media (hover: hover) {
+      .step-button:not(:disabled):hover,
+      .compare-button:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+    }
+
     @media (hover: hover) {
       .section:hover {
         color: var(--accent);
@@ -196,6 +294,10 @@
 
     /* Too narrow for three columns: the text first, at its full width, the two rails below it. */
     @media (width < 64rem) {
+      :scope {
+        --which-rows: 2;
+      }
+
       .act-columns {
         grid-template-areas:
           "text"

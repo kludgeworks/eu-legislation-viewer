@@ -27,7 +27,7 @@ import java.time.LocalDate
 
 // Constructed data in the form of 2015/1998 after 2026/449: not the real act.
 
-private val ADDRESS = ActAddress.parse("/eli/reg_impl/2015/1998/eng/after/32026R0449", null).orElseThrow()
+private val ADDRESS = ActAddress.parse("/eli/reg_impl/2015/1998/eng/after/32026R0449", null, null).orElseThrow()
 
 private fun reference(
     celex: String,
@@ -153,13 +153,14 @@ private fun page(
     changes: List<ActPage.Change>,
     lines: List<ActPage.ActLine>,
     corrigenda: List<ActPage.Reference>,
+    comparedWith: ActPage.ActLine? = null,
 ) = ActPage(
     ADOPTED.act(),
     Language.ENG,
     "Commission Implementing Regulation laying down detailed measures for the common basic standards",
     URI.create("https://eur-lex.europa.eu/eli/reg_impl/2015/1998/oj/eng"),
     lines.lastOrNull() ?: LINES.first(),
-    null,
+    comparedWith,
     texts,
     changes,
     OUTLINE,
@@ -174,6 +175,19 @@ public fun ready(words: Words): String =
     render(words) {
         val text = ActText(TREE, listOf(ActText.Sign(1, CHANGE, 1)))
         TheAct(ADDRESS, page(TEXTS, listOf(CHANGE), LINES, listOf()), ReadyText(text, null, null))
+    }
+
+/**
+ * Writes The act compared with the text after 2019/413, with the changes; then the same text with
+ * the changes hidden.
+ */
+public fun compared(words: Words): String =
+    render(words) {
+        val text = ActText(TREE, listOf(ActText.Sign(1, CHANGE, 1)))
+        val compared = ADDRESS.comparedWith(EVENT.act())
+        val page = page(TEXTS, listOf(CHANGE), LINES, listOf(), LINES[1])
+        TheAct(compared, page, ReadyText(text, null, null))
+        TheAct(compared.withChanges(false), page, ReadyText(ActText(TREE, listOf()), null, null))
     }
 
 /** Writes The act of an act that no act changed, with a corrigendum. */

@@ -8,4 +8,5 @@ declare type ScriptKey =
   | "image.signature"
   | "image.techDesign"
   | "image.figure"
-  | "image.image";
+  | "image.image"
+  | "act.step";

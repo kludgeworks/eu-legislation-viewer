@@ -5,12 +5,15 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.DeferredScript
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ModuleScript
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.SiteBar
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.siteDocument
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.siteFragment
 import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.H1
@@ -19,7 +22,8 @@ import org.springframework.experimental.compose.servlet.ComposeHtml
 
 /**
  * Returns the page of an act at [address], in the frame of the request: the [page] that the read
- * model gives, and its [text] when the texts are ready.
+ * model gives, and its [text] when the texts are ready. A page whose texts are being prepared also
+ * has the server-sent events of htmx, for the progress.
  */
 public fun act(
     frame: Frame,
@@ -31,9 +35,19 @@ public fun act(
     siteDocument(
         frame,
         page.title() ?: frame.words().text("site.name"),
-        head = { ModuleScript(frame.assets().actDetail()) },
+        head = {
+            if (page.texts() is ActPage.Preparing) DeferredScript(frame.assets().htmxSse())
+            ModuleScript(frame.assets().actDetail())
+            ModuleScript(frame.assets().actSteps())
+        },
         bar = { SiteBar(frame, end = { Languages(address, page.languages()) }) },
     ) { TheAct(address, page, text, detail) }
+
+/** Returns the words of the progress of [preparation], for the stream of a page that waits for its texts. */
+public fun progress(
+    frame: Frame,
+    preparation: Preparation,
+): ComposeHtml = siteFragment(frame.words()) { Progress(preparation) }
 
 /** Returns the page for an address that is not the address of a page of an act. */
 public fun noPage(frame: Frame): ComposeHtml {
