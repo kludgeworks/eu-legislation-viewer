@@ -7,10 +7,8 @@
  *       from the rows of {@code Rows}. It serves the cached text and occurrence fragments.
  *   <li>{@link LegalHtml} gives the comparison's jte pages the legal text from {@code LegalText},
  *       with the occurrences that a page writes itself.
- *   <li>{@link LegalRenderer} renders a legal text with the rows and the templates in {@code
- *       src/main/jte/legaltext}. No page uses it: the tests compare {@code LegalText} with it.
  *   <li>{@link JournalHeader} is the header of the Official Journal over a text, which {@code
- *       src/main/jte/legaltext/shared} shows.
+ *       LegalText} shows.
  *   <li>{@link LegalTextController} serves a stored text, or some of its occurrences, as an htmx
  *       fragment at {@code /content/{id}}, which pages transclude. Browsers ask again each time,
  *       and get 304 while the release and the text are the same.

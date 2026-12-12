@@ -44,9 +44,9 @@ export const users = (main = MAIN) => [
 ];
 
 /**
- * Returns the classes that the legal text writes: those of its templates (`jte/legaltext`), and
- * those of its rows (`Rows.java`). A class with a part from the data, such as `occurrence-article`,
- * is not in the list.
+ * Returns the classes that the legal text writes: those of its rows (`Rows.java`), and those of its
+ * Kotlin views (a `legaltext` folder of `kotlin`). A class with a part from the data, such as
+ * `occurrence-article`, is not in the list.
  *
  * @param {string} [main]
  * @returns {Set<string>}
@@ -62,11 +62,6 @@ export const written = (main = MAIN) => {
       }
     }
   };
-  for (const template of files(join(main, "jte/legaltext"), ".jte")) {
-    for (const [, names] of template.text.matchAll(/class="([^"]*)"/g)) {
-      add((names ?? "").replaceAll(/\S*\$\{[^}]*\}\S*/g, " "));
-    }
-  }
   const rows = readFileSync(
     join(
       main,

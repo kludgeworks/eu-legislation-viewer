@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.site.HtmlParity.assertSameLegalText;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,20 +14,18 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests the pieces of a legal text that a jte page fills ({@code pieces}), and {@link LegalHtml},
- * which fills them, against {@link LegalRenderer}.
+ * which fills them, against the HTML that each fixture expects ({@link ExpectedHtml}).
  */
 class LegalHtmlTest {
   private static final TextId BEFORE = new TextId(10);
   private static final TextId AFTER = new TextId(20);
   private static final Set<String> BEFORE_FILES = Set.of("old.tif", "both.tif");
   private static final Set<String> AFTER_FILES = Set.of("new.tif", "both.tif");
-  private static final LegalRenderer JTE =
-      new LegalRenderer(TemplateEngine.createPrecompiled(ContentType.Html))
-          .forComparison(BEFORE, BEFORE_FILES, AFTER, AFTER_FILES, "v1");
   private static final LegalHtml HTML =
       new LegalHtml().forComparison(BEFORE, BEFORE_FILES, AFTER, AFTER_FILES, "v1");
   private static final ImageBinding AFTER_IMAGES = new ImageBinding(AFTER, AFTER_FILES, "v1");
   private static final ImageBinding BEFORE_IMAGES = new ImageBinding(BEFORE, BEFORE_FILES, "v1");
+  private static final ExpectedHtml EXPECTED = new ExpectedHtml("LegalHtmlTest");
 
   @Test
   void withNoHolesIsOnePieceOfTheHtmlOfTheText() {
@@ -121,7 +116,7 @@ class LegalHtmlTest {
   }
 
   @Test
-  void writesWhatThePageWritesInTheHolesAsJteDoes() {
+  void writesWhatThePageWritesInTheHoles() {
     var inner = occurrence("art_1/para_1", p(t("Inner "), e("img", Map.of("src", "new.tif"))));
     var outer = occurrence("art_1", p(t("Outer.")), inner);
     var deleted =
@@ -137,17 +132,8 @@ class LegalHtmlTest {
             occurrence("art_3", p(t("Second art_3."))));
     var eIds = List.of("art_1", "art_1/para_1", "art_2", "art_2/para_1", "art_3");
 
-    var jteInstead = new LinkedHashMap<String, LegalRenderer.Otherwise>();
     var composeInstead = new LinkedHashMap<String, LegalHtml.Otherwise>();
     for (var eId : eIds) {
-      jteInstead.put(
-          eId,
-          (occurrence, html) ->
-              out -> {
-                out.writeContent("<section data-instead=\"" + eId + "\">");
-                html.asIs(occurrence).writeTo(out);
-                out.writeContent("</section>");
-              });
       composeInstead.put(
           eId,
           (occurrence, html) ->
@@ -158,18 +144,14 @@ class LegalHtmlTest {
               });
     }
 
-    var jte = new StringOutput();
-    JTE.instead(jteInstead).element(text).writeTo(jte);
     var compose = new StringOutput();
     HTML.instead(composeInstead).element(text).writeTo(compose);
-    assertSameLegalText(compose.toString(), jte.toString());
+    EXPECTED.assertSame("holes", compose.toString());
     assertThat(compose.toString()).contains("/images/10/old.tif", "/images/10/both.tif");
 
-    var jteDeleted = new StringOutput();
-    JTE.instead(jteInstead).deleted().asIs(outer).writeTo(jteDeleted);
     var composeDeleted = new StringOutput();
     HTML.instead(composeInstead).deleted().asIs(outer).writeTo(composeDeleted);
-    assertSameLegalText(composeDeleted.toString(), jteDeleted.toString());
+    EXPECTED.assertSame("holes-deleted", composeDeleted.toString());
   }
 
   private static Element text() {

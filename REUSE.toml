@@ -46,9 +46,17 @@ SPDX-FileCopyrightText = "The Project Contributors"
 SPDX-License-Identifier = "MIT"
 
 # Ours, without room for a header: the jte templates, where a header's comment would leak whitespace into
-# the page (and, in the legal text's, into running text)
+# the page
 [[annotations]]
 path = "viewer/src/main/jte/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "The Project Contributors"
+SPDX-License-Identifier = "MIT"
+
+# Ours, without room for a header: the HTML that the legal text's tests expect, which must be the
+# renderer's string, byte for byte
+[[annotations]]
+path = "viewer/src/test/resources/legaltext/expected/**/*.html"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The Project Contributors"
 SPDX-License-Identifier = "MIT"
@@ -69,6 +77,13 @@ SPDX-License-Identifier = "LicenseRef-EUR-Lex-reuse"
 # The converter's output for the fixtures (mise run expected): the same EU documents, as legal text
 [[annotations]]
 path = "libs/formex-converter/src/test/resources/expected/**/*.xml"
+precedence = "override"
+SPDX-FileCopyrightText = "European Union, https://eur-lex.europa.eu"
+SPDX-License-Identifier = "LicenseRef-EUR-Lex-reuse"
+
+# The deletions of the converter's samples in the HTML that the legal text's tests expect: EU text
+[[annotations]]
+path = "viewer/src/test/resources/legaltext/expected/DeletionElementsTest/samples/*.html"
 precedence = "override"
 SPDX-FileCopyrightText = "European Union, https://eur-lex.europa.eu"
 SPDX-License-Identifier = "LicenseRef-EUR-Lex-reuse"

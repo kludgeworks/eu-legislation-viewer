@@ -48,7 +48,7 @@ internal fun OfficialJournalHeader(header: JournalHeader) {
         Span({ classes("journal-name") }) { Text(header.journal()) }
         Span({ classes("journal-reference") }) { Text(header.reference()) }
     }
-    // The shared JTE template ends with a newline.
+    // A newline ends it, in the HTML that the tests expect.
     Text("\n")
 }
 
@@ -101,7 +101,7 @@ internal fun Definition(
         Text(" ")
         LegalChildren(element) { it.name() !in definitionPrefix }
     }
-    // The shared JTE template ends with a newline.
+    // A newline ends it, in the HTML that the tests expect.
     Text("\n")
 }
 

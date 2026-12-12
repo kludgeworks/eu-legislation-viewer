@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+
+package(default_visibility = ["//viewer:__subpackages__"])
+
+# The HTML that the legal text writes for each fixture of its tests, one file each, as the
+# renderer returned it (ExpectedHtml in //viewer/src/test/java/.../legaltext)
+filegroup(
+    name = "expected",
+    srcs = glob(["expected/**/*.html"]),
+)

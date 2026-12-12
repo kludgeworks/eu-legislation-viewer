@@ -42,7 +42,7 @@ internal fun LegalTable(element: Element) {
     LegalChildren(element) { it.name() == "footnotes" }
 }
 
-/** Writes a run of rows in the section the parser would insert for the JTE table. */
+/** Writes a run of rows in a tbody: the section that a parser would insert around them. */
 @Composable
 private fun TableRows(children: List<Element>) {
     val inside = children.filterNot { it.name() == "footnotes" }

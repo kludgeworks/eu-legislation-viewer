@@ -82,8 +82,8 @@
   </Match>
 
   <!--
-    WI (Wiring Issue): LegalRenderer.instead() produces an immutable modified prototype copy with 'new',
-    which sb-contrib flags because LegalRenderer is also configured as a Spring bean.
+    WI (Wiring Issue): LegalHtml.instead() produces an immutable modified prototype copy with 'new',
+    which sb-contrib flags because LegalHtml is also configured as a Spring bean.
   -->
   <Match>
     <Bug code="WI" />

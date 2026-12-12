@@ -69,7 +69,7 @@ private fun Title(
         classes("title")
         attrs?.invoke(this)
     }) { content() }
-    // shared/title.jte emits its final line break after every heading.
+    // A line break follows every heading, in the HTML that the tests expect.
     Text("\n")
 }
 

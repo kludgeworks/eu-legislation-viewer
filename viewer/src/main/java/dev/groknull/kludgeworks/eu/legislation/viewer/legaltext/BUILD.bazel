@@ -2,7 +2,8 @@
 load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
-# The cached Compose HTML renderer and the JTE renderer used in comparisons.
+# The cached Compose HTML renderer, its controller, and LegalHtml, which gives the comparison's jte
+# pages the legal text
 java_library(
     name = "legaltext",
     srcs = glob(
@@ -36,9 +37,9 @@ java_library(
     ],
 )
 
-# The rows of the legal text and the Official Journal header data. Apart from the renderer, so
-# that the jte renderer here and the Compose renderer (//viewer/src/main/kotlin/.../legaltext:views)
-# read the same data, and the Java module can call the Kotlin views without a cycle
+# The rows of the legal text and the Official Journal header data. Apart from the module, so that
+# the Compose renderer (//viewer/src/main/kotlin/.../legaltext:views) can read them, and the Java
+# module can call the Kotlin views without a cycle
 java_library(
     name = "rows",
     srcs = [

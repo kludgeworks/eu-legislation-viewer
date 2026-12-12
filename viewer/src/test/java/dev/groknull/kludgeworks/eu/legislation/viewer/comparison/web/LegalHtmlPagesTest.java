@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.site.HtmlParity.assertSameLegalText;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
@@ -22,7 +21,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ComparisonRenderers;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalHtml;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
 import gg.jte.Content;
 import gg.jte.output.StringOutput;
 import java.time.LocalDate;
@@ -33,21 +31,23 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import org.jsoup.Jsoup;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
 /**
- * Tests that the comparison's pages get the same legal text from {@link LegalHtml} as from {@link
- * LegalRenderer}, on the pairs of versions among the converter's samples that the comparison's
- * tests compare. For each pair, it compares what each view writes with the legal-text renderer: the
- * Whole text ({@link WholeText} against {@link JteWholeText}), each difference as the Differences,
- * Synopsis, Sides, Place and Either views write it, each lead, each neighbour, and each row that a
- * folded-rows fragment writes.
+ * Tests the legal text that the comparison's pages get from {@link LegalHtml}, on the pairs of
+ * versions among the converter's samples that the comparison's tests compare. The test renders with
+ * the strict check of HTML. For each pair, each view writes its legal text with no error: the Whole
+ * text ({@link WholeText}), each difference as the Differences, Synopsis, Sides, Place and Either
+ * views write it, each lead, each neighbour, and each row that a folded-rows fragment writes. The
+ * Whole text has each difference, and a deleted provision stands where the comparison places it.
  */
 class LegalHtmlPagesTest {
   private static final TextId BEFORE = new TextId(1);
@@ -79,7 +79,7 @@ class LegalHtmlPagesTest {
   /**
    * The cases that the pairs have, as {@link #cases} names them. They have no deleted provision at
    * the end and no deleted provision with an image: {@link
-   * #theWholeTextWritesADeletionAtTheEndAndADeletedImageAsJteDoes} makes them from a pair.
+   * #theWholeTextWritesADeletionAtTheEndAndADeletedImage} makes them from a pair.
    */
   private static final List<String> CASES =
       List.of(
@@ -92,7 +92,7 @@ class LegalHtmlPagesTest {
           "folded rows of a changed table");
 
   @Test
-  void eachViewWritesTheSameLegalTextOnEachPair() {
+  void eachViewWritesTheLegalTextOfEachPair() {
     var found = new HashMap<String, Integer>();
     assertAll(
         PAIRS.stream()
@@ -104,14 +104,13 @@ class LegalHtmlPagesTest {
                       assertAll(
                           String.join(" to ", pair),
                           Stream.concat(
-                              Stream.of(() -> assertWholeTextParity(compared)),
+                              Stream.of(() -> assertWholeText(String.join(" to ", pair), compared)),
                               compared.parts().stream()
                                   .map(part ->
                                       (Executable)
                                           () ->
-                                              assertSameLegalText(
-                                                  part.render(compared.compose()),
-                                                  part.render(compared.jte())))));
+                                              assertThat(part.render(compared.compose()))
+                                                  .isNotNull())));
                     }));
     System.out.printf("Cases in the %d pairs: %s%n", PAIRS.size(), found);
     assertThat(found.keySet()).as("the cases of the pairs").containsAll(CASES);
@@ -122,10 +121,11 @@ class LegalHtmlPagesTest {
    * the first one at the end of the text. The pairs have neither case.
    */
   @Test
-  void theWholeTextWritesADeletionAtTheEndAndADeletedImageAsJteDoes() {
+  void theWholeTextWritesADeletionAtTheEndAndADeletedImage() {
     var pair = Compared.of("05.59/02015R1998-20211231.xml", "06.02.1/02015R1998-20260101.xml");
     var shown = new ArrayList<Shown>();
     var atTheEnd = false;
+    var last = -1;
     for (var each : pair.shown()) {
       var difference = each.difference();
       if (difference.kind() != Kind.DELETED) {
@@ -160,6 +160,9 @@ class LegalHtmlPagesTest {
               difference.tags(),
               difference.whole(),
               difference.tables());
+      if (!atTheEnd) {
+        last = each.number();
+      }
       atTheEnd = true;
       shown.add(new Shown(each.number(), deleted, each.label()));
     }
@@ -167,60 +170,113 @@ class LegalHtmlPagesTest {
 
     assertThat(cases(compared))
         .contains("a deleted provision at the end", "a deleted provision with an image");
-    assertWholeTextParity(compared);
-    assertThat(write(wholeText(compared))).contains("/images/1/deleted.tif?v=v1");
+    assertWholeText("deletions made at the end and with an image", compared);
+    var html = write(wholeText(compared));
+    assertThat(html).contains("/images/1/deleted.tif?v=v1");
+    var articles = Jsoup.parseBodyFragment(html).body().children();
+    assertThat(articles.last()).isNotNull();
+    assertThat(Objects.requireNonNull(articles.last()).attr("data-number"))
+        .as("the deletion that stands at the end")
+        .isEqualTo(String.valueOf(last));
     for (var each : compared.shown()) {
-      var deleted = each.kind().equals("deleted");
-      assertSameLegalText(
-          write(compared.compose().element(each.folded(PAGE), deleted)),
-          write(compared.jte().element(each.folded(PAGE), deleted)));
+      if (each.kind().equals("deleted")) {
+        assertThat(write(compared.compose().element(each.folded(PAGE), true)))
+            .contains("/images/1/deleted.tif?v=v1");
+      }
     }
   }
 
   /**
-   * Prints the time of the Whole text view of the largest pair with each renderer, the median of 20
-   * after a warm-up. It measures; it does not pass or fail on time.
+   * Prints the time of the Whole text view of the largest pair, the median of 20 after a warm-up.
+   * It measures; it does not pass or fail on time.
    */
   @Test
   void printsTheTimeOfTheWholeTextOfTheLargestPair() {
     var compared = Compared.of("05.55/32015R1998.xml", "06.02.1/02015R1998-20261001.xml");
-    var jte = new long[20];
     var compose = new long[20];
     for (var round = 0; round < 30; round++) {
       var start = System.nanoTime();
-      var unusedJte = write(jteWholeText(compared));
-      var middle = System.nanoTime();
       var unusedCompose = write(wholeText(compared));
-      var end = System.nanoTime();
       if (round >= 10) {
-        jte[round - 10] = middle - start;
-        compose[round - 10] = end - middle;
+        compose[round - 10] = System.nanoTime() - start;
       }
     }
     System.out.printf(
         Locale.ROOT,
-        "Whole text of %d differences, %,d characters: jte %.1f ms, LegalHtml %.1f ms (median of"
-            + " 20)%n",
+        "Whole text of %d differences, %,d characters: LegalHtml %.1f ms (median of 20)%n",
         compared.shown().size(),
         write(wholeText(compared)).length(),
-        median(jte),
         median(compose));
   }
 
-  private static void assertWholeTextParity(Compared compared) {
-    var compose = write(wholeText(compared));
-    assertThat(compose).doesNotContain("legal-text-hole");
-    assertSameLegalText(compose, write(jteWholeText(compared)));
+  /**
+   * Asserts that the Whole text of {@code compared}, the pair {@code label}, has no hole, has each
+   * difference, and has each deleted provision before or after the occurrence where the comparison
+   * places it.
+   */
+  private static void assertWholeText(String label, Compared compared) {
+    var html = write(wholeText(compared));
+    assertThat(html).doesNotContain("legal-text-hole");
+    var kept = new HashSet<String>();
+    collectKeptDeletions(compared.later(), false, kept);
+    var document = Jsoup.parseBodyFragment(html);
+    for (var each : compared.shown()) {
+      var eId = each.difference().eId();
+      var number = "article[data-number=" + each.number() + "]";
+      var count = document.select(number).size();
+      if (kept.contains(eId)) {
+        // WholeText keys its overrides by eId, so a kept deletion with the same eId writes the
+        // difference again: https://app.notion.com/p/4340079e8dfb81d6857bc06b85acc86e
+        assertThat(count).as("difference %d at %s", each.number(), eId).isPositive();
+        if (count > 1) {
+          System.out.printf(
+              "%s: difference %d at %s, also a kept deletion, is %d times in the Whole text%n",
+              label, each.number(), eId, count);
+        }
+        continue;
+      }
+      assertThat(count).as("difference %d at %s", each.number(), eId).isEqualTo(1);
+      var stands = each.difference().where().stands();
+      var anchor = stands == null ? null : document.getElementById(stands.eId());
+      if (each.difference().kind() != Kind.DELETED
+          || stands == null
+          || anchor == null
+          || kept.contains(stands.eId())) {
+        continue;
+      }
+      var parent = anchor.parent();
+      if (parent != null && parent.hasAttr("data-number")) {
+        anchor = parent;
+      }
+      var article = Objects.requireNonNull(document.selectFirst(number));
+      assertThat(article.parent())
+          .as("difference %d beside %s", each.number(), stands.eId())
+          .isSameAs(anchor.parent());
+      if (stands.after()) {
+        assertThat(article.elementSiblingIndex())
+            .as("difference %d after %s", each.number(), stands.eId())
+            .isGreaterThan(anchor.elementSiblingIndex());
+      } else {
+        assertThat(article.elementSiblingIndex())
+            .as("difference %d before %s", each.number(), stands.eId())
+            .isLessThan(anchor.elementSiblingIndex());
+      }
+    }
+  }
+
+  /** Collects the eIds of the occurrences in the kept deletions of {@code element}. */
+  private static void collectKeptDeletions(Element element, boolean deleted, Set<String> eIds) {
+    var eId = element.name().equals("occurrence") ? element.attribute("eId") : null;
+    if (deleted && eId != null) {
+      eIds.add(eId);
+    }
+    var inside = deleted || element.name().equals("deleted");
+    element.children().forEach(child -> collectKeptDeletions(child, inside, eIds));
   }
 
   private static Content wholeText(Compared compared) {
     return WholeText.of(
         compared.later(), compared.shown(), compared.legalHtml(), occurrence(), edited());
-  }
-
-  private static Content jteWholeText(Compared compared) {
-    return JteWholeText.of(
-        compared.later(), compared.shown(), compared.legalRenderer(), occurrence(), edited());
   }
 
   /** The occurrence of a difference in the Whole text, as the controller gives it. */
@@ -327,7 +383,7 @@ class LegalHtmlPagesTest {
     element.children().forEach(child -> collectImages(child, files));
   }
 
-  /** A part of a view that the legal-text renderer writes, with either renderer. */
+  /** A part of a view that the legal-text renderer writes. */
   private interface Part {
     String render(Renderer renderer);
   }
@@ -337,15 +393,14 @@ class LegalHtmlPagesTest {
     Content element(Element element, boolean deleted);
   }
 
-  /** A pair of versions compared, with the two renderers bound to them. */
+  /** A pair of versions compared, with the renderer bound to them. */
   private record Compared(
       Element later,
       DifferencesView view,
       List<Shown> shown,
       Set<String> earlierImages,
       Set<String> laterImages,
-      LegalHtml legalHtml,
-      LegalRenderer legalRenderer) {
+      LegalHtml legalHtml) {
 
     static Compared of(String earlierPath, String laterPath) {
       var earlier = text(earlierPath);
@@ -364,7 +419,7 @@ class LegalHtmlPagesTest {
       return bound(later, view, shown, images(earlier), images(later));
     }
 
-    /** Returns the pair with the two renderers bound to the images of its texts. */
+    /** Returns the pair with the renderer bound to the images of its texts. */
     static Compared bound(
         Element later,
         DifferencesView view,
@@ -377,8 +432,7 @@ class LegalHtmlPagesTest {
           shown,
           earlierImages,
           laterImages,
-          ComparisonRenderers.compose(BEFORE, earlierImages, AFTER, laterImages),
-          ComparisonRenderers.jte(BEFORE, earlierImages, AFTER, laterImages));
+          ComparisonRenderers.compose(BEFORE, earlierImages, AFTER, laterImages));
     }
 
     /**
@@ -392,11 +446,6 @@ class LegalHtmlPagesTest {
 
     Renderer compose() {
       return (element, deleted) -> (deleted ? legalHtml.deleted() : legalHtml).element(element);
-    }
-
-    Renderer jte() {
-      return (element, deleted) ->
-          (deleted ? legalRenderer.deleted() : legalRenderer).element(element);
     }
 
     /**

@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.site.HtmlParity.assertSameLegalText;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
-import gg.jte.output.StringOutput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,10 +16,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** Compares kept deletions in the ordinary text with their JTE templates. */
+/**
+ * Compares kept deletions in the ordinary text with the HTML that each fixture expects ({@link
+ * ExpectedHtml}).
+ */
 class DeletionElementsTest {
-  private static final LegalRenderer JTE =
-      new LegalRenderer(TemplateEngine.createPrecompiled(ContentType.Html));
+  private static final ExpectedHtml EXPECTED = new ExpectedHtml("DeletionElementsTest");
 
   /** Untagged deletions with hidden content and independently optional marker attributes. */
   static Stream<Arguments> inlineDeletions() {
@@ -53,8 +50,8 @@ class DeletionElementsTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("inlineDeletions")
-  void writesTheInlineDeletionAsJteDoes(String name, Element element) {
-    assertParity(element);
+  void writesTheInlineDeletion(String name, Element element) {
+    assertExpected("inline-" + ExpectedHtml.slug(name), element);
   }
 
   @Test
@@ -63,10 +60,6 @@ class DeletionElementsTest {
     assertThat(render(deletion))
         .isEqualTo(
             "<span class=\"deleted\"><text-tag role=\"button\" tabindex=\"0\" class=\"tag\">"
-                + "</text-tag></span>");
-    assertThat(jte(deletion))
-        .isEqualTo(
-            "<span class=\"deleted\"><text-tag class=\"tag\" role=\"button\" tabindex=\"0\">"
                 + "</text-tag></span>");
   }
 
@@ -100,8 +93,8 @@ class DeletionElementsTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("deletedFootnotes")
-  void writesDeletedFootnotesAsJteDoes(String name, Element element) {
-    assertParity(element);
+  void writesDeletedFootnotes(String name, Element element) {
+    assertExpected("footnotes-" + ExpectedHtml.slug(name), element);
   }
 
   /** The formatter keeps the outermost identified occurrences in document order. */
@@ -138,24 +131,30 @@ class DeletionElementsTest {
     } else {
       assertThat(html).contains("data-deleted=\"" + expected + "\"");
     }
-    assertSameLegalText(html, jte(tagged));
+    EXPECTED.assertSame("occurrences-" + ExpectedHtml.slug(name), html);
   }
 
+  /**
+   * Compares the deletions of each sample of the converter, in the order of the text, with the file
+   * of the sample: the HTML of each deletion, one to a line.
+   */
   @Test
-  void writesTheDeletionsOfTheConverterSamplesAsJteDoes() {
+  void writesTheDeletionsOfTheConverterSamples() {
     var compared = new ArrayList<SampleDeletion>();
     LegalTexts.samples()
         .forEach(sample -> {
           var text = Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
           var deletions = new ArrayList<SampleDeletion>();
           collectDeletions(text, deletions);
-          for (int i = 0; i < deletions.size(); i++) {
-            var deletion = deletions.get(i);
-            var name = sample + " deletion " + (i + 1) + " (" + deletion.parent() + ")";
-            var element = deletion.inContext();
-            var compose = render(element);
-            assertDoesNotThrow(() -> assertSameLegalText(compose, jte(element)), name);
+          var written = new ArrayList<String>();
+          for (var deletion : deletions) {
             compared.add(deletion);
+            written.add(render(deletion.inContext()));
+          }
+          if (!written.isEmpty()) {
+            EXPECTED.assertSame(
+                "samples/" + sample.replace('/', '_').replaceFirst("\\.xml$", ""),
+                String.join("\n", written));
           }
         });
     assertThat(compared).anyMatch(deletion -> deletion.parent().equals("footnotes"));
@@ -164,7 +163,9 @@ class DeletionElementsTest {
     assertThat(compared).hasSizeGreaterThan(500);
   }
 
-  /** Finds deletions in document order, retaining the parent used for template dispatch. */
+  /**
+   * Finds deletions in document order, each with the name of its parent, which the dispatch reads.
+   */
   private static void collectDeletions(Element parent, List<SampleDeletion> deletions) {
     for (var child : parent.children()) {
       if (child.name().equals("deleted")) {
@@ -174,29 +175,22 @@ class DeletionElementsTest {
     }
   }
 
-  /** A deletion with the element name needed to select its template. */
+  /** A deletion with the name of its parent, which selects its composable. */
   private record SampleDeletion(String parent, Element element) {
-    /** Supplies a footnotes parent when the deletion uses its parent-specific template. */
+    /** Puts the deletion in a footnotes element when its composable is the one for that parent. */
     Element inContext() {
       return parent.equals("footnotes") ? e(parent, Map.of(), element) : element;
     }
   }
 
-  /** Compares the two fragments inside a container that preserves edge whitespace. */
-  private static void assertParity(Element element) {
-    assertSameLegalText("<div>" + render(element) + "</div>", "<div>" + jte(element) + "</div>");
+  /** Compares the fragment with its expected HTML in a container that keeps edge whitespace. */
+  private static void assertExpected(String fixture, Element element) {
+    EXPECTED.assertSameIn("div", fixture, render(element));
   }
 
   /** Renders the element through the Compose entry point. */
   private static String render(Element element) {
     return LegalTextFixtures.legalText(element);
-  }
-
-  /** Renders the same input through the unchanged JTE renderer. */
-  private static String jte(Element element) {
-    var out = new StringOutput();
-    JTE.element(element).writeTo(out);
-    return out.toString();
   }
 
   /** Creates a footnote with its reference target and marker. */

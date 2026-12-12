@@ -96,7 +96,7 @@ public fun dispatch(
         null -> "unknown"
     }
 
-/** Returns the paths of the elements with logic: each has a jte template today. */
+/** Returns the paths of the elements with logic: each has its own composable. */
 public fun ownPaths(): Set<String> = ownElements.keys
 
 /** Returns the paths whose own composables are available through the dispatch. */

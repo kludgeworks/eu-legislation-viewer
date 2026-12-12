@@ -466,18 +466,15 @@ java_test_suite(
 )
 
 # web/
-# The legal text of the comparison's views from the Compose HTML renderer (LegalHtml), against the
-# jte renderer (LegalRenderer), on the pairs of versions among the converter's samples
+# The legal text of the comparison's views from the Compose HTML renderer (LegalHtml), with the
+# strict check of HTML, on the pairs of versions among the converter's samples
 java_junit5_test(
     name = "LegalHtmlPagesTest",
     size = "medium",
-    srcs = [
-        "web/JteWholeText.java",
-        "web/LegalHtmlPagesTest.java",
-    ],
+    srcs = ["web/LegalHtmlPagesTest.java"],
+    env = {"COMPOSE_HTML_VALIDATE_STRICTLY": "true"},
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.LegalHtmlPagesTest",
     runtime_deps = [
-        "//viewer/src/main/jte",
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
@@ -493,9 +490,9 @@ java_junit5_test(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:comparison-renderers",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/site:parity",
         "@maven//:gg_jte_jte_runtime",
         "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
     ],

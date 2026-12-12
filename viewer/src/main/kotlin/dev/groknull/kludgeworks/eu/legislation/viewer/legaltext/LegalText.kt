@@ -52,7 +52,7 @@ internal fun Dispatched(
     }
 }
 
-/** Writes an element as it is, with no override, for an override: at the top, as `asIs` of jte. */
+/** Writes an element as it is, with no override, for an override: at the top of what it writes. */
 private val asIs: @Composable (Element) -> Unit = { element -> AsIs(element, parent = null) }
 
 /** Writes [element] in [parent] with its row or its own composable, with no override. */

@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.site.HtmlParity.assertSameLegalText;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
-import gg.jte.output.StringOutput;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,16 +18,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Compares the deletions of a comparison ({@code diff:del}) and its folded rows ({@code diff:rows})
- * with their jte templates. The Compose side renders with the strict check of HTML.
+ * with the HTML that each fixture expects ({@link ExpectedHtml}). It renders with the strict check
+ * of HTML.
  */
 class DiffElementsTest {
   private static final TextId BEFORE = new TextId(10);
   private static final TextId AFTER = new TextId(20);
   private static final Set<String> BEFORE_FILES = Set.of("old.tif", "both.tif");
   private static final Set<String> AFTER_FILES = Set.of("new.tif", "both.tif");
-  private static final LegalRenderer JTE =
-      new LegalRenderer(TemplateEngine.createPrecompiled(ContentType.Html))
-          .forComparison(BEFORE, BEFORE_FILES, AFTER, AFTER_FILES, "v1");
+  private static final ExpectedHtml EXPECTED = new ExpectedHtml("DiffElementsTest");
 
   /** Deletions of words, of a formula and of images, in a paragraph. */
   static Stream<Arguments> deletions() {
@@ -62,8 +57,8 @@ class DiffElementsTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("deletions")
-  void writesADeletionAsJteDoes(String name, Element element) {
-    assertSameLegalText(compose(element), jte(element));
+  void writesADeletion(String name, Element element) {
+    EXPECTED.assertSame("deletion-" + ExpectedHtml.slug(name), compose(element));
   }
 
   @Test
@@ -77,7 +72,7 @@ class DiffElementsTest {
     assertThat(html.select("del.diff span.img").eachAttr("data-src")).containsExactly("new.tif");
     assertThat(html.select("p > img.img").eachAttr("src"))
         .containsExactly("/images/20/both.tif?v=v1");
-    assertSameLegalText(compose(element), jte(element));
+    EXPECTED.assertSame("images-of-a-deletion", compose(element));
   }
 
   @Test
@@ -108,9 +103,9 @@ class DiffElementsTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("foldedRows")
-  void writesFoldedRowsAsJteDoes(String name, Element table) {
+  void writesFoldedRows(String name, Element table) {
     var compose = compose(table);
-    assertSameLegalText(compose, jte(table));
+    EXPECTED.assertSame("folded-rows-" + ExpectedHtml.slug(name), compose);
     assertThat(compose).contains("<tbody>");
   }
 
@@ -142,12 +137,6 @@ class DiffElementsTest {
         element,
         new ImageBinding(BEFORE, BEFORE_FILES, "v1"),
         new ImageBinding(AFTER, AFTER_FILES, "v1"));
-  }
-
-  private static String jte(Element element) {
-    var out = new StringOutput();
-    JTE.element(element).writeTo(out);
-    return out.toString();
   }
 
   private static Element row(String words) {

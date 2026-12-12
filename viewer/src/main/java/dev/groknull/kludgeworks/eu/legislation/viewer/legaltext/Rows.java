@@ -10,15 +10,15 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The elements of legal-text that have no logic: a row says what each of them is in HTML. Most are
- * a tag with a class around what is in the element. An element with logic has a template in {@code
- * legaltext/}, not a row.
+ * a tag with a class around what is in the element. An element with logic has its own composable in
+ * the Kotlin legal text, not a row.
  *
- * <p>The key of a row is the name of its element as a path ({@link LegalRenderer#path}). A row for
- * an element in one parent only has the path of the parent first. For example, {@code
- * figure/caption} is the caption of a figure.
+ * <p>The key of a row is the name of its element as a path: a prefix is a folder, so {@code m:mi}
+ * is {@code m/mi}. A row for an element in one parent only has the path of the parent first. For
+ * example, {@code figure/caption} is the caption of a figure.
  *
- * <p>A row is data: {@code JteRows} writes it with jte, and the Kotlin legal text ({@code
- * LegalText}) writes it with Compose HTML. Each escapes each value of the element.
+ * <p>A row is data: the Kotlin legal text ({@code LegalText}) writes it with Compose HTML, and
+ * escapes each value of the element.
  *
  * <p>Null-marked here: it is built apart from the module, without its {@code package-info.java}.
  */

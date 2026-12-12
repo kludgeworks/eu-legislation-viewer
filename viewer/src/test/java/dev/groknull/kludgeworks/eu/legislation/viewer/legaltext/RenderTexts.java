@@ -4,9 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
-import gg.jte.output.StringOutput;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -18,9 +15,10 @@ import java.nio.file.Path;
  * {out}/{CELEX}/{language}/index.html}.
  *
  * <p>Each text is stored and read back with {@link Encoder} and {@link Decoder}, and rendered by
- * its templates. The page frame comes from {@code site/page.jte} and {@code catalogue/read.jte}.
- * The stylesheets are at {@code /css/*.css}. {@code text:survey} compares these pages with EUR-Lex.
- * No database or Cellar is necessary.
+ * the legal text in Compose HTML ({@link LegalTextViews}), with no images bound. The page frame is
+ * a plain copy of the one that {@code site/page.jte} and {@code catalogue/read.jte} write. The
+ * stylesheets are at {@code /css/*.css}. {@code text:survey} compares these pages with EUR-Lex. No
+ * database or Cellar is necessary.
  *
  * <pre>
  * bazel run …:render_texts -- {folder} {out} {language}
@@ -34,18 +32,15 @@ public final class RenderTexts {
     if (args.length != 3) {
       throw new IllegalArgumentException("usage: render_texts {folder} {out} {language}");
     }
-    var html = new LegalRenderer(TemplateEngine.createPrecompiled(ContentType.Html));
     var out = Path.of(args[1]);
     var rendered = 0;
     try (var files = Files.list(Path.of(args[0]))) {
       for (var file : files.filter(f -> f.toString().endsWith(".xml")).sorted().toList()) {
         var celex = file.getFileName().toString().replaceFirst("\\.xml$", "");
         var text = Decoder.element(Encoder.encode(LegalTexts.parse(file)));
-        var body = new StringOutput();
-        html.element(text).writeTo(body);
+        var body = LegalTextViews.html(text);
         var page = Files.createDirectories(out.resolve(celex).resolve(args[2]));
-        Files.writeString(
-            page.resolve("index.html"), page(celex, body.toString()), StandardCharsets.UTF_8);
+        Files.writeString(page.resolve("index.html"), page(celex, body), StandardCharsets.UTF_8);
         rendered++;
       }
     }

@@ -201,7 +201,7 @@ describe("a stylesheet with legal text in its scope", () => {
     expect(named).toEqual([]);
   });
 
-  // If these fail, the rows or the templates of the legal text changed their form, and written()
+  // If these fail, the rows or the Kotlin views of the legal text changed their form, and written()
   // in files.js does not find their classes.
   test("the classes that the legal text writes are found", () => {
     expect([...written()]).toEqual(

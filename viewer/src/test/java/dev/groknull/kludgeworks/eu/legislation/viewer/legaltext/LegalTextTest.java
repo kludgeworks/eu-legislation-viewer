@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.site.HtmlParity.assertSameLegalText;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -9,17 +8,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.testing.LegalTextDiagnosticsKt;
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
-import gg.jte.html.OwaspHtmlTemplateOutput;
-import gg.jte.output.StringOutput;
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 import java.util.stream.Stream;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
@@ -27,19 +20,16 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
- * Tests the legal text in Compose HTML ({@code LegalText}) against {@link LegalRenderer}, its jte
- * twin, on rows and on elements with their own composables. Text is compared as it is: in legal
- * text, whitespace is content.
+ * Tests the legal text in Compose HTML ({@code LegalText}) on rows and on elements with their own
+ * composables, against the HTML that each fixture expects ({@link ExpectedHtml}). Text is compared
+ * as it is: in legal text, whitespace is content.
  */
 class LegalTextTest {
-  private static final TemplateEngine TEMPLATES =
-      TemplateEngine.createPrecompiled(ContentType.Html);
-  private static final LegalRenderer HTML = new LegalRenderer(TEMPLATES);
+  private static final ExpectedHtml EXPECTED = new ExpectedHtml("LegalTextTest");
 
-  /** The elements of running text and blocks that a test renders with both renderers. */
+  /** The elements of running text and blocks that are rows. */
   static Stream<Arguments> rowElements() {
     return Stream.of(
         Arguments.of("running text with text between elements", running()),
@@ -56,15 +46,15 @@ class LegalTextTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("rowElements")
-  void writesARowElementAsJteDoes(String name, Element element) {
-    assertSameLegalText(LegalTextFixtures.legalText(element), jte(element));
+  void writesARowElement(String name, Element element) {
+    EXPECTED.assertSame("row-" + ExpectedHtml.slug(name), LegalTextFixtures.legalText(element));
   }
 
   @Test
   void preservesBothAttributesOnATableRow() {
     var table = e("table", Map.of(), tableRow());
     var compose = LegalTextFixtures.legalText(table);
-    assertSameLegalText(compose, jte(table));
+    EXPECTED.assertSame("row-a-row-of-a-table-with-its-tag", compose);
     assertThat(
             Jsoup.parseBodyFragment(compose).select("tbody > tr[data-header=true][data-cell=c1]"))
         .hasSize(1);
@@ -119,12 +109,10 @@ class LegalTextTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("tables")
-  void writesTablesAndCellsAsJteDoes(String name, Element table) {
+  void writesTablesAndCells(String name, Element table) {
     var compose = LegalTextFixtures.legalText(table);
-    var jte = jte(table);
-    assertSameLegalText(compose, jte);
-    assertThat(jte).doesNotContain("<tbody");
-    assertThat(compose.contains("<tbody>")).isEqualTo(jte.contains("<tr"));
+    EXPECTED.assertSame("table-" + ExpectedHtml.slug(name), compose);
+    assertThat(compose.contains("<tbody>")).isEqualTo(compose.contains("<tr"));
   }
 
   /** Row groups with and without heading rows, and with a nested group. */
@@ -149,28 +137,24 @@ class LegalTextTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("rowGroups")
-  void writesRowGroupsAsJteDoes(String name, Element group) {
-    var compose = LegalTextFixtures.legalText(group);
-    var jte = jte(group);
-    assertThat(compose).isEqualTo(jte);
-    assertSameLegalText("<table>" + compose + "</table>", "<table>" + jte + "</table>");
+  void writesRowGroups(String name, Element group) {
+    EXPECTED.assertExactly(
+        "row-group-" + ExpectedHtml.slug(name), LegalTextFixtures.legalText(group));
   }
 
   @Test
-  void writesAFoldedRowInARowGroupAsJteDoes() {
+  void writesAFoldedRowInARowGroup() {
     var rows = e("diff:rows", Map.of("columns", "2", "rows", "4", "href", "/rows?a=1&b=2"));
     var group = e("rowGroup", Map.of(), rows);
     var compose = LegalTextFixtures.legalText(group);
-    assertThat(jte(group)).contains("<tr class=\"rows-fold\">");
-    assertSameLegalText("<table>" + compose + "</table>", "<table>" + jte(group) + "</table>");
+    assertThat(compose).contains("<tr class=\"rows-fold\">");
+    EXPECTED.assertSameIn("table", "row-group-folded-rows", compose);
   }
 
   @Test
   void writesTheRowGroupNumberWithItsTrailingSpace() {
     var group = e("rowGroup", Map.of(), e("num", Map.of(), t("1.")));
-    assertThat(LegalTextFixtures.legalChildren(group))
-        .isEqualTo(jteChildren(group))
-        .isEqualTo("<span class=\"num\">1.</span> ");
+    assertThat(LegalTextFixtures.legalChildren(group)).isEqualTo("<span class=\"num\">1.</span> ");
   }
 
   /** Footnotes and inline references with ordinary, comparison and missing attributes. */
@@ -205,19 +189,17 @@ class LegalTextTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("notes")
-  void writesNotesAndReferencesAsJteDoes(String name, Element note) {
+  void writesNotesAndReferences(String name, Element note) {
     // A body's first space can be dropped by the parser. Keep it inside an element.
-    assertSameLegalText(
-        "<div>" + LegalTextFixtures.legalText(note) + "</div>", "<div>" + jte(note) + "</div>");
+    EXPECTED.assertSameIn(
+        "div", "note-" + ExpectedHtml.slug(name), LegalTextFixtures.legalText(note));
   }
 
   @Test
   void writesAnUnsafeFootnoteAddressEmpty() {
     var reference = e("footnoteRef", Map.of("href", "javascript:alert(1)", "marker", "1"));
     var compose = LegalTextFixtures.legalText(reference);
-    assertSameLegalText(compose, jte(reference));
     assertThat(compose).isEqualTo(" <a href=\"\" class=\"footnote-ref\">(<sup>1</sup>)</a>");
-    assertThat(jte(reference)).isEqualTo(" <a class=\"footnote-ref\" href=\"\">(<sup>1</sup>)</a>");
   }
 
   /** Plain, numbered and titled occurrences, with each heading level and the div fallback. */
@@ -284,15 +266,15 @@ class LegalTextTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("occurrences")
-  void writesOccurrencesAndTitlesAsJteDoes(String name, Element occurrence) {
-    assertSameLegalText(LegalTextFixtures.legalText(occurrence), jte(occurrence));
+  void writesOccurrencesAndTitles(String name, Element occurrence) {
+    EXPECTED.assertSame(
+        "occurrence-" + ExpectedHtml.slug(name), LegalTextFixtures.legalText(occurrence));
   }
 
   @Test
   void preservesTheNewlineAfterAnOccurrenceTitle() {
     var occurrence = e("occurrence", Map.of("kind", "article", "rank", "1"));
     assertThat(LegalTextFixtures.legalText(occurrence))
-        .isEqualTo(jte(occurrence))
         .isEqualTo(
             "<div class=\"occurrence occurrence-article\"><h2 class=\"title\"></h2>\n</div>");
   }
@@ -311,15 +293,12 @@ class LegalTextTest {
 
     // A parser moves a caption out of a table it is not in: compare the strings
     assertThat(LegalTextFixtures.legalChildren(table))
-        .isEqualTo(jteChildren(table))
         .isEqualTo(
             "<caption>Table 1</caption><aside class=\"footnotes table-footnotes\">"
                 + "<p class=\"norm\">Note</p></aside>");
     assertThat(LegalTextFixtures.legalChildren(figure))
-        .isEqualTo(jteChildren(figure))
         .isEqualTo("<figcaption>Figure 1</figcaption>");
     assertThat(LegalTextFixtures.legalText(title))
-        .isEqualTo(jte(title))
         .isEqualTo(
             "<h1 class=\"long-title\"><span class=\"norm\">Regulation (EU) 2024/1</span></h1>");
   }
@@ -334,33 +313,55 @@ class LegalTextTest {
             "");
     var token = new Element("any", Map.of("kind", "x"), List.of(), "x + 1");
     return Stream.of(
-        Arguments.of(tag("div", Rows.Body.CHILDREN, new Rows.Fixed("class", "a b")), element),
-        Arguments.of(tag("mi", Rows.Body.TEXT, new Rows.Copied("mathvariant", "kind")), token),
-        Arguments.of(tag("mi", Rows.Body.TEXT), new Element("any", Map.of(), List.of(), "")),
-        Arguments.of(tag("span", Rows.Body.NOTHING, new Rows.Fixed("role", "note")), element),
-        Arguments.of(tag("span", Rows.Body.CHILDREN, new Rows.Copied("lang", "lang")), element),
-        Arguments.of(tag("span", Rows.Body.CHILDREN, new Rows.Copied("lang", "none")), element),
-        Arguments.of(tag("span", Rows.Body.CHILDREN, new Rows.Copied("title", "empty")), element),
         Arguments.of(
-            tag("span", Rows.Body.CHILDREN, new Rows.Ending("class", "e-", "kind")), element),
+            "fixed class", tag("div", Rows.Body.CHILDREN, new Rows.Fixed("class", "a b")), element),
         Arguments.of(
-            tag("span", Rows.Body.CHILDREN, new Rows.Ending("class", "e-", "none")), element),
+            "text with a copied attribute",
+            tag("mi", Rows.Body.TEXT, new Rows.Copied("mathvariant", "kind")),
+            token),
         Arguments.of(
-            tag("span", Rows.Body.CHILDREN, new Rows.Ending("data-x", "e-", "kind")), element),
-        Arguments.of(new Rows.Void("br"), element),
-        Arguments.of(new Rows.Value("kind"), element),
-        Arguments.of(new Rows.Value("none"), element),
-        Arguments.of(new Rows.Hidden(), element));
+            "text with no attributes",
+            tag("mi", Rows.Body.TEXT),
+            new Element("any", Map.of(), List.of(), "")),
+        Arguments.of(
+            "nothing in it",
+            tag("span", Rows.Body.NOTHING, new Rows.Fixed("role", "note")),
+            element),
+        Arguments.of(
+            "copied attribute",
+            tag("span", Rows.Body.CHILDREN, new Rows.Copied("lang", "lang")),
+            element),
+        Arguments.of(
+            "missing copied attribute",
+            tag("span", Rows.Body.CHILDREN, new Rows.Copied("lang", "none")),
+            element),
+        Arguments.of(
+            "empty copied attribute",
+            tag("span", Rows.Body.CHILDREN, new Rows.Copied("title", "empty")),
+            element),
+        Arguments.of(
+            "attribute from a prefix",
+            tag("span", Rows.Body.CHILDREN, new Rows.Ending("class", "e-", "kind")),
+            element),
+        Arguments.of(
+            "missing attribute from a prefix",
+            tag("span", Rows.Body.CHILDREN, new Rows.Ending("class", "e-", "none")),
+            element),
+        Arguments.of(
+            "data attribute from a prefix",
+            tag("span", Rows.Body.CHILDREN, new Rows.Ending("data-x", "e-", "kind")),
+            element),
+        Arguments.of("void", new Rows.Void("br"), element),
+        Arguments.of("value", new Rows.Value("kind"), element),
+        Arguments.of("missing value", new Rows.Value("none"), element),
+        Arguments.of("hidden", new Rows.Hidden(), element));
   }
 
-  @ParameterizedTest
+  @ParameterizedTest(name = "{0}")
   @MethodSource("rowKinds")
-  void writesEachKindOfRowAsJteDoes(Rows.Row row, Element element) {
-    var compose = LegalTextFixtures.row(row, element);
-    var jte = jteRow(row, element);
-
-    assertSameLegalText(compose, jte);
-    assertThat(compose).isEqualTo(jte);
+  void writesEachKindOfRow(String name, Rows.Row row, Element element) {
+    EXPECTED.assertExactly(
+        "row-kind-" + ExpectedHtml.slug(name), LegalTextFixtures.row(row, element));
   }
 
   @Test
@@ -382,14 +383,9 @@ class LegalTextTest {
 
     assertThat(LegalTextFixtures.legalText(text))
         .isEqualTo("<p class=\"norm\">a &lt; b &amp; c &gt; d \"e\" 'f'</p>");
-    assertThat(jte(text)).isEqualTo(LegalTextFixtures.legalText(text));
     assertThat(LegalTextFixtures.legalText(attribute))
         .isEqualTo("<span lang=\"fr&quot; onclick=&quot;x()&quot; &lt;&amp;&gt;\">g</span>");
-    assertThat(jte(attribute))
-        .isEqualTo("<span lang=\"fr&#34; onclick=&#34;x()&#34; &lt;&amp;>\">g</span>");
-    assertThat(LegalTextFixtures.legalText(token)).isEqualTo("<mo>&lt;</mo>").isEqualTo(jte(token));
-    assertSameLegalText(LegalTextFixtures.legalText(text), jte(text));
-    assertSameLegalText(LegalTextFixtures.legalText(attribute), jte(attribute));
+    assertThat(LegalTextFixtures.legalText(token)).isEqualTo("<mo>&lt;</mo>");
   }
 
   @ParameterizedTest
@@ -401,12 +397,12 @@ class LegalTextTest {
         " JavaScript:alert(1)",
         "data:text/html,x"
       })
-  void preservesTheSameReferenceAddressesAsJte(String address) {
+  void keepsASafeReferenceAddressAndEmptiesAnUnsafeOne(String address) {
     var ref = e("ref", Map.of("kind", "uri", "href", address), t("here"));
     var footnoteRef = e("footnoteRef", Map.of("marker", "1", "href", address));
     var paragraph = e("p", Map.of(), ref, footnoteRef);
     var compose = LegalTextFixtures.legalText(paragraph);
-    assertSameLegalText(compose, jte(paragraph));
+    EXPECTED.assertSame("address-" + ExpectedHtml.slug(address), compose);
     var expected = address.startsWith(" ") || address.startsWith("data:") ? "" : address;
     assertThat(Jsoup.parseBodyFragment(compose).select("a[href]").eachAttr("href"))
         .containsExactly(expected, expected);
@@ -459,10 +455,7 @@ class LegalTextTest {
     // The override writes the default occurrence once.
     var asIs = LegalTextDiagnosticsKt.asIs(text, "art_1");
     assertThat(asIs).isEqualTo(LegalTextFixtures.legalText(text));
-    var jteOverride = HTML.instead(Map.of("art_1", (occurrence, html) -> html.asIs(occurrence)));
-    var out = new StringOutput();
-    jteOverride.element(text).writeTo(out);
-    assertSameLegalText(asIs, out.toString());
+    EXPECTED.assertSame("override-as-is", asIs);
   }
 
   @Test
@@ -473,15 +466,6 @@ class LegalTextTest {
             Map.of("eId", "art_1"),
             e("occurrence", Map.of("eId", "art_1__para_1"), t("original")));
     var compose = LegalTextDiagnosticsKt.nestedOverride(text, "art_1", "art_1__para_1");
-    var jteOverride =
-        HTML.instead(
-            Map.of(
-                "art_1", (occurrence, html) -> html.asIs(occurrence),
-                "art_1__para_1",
-                    (occurrence, html) -> out -> out.writeContent("nested replacement")));
-    var out = new StringOutput();
-    jteOverride.element(text).writeTo(out);
-    assertSameLegalText(compose, out.toString());
     assertThat(compose)
         .isEqualTo("<div id=\"art_1\" class=\"occurrence occurrence-\">nested replacement</div>");
   }
@@ -512,24 +496,8 @@ class LegalTextTest {
   }
 
   @Test
-  void eachTemplateOfTheLegalTextIsAnElementWithItsOwnComposable() throws IOException {
-    var templates = new TreeSet<String>();
-    var root = "gg/jte/generated/precompiled/legaltext/";
-    for (var resource :
-        new PathMatchingResourcePatternResolver()
-            .getResources("classpath*:" + root + "**/Jte*Generated.class")) {
-      var path = resource.getURL().toExternalForm();
-      var name = path.substring(path.indexOf(root) + root.length());
-      var folder = name.contains("/") ? name.substring(0, name.lastIndexOf('/') + 1) : "";
-      var file = name.substring(folder.length());
-      if (!folder.equals("shared/")) {
-        templates.add(
-            folder + file.substring("Jte".length(), file.length() - "Generated.class".length()));
-      }
-    }
-
-    assertThat(templates).hasSizeGreaterThan(15);
-    assertThat(new TreeSet<>(LegalTextDiagnosticsKt.ownPaths())).isEqualTo(templates);
+  void eachElementWithLogicHasItsOwnComposable() {
+    assertThat(LegalTextDiagnosticsKt.ownPaths()).hasSizeGreaterThan(15);
     assertThat(LegalTextDiagnosticsKt.ported())
         .contains("legalText", "list", "number", "quote", "figure", "img", "tag")
         .contains("diff/del", "diff/rows")
@@ -540,31 +508,24 @@ class LegalTextTest {
   }
 
   /**
-   * Renders a large text of rows with each renderer, after a warm-up of 300 rounds, and prints the
-   * medians. It measures; it does not pass or fail on time.
+   * Renders a large text of rows, after a warm-up of 300 rounds, and prints the median. It
+   * measures; it does not pass or fail on time.
    */
   @Test
-  void rendersALargeTextInAboutTheTimeOfJte() {
+  void printsTheTimeOfALargeText() {
     var text = large();
-    var compose = LegalTextFixtures.legalText(text);
-    assertSameLegalText(compose, jte(text));
-
-    var composeTimes = new ArrayList<Long>();
-    var jteTimes = new ArrayList<Long>();
+    var times = new ArrayList<Long>();
+    var length = 0;
     for (var round = 0; round < 330; round++) {
       var start = System.nanoTime();
-      LegalTextFixtures.legalText(text);
-      var middle = System.nanoTime();
-      jte(text);
-      var end = System.nanoTime();
+      length = LegalTextFixtures.legalText(text).length();
       if (round >= 300) {
-        composeTimes.add(middle - start);
-        jteTimes.add(end - middle);
+        times.add(System.nanoTime() - start);
       }
     }
     System.out.printf(
-        "Legal text of %d elements: Compose %.3f ms, jte %.3f ms (median of 30); %d and %d chars%n",
-        count(text), median(composeTimes), median(jteTimes), compose.length(), jte(text).length());
+        "Legal text of %d elements: Compose %.3f ms (median of 30); %d chars%n",
+        count(text), median(times), length);
   }
 
   /** The names of {@code names} that the Compose dispatch neither writes as a row nor lists. */
@@ -823,23 +784,5 @@ class LegalTextTest {
 
   private static Element token(String name, Map<String, String> attributes, String text) {
     return new Element(name, attributes, List.of(), text);
-  }
-
-  private static String jte(Element element) {
-    var out = new StringOutput();
-    HTML.element(element).writeTo(out);
-    return out.toString();
-  }
-
-  private static String jteChildren(Element element) {
-    var out = new StringOutput();
-    HTML.children(element).writeTo(out);
-    return out.toString();
-  }
-
-  private static String jteRow(Rows.Row row, Element element) {
-    var out = new StringOutput();
-    JteRows.write(row, element, HTML, new OwaspHtmlTemplateOutput(out));
-    return out.toString();
   }
 }

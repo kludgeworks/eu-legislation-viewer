@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.site.HtmlParity.assertSameLegalText;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.testing.LegalTextDiagnosticsKt;
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
-import gg.jte.output.StringOutput;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,13 +17,15 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Checks the Compose legal-text views on the same fixtures as the JTE renderer. */
+/**
+ * Checks the text, lists, numbers, quotes, tags and images of the legal text against the HTML that
+ * each fixture expects ({@link ExpectedHtml}).
+ */
 class TextElementsTest {
-  private static final LegalRenderer HTML =
-      new LegalRenderer(TemplateEngine.createPrecompiled(ContentType.Html));
   private static final TextId TEXT = new TextId(7);
   private static final String FILE = "map & cross-section.tif";
   private static final String ENTRY = "def_1";
+  private static final ExpectedHtml EXPECTED = new ExpectedHtml("TextElementsTest");
 
   /** Text and journal header branches, with generic rows as the visible contents. */
   static Stream<Arguments> articles() {
@@ -63,23 +61,24 @@ class TextElementsTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("articles")
-  void writesTheArticleAsJteDoes(String name, Element article) {
-    assertParity(article);
+  void writesTheArticle(String name, Element article) {
+    assertExpected("article-" + ExpectedHtml.slug(name), article);
   }
 
   @Test
   void writesListsWithAndWithoutASeparator() {
-    assertParity(e("list", Map.of("kind", "none"), e("p", Map.of(), t("A list block"))));
-    assertParity(e("list", Map.of()));
-    assertParity(e("list", Map.of("kind", "none", "separator", ":")));
+    assertExpected(
+        "list-block", e("list", Map.of("kind", "none"), e("p", Map.of(), t("A list block"))));
+    assertExpected("list-empty", e("list", Map.of()));
+    assertExpected("list-separator-only", e("list", Map.of("kind", "none", "separator", ":")));
     var empty = e("list", Map.of("separator", ""), e("occurrence", Map.of()));
     var compose = LegalTextFixtures.legalText(empty);
-    assertSameLegalText(compose, jte(HTML, empty));
+    EXPECTED.assertSame("list-empty-separator", compose);
     assertThat(compose).contains(">  <span class=\"separator\"></span> </div>");
   }
 
   @Test
-  void writesDefinitionPartsInTemplateOrderAndBypassesOnlyTheEntryOverride() {
+  void writesDefinitionPartsInOrderAndBypassesOnlyTheEntryOverride() {
     var entry =
         e(
             "occurrence",
@@ -93,18 +92,8 @@ class TextElementsTest {
             e("p", Map.of(), e("occurrence", Map.of("eId", ENTRY), t("nested"))));
     var definitions =
         e("list", Map.of("kind", "none", "separator", "<&"), entry, e("p", Map.of(), t("After")));
-    var overridden =
-        HTML.instead(
-            Map.of(
-                ENTRY,
-                (occurrence, renderer) ->
-                    out -> {
-                      out.writeContent("instead ");
-                      renderer.children(occurrence).writeTo(out);
-                    }));
-
     var compose = LegalTextDiagnosticsKt.overridden(definitions, ENTRY);
-    assertSameLegalText(compose, jte(overridden, definitions));
+    EXPECTED.assertSame("definition-entries", compose);
     assertThat(compose)
         .contains("occurrence occurrence-definition numbered", "id=\"def_1\"", "data-depth=\"2\"")
         .contains("</text-tag><span class=\"num\">1.</span><span class=\"num\">a.</span> ")
@@ -113,27 +102,31 @@ class TextElementsTest {
 
     var ordinary =
         e("list", Map.of("kind", "none"), e("occurrence", Map.of("eId", ENTRY), t("item")));
-    assertSameLegalText(
-        LegalTextDiagnosticsKt.overridden(ordinary, ENTRY), jte(overridden, ordinary));
+    EXPECTED.assertSame("definition-ordinary", LegalTextDiagnosticsKt.overridden(ordinary, ENTRY));
     assertThat(LegalTextDiagnosticsKt.overridden(ordinary, ENTRY)).contains(">instead item</div>");
   }
 
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-        "1000",
-        "1234567890",
-        "999",
-        "001000",
-        "-1000",
-        "+1000",
-        "9999.1",
-        "١٢٣٤",
-        "1 000",
-        ""
-      })
-  void writesNumbersAsJteDoes(String value) {
-    assertParity(e("p", Map.of(), t("value "), e("number", Map.of("v", value)), t(" units")));
+  /** Numbers that are grouped and numbers that stay as written. */
+  static Stream<Arguments> numbers() {
+    return Stream.of(
+        Arguments.of("thousand", "1000"),
+        Arguments.of("billions", "1234567890"),
+        Arguments.of("hundreds", "999"),
+        Arguments.of("leading zeros", "001000"),
+        Arguments.of("minus", "-1000"),
+        Arguments.of("plus", "+1000"),
+        Arguments.of("decimal", "9999.1"),
+        Arguments.of("arabic digits", "١٢٣٤"),
+        Arguments.of("grouped", "1 000"),
+        Arguments.of("empty", ""));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("numbers")
+  void writesNumbers(String name, String value) {
+    assertExpected(
+        "number-" + ExpectedHtml.slug(name),
+        e("p", Map.of(), t("value "), e("number", Map.of("v", value)), t(" units")));
   }
 
   @Test
@@ -144,58 +137,59 @@ class TextElementsTest {
 
   @Test
   void writesQuotesWithEitherBothOrNeitherMark() {
-    assertParity(
+    assertExpected(
+        "quote-both-marks",
         e(
             "quote",
             Map.of("startQuote", "« ", "endQuote", " »"),
             t("Quoted "),
             e("emphasis", Map.of("kind", "italic"), t("words"))));
-    assertParity(e("quote", Map.of("startQuote", "<"), t("word")));
-    assertParity(e("quote", Map.of("endQuote", ">"), t("word")));
-    assertParity(e("quote", Map.of(), t("word")));
-    assertParity(e("quote", Map.of("startQuote", "", "endQuote", "")));
-    assertParity(e("quote", Map.of()));
+    assertExpected("quote-start-only", e("quote", Map.of("startQuote", "<"), t("word")));
+    assertExpected("quote-end-only", e("quote", Map.of("endQuote", ">"), t("word")));
+    assertExpected("quote-no-marks", e("quote", Map.of(), t("word")));
+    assertExpected("quote-empty-marks", e("quote", Map.of("startQuote", "", "endQuote", "")));
+    assertExpected("quote-empty", e("quote", Map.of()));
   }
 
   @Test
-  void writesTagDataAsJteDoes() {
-    assertParity(e("tag", Map.of("amendingAct", "32024R0001", "modification", "replaced")));
-    assertParity(e("tag", Map.of("amendingAct", "", "modification", "")));
+  void writesTagData() {
+    assertExpected(
+        "tag-replaced", e("tag", Map.of("amendingAct", "32024R0001", "modification", "replaced")));
+    assertExpected("tag-empty-values", e("tag", Map.of("amendingAct", "", "modification", "")));
     var escaped = e("tag", Map.of("amendingAct", "A\"<&>"));
-    assertParity(escaped);
-    assertThat(jte(HTML, escaped))
-        .isEqualTo(
-            "<text-tag class=\"tag\" role=\"button\" tabindex=\"0\""
-                + " data-act=\"A&#34;&lt;&amp;>\"></text-tag>");
+    assertExpected("tag-escaped", escaped);
     assertThat(LegalTextFixtures.legalText(escaped))
         .isEqualTo(
             "<text-tag role=\"button\" tabindex=\"0\" data-act=\"A&quot;&lt;&amp;&gt;\""
                 + " class=\"tag\"></text-tag>");
-    assertParity(e("tag", Map.of("modification", "inserted")));
-    assertParity(e("tag", Map.of()));
+    assertExpected("tag-modification-only", e("tag", Map.of("modification", "inserted")));
+    assertExpected("tag-empty", e("tag", Map.of()));
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"character", "form", "formula", "signature", "techDesign", "other", ""})
-  void writesImageAltKeysAsJteDoes(String content) {
+  void writesImageAltKeys(String content) {
     var attributes = Map.of("src", FILE, "content", content);
-    assertBoundParity(e("img", attributes), Set.of(FILE), "v 1");
-    assertBoundParity(figure(attributes), Set.of(FILE), "v 1");
+    var kind = content.isEmpty() ? "none" : ExpectedHtml.slug(content);
+    assertBoundExpected("img-alt-" + kind, e("img", attributes), Set.of(FILE), "v 1");
+    assertBoundExpected("figure-alt-" + kind, figure(attributes), Set.of(FILE), "v 1");
   }
 
   @Test
   void writesAvailableImagesAndFallsBackForMissingImages() {
     for (var image : new Element[] {e("img", Map.of("src", FILE)), figure(Map.of("src", FILE))}) {
-      assertParity(image);
-      assertBoundParity(image, Set.of(), "v1");
-      assertBoundParity(image, Set.of(FILE), null);
+      assertExpected(image.name() + "-not-bound", image);
+      assertBoundExpected(image.name() + "-not-registered", image, Set.of(), "v1");
+      assertBoundExpected(image.name() + "-no-version", image, Set.of(FILE), null);
     }
     for (var name : new String[] {"img", "figure"}) {
-      assertBoundParity(e(name, Map.of()), Set.of(FILE), "v1");
-      assertBoundParity(e(name, Map.of("src", "")), Set.of(""), "v1");
-      assertBoundParity(e(name, Map.of("src", " ")), Set.of(" "), "v1");
-      assertBoundParity(e(name, Map.of("src", "\u00A0")), Set.of("\u00A0"), "v1");
-      assertBoundParity(e(name, Map.of("content", "signature")), Set.of(FILE), "v1");
+      assertBoundExpected(name + "-no-src", e(name, Map.of()), Set.of(FILE), "v1");
+      assertBoundExpected(name + "-empty-src", e(name, Map.of("src", "")), Set.of(""), "v1");
+      assertBoundExpected(name + "-blank-src", e(name, Map.of("src", " ")), Set.of(" "), "v1");
+      assertBoundExpected(
+          name + "-no-break-space-src", e(name, Map.of("src", "\u00A0")), Set.of("\u00A0"), "v1");
+      assertBoundExpected(
+          name + "-signature-no-src", e(name, Map.of("content", "signature")), Set.of(FILE), "v1");
     }
     assertThat(
             LegalTextFixtures.withImages(e("img", Map.of("src", FILE)), TEXT, Set.of(FILE), "v 1"))
@@ -221,18 +215,15 @@ class TextElementsTest {
     return e("figure", attributes, e("caption", Map.of(), t("Cross-section")));
   }
 
-  /** Compares a fixture with no images bound. */
-  private static void assertParity(Element element) {
-    assertSameLegalText(LegalTextFixtures.legalText(element), jte(HTML, element));
+  /** Compares a fixture, with no images bound, with its expected HTML. */
+  private static void assertExpected(String fixture, Element element) {
+    EXPECTED.assertSame(fixture, LegalTextFixtures.legalText(element));
   }
 
-  /** Compares a fixture with the same bound images in both renderers. */
-  @SuppressWarnings("NullAway") // The JTE renderer accepts null for an unversioned image URL.
-  private static void assertBoundParity(
-      Element element, Set<String> files, @Nullable String version) {
-    assertSameLegalText(
-        LegalTextFixtures.withImages(element, TEXT, files, version),
-        jte(HTML.forText(TEXT, files, version), element));
+  /** Compares a fixture, with the images {@code files} of a text bound, with its expected HTML. */
+  private static void assertBoundExpected(
+      String fixture, Element element, Set<String> files, @Nullable String version) {
+    EXPECTED.assertSame(fixture, LegalTextFixtures.withImages(element, TEXT, files, version));
   }
 
   /** Makes an element from its stored attributes and children. */
@@ -243,12 +234,5 @@ class TextElementsTest {
   /** Makes one node of running text. */
   private static Element t(String value) {
     return e("t", Map.of("v", value));
-  }
-
-  /** Returns the HTML of an element from the reference renderer. */
-  private static String jte(LegalRenderer renderer, Element element) {
-    var out = new StringOutput();
-    renderer.element(element).writeTo(out);
-    return out.toString();
   }
 }

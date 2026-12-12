@@ -22,7 +22,7 @@ test("Kotlin sources are searched for class uses", () => {
   expect(users(main).some((file) => file.text.includes("kotlin-only"))).toBe(true);
 });
 
-test("Kotlin legal text classes are found without a JTE folder", () => {
+test("the classes of the Kotlin legal text are found", () => {
   expect([...written(main)]).toEqual(expect.arrayContaining(["kotlin-only", "another"]));
   expect(written(main).has("occurrence-")).toBe(false);
   expect(written(main).has("prefix-")).toBe(false);
