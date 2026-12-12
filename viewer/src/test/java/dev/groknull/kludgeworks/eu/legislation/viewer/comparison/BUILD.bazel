@@ -78,6 +78,51 @@ java_junit5_test(
     ],
 )
 
+# The place The act from the whole app (MockMvc), on the recorded acts and the converter's texts of
+# them, stored in Postgres in a container; needs Docker. One test waits for the time limit of a
+# lookup.
+java_junit5_test(
+    name = "TheActPageTests",
+    size = "medium",
+    timeout = "short",
+    srcs = ["web/TheActPageTests.java"],
+    data = ["@maven//:org_mockito_mockito_core"],
+    jvm_flags = ["-javaagent:$(rootpath @maven//:org_mockito_mockito_core)"],
+    tags = [
+        "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
+        "requires-docker",
+    ],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.TheActPageTests",
+    runtime_deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:web",  # its package's @NullMarked, ActController.WAIT
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:recorded-acts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jsoup_jsoup",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_mockito_mockito_core",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_boot_spring_boot_webmvc_test",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_test",
+        "@maven//:org_springframework_spring_web",
+    ],
+)
+
 # Comparisons asked for all at once, with fewer connections than comparisons; needs Docker
 java_junit5_test(
     name = "ComparisonsBurstTests",
@@ -114,9 +159,10 @@ java_junit5_test(
     ],
 )
 
-# The comparison module's API and domain: the folds of a difference's rows, and who made a
-# difference. Who made a difference is tested on the acts as Cellar's recorded answers make them
-# (catalogue:recorded-acts).
+# The comparison module's API and domain: the folds of a difference's rows, who made a
+# difference, and the text of the page of an act. Who made a difference is tested on the acts as
+# Cellar's recorded answers make them (catalogue:recorded-acts); the text of the page on the
+# converter's texts (content:legal-texts), compared by the model.
 java_test_suite(
     name = "comparison",
     size = "small",
@@ -130,8 +176,10 @@ java_test_suite(
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:recorded-acts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",

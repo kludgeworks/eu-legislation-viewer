@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: MIT */
+
+/* The sign at a change in the legal text of The act (comparison/web/TheAct.kt): the act that made
+ * the change, and its day where that is not the day of the act. A change that a different act made
+ * is not counted, and its sign is muted. */
+@layer components {
+  @scope (.act-sign) {
+    :scope {
+      color: var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      font-family: var(--font-words);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-medium);
+      gap: 0 var(--space-4);
+    }
+
+    :scope.other {
+      color: var(--muted);
+      font-weight: var(--weight-normal);
+    }
+
+    .acts,
+    .day {
+      white-space: nowrap;
+    }
+  }
+}

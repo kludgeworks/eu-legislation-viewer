@@ -101,7 +101,7 @@ class RenderedTextsTests {
     when(images.version()).thenReturn("version");
 
     var context = new AnnotationConfigApplicationContext();
-    context.register(Caching.class, RenderedTexts.class);
+    context.register(Caching.class, ImageBindings.class, RenderedTexts.class);
     context.registerBean(Content.class, () -> content);
     context.registerBean(Images.class, () -> images);
     context.registerBean(RedisCacheManager.class, this::cacheManager);

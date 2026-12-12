@@ -1,0 +1,336 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
+
+import androidx.compose.runtime.Composable
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalTextWithChanges
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaCurrent
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLabel
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.said
+import org.jetbrains.compose.web.dom.A
+import org.jetbrains.compose.web.dom.Article
+import org.jetbrains.compose.web.dom.Aside
+import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.H1
+import org.jetbrains.compose.web.dom.H2
+import org.jetbrains.compose.web.dom.Header
+import org.jetbrains.compose.web.dom.Li
+import org.jetbrains.compose.web.dom.Nav
+import org.jetbrains.compose.web.dom.Ol
+import org.jetbrains.compose.web.dom.P
+import org.jetbrains.compose.web.dom.Span
+import org.jetbrains.compose.web.dom.Text
+import org.jetbrains.compose.web.dom.Ul
+import java.util.Locale
+
+/**
+ * Writes the place The act, in the order of importance of the design: the title with the official
+ * text on EUR-Lex, which text this is with the number of changes, then the legal text with the
+ * changes in their position, the outline and the list of amending acts. The legal text is first
+ * in the document, so a narrow window shows it before the outline and the list.
+ */
+@Composable
+internal fun TheAct(
+    address: ActAddress,
+    page: ActPage,
+    text: ReadyText?,
+) {
+    val textLabel = said("act.text.label")
+    val outlineLabel = said("act.outline.label")
+    val actsLabel = said("act.acts.label")
+    Div({ classes("act-page") }) {
+        Header({ classes("act-head") }) {
+            Div({ classes("heading") }) {
+                page.title()?.let { title -> H1({ classes("title") }) { Text(title) } }
+                P({ classes("official") }) {
+                    Say(
+                        Message
+                            .of("act.official")
+                            .with(
+                                "link",
+                                Link.saying(page.eurLex().toString(), Message.of("act.official.link")).toEurLex(),
+                            ),
+                    )
+                }
+            }
+            WhichText(page, text?.text)
+        }
+        Div({ classes("act-columns") }) {
+            Article({
+                classes("act-text")
+                ariaLabel(textLabel)
+            }) {
+                TextOrState(address, page, text)
+            }
+            if (page.outline().isNotEmpty()) {
+                Nav({
+                    classes("act-outline")
+                    ariaLabel(outlineLabel)
+                }) {
+                    H2({ classes("label") }) { Say("act.outline.label") }
+                    Sections(page.outline())
+                }
+            }
+            Aside({
+                classes("act-acts")
+                ariaLabel(actsLabel)
+            }) {
+                AmendingActs(address, page)
+            }
+        }
+    }
+}
+
+/** Writes the line that says which text this is, and the number of changes with a link to the first. */
+@Composable
+private fun WhichText(
+    page: ActPage,
+    text: ActText?,
+) {
+    val selected = page.selected()
+    P({ classes("which") }) {
+        Span({ classes("selected") }) {
+            Say(textOf(selected))
+            Applies(selected)
+        }
+        page.comparedWith()?.let { other ->
+            Text(" ")
+            Span({ classes("compared") }) {
+                Say(
+                    if (other.adopted()) {
+                        Message.of("act.compared.adopted").with("act", other.reference().cited())
+                    } else {
+                        Message.of("act.compared.after").with("act", other.reference().cited())
+                    },
+                )
+            }
+        }
+        text?.first()?.orElse(null)?.let { first ->
+            Text(" ")
+            A(href = "#change-${first.number()}", attrs = { classes("count") }) {
+                Say(Message.of("act.changes").with("count", page.count()))
+            }
+        }
+    }
+}
+
+/** Returns the words for which text the line gives: after an amending act, or the act as adopted. */
+private fun textOf(line: ActPage.ActLine): Message =
+    Message
+        .of(if (line.adopted()) "act.which.adopted" else "act.which.after")
+        .with("act", line.reference().cited())
+
+/**
+ * Writes from when the act of [line] applies: its day, or where the act gives an event, the clause
+ * that sets it. Writes nothing if the data has neither.
+ */
+@Composable
+private fun Applies(line: ActPage.ActLine) {
+    val day = line.appliesFrom()
+    val clauses =
+        line
+            .applicationClauses()
+            .flatMap { it.clause().provisions() }
+            .map { it.cited() }
+            .distinct()
+    when {
+        day != null -> {
+            Text(" ")
+            Say(Message.of("act.applies.from").with("day", day))
+        }
+
+        clauses.isNotEmpty() -> {
+            Text(" ")
+            Say(Message.of("act.applies.clause").with("clauses", clauses))
+        }
+    }
+}
+
+@Composable
+private fun TextOrState(
+    address: ActAddress,
+    page: ActPage,
+    ready: ReadyText?,
+) {
+    when (val texts = page.texts()) {
+        is ActPage.Ready -> {
+            if (ready == null) {
+                P({ classes("state") }) { Say("act.text.failed") }
+            } else {
+                val text = ready.text
+                LegalTextWithChanges(text.element(), ready.images, ready.deletedImages) { number ->
+                    text.sign(number).orElse(null)?.let { ActSign(it) }
+                }
+            }
+        }
+
+        is ActPage.Preparing -> {
+            val preparation = texts.preparation()
+            P({ classes("state") }) {
+                Say(
+                    Message
+                        .of("act.text.preparing")
+                        .with("ready", preparation.ready())
+                        .with("all", preparation.size()),
+                )
+            }
+            P({ classes("state") }) {
+                A(href = address.href()) { Say("act.text.again") }
+            }
+        }
+
+        is ActPage.Failed -> {
+            P({ classes("state") }) { Say("act.text.failed") }
+        }
+
+        is ActPage.NoText -> {
+            P({ classes("state") }) {
+                Say(
+                    Message
+                        .of(if (page.selected().adopted()) "act.text.none.adopted" else "act.text.none.after")
+                        .with("act", page.selected().reference().cited()),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Writes the sign at a change: the act or acts that made it, and the day from which it applies
+ * where that is not the day of its act. A change that a different act made is not counted, and
+ * its sign says so by its class.
+ */
+@Composable
+private fun ActSign(sign: ActText.Sign) {
+    val acts = sign.acts().map { it.cited() }
+    val possible = sign.possibleActs().map { it.cited() }
+    Span({
+        classes("act-sign")
+        if (!sign.counts()) classes("other")
+    }) {
+        when {
+            acts.isNotEmpty() -> {
+                Span({ classes("acts") }) { Say(Message.of("act.sign.made").with("acts", acts)) }
+            }
+
+            possible.isNotEmpty() -> {
+                Span({ classes("acts") }) {
+                    Say(Message.of("act.sign.possible").with("acts", Alternatives(possible)))
+                }
+            }
+        }
+        for (day in sign.differentDays()) {
+            Span({ classes("day") }) { Say(Message.of("act.sign.day").with("day", day)) }
+        }
+    }
+}
+
+/** Writes the outline: each part links to its provision in the text. */
+@Composable
+private fun Sections(sections: List<ActPage.Section>) {
+    Ul({ classes("sections") }) {
+        for (section in sections) {
+            Li {
+                A(href = "#${section.eId()}", attrs = { classes("section") }) {
+                    Text(listOf(section.number(), section.heading()).filter { it.isNotBlank() }.joinToString(" "))
+                }
+                if (section.changed() || section.holdsChanges()) {
+                    Text(" ")
+                    Span({ classes("changed") }) { Say("act.outline.changed") }
+                }
+                if (section.children().isNotEmpty()) {
+                    Sections(section.children())
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Writes the list of amending acts in the order of the read model, the act as adopted first, each
+ * a link to the text after it; then the corrigenda as one statement. An act that no act changed has
+ * a statement in the place of the list.
+ */
+@Composable
+private fun AmendingActs(
+    address: ActAddress,
+    page: ActPage,
+) {
+    H2({ classes("label") }) { Say("act.acts.label") }
+    if (page.unamended()) {
+        P({ classes("unamended") }) { Say("act.acts.none") }
+    } else {
+        Ol({ classes("lines") }) {
+            for (line in page.amendingActs()) {
+                Li {
+                    val href =
+                        if (line.adopted()) {
+                            address.adopted().href()
+                        } else {
+                            address.after(line.reference().act()).href()
+                        }
+                    A(href = href, attrs = {
+                        classes("line")
+                        if (line.selected()) ariaCurrent("page")
+                    }) {
+                        Span({ classes("number") }) { Text(line.reference().cited()) }
+                        Span({ classes("day") }) { Applies(line) }
+                        line.title()?.let { title -> Span({ classes("title") }) { Text(title) } }
+                    }
+                }
+            }
+        }
+    }
+    if (page.corrigenda().isNotEmpty()) {
+        P({ classes("corrigenda") }) {
+            Say(
+                Message
+                    .of("act.corrigenda")
+                    .with(
+                        "corrigenda",
+                        page.corrigenda().map { Link.naming(it.eurLex().toString(), it.cited()).toEurLex() },
+                    ),
+            )
+        }
+    }
+}
+
+/**
+ * Writes a link to the same address in each language that the act has, in the order of the
+ * protocol. The page gives it to the site bar.
+ */
+@Composable
+internal fun Languages(
+    address: ActAddress,
+    languages: Set<Language>,
+) {
+    if (languages.size < 2) return
+    val label = said("act.languages.label")
+    Nav({
+        classes("act-languages")
+        ariaLabel(label)
+    }) {
+        Ul({ classes("languages") }) {
+            for (language in Language.inProtocolOrder().filter { it in languages }) {
+                Li {
+                    A(href = address.`in`(language).href(), attrs = {
+                        classes("language")
+                        attr("lang", language.iso())
+                        attr("hreflang", language.iso())
+                        if (language == address.language()) ariaCurrent("page")
+                    }) {
+                        val locale = Locale.forLanguageTag(language.iso())
+                        Say(Message.of("act.language").with("language", locale).`in`(locale))
+                    }
+                }
+            }
+        }
+    }
+}

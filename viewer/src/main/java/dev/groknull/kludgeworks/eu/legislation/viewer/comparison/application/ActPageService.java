@@ -23,6 +23,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPages;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
@@ -34,6 +35,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
@@ -406,6 +408,29 @@ class ActPageService implements ActPages {
         holding.contains(entry.eId())
             || children.stream().anyMatch(child -> child.changed() || child.holdsChanges()),
         children);
+  }
+
+  @Override
+  public Optional<ActText> text(ActPage page) {
+    if (!(page.texts() instanceof ActPage.Ready(var earlier, var later))) {
+      return Optional.empty();
+    }
+    var started = System.nanoTime();
+    var before = earlier == null ? Optional.<Element>empty() : content.read(earlier.id());
+    Optional<ActText> text =
+        earlier != null && before.isEmpty()
+            ? Optional.empty()
+            : content
+                .read(later.id())
+                .map(after -> ActText.of(before.orElse(null), after, page.changes()));
+    LOG.info(
+        "Read the text of {} in {} after {}: {} signs, {} ms",
+        page.act(),
+        page.language(),
+        page.selected().reference().act(),
+        text.map(each -> each.signs().size()).orElse(0),
+        TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
+    return text;
   }
 
   @Override

@@ -2,28 +2,39 @@
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 load("//tools/build:defs.bzl", "jooq_tables")
 
-# The comparison module's API and domain: Comparisons, a comparison, its differences, and the later
-# text with the changes in their position
+# The comparison module's API and domain: Comparisons, a comparison, its differences, the later
+# text with the changes in their position, and the text of the page of an act that is built with it
 java_library(
     name = "comparison",
-    srcs = ["ChangesInPosition.java"],
+    srcs = [
+        "ActPages.java",
+        "ActText.java",
+        "ChangesInPosition.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
     exports = [":domain"],
     deps = [
         ":domain",
         ":model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:org_jmolecules_jmolecules_ddd",
         "@maven//:org_jspecify_jspecify",
     ],
 )
 
-# The base domain types and rules of a comparison, apart from ChangesInPosition so that model can
-# depend on them without a cycle
+# The base domain types and rules of a comparison, apart from ChangesInPosition and what is built
+# with it, so that model can depend on them without a cycle
 java_library(
     name = "domain",
     srcs = glob(
         ["*.java"],
-        exclude = ["ChangesInPosition.java"],
+        exclude = [
+            "ActPages.java",
+            "ActText.java",
+            "ChangesInPosition.java",
+        ],
     ),
     visibility = ["//visibility:private"],
     deps = [
@@ -112,7 +123,8 @@ java_library(
 )
 
 # web/
-# The comparison module's web side: the comparisons in the API, and their documentation
+# The comparison module's web side: the place The act, the comparisons in the API, and their
+# documentation
 java_library(
     name = "web",
     srcs = glob(["web/*.java"]),
@@ -126,6 +138,7 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "@maven//:com_fasterxml_jackson_core_jackson_annotations",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
@@ -138,6 +151,7 @@ java_library(
         "@maven//:org_springframework_spring_core",
         "@maven//:org_springframework_spring_web",
         "@maven//:org_springframework_spring_webmvc",
+        "@spring_compose_html//:webmvc",
     ],
 )
 

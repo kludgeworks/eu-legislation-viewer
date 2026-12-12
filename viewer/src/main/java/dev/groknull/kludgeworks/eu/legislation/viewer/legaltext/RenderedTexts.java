@@ -3,10 +3,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
@@ -24,9 +22,9 @@ class RenderedTexts {
   private static final Logger LOG = LoggerFactory.getLogger(RenderedTexts.class);
 
   private final Content content;
-  private final Images images;
+  private final ImageBindings images;
 
-  RenderedTexts(Content content, Images images) {
+  RenderedTexts(Content content, ImageBindings images) {
     this.content = content;
     this.images = images;
   }
@@ -41,7 +39,7 @@ class RenderedTexts {
       unless = "#result == null")
   public Optional<String> whole(TextId text) {
     var start = System.nanoTime();
-    var binding = imageBinding(text);
+    var binding = images.of(text);
     return content
         .read(text)
         .map(read -> {
@@ -71,7 +69,7 @@ class RenderedTexts {
     if (read.isEmpty()) {
       return Optional.empty();
     }
-    var binding = imageBinding(text);
+    var binding = images.of(text);
     var occurrences = read.get().occurrences(first, last);
     var rendered = LegalTextViews.html(occurrences, binding);
     LOG.debug(
@@ -82,9 +80,5 @@ class RenderedTexts {
         rendered.length() / 1024,
         (System.nanoTime() - start) / 1_000_000);
     return Optional.of(rendered);
-  }
-
-  private ImageBinding imageBinding(TextId text) {
-    return new ImageBinding(text, Set.copyOf(images.sourceUris(text).keySet()), images.version());
   }
 }

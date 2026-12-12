@@ -19,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPages.Selection;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
@@ -32,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -125,6 +127,21 @@ class ActPageTests {
                             && LocalDate.parse("2026-10-01").equals(by.differentDay())))
             .toList();
     assertThat(delayed).hasSize(6).allMatch(ActPage.Change::counts);
+    var text = service.text(page).orElseThrow();
+    assertThat(text.signs()).hasSize(page.changes().size());
+    assertThat(text.signs().stream().filter(ActText.Sign::counts).map(ActText.Sign::step))
+        .containsExactlyElementsOf(IntStream.rangeClosed(1, page.count()).boxed().toList());
+    assertThat(text.signs())
+        .filteredOn(sign -> sign.change().id().equals(POINT_C))
+        .singleElement()
+        .satisfies(sign -> {
+          assertThat(sign.counts()).isTrue();
+          assertThat(sign.acts()).extracting(ActPage.Reference::cited).containsExactly("2026/449");
+          assertThat(sign.differentDays()).containsExactly(LocalDate.parse("2026-10-01"));
+        });
+    assertThat(text.signs().stream().filter(sign -> !sign.counts()))
+        .hasSize(page.changes().size() - page.count())
+        .allSatisfy(sign -> assertThat(sign.acts()).isEmpty());
     var opened = service.change(page, POINT_C).orElseThrow();
     assertThat(opened.before()).isNotNull().isNotEqualTo(opened.after());
     assertThat(opened.after()).isNotNull();
@@ -266,6 +283,12 @@ class ActPageTests {
     assertThat(page.changes()).isEmpty();
     assertThat(page.count()).isZero();
     assertThat(page.outline()).isNotEmpty();
+    assertThat(service.text(page))
+        .hasValueSatisfying(text -> {
+          assertThat(text.signs()).isEmpty();
+          assertThat(text.element())
+              .isEqualTo(content.read(((ActPage.Ready) page.texts()).later().id()).orElseThrow());
+        });
     assertThat(page.corrigenda())
         .singleElement()
         .satisfies(each -> {
@@ -287,6 +310,8 @@ class ActPageTests {
 
     assertThat(service.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null).texts())
         .isEqualTo(new ActPage.Preparing(waiting));
+    assertThat(service.text(service.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null)))
+        .isEmpty();
     var absent =
         new Preparation(
             AVSEC, ENGLISH, Instant.EPOCH, Instant.EPOCH, new LinkedHashMap<>(), List.of(), 0);

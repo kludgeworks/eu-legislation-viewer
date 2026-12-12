@@ -13,6 +13,8 @@
  *   <li>{@link RenderedTexts} renders texts, whole or their occurrences from one eId to another,
  *       and keeps their HTML in Valkey, by the release and the identity of the text ({@link
  *       HtmlCacheConfiguration}).
+ *   <li>{@link ImageBindings} gives the images of a stored text as the legal text writes their
+ *       addresses. The pages of other modules use it to render a text themselves.
  * </ul>
  *
  * <p>It renders the content module's {@code Element} and reads texts through the content module's
