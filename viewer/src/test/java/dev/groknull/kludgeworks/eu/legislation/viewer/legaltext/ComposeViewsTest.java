@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ComposeViews;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.NullMarked;
@@ -95,9 +96,11 @@ class ComposeViewsTest {
           e("footnotes", Map.of(), e("deleted", Map.of())),
           e("p", Map.of(), e("diff:del", Map.of(), t("old words"))),
           e(
-              "table",
-              Map.of(),
-              e("diff:rows", Map.of("columns", "1", "rows", "3", "href", "/rows"))));
+              "occurrence",
+              Map.of(
+                  "kind", "point", "change", "1", "changeKind", "deleted", "diff:earlier", "true"),
+              e("p", Map.of(), e("diff:del", Map.of(), t("old words")))),
+          new ArrayList<Integer>());
 
   private static Element e(String name, Map<String, String> attributes, Element... children) {
     return new Element(name, attributes, List.of(children), "");

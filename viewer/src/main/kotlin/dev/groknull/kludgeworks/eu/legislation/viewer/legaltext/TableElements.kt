@@ -56,7 +56,7 @@ private fun TableRows(children: List<Element>) {
 /** Returns whether the element contributes a row, including a heading or row in a nested group. */
 private fun writesTableRow(element: Element): Boolean =
     when (element.name()) {
-        "tr", "diff:rows" -> true
+        "tr" -> true
         "rowGroup" -> element.children().any { it.name() in rowGroupTitleNames || writesTableRow(it) }
         else -> false
     }
@@ -87,7 +87,7 @@ internal fun RowGroup(element: Element) {
     if (element.children().any { it.name() in rowGroupTitleNames }) {
         RowGroupHeading(element)
     }
-    LegalChildren(element) { it.name() == "tr" || it.name() == "rowGroup" || it.name() == "diff:rows" }
+    LegalChildren(element) { it.name() == "tr" || it.name() == "rowGroup" }
 }
 
 /** Writes the heading cell across the specified number of columns. */

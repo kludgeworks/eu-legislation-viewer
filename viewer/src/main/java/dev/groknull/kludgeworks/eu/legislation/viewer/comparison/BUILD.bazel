@@ -2,11 +2,30 @@
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 load("//tools/build:defs.bzl", "jooq_tables")
 
-# The comparison module's API and domain: Comparisons, a comparison and its differences
+# The comparison module's API and domain: Comparisons, a comparison, its differences, and the later
+# text with the changes in their position
 java_library(
     name = "comparison",
-    srcs = glob(["*.java"]),
+    srcs = ["ChangesInPosition.java"],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [":domain"],
+    deps = [
+        ":domain",
+        ":model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+# The base domain types and rules of a comparison, apart from ChangesInPosition so that model can
+# depend on them without a cycle
+java_library(
+    name = "domain",
+    srcs = glob(
+        ["*.java"],
+        exclude = ["ChangesInPosition.java"],
+    ),
+    visibility = ["//visibility:private"],
     deps = [
         "//tools/build:record_builder",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",
@@ -83,7 +102,7 @@ java_library(
     srcs = glob(["model/*.java"]) + [":differ_version"],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
     deps = [
-        ":comparison",
+        ":domain",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "@maven//:io_github_java_diff_utils_java_diff_utils",
@@ -134,6 +153,7 @@ genrule(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tag.java",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tagging.java",
         "Difference.java",
+        "RowFolds.java",
         "WhoMadeAChange.java",
     ],
     outs = ["model/DifferVersion.java"],

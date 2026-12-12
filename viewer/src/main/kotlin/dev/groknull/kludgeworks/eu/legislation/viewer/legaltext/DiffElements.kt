@@ -3,32 +3,95 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Del
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Swap
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.U
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.data
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxGet
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxSwap
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxTarget
-import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.attributes.AttrsScope
-import org.jetbrains.compose.web.attributes.ButtonType
-import org.jetbrains.compose.web.attributes.type
-import org.jetbrains.compose.web.dom.Button
-import org.jetbrains.compose.web.dom.Span
-import org.jetbrains.compose.web.dom.TagElement
-import org.jetbrains.compose.web.dom.Td
-import org.jetbrains.compose.web.dom.Text
-import org.jetbrains.compose.web.dom.Tr
+import org.jetbrains.compose.web.dom.Div
 
-/** The deletions of a comparison and its folded rows. */
-internal val diffElements: List<OwnElement> =
-    listOf(
-        Ported("diff/del") { DiffDeletion(it) },
-        Ported("diff/rows") { FoldedRows(it) },
-    )
+internal val diffElements: List<OwnElement> = listOf(Ported("diff/del") { DiffDeletion(it) })
+
+private val LocalChangeSign = staticCompositionLocalOf<(@Composable (Int) -> Unit)?> { null }
+internal val LocalOmitSourceIds = staticCompositionLocalOf { false }
+
+/** Writes the later text with edits in position and the sign of each numbered change. */
+@Composable
+public fun LegalTextWithChanges(
+    element: Element,
+    images: ImageBinding? = LocalImageBinding.current,
+    deletedImages: ImageBinding? = LocalDeletedImageBinding.current,
+    changeSign: @Composable (Int) -> Unit,
+) {
+    CompositionLocalProvider(
+        LocalImageBinding provides images,
+        LocalDeletedImageBinding provides deletedImages,
+        LocalChangeSign provides changeSign,
+    ) {
+        LegalText(element)
+    }
+}
+
+/** Earlier content and copied footnotes leave the live provision anchors available. */
+@Composable
+internal fun EarlierContent(
+    element: Element,
+    content: @Composable () -> Unit,
+) {
+    val active = LocalChangeSign.current != null
+    val earlier = active && element.attribute("diff:earlier") != null
+    val copiedNotes = active && element.attribute("diff:notes") != null
+    when {
+        earlier -> {
+            CompositionLocalProvider(
+                LocalOmitSourceIds provides true,
+                LocalImageBinding provides LocalDeletedImageBinding.current,
+                content = content,
+            )
+        }
+
+        copiedNotes -> {
+            CompositionLocalProvider(
+                LocalOmitSourceIds provides true,
+                content = content,
+            )
+        }
+
+        else -> {
+            content()
+        }
+    }
+}
+
+/**
+ * Adds the classes of a change to an occurrence: `change` and `change-<kind>` if it is a numbered
+ * change, and `removed` if only the earlier text has it, for example a provision deleted inside a
+ * changed one.
+ */
+internal fun AttrsScope<*>.changeAttributes(element: Element) {
+    element.attribute("changeKind")?.let { classes("change", "change-$it") }
+    if (element.attribute("diff:earlier") != null) classes("removed")
+}
+
+@Composable
+internal fun occurrenceId(element: Element): String? {
+    val eId = element.attribute("eId")
+    return if (LocalOmitSourceIds.current) null else eId
+}
+
+/** Writes a separate anchor so a live occurrence also keeps its own eId as a link target. */
+@Composable
+internal fun ChangeSign(element: Element) {
+    val number = element.attribute("change")?.toInt()
+    val sign = LocalChangeSign.current
+    if (number != null && sign != null) {
+        Div({
+            id("change-$number")
+            classes("change-sign")
+        }) {
+            sign(number)
+        }
+    }
+}
 
 /**
  * Writes the words that a comparison found deleted, where they stood: text, a formula or an image.
@@ -41,41 +104,4 @@ internal fun DiffDeletion(element: Element) {
             LegalChildren(element)
         }
     }
-}
-
-/**
- * Writes the rows of a changed table that are the same in both texts, folded, across the columns
- * of the table. It has no words: the script writes them in the language of the reader. When the
- * reader opens it, htmx loads the rows from its address and puts them in its place.
- */
-@Composable
-internal fun FoldedRows(element: Element) {
-    Tr({ classes("rows-fold") }) {
-        Td({ element.attribute("columns")?.let { attr("colspan", it) } }) {
-            Button({
-                type(ButtonType.Button)
-                element.attribute("href")?.let { hxGet(it) }
-                hxTarget("closest tr")
-                hxSwap(Swap.OuterHtml)
-            }) {
-                ViewerSays(Words.scriptKey("fold.rows")) { element.attribute("rows")?.let { data("rows", it) } }
-                Span({ classes("rows-show") }) {
-                    Text(" · ")
-                    U { ViewerSays(Words.scriptKey("fold.rows.show")) {} }
-                }
-            }
-        }
-    }
-}
-
-/** Writes an empty `viewer-says` element with the script key [key] and the data that [more] adds. */
-@Composable
-private fun ViewerSays(
-    key: String,
-    more: AttrsScope<HTMLElement>.() -> Unit,
-) {
-    TagElement<HTMLElement>("viewer-says", {
-        data("key", key)
-        more()
-    }, null)
 }

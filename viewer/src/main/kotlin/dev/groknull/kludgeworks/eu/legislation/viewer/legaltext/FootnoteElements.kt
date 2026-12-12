@@ -23,7 +23,7 @@ internal fun Footnote(element: Element) {
     Div({
         classes("footnote")
         footnoteDiffClass(element)
-        element.attribute("eId")?.let { id(it) }
+        (element.attribute("diff:note-id") ?: element.attribute("eId"))?.let { id(it) }
     }) {
         Span({ classes("footnote-marker") }) { Text("(${element.attribute("marker").orEmpty()})") }
         LegalChildren(element)
@@ -37,7 +37,7 @@ internal fun FootnoteRef(element: Element) {
     A(attrs = {
         classes("footnote-ref")
         footnoteDiffClass(element)
-        element.attribute("href")?.let { attr("href", legalAddress(it)) }
+        (element.attribute("diff:note-href") ?: element.attribute("href"))?.let { attr("href", legalAddress(it)) }
     }) {
         Text("(")
         Sup { element.attribute("marker")?.let { Text(it) } }

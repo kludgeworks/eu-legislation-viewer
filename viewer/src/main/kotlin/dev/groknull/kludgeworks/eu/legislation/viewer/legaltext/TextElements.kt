@@ -66,7 +66,7 @@ internal fun LegalList(element: Element) {
         } else {
             for (child in element.children()) {
                 if (child.name() == "occurrence") {
-                    Definition(child, separator)
+                    EarlierContent(child) { Definition(child, separator) }
                 } else {
                     LegalText(child)
                 }
@@ -85,13 +85,16 @@ internal fun Definition(
     separator: String,
 ) {
     val kind = element.attribute("kind").orEmpty()
+    val occurrenceId = occurrenceId(element)
     Div({
         classes("occurrence")
         legalClasses("occurrence-$kind")
         if (element.attribute("numbered") == "true") classes("numbered")
-        element.attribute("eId")?.let { id(it) }
+        occurrenceId?.let { id(it) }
+        changeAttributes(element)
         element.attribute("depth")?.let { data("depth", it) }
     }) {
+        ChangeSign(element)
         LegalChildren(element) { it.name() == "tag" }
         LegalChildren(element) { it.name() == "num" }
         Text(" ")

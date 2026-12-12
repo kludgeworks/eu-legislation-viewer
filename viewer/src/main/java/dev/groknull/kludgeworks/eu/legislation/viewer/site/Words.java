@@ -120,7 +120,12 @@ public final class Words {
 
   /** Returns the words in the language that does not exist ({@link #PSEUDO}). */
   public static Words pseudo() {
-    return new Words(SOURCE, true, Words::bundle);
+    return pseudo(Words::bundle);
+  }
+
+  /** Returns the words in {@link #PSEUDO}, from the bundles that {@code bundles} gives. */
+  static Words pseudo(BiFunction<String, String, Properties> bundles) {
+    return new Words(SOURCE, true, bundles);
   }
 
   /**

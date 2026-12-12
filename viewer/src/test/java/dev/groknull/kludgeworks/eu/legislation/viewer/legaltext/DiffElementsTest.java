@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.jsoup.Jsoup;
@@ -17,9 +16,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Compares the deletions of a comparison ({@code diff:del}) and its folded rows ({@code diff:rows})
- * with the HTML that each fixture expects ({@link ExpectedHtml}). It renders with the strict check
- * of HTML.
+ * Compares the deletions of a comparison ({@code diff:del}) with the HTML that each fixture expects
+ * ({@link ExpectedHtml}). It renders with the strict check of HTML.
  */
 class DiffElementsTest {
   private static final TextId BEFORE = new TextId(10);
@@ -85,62 +83,11 @@ class DiffElementsTest {
     assertThat(html.select("img")).isEmpty();
   }
 
-  /** Folded rows in a table, beside rows, and in a row group. */
-  static Stream<Arguments> foldedRows() {
-    var rows = e("diff:rows", Map.of("columns", "3", "rows", "12", "href", "/rows?a=1&b=<2>"));
-    return Stream.of(
-        Arguments.of("between rows", e("table", Map.of(), row("a"), rows, row("b"))),
-        Arguments.of("alone in a table", e("table", Map.of(), rows)),
-        Arguments.of(
-            "in a row group with a heading",
-            e(
-                "table",
-                Map.of(),
-                e("rowGroup", Map.of("columns", "3"), e("heading", Map.of(), t("Rates")), rows))),
-        Arguments.of(
-            "with no attributes", e("table", Map.of(), e("diff:rows", Map.of()), row("a"))));
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("foldedRows")
-  void writesFoldedRows(String name, Element table) {
-    var compose = compose(table);
-    EXPECTED.assertSame("folded-rows-" + ExpectedHtml.slug(name), compose);
-    assertThat(compose).contains("<tbody>");
-  }
-
-  @Test
-  void writesTheFoldedRowsWithTheirKeysAndTheirAddress() {
-    var table =
-        e(
-            "table",
-            Map.of(),
-            e("diff:rows", Map.of("columns", "3", "rows", "12", "href", "/rows?a=1")));
-
-    var button =
-        Jsoup.parseBodyFragment(compose(table))
-            .selectFirst("tr.rows-fold > td[colspan=3] > button");
-
-    assertThat(button).isNotNull();
-    Objects.requireNonNull(button);
-    assertThat(button.attr("type")).isEqualTo("button");
-    assertThat(button.attr("hx-get")).isEqualTo("/rows?a=1");
-    assertThat(button.attr("hx-target")).isEqualTo("closest tr");
-    assertThat(button.attr("hx-swap")).isEqualTo("outerHTML");
-    assertThat(button.select("viewer-says").eachAttr("data-key"))
-        .containsExactly("fold.rows", "fold.rows.show");
-    assertThat(button.select("viewer-says").eachAttr("data-rows")).containsExactly("12");
-  }
-
   private static String compose(Element element) {
     return LegalTextFixtures.inComparison(
         element,
         new ImageBinding(BEFORE, BEFORE_FILES, "v1"),
         new ImageBinding(AFTER, AFTER_FILES, "v1"));
-  }
-
-  private static Element row(String words) {
-    return e("tr", Map.of(), e("td", Map.of(), t(words)), e("td", Map.of()), e("td", Map.of()));
   }
 
   private static Element p(Element... children) {

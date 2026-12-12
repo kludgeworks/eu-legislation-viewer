@@ -119,6 +119,6 @@ public final class Differ {
    * Returns {@code footnotes} as the footnotes of an occurrence, under its blocks and occurrences.
    */
   static Element footnotes(List<Element> footnotes) {
-    return new Element("footnotes", Map.of(), footnotes, "");
+    return new Element("footnotes", Map.of(ChangeFootnotes.COPIED, "true"), footnotes, "");
   }
 }

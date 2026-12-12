@@ -8,6 +8,4 @@ declare type ScriptKey =
   | "image.signature"
   | "image.techDesign"
   | "image.figure"
-  | "image.image"
-  | "fold.rows"
-  | "fold.rows.show";
+  | "image.image";

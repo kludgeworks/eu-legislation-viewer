@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.testing.renderLegalText
 import org.jetbrains.compose.web.composeHtmlToString
+import org.jetbrains.compose.web.dom.Text
 
 /** Renders [element] as the legal text writes it. */
 public fun legalText(element: Element): String = renderLegalText(listOf(element), images = null)
@@ -59,5 +60,32 @@ public fun inComparison(
             LocalDeletedImageBinding provides before,
         ) {
             LegalText(element)
+        }
+    }
+
+/** Renders changes in position, recording each sign as it is composed. */
+@JvmOverloads
+public fun changesInPosition(
+    element: Element,
+    signs: MutableList<Int>,
+    before: ImageBinding? = null,
+    after: ImageBinding? = null,
+): String =
+    composeHtmlToString(hydratable = false, validateStrictly = true) {
+        LegalTextWithChanges(element, images = after, deletedImages = before) { number ->
+            signs.add(number)
+            Text(number.toString())
+        }
+    }
+
+/** Renders changes in position with the server renderer's slot-storage key and without test-only DOM validation. */
+public fun changesInPositionServer(
+    element: Element,
+    signs: MutableList<Int>,
+): String =
+    composeHtmlToString(hydratable = false, key = KEY) {
+        LegalTextWithChanges(element) { number ->
+            signs.add(number)
+            Text(number.toString())
         }
     }

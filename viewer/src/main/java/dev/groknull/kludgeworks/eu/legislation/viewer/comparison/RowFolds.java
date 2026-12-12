@@ -10,15 +10,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Folds the rows of a difference's tables that are the same in both texts. A changed table can have
- * thousands of rows and only a few changes. The views send the rows that changed, a row of context
- * on each side, and a fold for each longer run of other rows. A fold loads its rows when the reader
- * opens it.
+ * thousands of rows and only a few changes. The compact comparison keeps the changed rows, with one
+ * row of context on each side, and a fold for each longer run of other rows.
  *
  * <p>The tables of an occurrence are numbered from 0, in the order of the text. A table in a cell
- * of another table is not numbered, and its rows are not folded: it is folded or shown with its
- * row. The rows of a table are numbered from 0, in the order of the text, through its row groups. A
- * fold names its rows by these numbers: {@code table="2" first="10" last="40"} stands for rows 10
- * to 40 of the third table. The views give it the address that loads those rows.
+ * of another table is not numbered, and its rows are not folded: it is folded or kept with its row.
+ * The rows of a table are numbered from 0, in the order of the text, through its row groups. A fold
+ * names its rows by these numbers: {@code table="2" first="10" last="40"} stands for rows 10 to 40
+ * of the third table.
  *
  * <ul>
  *   <li>A row with an edit is kept, as is a header row.
@@ -26,9 +25,8 @@ import org.jspecify.annotations.Nullable;
  *   <li>A run is folded only within one row group, and only if it has {@link #LEAST} rows or more.
  * </ul>
  *
- * <p>The fold is a {@code diff:rows} element, which the legal text renders as a row of its own. A
- * comparison is kept with its rows folded ({@link Difference#kept}), so folding an occurrence again
- * leaves a table that has folds as it is.
+ * <p>The fold is a {@code diff:rows} element. A comparison is kept with its rows folded ({@link
+ * Difference#kept}), so folding an occurrence again leaves a table that has folds as it is.
  */
 public final class RowFolds {
 
@@ -109,7 +107,9 @@ public final class RowFolds {
   }
 
   private static boolean edited(Element element) {
-    return EDITS.contains(element.name()) || element.children().stream().anyMatch(RowFolds::edited);
+    return EDITS.contains(element.name())
+        || element.attribute("cell") != null
+        || element.children().stream().anyMatch(RowFolds::edited);
   }
 
   /** Folds the tables of one occurrence, numbering them in the order of the text. */

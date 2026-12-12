@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Puts each footnote that a difference copies in one place.
+ *
+ * <ul>
+ *   <li>A copied footnote that the later text has goes to the later text. {@link LaterNotes} shows
+ *       it where the later text has it, with the edits of the difference. The references in the
+ *       difference go to it there.
+ *   <li>A copied footnote that the later text does not have, and each footnote in an earlier-only
+ *       block, stays with the difference. It gets a local id ({@code note-change-N-k}), and the
+ *       references in the difference go to that id.
+ * </ul>
+ */
+final class ChangeFootnotes {
+  static final String COPIED = "diff:notes";
+
+  private final int change;
+  private final boolean whole;
+  private final LaterNotes later;
+  private int next;
+  private final Map<Element, String> anchors = new IdentityHashMap<>();
+  private final Set<Element> moved = Collections.newSetFromMap(new IdentityHashMap<>());
+
+  private record Reference(String href, boolean earlier) {}
+
+  /**
+   * @param change the number of the change
+   * @param whole whether the difference shows the occurrences in it
+   * @param later the footnotes of the later text, which receive the copied footnotes that it has
+   */
+  ChangeFootnotes(int change, boolean whole, LaterNotes later) {
+    this.change = change;
+    this.whole = whole;
+    this.later = later;
+  }
+
+  Element in(Element element) {
+    return Objects.requireNonNull(in(element, true, false, Map.of()));
+  }
+
+  /** Returns {@code element} with its footnotes put in place, or null if nothing of it stays. */
+  private @Nullable Element in(
+      Element element, boolean root, boolean earlier, Map<Reference, String> enclosing) {
+    if (element.name().equals("deleted")) {
+      return element;
+    }
+    if (!root
+        && !whole
+        && Occurrences.eId(element) != null
+        && element.attribute(InPosition.EARLIER) == null) {
+      return element;
+    }
+    boolean removed =
+        earlier
+            || element.attribute(InPosition.EARLIER) != null
+            || element.name().equals("diff:del")
+            || "del".equals(element.attribute(Edits.ONLY));
+    var local = localReferences(element, removed, enclosing);
+    var link = element.name().equals("footnoteRef") ? element.attribute("href") : null;
+    if (link != null) {
+      var resolved = local.get(new Reference(link, removed));
+      if (resolved == null && removed) {
+        resolved = local.get(new Reference(link, false));
+      }
+      return withAttribute(element, "diff:note-href", resolved);
+    }
+    var children = new ArrayList<Element>(element.children().size());
+    for (var child : element.children()) {
+      if (moved.contains(child)) {
+        continue;
+      }
+      var placed = in(child, false, removed, local);
+      if (placed != null) {
+        children.add(placed);
+      }
+    }
+    if (element.attribute(COPIED) != null && children.isEmpty()) {
+      return null;
+    }
+    var scoped = children.equals(element.children()) ? element : Differ.copy(element, children);
+    return withAttribute(scoped, "diff:note-id", anchors.get(element));
+  }
+
+  private Map<Reference, String> localReferences(
+      Element element, boolean earlier, Map<Reference, String> enclosing) {
+    @Nullable Map<Reference, String> local = null;
+    for (var child : element.children()) {
+      boolean copied = child.attribute(COPIED) != null;
+      boolean scopedFootnotes =
+          copied
+              || (child.name().equals("footnotes")
+                  && (earlier || child.attribute(InPosition.EARLIER) != null));
+      if (!scopedFootnotes) {
+        continue;
+      }
+      for (var note : child.children()) {
+        var eId = note.attribute("eId");
+        if (!note.name().equals("footnote") || eId == null) {
+          continue;
+        }
+        var removed =
+            earlier
+                || child.attribute(InPosition.EARLIER) != null
+                || note.attribute(InPosition.EARLIER) != null
+                || "del".equals(note.attribute(Edits.ONLY));
+        if (copied && !removed && later.receive(eId, note)) {
+          moved.add(note);
+          continue;
+        }
+        if (local == null) {
+          local = new HashMap<>(enclosing);
+        }
+        var anchor = "note-change-" + change + "-" + ++next;
+        anchors.put(note, anchor);
+        local.put(new Reference("#" + eId, removed), "#" + anchor);
+      }
+    }
+    return local == null ? enclosing : local;
+  }
+
+  private static Element withAttribute(Element element, String name, @Nullable String value) {
+    if (value == null) {
+      return element;
+    }
+    var attributes = new HashMap<>(element.attributes());
+    attributes.put(name, value);
+    return new Element(element.name(), attributes, element.children(), element.text());
+  }
+}

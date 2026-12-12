@@ -205,9 +205,15 @@ final class Edits {
    * only in the later text also.
    */
   static Element referring(Element element) {
+    var inserted = insertedFootnotes(element);
+    return inserted.isEmpty() ? element : referring(element, inserted);
+  }
+
+  /** Returns the links ({@code #eId}) to the inserted footnotes in {@code element}. */
+  static Set<String> insertedFootnotes(Element element) {
     var inserted = new HashSet<String>();
     insertedFootnotes(element, inserted);
-    return inserted.isEmpty() ? element : referring(element, inserted);
+    return inserted;
   }
 
   private static void insertedFootnotes(Element element, Set<String> found) {
@@ -221,7 +227,11 @@ final class Edits {
     element.children().forEach(child -> insertedFootnotes(child, found));
   }
 
-  private static Element referring(Element element, Set<String> inserted) {
+  /**
+   * Returns {@code element} with each reference in it to one of the footnotes {@code inserted} set
+   * {@link #ONLY}.
+   */
+  static Element referring(Element element, Set<String> inserted) {
     if (element.name().equals("footnoteRef")) {
       return element.attribute(ONLY) == null && inserted.contains(element.attribute("href"))
           ? only(element, "ins")

@@ -40,10 +40,12 @@ internal fun Dispatched(
     element: Element,
     parent: String?,
 ) {
-    when (val how = how(parent, element.name())) {
-        is ByRow -> RowElement(how.row, element)
-        is Ported -> how.content(element)
-        null -> throw UnknownLegalElement(element.name(), parent)
+    EarlierContent(element) {
+        when (val how = how(parent, element.name())) {
+            is ByRow -> RowElement(how.row, element)
+            is Ported -> how.content(element)
+            null -> throw UnknownLegalElement(element.name(), parent)
+        }
     }
 }
 

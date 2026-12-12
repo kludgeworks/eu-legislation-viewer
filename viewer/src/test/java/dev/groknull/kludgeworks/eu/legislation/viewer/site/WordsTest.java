@@ -304,6 +304,20 @@ class WordsTest {
   }
 
   @Test
+  void thePseudoLanguageMarksTheWordsOfAScriptAndKeepsItsSlots() {
+    var scripts = new Properties();
+    scripts.setProperty("rows", "Rows: {rows}");
+
+    assertThat(
+            Words.pseudo((base, _) -> base.equals(Words.SCRIPTS) ? scripts : new Properties())
+                .scripts()
+                .get("rows"))
+        .isNotEqualTo("Rows: {rows}")
+        .endsWith(" {rows}")
+        .matches(marked -> marked.replace("\u0301", "").equals("Rows: {rows}"));
+  }
+
+  @Test
   void aMessageForAScriptHasNoPlural() {
     var scripts = new Properties();
     scripts.setProperty("rows", "{rows, plural, one {# row} other {# rows}}");
@@ -318,14 +332,13 @@ class WordsTest {
 
   @Test
   void theScriptsOfThePagesGetTheirWordsFromTheBundle() {
-    var rows = "Rows that are the same in the two texts: {rows}";
+    var technicalDiagram = "Technical diagram";
     assertThat(Words.in(Locale.UK).scripts())
-        .containsEntry("fold.rows", rows)
+        .containsEntry("image.techDesign", technicalDiagram)
         .containsEntry("image", "[image]");
-    assertThat(Words.pseudo().scripts().get("fold.rows"))
-        .isNotEqualTo(rows)
-        .endsWith(" {rows}")
-        .matches(marked -> marked.replace("\u0301", "").equals(rows));
+    assertThat(Words.pseudo().scripts().get("image.techDesign"))
+        .isNotEqualTo(technicalDiagram)
+        .matches(marked -> marked.replace("\u0301", "").equals(technicalDiagram));
   }
 
   @Test

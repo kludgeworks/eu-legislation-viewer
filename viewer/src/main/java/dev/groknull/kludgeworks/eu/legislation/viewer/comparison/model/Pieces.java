@@ -113,7 +113,9 @@ final class Pieces {
 
     /** Shows {@code edited}, a deleted piece, before the later piece at the position {@code at}. */
     void delete(int at, Edited edited) {
-      deletedAt.computeIfAbsent(at, each -> new ArrayList<>()).add(edited.element());
+      deletedAt
+          .computeIfAbsent(at, each -> new ArrayList<>())
+          .add(InPosition.earlier(edited.element()));
       count(edited);
     }
 

@@ -19,7 +19,8 @@ internal fun RowElement(
 ) {
     when (row) {
         is Rows.Tag -> {
-            TagElement<DomElement>(row.name(), { row.attributes().forEach { attribute(it, element) } }) {
+            val omitSourceIds = LocalOmitSourceIds.current
+            TagElement<DomElement>(row.name(), { row.attributes().forEach { attribute(it, element, omitSourceIds) } }) {
                 when (row.body()) {
                     Rows.Body.CHILDREN -> {
                         LegalChildren(element)
@@ -50,7 +51,9 @@ internal fun RowElement(
 private fun AttrsScope<*>.attribute(
     attribute: Rows.Attribute,
     element: Element,
+    earlier: Boolean,
 ) {
+    if (earlier && attribute.name() == "id") return
     when (attribute) {
         is Rows.Fixed -> value(attribute.name(), attribute.value())
         is Rows.Copied -> element.attribute(attribute.from())?.let { value(attribute.name(), it) }

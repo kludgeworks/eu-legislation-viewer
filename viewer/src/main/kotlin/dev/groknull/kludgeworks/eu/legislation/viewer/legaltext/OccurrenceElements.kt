@@ -30,14 +30,17 @@ internal fun Occurrence(element: Element) {
     val titled = rank != null || runIn
     val kind = element.attribute("kind").orEmpty()
 
+    val occurrenceId = occurrenceId(element)
     Div({
         classes("occurrence")
         legalClasses("occurrence-$kind")
         if (numbered && !titled) classes("numbered")
-        element.attribute("eId")?.let { id(it) }
+        occurrenceId?.let { id(it) }
+        changeAttributes(element)
         element.attribute("depth")?.let { attr("data-depth", it) }
         element.attribute("box")?.let { attr("data-box", it) }
     }) {
+        ChangeSign(element)
         if (titled) {
             LegalChildren(element) { it.name() == "tag" }
             val tag = titleTag(rank)

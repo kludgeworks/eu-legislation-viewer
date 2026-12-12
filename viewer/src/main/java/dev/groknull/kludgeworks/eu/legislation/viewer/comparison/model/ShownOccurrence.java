@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  *   <li>An occurrence that shows whole has the occurrences in it too, each as {@link
  *       ComparedOccurrence#within} shows it. A deleted occurrence shows beside an occurrence that
  *       it stood beside. See {@link #place}.
- *   <li>What a consolidation keeps of a deletion is left out. See {@link Occurrences}.
+ *   <li>Kept deletions and containers without shown content are outside the comparison.
  * </ul>
  */
 final class ShownOccurrence {
@@ -87,12 +87,14 @@ final class ShownOccurrence {
     if (editing != null && editing.footnotes() != null) {
       children.add(editing.footnotes());
     }
-    return Edits.referring(Differ.copy(element, children));
+    var shown = Edits.referring(Differ.copy(element, children));
+    return InPosition.content(shown, withOccurrences);
   }
 
   private List<Element> in(Element element) {
     var out = new ArrayList<Element>();
-    for (var child : element.children()) {
+    for (int i = 0; i < element.children().size(); i++) {
+      var child = element.children().get(i);
       var eId = Occurrences.eId(child);
       if (child.name().equals("deleted")) {
         continue;
@@ -107,7 +109,7 @@ final class ShownOccurrence {
       } else if (Occurrences.holdsOccurrences(child)) {
         var inside = in(child);
         if (!inside.isEmpty()) {
-          out.add(Differ.copy(child, inside));
+          out.add(InPosition.container(Differ.copy(child, inside), i));
         }
       } else {
         var at = next++;
@@ -127,10 +129,14 @@ final class ShownOccurrence {
    */
   private List<Element> occurrence(String eId, Element element) {
     var out = new ArrayList<Element>();
-    deletedBefore.getOrDefault(eId, List.of()).forEach(deleted -> out.add(deleted.within()));
+    deletedBefore
+        .getOrDefault(eId, List.of())
+        .forEach(deleted -> out.add(InPosition.earlier(deleted.within())));
     var node = occurrences.get(eId);
     out.add(node == null ? element : node.within());
-    deletedAfter.getOrDefault(eId, List.of()).forEach(deleted -> out.add(deleted.within()));
+    deletedAfter
+        .getOrDefault(eId, List.of())
+        .forEach(deleted -> out.add(InPosition.earlier(deleted.within())));
     return out;
   }
 
@@ -144,17 +150,19 @@ final class ShownOccurrence {
       var list = node.occurrence().list();
       var last = out.isEmpty() ? null : out.getLast();
       if (list == null) {
-        out.add(node.within());
+        out.add(InPosition.earlier(node.within()));
       } else if (last != null
           && last.name().equals(list.name())
           && last.attributes().equals(list.attributes())) {
         var items = new ArrayList<>(last.children());
-        items.add(node.within());
+        items.add(InPosition.earlier(node.within()));
         out.set(out.size() - 1, Differ.copy(last, items));
       } else {
-        out.add(Differ.copy(list, List.of(node.within())));
+        out.add(Differ.copy(list, List.of(InPosition.earlier(node.within()))));
       }
     }
-    return out;
+    return out.stream()
+        .map(element -> element.name().equals("list") ? InPosition.earlier(element) : element)
+        .toList();
   }
 }

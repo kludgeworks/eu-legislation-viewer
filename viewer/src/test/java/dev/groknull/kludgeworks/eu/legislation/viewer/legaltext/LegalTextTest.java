@@ -142,15 +142,6 @@ class LegalTextTest {
   }
 
   @Test
-  void writesAFoldedRowInARowGroup() {
-    var rows = e("diff:rows", Map.of("columns", "2", "rows", "4", "href", "/rows?a=1&b=2"));
-    var group = e("rowGroup", Map.of(), rows);
-    var compose = LegalTextFixtures.legalText(group);
-    assertThat(compose).contains("<tr class=\"rows-fold\">");
-    EXPECTED.assertSameIn("table", "row-group-folded-rows", compose);
-  }
-
-  @Test
   void writesTheRowGroupNumberWithItsTrailingSpace() {
     var group = e("rowGroup", Map.of(), e("num", Map.of(), t("1.")));
     assertThat(LegalTextFixtures.legalChildren(group)).isEqualTo("<span class=\"num\">1.</span> ");
@@ -457,7 +448,7 @@ class LegalTextTest {
     assertThat(LegalTextDiagnosticsKt.ownPaths()).hasSizeGreaterThan(15);
     assertThat(LegalTextDiagnosticsKt.ported())
         .contains("legalText", "list", "number", "quote", "figure", "img", "tag")
-        .contains("diff/del", "diff/rows")
+        .contains("diff/del")
         .isEqualTo(LegalTextDiagnosticsKt.ownPaths());
     assertThat(LegalTextDiagnosticsKt.dispatch("rowGroup", "num")).isEqualTo("composable");
     assertThat(LegalTextDiagnosticsKt.dispatch(null, "deleted")).isEqualTo("composable");
