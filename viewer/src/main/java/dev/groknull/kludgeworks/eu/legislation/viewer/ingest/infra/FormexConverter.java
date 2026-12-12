@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.ConversionException;
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.MisfiledFormexException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.OutOfScopeException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.UnsupportedFormexException;
 import java.io.FilterInputStream;
@@ -144,12 +143,12 @@ final class FormexConverter {
    * @param documents the parsed XML files of the package
    * @param celex the CELEX number of the document, as Cellar has it. For an OJ act, Formex does not
    *     carry the number. For a consolidation, its Formex only approximates the number. The
-   *     document must be the one that the number names. It is null if the number is not known.
+   *     converter does not check that the document is the one that the number names. It is null if
+   *     the number is not known.
    * @return the legal-text document
    * @throws OutOfScopeException if the document is not a legal act. For example, notices, case law
    *     or the tables of contents of the OJ. It is also thrown if the package does not say which
    *     document is the text.
-   * @throws MisfiledFormexException if the document is not the one that {@code celex} names
    * @throws UnsupportedFormexException if it uses Formex that the converter does not handle yet
    * @throws ConversionException if it cannot be converted for another reason. For example, no file
    *     of the package is XML, or a file that it refers to is missing or is not XML.
@@ -179,7 +178,6 @@ final class FormexConverter {
     if (code != null && ERRORS.equals(code.getNamespaceURI())) {
       return switch (code.getLocalName()) {
         case "out-of-scope" -> new OutOfScopeException(message, e);
-        case "misfiled" -> new MisfiledFormexException(message, e);
         case "unknown" -> new UnsupportedFormexException(message, e);
         default -> new ConversionException(message, e);
       };

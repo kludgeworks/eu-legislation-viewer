@@ -7,7 +7,6 @@ import static net.sf.saxon.s9api.streams.Steps.descendant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.MisfiledFormexException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
@@ -63,11 +62,6 @@ public class ConversionSteps {
     var filedUnder = Objects.requireNonNull(celex, "No Formex: the example starts with Cellar");
     assertThatExceptionOfType(MisfiledFormexException.class)
         .isThrownBy(() -> conversion.convert(filedUnder, Language.ENG));
-  }
-
-  @Then("the viewer does not try again")
-  public void finalRefusal() {
-    assertThat(Failure.MISFILED.retryable()).as("another attempt").isFalse();
   }
 
   /** The parsed XML files of the English Formex under {@code celex}. */

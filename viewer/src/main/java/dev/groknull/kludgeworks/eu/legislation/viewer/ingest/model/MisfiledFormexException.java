@@ -8,7 +8,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model;
  */
 public final class MisfiledFormexException extends ConversionException {
 
-  public MisfiledFormexException(String message, Throwable cause) {
-    super(message, cause);
+  public MisfiledFormexException(String message) {
+    super(message);
   }
 }
