@@ -318,7 +318,7 @@
                   <t v="First class grains:"/>
                </heading>
             </occurrence>
-            <occurrence eId="anx/pnt_1" kind="level" depth="3" numbered="true">
+            <occurrence eId="anx/pnt_I/pnt_1" kind="level" depth="3" numbered="true">
                <tag amendingAct="31971R1634"
                     modification="replaced"
                     location="AR:1 .AND. AX:0"
@@ -333,7 +333,7 @@
                   <t v="pearled cereal grains, principally barley, which have the whole of the tegument, pericarp, germ and the major part of the outer layer and aleuronic layer removed, and which are of uniform size and rounded form;"/>
                </p>
             </occurrence>
-            <occurrence eId="anx/pnt_2" kind="level" depth="3" numbered="true">
+            <occurrence eId="anx/pnt_I/pnt_2" kind="level" depth="3" numbered="true">
                <tag amendingAct="31971R1634"
                     modification="replaced"
                     location="AR:1 .AND. AX:0"
@@ -348,7 +348,7 @@
                   <t v="regularity of the grains:"/>
                </p>
                <list kind="alpha">
-                  <occurrence eId="anx/pnt_2/pnt_a" kind="point" numbered="true">
+                  <occurrence eId="anx/pnt_I/pnt_2/pnt_a" kind="point" numbered="true">
                      <num>
                         <t v="(a)"/>
                      </num>
@@ -356,7 +356,7 @@
                         <t v="75 % of the grains must not exceed 20 % of the dm;&#xA;"/>
                      </p>
                   </occurrence>
-                  <occurrence eId="anx/pnt_2/pnt_b" kind="point" numbered="true">
+                  <occurrence eId="anx/pnt_I/pnt_2/pnt_b" kind="point" numbered="true">
                      <num>
                         <t v="(b)"/>
                      </num>
@@ -364,7 +364,7 @@
                         <t v="94 % of the grains added progressively between 3 % and 97 % must not exceed 30 % of the dm;"/>
                      </p>
                   </occurrence>
-                  <occurrence eId="anx/pnt_2/pnt_c" kind="point" numbered="true">
+                  <occurrence eId="anx/pnt_I/pnt_2/pnt_c" kind="point" numbered="true">
                      <num>
                         <t v="(c)"/>
                      </num>
@@ -377,7 +377,7 @@
                   <t v="Determination of regularity by sieve analysis using sieves with round holes."/>
                </p>
                <list kind="definition" separator=":">
-                  <occurrence eId="anx/pnt_2/list_2/def_1" kind="definition">
+                  <occurrence eId="anx/pnt_I/pnt_2/list_2/def_1" kind="definition">
                      <heading>
                         <t v="dm"/>
                      </heading>

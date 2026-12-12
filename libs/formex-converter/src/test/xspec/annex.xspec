@@ -357,6 +357,54 @@
               test="$x:result//*:occurrence[not(ancestor::*:deleted)][@eId = 'anx/pnt_6.1.3']/*:tag/@amendingAct = '32022R1174'"/>
   </x:scenario>
 
+  <x:scenario label="Two chapters of a deleted annex that each have a point 3.2 (01990R2676: 5. REDUCING SUGARS, 6. SUCROSE)">
+    <x:context xmlns="">
+      <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
+        <INFO.CONSLEG CONSLEG.REF="1990R2676" START.DATE="20090801" END.DATE="99999999"/>
+        <CONS.DOC><BIB.INSTANCE><LG.DOC>EN</LG.DOC></BIB.INSTANCE><ENACTING.TERMS/>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX</P></TI></TITLE><CONTENTS>
+            <?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>5.</NO.P><TXT>REDUCING SUGARS</TXT></NP></TI></TITLE>
+              <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>CLARIFICATION</TXT></NP></TI></TITLE>
+                <GR.SEQ LEVEL="3"><TITLE><TI><NP><NO.P>3.2.</NO.P><TXT>Usual methods</TXT></NP></TI></TITLE><P>text</P></GR.SEQ></GR.SEQ></GR.SEQ>
+            <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>6.</NO.P><TXT>SUCROSE</TXT></NP></TI></TITLE>
+              <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>TESTING</TXT></NP></TI></TITLE>
+                <GR.SEQ LEVEL="3"><TITLE><TI><NP><NO.P>3.2.</NO.P><TXT>Reagents</TXT></NP></TI></TITLE><P>text</P></GR.SEQ></GR.SEQ></GR.SEQ><?CLG.MDFC ID="C1" IDREF="O1"?>
+          </CONTENTS></CONS.ANNEX>
+        </CONS.DOC>
+      </CONS.ACT>
+    </x:context>
+    <x:expect label="each deleted level has an eId of its own: a deleted level keeps its number against a level at a different place"
+              test="count(distinct-values($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId)) = 6"/>
+    <x:expect label="the first point 3.2 hangs off the annex"
+              test="$x:result//*:deleted//*:occurrence/@eId = 'anx/pnt_3.2'"/>
+    <x:expect label="the second point 3.2 hangs off its chapter and its point 3"
+              test="$x:result//*:deleted//*:occurrence/@eId = 'anx/pnt_6/pnt_3/pnt_3.2'"/>
+  </x:scenario>
+
+  <x:scenario label="A live point 3 in one chapter and a deleted point 3 in a different chapter">
+    <x:context xmlns="">
+      <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
+        <INFO.CONSLEG CONSLEG.REF="1990R2676" START.DATE="20090801" END.DATE="99999999"/>
+        <CONS.DOC><BIB.INSTANCE><LG.DOC>EN</LG.DOC></BIB.INSTANCE><ENACTING.TERMS/>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX</P></TI></TITLE><CONTENTS>
+            <?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>5.</NO.P><TXT>REDUCING SUGARS</TXT></NP></TI></TITLE>
+              <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>CLARIFICATION</TXT></NP></TI></TITLE>
+                <GR.SEQ LEVEL="3"><TITLE><TI><NP><NO.P>3.2.</NO.P><TXT>Usual methods</TXT></NP></TI></TITLE><P>text</P></GR.SEQ></GR.SEQ></GR.SEQ><?CLG.MDFC ID="C1" IDREF="O1"?>
+            <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>6.</NO.P><TXT>SUCROSE</TXT></NP></TI></TITLE>
+              <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>TESTING</TXT></NP></TI></TITLE>
+                <GR.SEQ LEVEL="3"><TITLE><TI><NP><NO.P>3.2.</NO.P><TXT>Reagents</TXT></NP></TI></TITLE><P>text</P></GR.SEQ></GR.SEQ></GR.SEQ>
+          </CONTENTS></CONS.ANNEX>
+        </CONS.DOC>
+      </CONS.ACT>
+    </x:context>
+    <x:expect label="the deleted point keeps the eId that hangs off the annex"
+              test="$x:result//*:deleted//*:occurrence/@eId = 'anx/pnt_3' and $x:result//*:deleted//*:occurrence/@eId = 'anx/pnt_3.2'"/>
+    <x:expect label="the live point in the different chapter does not take it: the two are different provisions"
+              test="$x:result//*:occurrence[not(ancestor::*:deleted)]/@eId = 'anx/pnt_6/pnt_3' and $x:result//*:occurrence[not(ancestor::*:deleted)]/@eId = 'anx/pnt_6/pnt_3/pnt_3.2'"/>
+    <x:expect label="no live level has the eId of the deleted point"
+              test="empty($x:result//*:occurrence[not(ancestor::*:deleted)][@eId = ('anx/pnt_3', 'anx/pnt_3.2')])"/>
+  </x:scenario>
+
   <x:scenario label="A level whose subtitle is a numbered line (02017R1509: II.A9. Goods)">
     <x:context xmlns="">
       <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">

@@ -370,6 +370,24 @@
                                            or self::CONS.DOC.GEN[parent::CONS.DOC.GEN or @TYPE = 'ANNEX']][1]"/>
   </xsl:function>
 
+  <!-- where a level stands: the labels of the levels around it, outermost first, a level without a
+       label by its position (level_2) -->
+  <xsl:function name="f:level-place" as="xs:string">
+    <xsl:param name="seq" as="element(GR.SEQ)"/>
+    <xsl:sequence select="string-join($seq/ancestor::GR.SEQ ! (f:level-label(.)[. != ''], 'level_' || f:level-ordinal(.))[1], '/')"/>
+  </xsl:function>
+
+  <!-- A level holds on to its label against another level. The exception is a deleted placeholder
+       against a level at its own place: that level took its number (point 6.1.3, deleted, and the
+       point 6.1.3 inserted after it, are one eId). A deleted placeholder at a different place is a
+       different provision and keeps its label: chapters 5 and 6 of the deleted annex of Regulation
+       2676/90 each have a point 3.2.2 -->
+  <xsl:function name="f:holds-label" as="xs:boolean">
+    <xsl:param name="level" as="element(GR.SEQ)"/>
+    <xsl:param name="against" as="element(GR.SEQ)"/>
+    <xsl:sequence select="empty(f:covering($level)[f:is-deletion(.)]) or f:level-place($level) != f:level-place($against)"/>
+  </xsl:function>
+
   <!-- Numbered levels hang off the annex (anx/pnt_12.6.2), except
        - local enumerators, "(a)", "(1)", "iii)": Air Ops writes the points of a rule as levels;
        - a number an earlier level in the same annex already has: attachments restart their own
@@ -388,19 +406,18 @@
     <xsl:variable name="scope" as="element()?" select="f:level-scope($seq)"/>
     <!-- a top-level level later in the annex has nowhere else to hang: its label isn't free for a
          nested one before it (Appendix A inside one standard, Appendix A of the next) -->
-    <xsl:sequence select="exists($earlier ! key('f:level-by-label', $label, .)[not(ancestor::QUOT.S)][not(f:covering(.)[f:is-deletion(.)])])
+    <xsl:sequence select="exists($earlier ! key('f:level-by-label', $label, .)[not(ancestor::QUOT.S)][f:holds-label(., $seq)])
         or f:label-taken-here($seq, $label, $scope)
         or exists($seq/ancestor::GR.SEQ) and exists(key('f:level-by-label', $label, root($seq))[. &gt;&gt; $seq][empty(ancestor::GR.SEQ)]
-             [not(f:covering(.)[f:is-deletion(.)])][let $s := f:level-scope(.) return if (empty($scope)) then empty($s) else $s is $scope])"/>
+             [f:holds-label(., $seq)][let $s := f:level-scope(.) return if (empty($scope)) then empty($s) else $s is $scope])"/>
   </xsl:function>
 
   <xsl:function name="f:label-taken-here" as="xs:boolean">
     <xsl:param name="seq" as="element(GR.SEQ)"/>
     <xsl:param name="label" as="xs:string"/>
     <xsl:param name="scope" as="element()?"/>
-    <!-- a deleted placeholder doesn't hold on to its number -->
     <xsl:sequence select="exists(key('f:level-by-label', $label, root($seq))[. &lt;&lt; $seq]
-        [not(f:covering(.)[f:is-deletion(.)])]
+        [f:holds-label(., $seq)]
         [let $s := f:level-scope(.) return
            if ($scope/self::CONS.ANNEX and $s/self::CONS.ANNEX) then empty($s/parent::CONS.ANNEX) = empty($scope/parent::CONS.ANNEX)
            else if (empty($scope)) then empty($s)
@@ -420,7 +437,7 @@
     <xsl:param name="label" as="xs:string"/>
     <xsl:variable name="under" as="element(GR.SEQ)?" select="f:labelled-ancestor($seq)"/>
     <xsl:sequence select="exists(key('f:level-by-label', $label, root($seq))[. &lt;&lt; $seq]
-        [not(f:covering(.)[f:is-deletion(.)])]
+        [f:holds-label(., $seq)]
         [let $u := f:labelled-ancestor(.) return if (empty($under)) then empty($u) else $u is $under])"/>
   </xsl:function>
 
