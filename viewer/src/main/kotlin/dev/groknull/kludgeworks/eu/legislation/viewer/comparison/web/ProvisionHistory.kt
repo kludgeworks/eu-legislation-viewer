@@ -49,7 +49,7 @@ internal fun ProvisionHistory(detail: ActDetail.History) {
                 val address = detail.address.copy(amendment = entry.reference().act())
                 Li {
                     A(address.href(), { opens(address) }) {
-                        val modifications = entry.modifications().map { said("act.modification.${it.word()}") }
+                        val modifications = entry.modifications().map { said(modificationKey(it)) }
                         val act = entry.reference().cited()
                         if (modifications.isEmpty()) {
                             Say(Message.of("act.history.act").with("act", act))

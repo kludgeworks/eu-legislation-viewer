@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalExcerpt
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
@@ -88,7 +89,7 @@ private fun ChangeSummary(
                     Message
                         .of("act.change.made")
                         .with("act", by.reference().cited())
-                        .with("what", said("act.modification.${by.modification().word()}"))
+                        .with("what", said(modificationKey(by.modification())))
                         .with("provision", citation),
                 )
                 when (val applicability = by.applicability()) {
@@ -108,7 +109,7 @@ private fun ChangeSummary(
             }
         }
     } else {
-        val what = said("act.modification.${opened.modificationWithoutAnAct().word()}")
+        val what = said(modificationKey(opened.modificationWithoutAnAct()))
         P({ classes("summary") }) {
             if (possible.isEmpty()) {
                 Say(Message.of("act.change.unattributed").with("what", what).with("provision", citation))
@@ -136,8 +137,16 @@ internal fun cited(citation: ActPage.Citation): String =
             said("act.citation.provision")
         }
 
-        citation.kind() in setOf("point", "paragraph", "subparagraph") -> {
-            said(Message.of("act.citation.${citation.kind()}").with("number", citation.number()))
+        citation.kind() == "point" -> {
+            said(Message.of("act.citation.point").with("number", citation.number()))
+        }
+
+        citation.kind() == "paragraph" -> {
+            said(Message.of("act.citation.paragraph").with("number", citation.number()))
+        }
+
+        citation.kind() == "subparagraph" -> {
+            said(Message.of("act.citation.subparagraph").with("number", citation.number()))
         }
 
         else -> {
@@ -204,3 +213,13 @@ internal fun Application(
 internal fun CloseDetail(address: ActDetailAddress) {
     A(address.closed, { attr("data-act-detail-close", address.opener) }) { Say("act.detail.close") }
 }
+
+internal fun modificationKey(modification: Modification): String =
+    when (modification) {
+        Modification.INSERTED -> "act.modification.inserted"
+        Modification.DELETED -> "act.modification.deleted"
+        Modification.REPLACED -> "act.modification.replaced"
+        Modification.RENUMBERED -> "act.modification.renumbered"
+        Modification.AMENDED -> "act.modification.amended"
+        Modification.CORRECTED -> "act.modification.corrected"
+    }

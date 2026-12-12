@@ -42,6 +42,7 @@ import org.jspecify.annotations.Nullable;
  * again for them, until no stage finds a pair.
  */
 final class Pairing {
+
   private final Map<String, Occurrence> earlierOf;
   private final Map<String, Occurrence> laterOf;
   private final Set<String> withKeptDeletions;
@@ -358,7 +359,7 @@ final class Pairing {
     var earlier = numberedHolder(before, was);
     var later = numberedHolder(after, is);
     while (earlier != null && later != null) {
-      if (is(earlier) == later) {
+      if (same(is(earlier), later)) {
         return true;
       }
       var number = num(earlier);
@@ -371,11 +372,32 @@ final class Pairing {
       earlier = numberedHolder(before, earlier);
       later = numberedHolder(after, later);
     }
-    return earlier == later;
+    return same(earlier, later);
   }
 
   private static boolean dotted(String label) {
-    return label.matches("[0-9]+(?:[.][0-9]+)+");
+    var groups = 0;
+    var digits = 0;
+    for (var i = 0; i < label.length(); i++) {
+      var each = label.charAt(i);
+      if (each >= '0' && each <= '9') {
+        digits++;
+      } else if (each == '.' && digits > 0) {
+        groups++;
+        digits = 0;
+      } else {
+        return false;
+      }
+    }
+    return digits > 0 && groups > 0;
+  }
+
+  /** Tells whether two occurrences of one text are the same occurrence, or both absent. */
+  static boolean same(@Nullable Occurrence one, @Nullable Occurrence other) {
+    if (one == null) {
+      return other == null;
+    }
+    return other != null && one.eId().equals(other.eId());
   }
 
   /** A whole list can change its numbering style while keeping an item in the same position. */
@@ -397,7 +419,7 @@ final class Pairing {
     }
     var earlier = numberedHolder(before, was);
     var later = numberedHolder(after, is);
-    if (earlier == null || later == null || is(earlier) != later) {
+    if (earlier == null || later == null || !same(is(earlier), later)) {
       return false;
     }
     int position = earlier.occurrences().indexOf(was.eId());

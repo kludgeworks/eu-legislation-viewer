@@ -149,7 +149,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     var carried =
         earlierHolder != null
             && laterHolder != null
-            && firstParagraph(earlierHolder, laterHolder) == occurrence;
+            && Pairing.same(firstParagraph(earlierHolder, laterHolder), occurrence);
     var wrapper =
         carried || ((!ownWords || onlyRepeatedHeading) && holdsMovedOccurrence(occurrence));
     if (WhatCountsAsADifference.oneDifferenceForEachOccurrence(false, true, false, wrapper)
