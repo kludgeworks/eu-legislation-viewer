@@ -187,6 +187,15 @@ hooks {
   ["commit-msg"] {
     steps { ["conventional"] = Builtins.check_conventional_commit }
   }
+  ["pre-push"] {
+    steps {
+      // a commit can be made while the signing key is locked; it does not leave the machine unsigned
+      ["signed"] {
+        stdin = "{{hook_stdin}}"
+        check = "tools/tasks/lint/signed.bash"
+      }
+    }
+  }
   ["check"] { steps { ...linters } }
   ["fix"] {
     fix = true
