@@ -15,7 +15,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -185,42 +184,25 @@ public record ActOverTime(
         act.amendments(), amending, language, latest.eIds(), places, holders);
   }
 
-  /**
-   * Returns the two texts of {@code selected} ({@link TheHistoryOfAnAct#twoTextsOfAnAmendingAct}),
-   * with its first text. It gives the rule the versions that include {@code selected}, and for each
-   * version whose text is built the places with a tag of {@code selected}.
-   *
-   * @param included what the versions of the act in a language include
-   * @param texts the tags of the texts of the act in that language that are built, by version
-   */
-  public static Optional<TheHistoryOfAnAct.AmendmentTexts> textsOf(
-      Act act, ActIdentifier selected, Inclusions included, Map<Version, TextTags> texts) {
-    return textsOf(act, selected, included, texts, included.timeline().versions());
-  }
+  /** The first text that includes an act, and the version that precedes it, if any. */
+  public record AmendmentStart(@Nullable Version earlier, Version first) {}
 
-  /**
-   * Returns the two texts of {@code selected}, as {@link #textsOf(Act, ActIdentifier, Inclusions,
-   * Map)} does, among {@code versions} only.
-   */
-  public static Optional<TheHistoryOfAnAct.AmendmentTexts> textsOf(
-      Act act,
-      ActIdentifier selected,
-      Inclusions included,
-      Map<Version, TextTags> texts,
-      List<Version> versions) {
-    var adopted = selected.equals(act.id());
-    var containing =
-        versions.stream()
-            .filter(version -> included.includes(version, selected))
-            .collect(Collectors.toUnmodifiableSet());
-    var tagged = new HashMap<Version, Set<String>>();
-    for (var version : versions) {
-      var text = texts.get(version);
-      if (text != null) {
-        tagged.put(version, text.placesOf(selected));
+  /** Returns the first text that includes the act, or the original text for the act as adopted. */
+  public static Optional<AmendmentStart> firstTextOf(
+      Act act, ActIdentifier selected, Inclusions included, List<Version> versions) {
+    if (selected.equals(act.id())) {
+      return versions.stream()
+          .filter(version -> version.kind() == Version.Kind.ORIGINAL)
+          .findFirst()
+          .map(original -> new AmendmentStart(null, original));
+    }
+    for (int i = 0; i < versions.size(); i++) {
+      var version = versions.get(i);
+      if (included.includes(version, selected)) {
+        return Optional.of(new AmendmentStart(i == 0 ? null : versions.get(i - 1), version));
       }
     }
-    return TheHistoryOfAnAct.twoTextsOfAnAmendingAct(adopted, versions, containing, tagged);
+    return Optional.empty();
   }
 
   /** Works out {@code amending}, an act that amends {@code act}, for each day. */

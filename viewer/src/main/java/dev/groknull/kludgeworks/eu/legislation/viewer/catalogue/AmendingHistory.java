@@ -71,8 +71,7 @@ public record AmendingHistory(
 
   /**
    * The two texts that show the wording of the changes of an amending act, with their tags. They
-   * are not the two texts of the amending act ({@link TheHistoryOfAnAct#twoTextsOfAnAmendingAct}):
-   * the second is the first text of the act, not its later text.
+   * start at the text before the first text of the amending act and end at its first text.
    *
    * @param earlier the version before the first text of the act
    * @param later the first text of the act: the first version that includes it
@@ -124,7 +123,9 @@ public record AmendingHistory(
       Map<Version, TextTags> built) {
     var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
     var included = act.timeline(language).map(timeline -> Inclusions.of(timeline, built));
-    var shown = included.flatMap(each -> ActOverTime.textsOf(act, amending, each, built));
+    var shown =
+        included.flatMap(
+            each -> ActOverTime.firstTextOf(act, amending, each, each.timeline().versions()));
     var texts = shown.flatMap(pair -> texts(pair, built)).orElse(null);
     var dated = DatedAct.of(act, amending);
     var changes =
@@ -188,7 +189,7 @@ public record AmendingHistory(
   }
 
   private static Optional<TwoTexts> texts(
-      TheHistoryOfAnAct.AmendmentTexts pair, Map<Version, TextTags> built) {
+      ActOverTime.AmendmentStart pair, Map<Version, TextTags> built) {
     var earlier = pair.earlier();
     return earlier == null
         ? Optional.empty()

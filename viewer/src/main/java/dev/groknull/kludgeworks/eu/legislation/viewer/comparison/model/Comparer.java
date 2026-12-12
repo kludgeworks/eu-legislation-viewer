@@ -49,7 +49,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
       var occurrence = earlier.get(i);
       var kind =
           WhatCountsAsADifference.oneDifferenceForEachOccurrence(
-              true, pairs.is(occurrence) != null, false);
+              true, pairs.is(occurrence) != null, false, false);
       if (kind.filter(Kind.DELETED::equals).isPresent()) {
         var place = WhatCountsAsADifference.deletedTextStandsWhereItWas(laterOf, i);
         deleted.get(place).add(deleted(occurrence, is, standing(later, place, is)));
@@ -57,20 +57,25 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     }
     var nodes = new ArrayList<ComparedOccurrence>(deleted.get(0));
     for (var j = 0; j < later.size(); j++) {
-      nodes.add(compared(pairs.was(later.get(j)), later.get(j)));
+      var occurrence = later.get(j);
+      nodes.add(compared(pairs.was(occurrence), occurrence, was, is));
       nodes.addAll(deleted.get(j + 1));
     }
     return nodes;
   }
 
   /** Returns the occurrence {@code is} of the later text, compared with what it was, if any. */
-  private ComparedOccurrence compared(@Nullable Occurrence was, Occurrence is) {
-    var editing = was == null ? null : OccurrenceEdits.of(was, is);
-    var kind =
-        WhatCountsAsADifference.oneDifferenceForEachOccurrence(was != null, true, editing != null);
-    if (was == null || kind.filter(Kind.INSERTED::equals).isPresent()) {
-      return inserted(is);
+  private ComparedOccurrence compared(
+      @Nullable Occurrence was,
+      Occurrence is,
+      @Nullable Occurrence earlierHolder,
+      @Nullable Occurrence laterHolder) {
+    if (was == null) {
+      return inserted(is, earlierHolder, laterHolder);
     }
+    var editing = firstParagraph(was, is) == null ? OccurrenceEdits.of(was, is) : null;
+    var kind =
+        WhatCountsAsADifference.oneDifferenceForEachOccurrence(true, true, editing != null, false);
     return editing != null && kind.filter(Kind.CHANGED::equals).isPresent()
         ? changed(was, is, editing)
         : ComparedOccurrence.of(is, false, null, null, occurrences(was, is));
@@ -132,7 +137,25 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
   }
 
   /** Returns the occurrence {@code occurrence} of only the later text. */
-  private ComparedOccurrence inserted(Occurrence occurrence) {
+  private ComparedOccurrence inserted(
+      Occurrence occurrence, @Nullable Occurrence earlierHolder, @Nullable Occurrence laterHolder) {
+    var in = after.around(occurrence.eId(), occurrence.parent());
+    var ownWords = occurrence.keys().stream().anyMatch(key -> !key.isBlank());
+    var onlyRepeatedHeading =
+        in != null
+            && !occurrence.blocks().isEmpty()
+            && occurrence.blocks().stream().allMatch(block -> block.name().equals("heading"))
+            && in.keys().containsAll(occurrence.keys());
+    var carried =
+        earlierHolder != null
+            && laterHolder != null
+            && firstParagraph(earlierHolder, laterHolder) == occurrence;
+    var wrapper =
+        carried || ((!ownWords || onlyRepeatedHeading) && holdsMovedOccurrence(occurrence));
+    if (WhatCountsAsADifference.oneDifferenceForEachOccurrence(false, true, false, wrapper)
+        .isEmpty()) {
+      return ComparedOccurrence.of(occurrence, false, null, null, occurrences(null, occurrence));
+    }
     var difference =
         whole(
             occurrence,
@@ -142,6 +165,40 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
                 occurrence.parent(), occurrence.list(), occurrence.section(), null),
             new Difference.Tags(Tags.of(occurrence, after), List.of()));
     return ComparedOccurrence.of(occurrence, false, difference, null, List.of());
+  }
+
+  /** Finds the first paragraph that carries the existing opening of its enclosing provision. */
+  private @Nullable Occurrence firstParagraph(Occurrence was, Occurrence is) {
+    if (is.occurrences().isEmpty()) {
+      return null;
+    }
+    var first = after.get(is.occurrences().getFirst());
+    if (first == null
+        || pairs.was(first) != null
+        || first.blocks().isEmpty()
+        || !first
+            .eId()
+            .equals(
+                is.eId()
+                    + "/"
+                    + ("article".equals(is.element().attribute("kind")) ? "unp_1" : "sub_1"))) {
+      return null;
+    }
+    var opening = new ArrayList<>(is.keys());
+    opening.addAll(first.keys());
+    return was.keys().equals(opening)
+            && was.footnotes().equals(first.footnotes())
+            && (was.occurrences().isEmpty() && first.occurrences().isEmpty()
+                || holdsMovedOccurrence(first))
+        ? first
+        : null;
+  }
+
+  /** Returns whether the later occurrence directly holds a provision that pairs. */
+  private boolean holdsMovedOccurrence(Occurrence occurrence) {
+    return occurrence.occurrences().stream()
+        .map(after::get)
+        .anyMatch(child -> child != null && pairs.was(child) != null);
   }
 
   /**

@@ -33,17 +33,6 @@ public final class TheHistoryOfAnAct {
   private TheHistoryOfAnAct() {}
 
   /**
-   * The two texts of an amending act ({@link #twoTextsOfAnAmendingAct}), with its first text.
-   *
-   * @param earlier the earlier text: the text before the first text of the act. Null for the act as
-   *     adopted, and for an act that the first text of the act includes.
-   * @param first the first text of the amending act: the first text that includes it
-   * @param later the later text: the last text in which a change of the act shows for the first
-   *     time
-   */
-  public record AmendmentTexts(@Nullable Version earlier, Version first, Version later) {}
-
-  /**
    * The amending acts of an act: the acts that its versions in the language include, and the acts
    * whose amendments Cellar annotates. If no version is in the language, the acts that all its
    * versions include count. For example, no version of 692/2008 is in Irish, and its versions
@@ -168,57 +157,6 @@ public final class TheHistoryOfAnAct {
                 .orElse(true))
         .sorted(Comparator.comparing(ActIdentifier::celex))
         .toList();
-  }
-
-  /**
-   * The later text is the last text in which a change of the act shows for the first time: the
-   * first text of the act, or a later text in which an occurrence has a tag of the act that the
-   * same occurrence does not have in the text before. Only texts that are built count. A text is
-   * compared with the last built text before it, from the first text of the act on. The earlier
-   * text is the text before the first text of the act. An amending act that no text includes has no
-   * texts. The act as adopted has its original text and no earlier text. For example, the text of
-   * 17 January 2025 of Directive 2013/36 has 3 occurrences with a tag of Directive 2024/1619, and
-   * the text of 11 January 2026 has 152. The later text of 2024/1619 is thus the text of 11 January
-   * 2026, not its first text of 29 July 2024.
-   *
-   * @param adopted whether the reader selected the act as adopted
-   * @param versions the versions in text order
-   * @param includesAct the versions that include the act: the versions that Cellar lists it for,
-   *     and the version whose text tags it first ({@link Inclusions#includes})
-   * @param tagged for each version whose text is built, the places of its text with a tag of the
-   *     act ({@link TextTags#placesOf}). A version whose text is not built has no entry.
-   */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "two-texts-of-an-amending-act")
-  public static Optional<AmendmentTexts> twoTextsOfAnAmendingAct(
-      boolean adopted,
-      List<Version> versions,
-      Set<Version> includesAct,
-      Map<Version, Set<String>> tagged) {
-    if (adopted) {
-      return versions.stream()
-          .filter(version -> version.kind() == Version.Kind.ORIGINAL)
-          .findFirst()
-          .map(original -> new AmendmentTexts(null, original, original));
-    }
-    var first = versions.stream().filter(includesAct::contains).findFirst();
-    if (first.isEmpty()) {
-      return Optional.empty();
-    }
-    var index = versions.indexOf(first.get());
-    var later = first.get();
-    Set<String> before = tagged.get(later);
-    for (var version : versions.subList(index + 1, versions.size())) {
-      var places = tagged.get(version);
-      if (places == null) {
-        continue;
-      }
-      if (before != null && !before.containsAll(places)) {
-        later = version;
-      }
-      before = places;
-    }
-    return Optional.of(
-        new AmendmentTexts(index == 0 ? null : versions.get(index - 1), first.get(), later));
   }
 
   /**

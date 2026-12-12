@@ -62,12 +62,17 @@ public class MadeBySteps {
     var later = Occurrences.of(comparing.later());
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var eId = Comparing.eId(place, expected == Kind.DELETED ? earlier : later);
+    differenceAtOccurrence(kind, eId);
+  }
+
+  @Given("the {word} difference with eId {string}")
+  public void differenceAtOccurrence(String kind, String eId) {
+    var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var found =
         Differ.differences(comparing.earlier(), comparing.later()).differences().stream()
             .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
-            .orElseThrow(
-                () -> new AssertionError("No " + kind + " difference at " + place.words()));
+            .orElseThrow(() -> new AssertionError("No " + kind + " difference at " + eId));
     difference = found;
     var amended =
         comparing
@@ -183,7 +188,7 @@ public class MadeBySteps {
     var id = DifferenceId.of(Objects.requireNonNull(difference, "no difference given"));
     appeared =
         WhoMadeAChange.firstTextWithTheChange(
-                comparing.act().timeline(),
+                comparing.act().timeline().in(Language.ENG).orElseThrow(),
                 comparing.from(),
                 comparing.to(),
                 Set.of(id),
@@ -230,6 +235,8 @@ public class MadeBySteps {
     return comparing
         .act()
         .timeline()
+        .in(Language.ENG)
+        .orElseThrow()
         .predecessor(version)
         .filter(this::isBuilt)
         .filter(before -> isBuilt(version))
@@ -243,6 +250,11 @@ public class MadeBySteps {
 
   private boolean isBuilt(Version version) {
     return (built == null || built.contains(version.date())) && Comparing.hasText(version);
+  }
+
+  @Then("the difference is a change of {act}")
+  public void changedBy(ActIdentifier act) {
+    assertThat(attribution.acts()).containsExactly(act);
   }
 
   @Then("the difference is not a change of {act}")

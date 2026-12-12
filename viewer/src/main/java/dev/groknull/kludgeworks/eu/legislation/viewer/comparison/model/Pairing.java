@@ -62,9 +62,14 @@ final class Pairing {
     var none =
         new Pairing(Map.of(), Map.of(), HowTwoTextsPair.keptDeletionPairsFirst(before, after));
     var pairing = settled(before, after, none, none.amongSiblings(before, after, null));
-    for (var further = movedFurther(before, after, pairing);
-        !further.isEmpty();
-        further = movedFurther(before, after, pairing)) {
+    while (true) {
+      var further = movedFurther(before, after, pairing);
+      if (further.isEmpty()) {
+        further = movedByWords(before, after, pairing);
+      }
+      if (further.isEmpty()) {
+        break;
+      }
       pairing =
           settled(before, after, pairing.with(further), pairing.within(before, after, further));
     }
@@ -188,10 +193,8 @@ final class Pairing {
     var is = within == null ? null : within.is();
     var siblings =
         new Siblings(
-            in(before, was).stream()
-                .filter(occurrence -> !withKeptDeletions.contains(occurrence.eId()))
-                .toList(),
-            in(after, is),
+            in(before, was).stream().filter(occurrence -> !paired(occurrence)).toList(),
+            in(after, is).stream().filter(occurrence -> was(occurrence) == null).toList(),
             was == null ? null : was.eId(),
             is == null ? null : is.eId());
     var renumbered = HowTwoTextsPair.renumberedOccurrence(siblings);
@@ -299,8 +302,8 @@ final class Pairing {
                   nums.computeIfAbsent(was, Pairing::num),
                   isNum,
                   eachAroundPairs,
-                  eachAroundPairs
-                      && pairing.alone(before, after, was, is, from, segment.getValue()),
+                  pairing.sameCitation(before, after, was, is, isNum),
+                  pairing.alone(before, after, was, is, from, segment.getValue()),
                   () -> HowTwoTextsPair.words(was, is));
           var pairs = HowTwoTextsPair.movedOccurrence(further);
           if (!pairs.isEmpty()) {
@@ -311,6 +314,105 @@ final class Pairing {
       }
     }
     return found.pairs;
+  }
+
+  private static List<Pair> movedByWords(Occurrences before, Occurrences after, Pairing pairing) {
+    var earlier =
+        byWords(before.byEId().values().stream().filter(each -> !pairing.paired(each)).toList());
+    var later =
+        byWords(after.byEId().values().stream().filter(each -> pairing.was(each) == null).toList());
+    var pairs = new ArrayList<Pair>();
+    later.forEach((words, occurrences) -> {
+      var from = earlier.getOrDefault(words, List.of());
+      if (from.size() == 1 && occurrences.size() == 1) {
+        var was = from.getFirst();
+        var is = occurrences.getFirst();
+        pairs.addAll(
+            HowTwoTextsPair.movedOccurrence(
+                new Moved.SameWords(
+                    was,
+                    is,
+                    words.length(),
+                    pairing.sameNumberOrListPosition(before, after, was, is),
+                    pairing.sameCitation(before, after, was, is, num(is)),
+                    Objects.equals(
+                        was.element().attribute("kind"), is.element().attribute("kind")))));
+      }
+    });
+    return pairs;
+  }
+
+  private static Map<String, List<Occurrence>> byWords(List<Occurrence> occurrences) {
+    return occurrences.stream()
+        .collect(
+            Collectors.groupingBy(
+                HowTwoTextsPair::substantive, LinkedHashMap::new, Collectors.toList()));
+  }
+
+  /** A local label cites a provision within its closest numbered occurrence. */
+  private boolean sameCitation(
+      Occurrences before, Occurrences after, Occurrence was, Occurrence is, String label) {
+    if (dotted(label) || "definition".equals(is.element().attribute("kind"))) {
+      return true;
+    }
+    var earlier = numberedHolder(before, was);
+    var later = numberedHolder(after, is);
+    while (earlier != null && later != null) {
+      if (is(earlier) == later) {
+        return true;
+      }
+      var number = num(earlier);
+      if (!number.equals(num(later))) {
+        return false;
+      }
+      if (dotted(number)) {
+        return true;
+      }
+      earlier = numberedHolder(before, earlier);
+      later = numberedHolder(after, later);
+    }
+    return earlier == later;
+  }
+
+  private static boolean dotted(String label) {
+    return label.matches("[0-9]+(?:[.][0-9]+)+");
+  }
+
+  /** A whole list can change its numbering style while keeping an item in the same position. */
+  private boolean sameNumberOrListPosition(
+      Occurrences before, Occurrences after, Occurrence was, Occurrence is) {
+    if (num(was).equals(num(is))) {
+      return true;
+    }
+    var oldList = was.list();
+    var newList = is.list();
+    if (oldList == null || newList == null) {
+      return false;
+    }
+    var oldKind = oldList.attribute("kind");
+    var newKind = newList.attribute("kind");
+    if (!("alpha".equals(oldKind) && "roman".equals(newKind))
+        && !("roman".equals(oldKind) && "alpha".equals(newKind))) {
+      return false;
+    }
+    var earlier = numberedHolder(before, was);
+    var later = numberedHolder(after, is);
+    if (earlier == null || later == null || is(earlier) != later) {
+      return false;
+    }
+    int position = earlier.occurrences().indexOf(was.eId());
+    return position >= 0 && position == later.occurrences().indexOf(is.eId());
+  }
+
+  private static @Nullable Occurrence numberedHolder(Occurrences text, Occurrence occurrence) {
+    for (var holder = text.around(occurrence.eId(), occurrence.parent());
+        holder != null;
+        holder = text.around(holder.eId(), holder.parent())) {
+      if (!num(holder).isEmpty()) {
+        return holder;
+      }
+    }
+    return null;
   }
 
   /**
@@ -368,7 +470,9 @@ final class Pairing {
     var found = new LinkedHashMap<String, List<Occurrence>>();
     for (var occurrence : occurrences.byEId().values()) {
       if (earlier ? !paired(occurrence) : was(occurrence) == null) {
-        found.computeIfAbsent(segment(occurrence.eId()), each -> new ArrayList<>()).add(occurrence);
+        var label = num(occurrence);
+        var key = label.isEmpty() ? segment(occurrence.eId()) : "number:" + label;
+        found.computeIfAbsent(key, each -> new ArrayList<>()).add(occurrence);
       }
     }
     return found;

@@ -48,6 +48,30 @@ public class PairingSteps {
         Comparing.consolidated(new ActIdentifier(RESOLUTION), to));
   }
 
+  @Then("the occurrence {string} pairs with {string}")
+  public void occurrencePairs(String later, String earlier) {
+    var before = Occurrences.of(comparing.earlier());
+    var after = Occurrences.of(comparing.later());
+    assertThat(Pairing.of(before, after).was(Objects.requireNonNull(after.get(later))))
+        .isEqualTo(before.get(earlier));
+  }
+
+  @Then("the unique words {string} pair occurrences {string} and {string}")
+  public void uniqueWordsPair(String words, String earlier, String later) {
+    var before = Occurrences.of(comparing.earlier());
+    var after = Occurrences.of(comparing.later());
+    assertThat(words.length()).isGreaterThanOrEqualTo(30);
+    assertThat(before.byEId().values())
+        .filteredOn(occurrence -> HowTwoTextsPair.substantive(occurrence).equals(words))
+        .extracting(Occurrences.Occurrence::eId)
+        .containsExactly(earlier);
+    assertThat(after.byEId().values())
+        .filteredOn(occurrence -> HowTwoTextsPair.substantive(occurrence).equals(words))
+        .extracting(Occurrences.Occurrence::eId)
+        .containsExactly(later);
+    occurrencePairs(later, earlier);
+  }
+
   @Then("{place} of the later text pairs with {place} of the earlier text")
   public void pairs(Place is, Place was) {
     var before = Occurrences.of(comparing.earlier());

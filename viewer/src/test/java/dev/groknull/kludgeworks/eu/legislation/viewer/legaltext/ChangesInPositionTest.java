@@ -480,16 +480,16 @@ class ChangesInPositionTest {
   @CsvSource({
     // "OJ L 171, 29.6.2007, p. 1.": the citation pbl_1/cit_2 refers to it in the two texts.
     "02008R0692-20130701, 02008R0692-20150204, note_1,"
-        + " anx/anx_I/app_4/anx_Addendum-to-EC-type-approval-certificate-No/pnt_4.2.11",
+        + " anx/anx_I/app_4/anx_Addendum-to-EC-type-approval-certificate-No/pnt_4.2.11, true",
     // "Delete where not applicable …": about 60 provisions that did not change refer to it.
     "02008R0692-20120604, 02008R0692-20120802, note_14,"
-        + " anx/anx_I/app_3/pnt_3/pnt_3.2/pnt_3.2.2/pnt_3.2.2.1",
-    // A provision moved: deleted where it was and inserted where the later text has it.
+        + " anx/anx_I/app_3/pnt_3/pnt_3.2/pnt_3.2.2/pnt_3.2.2.1, true",
+    // A provision moved with the same words and keeps its footnote reference.
     "02008R0692-20080731, 02008R0692-20110619, note_31,"
-        + " anx/anx_I/app_4/level_SECTION-I/pnt_0.3/level_1"
+        + " anx/anx_I/app_4/level_SECTION-I/pnt_0.3/level_1, false"
   })
   void showsAFootnoteThatTheEarlierTextHasWithoutAMark(
-      String from, String to, String note, String inserted) {
+      String from, String to, String note, String eId, boolean inserted) {
     var later = LegalTexts.stored(to);
     var earlier = LegalTexts.stored(from);
     var tree =
@@ -505,11 +505,12 @@ class ChangesInPositionTest {
     assertThat(shown.hasClass("footnote-ins")).isFalse();
     assertThat(shown.select("ins.diff, del.diff")).isEmpty();
     assertThat(footnotes(html, words)).hasSize(footnotes(plain, words).size());
-    var provision = documentOccurrence(html, inserted);
-    assertThat(provision.hasClass("change-inserted")).isTrue();
+    var provision = documentOccurrence(html, eId);
+    assertThat(provision.hasClass("change-inserted")).isEqualTo(inserted);
+    assertThat(provision.hasClass("change-changed")).isFalse();
     assertThat(provision.select(".footnote-ref[href=#" + note + "]"))
         .isNotEmpty()
-        .allMatch(reference -> reference.hasClass("footnote-ins"));
+        .allMatch(reference -> reference.hasClass("footnote-ins") == inserted);
   }
 
   /**

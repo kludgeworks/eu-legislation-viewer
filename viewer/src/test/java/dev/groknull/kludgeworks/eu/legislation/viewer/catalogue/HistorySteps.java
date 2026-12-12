@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -19,11 +20,11 @@ import org.jspecify.annotations.Nullable;
  * The steps of the rules of the history of an act: its amending acts and their order ({@link
  * TheHistoryOfAnAct#amendingActs}), the changes of an amending act ({@link
  * TheHistoryOfAnAct#changesOfAnAmendingAct}), the corrigenda ({@link
- * TheHistoryOfAnAct#corrigendaOfAnAct}), the two texts and the occurrences of a change ({@link
- * TheHistoryOfAnAct#twoTextsOfAnAmendingAct}, {@link TheHistoryOfAnAct#occurrencesOfAChange}), the
- * other acts of a version ({@link TheHistoryOfAnAct#otherActsOfItsVersion}), the history of a
- * provision ({@link TheHistoryOfAnAct#historyOfAProvision}), the amending acts between two days
- * ({@link TheHistoryOfAnAct#amendingActsBetweenTwoDays}) and the days of change ({@link
+ * TheHistoryOfAnAct#corrigendaOfAnAct}), the occurrences of a change ({@link
+ * TheHistoryOfAnAct#occurrencesOfAChange}), the other acts of a version ({@link
+ * TheHistoryOfAnAct#otherActsOfItsVersion}), the history of a provision ({@link
+ * TheHistoryOfAnAct#historyOfAProvision}), the amending acts between two days ({@link
+ * TheHistoryOfAnAct#amendingActsBetweenTwoDays}) and the days of change ({@link
  * TheHistoryOfAnAct#daysOfChange}). They read the act of the scenario and the texts of its versions
  * that are built ({@link TheAct}), in English unless a step names the language.
  */
@@ -166,37 +167,19 @@ public class HistorySteps {
     assertThat(ActOverTime.corrigendaOf(the.act(), act, language)).isEmpty();
   }
 
-  @Then("the changes of {act} show between the texts of {day} and of {day}")
-  public void texts(ActIdentifier act, LocalDate earlier, LocalDate later) {
-    var pair = textsOf(act).orElseThrow();
-    assertThat(pair.later().date()).isEqualTo(later);
-    assertThat(pair.earlier()).isNotNull();
-    assertThat(Objects.requireNonNull(pair.earlier()).date()).isEqualTo(earlier);
-  }
-
-  @Then("the first text of {act} is the text of {day}")
-  public void firstText(ActIdentifier act, LocalDate day) {
-    assertThat(textsOf(act).map(pair -> pair.first().date())).contains(day);
-  }
-
   private Inclusions included() {
     return the.act().inclusions(Language.ENG, the.texts());
   }
 
-  private java.util.Optional<TheHistoryOfAnAct.AmendmentTexts> textsOf(ActIdentifier act) {
-    return ActOverTime.textsOf(the.act(), act, included(), the.texts());
+  private Optional<ActOverTime.AmendmentStart> textsOf(ActIdentifier act) {
+    var facts = included();
+    return ActOverTime.firstTextOf(the.act(), act, facts, facts.timeline().versions());
   }
 
-  @Then("the act as adopted has only the text of {day}")
-  public void adopted(LocalDate day) {
-    var pair = textsOf(the.act().id()).orElseThrow();
-    assertThat(pair.later().date()).isEqualTo(day);
-    assertThat(pair.earlier()).isNull();
-  }
-
-  @Then("no texts show the changes of {act}")
-  public void noTexts(ActIdentifier act) {
-    assertThat(textsOf(act)).isEmpty();
+  @Then("the first text of {act} is the text of {day}")
+  public void firstText(ActIdentifier act, LocalDate first) {
+    assertThat(textsOf(act))
+        .hasValueSatisfying(pair -> assertThat(pair.first().date()).isEqualTo(first));
   }
 
   @Then("the occurrences of the change of {act} at {place} are {place} of the first text of {act}")

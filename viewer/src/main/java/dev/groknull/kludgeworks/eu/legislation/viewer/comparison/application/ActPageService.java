@@ -18,12 +18,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPages;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
@@ -46,6 +46,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -169,21 +170,6 @@ class ActPageService implements ActPages {
         .orElseGet(act::id);
   }
 
-  /**
-   * Returns whether the text of each version from {@code first} on is built or failed. The later
-   * text of an amending act comes from the texts that are built ({@link
-   * TheHistoryOfAnAct#twoTextsOfAnAmendingAct}), so it can still move while one of them is not
-   * settled. This holds also for a version that appeared after the act was prepared ({@link
-   * dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation#arriving}). A version that
-   * the preparation does not hold gets no text from it.
-   */
-  private static boolean settledFrom(Versions versions, Version first) {
-    var all = versions.timeline().versions();
-    return all.subList(all.indexOf(first), all.size()).stream()
-        .map(version -> versions.preparation().texts().get(version))
-        .allMatch(text -> text == null || text.settled());
-  }
-
   private Reading reading(
       Act act,
       Versions versions,
@@ -196,23 +182,36 @@ class ActPageService implements ActPages {
       return Reading.state(new ActPage.Preparing(preparation));
     }
     var language = versions.language();
-    var pair = ActOverTime.textsOf(act, selected, versions.included(), tags);
-    var other =
+    var all = versions.timeline().versions();
+    var through = all.getLast();
+    var start = ActOverTime.firstTextOf(act, selected, versions.included(), all);
+    var otherStart =
         Optional.ofNullable(comparedWith)
-            .flatMap(each -> ActOverTime.textsOf(act, each, versions.included(), tags));
-    if (pair.isEmpty() || (comparedWith != null && other.isEmpty())) {
+            .flatMap(each -> ActOverTime.firstTextOf(act, each, versions.included(), all));
+    if (start.isEmpty() || (comparedWith != null && otherStart.isEmpty())) {
       return Reading.state(new ActPage.NoText());
     }
-    if (!settledFrom(versions, pair.get().first())
-        || other.filter(each -> !settledFrom(versions, each.first())).isPresent()) {
+    if ((!selected.equals(act.id())
+            && !AmendmentTexts.settledFrom(versions, start.get().first(), through))
+        || (comparedWith != null
+            && !comparedWith.equals(act.id())
+            && otherStart
+                .filter(each -> !AmendmentTexts.settledFrom(versions, each.first(), through))
+                .isPresent())) {
       return Reading.state(new ActPage.Preparing(preparation));
     }
-    var selectedText = pair.get().later();
+    var pair = compared.amendmentTexts(act, versions, selected, start.get(), through);
+    var selectedText = pair.later();
     var otherText =
-        other.map(TheHistoryOfAnAct.AmendmentTexts::later).orElseGet(() -> pair.get().earlier());
+        otherStart.isEmpty()
+            ? pair.earlier()
+            : compared
+                .amendmentTexts(
+                    act, versions, Objects.requireNonNull(comparedWith), otherStart.get(), through)
+                .later();
     // The two texts of a comparison are in the order of the texts.
     var inOrder = otherText == null || !otherText.date().isAfter(selectedText.date());
-    var to = inOrder ? selectedText : otherText;
+    var to = inOrder ? selectedText : Objects.requireNonNull(otherText);
     var from = inOrder ? otherText : selectedText;
     var after = preparation.texts().get(to);
     var before = from == null ? null : preparation.texts().get(from);

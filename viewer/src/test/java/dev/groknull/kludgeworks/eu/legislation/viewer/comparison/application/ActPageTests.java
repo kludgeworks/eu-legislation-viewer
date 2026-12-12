@@ -103,18 +103,29 @@ class ActPageTests {
     assertThat(page.unamended()).isFalse();
     assertThat(page.changes()).extracting(ActPage.Change::id).doesNotHaveDuplicates();
 
-    // 73 counts annex points 12.9.3.14 and 12.9.3.15 two times: the comparison shows each as a
-    // deletion that names no act and as an insertion. The true number of provisions that differ is
-    // 71.
-    assertThat(page.changes()).hasSize(73);
-    assertThat(page.count()).isEqualTo(71);
-    assertThat(page.changes().stream().filter(change -> !change.counts()))
-        .hasSize(2)
-        .allSatisfy(change -> {
-          assertThat(change.madeBy()).isEmpty();
-          assertThat(change.oneOf()).isEmpty();
-          assertThat(change.appeared()).isNotNull();
+    // The new level carries two replacements and the insertion of point 12.9.3.16.
+    assertThat(page.changes()).hasSize(73).allMatch(ActPage.Change::counts);
+    assertThat(page.count()).isEqualTo(73);
+    assertThat(page.changes())
+        .filteredOn(change -> change.id().eId().endsWith("/pnt_12.9.3.14"))
+        .singleElement()
+        .satisfies(change -> {
+          assertThat(change.id().eId()).isEqualTo("anx/pnt_12.9.3/level_5/level_1/pnt_12.9.3.14");
+          assertThat(change.madeBy())
+              .singleElement()
+              .satisfies(by -> {
+                assertThat(by.reference().act()).isEqualTo(FEBRUARY_2026);
+                assertThat(by.modification()).isEqualTo(Modification.REPLACED);
+              });
         });
+    var beforeAndAfter =
+        service
+            .change(page, new DifferenceId(false, "anx/pnt_12.9.3/level_5/level_1/pnt_12.9.3.14"))
+            .orElseThrow();
+    assertThat(Objects.requireNonNull(beforeAndAfter.before()).attribute("eId"))
+        .isEqualTo("anx/pnt_12.9.3.14");
+    assertThat(Objects.requireNonNull(beforeAndAfter.after()).attribute("eId"))
+        .isEqualTo("anx/pnt_12.9.3/level_5/level_1/pnt_12.9.3.14");
     assertThat(page.changes().stream().flatMap(change -> change.madeBy().stream()))
         .allMatch(by -> by.reference().act().equals(FEBRUARY_2026));
     assertThat(page.corrigenda()).isEmpty();

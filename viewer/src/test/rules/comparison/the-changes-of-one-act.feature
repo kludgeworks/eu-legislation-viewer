@@ -6,11 +6,6 @@ Feature: The changes of one act
   # The decisions of the viewer
 
   # The owner decided this rule on 7 December 2026.
-  # Known fault, to fix in a different unit: 2026/449 replaced annex points 12.9.3.14 and 12.9.3.15
-  # of 2015/1998 (Annex, point 34). The text of 22 March 2026 puts the two points in a new level, and
-  # the comparison pairs by number. So between the texts of 1 January 2026 and of 1 October 2026 it
-  # shows each point as a deletion that names no act and an insertion. The page must show one change
-  # of 2026/449 at each point.
   @revision-2
   Rule: this-act-or-a-different-act · The changes that count for one act
     A difference is a change of the act that made it. It keeps the name of that act. A difference
@@ -31,7 +26,13 @@ Feature: The changes of one act
 
     Example: The number of changes of 2026/449 between its two texts
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 1 October 2026
-      Then 71 differences count for 2026/449
+      Then 73 differences count for 2026/449
+
+    Example: One change at a point that moves
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      And the difference at the changed point 12.9.3.14
+      When the reader asks which acts made the change
+      Then the difference is a change of 2026/449
 
   Rule: chapter-the-annex-keeps-flat · The changes of an act in a chapter that the annex keeps flat
     Cellar can give a chapter of an annex as the place of a change, while the text keeps the chapter
@@ -74,3 +75,54 @@ Feature: The changes of one act
       Given the comparison of the texts of 767/2008 of 29 December 2017 and of 12 October 2025
       When the reader asks for the differences at article 22b paragraph 18
       Then they are the difference at chapter IIIa
+
+  @revision-2
+  Rule: two-texts-of-an-amending-act · The two texts of an amending act
+    The later text is the last text with a difference that the act made since the text before.
+    If no such text follows the first text that includes the act, the first text is its later text.
+
+    The earlier text is the text before the first text that includes the act.
+    An amending act that no text includes has no texts.
+    The act as adopted has its original text and no earlier text.
+
+    Example: An act with changes from two days
+      Given the comparison history of 2015/1998
+      And the comparison uses the sample texts
+      Then the changes of 2026/449 show between the texts of 1 January 2026 and of 1 October 2026
+
+    Example: Other acts change the text in between
+      Given the comparison history of 2015/1998
+      And the comparison uses the sample texts
+      Then the changes of 2021/255 show between the texts of 2 July 2020 and of 1 March 2022
+
+    Example: One text includes the act
+      Given the comparison history of 2018/1862
+      Then the changes of 2022/1190 show between the texts of 3 August 2021 and of 1 August 2022
+
+    Example: One text first includes two acts
+      Given the comparison history of 2015/1998
+      Then the changes of 2019/413 show between the texts of 2 July 2020 and of 15 March 2021
+      And the first text of 2021/255 is the text of 15 March 2021
+
+    Example: A later text has more changes of the same act
+      Given the comparison history of Directive 2013/36
+      And the comparison uses the sample texts
+      Then the first text of Directive 2024/1619 is the text of 29 July 2024
+      And the changes of Directive 2024/1619 show between the texts of 9 January 2024 and of 11 January 2026
+
+    Example: No text includes the act
+      Given the comparison history of 2018/1862
+      Then no texts show the changes of 2021/1133
+
+    Example: The earlier text of the first amending act
+      Given the comparison history of 2015/1998
+      Then the changes of 2015/2426 show between the texts of 15 November 2015 and of 29 February 2016
+
+    Example: The act as adopted
+      Given the comparison history of 2015/1998
+      Then the act as adopted has only the text of 15 November 2015
+
+    Example: Points move into a first paragraph with the same words
+      Given the comparison history of 767/2008
+      And the comparison uses the sample texts
+      Then the changes of 2019/817 show between the texts of 29 December 2017 and of 11 June 2019

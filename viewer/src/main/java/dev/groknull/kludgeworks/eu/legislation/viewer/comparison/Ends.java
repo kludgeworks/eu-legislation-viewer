@@ -4,11 +4,11 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -41,6 +41,12 @@ public record Ends(
     @Nullable ActIdentifier only,
     @Nullable AmendmentTexts inclusion) {
 
+  @FunctionalInterface
+  public interface ResolveAmendmentTexts {
+    AmendmentTexts of(
+        Versions versions, ActIdentifier selected, AmendmentStart start, Version through);
+  }
+
   /**
    * Returns the ends of the comparison of {@code act} at a canonical address.
    *
@@ -51,6 +57,7 @@ public record Ends(
    * @param only the CELEX number of the act that the address limits the comparison to, or null
    * @param preparation the preparation of the act in the language
    * @param tags the tags of the texts in the language that are built, by version
+   * @param resolve the source of the texts of the amending act, or null before preparation
    * @return the ends. Empty if the act has no version in the language, if a day is not the first
    *     day of a version, if From is after To, or if {@code only} is not an act between the two
    *     versions.
@@ -62,7 +69,8 @@ public record Ends(
       LocalDate to,
       @Nullable String only,
       Preparation preparation,
-      Map<Version, TextTags> tags) {
+      Map<Version, TextTags> tags,
+      @Nullable ResolveAmendmentTexts resolve) {
     var timeline = act.timeline().in(language);
     if (timeline.isEmpty()) {
       return Optional.empty();
@@ -82,17 +90,26 @@ public record Ends(
         .included()
         .oneBetween(earlier, later, only)
         .flatMap(one ->
-            ActOverTime.textsOf(
+            ActOverTime.firstTextOf(
                     act,
                     one,
                     versions.included(),
-                    tags,
                     timeline.get().versions().stream()
                         .filter(version ->
                             version.date().isAfter(earlier.date())
                                 && !version.date().isAfter(later.date()))
                         .toList())
-                .map(inclusion -> new Ends(act, versions, earlier, later, one, inclusion)));
+                .map(start ->
+                    new Ends(
+                        act,
+                        versions,
+                        earlier,
+                        later,
+                        one,
+                        resolve != null
+                                && AmendmentTexts.settledFrom(versions, start.first(), later)
+                            ? resolve.of(versions, one, start, later)
+                            : null)));
   }
 
   /** Returns the language of the texts. */
@@ -137,6 +154,9 @@ public record Ends(
 
   /** Returns the two texts that the comparison compares, as the preparation has them. */
   public TwoTexts texts() {
+    if (only != null && inclusion == null) {
+      return new NotBuiltYet();
+    }
     var before = preparation().texts().get(earlier());
     var after = preparation().texts().get(later());
     if (before instanceof Text.Ready(var first) && after instanceof Text.Ready(var second)) {
