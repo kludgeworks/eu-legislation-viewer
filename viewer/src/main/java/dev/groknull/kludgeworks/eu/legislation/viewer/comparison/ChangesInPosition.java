@@ -19,11 +19,13 @@ import org.jspecify.annotations.NullMarked;
  *   <li>Each difference appears one time, marked on its {@code occurrence} with its 1-based {@code
  *       change} number in text order and its lowercase {@code changeKind} ({@code inserted}, {@code
  *       deleted} or {@code changed}). Occurrences inside kept deletions are never matched.
- *   <li>A footnote that the later text has shows one time, where the later text has it, with the
- *       edits of the difference that refers to it (for example {@code diff="ins"} on an inserted
- *       footnote). The references in the difference go to it. A footnote that only the earlier text
- *       has (of removed words or of a deleted occurrence) shows with its difference, with a local
- *       id {@code note-change-N-k}.
+ *   <li>A footnote of the later text shows one time, where the later text has it, with the mark of
+ *       the footnote: inserted only if the earlier text has no footnote with the same words.
+ *   <li>A reference is inserted in inserted words, or if its provision did not refer to that
+ *       footnote before. It is removed in removed words.
+ *   <li>A removed footnote with the words of a footnote of the later text does not show: the
+ *       removed reference goes to that footnote. Another removed footnote that a reference goes to
+ *       shows with its difference ({@code note-change-N-k}).
  * </ul>
  *
  * <p>Null-marked here: it is built apart from the module's base types so it can call {@code model}
@@ -37,8 +39,13 @@ public final class ChangesInPosition {
    * Returns {@code later} with {@code differences}, in comparison order, placed at their positions.
    * Accepts both full differences and differences cut down by {@link Difference#kept}. The input
    * trees are immutable and can be reused.
+   *
+   * @param earlier the text that the differences compare {@code later} with. Its footnotes tell
+   *     which footnotes of {@code later} are new.
+   * @param later the text that the differences compare with {@code earlier}
+   * @param differences the differences of {@code later} from {@code earlier}
    */
-  public static Element of(Element later, List<Difference> differences) {
-    return InPosition.of(later, differences);
+  public static Element of(Element earlier, Element later, List<Difference> differences) {
+    return InPosition.of(earlier, later, differences);
   }
 }

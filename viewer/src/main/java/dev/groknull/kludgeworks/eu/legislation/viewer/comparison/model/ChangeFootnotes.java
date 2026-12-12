@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -16,11 +17,14 @@ import org.jspecify.annotations.Nullable;
  *
  * <ul>
  *   <li>A copied footnote that the later text has goes to the later text. {@link LaterNotes} shows
- *       it where the later text has it, with the edits of the difference. The references in the
- *       difference go to it there.
- *   <li>A copied footnote that the later text does not have, and each footnote in an earlier-only
- *       block, stays with the difference. It gets a local id ({@code note-change-N-k}), and the
- *       references in the difference go to that id.
+ *       it where the later text has it, with the mark that is true of the footnote. The references
+ *       in the difference go to it there.
+ *   <li>A removed footnote (of removed words, of a deleted provision or of an earlier-only block)
+ *       with the same words as a footnote of the later text does not show. The removed references
+ *       go to that footnote of the later text.
+ *   <li>Any other removed footnote stays with the difference. It gets a local id ({@code
+ *       note-change-N-k}), and the references in the difference go to that id. If no reference goes
+ *       to it, it does not show.
  * </ul>
  */
 final class ChangeFootnotes {
@@ -32,6 +36,7 @@ final class ChangeFootnotes {
   private int next;
   private final Map<Element, String> anchors = new IdentityHashMap<>();
   private final Set<Element> moved = Collections.newSetFromMap(new IdentityHashMap<>());
+  private final Set<String> used = new HashSet<>();
 
   private record Reference(String href, boolean earlier) {}
 
@@ -47,7 +52,36 @@ final class ChangeFootnotes {
   }
 
   Element in(Element element) {
-    return Objects.requireNonNull(in(element, true, false, Map.of()));
+    var placed = Objects.requireNonNull(in(element, true, false, Map.of()));
+    return anchors.values().stream().allMatch(anchor -> used.contains("#" + anchor))
+        ? placed
+        : Objects.requireNonNull(withoutUnused(placed));
+  }
+
+  /** Returns {@code element} without the local footnotes that no reference goes to. */
+  private @Nullable Element withoutUnused(Element element) {
+    var id = element.attribute("diff:note-id");
+    if (id != null && !used.contains("#" + id)) {
+      return null;
+    }
+    if (element.name().equals("deleted") || element.name().equals("footnoteRef")) {
+      return element;
+    }
+    var children = new ArrayList<Element>(element.children().size());
+    var changed = false;
+    for (var child : element.children()) {
+      var kept = withoutUnused(child);
+      changed |= !child.equals(kept);
+      if (kept != null) {
+        children.add(kept);
+      }
+    }
+    if (!changed) {
+      return element;
+    }
+    return element.name().equals("footnotes") && children.isEmpty()
+        ? null
+        : Differ.copy(element, children);
   }
 
   /** Returns {@code element} with its footnotes put in place, or null if nothing of it stays. */
@@ -74,11 +108,17 @@ final class ChangeFootnotes {
       if (resolved == null && removed) {
         resolved = local.get(new Reference(link, false));
       }
+      if (resolved != null) {
+        used.add(resolved);
+      }
       return withAttribute(element, "diff:note-href", resolved);
     }
+    // A footnote of the later text can be in a copy and in the text: only the copy moves.
+    boolean copies =
+        element.name().equals("footnotes") && (removed || element.attribute(COPIED) != null);
     var children = new ArrayList<Element>(element.children().size());
     for (var child : element.children()) {
-      if (moved.contains(child)) {
+      if (copies && moved.contains(child)) {
         continue;
       }
       var placed = in(child, false, removed, local);
@@ -86,7 +126,9 @@ final class ChangeFootnotes {
         children.add(placed);
       }
     }
-    if (element.attribute(COPIED) != null && children.isEmpty()) {
+    if (element.name().equals("footnotes")
+        && children.isEmpty()
+        && (element.attribute(COPIED) != null || !element.children().isEmpty())) {
       return null;
     }
     var scoped = children.equals(element.children()) ? element : Differ.copy(element, children);
@@ -121,6 +163,12 @@ final class ChangeFootnotes {
         }
         if (local == null) {
           local = new HashMap<>(enclosing);
+        }
+        var same = removed ? later.sameWords(eId, note) : null;
+        if (same != null) {
+          moved.add(note);
+          local.put(new Reference("#" + eId, true), "#" + same);
+          continue;
         }
         var anchor = "note-change-" + change + "-" + ++next;
         anchors.put(note, anchor);

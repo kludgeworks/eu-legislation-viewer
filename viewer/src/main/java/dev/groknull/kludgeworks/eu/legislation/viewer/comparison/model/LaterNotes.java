@@ -4,26 +4,58 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The footnotes of the later text, where the later text has them: at its end, at the end of an
- * annex, or under a table. A footnote shows one time. When a difference copies a footnote that the
- * later text has, the footnote shows here with the edits of the difference, and not in the
- * difference.
+ * annex, or under a table. Each shows one time, there, with the mark of what is true of that
+ * footnote between the two texts:
+ *
+ * <ul>
+ *   <li>If the footnote comparison of a difference pairs the footnote with a footnote of the
+ *       earlier text that has other words, the footnote shows with the edits of its words.
+ *   <li>If not, and the earlier text has a footnote with the same words ({@link Wording#key}), the
+ *       footnote has no mark. The eId and the place of that footnote are not important.
+ *   <li>If not, the footnote is inserted ({@link Edits#ONLY}).
+ * </ul>
+ *
+ * <p>The mark of a provision that refers to a footnote is not the mark of the footnote. For
+ * example, a provision that an act inserted can refer to a footnote that the earlier text has.
+ *
+ * <p>A removed footnote (of removed words or of a deleted provision) with the same words as a
+ * footnote of the later text is that footnote. See {@link #sameWords}.
  *
  * <p>The footnotes of a kept deletion, of an earlier-only block and those that a difference copies
  * are not footnotes of the later text.
  */
 final class LaterNotes {
-  private final Map<String, Element> notes = new HashMap<>();
-  private final Map<String, Element> received = new HashMap<>();
+  private final Map<String, Element> notes = new LinkedHashMap<>();
+  private final Map<String, String> byWords = new HashMap<>();
+  private final Map<String, String> words = new HashMap<>();
+  private final Set<String> earlierWords = new HashSet<>();
+  private final Map<String, Element> edited = new HashMap<>();
+  private final Map<String, Element> shown = new HashMap<>();
 
-  LaterNotes(Element later) {
-    collect(later);
+  /**
+   * @param earlier the earlier text of the comparison
+   * @param later the later text of the comparison
+   */
+  LaterNotes(Element earlier, Element later) {
+    collect(later, notes);
+    for (var note : notes.entrySet()) {
+      byWords.putIfAbsent(wordsOf(note.getKey(), note.getValue()), note.getKey());
+    }
+    var before = new LinkedHashMap<String, Element>();
+    collect(earlier, before);
+    before.values().forEach(note -> earlierWords.add(Wording.key(note)));
   }
 
-  private void collect(Element element) {
+  private static void collect(Element element, Map<String, Element> found) {
     if (outside(element)) {
       return;
     }
@@ -31,48 +63,114 @@ final class LaterNotes {
       for (var note : element.children()) {
         var eId = note.attribute("eId");
         if (note.name().equals("footnote") && eId != null) {
-          notes.put(eId, note);
+          found.putIfAbsent(eId, note);
         }
       }
       return;
     }
-    element.children().forEach(this::collect);
+    element.children().forEach(child -> collect(child, found));
+  }
+
+  private String wordsOf(String eId, Element note) {
+    return words.computeIfAbsent(eId, _ -> Wording.key(note));
   }
 
   /**
-   * Takes {@code note}, the copy that a difference has of the footnote {@code eId}. Returns false
-   * if the later text does not have that footnote. If two differences copy the footnote, the first
-   * copy with an edit stays.
+   * Takes {@code note}, the copy that the footnote comparison of a difference has of the footnote
+   * {@code eId}. Returns false if the later text does not have that footnote. A copy with edits of
+   * its words pairs the footnote with a footnote of the earlier text that has other words. If two
+   * differences have such a copy, the first stays.
    */
   boolean receive(String eId, Element note) {
-    var original = notes.get(eId);
-    if (original == null) {
+    if (!notes.containsKey(eId)) {
       return false;
     }
-    var before = received.get(eId);
-    if (before == null || (before.equals(original) && !note.equals(original))) {
-      received.put(eId, note);
+    if (note.attribute(Edits.ONLY) == null && hasEdits(note)) {
+      edited.putIfAbsent(eId, note);
     }
     return true;
   }
 
-  /** Returns {@code tree} with each footnote that a difference copied shown as it copied it. */
-  Element in(Element tree) {
-    return received.isEmpty() ? tree : place(tree);
+  /**
+   * Returns the eId of the footnote of the later text that has the words of {@code removed}, a
+   * footnote {@code eId} of the earlier text as a difference shows it removed. The footnote of the
+   * later text with the same eId comes first, then the first in the order of the text. Returns null
+   * if the later text has no footnote with these words.
+   */
+  @Nullable String sameWords(String eId, Element removed) {
+    var said = Wording.key(earlierWords(removed));
+    var same = notes.get(eId);
+    if (same != null && wordsOf(eId, same).equals(said)) {
+      return eId;
+    }
+    return byWords.get(said);
   }
 
-  private Element place(Element element) {
-    if (outside(element)) {
-      return element;
+  /** Returns {@code tree} with each footnote of the later text shown with its mark. */
+  Element in(Element tree) {
+    if (outside(tree)) {
+      return tree;
     }
-    var footnotes = element.name().equals("footnotes");
+    var footnotes = tree.name().equals("footnotes");
+    var children = new ArrayList<Element>(tree.children().size());
+    var changed = false;
+    for (var child : tree.children()) {
+      var eId = child.attribute("eId");
+      Element placed;
+      if (footnotes) {
+        placed =
+            child.name().equals("footnote") && eId != null && notes.containsKey(eId)
+                ? shown(eId)
+                : child;
+      } else {
+        placed = in(child);
+      }
+      changed |= !placed.equals(child);
+      children.add(placed);
+    }
+    return changed ? Differ.copy(tree, children) : tree;
+  }
+
+  private Element shown(String eId) {
+    return shown.computeIfAbsent(eId, this::mark);
+  }
+
+  private Element mark(String eId) {
+    var pair = edited.get(eId);
+    if (pair != null) {
+      return pair;
+    }
+    var note = Objects.requireNonNull(notes.get(eId));
+    return earlierWords.contains(wordsOf(eId, note))
+        ? note
+        : Edits.all(note, Edits.INSERTED).element();
+  }
+
+  private static boolean hasEdits(Element element) {
+    for (var child : element.children()) {
+      if (child.name().equals(Edits.INSERTED)
+          || child.name().equals(Edits.DELETED)
+          || hasEdits(child)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Returns {@code element} as the earlier text has it: without inserted words. */
+  private static Element earlierWords(Element element) {
     var children = new ArrayList<Element>(element.children().size());
     for (var child : element.children()) {
-      var eId = child.attribute("eId");
-      var copy = footnotes && child.name().equals("footnote") ? received.get(eId) : null;
-      children.add(copy != null ? copy : footnotes ? child : place(child));
+      if (child.name().equals(Edits.INSERTED)) {
+        continue;
+      }
+      if (child.name().equals(Edits.DELETED)) {
+        child.children().forEach(deleted -> children.add(earlierWords(deleted)));
+        continue;
+      }
+      children.add(earlierWords(child));
     }
-    return children.equals(element.children()) ? element : Differ.copy(element, children);
+    return Differ.copy(element, children);
   }
 
   private static boolean outside(Element element) {

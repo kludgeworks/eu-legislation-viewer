@@ -28,12 +28,16 @@ public final class InPosition {
 
   private InPosition() {}
 
-  /** Returns {@code later} with {@code differences} placed in comparison order. */
-  public static Element of(Element later, List<Difference> differences) {
+  /**
+   * Returns {@code later} with {@code differences} placed in comparison order. {@code earlier} is
+   * the text that the differences compare {@code later} with. It tells which footnotes of {@code
+   * later} are new.
+   */
+  public static Element of(Element earlier, Element later, List<Difference> differences) {
     if (differences.isEmpty()) {
       return later;
     }
-    var placement = new Placement(later, differences);
+    var placement = new Placement(earlier, later, differences);
     var result = placement.in(later, Occurrences.eId(later));
     if (!placement.last.isEmpty()) {
       var children = new ArrayList<>(result.children());
@@ -67,9 +71,9 @@ public final class InPosition {
     private @Nullable Occurrences laterOccurrences;
     private int placed;
 
-    Placement(Element laterRoot, List<Difference> differences) {
+    Placement(Element earlier, Element laterRoot, List<Difference> differences) {
       this.laterRoot = laterRoot;
-      this.notes = new LaterNotes(laterRoot);
+      this.notes = new LaterNotes(earlier, laterRoot);
       int number = 0;
       for (var difference : differences) {
         if (difference.kind() == Kind.DELETED && hasFold(difference.shown())) {
@@ -103,13 +107,15 @@ public final class InPosition {
                 ? insertedWhole(element)
                 : change.difference().shown();
         boolean whole = !"own".equals(raw.attribute(CONTENT));
-        // The rows that a fold stood for come from the later text. A reference in them to a
-        // footnote that the difference inserted is marked, as in the rows that the difference has.
-        var inserted = hasFold(raw) ? Edits.insertedFootnotes(raw) : Set.<String>of();
         shown =
             raw.attribute(CONTENT) != null
-                ? restoreChildren(element, raw, whole, inserted)
-                : unfold(element, raw, inserted);
+                ? restoreChildren(element, raw, whole)
+                : unfold(element, raw);
+        if (hasFold(raw)) {
+          // The rows that a fold stood for come from the later text. Their references get the
+          // marks that the full difference gives them.
+          shown = Edits.referring(shown);
+        }
         shown = new ChangeFootnotes(change.number(), whole, notes).in(shown);
         shown = change.mark(shown);
         placed++;
@@ -200,8 +206,7 @@ public final class InPosition {
    * Earlier-only pieces between later pieces are explicitly marked and do not consume a later
    * child.
    */
-  private static Element restoreChildren(
-      Element later, Element shown, boolean whole, Set<String> inserted) {
+  private static Element restoreChildren(Element later, Element shown, boolean whole) {
     var children = new ArrayList<Element>();
     var edits = new ArrayDeque<>(shown.children());
     var deleted = new ArrayList<Element>();
@@ -230,8 +235,8 @@ public final class InPosition {
       var matched = edits.removeFirst();
       children.add(
           container || matched.attribute(CONTENT) != null
-              ? restoreChildren(child, matched, whole, inserted)
-              : unfold(child, matched, inserted));
+              ? restoreChildren(child, matched, whole)
+              : unfold(child, matched));
     }
     children.addAll(deleted);
     children.addAll(edits);
@@ -243,9 +248,9 @@ public final class InPosition {
 
   /**
    * Replaces any {@link RowFolds#FOLD} elements in {@code shown} with their rows from {@code
-   * later}. A reference in those rows to one of the footnotes {@code inserted} is marked inserted.
+   * later}.
    */
-  private static Element unfold(Element later, Element shown, Set<String> inserted) {
+  private static Element unfold(Element later, Element shown) {
     if (!hasFold(shown)) {
       return shown;
     }
@@ -260,11 +265,11 @@ public final class InPosition {
         int count = Integer.parseInt(Objects.requireNonNull(child.attribute("rows")));
         for (int i = 0; i < count; i++) {
           var row = original.next();
-          children.add(inserted.isEmpty() ? row : Edits.referring(row, inserted));
+          children.add(row);
         }
         continue;
       }
-      children.add(unfold(original.next(), child, inserted));
+      children.add(unfold(original.next(), child));
     }
     return Differ.copy(shown, children);
   }

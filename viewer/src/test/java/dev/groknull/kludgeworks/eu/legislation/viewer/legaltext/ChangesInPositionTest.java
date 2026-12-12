@@ -10,18 +10,23 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Stan
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.RowFolds;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jsoup.Jsoup;
@@ -39,10 +44,11 @@ class ChangesInPositionTest {
   @ParameterizedTest
   @ValueSource(strings = {"02015R1998-20260101", "02015R1998-20160229"})
   void rendersEachDifferenceInPlace(String from) {
+    var earlier = LegalTexts.stored(from);
     var later = LegalTexts.stored(LATER);
-    var differences = Differ.differences(LegalTexts.stored(from), later).differences();
+    var differences = Differ.differences(earlier, later).differences();
     long start = System.nanoTime();
-    var tree = ChangesInPosition.of(later, differences);
+    var tree = ChangesInPosition.of(earlier, later, differences);
     long built = System.nanoTime();
     var signs = new ArrayList<Integer>();
     var html = LegalTextFixtures.changesInPosition(tree, signs);
@@ -64,7 +70,7 @@ class ChangesInPositionTest {
 
     assertThat(serverHtml).isEqualTo(html);
     var kept = differences.stream().map(Difference::kept).toList();
-    assertThat(ChangesInPosition.of(later, kept)).isEqualTo(tree);
+    assertThat(ChangesInPosition.of(earlier, later, kept)).isEqualTo(tree);
 
     var numbers = IntStream.rangeClosed(1, differences.size()).boxed().toList();
     var markers = elements(tree).filter(element -> element.attribute("change") != null).toList();
@@ -105,9 +111,9 @@ class ChangesInPositionTest {
   @Test
   void placesRealDeletionsBeforeAndAfterTheirAnchors() {
     var later = LegalTexts.stored(LATER);
-    var differences =
-        Differ.differences(LegalTexts.stored("02015R1998-20160229"), later).differences();
-    var tree = ChangesInPosition.of(later, differences);
+    var earlier = LegalTexts.stored("02015R1998-20160229");
+    var differences = Differ.differences(earlier, later).differences();
+    var tree = ChangesInPosition.of(earlier, later, differences);
     var before = deleted(differences, "anx/pnt_6.3.2.6/pnt_e/idt_1");
     var after = deleted(differences, "anx/pnt_9.1.3.6");
 
@@ -155,20 +161,15 @@ class ChangesInPositionTest {
                 .filter(child -> !child.name().equals("list") && !child.name().equals("occurrence"))
                 .toList(),
             withChildren.text());
-    var emptiedDiffs =
-        Differ.differences(
-                new Element(later.name(), later.attributes(), List.of(withChildren), ""),
-                new Element(later.name(), later.attributes(), List.of(withoutChildren), ""))
-            .differences();
+    var emptiedFrom = new Element(later.name(), later.attributes(), List.of(withChildren), "");
+    var emptiedTo = new Element(later.name(), later.attributes(), List.of(withoutChildren), "");
+    var emptiedDiffs = Differ.differences(emptiedFrom, emptiedTo).differences();
     var emptiedDeletions = emptiedDiffs.stream().filter(d -> d.kind() == Kind.DELETED).toList();
     assertThat(emptiedDeletions)
         .isNotEmpty()
         .allSatisfy(d ->
             assertThat(d.where().stands()).isEqualTo(new Standing("anx/pnt_6.3.2.6/pnt_e", true)));
-    var emptiedTree =
-        ChangesInPosition.of(
-            new Element(later.name(), later.attributes(), List.of(withoutChildren), ""),
-            emptiedDiffs);
+    var emptiedTree = ChangesInPosition.of(emptiedFrom, emptiedTo, emptiedDiffs);
     var placedParent = liveOccurrence(emptiedTree, "anx/pnt_6.3.2.6/pnt_e");
     for (var d : emptiedDeletions) {
       assertThat(elements(placedParent)).contains(marked(emptiedTree, emptiedDiffs, d));
@@ -196,7 +197,7 @@ class ChangesInPositionTest {
     assertThat(differences).hasSize(1);
     var difference = differences.getFirst();
     assertThat(difference.where().stands()).isNull();
-    var tree = ChangesInPosition.of(to, differences);
+    var tree = ChangesInPosition.of(from, to, differences);
     assertThat(tree.children()).containsExactly(preface, marked(tree, differences, difference));
   }
 
@@ -209,8 +210,8 @@ class ChangesInPositionTest {
     assertThat(kept)
         .anyMatch(d -> elements(d.shown()).anyMatch(e -> e.name().equals(RowFolds.FOLD)));
 
-    var tree = ChangesInPosition.of(later, differences);
-    assertThat(ChangesInPosition.of(later, kept)).isEqualTo(tree);
+    var tree = ChangesInPosition.of(earlier, later, differences);
+    assertThat(ChangesInPosition.of(earlier, later, kept)).isEqualTo(tree);
 
     var signs = new ArrayList<Integer>();
     var html =
@@ -251,8 +252,8 @@ class ChangesInPositionTest {
     var kept = differences.stream().map(Difference::kept).toList();
     assertThat(kept).anyMatch(d -> d.annexInserted() && d.whole() != null);
 
-    var tree = ChangesInPosition.of(later, differences);
-    assertThat(ChangesInPosition.of(later, kept)).isEqualTo(tree);
+    var tree = ChangesInPosition.of(earlier, later, differences);
+    assertThat(ChangesInPosition.of(earlier, later, kept)).isEqualTo(tree);
     assertThat(laterIds(tree)).containsExactlyElementsOf(laterIds(later));
   }
 
@@ -282,7 +283,7 @@ class ChangesInPositionTest {
     assertThat(differences)
         .noneMatch(difference ->
             difference.eId().equals(moved.eId()) && difference.kind() == Kind.INSERTED);
-    var tree = ChangesInPosition.of(later, differences);
+    var tree = ChangesInPosition.of(earlier, later, differences);
     assertThat(elements(liveOccurrence(tree, Objects.requireNonNull(moved.parent()))))
         .contains(liveOccurrence(tree, moved.eId()));
 
@@ -346,7 +347,7 @@ class ChangesInPositionTest {
             "");
 
     var differences = Differ.differences(from, to).differences();
-    var tree = ChangesInPosition.of(to, differences);
+    var tree = ChangesInPosition.of(from, to, differences);
     var signs = new ArrayList<Integer>();
     var html =
         Jsoup.parseBodyFragment(
@@ -370,12 +371,13 @@ class ChangesInPositionTest {
   @ParameterizedTest(name = "{0} -> {1}")
   @MethodSource("consecutiveSamples")
   void keptDifferencesGiveTheTreeOfTheFullDifferences(String from, String to) {
+    var earlier = LegalTexts.stored(from);
     var later = LegalTexts.stored(to);
-    var differences = Differ.differences(LegalTexts.stored(from), later).differences();
+    var differences = differences(from, to);
     var kept = differences.stream().map(Difference::kept).toList();
 
-    assertThat(ChangesInPosition.of(later, kept))
-        .isEqualTo(ChangesInPosition.of(later, differences));
+    assertThat(ChangesInPosition.of(earlier, later, kept))
+        .isEqualTo(ChangesInPosition.of(earlier, later, differences));
   }
 
   /** The pairs of consecutive sample texts of each act that has more than one. */
@@ -396,29 +398,220 @@ class ChangesInPositionTest {
   }
 
   /**
-   * Point 2.4.1 of Annex I of 692/2008 has a table with folded rows. The rows that a fold put back
-   * refer to footnotes that the change inserted, and the references are marked inserted.
+   * Point 2.4.1 of Annex I of 692/2008 has a table with folded rows. From 4 February 2015 to 1
+   * January 2016, the table got the new footnote note_14. The footnotes note_9 to note_13 have the
+   * same eId and words in the two texts, for example note_11: "Test on petrol only before the dates
+   * set out in Article 10(6) of Regulation (EC) No 715/2007. …". The comparison shows the footnotes
+   * of the table as an earlier piece and a later piece, but only note_14 is inserted. A reference
+   * is inserted only in inserted words, for example the reference to note_14 after the new row
+   * "Particulate number, RDE (Type 1A test)".
    */
   @Test
-  void marksReferencesToInsertedFootnotesInTheRowsOfAFold() {
+  void marksOnlyTheNewFootnoteOfAChangedTableAndItsReferences() {
     var later = LegalTexts.stored("02008R0692-20160101");
-    var differences =
-        Differ.differences(LegalTexts.stored("02008R0692-20150204"), later).differences();
+    var earlier = LegalTexts.stored("02008R0692-20150204");
+    var differences = Differ.differences(earlier, later).differences();
     var kept = differences.stream().map(Difference::kept).toList();
     assertThat(kept.get(6).eId()).isEqualTo("anx/anx_I/pnt_2.4.1");
     assertThat(elements(kept.get(6).shown())).anyMatch(e -> e.name().equals(RowFolds.FOLD));
+    var tree = ChangesInPosition.of(earlier, later, kept);
+    var html =
+        Jsoup.parseBodyFragment(LegalTextFixtures.changesInPosition(tree, new ArrayList<>()));
+    var plain = Jsoup.parseBodyFragment(LegalTextFixtures.legalText(later));
 
-    var point = liveOccurrence(ChangesInPosition.of(later, kept), "anx/anx_I/pnt_2.4.1");
-    var references =
-        elements(point)
-            .filter(element -> element.name().equals("footnoteRef"))
-            .filter(element ->
-                Set.of("#note_10", "#note_11", "#note_13").contains(element.attribute("href")))
-            .toList();
-    assertThat(references)
-        .extracting(element -> element.attribute("href"))
-        .contains("#note_10", "#note_11", "#note_13");
-    assertThat(references).allMatch(element -> "ins".equals(element.attribute("diff")));
+    var point = documentOccurrence(html, "anx/anx_I/pnt_2.4.1");
+    assertThat(point.select(".footnote").eachAttr("id"))
+        .containsExactly("note_9", "note_10", "note_11", "note_12", "note_13", "note_14");
+    assertThat(point.select(".footnote.footnote-ins").eachAttr("id")).containsExactly("note_14");
+    assertThat(point.select(".footnote ins.diff, .footnote del.diff").eachText())
+        .containsExactly(footnoteWords(documentOccurrence(plain, "note_14")));
+    assertThat(html.select("[id^=note-change-]")).isEmpty();
+    for (var note : point.select(".footnote")) {
+      assertThat(footnotes(html, footnoteWords(note))).hasSize(1);
+    }
+    var references = point.select(".footnote-ref");
+    assertThat(references.eachAttr("href"))
+        .containsOnly(
+            // note_8, "Specific test procedures for hydrogen …", is at the end of the text.
+            "#note_8", "#note_9", "#note_10", "#note_11", "#note_12", "#note_13", "#note_14");
+    assertThat(references.select(".footnote-ins").eachAttr("href"))
+        .containsExactly("#note_12", "#note_14");
+    // The words before each inserted reference are inserted.
+    assertThat(references.select(".footnote-ins"))
+        .allMatch(reference ->
+            reference.previousElementSibling() != null
+                && reference.previousElementSibling().is("ins.diff"));
+  }
+
+  /**
+   * Of 19 June 2011, point 2.1 of the addendum in Appendix 4 to Annex I of 692/2008 refers to two
+   * footnotes that say "Delete where not applicable …": note_33 and note_40. Of 31 July 2008, the
+   * point referred to these words also, so its references to them have no mark.
+   */
+  @Test
+  void keepsNoMarkOnAReferenceToWordsThatTheProvisionReferredToBefore() {
+    var later = LegalTexts.stored("02008R0692-20110619");
+    var earlier = LegalTexts.stored("02008R0692-20080731");
+    var tree =
+        ChangesInPosition.of(earlier, later, Differ.differences(earlier, later).differences());
+    var html =
+        Jsoup.parseBodyFragment(LegalTextFixtures.changesInPosition(tree, new ArrayList<>()));
+
+    var point =
+        documentOccurrence(
+            html,
+            "anx/anx_I/app_4/anx_Addendum-to-EC-type-approval-certificate-No/pnt_2/pnt_2.1/level_1");
+    assertThat(point.hasClass("change-changed")).isTrue();
+    assertThat(footnoteWords(documentOccurrence(html, "note_40")))
+        .isEqualTo(footnoteWords(documentOccurrence(html, "note_33")))
+        .startsWith("Delete where not applicable");
+    assertThat(point.select(".footnote-ref[href=#note_33], .footnote-ref[href=#note_40]"))
+        .extracting(reference -> reference.attr("href"))
+        .contains("#note_33", "#note_40");
+    assertThat(point.select(".footnote-ref[href=#note_33], .footnote-ref[href=#note_40]"))
+        .noneMatch(reference -> reference.hasClass("footnote-ins"));
+  }
+
+  /**
+   * A footnote that the earlier text has, with the same words, has no mark, also when a provision
+   * that an act inserted refers to it. Each shows one time.
+   */
+  @ParameterizedTest(name = "{0} -> {1}: {2}")
+  @CsvSource({
+    // "OJ L 171, 29.6.2007, p. 1.": the citation pbl_1/cit_2 refers to it in the two texts.
+    "02008R0692-20130701, 02008R0692-20150204, note_1,"
+        + " anx/anx_I/app_4/anx_Addendum-to-EC-type-approval-certificate-No/pnt_4.2.11",
+    // "Delete where not applicable …": about 60 provisions that did not change refer to it.
+    "02008R0692-20120604, 02008R0692-20120802, note_14,"
+        + " anx/anx_I/app_3/pnt_3/pnt_3.2/pnt_3.2.2/pnt_3.2.2.1",
+    // A provision moved: deleted where it was and inserted where the later text has it.
+    "02008R0692-20080731, 02008R0692-20110619, note_31,"
+        + " anx/anx_I/app_4/level_SECTION-I/pnt_0.3/level_1"
+  })
+  void showsAFootnoteThatTheEarlierTextHasWithoutAMark(
+      String from, String to, String note, String inserted) {
+    var later = LegalTexts.stored(to);
+    var earlier = LegalTexts.stored(from);
+    var tree =
+        ChangesInPosition.of(earlier, later, Differ.differences(earlier, later).differences());
+    var html =
+        Jsoup.parseBodyFragment(LegalTextFixtures.changesInPosition(tree, new ArrayList<>()));
+    var plain = Jsoup.parseBodyFragment(LegalTextFixtures.legalText(later));
+
+    var shown = documentOccurrence(html, note);
+    var words = footnoteWords(shown);
+    assertThat(footnotes(Jsoup.parseBodyFragment(LegalTextFixtures.legalText(earlier)), words))
+        .isNotEmpty();
+    assertThat(shown.hasClass("footnote-ins")).isFalse();
+    assertThat(shown.select("ins.diff, del.diff")).isEmpty();
+    assertThat(footnotes(html, words)).hasSize(footnotes(plain, words).size());
+    var provision = documentOccurrence(html, inserted);
+    assertThat(provision.hasClass("change-inserted")).isTrue();
+    assertThat(provision.select(".footnote-ref[href=#" + note + "]"))
+        .isNotEmpty()
+        .allMatch(reference -> reference.hasClass("footnote-ins"));
+  }
+
+  /**
+   * From 31 December 2021 to 1 January 2026, 2015/1998 deleted provisions that refer to the
+   * footnote "Regulation (EC) No 300/2008 …". The later text has seven footnotes with these words,
+   * and the text with the changes shows them seven times: the removed references go to a footnote
+   * of the later text.
+   */
+  @Test
+  void sendsARemovedReferenceToTheFootnoteOfTheLaterTextWithTheSameWords() {
+    var later = LegalTexts.stored("02015R1998-20260101");
+    var earlier = LegalTexts.stored("02015R1998-20211231");
+    var tree =
+        ChangesInPosition.of(earlier, later, Differ.differences(earlier, later).differences());
+    var html =
+        Jsoup.parseBodyFragment(LegalTextFixtures.changesInPosition(tree, new ArrayList<>()));
+    var plain = Jsoup.parseBodyFragment(LegalTextFixtures.legalText(later));
+    var words =
+        footnoteWords(
+            plain.select(".footnote").stream()
+                .filter(footnote ->
+                    footnoteWords(footnote).startsWith("Regulation (EC) No 300/2008 of the"))
+                .findFirst()
+                .orElseThrow());
+
+    assertThat(footnotes(plain, words)).hasSize(7);
+    assertThat(footnotes(html, words)).hasSize(7);
+    assertThat(html.select("[id^=note-change-]")).isEmpty();
+    var removed = html.select(".change-deleted .footnote-ref");
+    assertThat(removed).isNotEmpty();
+    assertThat(removed)
+        .allSatisfy(reference -> {
+          var note = html.getElementById(reference.attr("href").substring(1));
+          assertThat(note).isNotNull();
+          assertThat(note.hasClass("footnote")).isTrue();
+        });
+    assertThat(removed)
+        .anySatisfy(reference ->
+            assertThat(footnoteWords(documentOccurrence(html, reference.attr("href").substring(1))))
+                .isEqualTo(words));
+  }
+
+  /**
+   * For each pair of consecutive sample texts and two long pairs, the footnotes of the text with
+   * the changes:
+   *
+   * <ul>
+   *   <li>Each footnote of the later text shows as many times as in the later text. Only a removed
+   *       footnote whose words the later text does not have shows in addition, with its change.
+   *   <li>A footnote is inserted only if the earlier text has no footnote with the same words. A
+   *       footnote of the later text that the earlier text has no footnote with the same words for
+   *       is inserted or shows the edits of its words.
+   *   <li>Each reference goes to one element.
+   * </ul>
+   */
+  @ParameterizedTest(name = "{0} -> {1}")
+  @MethodSource("consecutiveAndLongPairs")
+  void showsEachFootnoteAsTheLaterTextHasItWithTheMarkOfTheFootnote(String from, String to) {
+    var earlier = LegalTexts.stored(from);
+    var later = LegalTexts.stored(to);
+    var tree = ChangesInPosition.of(earlier, later, differences(from, to));
+    var html =
+        Jsoup.parseBodyFragment(LegalTextFixtures.changesInPosition(tree, new ArrayList<>()));
+    var plain = Jsoup.parseBodyFragment(LegalTextFixtures.legalText(later));
+
+    var laterWords = wordCounts(plain.select(".footnote"));
+    assertThat(wordCounts(html.select(".footnote:not([id^=note-change-])"))).isEqualTo(laterWords);
+    assertThat(html.select(".footnote[id^=note-change-]"))
+        .allSatisfy(copy -> {
+          assertThat(laterWords).doesNotContainKey(removedWords(copy));
+          assertThat(html.select(".footnote-ref[href=#" + copy.id() + "]")).isNotEmpty();
+        });
+
+    var earlierWords = new HashSet<String>();
+    footnotesOf(earlier).values().forEach(note -> earlierWords.add(Wording.key(note)));
+    footnotesOf(later)
+        .forEach((eId, note) -> {
+          var shown = documentOccurrence(html, eId);
+          boolean inserted = shown.hasClass("footnote-ins");
+          boolean edited = !shown.select("ins.diff, del.diff").isEmpty();
+          boolean had = earlierWords.contains(Wording.key(note));
+          assertThat(inserted && had)
+              .as("%s is inserted, but the earlier text has it", eId)
+              .isFalse();
+          assertThat(had || inserted || edited).as("%s is new, but has no mark", eId).isTrue();
+        });
+
+    assertThat(html.select(".footnote-ref"))
+        .allSatisfy(reference -> {
+          var href = reference.attr("href");
+          assertThat(href).startsWith("#");
+          assertThat(html.getElementsByAttributeValue("id", href.substring(1))).hasSize(1);
+        });
+  }
+
+  /** The pairs of consecutive sample texts, and two pairs of texts that are far apart. */
+  static Stream<Arguments> consecutiveAndLongPairs() {
+    return Stream.concat(
+        consecutiveSamples(),
+        Stream.of(
+            Arguments.of("02008R0767-20100405", "02008R0767-20260612"),
+            Arguments.of("02015R1998-20160229", "02015R1998-20261001")));
   }
 
   /**
@@ -433,9 +626,10 @@ class ChangesInPositionTest {
   })
   void showsAFootnoteOfTheLaterTextOneTimeWhereTheLaterTextHasIt(
       String from, String to, String provision, String note, String mark, int times) {
+    var earlier = LegalTexts.stored(from);
     var later = LegalTexts.stored(to);
-    var differences = Differ.differences(LegalTexts.stored(from), later).differences();
-    var tree = ChangesInPosition.of(later, differences);
+    var differences = Differ.differences(earlier, later).differences();
+    var tree = ChangesInPosition.of(earlier, later, differences);
     var html =
         Jsoup.parseBodyFragment(LegalTextFixtures.changesInPosition(tree, new ArrayList<>()));
 
@@ -468,18 +662,79 @@ class ChangesInPositionTest {
   @Test
   void showsAProvisionDeletedInsideAChangedOneRemoved() {
     var later = LegalTexts.stored("02015R1998-20170607");
-    var differences =
-        Differ.differences(LegalTexts.stored("02015R1998-20160229"), later).differences();
+    var earlier = LegalTexts.stored("02015R1998-20160229");
+    var differences = Differ.differences(earlier, later).differences();
     var html =
         Jsoup.parseBodyFragment(
             LegalTextFixtures.changesInPosition(
-                ChangesInPosition.of(later, differences), new ArrayList<>()));
+                ChangesInPosition.of(earlier, later, differences), new ArrayList<>()));
 
     var point = documentOccurrence(html, "anx/pnt_6.3.2.6/pnt_e");
     assertThat(point.hasClass("change-changed")).isTrue();
     var removed = point.select(".occurrence.removed");
     assertThat(removed).isNotEmpty();
     assertThat(removed).allMatch(occurrence -> occurrence.select("del.diff").hasText());
+  }
+
+  /**
+   * The differences of each pair, computed one time for the tests that go through all the pairs.
+   */
+  private static final Map<String, List<Difference>> DIFFERENCES = new ConcurrentHashMap<>();
+
+  private static List<Difference> differences(String from, String to) {
+    return DIFFERENCES.computeIfAbsent(
+        from + " " + to,
+        _ -> Differ.differences(LegalTexts.stored(from), LegalTexts.stored(to)).differences());
+  }
+
+  /** Returns what a footnote of a page says, without its marker and without removed words. */
+  private static String footnoteWords(org.jsoup.nodes.Element footnote) {
+    return words(footnote, "del");
+  }
+
+  /** Returns what a removed footnote of a page said, without its marker. */
+  private static String removedWords(org.jsoup.nodes.Element footnote) {
+    return words(footnote, "ins");
+  }
+
+  private static String words(org.jsoup.nodes.Element footnote, String without) {
+    var words = footnote.clone();
+    words.select(".footnote-marker, " + without).remove();
+    return words.text().strip();
+  }
+
+  /** Returns the footnotes of {@code document} that say {@code words}. */
+  private static List<org.jsoup.nodes.Element> footnotes(Document document, String words) {
+    return document.select(".footnote").stream()
+        .filter(footnote -> footnoteWords(footnote).equals(words))
+        .toList();
+  }
+
+  private static Map<String, Long> wordCounts(List<org.jsoup.nodes.Element> footnotes) {
+    return footnotes.stream()
+        .collect(
+            Collectors.groupingBy(
+                ChangesInPositionTest::footnoteWords, TreeMap::new, Collectors.counting()));
+  }
+
+  /** Returns the footnotes of {@code text} by eId, without those of a kept deletion. */
+  private static Map<String, Element> footnotesOf(Element text) {
+    var found = new LinkedHashMap<String, Element>();
+    elementsOutsideKeptDeletions(text)
+        .filter(element -> element.name().equals("footnotes"))
+        .flatMap(footnotes -> footnotes.children().stream())
+        .filter(note -> note.name().equals("footnote") && note.attribute("eId") != null)
+        .forEach(note -> found.putIfAbsent(note.attribute("eId"), note));
+    return found;
+  }
+
+  private static Stream<Element> elementsOutsideKeptDeletions(Element element) {
+    if (element.name().equals("deleted")) {
+      return Stream.empty();
+    }
+    return Stream.concat(
+        Stream.of(element),
+        element.children().stream().flatMap(ChangesInPositionTest::elementsOutsideKeptDeletions));
   }
 
   private static int indexOf(List<Element> all, Element element) {

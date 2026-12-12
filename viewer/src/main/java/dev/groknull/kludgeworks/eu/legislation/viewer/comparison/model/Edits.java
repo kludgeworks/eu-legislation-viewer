@@ -200,45 +200,79 @@ final class Edits {
   }
 
   /**
-   * Returns {@code element} with each reference to an inserted footnote of it set {@link #ONLY}. A
-   * block that changed can refer to a footnote that only the later text has. The reference is then
-   * only in the later text also.
+   * Returns {@code element} with each reference to a footnote that its occurrence did not refer to
+   * before set {@link #ONLY}. The footnote comparison of an occurrence ({@link
+   * ChangeFootnotes#COPIED}) shows such a footnote inserted. The reference is then only in the
+   * later text also, although the words around it can be the same. For example, point 4.3.5.1 of
+   * Annex I of 692/2008 of 1 July 2013 refers to the new footnote "OJ L 194, 26.7.2011, p. 19."
+   * after words that did not change.
+   *
+   * <p>A reference to a footnote that its occurrence referred to before keeps no mark. The
+   * footnotes of a table are compared as pieces of the table, and a footnote that a piece shows
+   * inserted is not a footnote that the occurrence did not refer to. An occurrence in {@code
+   * element} has the footnote comparison of its own. An occurrence in a cell of a table is part of
+   * the block of the occurrence that holds the table, so it has the footnote comparison of that
+   * occurrence.
    */
   static Element referring(Element element) {
-    var inserted = insertedFootnotes(element);
-    return inserted.isEmpty() ? element : referring(element, inserted);
+    return referring(element, Set.of(), false);
   }
 
-  /** Returns the links ({@code #eId}) to the inserted footnotes in {@code element}. */
-  static Set<String> insertedFootnotes(Element element) {
-    var inserted = new HashSet<String>();
-    insertedFootnotes(element, inserted);
-    return inserted;
-  }
-
-  private static void insertedFootnotes(Element element, Set<String> found) {
-    if (element.name().equals("footnote")) {
-      var eId = element.attribute("eId");
-      if (eId != null && "ins".equals(element.attribute(ONLY))) {
-        found.add("#" + eId);
-      }
-      return;
-    }
-    element.children().forEach(child -> insertedFootnotes(child, found));
-  }
-
-  /**
-   * Returns {@code element} with each reference in it to one of the footnotes {@code inserted} set
-   * {@link #ONLY}.
-   */
-  static Element referring(Element element, Set<String> inserted) {
+  private static Element referring(Element element, Set<String> enclosing, boolean inTable) {
     if (element.name().equals("footnoteRef")) {
-      return element.attribute(ONLY) == null && inserted.contains(element.attribute("href"))
+      return element.attribute(ONLY) == null && enclosing.contains(element.attribute("href"))
           ? only(element, "ins")
           : element;
     }
-    return Differ.copy(
-        element, element.children().stream().map(child -> referring(child, inserted)).toList());
+    if (element.name().equals("footnotes") || element.name().equals("deleted")) {
+      return element;
+    }
+    var inserted =
+        Occurrences.eId(element) == null || inTable ? enclosing : insertedFootnotes(element);
+    var table = inTable || Occurrences.block(element);
+    @Nullable List<Element> children = null;
+    for (int i = 0; i < element.children().size(); i++) {
+      var child = element.children().get(i);
+      var referred = referring(child, inserted, table);
+      if (children == null && !referred.equals(child)) {
+        children = new ArrayList<>(element.children());
+      }
+      if (children != null) {
+        children.set(i, referred);
+      }
+    }
+    return children == null ? element : Differ.copy(element, children);
+  }
+
+  /**
+   * Returns the links ({@code #eId}) to the footnotes that the footnote comparison of the
+   * occurrence {@code occurrence} shows inserted. A footnote with the same words as a footnote that
+   * the comparison does not show inserted is not one of them: the occurrence referred to these
+   * words before. For example, point 2.1 of the addendum in Appendix 4 to Annex I of 692/2008 of 19
+   * June 2011 refers to two footnotes that say "Delete where not applicable …". The comparison with
+   * 31 July 2008 shows one of them inserted, but the point referred to these words before.
+   */
+  private static Set<String> insertedFootnotes(Element occurrence) {
+    var inserted = new HashMap<String, String>();
+    var before = new HashSet<String>();
+    for (var child : occurrence.children()) {
+      if (child.attribute(ChangeFootnotes.COPIED) == null) {
+        continue;
+      }
+      for (var footnote : child.children()) {
+        var eId = footnote.attribute("eId");
+        if (!footnote.name().equals("footnote") || eId == null) {
+          continue;
+        }
+        if ("ins".equals(footnote.attribute(ONLY))) {
+          inserted.put("#" + eId, Wording.key(footnote));
+        } else {
+          before.add(Wording.key(footnote));
+        }
+      }
+    }
+    inserted.values().removeAll(before);
+    return inserted.keySet();
   }
 
   /**
