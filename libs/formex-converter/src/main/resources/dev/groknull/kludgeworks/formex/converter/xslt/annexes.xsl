@@ -413,8 +413,10 @@
        against a level at its own place: that level took its number (point 6.1.3, deleted, and the
        point 6.1.3 inserted after it, are one eId). A deleted placeholder at a different place is a
        different provision and keeps its label: chapters 5 and 6 of the deleted annex of Regulation
-       2676/90 each have a point 3.2.2. It holds it against the levels of its own annex only: the
-       annexes have eIds of their own -->
+       2676/90 each have a point 3.2.2. It holds it against the levels of its own annex only: a
+       deleted Section 5 in Annex IV of Regulation 965/2012 does not change the eId of Section 5 in
+       Annex VII. A deleted annex and the annex that replaced it are two annexes with one eId, so
+       their levels with the same number are one eId (the two Annex VI of Regulation 267/2012) -->
   <xsl:function name="f:holds-label" as="xs:boolean">
     <xsl:param name="level" as="element(GR.SEQ)"/>
     <xsl:param name="against" as="element(GR.SEQ)"/>
