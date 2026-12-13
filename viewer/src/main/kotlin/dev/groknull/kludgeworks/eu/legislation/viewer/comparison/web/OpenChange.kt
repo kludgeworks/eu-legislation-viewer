@@ -44,7 +44,7 @@ internal fun OpenChange(detail: ActDetail.Wording) {
                 if (before == null) {
                     P { Say("act.change.no.text") }
                 } else {
-                    LegalExcerpt(before, detail.beforeImages)
+                    Excerpt(detail) { LegalExcerpt(before, detail.beforeImages) }
                 }
             }
             Div({ classes("wording-side") }) {
@@ -53,7 +53,7 @@ internal fun OpenChange(detail: ActDetail.Wording) {
                 if (after == null) {
                     P { Say("act.change.no.text") }
                 } else {
-                    LegalExcerpt(after, detail.afterImages)
+                    Excerpt(detail) { LegalExcerpt(after, detail.afterImages) }
                 }
             }
         }
@@ -72,6 +72,19 @@ internal fun OpenChange(detail: ActDetail.Wording) {
             CloseDetail(detail.address)
         }
     }
+}
+
+/** Marks the words of the act with the language of the act: the slot around them has the language of the viewer. */
+@Composable
+private fun Excerpt(
+    detail: ActDetail.Wording,
+    content: @Composable () -> Unit,
+) {
+    val language =
+        detail.address.page
+            .language()
+            .iso()
+    Div({ lang(language) }) { content() }
 }
 
 @Composable

@@ -1,11 +1,31 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { start } from "../../main/resources/static/js/act-steps.js";
 
-/** Writes a line with three changes that count and one that does not, in the order of the text. */
-const page = () => {
+/** @param {string} selector */
+const element = (selector) => {
+  const found = document.querySelector(selector);
+  if (!(found instanceof HTMLElement)) throw new Error(`No ${selector}`);
+  return found;
+};
+
+const status = () => element("[data-step-at]");
+const previous = () => element("[data-step-previous]");
+const next = () => element("[data-step-next]");
+const sign = (/** @type {number} */ step) => element(`[data-step="${step}"]`);
+
+let offset = 0;
+
+/** @param {number} top */
+const scrollTo = async (top) => {
+  offset = top;
+  window.dispatchEvent(new Event("scroll"));
+  await new Promise((done) => requestAnimationFrame(() => done(null)));
+};
+
+beforeEach(() => {
   document.head.innerHTML = `<meta name="words:act.step" content="Change {step} of {count}">`;
   document.body.innerHTML = `
     <p class="which">
@@ -20,57 +40,76 @@ const page = () => {
     <div id="change-2"><a class="act-sign" data-step="1" href="#">2026/449</a></div>
     <div id="change-3"><a class="act-sign" data-step="2" href="#">2026/449</a></div>
     <div id="change-4"><a class="act-sign" data-step="3" href="#">2026/449</a></div>`;
-};
-
-/** @param {string} selector */
-const element = (selector) => {
-  const found = document.querySelector(selector);
-  if (!(found instanceof HTMLElement)) throw new Error(`No ${selector}`);
-  return found;
-};
-
-beforeEach(page);
-
-test("makes the number the step at the first change", () => {
-  start(document);
-  expect(element(".count").hidden).toBe(true);
-  expect(element("[data-step-at]").hidden).toBe(false);
-  expect(element("[data-step-at]").textContent).toBe("Change 1 of 3");
-  expect(element("[data-step-previous]").hidden).toBe(false);
-  expect(element("[data-step-previous]")).toHaveProperty("disabled", true);
-  expect(element("[data-step-next]")).toHaveProperty("disabled", false);
+  offset = 0;
+  Object.defineProperty(window, "scrollY", { configurable: true, get: () => offset });
+  Object.defineProperty(document, "scrollingElement", {
+    configurable: true,
+    value: { scrollHeight: 1600, clientHeight: 600 },
+  });
+  vi.spyOn(window, "scrollBy").mockImplementation((/** @type {ScrollToOptions | number} */ options, y) => {
+    offset += typeof options === "number" ? y : (options.top ?? 0);
+  });
+  element(".which").getBoundingClientRect = () => new DOMRect(0, Math.max(100 - offset, 0), 400, 40);
+  for (const step of [1, 2, 3]) {
+    sign(step).getBoundingClientRect = () => new DOMRect(0, 100 + 200 * step - offset, 40, 20);
+  }
 });
 
-/** Waits for the focus, which moves after the event of the button. */
-const focused = () => new Promise((done) => setTimeout(done));
-
-test("steps through the changes that count, with the focus and the mark, to the last", async () => {
+test("shows the number of changes before reaching the first", () => {
   start(document);
-  element("[data-step-next]").click();
-  await focused();
-  expect(document.activeElement).toBe(element("#change-3 a"));
-  expect(element("#change-3 a").getAttribute("aria-current")).toBe("step");
-  expect(element("[data-step-at]").textContent).toBe("Change 2 of 3");
-  expect(element("[data-step-previous]")).toHaveProperty("disabled", false);
+  expect(element(".count").hidden).toBe(true);
+  expect(status().hidden).toBe(false);
+  expect(status().textContent).toBe("3 changes");
+  expect(previous().hidden).toBe(false);
+  expect(previous().getAttribute("aria-disabled")).toBe("true");
+  expect(next().getAttribute("aria-disabled")).toBe("false");
+  expect(document.querySelector(".act-sign[aria-current]")).toBeNull();
+});
 
-  element("[data-step-next]").click();
-  await focused();
-  expect(document.activeElement).toBe(element("#change-4 a"));
-  expect(element("#change-3 a").hasAttribute("aria-current")).toBe(false);
-  expect(element("[data-step-at]").textContent).toBe("Change 3 of 3");
-  expect(element("[data-step-next]")).toHaveProperty("disabled", true);
+test("steps through the changes that count and leaves focus on the button", () => {
+  start(document);
+  next().focus();
+  next().click();
+  expect(document.activeElement).toBe(next());
+  expect(sign(1).getAttribute("aria-current")).toBe("true");
+  expect(status().textContent).toBe("Change 1 of 3");
+  expect(previous().getAttribute("aria-disabled")).toBe("true");
 
-  element("[data-step-previous]").click();
-  await focused();
-  expect(document.activeElement).toBe(element("#change-3 a"));
-  expect(element("[data-step-at]").textContent).toBe("Change 2 of 3");
+  next().click();
+  expect(sign(1).hasAttribute("aria-current")).toBe(false);
+  expect(sign(2).getAttribute("aria-current")).toBe("true");
+  expect(status().textContent).toBe("Change 2 of 3");
+  expect(previous().getAttribute("aria-disabled")).toBe("false");
+
+  next().click();
+  expect(document.activeElement).toBe(next());
+  expect(status().textContent).toBe("Change 3 of 3");
+  expect(next().getAttribute("aria-disabled")).toBe("true");
+
+  previous().focus();
+  previous().click();
+  expect(document.activeElement).toBe(previous());
+  expect(status().textContent).toBe("Change 2 of 3");
+});
+
+test("follows the reading line from before the first change to below the last", async () => {
+  start(document);
+  await scrollTo(300);
+  expect(status().textContent).toBe("Change 1 of 3");
+  await scrollTo(1000);
+  expect(status().textContent).toBe("Change 3 of 3");
+  expect(next().getAttribute("aria-disabled")).toBe("true");
+  await scrollTo(0);
+  expect(status().textContent).toBe("3 changes");
+  expect(previous().getAttribute("aria-disabled")).toBe("true");
 });
 
 test("starts one time only, also after a swap", () => {
   start(document);
   start(document);
-  element("[data-step-next]").click();
-  expect(element("[data-step-at]").textContent).toBe("Change 2 of 3");
+  next().click();
+  expect(window.scrollBy).toHaveBeenCalledTimes(1);
+  expect(status().textContent).toBe("Change 1 of 3");
 });
 
 test("leaves a line without a step as it is", () => {

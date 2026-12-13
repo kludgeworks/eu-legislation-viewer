@@ -98,8 +98,8 @@
     --control-m: 2.125rem;
     --control-l: 2.375rem;
     --control-xl: 3.25rem;
-    --sticky-top: 2.75rem;
-    --scroll-top: 4rem;
+    --sticky-top: 0px;
+    --scroll-top: var(--sticky-top);
     --tracking-label: 0.06em;
     --weight-normal: 400;
     --weight-medium: 500;
@@ -110,7 +110,6 @@
     --leading-title: 1.25;
     --leading-text: 1.45;
     --layer-raised: 1;
-    --layer-notice: 30;
     --layer-menu: 40;
     --shadow-menu: 0 0.25rem 0.875rem var(--shadow);
   }
@@ -153,7 +152,7 @@
       var(--space-7) max(var(--space-8), env(safe-area-inset-left, 0));
   }
 
-  /* An element that a link scrolls to stops below the notice, not under it. */
+  /* An element that a link scrolls to stops below the line that stays in view. */
   main [id] {
     scroll-margin-block-start: var(--scroll-top);
   }
@@ -174,6 +173,19 @@
     overflow: hidden;
     position: absolute;
     white-space: nowrap;
+  }
+
+  .skip-link {
+    background: var(--surface);
+    inset-block-start: var(--space-4);
+    inset-inline-start: var(--space-8);
+    padding: var(--space-3) var(--space-4);
+    position: fixed;
+    z-index: var(--layer-menu);
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
   }
 
   /* A code or a number in the font with one width, for example a CELEX number. */

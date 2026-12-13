@@ -28,6 +28,15 @@ public fun siteDocument(
     head: @Composable () -> Unit = {},
     bar: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
+): ComposeHtml = siteDocument(frame, SiteTitle(title), head, bar, content)
+
+/** Returns a complete page whose title can be in a different language from the viewer's words. */
+public fun siteDocument(
+    frame: Frame,
+    title: SiteTitle,
+    head: @Composable () -> Unit = {},
+    bar: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
 ): ComposeHtml =
     composeHtmlDocument(hydratable = false) {
         CompositionLocalProvider(LocalWords provides frame.words()) {

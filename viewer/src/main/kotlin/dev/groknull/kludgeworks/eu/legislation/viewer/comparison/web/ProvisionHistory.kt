@@ -21,9 +21,11 @@ internal fun HistoryTag(
     detail: ActDetail?,
 ) {
     val label = said("act.history.open")
+    val language = LocalViewerLanguage.current
     A(address.href(), {
         id(address.opener)
         classes("tag")
+        viewerLanguage(language)
         ariaLabel(label)
         opens(address)
     }) {}

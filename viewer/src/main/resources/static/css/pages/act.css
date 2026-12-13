@@ -7,11 +7,12 @@
 @layer layout {
   @scope (.act-page) {
     :scope {
-      /* The height of the line that says which text this is: one row, or two where the narrow
-       * window wraps it. Each place that a link or a step scrolls to stops below the notice and
-       * this line: the scroll margin of the page (site.css) takes its value from --scroll-top. */
-      --which-size: calc(var(--which-rows, 1) * 2.75rem);
-      --scroll-top: calc(var(--sticky-top) + var(--which-size));
+      /* Allow space for the line when a link scrolls to the text or a rail sticks to the top. */
+      --reading-gap: var(--space-5);
+      --which-size: var(--wrapped-which-size, 2.75rem);
+      --scroll-top: calc(
+        var(--sticky-top) + var(--which-size) + var(--reading-gap)
+      );
 
       color: var(--ink2);
       padding-block: var(--space-4) var(--space-9);
@@ -45,12 +46,12 @@
       margin: 0;
     }
 
-    /* The line stays in view below the notice while the text scrolls. */
+    /* The line stays at the top while the text scrolls. */
     .which {
       background: var(--bg);
       color: var(--ink);
       inset-block-start: var(--sticky-top);
-      margin: 0 0 var(--space-5);
+      margin: 0 0 var(--reading-gap);
       padding-block: var(--space-3);
       position: sticky;
       z-index: var(--layer-raised);
@@ -94,7 +95,7 @@
       padding: var(--space-1) var(--space-3);
     }
 
-    .step-button:disabled {
+    .step-button[aria-disabled="true"] {
       color: var(--disabled);
       cursor: default;
     }
@@ -120,7 +121,6 @@
           var(--measure-text)
         )
         [text-end acts-start] var(--measure-rail) [acts-end];
-      justify-content: center;
     }
 
     .act-text {
@@ -133,17 +133,23 @@
     }
 
     .act-acts {
+      display: flex;
+      flex-direction: column;
       grid-area: acts;
     }
 
-    /* The two rails stay in view beside the text and scroll by themselves. */
+    /* The two rails stay in view beside the text. */
     .act-outline,
     .act-acts {
       align-self: start;
       inset-block-start: var(--scroll-top);
       max-block-size: calc(100dvb - var(--scroll-top) - var(--space-6));
-      overflow: hidden auto;
       position: sticky;
+    }
+
+    .act-outline,
+    .lines {
+      overflow: hidden auto;
 
       @supports (overscroll-behavior: contain) {
         overscroll-behavior: contain;
@@ -197,7 +203,12 @@
       gap: var(--space-4);
       list-style-type: "";
       margin: 0 0 var(--space-6);
+      max-block-size: 50dvb;
       padding: 0;
+    }
+
+    .act-acts > :not(.lines) {
+      flex-shrink: 0;
     }
 
     .number {
@@ -274,7 +285,7 @@
     }
 
     @media (hover: hover) {
-      .step-button:not(:disabled):hover,
+      .step-button[aria-disabled="false"]:hover,
       .compare-button:hover {
         border-color: var(--accent);
         color: var(--accent);
@@ -295,7 +306,7 @@
     /* Too narrow for three columns: the text first, at its full width, the two rails below it. */
     @media (width < 64rem) {
       :scope {
-        --which-rows: 2;
+        --wrapped-which-size: 4.5rem;
       }
 
       .act-columns {
@@ -304,8 +315,11 @@
           "outline"
           "acts";
         grid-template-columns: [text-start] minmax(0, 1fr) [text-end];
-        margin-inline: auto;
-        max-inline-size: var(--measure-text);
+      }
+
+      .act-text {
+        inline-size: min(100%, var(--measure-text));
+        justify-self: center;
       }
 
       .act-outline,
@@ -314,19 +328,52 @@
         overflow: visible;
         position: static;
       }
+
+      .lines {
+        max-block-size: none;
+        overflow: visible;
+      }
     }
   }
 
-  /* The languages of the act, in the site bar (TheAct.kt, Languages). */
+  /* The languages of the act, in the site bar (ActControls.kt). */
   @scope (.act-languages) {
+    :scope {
+      position: relative;
+    }
+
+    .language-summary {
+      cursor: pointer;
+    }
+
     .languages {
-      display: flex;
-      flex-wrap: wrap;
+      background: var(--surface);
+      border: var(--border-thin) solid var(--line);
+      border-radius: var(--radius-s);
+      box-shadow: var(--shadow-menu);
       font-size: var(--text-s);
-      gap: var(--space-2) var(--space-5);
+      inline-size: max-content;
+      inset-inline-end: 0;
       list-style-type: "";
-      margin: 0;
-      padding: 0;
+      margin: var(--space-2) 0 0;
+      max-block-size: 55dvb;
+      overflow: auto;
+      padding: var(--space-2);
+      position: absolute;
+      z-index: var(--layer-menu);
+
+      @supports (overscroll-behavior: contain) {
+        overscroll-behavior: contain;
+      }
+
+      @supports (scrollbar-gutter: stable) {
+        scrollbar-gutter: stable;
+      }
+    }
+
+    .language {
+      display: block;
+      padding: var(--space-1) var(--space-4);
     }
 
     .language[aria-current] {

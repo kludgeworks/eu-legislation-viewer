@@ -2,18 +2,20 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText
-import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalTextWithChanges
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.LocalWords
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaCurrent
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLabel
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.role
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.said
 import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Article
@@ -29,7 +31,20 @@ import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 import org.jetbrains.compose.web.dom.Ul
-import java.util.Locale
+
+private const val TEXT = "act-text"
+private const val OUTLINE = "act-outline"
+private const val ACTS = "act-acts"
+
+/** Writes the links to the reading sections before the site bar. */
+@Composable
+internal fun ActSkipLinks(hasOutline: Boolean) {
+    A(href = "#$TEXT", attrs = { classes("skip-link") }) { Say("act.skip.text") }
+    if (hasOutline) {
+        A(href = "#$OUTLINE", attrs = { classes("skip-link") }) { Say("act.skip.outline") }
+    }
+    A(href = "#$ACTS", attrs = { classes("skip-link") }) { Say("act.skip.acts") }
+}
 
 /**
  * Writes the place The act, in the order of importance of the design: the title with the official
@@ -43,6 +58,7 @@ internal fun TheAct(
     page: ActPage,
     text: ReadyText?,
     detail: ActDetail? = null,
+    textLanguage: String? = null,
 ) {
     val textLabel = said("act.text.label")
     val outlineLabel = said("act.outline.label")
@@ -50,7 +66,12 @@ internal fun TheAct(
     Div({ classes("act-page") }) {
         Header({ classes("act-head") }) {
             Div({ classes("heading") }) {
-                page.title()?.let { title -> H1({ classes("title") }) { Text(title) } }
+                page.title()?.let { title ->
+                    H1({
+                        classes("title")
+                        textLanguage?.let { lang(it) }
+                    }) { Text(title) }
+                }
                 P({ classes("official") }) {
                     Say(
                         Message
@@ -66,14 +87,18 @@ internal fun TheAct(
         WhichText(address, page, text?.text)
         Div({ classes("act-columns") }) {
             Article({
-                classes("act-text")
+                classes(TEXT)
+                id(TEXT)
+                attr("tabindex", "-1")
                 ariaLabel(textLabel)
             }) {
-                TextOrState(address, page, text, detail)
+                TextOrState(address, page, text, detail, textLanguage)
             }
             if (page.outline().isNotEmpty()) {
                 Nav({
-                    classes("act-outline")
+                    classes(OUTLINE)
+                    id(OUTLINE)
+                    attr("tabindex", "-1")
                     ariaLabel(outlineLabel)
                 }) {
                     H2({ classes("label") }) { Say("act.outline.label") }
@@ -81,10 +106,12 @@ internal fun TheAct(
                 }
             }
             Aside({
-                classes("act-acts")
+                classes(ACTS)
+                id(ACTS)
+                attr("tabindex", "-1")
                 ariaLabel(actsLabel)
             }) {
-                AmendingActs(address, page)
+                AmendingActs(address, page, textLanguage)
             }
         }
     }
@@ -102,7 +129,12 @@ private fun WhichText(
     text: ActText?,
 ) {
     val selected = page.selected()
-    P({ classes("which") }) {
+    val label = said("act.which.label")
+    P({
+        classes("which")
+        role("region")
+        ariaLabel(label)
+    }) {
         Span({ classes("selected") }) {
             Say(textOf(selected))
             Applies(selected)
@@ -163,6 +195,7 @@ private fun TextOrState(
     page: ActPage,
     ready: ReadyText?,
     detail: ActDetail?,
+    textLanguage: String?,
 ) {
     when (val texts = page.texts()) {
         is ActPage.Ready -> {
@@ -173,24 +206,29 @@ private fun TextOrState(
                 val withHistory = page.withAHistory().toSet()
                 val counted = text.signs().filter { it.counts() }
                 val nextOf = counted.zipWithNext().associate { (sign, next) -> sign.number() to next }
-                LegalTextWithChanges(
-                    text.element(),
-                    ready.images,
-                    ready.deletedImages,
-                    historyTag = { path ->
-                        val provision = ProvisionId.ofPath(path)
-                        if (provision in withHistory) {
-                            { HistoryTag(ActDetailAddress(address, null, provision, null), detail) }
-                        } else {
-                            null
+                val viewerLanguage = textLanguage?.let { LocalWords.current.language() }
+                Div({ textLanguage?.let { lang(it) } }) {
+                    CompositionLocalProvider(LocalViewerLanguage provides viewerLanguage) {
+                        LegalTextWithChanges(
+                            text.element(),
+                            ready.images,
+                            ready.deletedImages,
+                            historyTag = { path ->
+                                val provision = ProvisionId.ofPath(path)
+                                if (provision in withHistory) {
+                                    { HistoryTag(ActDetailAddress(address, null, provision, null), detail) }
+                                } else {
+                                    null
+                                }
+                            },
+                        ) { number ->
+                            text.sign(number).orElse(null)?.let {
+                                val change = ActDetailAddress(address, it.change().id(), null, null)
+                                ActSign(it, change)
+                                if (it.counts()) NextChange(nextOf[it.number()])
+                                DetailSlot(change, detail)
+                            }
                         }
-                    },
-                ) { number ->
-                    text.sign(number).orElse(null)?.let {
-                        val change = ActDetailAddress(address, it.change().id(), null, null)
-                        ActSign(it, change)
-                        if (it.counts()) NextChange(nextOf[it.number()])
-                        DetailSlot(change, detail)
                     }
                 }
             }
@@ -226,6 +264,7 @@ private fun ActSign(
     sign: ActText.Sign,
     address: ActDetailAddress,
 ) {
+    val language = LocalViewerLanguage.current
     val acts = sign.acts().map { it.cited() }
     val possible = sign.possibleActs().map { it.cited() }
     val label =
@@ -239,6 +278,7 @@ private fun ActSign(
         ariaLabel(label)
         opens(address)
         classes("act-sign")
+        viewerLanguage(language)
         if (!sign.counts()) classes("other")
         sign.step()?.let { attr("data-step", it.toString()) }
     }) {
@@ -299,6 +339,7 @@ private fun Sections(
 private fun AmendingActs(
     address: ActAddress,
     page: ActPage,
+    textLanguage: String?,
 ) {
     H2({ classes("label") }) { Say("act.acts.label") }
     if (page.unamended()) {
@@ -319,7 +360,12 @@ private fun AmendingActs(
                     }) {
                         Span({ classes("number") }) { Text(line.reference().cited()) }
                         Span({ classes("day") }) { Applies(line) }
-                        line.title()?.let { title -> Span({ classes("title") }) { Text(title) } }
+                        line.title()?.let { title ->
+                            Span({
+                                classes("title")
+                                textLanguage?.let { lang(it) }
+                            }) { Text(title) }
+                        }
                     }
                 }
             }
@@ -336,39 +382,6 @@ private fun AmendingActs(
                         page.corrigenda().map { Link.naming(it.eurLex().toString(), it.cited()).toEurLex() },
                     ),
             )
-        }
-    }
-}
-
-/**
- * Writes a link to the same address in each language that the act has, in the order of the
- * protocol. The page gives it to the site bar.
- */
-@Composable
-internal fun Languages(
-    address: ActAddress,
-    languages: Set<Language>,
-) {
-    if (languages.size < 2) return
-    val label = said("act.languages.label")
-    Nav({
-        classes("act-languages")
-        ariaLabel(label)
-    }) {
-        Ul({ classes("languages") }) {
-            for (language in Language.inProtocolOrder().filter { it in languages }) {
-                Li {
-                    A(href = address.`in`(language).href(), attrs = {
-                        classes("language")
-                        attr("lang", language.iso())
-                        attr("hreflang", language.iso())
-                        if (language == address.language()) ariaCurrent("page")
-                    }) {
-                        val locale = Locale.forLanguageTag(language.iso())
-                        Say(Message.of("act.language").with("language", locale).`in`(locale))
-                    }
-                }
-            }
         }
     }
 }

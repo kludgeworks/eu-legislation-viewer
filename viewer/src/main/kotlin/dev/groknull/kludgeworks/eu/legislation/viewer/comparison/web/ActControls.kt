@@ -7,8 +7,12 @@ import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActText
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Details
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Summary
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaCurrent
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLabel
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.role
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.said
@@ -21,18 +25,21 @@ import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Button
 import org.jetbrains.compose.web.dom.Form
 import org.jetbrains.compose.web.dom.Label
+import org.jetbrains.compose.web.dom.Li
 import org.jetbrains.compose.web.dom.Option
 import org.jetbrains.compose.web.dom.Select
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
+import org.jetbrains.compose.web.dom.Ul
+import java.util.Locale
 
 /** The id of the field that chooses the act to compare with. */
 private const val COMPARE_FIELD = "compare-with"
 
 /**
  * Writes the number of changes that count. While the changes show, it is a link to the first
- * change, and a script makes it the step to the previous and the next change: "Change 1 of 73"
- * with the buttons Previous and Next, which are hidden until the script shows them. While the
+ * change. A script adds the buttons Previous and Next and gives the number of the change that the
+ * reader has reached. The buttons are hidden until the script shows them. While the
  * changes are hidden, it is only the number. Writes nothing if no change counts.
  */
 @Composable
@@ -105,7 +112,11 @@ private fun StepButton(
 @Composable
 internal fun NextChange(next: ActText.Sign?) {
     if (next == null) return
-    A(href = "#change-${next.number()}", attrs = { classes("next-change") }) { Say("act.change.next") }
+    val language = LocalViewerLanguage.current
+    A(href = "#change-${next.number()}", attrs = {
+        classes("next-change")
+        viewerLanguage(language)
+    }) { Say("act.change.next") }
 }
 
 /**
@@ -174,4 +185,44 @@ internal fun CompareWith(
             attr("type", "submit")
         }) { Say("act.compare.submit") }
     }
+}
+
+/**
+ * Writes the language of the text and a link to the same address in each language of the act.
+ */
+@Composable
+internal fun Languages(
+    address: ActAddress,
+    languages: Set<Language>,
+) {
+    if (languages.size < 2) return
+    val current = address.language()
+    val label = said(Message.of("act.languages.label").with("language", languageName(current)))
+    Details({ classes("act-languages") }) {
+        Summary({
+            classes("language-summary")
+            ariaLabel(label)
+        }) {
+            Span({ lang(current.iso()) }) { Say(languageName(current)) }
+        }
+        Ul({ classes("languages") }) {
+            for (language in Language.inProtocolOrder().filter { it in languages }) {
+                Li {
+                    A(href = address.`in`(language).href(), attrs = {
+                        classes("language")
+                        attr("lang", language.iso())
+                        attr("hreflang", language.iso())
+                        if (language == current) ariaCurrent("page")
+                    }) {
+                        Say(languageName(language))
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun languageName(language: Language): Message {
+    val locale = Locale.forLanguageTag(language.iso())
+    return Message.of("act.language").with("language", locale).`in`(locale)
 }

@@ -12,6 +12,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ModuleScript
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.SiteBar
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.SiteTitle
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.siteDocument
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.siteFragment
 import org.jetbrains.compose.web.dom.A
@@ -19,6 +21,7 @@ import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.H1
 import org.jetbrains.compose.web.dom.P
 import org.springframework.experimental.compose.servlet.ComposeHtml
+import java.util.Locale
 
 /**
  * Returns the page of an act at [address], in the frame of the request: the [page] that the read
@@ -31,17 +34,25 @@ public fun act(
     page: ActPage,
     text: ReadyText?,
     detail: ActDetail?,
-): ComposeHtml =
-    siteDocument(
+): ComposeHtml {
+    val interfaceTag = frame.words().language()
+    val interfaceLanguage =
+        if (interfaceTag == Words.PSEUDO) interfaceTag else Locale.forLanguageTag(interfaceTag).language
+    val textLanguage = address.language().iso().takeUnless { it == interfaceLanguage }
+    return siteDocument(
         frame,
-        page.title() ?: frame.words().text("site.name"),
+        page.title()?.let { SiteTitle(it, textLanguage) } ?: SiteTitle(frame.words().text("site.name")),
         head = {
             if (page.texts() is ActPage.Preparing) DeferredScript(frame.assets().htmxSse())
             ModuleScript(frame.assets().actDetail())
             ModuleScript(frame.assets().actSteps())
         },
-        bar = { SiteBar(frame, end = { Languages(address, page.languages()) }) },
-    ) { TheAct(address, page, text, detail) }
+        bar = {
+            ActSkipLinks(hasOutline = page.outline().isNotEmpty())
+            SiteBar(frame, end = { Languages(address, page.languages()) })
+        },
+    ) { TheAct(address, page, text, detail, textLanguage) }
+}
 
 /** Returns the words of the progress of [preparation], for the stream of a page that waits for its texts. */
 public fun progress(

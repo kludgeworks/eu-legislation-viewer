@@ -22,7 +22,7 @@ import org.jetbrains.compose.web.dom.Title
 @Composable
 public fun SiteDocument(
     frame: Frame,
-    title: String,
+    title: SiteTitle,
     head: @Composable () -> Unit = {},
     bar: @Composable () -> Unit = { SiteBar(frame) },
     content: @Composable () -> Unit,
@@ -45,7 +45,7 @@ public fun SiteDocument(
 
 @Composable
 private fun SiteHead(
-    title: String,
+    title: SiteTitle,
     scriptWords: Map<String, String>,
     assets: Frame.Assets,
     head: @Composable () -> Unit,
@@ -54,7 +54,7 @@ private fun SiteHead(
         Meta { attr("charset", "utf-8") }
         NamedMeta("viewport", "width=device-width, initial-scale=1")
         NamedMeta("color-scheme", "light dark")
-        Title { Text(title) }
+        Title(attrs = { title.language?.let { lang(it) } }) { Text(title.text) }
 
         scriptWords.forEach { (key, value) -> NamedMeta("words:$key", value) }
         SiteIcons(assets.icons())

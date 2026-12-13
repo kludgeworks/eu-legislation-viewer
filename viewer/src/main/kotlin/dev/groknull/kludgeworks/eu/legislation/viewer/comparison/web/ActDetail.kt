@@ -4,6 +4,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId
@@ -96,14 +97,28 @@ public fun actDetail(
     detail: ActDetail,
 ): ComposeHtml = siteFragment(frame.words()) { DetailContent(detail) }
 
+/**
+ * The language of the words of the viewer inside the legal text, or null where they have the
+ * language of the page already. The legal text has the language of the act, so each element of the
+ * viewer inside it says its own language.
+ */
+internal val LocalViewerLanguage = compositionLocalOf<String?> { null }
+
+/** Marks an element of the viewer, inside the legal text, with the language of the viewer. */
+internal fun AttrsScope<*>.viewerLanguage(language: String?) {
+    language?.let { attr("lang", it) }
+}
+
 @Composable
 internal fun DetailSlot(
     address: ActDetailAddress,
     detail: ActDetail?,
     historyMark: Boolean = false,
 ) {
+    val language = LocalViewerLanguage.current
     Div({
         id(address.slot)
+        viewerLanguage(language)
         attr("data-act-detail-slot", "")
         if (historyMark) classes("history-at-mark")
     }) {

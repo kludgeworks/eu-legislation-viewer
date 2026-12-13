@@ -173,6 +173,7 @@ private fun page(
 /** Writes The act with a text ready and one change, which applies from a different day. */
 public fun ready(words: Words): String =
     render(words) {
+        ActSkipLinks(hasOutline = true)
         val text = ActText(TREE, listOf(ActText.Sign(1, CHANGE, 1)))
         TheAct(ADDRESS, page(TEXTS, listOf(CHANGE), LINES, listOf()), ReadyText(text, null, null))
     }
