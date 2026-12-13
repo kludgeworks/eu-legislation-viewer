@@ -441,6 +441,46 @@
               test="$x:result//*:occurrence[not(ancestor::*:deleted)]/@eId = 'anx/level_2/pnt_3'"/>
   </x:scenario>
 
+  <x:scenario label="A live point 9 in a chapter and, after it, a deleted point 9 that hangs off the annex">
+    <x:context xmlns="">
+      <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
+        <INFO.CONSLEG CONSLEG.REF="1990R2676" START.DATE="20090801" END.DATE="99999999"/>
+        <CONS.DOC><BIB.INSTANCE><LG.DOC>EN</LG.DOC></BIB.INSTANCE><ENACTING.TERMS/>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX</P></TI></TITLE><CONTENTS>
+            <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>6.</NO.P><TXT>six</TXT></NP></TI></TITLE><P>six</P>
+              <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>9.</NO.P><TXT>live</TXT></NP></TI></TITLE><P>live</P></GR.SEQ></GR.SEQ>
+            <?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>9.</NO.P><TXT>deleted</TXT></NP></TI></TITLE><P>deleted</P></GR.SEQ><?CLG.MDFC ID="C1" IDREF="O1"?>
+          </CONTENTS></CONS.ANNEX>
+        </CONS.DOC>
+      </CONS.ACT>
+    </x:context>
+    <x:expect label="the live point 9 hangs off its chapter: the deleted point after it is at a different place and keeps its number"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_6', 'anx/pnt_6/pnt_9', 'anx/pnt_9'))"/>
+    <x:expect label="the deleted point 9 is the one that hangs off the annex"
+              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), 'anx/pnt_9')"/>
+  </x:scenario>
+
+  <x:scenario label="A deleted point 3 and a live point 3, each under an unlabelled level of one chapter, after a point 3 in a different chapter">
+    <x:context xmlns="">
+      <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
+        <INFO.CONSLEG CONSLEG.REF="1990R2676" START.DATE="20090801" END.DATE="99999999"/>
+        <CONS.DOC><BIB.INSTANCE><LG.DOC>EN</LG.DOC></BIB.INSTANCE><ENACTING.TERMS/>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX</P></TI></TITLE><CONTENTS>
+            <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>5.</NO.P><TXT>five</TXT></NP></TI></TITLE><P>five</P>
+              <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>first</TXT></NP></TI></TITLE><P>first</P></GR.SEQ></GR.SEQ>
+            <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>6.</NO.P><TXT>six</TXT></NP></TI></TITLE><P>six</P>
+              <GR.SEQ LEVEL="2"><P>wrapper</P><?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="3"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>deleted</TXT></NP></TI></TITLE><P>deleted</P></GR.SEQ><?CLG.MDFC ID="C1" IDREF="O1"?></GR.SEQ>
+              <GR.SEQ LEVEL="2"><P>wrapper</P><GR.SEQ LEVEL="3"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>live</TXT></NP></TI></TITLE><P>live</P></GR.SEQ></GR.SEQ></GR.SEQ>
+          </CONTENTS></CONS.ANNEX>
+        </CONS.DOC>
+      </CONS.ACT>
+    </x:context>
+    <x:expect label="the deleted point 3 hangs off chapter 6, and the live point 3 off its own unlabelled level: the two are at different places"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/level_1', 'anx/pnt_6/pnt_3', 'anx/pnt_6/level_2', 'anx/pnt_6/level_2/pnt_3'))"/>
+    <x:expect label="the deleted point 3 is the one that hangs off chapter 6"
+              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), 'anx/pnt_6/pnt_3')"/>
+  </x:scenario>
+
   <x:scenario label="A level whose subtitle is a numbered line (02017R1509: II.A9. Goods)">
     <x:context xmlns="">
       <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
