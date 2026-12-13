@@ -14,7 +14,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Axis;
@@ -43,16 +45,24 @@ public final class LegalTexts {
    * 06.02.1/02015R1998-20260322.xml}.
    */
   public static Stream<String> samples() {
-    var root = expected();
-    try (var files = Files.walk(root)) {
-      return files
-          .filter(f -> f.toString().endsWith(".xml"))
-          .map(f -> root.relativize(f).toString())
-          .sorted()
-          .toList()
-          .stream();
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+    return Samples.PATHS.stream();
+  }
+
+  /** The paths of the expected outputs, read from the folder one time when a test first asks. */
+  private static final class Samples {
+    static final List<String> PATHS = walk();
+
+    private static List<String> walk() {
+      var root = expected();
+      try (var files = Files.walk(root)) {
+        return files
+            .filter(f -> f.toString().endsWith(".xml"))
+            .map(f -> root.relativize(f).toString())
+            .sorted()
+            .toList();
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
     }
   }
 
@@ -65,6 +75,17 @@ public final class LegalTexts {
    * JSON and decoded. For example, {@code 02015R1998-20260322}.
    */
   public static Element stored(String name) {
+    return STORED.computeIfAbsent(name, LegalTexts::store);
+  }
+
+  /**
+   * The stored texts that the tests asked for, by name. An {@link Element} cannot change: it is a
+   * record that copies its attributes and children into unmodifiable collections, so one text can
+   * serve every test.
+   */
+  private static final Map<String, Element> STORED = new ConcurrentHashMap<>();
+
+  private static Element store(String name) {
     var file = "/" + name + ".xml";
     var path =
         samples()
