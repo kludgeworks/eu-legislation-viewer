@@ -454,10 +454,39 @@
     <xsl:param name="scope" as="element()?"/>
     <xsl:sequence select="exists(key('f:level-by-label', $label, root($seq))[. &lt;&lt; $seq]
         [f:holds-label(., $seq)]
-        [let $s := f:level-scope(.) return
-           if ($scope/self::CONS.ANNEX and $s/self::CONS.ANNEX) then empty($s/parent::CONS.ANNEX) = empty($scope/parent::CONS.ANNEX)
-           else if (empty($scope)) then empty($s)
-           else $s is $scope])"/>
+        [f:in-label-scope(., $scope)])"/>
+  </xsl:function>
+
+  <!-- whether a level's label counts in the scope of another level's label (the scope that
+       f:level-scope gives for that level): the same quoted structure or table, no scope, or a
+       consolidated annex at the same depth of nesting -->
+  <xsl:function name="f:in-label-scope" as="xs:boolean">
+    <xsl:param name="level" as="element(GR.SEQ)"/>
+    <xsl:param name="scope" as="element()?"/>
+    <xsl:variable name="s" as="element()?" select="f:level-scope($level)"/>
+    <xsl:sequence select="
+        if ($scope/self::CONS.ANNEX and $s/self::CONS.ANNEX) then empty($s/parent::CONS.ANNEX) = empty($scope/parent::CONS.ANNEX)
+        else if (empty($scope)) then empty($s)
+        else exists($s) and $s is $scope"/>
+  </xsl:function>
+
+  <!-- the deleted placeholder that a level took the place of: the first earlier level of its annex
+       with the same label at the same place, that is a kept deletion. The level then gets its eId as
+       the placeholder did, so the two are one eId also when a different level with that label
+       stands between them: under point 5, a deleted point 3, then point 6 with a deleted point 3 of
+       its own, then a live point 3; the live point 3 and the first deleted point 3 are anx/pnt_3.
+       A level without such an earlier level has no placeholder -->
+  <xsl:function name="f:placeholder" as="element(GR.SEQ)?">
+    <xsl:param name="seq" as="element(GR.SEQ)"/>
+    <xsl:variable name="label" as="xs:string" select="f:level-label($seq)"/>
+    <xsl:variable name="scope" as="element()?" select="f:level-scope($seq)"/>
+    <xsl:sequence select="if ($label = '') then () else
+        (key('f:level-by-label', $label, root($seq))[. &lt;&lt; $seq]
+           [not(ancestor::QUOT.S)]
+           [exists(f:covering(.)[f:is-deletion(.)])]
+           [f:in-label-scope(., $scope)]
+           [f:same-annex(., $seq)]
+           [f:level-place(.) = f:level-place($seq)])[1]"/>
   </xsl:function>
 
   <!-- the nearest enclosing level with a number or a label line -->
@@ -494,17 +523,20 @@
     <xsl:variable name="num" as="element()?" select="f:level-num(.)"/>
     <xsl:variable name="direct-np" as="element()?" select="if ($num/parent::NP/parent::GR.SEQ) then $num/.. else ()"/>
     <xsl:variable name="label" as="xs:string" select="f:label($num)"/>
+    <!-- the level that decides whether the label is taken: the deleted placeholder the level took
+         the place of, else the level itself -->
+    <xsl:variable name="asks" as="element(GR.SEQ)" select="(f:placeholder(.), .)[1]"/>
     <!-- a label taken again under the same labelled level hangs off the immediate parent level -->
     <xsl:variable name="near" as="xs:string?" select="
-        if ($parentLevel and f:label-taken-under(., f:label(($num, $label-line)[1]))) then $parentLevel
+        if ($parentLevel and f:label-taken-under($asks, f:label(($num, $label-line)[1]))) then $parentLevel
         else ($labelledParent, $parentLevel)[1]"/>
     <xsl:variable name="eid" as="xs:string" select="
         if ($label != '') then f:eid(
-            if ($parentLevel and (f:local-number($num) or f:label-taken(., $label, $earlier)))
+            if ($parentLevel and (f:local-number($num) or f:label-taken($asks, $label, $earlier)))
             then $near else $levelBase,
             'pnt', $label)
         else if ($label-line) then f:eid(
-            if ($parentLevel and f:label-taken(., f:label($label-line), $earlier))
+            if ($parentLevel and f:label-taken($asks, f:label($label-line), $earlier))
             then $near else $levelBase,
             'level', f:label($label-line))
         else f:eid(($levels?unlabelledBase, $parentLevel, $levelBase)[1], 'level',
