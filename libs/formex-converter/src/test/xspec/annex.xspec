@@ -434,7 +434,7 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the fragments are one annex, and its unlabelled levels are numbered through them"
-              test="$x:result//*:occurrence[@kind = 'level'][not(*:num)]/@eId = ('anx/level_1', 'anx/level_2')"/>
+              test="deep-equal($x:result//*:occurrence[@kind = 'level'][not(*:num)]/@eId ! string(.), ('anx/level_1', 'anx/level_2'))"/>
     <x:expect label="the deleted point 3 hangs off the annex"
               test="$x:result//*:deleted//*:occurrence/@eId = 'anx/pnt_3'"/>
     <x:expect label="the live point 3 stands in the second level, as it does with the two levels in one fragment"
