@@ -561,6 +561,77 @@
               test="deep-equal($x:result//*:annexes//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_1'))"/>
   </x:scenario>
 
+  <x:scenario label="A deleted point 3 in point 6 of nested Annex I, then a point 3 in point 5 and a point 3 in point 6 of nested Annex II">
+    <x:context xmlns="">
+      <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
+        <INFO.CONSLEG CONSLEG.REF="1990R2676" START.DATE="20090801" END.DATE="99999999"/>
+        <CONS.DOC><BIB.INSTANCE><LG.DOC>EN</LG.DOC></BIB.INSTANCE><ENACTING.TERMS/>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX</P></TI></TITLE><CONTENTS><P>x</P></CONTENTS>
+            <CONS.ANNEX><TITLE><TI><P>ANNEX I</P></TI></TITLE><CONTENTS>
+              <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>6.</NO.P><TXT>six</TXT></NP></TI></TITLE><P>six</P>
+                <?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>deleted</TXT></NP></TI></TITLE><P>deleted</P></GR.SEQ><?CLG.MDFC ID="C1" IDREF="O1"?></GR.SEQ>
+            </CONTENTS></CONS.ANNEX>
+            <CONS.ANNEX><TITLE><TI><P>ANNEX II</P></TI></TITLE><CONTENTS>
+              <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>5.</NO.P><TXT>five</TXT></NP></TI></TITLE><P>five</P>
+                <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>live in five</TXT></NP></TI></TITLE><P>live in five</P></GR.SEQ></GR.SEQ>
+              <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>6.</NO.P><TXT>six</TXT></NP></TI></TITLE><P>six</P>
+                <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>live in six</TXT></NP></TI></TITLE><P>live in six</P></GR.SEQ></GR.SEQ>
+            </CONTENTS></CONS.ANNEX>
+          </CONS.ANNEX>
+        </CONS.DOC>
+      </CONS.ACT>
+    </x:context>
+    <x:expect label="the deleted point 3 of Annex I is not the placeholder of the point 3 in point 6 of Annex II: that point 3 hangs off point 6"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_6', 'anx/anx_I/pnt_3', 'anx/anx_II/pnt_5', 'anx/anx_II/pnt_3', 'anx/anx_II/pnt_6', 'anx/anx_II/pnt_6/pnt_3'))"/>
+    <x:expect label="no two levels have one eId"
+              test="let $e := $x:result//*:occurrence[@kind = 'level']/@eId ! string(.) return count($e) = count(distinct-values($e))"/>
+  </x:scenario>
+
+  <x:scenario label="A deleted point 3 in point 6 of nested Annex I, then a point 3 in point 5 of nested Annex II">
+    <x:context xmlns="">
+      <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
+        <INFO.CONSLEG CONSLEG.REF="1990R2676" START.DATE="20090801" END.DATE="99999999"/>
+        <CONS.DOC><BIB.INSTANCE><LG.DOC>EN</LG.DOC></BIB.INSTANCE><ENACTING.TERMS/>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX</P></TI></TITLE><CONTENTS><P>x</P></CONTENTS>
+            <CONS.ANNEX><TITLE><TI><P>ANNEX I</P></TI></TITLE><CONTENTS>
+              <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>6.</NO.P><TXT>six</TXT></NP></TI></TITLE><P>six</P>
+                <?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>deleted</TXT></NP></TI></TITLE><P>deleted</P></GR.SEQ><?CLG.MDFC ID="C1" IDREF="O1"?></GR.SEQ>
+            </CONTENTS></CONS.ANNEX>
+            <CONS.ANNEX><TITLE><TI><P>ANNEX II</P></TI></TITLE><CONTENTS>
+              <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>5.</NO.P><TXT>five</TXT></NP></TI></TITLE><P>five</P>
+                <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>live</TXT></NP></TI></TITLE><P>live</P></GR.SEQ></GR.SEQ>
+            </CONTENTS></CONS.ANNEX>
+          </CONS.ANNEX>
+        </CONS.DOC>
+      </CONS.ACT>
+    </x:context>
+    <x:expect label="the deleted point 3 of Annex I does not hold its label against Annex II: the point 3 of Annex II hangs off its annex"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_6', 'anx/anx_I/pnt_3', 'anx/anx_II/pnt_5', 'anx/anx_II/pnt_3'))"/>
+  </x:scenario>
+
+  <x:scenario label="A deleted point 3, then a deleted point 3 in point 6, then a live point 3, all under point 5 of a nested annex">
+    <x:context xmlns="">
+      <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">
+        <INFO.CONSLEG CONSLEG.REF="1990R2676" START.DATE="20090801" END.DATE="99999999"/>
+        <CONS.DOC><BIB.INSTANCE><LG.DOC>EN</LG.DOC></BIB.INSTANCE><ENACTING.TERMS/>
+          <CONS.ANNEX><TITLE><TI><P>ANNEX</P></TI></TITLE><CONTENTS><P>x</P></CONTENTS>
+            <CONS.ANNEX><TITLE><TI><P>ANNEX I</P></TI></TITLE><CONTENTS>
+              <GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>5.</NO.P><TXT>five</TXT></NP></TI></TITLE><P>five</P>
+                <?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>deleted first</TXT></NP></TI></TITLE><P>deleted first</P></GR.SEQ><?CLG.MDFC ID="C1" IDREF="O1"?>
+                <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>6.</NO.P><TXT>six</TXT></NP></TI></TITLE><P>six</P>
+                  <?CLG.MDFO ID="O2" IDREF="C2" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="3"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>deleted nested</TXT></NP></TI></TITLE><P>deleted nested</P></GR.SEQ><?CLG.MDFC ID="C2" IDREF="O2"?></GR.SEQ>
+                <GR.SEQ LEVEL="2"><TITLE><TI><NP><NO.P>3.</NO.P><TXT>live</TXT></NP></TI></TITLE><P>live</P></GR.SEQ></GR.SEQ>
+            </CONTENTS></CONS.ANNEX>
+          </CONS.ANNEX>
+        </CONS.DOC>
+      </CONS.ACT>
+    </x:context>
+    <x:expect label="the live point 3 shares the eId of the first deleted point 3, its placeholder in its own nested annex; the deleted point 3 in point 6 hangs off point 6"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_5', 'anx/anx_I/pnt_3', 'anx/anx_I/pnt_6', 'anx/anx_I/pnt_6/pnt_3', 'anx/anx_I/pnt_3'))"/>
+    <x:expect label="the two deleted points 3 keep different eIds"
+              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_3', 'anx/anx_I/pnt_6/pnt_3'))"/>
+  </x:scenario>
+
   <x:scenario label="A level whose subtitle is a numbered line (02017R1509: II.A9. Goods)">
     <x:context xmlns="">
       <CONS.ACT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://formex.publications.europa.eu/schema/formex-06.02.1-20231031.xd">

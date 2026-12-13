@@ -399,13 +399,21 @@
          'level_' || (f:level-ordinal(.) + (if (empty(ancestor::GR.SEQ) and exists($top)) then f:fragment-offset(f:annex-fragments($top)[. &lt;&lt; $top]) else 0)))[1], '/')"/>
   </xsl:function>
 
+  <!-- the nearest consolidated annex (CONS.ANNEX) that holds a level: a nested annex, not the annex around it -->
+  <xsl:function name="f:own-annex" as="element(CONS.ANNEX)?">
+    <xsl:param name="seq" as="element(GR.SEQ)"/>
+    <xsl:sequence select="f:level-scope($seq)[self::CONS.ANNEX]"/>
+  </xsl:function>
+
   <!-- whether two levels are in one annex, its fragments counted as one; a level that is not in a
-       consolidated annex is not tied to one -->
+       consolidated annex is not tied to one. A nested annex is an annex of its own: two nested
+       annexes in one annex are two annexes, so a deleted point 3 in Annex I is never the
+       placeholder of a point 3 in Annex II -->
   <xsl:function name="f:same-annex" as="xs:boolean">
     <xsl:param name="level" as="element(GR.SEQ)"/>
     <xsl:param name="against" as="element(GR.SEQ)"/>
-    <xsl:variable name="a" as="element(CONS.ANNEX)?" select="f:top-annex($level)"/>
-    <xsl:variable name="b" as="element(CONS.ANNEX)?" select="f:top-annex($against)"/>
+    <xsl:variable name="a" as="element(CONS.ANNEX)?" select="f:own-annex($level)"/>
+    <xsl:variable name="b" as="element(CONS.ANNEX)?" select="f:own-annex($against)"/>
     <xsl:sequence select="empty($a) or empty($b) or $a is $b or exists(f:annex-fragments($a) intersect $b)"/>
   </xsl:function>
 
