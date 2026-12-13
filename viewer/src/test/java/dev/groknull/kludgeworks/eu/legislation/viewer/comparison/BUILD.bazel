@@ -225,7 +225,12 @@ java_test_suite(
 java_test_suite(
     name = "model",
     size = "small",
-    srcs = glob(["model/*Test.java"]) + ["model/BuiltTexts.java"],
+    srcs = glob(
+        ["model/*Test.java"],
+        exclude = [
+            "model/DifferSamplesTest.java",
+        ],
+    ) + ["model/BuiltTexts.java"],
     runner = "junit5",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
@@ -233,6 +238,32 @@ java_test_suite(
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
+# What Differ finds between the versions of each act among the converter's samples, each
+# comparison pinned whole: too slow for a small test on CI
+java_test_suite(
+    name = "model-samples",
+    size = "medium",
+    srcs = [
+        "model/DifferSamplesTest.java",
+    ],
+    runner = "junit5",
+    runtime_deps = [
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":model-test-lib",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
@@ -267,7 +298,7 @@ RULES_GLUE = [
 # of reach. Kept for now, to see how big the problem becomes (decided 2026-11-22).
 java_junit5_test(
     name = "rules",
-    size = "medium",
+    size = "large",
     srcs = RULES_GLUE + ["model/ComparisonRules.java"],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.ComparisonRules",
     runtime_deps = [
@@ -305,7 +336,7 @@ java_junit5_test(
 # one passes: its bug is fixed, so the tag goes and the issue closes. Same glue, same domain-only deps
 java_junit5_test(
     name = "known-bugs",
-    size = "small",
+    size = "medium",
     srcs = RULES_GLUE + ["model/ComparisonKnownBugs.java"],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.ComparisonKnownBugs",
     runtime_deps = [

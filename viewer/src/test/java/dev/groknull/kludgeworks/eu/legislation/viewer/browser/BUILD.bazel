@@ -11,7 +11,7 @@ java_binary(
 
 java_junit5_test(
     name = "browser_tests",
-    size = "medium",
+    size = "large",
     srcs = glob(["*.java"]),
     env = {"PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1"},
     env_inherit = [

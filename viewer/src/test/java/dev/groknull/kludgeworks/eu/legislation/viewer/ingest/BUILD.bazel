@@ -75,7 +75,40 @@ java_library(
 java_test_suite(
     name = "infra",
     size = "small",
-    srcs = glob(["infra/*Test.java"]),
+    srcs = glob(
+        ["infra/*Test.java"],
+        exclude = [
+            "infra/FormexConversionTest.java",
+        ],
+    ),
+    runner = "junit5",
+    runtime_deps = [
+        "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":fixtures",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+    ],
+)
+
+# Legal texts converted by the real converter from the fixtures' Formex, among them a whole
+# consolidation: too slow for a small test on CI
+java_test_suite(
+    name = "conversion",
+    size = "medium",
+    srcs = [
+        "infra/FormexConversionTest.java",
+    ],
     runner = "junit5",
     runtime_deps = [
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log

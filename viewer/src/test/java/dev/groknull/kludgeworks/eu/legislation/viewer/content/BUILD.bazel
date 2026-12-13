@@ -41,7 +41,7 @@ java_junit5_test(
 # The tags of the converter's samples, by the part of the text that each tag is on
 java_test_suite(
     name = "tagging",
-    size = "small",
+    size = "medium",
     srcs = ["TaggingTest.java"],
     runner = "junit5",
     runtime_deps = [
@@ -80,7 +80,7 @@ java_library(
 # Legal texts written as JSON and read back, as the converter wrote them
 java_test_suite(
     name = "model",
-    size = "small",
+    size = "medium",
     srcs = ["model/EncoderTest.java"],
     runner = "junit5",
     runtime_deps = [
@@ -101,7 +101,7 @@ java_test_suite(
 # The outlines of the converter's samples
 java_test_suite(
     name = "outlines",
-    size = "small",
+    size = "medium",
     srcs = ["model/OutlinesTest.java"],
     runner = "junit5",
     runtime_deps = [
@@ -123,7 +123,7 @@ java_test_suite(
 # Legal texts in the public model, checked against its JSON Schema
 java_test_suite(
     name = "public",
-    size = "small",
+    size = "medium",
     srcs = ["model/PublicTextsTest.java"],
     runner = "junit5",
     runtime_deps = [
@@ -197,7 +197,7 @@ CONTENT_RULES_DEPS = [
 # Cucumber, on the converter's samples
 java_junit5_test(
     name = "rules",
-    size = "small",
+    size = "medium",
     srcs = CONTENT_RULES_GLUE + ["ContentRules.java"],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.content.ContentRules",
     runtime_deps = [
