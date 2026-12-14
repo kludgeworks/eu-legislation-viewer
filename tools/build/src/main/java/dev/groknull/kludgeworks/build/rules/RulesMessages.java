@@ -11,9 +11,10 @@ import java.nio.file.Path;
 
 /**
  * Saves a run of the rules as Cucumber's messages, in {@code rules.ndjson}, and the methods that
- * apply the rules ({@link RulesApplied}) beside it, in {@value RulesApplied#FILE}. Under {@code
- * bazel test}, the files are with the outputs of the test ({@code TEST_UNDECLARED_OUTPUTS_DIR}).
- * Else they are in the working directory.
+ * apply the rules ({@link RulesApplied}) beside it, in {@value RulesApplied#FILE}. It also logs
+ * where a rule's method reaches another rule's method ({@link RuleCalls}). Under {@code bazel
+ * test}, the files are with the outputs of the test ({@code TEST_UNDECLARED_OUTPUTS_DIR}). Else
+ * they are in the working directory.
  */
 public final class RulesMessages implements ConcurrentEventListener {
   private final MessageFormatter messages;
@@ -26,6 +27,7 @@ public final class RulesMessages implements ConcurrentEventListener {
       RulesApplied.write(
           folder.resolve(RulesApplied.FILE),
           RulesApplied.scan(RulesMessages.class.getClassLoader()).applied());
+      RuleCalls.report(RulesMessages.class.getClassLoader());
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
