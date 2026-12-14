@@ -96,6 +96,25 @@ java_test_suite(
     ],
 )
 
+# model/
+# The rules that the domain of the module decides, on the numbers of real documents
+java_test_suite(
+    name = "model",
+    size = "small",
+    srcs = glob(["model/*Test.java"]),
+    runner = "junit5",
+    runtime_deps = [
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:model",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
 # infra/ (the rules)
 # The glue of the rules: the steps, and the words of the rules for them
 INGEST_RULES_GLUE = [

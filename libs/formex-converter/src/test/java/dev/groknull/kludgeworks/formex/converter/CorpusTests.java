@@ -64,9 +64,8 @@ final class CorpusTests {
     try {
       legalText = STYLESHEET.transform(manifestation.source(), Optional.of(celex));
     } catch (Stylesheet.Failure e) {
-      // not a legal act, or not the document the manifest names (Cellar files another version's
-      // Formex under it): nothing the converter can make of it
-      if (Stylesheet.OUT_OF_SCOPE.equals(e.code()) || Stylesheet.MISFILED.equals(e.code())) {
+      // not a legal act: nothing the converter can make of it
+      if (Stylesheet.OUT_OF_SCOPE.equals(e.code())) {
         abort(e.getMessage());
       }
       throw e;
@@ -75,9 +74,14 @@ final class CorpusTests {
     XmlAssert.assertThat(xml)
         .as("%s", manifestation)
         .isValidAgainst(CorpusTests.class.getResource("schema/legal-text.xsd"));
-    assertThat(RULES.violations(legalText))
-        .as("%s: breaks legal-text.sch", manifestation)
-        .isEmpty();
+    var violations = RULES.violations(legalText);
+    if (!violations.isEmpty()
+        && violations.stream().allMatch(v -> "version-in-celex".equals(v.id()))) {
+      // Cellar files the Formex of another version of the consolidation under the number: the
+      // result states that version, and the viewer refuses it. Another violation still fails.
+      abort(manifestation + ": " + violations);
+    }
+    assertThat(violations).as("%s: breaks legal-text.sch", manifestation).isEmpty();
     assertThat(TEXT.missing(manifestation.source(), legalText))
         .as("%s: source text missing from the output", manifestation)
         .isEmpty();

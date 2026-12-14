@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
-
 /** The reason why a text could not be built. */
 public enum Failure {
   /** Cellar has no Formex of it in the language. */
@@ -18,12 +15,7 @@ public enum Failure {
    * The Formex that Cellar has under its CELEX number belongs to another document. It is another
    * version of the consolidation, or the Formex of an OJ act. For example, in English and in
    * Italian, 02013D0255-20160529 holds the version of 2016-10-01.
-   *
-   * <p>The stylesheet of the converter decides the rule, so the mark is on this constant.
    */
-  @BusinessRule(
-      group = RuleGroup.THE_TEXT_OF_A_VERSION,
-      name = "the-formex-of-a-different-document")
   MISFILED,
   /** Its Formex uses something that the converter does not handle yet. */
   UNSUPPORTED,

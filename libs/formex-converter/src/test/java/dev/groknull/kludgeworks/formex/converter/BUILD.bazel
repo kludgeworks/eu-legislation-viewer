@@ -82,6 +82,7 @@ java_library(
     resources = ["META-INF/services/org.junit.platform.engine.TestEngine"],
     deps = [
         ":converter-test-lib",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:schematron",
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
