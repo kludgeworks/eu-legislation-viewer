@@ -3,6 +3,10 @@ Feature: The tags of a text
   A tag of a consolidated text names an amending act and what it did to a part of the text:
   replaced, inserted, deleted or renumbered. The content module reads the tags of each text.
 
+  The occurrence around an occurrence is the occurrence that holds it. A text keeps the levels of an
+  annex one after the other, but a level is in the level above it. For example, in 2015/1998,
+  Attachment 3-B holds its level "Aircraft security".
+
   @revision-7
   Rule: tags-of-an-occurrence · The tags of an occurrence
     An occurrence's tags are its own, each one time and in order. An occurrence without tags gets
