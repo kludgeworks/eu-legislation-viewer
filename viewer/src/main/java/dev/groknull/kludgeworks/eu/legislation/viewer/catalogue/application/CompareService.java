@@ -39,11 +39,7 @@ public class CompareService implements ComparedLaws {
 
   @Override
   public Optional<ComparedLaw> of(
-      Eli eli,
-      Language language,
-      @Nullable LocalDate from,
-      @Nullable LocalDate to,
-      @Nullable String occurrence) {
+      Eli eli, Language language, LocalDate from, LocalDate to, @Nullable String occurrence) {
     var act = CataloguedActs.act(lookups, eli);
     var overTime = histories.overTime(act, language);
     var inLanguage = act.timeline().in(language);
@@ -51,10 +47,7 @@ public class CompareService implements ComparedLaws {
       return Optional.empty();
     }
     var timeline = inLanguage.get();
-    var days = timeline.twoDays(from, to, today.today());
-    if (!days.from().equals(from) || !days.to().equals(to)) {
-      return Optional.of(new ComparedLaw.Elsewhere(days));
-    }
+    var days = new TwoDays(from, to);
     if (timeline.startsAfter(days.from())) {
       return Optional.of(
           new ComparedLaw.BeforeTheAct(
@@ -89,7 +82,7 @@ public class CompareService implements ComparedLaws {
         .in(language)
         .map(timeline -> {
           texts.retry(act, language);
-          return timeline.twoDays(from, to, today.today());
+          return new TwoDays(from, to);
         });
   }
 }

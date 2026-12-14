@@ -11,14 +11,8 @@ import java.time.LocalDate;
  */
 public sealed interface ComparedLaw {
 
-  /** Returns the two days of the comparison ({@link Timeline#twoDays}). */
+  /** Returns the two days of the comparison. */
   TwoDays days();
-
-  /**
-   * The reader did not give the two days of the comparison, or gave From after To. The comparison
-   * is at {@code days}.
-   */
-  record Elsewhere(TwoDays days) implements ComparedLaw {}
 
   /**
    * From is a day before the first version of the act: that day has no text.

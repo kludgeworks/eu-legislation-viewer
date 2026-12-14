@@ -85,8 +85,7 @@ public sealed interface ComparePage {
   }
 
   /**
-   * Returns the page of {@code compared}, which is not a comparison at another address ({@link
-   * ComparedLaw.Elsewhere}).
+   * Returns the page of {@code compared}.
    *
    * @param eli the ELI of the act, from the address of the page
    * @param language the language of the address
@@ -105,8 +104,6 @@ public sealed interface ComparePage {
       Frame frame) {
     var days = compared.days();
     return switch (compared) {
-      case ComparedLaw.Elsewhere _ ->
-          throw new IllegalArgumentException("The comparison is at another address");
       case ComparedLaw.BeforeTheAct before ->
           new Prepared(
               title(before.overTime().act().id().cited(), days.from(), days.to()),

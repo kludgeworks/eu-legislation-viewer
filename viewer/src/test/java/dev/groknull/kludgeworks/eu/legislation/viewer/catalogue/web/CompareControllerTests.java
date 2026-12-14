@@ -64,31 +64,33 @@ class CompareControllerTests {
   }
 
   @Test
-  void opensOnTheCurrentVersionAgainstTheOneBefore() {
-    assertThat(mvc.get().uri(ACT + "eng/compare"))
-        .hasStatus(HttpStatus.SEE_OTHER)
-        .headers()
-        .hasValue(HttpHeaders.LOCATION, PAGE);
-  }
-
-  @Test
-  void keepsTheDaysAskedForEarlierFirst() {
+  void requiresBothDaysInOrder() {
+    assertThat(mvc.get().uri(ACT + "eng/compare")).hasStatus(HttpStatus.BAD_REQUEST);
+    assertThat(mvc.get().uri(ACT + "eng/compare?from=2021-06-01"))
+        .hasStatus(HttpStatus.BAD_REQUEST);
+    assertThat(mvc.get().uri(ACT + "eng/compare?to=2026-12-01")).hasStatus(HttpStatus.BAD_REQUEST);
     assertThat(mvc.get().uri(ACT + "eng/compare?from=2026-12-01&to=2021-06-01"))
-        .hasStatus(HttpStatus.SEE_OTHER)
-        .headers()
-        .hasValue(HttpHeaders.LOCATION, ACT + "eng/compare?from=2021-06-01&to=2026-12-01");
+        .hasStatus(HttpStatus.BAD_REQUEST);
     assertThat(mvc.get().uri(ACT + "eng/compare?from=2021-06-01&to=2026-12-01")).hasStatusOk();
   }
 
   @Test
-  void keepsTheProvisionThatThePageIsLimitedTo() {
+  void rejectsReversedDaysWithAProvision() {
     assertThat(
             mvc.get().uri(ACT + "eng/compare?from=2026-12-01&to=2021-06-01&occurrence=anx/pnt_1"))
+        .hasStatus(HttpStatus.BAD_REQUEST);
+  }
+
+  @Test
+  void retryRequiresDaysInOrderAndKeepsThemAsGiven() {
+    assertThat(mvc.post().uri(ACT + "eng/compare?from=2021-06-02"))
+        .hasStatus(HttpStatus.BAD_REQUEST);
+    assertThat(mvc.post().uri(ACT + "eng/compare?from=2026-12-01&to=2021-06-02"))
+        .hasStatus(HttpStatus.BAD_REQUEST);
+    assertThat(mvc.post().uri(ACT + "eng/compare?from=2021-06-02&to=2026-12-01"))
         .hasStatus(HttpStatus.SEE_OTHER)
         .headers()
-        .hasValue(
-            HttpHeaders.LOCATION,
-            ACT + "eng/compare?from=2021-06-01&to=2026-12-01&occurrence=anx%2Fpnt_1");
+        .hasValue(HttpHeaders.LOCATION, ACT + "eng/compare?from=2021-06-02&to=2026-12-01");
   }
 
   @Test
@@ -115,11 +117,9 @@ class CompareControllerTests {
   }
 
   @Test
-  void keepsTheViewItIsAskedForWhenItGoesToTheCanonicalAddress() {
+  void rejectsReversedDaysWithAView() {
     assertThat(mvc.get().uri(ACT + "eng/compare?from=2026-10-01&to=2026-03-22&view=whole"))
-        .hasStatus(HttpStatus.SEE_OTHER)
-        .headers()
-        .hasValue(HttpHeaders.LOCATION, PAGE + "&view=whole");
+        .hasStatus(HttpStatus.BAD_REQUEST);
   }
 
   @Test

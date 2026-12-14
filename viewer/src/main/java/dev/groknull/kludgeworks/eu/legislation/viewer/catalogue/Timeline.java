@@ -234,15 +234,6 @@ public final class Timeline {
   public record TwoVersions(Version from, Version to) {}
 
   /**
-   * Returns the two days of a comparison of the versions of this timeline, in one language, from
-   * the days that the reader gave ({@link WhatAComparisonCovers#theTwoDaysOfAComparison}). {@code
-   * today} is the day on which the reader asks ({@link TheVersionsOfAnAct#today}).
-   */
-  public TwoDays twoDays(@Nullable LocalDate from, @Nullable LocalDate to, LocalDate today) {
-    return WhatAComparisonCovers.theTwoDaysOfAComparison(this, this::applicableOn, from, to, today);
-  }
-
-  /**
    * Returns the day on which a comparison from the first version can end, where the reader asked
    * for a From before the first version: {@code to}, or the first day of the second version if
    * {@code to} is before the first version also.

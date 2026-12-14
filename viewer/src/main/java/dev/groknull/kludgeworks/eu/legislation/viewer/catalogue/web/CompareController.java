@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedLaws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
@@ -37,13 +36,6 @@ import org.springframework.web.server.ResponseStatusException;
  * <p>With {@code occurrence}, the page is limited to one provision: the wording of the provision on
  * each of the two days, and the steps between them. The history of a provision on Read links there.
  *
- * <p>The page redirects to the canonical address of the comparison in these cases:
- *
- * <ul>
- *   <li>From is after To.
- *   <li>A day is missing.
- * </ul>
- *
  * <p>{@link ComparedLaws} tells which of its cases the page is in, and {@link ComparePage} puts the
  * case into the parts of the page. This controller decides nothing about the law.
  *
@@ -72,8 +64,8 @@ class CompareController {
   }
 
   /**
-   * Returns the compare page, or redirects to the canonical address of the comparison. That address
-   * has both days, From before To. The days are kept as asked.
+   * Returns the compare page for the two days as given. Both days are required, with From no later
+   * than To.
    *
    * <p>While the act is being prepared in the language, it returns the preparing page. When the act
    * is prepared, that page requests this address again with {@code prepared}. The page's content
@@ -82,13 +74,11 @@ class CompareController {
   @GetMapping(path = CompareAddress.PATH, produces = MediaType.TEXT_HTML_VALUE)
   ResponseEntity<String> page(
       ActAddress act, @Valid @ModelAttribute CompareRequest page, Frame frame) {
+    var days = requireDays(page);
     var compared =
         this.compared
-            .of(act.eli(), act.language(), page.from(), page.to(), page.occurrence())
+            .of(act.eli(), act.language(), days.from(), days.to(), page.occurrence())
             .orElseThrow(Requests::notFound);
-    if (compared instanceof ComparedLaw.Elsewhere elsewhere) {
-      return ActLookupPages.seeOther(address(act, page, elsewhere.days()));
-    }
     return ResponseEntity.ok()
         .contentType(Requests.HTML)
         .body(
@@ -113,14 +103,13 @@ class CompareController {
    */
   @PostMapping(path = CompareAddress.PATH)
   ResponseEntity<Void> retry(ActAddress act, @Valid @ModelAttribute CompareRequest page) {
+    var requested = requireDays(page);
     var eli = act.eli();
     var language = act.language();
-    var from = page.from();
-    var to = page.to();
-    if (from == null || to == null) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A comparison needs from and to.");
-    }
-    var days = compared.retry(eli, language, from, to).orElseThrow(Requests::notFound);
+    var days =
+        compared
+            .retry(eli, language, requested.from(), requested.to())
+            .orElseThrow(Requests::notFound);
     return ResponseEntity.status(HttpStatus.SEE_OTHER)
         .location(
             URI.create(
@@ -129,13 +118,14 @@ class CompareController {
         .build();
   }
 
-  /** Returns the address of the page at {@code days}, with its view or its provision. */
-  private static String address(ActAddress act, CompareRequest page, TwoDays days) {
-    var occurrence = page.occurrence();
-    var at =
-        new CompareAddress(
-            Links.compare(act.eli(), act.language()), days.from(), days.to(), null, page.view());
-    return occurrence == null ? at.href() : at.href(occurrence);
+  private static TwoDays requireDays(CompareRequest page) {
+    var from = page.from();
+    var to = page.to();
+    if (from == null || to == null || from.isAfter(to)) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "A comparison needs from and to in order.");
+    }
+    return new TwoDays(from, to);
   }
 
   /**
