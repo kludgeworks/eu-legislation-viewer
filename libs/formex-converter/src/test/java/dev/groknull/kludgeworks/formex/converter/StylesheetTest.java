@@ -71,32 +71,37 @@ class StylesheetTest {
   }
 
   @Test
-  void refusesAConsolidationsCelexForAnOjAct() {
-    assertThatExceptionOfType(Stylesheet.Failure.class)
-        .isThrownBy(() ->
-            STYLESHEET.transform(
-                formex(act("<ENACTING.TERMS/>")), Optional.of("02026R0449-20260101")))
-        .withMessageContaining("02026R0449-20260101")
-        .satisfies(e -> assertThat(e.code()).isEqualTo(Stylesheet.MISFILED));
+  void statesAnOjActForAConsolidationsCelex() throws Stylesheet.Failure {
+    var legalText =
+        STYLESHEET
+            .transform(formex(act("<ENACTING.TERMS/>")), Optional.of("02026R0449-20260101"))
+            .toString();
+    assertThat(legalText)
+        .contains("kind=\"original\"")
+        .doesNotContain(" version=\"")
+        .contains("<source celex=\"02026R0449-20260101\"");
   }
 
   @Test
-  void refusesAnOjActsCelexForAConsolidation() {
+  void statesAConsolidationForAnOjActsCelex() throws Stylesheet.Failure {
     var fixture = Manifestations.named("formex/05.59/02020XG0131(01)-20200131");
-    assertThatExceptionOfType(Stylesheet.Failure.class)
-        .isThrownBy(() -> STYLESHEET.transform(fixture.source(), Optional.of("52020XG0131(01)")))
-        .withMessageContaining("52020XG0131(01)")
-        .satisfies(e -> assertThat(e.code()).isEqualTo(Stylesheet.MISFILED));
+    var legalText =
+        STYLESHEET.transform(fixture.source(), Optional.of("52020XG0131(01)")).toString();
+    assertThat(legalText)
+        .contains("kind=\"consolidated\"")
+        .contains(" version=\"2020-01-31\"")
+        .contains("<source celex=\"52020XG0131(01)\"");
   }
 
   @Test
-  void refusesAnotherVersionOfTheConsolidation() {
+  void statesTheVersionOfAConsolidationForAnotherVersionsCelex() throws Stylesheet.Failure {
     var fixture = Manifestations.named("formex/05.59/02020XG0131(01)-20200131");
-    assertThatExceptionOfType(Stylesheet.Failure.class)
-        .isThrownBy(
-            () -> STYLESHEET.transform(fixture.source(), Optional.of("02020XG0131(01)-20210101")))
-        .withMessageContaining("20200131")
-        .satisfies(e -> assertThat(e.code()).isEqualTo(Stylesheet.MISFILED));
+    var legalText =
+        STYLESHEET.transform(fixture.source(), Optional.of("02020XG0131(01)-20210101")).toString();
+    assertThat(legalText)
+        .contains("kind=\"consolidated\"")
+        .contains(" version=\"2020-01-31\"")
+        .contains("<source celex=\"02020XG0131(01)-20210101\"");
   }
 
   private static String act(String content) {

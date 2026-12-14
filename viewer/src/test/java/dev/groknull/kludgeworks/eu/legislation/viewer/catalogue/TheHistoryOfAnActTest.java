@@ -88,6 +88,37 @@ class TheHistoryOfAnActTest {
               GERMAN_CORRIGENDUM,
               new Publication(null, Map.of(Language.DEU, "Berichtigung"), null)));
 
+  @Test
+  void findsCorrigendaInOtherVersionsWhenTheLanguageHasNone() {
+    var day = LocalDate.of(2019, 6, 11);
+    var english =
+        new Version(
+            Version.Kind.CONSOLIDATED,
+            day,
+            "02018R1862-20190611",
+            false,
+            List.of(CORRIGENDUM),
+            Set.of(Language.ENG),
+            Map.of());
+    var act =
+        new Act(
+            BASE,
+            null,
+            ACT.type(),
+            Map.of(),
+            null,
+            true,
+            null,
+            List.of(),
+            new Timeline(List.of(english)),
+            ACT.dates(),
+            List.of(),
+            Map.of());
+
+    assertThat(act.versions(Language.GLE)).isEmpty();
+    assertThat(ActOverTime.corrigendaOf(act, BASE, Language.GLE)).containsExactly(CORRIGENDUM);
+  }
+
   private static Version version(String day, ActIdentifier... integrates) {
     return new Version(
         Version.Kind.CONSOLIDATED,
@@ -129,12 +160,12 @@ class TheHistoryOfAnActTest {
   @Test
   void theOccurrencesOfAChangeThatTheLaterTextDoesNotHaveAreThoseOfTheTextBefore() {
     // No real text has these cases: the edges of the-occurrences-of-a-change.
-    var change = change(PHASED, "AR 20 PA 1", IN_FULL, Set.of());
-    var with = List.of("art_20", "art_20/par_1");
-    assertThat(TheHistoryOfAnAct.occurrencesOfAChange(change, List.of("art_3"), with))
+    var location = new Location("AR 20 PA 1");
+    var earlier = location.in(List.of("art_20", "art_20/par_1")).orElse(null);
+    var later = location.in(List.of("art_3")).orElse(null);
+    assertThat(TheHistoryOfAnAct.occurrencesOfAChange(later, earlier))
         .containsExactly("art_20/par_1");
-    assertThat(TheHistoryOfAnAct.occurrencesOfAChange(change, List.of("art_3"), List.of("art_3")))
-        .isEmpty();
+    assertThat(TheHistoryOfAnAct.occurrencesOfAChange(later, later)).isEmpty();
   }
 
   /** The tags of a text of the act, with the occurrences that the changes of the act are at. */
@@ -165,7 +196,10 @@ class TheHistoryOfAnActTest {
 
   @Test
   void theOccurrencesWithAChangeOfTheirOwnAreThePlacesThatTheTextHas() {
-    assertThat(TheHistoryOfAnAct.changedOccurrences(ACT, TEXT, Language.ENG).keySet())
+    assertThat(
+            TheHistoryOfAnAct.changedOccurrences(
+                    ACT.places(TEXT), Language.ENG, Set.of(PHASED, SIMPLE))
+                .keySet())
         .containsExactly("art_3/pnt_8", "art_20/par_1");
   }
 }

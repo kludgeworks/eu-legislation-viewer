@@ -2,8 +2,9 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -17,8 +18,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * The occurrences of the text of a version in a language, and the tags of the text, by act. A
  * consolidated text tags the wording that an act gave, with the act. For example, the version of
  * 2015/1998 of 7 June 2017 tags point 4.1.3.3 of its annex with 2017/815. The content module reads
- * the tags ({@link dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging}). This record
- * only finds them by act.
+ * the tags ({@link Tagging}). This record only finds them by act.
  *
  * @param eIds the eIds of the occurrences of the text, in document order. A {@link Location} is
  *     found among them.
@@ -29,8 +29,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * @param named the acts that the text tags anywhere: at an occurrence, at a deleted occurrence, at
  *     its title or elsewhere
  * @param takenFromAround the occurrences without tags of their own that take the tags of each act
- *     from an occurrence around them ({@link
- *     dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}), by their eIds
+ *     from an occurrence around them ({@link Tagging#tagsOf}), by their eIds
  * @param insertedWhole the occurrences that each act inserted whole, by their eIds: a tag on the
  *     occurrence itself, or a tag that it takes from an occurrence around it that the act inserted
  *     whole. An occurrence takes a tag from around it only if it has no tags of its own. Thus an
@@ -58,12 +57,23 @@ public record TextTags(
     title = Set.copyOf(title);
   }
 
+  /** Returns the tags of an outlined text, by act. */
+  public static TextTags of(Outlined outlined) {
+    return of(outlined.outline().eIds(), outlined.tags());
+  }
+
+  /** Returns the tags of a text with no occurrences and no tags. */
+  public static TextTags empty() {
+    return of(List.of(), Tagging.none());
+  }
+
   /**
-   * Returns the tags of the text whose outline is {@code outline}, by act. A tag whose act is not a
-   * CELEX number is left out.
+   * Returns the tags of a text, by act. A tag whose act is not a CELEX number is left out.
+   *
+   * @param eIds the eIds of the occurrences of the text, in document order ({@code Outline#eIds})
+   * @param tagging the tags of the text, as the content module reads them
    */
-  public static TextTags of(Outline outline) {
-    var tagging = outline.tags();
+  public static TextTags of(List<String> eIds, Tagging tagging) {
     var title = acts(tagging.title());
     var named = new HashSet<>(title);
     named.addAll(acts(tagging.elsewhere()));
@@ -73,7 +83,7 @@ public record TextTags(
     named.addAll(deletedOccurrences.keySet());
     var takenFromAround = new HashMap<ActIdentifier, Set<String>>();
     var insertedWhole = new HashMap<ActIdentifier, Set<String>>();
-    for (var eId : outline.eIds()) {
+    for (var eId : eIds) {
       var tags = tagging.tagsOf(eId);
       tags.tags().stream()
           .filter(tag -> tag.whole() && tag.modification() == Modification.INSERTED)
@@ -92,13 +102,7 @@ public record TextTags(
       }
     }
     return new TextTags(
-        outline.eIds(),
-        occurrences,
-        deletedOccurrences,
-        named,
-        takenFromAround,
-        insertedWhole,
-        title);
+        eIds, occurrences, deletedOccurrences, named, takenFromAround, insertedWhole, title);
   }
 
   /**
@@ -182,13 +186,14 @@ public record TextTags(
   }
 
   /**
-   * Returns the acts of the tags of the occurrence {@code eId}: its own tags, else the tags that it
-   * takes from the nearest occurrence around it that an act put in its form whole ({@link
-   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
+   * Returns the acts of the tags of the occurrence {@code eId}, as the content module gives them
+   * ({@link Tagging#tagsOf}): its own tags, or the tags that it takes from around it. An occurrence
+   * that takes tags from around it has no own tags.
    */
   public Set<ActIdentifier> tagsOf(String eId) {
-    var own = tagging(eId);
-    return own.isEmpty() ? acts(takenFromAround, eId) : own;
+    var acts = new HashSet<>(tagging(eId));
+    acts.addAll(acts(takenFromAround, eId));
+    return Set.copyOf(acts);
   }
 
   private static Set<ActIdentifier> acts(Map<ActIdentifier, Set<String>> byAct, String eId) {

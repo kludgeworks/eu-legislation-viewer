@@ -4,52 +4,6 @@ Feature: What a comparison covers
   law on two days, From and To, in a language. The days are those of the timeline of the act in
   the language.
 
-  Rule: the-two-days-of-a-comparison · The two days of a comparison
-    The two days of a comparison come from the days that the reader gives, in this order:
-    1. A day that the reader gives stays as given: it is not necessary that it is the first day of a
-       version.
-    2. Without To, To is the first day of the version that applies on the day that the reader
-       asks. If no version applies on that day, To is the first day of the latest version.
-    3. Without From, From is the first day of the version before the version of To. If the
-       version of To is the first version, From is the day of To, and To is the first day of the
-       version after it.
-    4. If From is after To, the two days change places.
-
-    Example: No days: the version that applies, and the version before it
-      Given the act 2015/1998 as Cellar has it
-      When the reader gives no days on 24 November 2026
-      Then the comparison is from 22 March 2026 to 1 October 2026
-
-    Example: No days: the first version applies
-      Given the act 2018/1862 as Cellar has it
-      When the reader gives no days on 1 January 2019
-      Then the comparison is from 27 December 2018 to 11 June 2019
-
-    Example: No days: no version applies at this time
-      Given the act 2018/1862 as Cellar has it
-      When the reader gives no days on 1 December 2018
-      Then the comparison is from 3 August 2021 to 1 August 2022
-
-    Example: Only To
-      Given the act 2015/1998 as Cellar has it
-      When the reader gives only To 3 June 2017
-      Then the comparison is from 15 November 2015 to 3 June 2017
-
-    Example: Only To, in the first version
-      Given the act 2018/1862 as Cellar has it
-      When the reader gives only To 1 January 2019
-      Then the comparison is from 1 January 2019 to 11 June 2019
-
-    Example: Only From
-      Given the act 2015/1998 as Cellar has it
-      When the reader gives only From 29 February 2016, on 24 November 2026
-      Then the comparison is from 29 February 2016 to 1 October 2026
-
-    Example: From after To
-      Given the act 2015/1998 as Cellar has it
-      When the reader gives From 3 June 2017 and To 29 February 2016
-      Then the comparison is from 29 February 2016 to 3 June 2017
-
   @revision-2
   Rule: a-comparison-is-of-two-versions · A comparison is of two versions
     A comparison is between the first days of two versions, the earlier first.

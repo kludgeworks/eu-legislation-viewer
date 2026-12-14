@@ -74,13 +74,6 @@ public interface ComparedTexts {
   Optional<AtAPlace> at(Ends ends, List<String> eIds);
 
   /**
-   * Returns the differences that the act of the comparison or another act of its version made,
-   * where the data does not say which ({@link Alternatives}). Empty if the comparison is not
-   * limited to one act, or if either text is not built.
-   */
-  Optional<Alternatives> either(Ends ends);
-
-  /**
    * Returns Cellar's amendments between the two versions, at the occurrences of their texts. Empty
    * if either text is not built.
    */

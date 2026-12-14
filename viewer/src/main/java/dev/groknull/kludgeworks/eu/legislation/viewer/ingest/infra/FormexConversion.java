@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra;
 
+import static net.sf.saxon.s9api.streams.Predicates.isElement;
+import static net.sf.saxon.s9api.streams.Steps.child;
+
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.application.Conversions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.MisfiledFormexException;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.TheTextOfAVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.util.Objects;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +34,9 @@ import org.springframework.stereotype.Component;
 class FormexConversion implements Conversions {
   private static final Logger LOG = LoggerFactory.getLogger(FormexConversion.class);
 
+  /** The kind of a consolidated text in the result of the converter: legalText/@kind. */
+  private static final String CONSOLIDATED = "consolidated";
+
   private final FormexSource source;
   private final FormexConverter converter;
 
@@ -37,7 +47,12 @@ class FormexConversion implements Conversions {
 
   /**
    * Returns the legal-text XML and image sources of a document. For example, {@code celex} is
-   * 32015R1998 or 02015R1998-20260322.
+   * 32015R1998 or 02015R1998-20260322. After the conversion, it reads from the result what the
+   * document is: its kind, and the date on which a consolidated text starts. It refuses the Formex
+   * of a different document ({@link TheTextOfAVersion#theFormexOfADifferentDocument}).
+   *
+   * @throws MisfiledFormexException if the Formex that Cellar files under {@code celex} is that of
+   *     a different document. The message gives the number and what the document is.
    */
   @Override
   @ConcurrencyLimit(limitString = "${viewer.ingest.max-conversions}")
@@ -59,6 +74,18 @@ class FormexConversion implements Conversions {
         documents.size(),
         Duration.ofNanos(fetched - started).toMillis(),
         Duration.ofNanos(System.nanoTime() - fetched).toMillis());
+    var text = xml.select(child(isElement())).asNode();
+    var kind = Objects.requireNonNull(text.attribute("kind"), "legalText/@kind");
+    var version = text.attribute("version");
+    var starts = version == null ? null : LocalDate.parse(version);
+    if (TheTextOfAVersion.theFormexOfADifferentDocument(celex, CONSOLIDATED.equals(kind), starts)) {
+      throw new MisfiledFormexException(
+          "Cellar files under "
+              + celex
+              + " the Formex of a different document: a text of the kind "
+              + kind
+              + (starts == null ? "" : " that starts on " + starts));
+    }
     return Optional.of(
         new Converted(xml, fetchedPackage.get().manifestation(), fetchedPackage.get().images()));
   }

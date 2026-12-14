@@ -257,14 +257,6 @@ class DifferencesViewTest {
   }
 
   @Test
-  void headsTheChangesThatOneOfTwoOrMoreActsMade() {
-    assertThat(text(DifferencesView.either(List.of("2019/413"))))
-        .isEqualTo("By this act or by 2019/413");
-    assertThat(text(DifferencesView.either(List.of("2019/413", "2021/255"))))
-        .isEqualTo("By this act, by 2019/413 or by 2021/255");
-  }
-
-  @Test
   void namesAnOccurrenceWithNoNumByTheNearestNumberedOccurrenceThatItIsIn() {
     assertThat(text(DifferencesView.within("anx/level_ATTACHMENT-3-B/level_1/level_1")))
         .isEqualTo("In Attachment 3-B");

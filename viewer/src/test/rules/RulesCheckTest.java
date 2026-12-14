@@ -4,6 +4,7 @@ package rules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.google.devtools.build.runfiles.Runfiles;
+import dev.groknull.kludgeworks.build.rules.RuleCalls;
 import dev.groknull.kludgeworks.build.rules.RulesApplied;
 import dev.groknull.kludgeworks.build.rules.RulesWiki;
 import java.nio.file.Path;
@@ -15,8 +16,10 @@ import org.junit.jupiter.api.Test;
  * Checks the business rules as the wiki's writer does, on each build: each rule has a name and at
  * least one example, each example is in a rule, and no two rules of a feature have one name. It
  * also checks the tie between the rules and the code, both ways: each rule has a method of the
- * viewer that applies it ({@code @BusinessRule}), unless its examples are all known bugs, and each
- * such mark names a rule that a feature has.
+ * viewer that applies it ({@code @BusinessRule}), unless its examples are all known bugs, only one
+ * such method, and each such mark names a rule that a feature has. And it fails on each place where
+ * a rule's method reaches another rule's method ({@link RuleCalls}), and logs each place on one
+ * line.
  */
 @NullMarked
 class RulesCheckTest {
@@ -34,6 +37,13 @@ class RulesCheckTest {
 
     assertThat(scan.applied()).isNotEmpty();
     assertThat(RulesApplied.check(RulesWiki.features(folder()), scan)).isEmpty();
+  }
+
+  @Test
+  void eachRuleMethodReachesNoOtherRuleMethod() throws Exception {
+    var scan = RuleCalls.report(RulesCheckTest.class.getClassLoader());
+
+    assertThat(RuleCalls.check(scan)).isEmpty();
   }
 
   private static Path folder() throws java.io.IOException {

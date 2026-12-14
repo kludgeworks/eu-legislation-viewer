@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -22,7 +21,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -62,32 +60,44 @@ public final class WhoMadeAChange {
    * that tell which act deleted it. Other tags can tell it:
    *
    * <ul>
-   *   <li>If the later text keeps the occurrence as a kept deletion, the act of that deletion
-   *       deleted it.
-   *   <li>If not, an act that replaced the whole occurrence around it deleted it with the rest: the
-   *       nearest such occurrence.
+   *   <li>the tag of the kept deletion, if the later text keeps the occurrence
+   *   <li>else the tag of an act that replaced the whole occurrence around it: the nearest such
+   *       occurrence
    * </ul>
    *
-   * <p>If neither applies, no tag names the act.
+   * <p>If none of the two applies, no tag names the act.
+   *
+   * <p>The same applies to a deleted row or cell of a table. The earlier text tags it with the acts
+   * that made it, not with the act that deleted it. The tags of its table in the later text tell
+   * which act deleted it, else the tags of the occurrence that holds the table.
    *
    * @param ofTheKeptDeletion the tags of the kept deletion. Null if the later text does not keep
    *     the occurrence.
    * @param ofReplacementsAround the tags that say that an act replaced an occurrence around it
-   *     whole, for each such occurrence, the nearest first
+   *     whole, for each such occurrence, the nearest first. Empty for a row or a cell.
+   * @param ofTheTable for a row or a cell: the tags of its table in the later text. Empty for an
+   *     occurrence, and for a table that the later text does not have.
+   * @param ofTheOccurrence for a row or a cell: the tags of the occurrence that holds its table, in
+   *     the later text. Empty for an occurrence.
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "who-deleted-an-occurrence",
-      revision = 2)
+      revision = 3)
   public static List<Tag> whoDeletedAnOccurrence(
-      @Nullable List<Tag> ofTheKeptDeletion, List<List<Tag>> ofReplacementsAround) {
+      @Nullable List<Tag> ofTheKeptDeletion,
+      List<List<Tag>> ofReplacementsAround,
+      List<Tag> ofTheTable,
+      List<Tag> ofTheOccurrence) {
     if (ofTheKeptDeletion != null) {
       return ofTheKeptDeletion;
     }
-    return ofReplacementsAround.stream()
-        .filter(tags -> !tags.isEmpty())
-        .findFirst()
-        .orElseGet(List::of);
+    for (var tags : ofReplacementsAround) {
+      if (!tags.isEmpty()) {
+        return tags;
+      }
+    }
+    return ofTheTable.isEmpty() ? ofTheOccurrence : ofTheTable;
   }
 
   /**
@@ -100,7 +110,7 @@ public final class WhoMadeAChange {
    *     has
    * @return the acts that the sidenote names: those of the tags, then those that only Cellar names
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar", revision = 2)
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar", revision = 3)
   public static Map<ActIdentifier, Modification> tagsElseCellar(
       Map<ActIdentifier, Modification> byTags,
       Map<ActIdentifier, Modification> byCellar,
@@ -147,6 +157,7 @@ public final class WhoMadeAChange {
    * corrigenda are between the two texts, and one text is the first text that includes each of
    * them.
    *
+   * @param between the acts between the two texts, in the order of the texts
    * @param included the acts that each text includes
    * @param from the version of the earlier text
    * @param to the version of the later text
@@ -155,9 +166,9 @@ public final class WhoMadeAChange {
    *     first text that has the change ({@link #firstTextWithTheChange}).
    */
   @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "no-act-named")
-  public static List<ActIdentifier> noActNamed(Inclusions included, Version from, Version to) {
-    var candidates =
-        included.between(from, to).stream().filter(each -> !each.corrigendum()).toList();
+  public static List<ActIdentifier> noActNamed(
+      List<ActIdentifier> between, Inclusions included, Version from, Version to) {
+    var candidates = between.stream().filter(each -> !each.corrigendum()).toList();
     var texts =
         candidates.stream()
             .map(each -> Applicability.firstIncluding(included, from, to, each))
@@ -224,98 +235,17 @@ public final class WhoMadeAChange {
    * The amendments of an occurrence in Cellar include those of an occurrence around it. If the
    * comparison shows the whole occurrence as inserted or deleted, they also include those of the
    * occurrences in it. A point numbered under a point, which the text keeps beside it, counts as in
-   * it ({@link Amended#of}). An amendment at the number of a deleted provision that a text keeps,
-   * by the act that deleted it, is not an amendment of a live provision with the same number
-   * ({@link dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act#amended}).
-   *
-   * <p>{@code amended} has the amendments by eId. A deletion is at the occurrence of the earlier
-   * text, so the deletion of a kept provision is also at the eId of a live provision of the later
-   * text with the same number. The live provision does not take it. For example, Cellar names a
-   * deletion of 2019/103 at point 6.1.3 of the annex of 2015/1998. The text of 1 January 2026 keeps
-   * that point, deleted by 2019/103, before the point 6.1.3 that 2022/1174 inserted.
-   *
-   * <p>At such a number, an act that came before the live provision did not change it ({@link
-   * #liveProvisionStartsAtItsInsertion}).
+   * it ({@link Amended#of}).
    *
    * @param amended Cellar's amendments that count, by occurrence
    * @param difference the difference of the occurrence
-   * @param later the tags of the later text
-   * @param included the acts that each version includes
-   * @param from the version of the earlier text
-   * @param to the version of the later text
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "amendments-around-and-in-an-occurrence",
-      revision = 3)
-  public static List<Amendment> amendmentsAroundAndInside(
-      Amended amended,
-      Difference difference,
-      TextTags later,
-      Inclusions included,
-      Version from,
-      Version to) {
-    var found = amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
-    if (difference.kind() == Kind.DELETED) {
-      return found;
-    }
-    var atTheNumber = amended.byOccurrence().getOrDefault(difference.eId(), List.of());
-    var texts =
-        included.timeline().versions().stream()
-            .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
-            .toList();
-    Function<ActIdentifier, @Nullable LocalDate> firstIncluded =
-        act ->
-            texts.stream()
-                .filter(v -> included.includes(v, act))
-                .findFirst()
-                .map(Version::date)
-                .orElse(null);
-    var keptDeletion =
-        later.deletedOccurrences().values().stream()
-            .anyMatch(eIds -> eIds.contains(difference.eId()));
-    var inserted =
-        keptDeletion
-            ? later.insertedWhole(difference.eId()).stream()
-                .map(firstIncluded)
-                .filter(Objects::nonNull)
-                .min(Comparator.naturalOrder())
-                .orElse(null)
-            : null;
-    return found.stream()
-        .filter(each ->
-            !atTheNumber.contains(each)
-                || !later.deletedOccurrencesOf(each.act()).contains(difference.eId()))
-        .filter(
-            each -> liveProvisionStartsAtItsInsertion(firstIncluded.apply(each.act()), inserted))
-        .toList();
-  }
-
-  /**
-   * A number can be the number of a deleted provision that the later text keeps, and of a live
-   * provision after it. An act changes the live provision only from the act that inserted it. An
-   * act that a text includes before the first text with the inserting act changed the deleted
-   * provision, or the provisions around it, not the live provision. For example, the text of 1
-   * January 2026 of 2015/1998 keeps point 6.1.3, deleted by 2019/103, before the point 6.1.3 that
-   * 2022/1174 inserted. Cellar names 2019/413 at chapter 6, and the text of 15 March 2021 first
-   * includes 2019/413. The text of 1 July 2022 first includes 2022/1174. So 2019/413 did not change
-   * the live point 6.1.3.
-   *
-   * @param firstIncluded the date of the first text between the two texts that includes the act.
-   *     Null if none does.
-   * @param insertionFirstIncluded the same date for the act that inserted the live provision. Null
-   *     if the later text keeps no deleted provision with its number, or if no text between the two
-   *     texts includes an act that the tags of the provision name as inserting it.
-   * @return whether the act can have changed the live provision
-   */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "live-provision-starts-at-its-insertion")
-  public static boolean liveProvisionStartsAtItsInsertion(
-      @Nullable LocalDate firstIncluded, @Nullable LocalDate insertionFirstIncluded) {
-    return insertionFirstIncluded == null
-        || firstIncluded == null
-        || !firstIncluded.isBefore(insertionFirstIncluded);
+      revision = 4)
+  public static List<Amendment> amendmentsAroundAndInside(Amended amended, Difference difference) {
+    return amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
   }
 
   /**
@@ -507,23 +437,84 @@ public final class WhoMadeAChange {
     };
   }
 
+  /** What names an act as one that changed an occurrence. */
+  public sealed interface NamedBy {
+
+    /** A tag of the occurrence in the later text. */
+    record Tagged() implements NamedBy {}
+
+    /**
+     * Cellar's amendment of the occurrence, of an occurrence around it or of one in it.
+     *
+     * @param laterKeepsADeletionWithItsNumber whether the later text keeps a deleted provision with
+     *     the number of the occurrence
+     * @param insertionsFirstIncluded the date of the first text between the two texts that includes
+     *     each act that the later text tags as the act that inserted the occurrence whole
+     * @param atTheNumber whether Cellar names the amendment at the number of the occurrence
+     * @param deletedTheKeptProvision whether the later text tags the act as the act that deleted
+     *     the kept provision with that number
+     */
+    record Cellar(
+        boolean laterKeepsADeletionWithItsNumber,
+        List<LocalDate> insertionsFirstIncluded,
+        boolean atTheNumber,
+        boolean deletedTheKeptProvision)
+        implements NamedBy {
+      public Cellar {
+        insertionsFirstIncluded = List.copyOf(insertionsFirstIncluded);
+      }
+    }
+  }
+
   /**
    * An act can change an occurrence only while the law has the occurrence: up to the act that
    * deleted it, as Cellar records it. The law has it up to the first text that includes one of
    * Cellar's deletions or repeals of it. A consolidated text can still print it after that. An act
    * that a later text first includes changed the occurrence around it, or what took its place, not
-   * the occurrence. If nothing takes it out, each act can have changed it.
+   * the occurrence. If nothing takes it out, each act can have changed it. This applies to an act
+   * that a tag names and to an act that Cellar names.
    *
+   * <p>Where the later text keeps a deleted provision with the number of a live provision, an act
+   * changes the live provision only from the act that inserted it. The deletion of the kept
+   * provision is not a change of the live provision. This applies only to an act that Cellar names:
+   * Cellar names a change at a number, which can be that of the kept provision. A tag of the live
+   * provision is on the live provision.
+   *
+   * @param namedBy what names the act: a tag, or Cellar's amendment with the facts of the kept
+   *     provision
    * @param firstIncluded the date of the first text between the two texts that includes the act.
    *     Null if none does.
    * @param removalsFirstIncluded the same date for each act that took the occurrence out of the law
+   * @param kind the kind of the difference of the occurrence
    * @return whether the act can have changed the occurrence
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-changes-only-what-the-law-has")
+  @BusinessRule(
+      group = RuleGroup.WHO_MADE_A_CHANGE,
+      name = "act-changes-only-what-the-law-has",
+      revision = 3)
   public static boolean actChangesOnlyWhatTheLawHas(
-      @Nullable LocalDate firstIncluded, List<LocalDate> removalsFirstIncluded) {
+      NamedBy namedBy,
+      @Nullable LocalDate firstIncluded,
+      List<LocalDate> removalsFirstIncluded,
+      Kind kind) {
+    var live = kind != Kind.DELETED;
+    var inserted = Optional.<LocalDate>empty();
+    if (namedBy instanceof NamedBy.Cellar cellar) {
+      // A later replacement can hide the insertion tag, so this excludes the kept deletion.
+      // No sample text has that case.
+      if (live && cellar.atTheNumber() && cellar.deletedTheKeptProvision()) {
+        return false;
+      }
+      if (live && cellar.laterKeepsADeletionWithItsNumber()) {
+        inserted = cellar.insertionsFirstIncluded().stream().min(Comparator.naturalOrder());
+      }
+    }
+    if (firstIncluded == null) {
+      return true;
+    }
     var removed = removalsFirstIncluded.stream().min(Comparator.naturalOrder());
-    return removed.isEmpty() || firstIncluded == null || !firstIncluded.isAfter(removed.get());
+    return (removed.isEmpty() || !firstIncluded.isAfter(removed.get()))
+        && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.get()));
   }
 
   /**
@@ -537,66 +528,62 @@ public final class WhoMadeAChange {
     }
   }
 
-  /** One consecutive step where a table cell or whole row changed, was inserted, or was deleted. */
-  public record CellStep(
+  /**
+   * A cell or a row of a table in one step from a text to the next text: the step changed, inserted
+   * or deleted it.
+   *
+   * @param from the version of the earlier text of the step
+   * @param to the version of the later text of the step
+   * @param kind what the step did to the cell or the row
+   * @param table the table that holds it
+   * @param row its row. Null if the step inserted or deleted the whole table.
+   * @param cell the cell. Null for a row, or if the step inserted or deleted the whole table.
+   * @param occurrence the occurrence that holds the table
+   */
+  public record CellInAStep(
       Version from,
       Version to,
       Kind kind,
-      List<Difference.Tag> tags,
-      List<Difference.Tag> earlierTags) {
-    public CellStep {
-      tags = List.copyOf(tags);
-      earlierTags = List.copyOf(earlierTags);
-    }
-  }
+      Difference.Table table,
+      Difference.@Nullable TableRow row,
+      Difference.@Nullable TableCell cell,
+      Difference.OccurrenceTables occurrence) {}
 
   /** Result of attributing one cell or whole row across its change steps. */
   public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
 
   /**
-   * Returns the tags of a cell or a row of a table. A cell or a row without tags of its own takes
-   * the tags of the nearest part around it that has some: its row, its table, and then the
+   * Returns the tags of a cell or a row of a table that the later text has. The own tags of a cell
+   * are the tags in the cell. The own tags of a row are the tags on the row. A row without tags on
+   * it takes its cells' tags if all tagged cells have the same tags. A cell or a row without tags
+   * gets those of the nearest part around it that has some: its row, its table, and then the
    * occurrence that holds the table. The tags of that occurrence are those of its words outside its
-   * tables, or else those of the nearest occurrence around it ({@link
-   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
+   * tables.
    *
-   * @param cell the tags in the cell
-   * @param row the tags on its row
+   * @param cell the tags in the cell. Empty for a row.
+   * @param row the tags on the row
+   * @param cells for a row: the tags in each of its cells, in order. Empty for a cell.
    * @param table the tags on its table
-   * @param occurrence the tags of the occurrence that holds the table
+   * @param occurrence the tags of the occurrence that holds the table, outside its tables
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "tags-of-a-cell-and-a-row",
-      revision = 2)
-  public static List<Difference.Tag> tagsOfACell(
+      revision = 3)
+  public static List<Difference.Tag> tagsOfACellAndARow(
       List<Difference.Tag> cell,
       List<Difference.Tag> row,
+      List<List<Difference.Tag>> cells,
       List<Difference.Tag> table,
       List<Difference.Tag> occurrence) {
-    for (var tags : List.of(cell, row, table)) {
+    var tagged = cells.stream().filter(tags -> !tags.isEmpty()).distinct().toList();
+    var common = tagged.size() == 1 ? tagged.getFirst() : List.<Difference.Tag>of();
+    for (var tags : List.of(cell, row, common, table)) {
       if (!tags.isEmpty()) {
         return tags;
       }
     }
     return occurrence;
-  }
-
-  /**
-   * Returns the own tags of a row of a table: the tags on the row, else the tags that each of its
-   * tagged cells has, where they all have the same. Cells with different tags give the row no tags
-   * of its own: each of them has its own line.
-   */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "tags-of-a-cell-and-a-row",
-      revision = 2)
-  public static List<Difference.Tag> tagsOfARow(Difference.TableRow row) {
-    if (!row.tags().isEmpty()) {
-      return row.tags();
-    }
-    var shared = cellTagsOf(row);
-    return shared.size() == 1 ? shared.getFirst() : List.of();
   }
 
   /** Returns the distinct tags of the tagged cells of {@code row}, in the order of the cells. */
@@ -609,55 +596,47 @@ public final class WhoMadeAChange {
   }
 
   /**
-   * Joins a cell's or whole row's position across consecutive steps using {@code (occurrence eId,
-   * cell position)} in the shared intermediate texts. Because the later text of one step is the
-   * earlier text of the next, an unchanged row or cell shifts only by insertions and deletions
-   * before it. A cell keeps its column while the row has the same number of cells, also when the
-   * words of the column change. An inserted column starts its chain at that step and carries no
-   * history before it.
+   * Finds the same cell or row of a table in each step from a text to the next text, between the
+   * two texts of the comparison. A row keeps its place: the rows that a step inserted or deleted
+   * before it do not count. A cell keeps its column while its row has the same number of cells,
+   * also if the words of the column change. A cell that a step inserted in its row has no steps
+   * before that step. If the two texts of the comparison have no text between them, the cell or the
+   * row has one step: the comparison.
    *
-   * @param eId the eId of the enclosing difference
-   * @param tableIndex 0-based table index in the endpoint later text (or earlier text if deleted)
-   * @param rowIndex 0-based row index in the endpoint later text (or earlier text if deleted)
-   * @param cellIndex 0-based cell index in the endpoint later text (or earlier text if deleted), or
-   *     {@code -1} when tracing a whole row coordinate
-   * @param deleted whether the endpoint cell or row is absent from the endpoint later text
-   * @param fallbackTags the tags of the endpoint cell or row ({@link #tagsOfACell}), used when no
-   *     step tables are provided
-   * @param fallbackEarlierTags the earlier tags of the endpoint cell or row
-   * @param steps consecutive step table summaries in chronological order, or empty for a single
-   *     endpoint comparison
-   * @param from endpoint earlier version (used when {@code steps} is empty)
-   * @param to endpoint later version (used when {@code steps} is empty)
-   * @return chronological list of {@link CellStep}s where this cell or row changed
+   * @param eId the eId of the occurrence that holds the table
+   * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
+   * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
+   * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
+   *     {@code -1} for a whole row.
+   * @param deleted whether the later text of the comparison does not have the cell or the row
+   * @param steps the differing tables of each step between texts with no text between them, oldest
+   *     first. Empty if the two texts of the comparison have no text between them.
+   * @param inTheComparison the cell or the row in the comparison of the two texts
+   * @return the steps that changed, inserted or deleted the cell or the row, oldest first
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "the-same-cell-in-each-text",
       revision = 2)
-  public static List<CellStep> tableCellSteps(
+  public static List<CellInAStep> tableCellSteps(
       String eId,
       int tableIndex,
       int rowIndex,
       int cellIndex,
       boolean deleted,
-      Kind endpointKind,
-      List<Difference.Tag> fallbackTags,
-      List<Difference.Tag> fallbackEarlierTags,
       List<StepTables> steps,
-      Version from,
-      Version to) {
+      CellInAStep inTheComparison) {
     if (steps.isEmpty()) {
-      return List.of(new CellStep(from, to, endpointKind, fallbackTags, fallbackEarlierTags));
+      return List.of(inTheComparison);
     }
     return deleted
         ? traceForward(eId, tableIndex, rowIndex, cellIndex, steps)
         : traceBackward(eId, tableIndex, rowIndex, cellIndex, steps);
   }
 
-  private static List<CellStep> traceBackward(
+  private static List<CellInAStep> traceBackward(
       String eId, int tableIdx, int rowIdx, int cellIdx, List<StepTables> steps) {
-    var collected = new ArrayList<CellStep>();
+    var collected = new ArrayList<CellInAStep>();
     int curTable = tableIdx;
     int curRow = rowIdx;
     int curCell = cellIdx;
@@ -677,12 +656,7 @@ public final class WhoMadeAChange {
         var row = findLaterRow(foundTable.rows(), curRow);
         var cell = row == null || curCell < 0 ? null : findLaterCell(row.cells(), curCell);
         collected.add(
-            new CellStep(
-                step.from(),
-                step.to(),
-                Kind.INSERTED,
-                pickTags(cell, row, foundTable, occ),
-                List.of()));
+            new CellInAStep(step.from(), step.to(), Kind.INSERTED, foundTable, row, cell, occ));
         break;
       }
       var foundRow = findLaterRow(foundTable.rows(), curRow);
@@ -694,22 +668,13 @@ public final class WhoMadeAChange {
       if (foundRow.kind() == Kind.INSERTED) {
         var cell = curCell < 0 ? null : findLaterCell(foundRow.cells(), curCell);
         collected.add(
-            new CellStep(
-                step.from(),
-                step.to(),
-                Kind.INSERTED,
-                pickTags(cell, foundRow, foundTable, occ),
-                List.of()));
+            new CellInAStep(
+                step.from(), step.to(), Kind.INSERTED, foundTable, foundRow, cell, occ));
         break;
       }
       if (curCell < 0) {
         collected.add(
-            new CellStep(
-                step.from(),
-                step.to(),
-                Kind.CHANGED,
-                pickTags(null, foundRow, foundTable, occ),
-                foundRow.earlierTags()));
+            new CellInAStep(step.from(), step.to(), Kind.CHANGED, foundTable, foundRow, null, occ));
         curRow = foundRow.index().earlier();
         curTable = foundTable.index().earlier();
         continue;
@@ -722,12 +687,8 @@ public final class WhoMadeAChange {
         continue;
       }
       collected.add(
-          new CellStep(
-              step.from(),
-              step.to(),
-              foundCell.kind(),
-              pickTags(foundCell, foundRow, foundTable, occ),
-              foundCell.earlierTags()));
+          new CellInAStep(
+              step.from(), step.to(), foundCell.kind(), foundTable, foundRow, foundCell, occ));
       if (foundCell.kind() == Kind.INSERTED || foundCell.index().earlier() < 0) {
         break;
       }
@@ -739,9 +700,9 @@ public final class WhoMadeAChange {
     return List.copyOf(collected);
   }
 
-  private static List<CellStep> traceForward(
+  private static List<CellInAStep> traceForward(
       String eId, int tableIdx, int rowIdx, int cellIdx, List<StepTables> steps) {
-    var collected = new ArrayList<CellStep>();
+    var collected = new ArrayList<CellInAStep>();
     int curTable = tableIdx;
     int curRow = rowIdx;
     int curCell = cellIdx;
@@ -758,8 +719,7 @@ public final class WhoMadeAChange {
       }
       if (foundTable.index().later() == -1) {
         collected.add(
-            new CellStep(
-                step.from(), step.to(), Kind.DELETED, deletedTags(foundTable, occ), List.of()));
+            new CellInAStep(step.from(), step.to(), Kind.DELETED, foundTable, null, null, occ));
         break;
       }
       var foundRow = findEarlierRow(foundTable.rows(), curRow);
@@ -770,18 +730,12 @@ public final class WhoMadeAChange {
       }
       if (foundRow.kind() == Kind.DELETED) {
         collected.add(
-            new CellStep(
-                step.from(), step.to(), Kind.DELETED, deletedTags(foundTable, occ), List.of()));
+            new CellInAStep(step.from(), step.to(), Kind.DELETED, foundTable, foundRow, null, occ));
         break;
       }
       if (curCell < 0) {
         collected.add(
-            new CellStep(
-                step.from(),
-                step.to(),
-                Kind.CHANGED,
-                pickTags(null, foundRow, foundTable, occ),
-                foundRow.earlierTags()));
+            new CellInAStep(step.from(), step.to(), Kind.CHANGED, foundTable, foundRow, null, occ));
         curRow = foundRow.index().later();
         curTable = foundTable.index().later();
         continue;
@@ -794,15 +748,8 @@ public final class WhoMadeAChange {
         continue;
       }
       collected.add(
-          new CellStep(
-              step.from(),
-              step.to(),
-              foundCell.kind(),
-              // The earlier text tags a deleted cell with the acts that made it.
-              foundCell.kind() == Kind.DELETED
-                  ? deletedTags(foundTable, occ)
-                  : pickTags(foundCell, foundRow, foundTable, occ),
-              foundCell.earlierTags()));
+          new CellInAStep(
+              step.from(), step.to(), foundCell.kind(), foundTable, foundRow, foundCell, occ));
       if (foundCell.kind() == Kind.DELETED || foundCell.index().later() < 0) {
         break;
       }
@@ -811,31 +758,6 @@ public final class WhoMadeAChange {
       curTable = foundTable.index().later();
     }
     return List.copyOf(collected);
-  }
-
-  /**
-   * The tags that tell who deleted a cell or a row: those of its table in the later text, else
-   * those of the occurrence. The tags of the earlier text name the acts that made it.
-   */
-  private static List<Difference.Tag> deletedTags(
-      Difference.Table table, Difference.OccurrenceTables occurrence) {
-    return tagsOfACell(
-        List.of(),
-        List.of(),
-        table.index().later() < 0 ? List.of() : table.tags(),
-        occurrence.tags());
-  }
-
-  private static List<Difference.Tag> pickTags(
-      Difference.@Nullable TableCell cell,
-      Difference.@Nullable TableRow row,
-      Difference.Table table,
-      Difference.OccurrenceTables occurrence) {
-    return tagsOfACell(
-        cell == null ? List.of() : cell.tags(),
-        row == null ? List.of() : cell == null ? tagsOfARow(row) : row.tags(),
-        table.tags(),
-        occurrence.tags());
   }
 
   private static Difference.@Nullable Table findLaterTable(
@@ -977,77 +899,35 @@ public final class WhoMadeAChange {
   }
 
   /**
-   * Attributes one table cell or whole row from the consecutive steps where it changed. Each step
-   * reads the tags of the cell ({@link #tagsOfACell}), as the steps of an occurrence read its tags.
-   * Acts that tag the same cell in one step changed it together. If no step names an act, Cellar's
-   * amendments of the occurrence name the acts of which one made the change: Cellar records an
-   * amendment for an occurrence, never for a cell ({@link #tagsElseCellar}). Else the rule {@link
-   * #noActNamed} applies, or the change first appears in the text of a step.
+   * The tags of a cell or a row name the acts that made its change: in each step, the acts that its
+   * tags in the later text of the step name. Cellar gives no act as the act that made the change of
+   * a cell or a row: Cellar records an amendment for an occurrence, not for a cell. If no tag names
+   * an act, Cellar's acts for the occurrence are the acts of which one made the change. If Cellar
+   * names no act, and the cell changed in one step, the acts of which one made that step are those
+   * of the cell. Else no act is named, and the change first appears in the text of the first step.
    *
-   * @param from the earlier version of the comparison
-   * @param to the later version of the comparison
-   * @param amendments Cellar's amendments of the occurrence. Only the acts between the two texts
-   *     count ({@link #onlyActsBetweenTheTexts}).
+   * @param ofEachStep what the tags of the cell or the row name in each step, by the version of the
+   *     later text of the step, oldest first. These name no act from Cellar.
+   * @param byCellar the acts that Cellar's amendments of the occurrence name, if they are between
+   *     the two texts
+   * @return who made the cell or the row, and the text where its change first appears if nothing
+   *     names an act
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar", revision = 2)
-  public static CellAttributionResult actsOfATableCell(
-      dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act act,
-      Inclusions included,
-      String eId,
-      Version from,
-      Version to,
-      List<CellStep> steps,
-      List<Amendment> amendments) {
-    var namedSteps = new ArrayList<Attribution.Step>();
-    List<ActIdentifier> candidates = List.of();
-    @Nullable Version firstAppeared = null;
-
-    for (var step : steps) {
-      var synthetic =
-          DifferenceBuilder.builder()
-              .eId(eId)
-              .kind(step.kind())
-              .occurrence(new Difference.Sibling(eId, "point", ""))
-              .shown(
-                  new dev.groknull.kludgeworks.eu.legislation.viewer.content.Element(
-                      "t", Map.of(), List.of(), ""))
-              .inserted(0)
-              .deleted(0)
-              .where(Difference.Where.outermost())
-              .before(Difference.Before.nothing())
-              .tags(new Difference.Tags(step.tags(), step.earlierTags()))
-              .tables(List.of())
-              .build();
-      var stepAttr =
-          Attribution.of(act, included, step.from(), step.to(), synthetic, List.of(), List.of());
-      if (!stepAttr.steps().isEmpty()) {
-        namedSteps.addAll(stepAttr.steps());
-      } else {
-        if (firstAppeared == null) {
-          firstAppeared = step.to();
-        }
-        if (steps.size() == 1 && !stepAttr.candidates().isEmpty()) {
-          candidates = stepAttr.candidates();
-          break;
-        }
-      }
+  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-name-the-acts-of-a-cell")
+  public static CellAttributionResult tagsNameTheActsOfACell(
+      List<Map.Entry<Version, Attribution>> ofEachStep, List<ActIdentifier> byCellar) {
+    var named = ofEachStep.stream().flatMap(step -> step.getValue().steps().stream()).toList();
+    if (!named.isEmpty()) {
+      return new CellAttributionResult(Attribution.inSteps(named), null);
     }
-    if (!namedSteps.isEmpty()) {
-      return new CellAttributionResult(Attribution.inSteps(namedSteps), null);
+    if (!byCellar.isEmpty()) {
+      return new CellAttributionResult(Attribution.oneOf(byCellar), null);
     }
-    var between = included.between(from, to);
-    var cellar =
-        amendments.stream()
-            .map(Amendment::act)
-            .filter(each -> onlyActsBetweenTheTexts(between.contains(each), false))
-            .distinct()
-            .toList();
-    if (!cellar.isEmpty()) {
-      return new CellAttributionResult(Attribution.oneOf(cellar), null);
+    if (ofEachStep.size() == 1 && !ofEachStep.getFirst().getValue().candidates().isEmpty()) {
+      return new CellAttributionResult(
+          Attribution.oneOf(ofEachStep.getFirst().getValue().candidates()), null);
     }
-    if (!candidates.isEmpty()) {
-      return new CellAttributionResult(Attribution.oneOf(candidates), null);
-    }
-    return new CellAttributionResult(Attribution.NONE, firstAppeared);
+    return new CellAttributionResult(
+        Attribution.NONE, ofEachStep.isEmpty() ? null : ofEachStep.getFirst().getKey());
   }
 }

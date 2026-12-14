@@ -12,7 +12,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
@@ -24,7 +23,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -39,8 +38,7 @@ import org.springframework.stereotype.Service;
 /**
  * Gives what the fragments of a comparison and the API show. It gets what the rules need and that a
  * request does not have: the act, the preparation of its texts, the comparison and the texts. The
- * rules are the domain's: {@link Ends#of}, {@link Attribution}, {@link Alternatives} and {@link
- * LastChange}.
+ * rules are the domain's: {@link Ends#of}, {@link Attribution} and {@link LastChange}.
  */
 @Service
 public class ComparedTextService implements ComparedTexts {
@@ -157,15 +155,6 @@ public class ComparedTextService implements ComparedTexts {
   }
 
   @Override
-  public Optional<Alternatives> either(Ends ends) {
-    var only = ends.only();
-    return only == null
-        ? Optional.empty()
-        : attributed(ends, null)
-            .map(attributed -> TheChangesOfOneAct.thisActOrAnother(only, attributed.each()));
-  }
-
-  @Override
   public Optional<Amended> amended(Ends ends) {
     if (!(ends.texts() instanceof Ends.Built built)) {
       return Optional.empty();
@@ -175,8 +164,8 @@ public class ComparedTextService implements ComparedTexts {
             .amended(
                 built.earlier(),
                 built.later(),
-                TextTags.of(content.outline(built.before()).orElseGet(Outline::empty)),
-                TextTags.of(content.outline(built.after()).orElseGet(Outline::empty)),
+                tags(built.before()),
+                tags(built.after()),
                 ends.language()));
   }
 
@@ -202,6 +191,11 @@ public class ComparedTextService implements ComparedTexts {
     return ends.preparation().texts().get(ends.to()) instanceof Text.Ready later
         ? content.read(later.text())
         : Optional.empty();
+  }
+
+  /** Returns the tags of the stored text {@code text}, from its outline and its tags. */
+  private TextTags tags(TextId text) {
+    return content.outlined(text).map(TextTags::of).orElseGet(TextTags::empty);
   }
 
   private static List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {

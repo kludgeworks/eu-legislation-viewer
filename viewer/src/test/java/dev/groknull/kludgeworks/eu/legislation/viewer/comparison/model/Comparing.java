@@ -7,16 +7,16 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
@@ -28,12 +28,12 @@ import org.jspecify.annotations.Nullable;
  * each step class that asks for it in its constructor.
  *
  * <p>The texts of the versions are the converter's sample texts, where it has them: 2015/1998 has
- * its original text and the texts of 29 February 2016, 16 February 2020, 2 July 2020, 15 March
- * 2021, 31 December 2021, and of 1 January, 22 March and 1 October 2026. Directive 2013/36 has the
- * texts of 17 January 2025 and of 11 January 2026, and 767/2008 the text of each of its versions.
- * For the tables, 692/2008 has the texts of 31 July 2008, 19 June 2011, 4 June and 2 August 2012,
- * 19 March and 1 July 2013, 4 February 2015 and 1 January 2016, and 2018/2019 the texts of 20
- * February and 23 June 2025.
+ * its original text and the texts of 29 February 2016, 7 June 2017, 16 February and 2 July 2020, 15
+ * March and 31 December 2021, and of 1 January, 22 March and 1 October 2026. Directive 2013/36 has
+ * the texts of 17 January 2025 and of 11 January 2026, and 767/2008 the text of each of its
+ * versions. For the tables, 692/2008 has the texts of 31 July 2008, 19 June 2011, 4 June and 2
+ * August 2012, 19 March and 1 July 2013, 4 February 2015 and 1 January 2016, and 2018/2019 the
+ * texts of 20 February and 23 June 2025.
  */
 public class Comparing {
   private @Nullable Act act;
@@ -93,19 +93,20 @@ public class Comparing {
 
   /** The sample text of the consolidated version of {@code act} of {@code day}. */
   static Element consolidated(ActIdentifier act, LocalDate day) {
-    return sample(
-        "0" + act.celex().substring(1) + "-" + day.format(DateTimeFormatter.BASIC_ISO_DATE));
+    return LegalTexts.consolidated(act.celex(), day);
   }
 
   /** The sample text {@code name}, as the converter builds it. */
   static Element sample(String name) {
-    var file = name + ".xml";
-    var path =
-        LegalTexts.samples()
-            .filter(sample -> sample.endsWith("/" + file))
-            .findFirst()
-            .orElseThrow(() -> new AssertionError("The converter has no sample text " + name));
-    return Decoder.element(Encoder.encode(LegalTexts.sample(path)));
+    return LegalTexts.stored(name);
+  }
+
+  /**
+   * The tags of {@code text} by act, as the catalogue finds them in the eIds of its outline and in
+   * its tags.
+   */
+  static TextTags tags(Element text) {
+    return TextTags.of(Outlines.of(text).eIds(), Tagging.of(text));
   }
 
   /** Returns the eId of the one occurrence of {@code text} that is {@code place}. */

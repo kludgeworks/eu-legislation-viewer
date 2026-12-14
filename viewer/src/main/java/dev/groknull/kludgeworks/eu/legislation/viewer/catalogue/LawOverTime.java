@@ -178,15 +178,17 @@ public record LawOverTime(
       return found;
     }
 
-    /** Returns the version date of {@code change} ({@link VersionDate}). */
+    /**
+     * Returns the version date of {@code change} ({@link VersionDate}). The place of the change in
+     * the text of each version that is built is found first ({@link Act#place}).
+     */
     Optional<VersionDate> versionDate(Amendment change) {
+      var places = new HashMap<Version, Location.Found>();
+      texts.forEach((version, text) ->
+          Act.place(change, occurrencesOf(version, text), text)
+              .ifPresent(found -> places.put(version, found)));
       return TheTextAndTheLawOnADay.versionDateOfAChange(
-          change.act(),
-          change,
-          versions,
-          texts,
-          each -> occurrencesOf(each, Objects.requireNonNull(texts.get(each))),
-          each -> includes(each, change.act()));
+          change.act(), change, versions, texts, places, each -> includes(each, change.act()));
     }
 
     /**

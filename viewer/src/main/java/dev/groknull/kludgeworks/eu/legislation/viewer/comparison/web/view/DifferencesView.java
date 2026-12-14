@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Cont
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -432,18 +431,6 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
         segments.getFirst().equals("anx") && segments.size() > 1
             ? "provision.within.annex"
             : "provision.unnumbered");
-  }
-
-  /**
-   * Returns the heading of the differences that the act of a page or one of {@code others} made,
-   * where the data does not say which. {@code others} are the other acts, as cited. For example,
-   * "By this act or by 2019/413", or "By this act, by 2019/413 or by 2021/255".
-   */
-  public static Message either(List<String> others) {
-    var acts = new ArrayList<Message>();
-    acts.add(Message.of("either.this"));
-    others.forEach(other -> acts.add(Message.of("either.other").with("act", other)));
-    return Message.of("either.heading").with("acts", new Alternatives(acts));
   }
 
   /**

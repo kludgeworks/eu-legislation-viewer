@@ -8,9 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,29 +41,6 @@ public final class TheChangesOfOneAct {
         .filter(v -> included.includes(v, act))
         .findFirst()
         .map(first -> new Inclusion(timeline.predecessor(first).orElse(first), first));
-  }
-
-  /**
-   * One of two or more acts can make a difference while the data does not say which act. Then the
-   * page of each of these acts lists the difference apart from its own changes. It also names the
-   * other acts.
-   *
-   * @param act the act of the page
-   * @param attributed the differences, each with who made it
-   * @return the differences that the act or another act made, with the other acts
-   */
-  @BusinessRule(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "this-act-or-a-different-act")
-  public static Alternatives thisActOrAnother(ActIdentifier act, List<Attributed> attributed) {
-    var differences = new ArrayList<Difference>();
-    var others = new LinkedHashSet<ActIdentifier>();
-    for (var each : attributed) {
-      var candidates = each.made().attribution().candidates();
-      if (candidates.contains(act)) {
-        differences.add(each.difference());
-        candidates.stream().filter(other -> !other.equals(act)).forEach(others::add);
-      }
-    }
-    return new Alternatives(differences, List.copyOf(others));
   }
 
   /**

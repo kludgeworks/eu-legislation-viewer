@@ -243,14 +243,16 @@ public final class WhenAnActApplies {
   }
 
   /**
-   * The date of a change comes from the dates of the act that made it. The first of these cases
-   * that is true for the act gives the date:
+   * The date of a change comes from the dates of the act that made it, not from the date of the
+   * text that first has the change. If Cellar has no dates of the act, the change applies from the
+   * one day at its place, and the date has no clause. For example, 1335/2008 in 881/2004. Else the
+   * first of these cases that is true for the act gives the date:
    *
    * <ol>
    *   <li>Cellar has no day for the act's application. A clause of the act sets the day.
    *   <li>The only date of the act is its entry into force. The act applies from that day. A
    *       directive is only in force from it: the Member States apply it through their own
-   *       measures.
+   *       measures, so the data does not tell from when it applies.
    *   <li>The place has one day for the change, and a provision of the act can apply from that day.
    *       Cellar gives the day, or it is the date of the part that the act is named for. The change
    *       applies from that day.
@@ -260,9 +262,6 @@ public final class WhenAnActApplies {
    *       dates.
    * </ol>
    *
-   * <p>If Cellar has no dates of the act, these cases do not apply. The change applies from the one
-   * day at its place, and the date has no clause. For example, 1335/2008 in 881/2004.
-   *
    * @param dates the dates of the act
    * @param whole from which day the whole act applies
    * @param canApplyFrom the days that a provision of the act can apply from
@@ -270,12 +269,7 @@ public final class WhenAnActApplies {
    * @return when the act applies at the place. Empty if Cellar has no dates of the act, and the
    *     place does not have one day.
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "date-from-the-act", revision = 3)
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "which-date-of-the-act")
-  @BusinessRule(
-      group = RuleGroup.WHEN_AN_ACT_APPLIES,
-      name = "a-directive-with-only-its-entry-into-force")
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "an-act-without-dates")
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "date-from-the-act", revision = 4)
   public static Optional<Applying> dateFromTheAct(
       List<ActDate> dates, WholeAct whole, Set<LocalDate> canApplyFrom, Set<LocalDate> placeDays) {
     if (dates.isEmpty()) {

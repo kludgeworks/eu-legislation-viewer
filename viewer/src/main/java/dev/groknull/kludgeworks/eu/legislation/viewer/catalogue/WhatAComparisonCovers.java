@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -25,42 +24,6 @@ import org.jspecify.annotations.Nullable;
 public final class WhatAComparisonCovers {
 
   private WhatAComparisonCovers() {}
-
-  /**
-   * The two days of a comparison come from the days that the reader gives, in this order:
-   *
-   * <ol>
-   *   <li>A day that the reader gives stays as given: it need not be the first day of a version.
-   *   <li>Without To, To is the first day of the version that applies on the day that the reader
-   *       asks. If no version applies on that day, To is the first day of the latest version.
-   *   <li>Without From, From is the first day of the version before the version of To. If the
-   *       version of To is the first version, From is the day of To, and To is the first day of the
-   *       version after it.
-   *   <li>If From is after To, the two days change places.
-   * </ol>
-   *
-   * @param timeline the versions of the act in one language
-   * @param from the day From that the reader gives, or null
-   * @param to the day To that the reader gives, or null
-   * @param today the day on which the reader asks
-   */
-  @BusinessRule(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-two-days-of-a-comparison")
-  public static TwoDays theTwoDaysOfAComparison(
-      Timeline timeline, @Nullable LocalDate from, @Nullable LocalDate to, LocalDate today) {
-    var later = to != null ? to : timeline.applicableOn(today).orElseGet(timeline::latest).date();
-    var earlier = from;
-    if (earlier == null) {
-      var version = timeline.applicableOn(later);
-      var predecessor = version.flatMap(timeline::predecessor);
-      if (version.isEmpty() || predecessor.isPresent()) {
-        earlier = predecessor.map(Version::date).orElse(later);
-      } else {
-        earlier = later;
-        later = timeline.successor(version.get()).map(Version::date).orElse(later);
-      }
-    }
-    return earlier.isAfter(later) ? new TwoDays(later, earlier) : new TwoDays(earlier, later);
-  }
 
   /**
    * A comparison is between the first days of two versions, the earlier first.

@@ -16,7 +16,6 @@ import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
@@ -126,7 +125,8 @@ public final class TheTextAndTheLawOnADay {
    * @param place the change
    * @param versions the versions of the act in the language, in order
    * @param texts the tags of the texts that are built, by version
-   * @param occurrences the occurrences of the text of a version, made ready one time
+   * @param places the place of the change in the text of each version that is built and that has it
+   *     ({@link Act#place}), by version
    * @param includes whether a version includes {@code amending}
    * @return the version date. It has no version if no version includes {@code amending}. Empty if a
    *     version before the answer has no built text, or if no version tags the place while some
@@ -141,7 +141,7 @@ public final class TheTextAndTheLawOnADay {
       Amendment place,
       List<Version> versions,
       Map<Version, TextTags> texts,
-      Function<Version, TextOccurrences> occurrences,
+      Map<Version, Location.Found> places,
       Predicate<Version> includes) {
     Version first = null;
     Version around = null;
@@ -156,11 +156,7 @@ public final class TheTextAndTheLawOnADay {
         continue;
       }
       var found =
-          place
-              .location()
-              .in(occurrences.apply(version))
-              .map(Location.Found::eIds)
-              .orElseGet(List::of);
+          Optional.ofNullable(places.get(version)).map(Location.Found::eIds).orElseGet(List::of);
       if (found.isEmpty()) {
         continue;
       }
@@ -401,7 +397,7 @@ public final class TheTextAndTheLawOnADay {
         .filter(each ->
             each.corrigendum()
                 ? act.publication(each).flatMap(p -> p.title(language)).isPresent()
-                : TheHistoryOfAnAct.inLanguage(act, each, language))
+                : TheHistoryOfAnAct.inLanguage(act.amendments(), each, language))
         .toList();
   }
 

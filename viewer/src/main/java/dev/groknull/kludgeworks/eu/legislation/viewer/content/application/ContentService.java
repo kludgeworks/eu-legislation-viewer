@@ -4,13 +4,14 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content.application;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextReplaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextStored;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.OutlinesVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.PublicTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -24,23 +25,22 @@ import java.util.Optional;
 import net.sf.saxon.s9api.XdmNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Stores, reads and outlines texts.
+ * Stores, reads and outlines texts, and gives their tags.
  *
  * <ul>
  *   <li>To store a text, the model writes it as JSON. If the SHA-256 of the JSON is the digest of
  *       the text kept for the version and language, nothing more is done. If not, the service
  *       outlines the text, removes the text before it and keeps the new one.
  *   <li>To read a text, the service reads its JSON and decodes it.
- *   <li>To outline a text, the service reads the outline that it kept when it stored the text. It
- *       keeps the outlines read last in the process. The decoded texts are not kept. A text whose
- *       outline other outline rules made ({@link OutlinesVersion}) is outlined again from its JSON,
- *       the first time it is outlined.
+ *   <li>To outline a text or to give its tags, the service reads the outline and the tags that it
+ *       kept when it stored the text ({@link OutlinedTexts}). It keeps those read last in the
+ *       process. The decoded texts are not kept. A text whose outline other outline rules made
+ *       ({@link OutlinesVersion}) is outlined again from its JSON, the first time it is outlined.
  * </ul>
  *
  * <p>Storing and reading are each one transaction, one observation and one log line. The
@@ -52,12 +52,17 @@ class ContentService implements Content {
   private static final Logger LOG = LoggerFactory.getLogger(ContentService.class);
 
   private final TextStore store;
+  private final OutlinedTexts outlined;
   private final ApplicationEventPublisher events;
   private final ObservationRegistry observations;
 
   ContentService(
-      TextStore store, ApplicationEventPublisher events, ObservationRegistry observations) {
+      TextStore store,
+      OutlinedTexts outlined,
+      ApplicationEventPublisher events,
+      ObservationRegistry observations) {
     this.store = store;
+    this.outlined = outlined;
     this.events = events;
     this.observations = observations;
   }
@@ -84,10 +89,10 @@ class ContentService implements Content {
           millis(start));
       return kept.get().id();
     }
-    var outline = Outlines.of(Decoder.element(json));
+    var outlined = OutlinedTexts.outline(Decoder.element(json));
     kept.ifPresent(old -> store.remove(old.id()));
     var added =
-        store.add(celex, language, converter, digest, outline, OutlinesVersion.value(), json);
+        store.add(celex, language, converter, digest, outlined, OutlinesVersion.value(), json);
     events.publishEvent(
         kept.isPresent()
             ? new TextReplaced(kept.get().id(), added.id(), celex, language)
@@ -165,50 +170,22 @@ class ContentService implements Content {
     return PublicTexts.edited(occurrence);
   }
 
-  /**
-   * The outline is cached in the process, by the identity of the text ({@link ContentCaches}). A
-   * text whose outline other outline rules made is outlined again from its JSON, once, and its new
-   * outline is kept.
-   */
+  /** The outline and the tags are one read, as {@link OutlinedTexts} reads them, cached there. */
   @Override
-  @Cacheable(cacheNames = ContentCaches.OUTLINES, unless = "#result == null")
-  @Transactional
+  public Optional<Outlined> outlined(TextId text) {
+    return outlined.of(text);
+  }
+
+  /** The outline is read as {@link OutlinedTexts} reads it, and cached there. */
+  @Override
   public Optional<Outline> outline(TextId text) {
-    return Observation.createNotStarted("content.outline", observations)
-        .observe(() -> doOutline(text));
+    return outlined.of(text).map(Outlined::outline);
   }
 
-  private Optional<Outline> doOutline(TextId text) {
-    var start = System.nanoTime();
-    var outline = store.outline(text, OutlinesVersion.value()).or(() -> outlineAgain(text, start));
-    LOG.debug(
-        "Outlined text {}, not cached: {} in {} ms",
-        text,
-        outline.isPresent() ? "kept" : "no text",
-        millis(start));
-    return outline;
-  }
-
-  /**
-   * Outlines the text again from its JSON, and keeps the new outline. Returns empty if no such text
-   * is kept.
-   */
-  private Optional<Outline> outlineAgain(TextId text, long start) {
-    return store
-        .json(text)
-        .map(json -> {
-          var outline = Outlines.of(Decoder.element(json));
-          store.outline(text, outline, OutlinesVersion.value());
-          LOG.info(
-              "Outlined text {} again, by the outline rules {}: {} occurrences tagged, {} deleted"
-                  + " occurrences kept, in {} ms",
-              text,
-              OutlinesVersion.value(),
-              outline.tags().occurrences().size(),
-              outline.tags().deletedOccurrences().size(),
-              millis(start));
-          return outline;
-        });
+  /** The tags are read with the outline, as {@link OutlinedTexts} reads them, and cached there. */
+  @Override
+  public Optional<Tagging> tags(TextId text) {
+    return outlined.of(text).map(Outlined::tags);
   }
 
   @Override

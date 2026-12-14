@@ -25,11 +25,7 @@ public interface ComparedLaws {
    * @param occurrence the eId of the provision that the comparison is limited to, or null
    */
   Optional<ComparedLaw> of(
-      Eli act,
-      Language language,
-      @Nullable LocalDate from,
-      @Nullable LocalDate to,
-      @Nullable String occurrence);
+      Eli act, Language language, LocalDate from, LocalDate to, @Nullable String occurrence);
 
   /**
    * Tries again to build the texts of the act that failed where a new try may help. Returns the two

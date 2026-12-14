@@ -33,8 +33,37 @@ class ActIdentifierTest {
   }
 
   @Test
+  void numbersAndCitesOtherNumberedActsWithTheYearFirst() {
+    var frameworkDecision = new ActIdentifier("32002F0584");
+    assertThat(frameworkDecision.number()).contains("2002/584");
+    assertThat(frameworkDecision.cited()).isEqualTo("2002/584");
+    assertThat(Search.theNumberAsWritten(frameworkDecision, "")).isEmpty();
+  }
+
+  @Test
+  void givesTheYearTheTypeAndTheNumberOfANumberedAct() {
+    assertThat(new ActIdentifier("31998R2531").numbered())
+        .contains(new ActIdentifier.Numbered(1998, 'R', 2531));
+    assertThat(new ActIdentifier("32019R0103").numbered())
+        .contains(new ActIdentifier.Numbered(2019, 'R', 103));
+    assertThat(new ActIdentifier("32015R1998R(01)").numbered()).isEmpty();
+    assertThat(new ActIdentifier("12003T/ACT").numbered()).isEmpty();
+  }
+
+  @Test
+  void coversRegulationsDirectivesAndDecisions() {
+    assertThat(new ActIdentifier("32015R1998").covered()).isTrue();
+    assertThat(new ActIdentifier("31995L0046").covered()).isTrue();
+    assertThat(new ActIdentifier("32022D0728(01)").covered()).isTrue();
+    assertThat(new ActIdentifier("62014CJ0362").covered()).as("a judgment").isFalse();
+    assertThat(new ActIdentifier("52020PC0825").covered()).as("a proposal").isFalse();
+    assertThat(new ActIdentifier("22021A0430(01)").covered()).as("an agreement").isFalse();
+  }
+
+  @Test
   void isCitedByItsNumberAndACorrigendumByTheActsToo() {
     assertThat(new ActIdentifier("32017R0815").cited()).isEqualTo("2017/815");
+    assertThat(new ActIdentifier("31998R2531").cited()).isEqualTo("2531/98");
     assertThat(new ActIdentifier("32019R0103R(01)").cited()).isEqualTo("Corrigendum 1 to 2019/103");
     assertThat(new ActIdentifier("12003T/ACT").cited()).isEqualTo("12003T/ACT");
     assertThat(new ActIdentifier("32019R0103R(01)").corrigendum()).isTrue();

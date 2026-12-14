@@ -9,7 +9,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Shows the edits of a comparison in legal-text: its insertions and deletions. Inserted words go in
@@ -40,6 +42,20 @@ final class Edits {
   static final String ONLY = "diff";
 
   private Edits() {}
+
+  /**
+   * Returns the text with its edits, as the rule what-the-edits-show decides.
+   *
+   * @param was the text as the earlier text has it. Null if only the later text has it.
+   * @param is the text as the later text has it. Null if only the earlier text has it.
+   */
+  static Edited show(@Nullable Element was, @Nullable Element is) {
+    return switch (WhatCountsAsADifference.whatTheEditsShow(was != null, is != null)) {
+      case ALL_INSERTED -> all(Objects.requireNonNull(is), INSERTED);
+      case ALL_DELETED -> all(Objects.requireNonNull(was), DELETED);
+      case EDITS_BETWEEN -> between(Objects.requireNonNull(was), Objects.requireNonNull(is));
+    };
+  }
 
   /**
    * Returns {@code to}, edited against {@code from}. The words of {@code to} that {@code from} does
@@ -82,17 +98,16 @@ final class Edits {
           if (was.name().equals(is.name())
               && WhatCountsAsADifference.imageShowsBeforeAndAfter(was, is)
                   != FigureComparison.BEFORE_AND_AFTER) {
-            shown.replace(at, WhatCountsAsADifference.whatTheEditsShow(was, is));
+            shown.replace(at, show(was, is));
           } else {
-            shown.delete(at, WhatCountsAsADifference.whatTheEditsShow(was, null));
-            shown.replace(at, WhatCountsAsADifference.whatTheEditsShow(null, is));
+            shown.delete(at, show(was, null));
+            shown.replace(at, show(null, is));
           }
         }
-        case Pieces.Inserted(int at, Element is) ->
-            shown.replace(at, WhatCountsAsADifference.whatTheEditsShow(null, is));
+        case Pieces.Inserted(int at, Element is) -> shown.replace(at, show(null, is));
         case Pieces.Deleted(int at, Element was) -> {
           if (!WhatCountsAsADifference.keptDeletionIsNotWords(was)) {
-            shown.delete(at, WhatCountsAsADifference.whatTheEditsShow(was, null));
+            shown.delete(at, show(was, null));
           }
         }
       }
@@ -233,12 +248,29 @@ final class Edits {
   private static int words(List<String> tokens, List<Element> pieces, int from, int to) {
     var count = 0;
     for (var i = from; i < to; i++) {
-      if (pieces.get(i).name().equals("figure")) {
-        count += WhatCountsAsADifference.wordsOfAFigure(pieces.get(i));
+      var piece = pieces.get(i);
+      if (piece.name().equals("figure")) {
+        count +=
+            WhatCountsAsADifference.wordsOfAFigure(
+                WhatCountsAsADifference.figureHasFile(piece),
+                wordsOfItsCaptionAndDescription(piece));
       } else if (WhatCountsAsADifference.whatAWordIs(tokens.get(i))) {
         count++;
       }
     }
     return count;
+  }
+
+  /** Returns how many words the caption and the description of {@code figure} have. */
+  private static int wordsOfItsCaptionAndDescription(Element figure) {
+    var words = 0;
+    for (var child : figure.children()) {
+      for (var token : Wording.said(Wording.tokens(child))) {
+        if (WhatCountsAsADifference.whatAWordIs(token)) {
+          words++;
+        }
+      }
+    }
+    return words;
   }
 }

@@ -42,7 +42,9 @@ public enum RuleGroup {
   /** The versions of an act: its original text and its consolidations, and when each starts. */
   THE_VERSIONS_OF_AN_ACT,
   /** The text of a version in a language: which Formex the viewer makes it from. */
-  THE_TEXT_OF_A_VERSION;
+  THE_TEXT_OF_A_VERSION,
+  /** The tags of a text: which tags each occurrence has. */
+  THE_TAGS_OF_A_TEXT;
 
   /** Returns the name of the group's feature file, without its extension. */
   public String feature() {

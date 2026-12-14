@@ -16,6 +16,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,10 +59,12 @@ class AttributionService implements Attributions {
     if (comparison.isEmpty()) {
       return Optional.empty();
     }
-    var before = content.outline(earlier.text()).orElseGet(Outline::empty);
-    var outline = content.outline(later.text()).orElseGet(Outline::empty);
-    var laterTags = TextTags.of(outline);
-    var amended = act.amended(from, to, TextTags.of(before), laterTags, language);
+    var earlierOutlined = content.outlined(earlier.text()).orElseGet(AttributionService::none);
+    var laterOutlined = content.outlined(later.text()).orElseGet(AttributionService::none);
+    var before = earlierOutlined.outline();
+    var outline = laterOutlined.outline();
+    var laterTags = TextTags.of(laterOutlined);
+    var amended = act.amended(from, to, TextTags.of(earlierOutlined), laterTags, language);
     var anyTables = comparison.get().differences().stream().anyMatch(d -> !d.tables().isEmpty());
     var tableSteps =
         anyTables
@@ -75,8 +79,7 @@ class AttributionService implements Attributions {
               from,
               to,
               difference,
-              WhoMadeAChange.amendmentsAroundAndInside(
-                  amended, difference, laterTags, included, from, to),
+              Attribution.amendmentsOf(amended, difference, laterTags, included, from, to),
               Attribution.removalsOf(amended, difference),
               tableSteps));
     }
@@ -102,5 +105,10 @@ class AttributionService implements Attributions {
     }
     return Optional.of(
         new Compared(comparison.get(), later.text(), before, outline, amended, each));
+  }
+
+  /** Returns the outline and the tags of a text that is not stored: none. */
+  private static Outlined none() {
+    return new Outlined(Outline.empty(), Tagging.none());
   }
 }

@@ -87,6 +87,21 @@ public record Act(
   }
 
   /**
+   * Returns the number of {@code each}, this act or an act that its versions integrate, as the
+   * Official Journal writes it, without "No" ({@link Search#theNumberAsWritten}). For example,
+   * 2531/98 for Regulation (EC) No 2531/98. The rule reads the English title of the act, if the
+   * catalogue has it. Empty for an act whose number the rule does not give, such as a corrigendum.
+   */
+  public Optional<String> number(ActIdentifier each) {
+    var title =
+        publication(each)
+            .flatMap(publication -> publication.title(Language.ENG))
+            .or(() -> each.equals(id) ? title(Language.ENG) : Optional.empty())
+            .orElse("");
+    return Search.theNumberAsWritten(each, title).map(WrittenNumber::number);
+  }
+
+  /**
    * Returns how {@code each}, this act or an act that its versions integrate, is cited, as {@link
    * ActIdentifier#cited}. Since 2015 EU acts share one numbering, so the number alone is clear. An
    * older act also needs its kind, in short form, which its English title gives. For example, "Reg.
@@ -94,7 +109,7 @@ public record Act(
    * a no-break space after "No". If the catalogue has no such title, it is the number alone.
    */
   public String cited(ActIdentifier each) {
-    var plain = each.cited();
+    var plain = each.corrigendum() ? each.cited() : number(each).orElseGet(each::cited);
     if (each.corrigendum() || each.numberedAlone()) {
       return plain;
     }
@@ -191,9 +206,10 @@ public record Act(
   /**
    * Returns Cellar's amendments of this act's provisions that count for two texts, placed at the
    * occurrences of the texts. The rule {@link TheHistoryOfAnAct#cellarsAmendmentsThatCount} tells
-   * which amendments count, and at which occurrences each is. An amendment at the number of a
-   * deleted provision that a text keeps, and of a live provision, is at the deleted provision, not
-   * at the live one ({@link TheHistoryOfAnAct#liveOccurrencesOfAChange}).
+   * which amendments count, and at which occurrences each is. The place of each amendment in each
+   * text is its place by the rules of places ({@link #place}). Where that place is a deleted
+   * provision that a text keeps, and not the live provision with the same eId, the amendment is not
+   * at that eId.
    *
    * @param from the version of the earlier text
    * @param to the version of the later text
@@ -216,8 +232,8 @@ public record Act(
               between.contains(amendment.act()),
               language,
               to.date(),
-              live(amendment, before, earlier),
-              live(amendment, after, later));
+              place(amendment, before, earlier).map(Act::live).orElse(null),
+              place(amendment, after, later).map(Act::live).orElse(null));
       if (counts.isEmpty()) {
         continue;
       }
@@ -232,19 +248,46 @@ public record Act(
   }
 
   /**
-   * Returns where the location of {@code amendment} is in a text, without the live provisions that
-   * share the number of a deleted provision that the amendment is at. Null if the text does not
-   * have the location.
+   * Returns {@code found} without the deleted provisions that it is at, where a text also has a
+   * live provision with the same eId ({@link Location.Found#live}).
    */
-  private static Location.@Nullable Found live(
-      Amendment amendment, TextOccurrences occurrences, TextTags text) {
-    return amendment
-        .location()
-        .in(occurrences)
-        .map(found ->
-            new Location.Found(
-                TheHistoryOfAnAct.liveOccurrencesOfAChange(amendment, found, text), found.within()))
-        .orElse(null);
+  private static Location.Found live(Location.Found found) {
+    return new Location.Found(found.live(), found.within());
+  }
+
+  /**
+   * Returns the place of {@code change} in a text: the occurrences of the text that its location
+   * names ({@link Places#aPlaceIsTheOccurrencesItNames}). The tags of the text tell where the place
+   * is a deleted provision that the text keeps, and not the live provision with the same number.
+   *
+   * @param occurrences the occurrences of the text, made ready one time
+   * @param text the tags of the same text
+   * @return the place, or empty if the text does not have it
+   */
+  public static Optional<Location.Found> place(
+      Amendment change, TextOccurrences occurrences, TextTags text) {
+    return Places.aPlaceIsTheOccurrencesItNames(
+        change.location(),
+        occurrences,
+        text.deletedOccurrencesOf(change.act()),
+        text.occurrences());
+  }
+
+  /**
+   * Returns the place in {@code text} of each of Cellar's amendments of this act ({@link #place}).
+   * An amendment whose place the text does not have is left out.
+   *
+   * @param text the tags of the text
+   * @return the places, in the order of the amendments
+   */
+  public List<PlacedChange> places(TextTags text) {
+    var occurrences = TextOccurrences.of(text.eIds());
+    var places = new ArrayList<PlacedChange>();
+    for (var amendment : amendments) {
+      place(amendment, occurrences, text)
+          .ifPresent(found -> places.add(new PlacedChange(amendment, found)));
+    }
+    return List.copyOf(places);
   }
 
   /**
@@ -256,11 +299,24 @@ public record Act(
   }
 
   /**
+   * Returns the versions in {@code language}, the oldest first ({@link #timeline(Language)}).
+   * Returns none if no version has that language.
+   */
+  public List<Version> versions(Language language) {
+    return timeline(language).map(Timeline::versions).orElseGet(List::of);
+  }
+
+  /**
    * Returns the acts that the versions of this act in {@code language} include: Cellar's lists, and
    * the acts that their texts tag first ({@link Inclusions}). {@code texts} are the tags of the
-   * texts in {@code language} that are built.
+   * texts in {@code language} that are built. A version of the act is in {@code language}: each
+   * caller has a text in it.
    */
   public Inclusions inclusions(Language language, Map<Version, TextTags> texts) {
-    return Inclusions.of(timeline(language).orElse(timeline), texts);
+    return Inclusions.of(
+        timeline(language)
+            .orElseThrow(
+                () -> new IllegalArgumentException("No version of " + id + " is in " + language)),
+        texts);
   }
 }

@@ -293,17 +293,46 @@ final class CellarDates {
   }
 
   /**
-   * Reads one date. The known types are {@code EV}, {@code MA} and {@code PE}. After the type,
-   * {@code /PART} means that the date is for a part of the act, and {@code /PROV} that the act
-   * applies provisionally from it (the authority table {@code fd_335}: "Partial application",
-   * "Provisional application"). The comment can start with the second code: for example, the type
-   * {@code MA/PART} and the comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type,
-   * it returns none. {@code amending} are the acts that amend the act of the date ({@link
-   * #clause}).
+   * Reads one date. It applies the rules in order: the type of the date ({@link #typeOfADate}), the
+   * day ({@link #day}) and the clause ({@link #clause}). For a type that it does not know, it
+   * returns none. {@code amending} are the acts that amend the act of the date.
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date", revision = 2)
   static Optional<ActDate> date(
       String value, String type, String comment, Set<ActIdentifier> amending) {
+    var text = CODE.matcher(comment).replaceAll("$1").strip();
+    return typeOfADate(type, text)
+        .map(read ->
+            new ActDate(
+                day(value),
+                read.kind(),
+                read.forPart(),
+                read.provisional(),
+                clause(text, amending),
+                ActDate.Source.CELLAR));
+  }
+
+  /**
+   * The type of a date, as Cellar's code tells it.
+   *
+   * @param kind the kind of date
+   * @param forPart whether the date is for a part of the act only
+   * @param provisional whether the act applies provisionally from the day
+   */
+  record DateType(Kind kind, boolean forPart, boolean provisional) {}
+
+  /**
+   * Reads the type of a date. The known types are {@code EV}, {@code MA} and {@code PE}. After the
+   * type, {@code /PART} means that the date is for a part of the act. {@code /PROV} means that the
+   * act applies provisionally from it (the authority table {@code fd_335}: "Partial application",
+   * "Provisional application"). The comment can start with the second code: for example, the type
+   * {@code MA/PART} and the comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type,
+   * it returns none.
+   *
+   * @param type Cellar's code for the type
+   * @param text Cellar's comment on the date, with the codes as text
+   */
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date", revision = 2)
+  static Optional<DateType> typeOfADate(String type, String text) {
     var split = type.split("/", 2);
     var kind =
         switch (split[0]) {
@@ -316,12 +345,9 @@ final class CellarDates {
     if (kind == null || !(suffix.isEmpty() || suffix.equals(PART) || suffix.equals(PROVISIONAL))) {
       return Optional.empty();
     }
-    var text = CODE.matcher(comment).replaceAll("$1").strip();
     var forPart = suffix.equals(PART) || startsWithCode(text, split[0], PART);
     var provisional = suffix.equals(PROVISIONAL) || startsWithCode(text, split[0], PROVISIONAL);
-    return Optional.of(
-        new ActDate(
-            day(value), kind, forPart, provisional, clause(text, amending), ActDate.Source.CELLAR));
+    return Optional.of(new DateType(kind, forPart, provisional));
   }
 
   /**
@@ -380,6 +406,37 @@ final class CellarDates {
   }
 
   /**
+   * Reads the clause in Cellar's comment ({@link #whatSetsADate}), and tells apart the later acts
+   * that it names ({@link WhenAnActApplies#aLaterActAmendedOrSetTheDate}). {@code amending} are the
+   * acts that amend the act of the date.
+   */
+  private static Clause clause(String text, Set<ActIdentifier> amending) {
+    var read = whatSetsADate(text);
+    var later = WhenAnActApplies.aLaterActAmendedOrSetTheDate(read.named(), amending);
+    return new Clause(
+        read.from(), read.days(), read.provisions(), later.amendedBy(), later.setBy(), text);
+  }
+
+  /**
+   * What sets a date, as Cellar's comment tells it.
+   *
+   * @param from the day that the date counts from, if the comment gives one
+   * @param days the number of days after {@code from}, if the comment gives one
+   * @param provisions the provisions that set the date
+   * @param named the later acts that the comment names, in its order
+   */
+  record ReadClause(
+      @Nullable Anchor from,
+      @Nullable Integer days,
+      List<Provision> provisions,
+      List<ActIdentifier> named) {
+    ReadClause {
+      provisions = List.copyOf(provisions);
+      named = List.copyOf(named);
+    }
+  }
+
+  /**
    * Reads the clause in Cellar's comment. Examples:
    *
    * <ul>
@@ -390,14 +447,14 @@ final class CellarDates {
    *   <li>{@code V ANN III}
    * </ul>
    *
-   * <p>{@code ET} followed by a CELEX number names a later act. Cellar's comment is the same for an
-   * act that amended the date and for an act that set a day that the clause left to it: {@link
-   * WhenAnActApplies#aLaterActAmendedOrSetTheDate} tells them apart, with {@code amending}, the
-   * acts that amend the act of the date. {@code ET} followed by a number adds a provision. It skips
-   * {@code V} and {@code VOIR}, which mean "see", and a repeat of the type.
+   * <p>{@code ET} followed by a CELEX number names a later act. {@code ET} followed by a number
+   * adds a provision. It skips {@code V} and {@code VOIR}, which mean "see", and a repeat of the
+   * type.
+   *
+   * @param text Cellar's comment on the date, with the codes as text
    */
   @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "what-sets-a-date")
-  static Clause clause(String text, Set<ActIdentifier> amending) {
+  static ReadClause whatSetsADate(String text) {
     Anchor from = null;
     Integer days = null;
     var provisions = new ArrayList<Provision>();
@@ -458,8 +515,7 @@ final class CellarDates {
         }
       }
     }
-    var later = WhenAnActApplies.aLaterActAmendedOrSetTheDate(named, amending);
-    return new Clause(from, days, provisions, later.amendedBy(), later.setBy(), text);
+    return new ReadClause(from, days, provisions, named);
   }
 
   /**
@@ -481,7 +537,6 @@ final class CellarDates {
    * The number of an annex is also a Roman numeral, for example III. {@code V} alone is not a
    * number. It means "see".
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "what-sets-a-date")
   private static boolean isNumber(Provision.Type type, String token) {
     return Character.isDigit(token.charAt(0))
         || (type == Provision.Type.ANNEX && !token.equals("V") && ROMAN.matcher(token).matches());

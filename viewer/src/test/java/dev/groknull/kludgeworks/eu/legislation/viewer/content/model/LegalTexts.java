@@ -9,6 +9,8 @@ import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -56,6 +58,28 @@ public final class LegalTexts {
 
   public static XdmNode sample(String path) {
     return parse(expected().resolve(path));
+  }
+
+  /**
+   * The sample text {@code name}, as the content module stores it and reads it back: written as
+   * JSON and decoded. For example, {@code 02015R1998-20260322}.
+   */
+  public static Element stored(String name) {
+    var file = "/" + name + ".xml";
+    var path =
+        samples()
+            .filter(sample -> sample.endsWith(file))
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("The converter has no sample text " + name));
+    return Decoder.element(Encoder.encode(sample(path)));
+  }
+
+  /**
+   * The sample text of the consolidated version of the act {@code celex} of {@code day}, as {@link
+   * #stored} gives it. For example, the act {@code 32015R1998} of 22 March 2026.
+   */
+  public static Element consolidated(String celex, LocalDate day) {
+    return stored("0" + celex.substring(1) + "-" + day.format(DateTimeFormatter.BASIC_ISO_DATE));
   }
 
   public static XdmNode parse(Path file) {

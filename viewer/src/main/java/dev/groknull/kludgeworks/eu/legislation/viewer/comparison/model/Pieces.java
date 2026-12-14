@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import com.github.difflib.DiffUtils;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Edits.Edited;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.ReadBlock;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -60,7 +61,7 @@ final class Pieces {
       var target = delta.getTarget();
       var earlier = from.subList(source.getPosition(), source.getPosition() + source.size());
       var later = to.subList(target.getPosition(), target.getPosition() + target.size());
-      var sourceOf = HowTwoTextsPair.blocksPairWithWhatTheyWere(earlier, later);
+      var sourceOf = HowTwoTextsPair.blocksPairWithWhatTheyWere(read(earlier), read(later));
       var laterOf = new ArrayList<>(Collections.nCopies(earlier.size(), -1));
       for (var i = 0; i < sourceOf.length; i++) {
         if (sourceOf[i] >= 0) {
@@ -85,6 +86,13 @@ final class Pieces {
       }
     }
     return found;
+  }
+
+  /** Returns each of {@code blocks} as the comparison reads it: its name and its words. */
+  private static List<ReadBlock> read(List<Element> blocks) {
+    return blocks.stream()
+        .map(block -> new ReadBlock(block.name(), Likeness.words(Wording.of(block))))
+        .toList();
   }
 
   /**

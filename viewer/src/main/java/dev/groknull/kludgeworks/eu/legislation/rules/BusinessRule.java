@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.rules;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
-import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
@@ -14,11 +13,8 @@ import java.lang.annotation.Target;
  * {@link #name}, for example {@code Rule: acts-changed-together · Acts that changed an occurrence
  * together}.
  *
- * <p>Put it on the method that decides the rule. Put it on a type only if the whole type applies
- * the rule. Put it on a constant of an enum only if no method of the viewer decides the rule and
- * the constant names the result, for example a refusal of the Formex converter. A rule can have
- * more than one method, and a method can apply more than one rule: give the mark once for each
- * rule.
+ * <p>Put it on the method that decides the rule. A method has one mark: it decides one rule. A rule
+ * method takes facts and reaches no other rule method; the rules check fails if it does.
  *
  * <p>There are two kinds of rule, and the kind tells where the method is:
  *
@@ -35,13 +31,12 @@ import java.lang.annotation.Target;
  * its support in the IDE, reads the file and shows the methods that have the mark.
  *
  * <p>The rules check fails if a rule of a feature has no such method, if this mark names a rule
- * that no feature has, or if the revisions are not the same. The wiki shows the methods beside each
- * rule.
+ * that no feature has, if the revisions are not the same, or if a rule method reaches another rule
+ * method. The wiki shows the methods beside each rule.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
-@Target({ElementType.METHOD, ElementType.TYPE, ElementType.CONSTRUCTOR, ElementType.FIELD})
-@Repeatable(BusinessRules.class)
+@Target(ElementType.METHOD)
 public @interface BusinessRule {
   /** The feature that has the rule. */
   RuleGroup group();

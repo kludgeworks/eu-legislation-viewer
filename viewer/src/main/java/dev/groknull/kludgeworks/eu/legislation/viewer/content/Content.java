@@ -59,10 +59,23 @@ public interface Content {
   PublicText.Edited publicWording(Element occurrence);
 
   /**
-   * Returns the outline of the text, with the tags of its occurrences, kept when the text was
-   * stored. Returns none if no such text is stored.
+   * Returns the outline of the text, kept when the text was stored. Returns none if no such text is
+   * stored.
    */
   Optional<Outline> outline(TextId text);
+
+  /**
+   * Returns the tags of the text, by the part of the text that each tag is on, kept when the text
+   * was stored. Returns none if no such text is stored.
+   */
+  Optional<Tagging> tags(TextId text);
+
+  /**
+   * Returns the outline and the tags of the text, from one read, kept when the text was stored.
+   * Returns none if no such text is stored. A caller that needs the two uses this, so that they are
+   * of the same text also if the text is replaced between two reads.
+   */
+  Optional<Outlined> outlined(TextId text);
 
   /** Returns whether the text is stored. */
   boolean contains(TextId text);

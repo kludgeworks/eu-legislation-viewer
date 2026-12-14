@@ -5,11 +5,15 @@ Feature: Places
   of the annex. The viewer finds the place in the occurrences of a text, by their eIds. The changes
   are those to the English text. The texts are those that the converter has a sample of.
 
-  @revision-2
+  @revision-3
   Rule: a-place-is-the-occurrences-it-names · A place is the occurrences of the text that it names
     A place is the occurrence of the text that it names. A part of an occurrence that the text does
     not number, such as a subparagraph or a sentence, is in the occurrence that holds it. A range of
     points is each occurrence from the first point to the last.
+
+    A text can keep a deleted provision and have a live provision with the same number. The place
+    of a change of the act that deleted the kept provision is the kept provision. The place of each
+    other change at that number is the live provision.
 
     A place that finds no occurrence, or that finds more than one occurrence where it names one,
     finds none.
@@ -26,6 +30,10 @@ Feature: Places
 
     Example: A range of points
       Then in the text of 29 February 2016, the change of 2025/920 at annex chapter 12 point 12.4.2.3-12.4.2.5 is each occurrence from point 12.4.2.3 to point 12.4.2.5
+
+    Example: A number with a deleted point that the text keeps and a live point
+      Then in the text of 22 March 2026, the change of 2019/103 at annex point 6.1.3 is the deleted annex point 6.1.3
+      And in the text of 22 March 2026, the change of 2022/1174 at annex point 6.1.3 is annex point 6.1.3
 
     Example: A point that the text does not have at this time
       Then in the text of 29 February 2016, the change of 2026/449 at annex point 6.8.1.8 is no occurrence

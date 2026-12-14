@@ -26,7 +26,6 @@ import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -52,8 +51,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
  *       rows.
  *   <li>{@code /place}: the differences at some occurrences. The page of an amending act loads the
  *       wording of one of its changes from here.
- *   <li>{@code /either}: the differences that an act or another act of its version made, where the
- *       data does not say which.
  * </ul>
  *
  * <p>The fragments answer only the canonical address of a comparison, as the page links to it: the
@@ -271,53 +268,6 @@ class DifferenceController {
     return rendered;
   }
 
-  /**
-   * Returns the differences that the act {@code act} or another act of its version made, where the
-   * data does not say which. These are the differences with no tag of an act, in a version that
-   * integrates two acts or more. The page of an amending act shows them in a separate list, under
-   * "By this act or by …". If there are none, the fragment is empty.
-   *
-   * <p>Returns 404 if the address is not the canonical address of a comparison that is limited to
-   * one act, or if the texts are not built yet.
-   */
-  @GetMapping(path = CompareAddress.EITHER_PATH, produces = MediaType.TEXT_HTML_VALUE)
-  @ResponseBody
-  String either(
-      ActAddress address,
-      @Valid @ModelAttribute EitherRequest asked,
-      HttpServletRequest request,
-      Frame frame) {
-    var from = asked.from();
-    var to = asked.to();
-    var ends = fragments.ends(address, from, to, asked.act());
-    var only = Objects.requireNonNull(ends.only());
-    var page = CompareAddress.ofFragment(request.getRequestURI(), from, to, only.celex(), null);
-    var started = System.nanoTime();
-    var alternatives = compared.either(ends).orElseThrow(Requests::notFound);
-    var others = alternatives.others();
-    var shown = alternatives.differences().stream().map(DifferencesView.Shown::alone).toList();
-    var rendered =
-        templates
-            .comparisonEither(
-                frame.words(),
-                DifferencesView.either(others.stream().map(ends.act()::cited).toList()),
-                shown,
-                shown.size() <= OPEN,
-                fragments.renderer(ends),
-                page)
-            .render();
-    LOG.info(
-        "Differences of {} from {} to {} in {} by {} or another act: {}, in {} ms",
-        ends.act().id(),
-        ends.earlier().date(),
-        ends.later().date(),
-        ends.language().code(),
-        only,
-        shown.size(),
-        Duration.ofNanos(System.nanoTime() - started).toMillis());
-    return rendered;
-  }
-
   /** Returns the entry of the occurrence {@code eId} in {@code entries}, at any depth. */
   private static Optional<Outline.Entry> entry(List<Outline.Entry> entries, String eId) {
     for (var each : entries) {
@@ -381,17 +331,4 @@ class DifferenceController {
       eId = eId == null ? List.of() : List.copyOf(eId);
     }
   }
-
-  /**
-   * What the address of the differences of an act or another act asks for, beside the act and the
-   * language. The names are those that {@link CompareAddress} writes.
-   *
-   * @param from the first day of the earlier version
-   * @param to the first day of the later version
-   * @param act the CELEX number of the act that the comparison is limited to
-   */
-  record EitherRequest(
-      @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-      @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-      @NotNull String act) {}
 }

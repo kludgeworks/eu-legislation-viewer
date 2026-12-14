@@ -39,19 +39,18 @@ public record ComparedDays(
       LocalDate toDay,
       Map<Version, TextTags> texts) {
     var amending = overTime.amendingActs().stream().map(ActOverTime.Amending::act).toList();
-    var between =
-        overTime.act().inclusions(overTime.language(), texts).between(from, to).stream()
-            .filter(amending::contains)
-            .toList();
+    var included = overTime.act().inclusions(overTime.language(), texts).between(from, to);
     var text = occurrence == null ? null : texts.get(to);
     if (text == null || occurrence == null) {
-      return new ComparedDays(overTime, between, null);
+      return new ComparedDays(
+          overTime, included.stream().filter(amending::contains).toList(), null);
     }
     var provision =
-        ProvisionOnADay.of(overTime, to, new ProvisionId.Occurrence(occurrence), text, toDay);
+        ProvisionOnADay.of(overTime, to, new ProvisionId.Occurrence(occurrence), texts, toDay);
     return new ComparedDays(
         overTime,
-        TheHistoryOfAnAct.actsOfAProvisionBetweenTwoDays(provision.history(), between).reversed(),
+        TheHistoryOfAnAct.amendingActsBetweenTwoDays(included, amending, provision.history())
+            .orElseGet(List::of),
         provision);
   }
 }

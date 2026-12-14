@@ -11,14 +11,20 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.Sparql;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.observation.ObservationRegistry;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.jooq.DSLContext;
+import org.jooq.ExecuteListener;
+import org.jooq.impl.DSL;
+import org.jooq.impl.DefaultExecuteListenerProvider;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,7 +42,10 @@ class SearchIndexTests {
   @Autowired MeterRegistry meters;
   @Autowired SearchRebuild job;
   @Autowired Searches search;
+  @Autowired NamedActs namedActs;
   @Autowired JdbcTemplate database;
+  @Autowired DSLContext catalogue;
+  @Autowired SearchTuning tuning;
   @Autowired PlatformTransactionManager transactionManager;
   @MockitoBean Sparql cellar;
 
@@ -84,9 +93,9 @@ class SearchIndexTests {
     var first = search.matching(query);
     assertThat(first.more()).isTrue();
     assertThat(first.acts().getFirst().id().celex()).isEqualTo("32016R0679");
-    assertThat(search.identified("GDPR")).isEmpty();
-    assertThat(search.identified("679/2016")).isEqualTo(search.identified("2016/679"));
-    assertThat(search.identified("2016/679")).isPresent();
+    assertThat(search.numbered("GDPR")).isEmpty();
+    assertThat(search.numbered("679/2016")).isEqualTo(search.numbered("2016/679"));
+    assertThat(search.numbered("2016/679").orElseThrow()).hasSize(1);
     var second =
         search.matching(Searches.Query.of("aviation", Searches.Kind.ALL, 1, 1).orElseThrow());
     assertThat(second.more()).isFalse();
@@ -257,12 +266,174 @@ class SearchIndexTests {
         select celex,'ENG','Aviation','Aviation','{}',setweight(to_tsvector('simple','185/2010'),'A')
         from catalogue_search_work where celex in ('32010R0185','32010D0185','32015R1998')
         """);
-    assertThat(search.identified("185/2010")).isEmpty();
+    assertThat(search.numbered("185/2010").orElseThrow())
+        .extracting(match -> match.id().celex())
+        .containsExactly("32010R0185", "32010D0185");
     var query = Searches.Query.of("185/2010", Searches.Kind.ALL, 0, 3).orElseThrow();
     assertThat(search.matching(query).acts())
         .extracting(match -> match.id().celex())
         .containsExactly("32010D0185", "32010R0185", "32015R1998");
   }
+
+  /**
+   * Reads numbers as the Official Journal writes them, against the acts of the catalogue that have
+   * the two numbers ({@link Searches#numbered}). The rows are those of the catalogue of the running
+   * viewer on 2026-12-12: CELEX number, ELI, resource type and English title, as Cellar gave them.
+   */
+  @Test
+  void namesActsWithTheNumberAsTypedFirst() {
+    rolledBack(this::namesTheActsOfNumbers);
+  }
+
+  @Test
+  void identifiesTheFirstActWithOneQuery() {
+    rolledBack(() -> {
+      insertNumberedActs();
+      var queries = new AtomicInteger();
+      var counted =
+          DSL.using(
+              catalogue
+                  .configuration()
+                  .deriveAppending(
+                      new DefaultExecuteListenerProvider(
+                          ExecuteListener.onExecuteStart(_ -> queries.incrementAndGet()))));
+      var search =
+          new PostgresSearch(
+              counted,
+              cellar,
+              new TransactionTemplate(transactionManager),
+              ObservationRegistry.NOOP,
+              tuning);
+
+      assertThat(search.identified("2015/1998"))
+          .hasValueSatisfying(act -> assertThat(act.celex()).isEqualTo("32015R1998"));
+      assertThat(queries.get()).isEqualTo(1);
+    });
+  }
+
+  private void insertNumberedActs() {
+    database.update("update catalogue_search_rebuild set completed_at=now()");
+    for (var act : NUMBERED_ACTS) {
+      database.update("delete from catalogue_search_work where celex = ?::act_identifier", act[0]);
+      database.update(
+          "insert into catalogue_search_work (celex, eli, resource_type, citation_count)"
+              + " values (?::act_identifier, ?, ?, 0)",
+          act[0],
+          "http://data.europa.eu/eli/" + act[1] + "/oj",
+          "http://publications.europa.eu/resource/authority/resource-type/" + act[2]);
+      database.update(
+          "insert into catalogue_search_expression values"
+              + " (?::act_identifier, 'ENG', ?, ?, '{}', to_tsvector('english', ?))",
+          act[0],
+          act[3],
+          act[3],
+          act[3]);
+    }
+  }
+
+  private void namesTheActsOfNumbers() {
+    insertNumberedActs();
+    assertThat(named("2015/1998")).containsExactly("32015R1998", "31998R2015");
+    assertThat(named("2015/98")).containsExactly("32015R0098", "31998R2015");
+    assertThat(named("No 2015/98")).containsExactly("31998R2015", "32015R0098");
+    assertThat(named("Regulation (EC) No 2015/98")).containsExactly("31998R2015", "32015R0098");
+    assertThat(named("2531/98")).containsExactly("31998R2531");
+    assertThat(named("Regulation (EC) No 2531/98")).containsExactly("31998R2531");
+    assertThat(named("2531/1998")).containsExactly("31998R2531");
+    assertThat(named("Directive 95/46/EC")).containsExactly("31995L0046");
+    assertThat(named("95/46/EC")).containsExactly("31995D0046", "31995L0046", "31995R0046");
+    assertThat(named("185/2010")).containsExactly("32010R0185", "32010D0185");
+    assertThat(named("2010/185")).containsExactly("32010D0185", "32010R0185");
+    assertThat(named("2015/1999")).isEmpty();
+    assertThat(namedActs.searched("2015/1998", Searches.Kind.ALL))
+        .hasValueSatisfying(act -> assertThat(act.name().number()).isEqualTo("2015/1998"));
+    var regulation = search.numbered("2531/98").orElseThrow().getFirst();
+    assertThat(regulation.number()).contains("2531/98");
+    assertThat(regulation.eli()).isNotNull();
+    assertThat(regulation.title()).startsWith("Council Regulation (EC) No 2531/98");
+  }
+
+  private List<String> named(String typed) {
+    return search.numbered(typed).orElseThrow().stream().map(match -> match.id().celex()).toList();
+  }
+
+  /** The acts of the catalogue: CELEX number, ELI, resource type and English title. */
+  private static final String[][] NUMBERED_ACTS = {
+    {
+      "31995D0046",
+      "dec/1995/46(1)",
+      "DEC_ENTSCHEID",
+      "95/46/EC: Commission Decision of 22 February 1995 authorizing Portugal to import from third"
+          + " countries at a reduced levy certain quantities of raw sugar during the period 1 March"
+          + " to 30 June 1995 (Only the Portuguese text is authentic)"
+    },
+    {
+      "31995L0046",
+      "dir/1995/46",
+      "DIR",
+      "Directive 95/46/EC of the European Parliament and of the Council of 24 October 1995 on the"
+          + " protection of individuals with regard to the processing of personal data and on the"
+          + " free movement of such data"
+    },
+    {
+      "31995R0046",
+      "reg/1995/46",
+      "REG",
+      "COMMISSION REGULATION (EC) No 46/95 of 12 January 1995 fixing the export refunds on milk and"
+          + " milk products"
+    },
+    {
+      "31998R2015",
+      "reg/1998/2015",
+      "REG",
+      "Commission Regulation (EC) No 2015/98 of 22 September 1998 amending Regulation (EC) No"
+          + " 1667/98 increasing to 108 187 tonnes the quantity of barley held by the Swedish"
+          + " intervention agency for which a standing invitation to tender for export has been"
+          + " opened"
+    },
+    {
+      "31998R2531",
+      "reg/1998/2531",
+      "REG",
+      "Council Regulation (EC) No 2531/98 of 23 November 1998 concerning the application of"
+          + " minimum reserves by the European Central Bank"
+    },
+    {
+      "32010D0185",
+      "dec/2010/185",
+      "DEC",
+      "2010/185/CFSP: Political and Security Committee Decision Atalanta/2/2010 of 23 March 2010 on"
+          + " the appointment of an EU Force Commander for the European Union military operation to"
+          + " contribute to the deterrence, prevention and repression of acts of piracy and armed"
+          + " robbery off the Somalia coast (Atalanta)"
+    },
+    {
+      "32010R0185",
+      "reg/2010/185",
+      "REG",
+      "Commission Regulation (EU) No 185/2010 of 4 March 2010 laying down detailed measures for the"
+          + " implementation of the common basic standards on aviation security (Text with EEA"
+          + " relevance)"
+    },
+    {
+      "32015R0098",
+      "reg_del/2015/98",
+      "REG_DEL",
+      "Commission Delegated Regulation (EU) 2015/98 of 18 November 2014 on the implementation of"
+          + " the Union's international obligations, as referred to in Article 15(2) of Regulation"
+          + " (EU) No 1380/2013 of the European Parliament and of the Council, under the"
+          + " International Convention for the Conservation of Atlantic Tunas and the Convention on"
+          + " Future Multilateral Cooperation in the Northwest Atlantic Fisheries"
+    },
+    {
+      "32015R1998",
+      "reg_impl/2015/1998",
+      "REG_IMPL",
+      "Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015 laying down detailed"
+          + " measures for the implementation of the common basic standards on aviation security"
+          + " (Text with EEA relevance)"
+    },
+  };
 
   /**
    * Runs {@code test} in a transaction that is rolled back, so that the rows that it inserts leave

@@ -25,9 +25,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Finds the act that a reader names with its CELEX number or its ELI. It reads the words, asks the
- * catalogue, and starts or joins the lookup of an act that the catalogue does not have yet ({@link
- * Lookups}). It logs a search and a lookup when they start and when they end.
+ * Finds an act by CELEX number or ELI, or the first act that a citation names. It starts or joins
+ * the lookup of an act that the catalogue does not have yet ({@link Lookups}). It logs a search and
+ * a lookup when they start and when they end.
  */
 @Service
 public class NamedActService implements NamedActs {

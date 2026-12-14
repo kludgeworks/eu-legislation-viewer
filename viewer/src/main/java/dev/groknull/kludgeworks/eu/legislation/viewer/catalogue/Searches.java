@@ -17,9 +17,20 @@ import org.jspecify.annotations.Nullable;
  */
 @Repository
 public interface Searches {
-  /** Returns the one act identified by a curated name or unambiguous natural number. */
-  default Optional<ActIdentifier> identified(String typed) {
+  /**
+   * Returns the acts that {@code typed} names as the number of an act, in a citation ({@link
+   * Citation#read}, {@link Search#aCitationGoesToOneAct}). The acts with the number as typed come
+   * first. In each group, acts whose "No" agrees with the citation come first, then CELEX order.
+   * The list is empty if no act has the number. Returns empty if {@code typed} is no citation, or
+   * if this search cannot read numbers.
+   */
+  default Optional<List<Match>> numbered(String typed) {
     return Optional.empty();
+  }
+
+  /** Returns the first act that the citation names. */
+  default Optional<ActIdentifier> identified(String typed) {
+    return numbered(typed).flatMap(acts -> acts.stream().findFirst()).map(Match::id);
   }
 
   /** Returns a page of the acts that match {@code query}. */
@@ -137,6 +148,15 @@ public interface Searches {
       List<Amends> amends) {
     public Match {
       amends = List.copyOf(amends);
+    }
+
+    /**
+     * Returns the number of the act as the Official Journal writes it, without "No". For example,
+     * 2531/98 for Regulation (EC) No 2531/98 ({@link Search#theNumberAsWritten}). Empty for an act
+     * whose number the rule does not give.
+     */
+    public Optional<String> number() {
+      return Search.theNumberAsWritten(id, title).map(WrittenNumber::number);
     }
 
     /** Returns whether the act is an amending act: it amends one act or more. */

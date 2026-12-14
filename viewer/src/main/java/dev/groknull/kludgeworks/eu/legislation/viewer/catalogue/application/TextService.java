@@ -143,7 +143,7 @@ class TextService implements Texts {
   /**
    * {@inheritDoc}
    *
-   * <p>The tags are in the outline of each text, which the content module keeps.
+   * <p>The content module keeps the outline and the tags of each text.
    */
   @Override
   public Map<Version, TextTags> tags(Preparation preparation) {
@@ -154,7 +154,9 @@ class TextService implements Texts {
         .forEach((version, text) -> {
           switch (text) {
             case Text.Ready ready ->
-                content.outline(ready.text()).ifPresent(o -> tags.put(version, TextTags.of(o)));
+                content
+                    .outlined(ready.text())
+                    .ifPresent(outlined -> tags.put(version, TextTags.of(outlined)));
             case Text.Waiting _, Text.Converting _, Text.Failed _ -> {
               // not built: it gives no tags
             }
