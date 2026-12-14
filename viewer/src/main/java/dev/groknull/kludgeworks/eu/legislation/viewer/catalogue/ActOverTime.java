@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
@@ -92,12 +93,12 @@ public record ActOverTime(
     var amendingActs =
         amendingActsOf(act, language).stream().map(each -> amending(act, each, language)).toList();
     var corrigenda =
-        TheHistoryOfAnAct.corrigendaOfAnAct(act, act.id(), language).stream()
+        corrigendaOf(act, act.id(), language).stream()
             .map(each ->
                 new History.Corrigendum(
                     each,
                     History.Reference.of(act, each, language),
-                    TheHistoryOfAnAct.changesOfAnAmendingAct(act, each, language, null)))
+                    changesOf(act, each, language, Map.of())))
             .toList();
     return new ActOverTime(
         act,
@@ -110,15 +111,48 @@ public record ActOverTime(
 
   /** Returns the amending acts of {@code act}, in their order: the oldest is first. */
   public static List<ActIdentifier> amendingActsOf(Act act, Language language) {
-    return TheHistoryOfAnAct.amendingActs(act, language).stream()
+    return TheHistoryOfAnAct.amendingActs(act.id(), act.named(language), act.amendments(), language)
+        .stream()
         .sorted(TheHistoryOfAnAct.orderOfTheAmendingActs(act))
         .toList();
+  }
+
+  /**
+   * Returns the corrigenda of {@code corrected} in {@code language} ({@link
+   * TheHistoryOfAnAct#corrigendaOfAnAct}), from what {@code act} holds.
+   */
+  public static List<ActIdentifier> corrigendaOf(
+      Act act, ActIdentifier corrected, Language language) {
+    return TheHistoryOfAnAct.corrigendaOfAnAct(
+        corrected, act.named(language), act.amendments(), act.publications(), language);
+  }
+
+  /**
+   * Returns the changes of {@code amending} in {@code language} ({@link
+   * TheHistoryOfAnAct#changesOfAnAmendingAct}), from what {@code act} holds.
+   *
+   * @param positions the position of each change in the latest text that is built ({@link
+   *     Act#positions}). Empty if no text is built.
+   */
+  public static List<Amendment> changesOf(
+      Act act, ActIdentifier amending, Language language, Map<Amendment, Integer> positions) {
+    return TheHistoryOfAnAct.changesOfAnAmendingAct(
+        act.amendments(), amending, language, positions);
+  }
+
+  /**
+   * Returns the texts of {@code amending} in {@code language} ({@link
+   * TheHistoryOfAnAct#textsOfAnAmendingAct}), from what {@code act} holds.
+   */
+  public static List<TheHistoryOfAnAct.Step> textsOf(
+      Act act, ActIdentifier amending, Language language) {
+    return TheHistoryOfAnAct.textsOfAnAmendingAct(amending, act.versions(language));
   }
 
   /** Works out {@code amending}, an act that amends {@code act}, for each day. */
   public static Amending amending(Act act, ActIdentifier amending, Language language) {
     var dated = DatedAct.of(act, amending);
-    var changes = TheHistoryOfAnAct.changesOfAnAmendingAct(act, amending, language, null);
+    var changes = changesOf(act, amending, language, Map.of());
     var states = changes.stream().map(change -> dated.state(ActDates.days(change))).toList();
     return new Amending(
         amending,

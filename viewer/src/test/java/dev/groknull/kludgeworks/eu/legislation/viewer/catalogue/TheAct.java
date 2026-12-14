@@ -71,7 +71,7 @@ public class TheAct {
 
   /** The changes of {@code amending}, in the order of the data. */
   public List<Amendment> changes(ActIdentifier amending, Language language) {
-    return TheHistoryOfAnAct.changesOfAnAmendingAct(act(), amending, language, null);
+    return ActOverTime.changesOf(act(), amending, language, Map.of());
   }
 
   /** The one change of {@code amending} to the English text at {@code place}. */
@@ -86,8 +86,11 @@ public class TheAct {
 
   /** The changes of {@code amending} to the English text, in the order of the text. */
   public List<Amendment> changesInTextOrder(ActIdentifier amending) {
-    return TheHistoryOfAnAct.changesOfAnAmendingAct(
-        act(), amending, Language.ENG, latest().orElse(null));
+    return ActOverTime.changesOf(
+        act(),
+        amending,
+        Language.ENG,
+        latest().map(text -> act().positions(text, amending)).orElseGet(Map::of));
   }
 
   /** The amending acts between two days, by the English texts that are built. */

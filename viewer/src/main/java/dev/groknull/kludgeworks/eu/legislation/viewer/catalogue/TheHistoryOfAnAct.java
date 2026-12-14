@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -50,13 +49,22 @@ public final class TheHistoryOfAnAct {
    * whose amendments Cellar annotates. The act itself, the corrigenda, and an act that corrects
    * only other languages are left out.
    *
+   * @param act the act itself
+   * @param named the acts that Cellar names for the act in the language: in its versions in the
+   *     language, or in an amendment ({@link Act#named})
+   * @param amendments Cellar's amendments of the act, with the languages of each
+   * @param language the language of the text
    * @return the amending acts, in no order
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-amending-acts-of-an-act")
-  public static List<ActIdentifier> amendingActs(Act act, Language language) {
-    return named(act, language).stream()
+  public static List<ActIdentifier> amendingActs(
+      ActIdentifier act,
+      Collection<ActIdentifier> named,
+      List<Amendment> amendments,
+      Language language) {
+    return named.stream()
         .filter(each ->
-            !each.equals(act.id()) && !each.corrigendum() && inLanguage(act, each, language))
+            !each.equals(act) && !each.corrigendum() && inLanguage(amendments, each, language))
         .toList();
   }
 
@@ -85,37 +93,29 @@ public final class TheHistoryOfAnAct {
    * language. They are in the order of the latest text that is built. While no text is built, they
    * are in the order of the data.
    *
-   * @param latest the tags of the latest text that is built ({@link #latestBuiltText}). Null if no
-   *     text is built.
+   * @param amendments Cellar's amendments of the act, in the order of the data
+   * @param amending the amending act
+   * @param language the language of the text
+   * @param positions the position of each change in the latest text that is built ({@link
+   *     Act#positions}). Empty if no text is built. A change with no position is after the others,
+   *     in the order of the data.
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-changes-of-an-amending-act")
   public static List<Amendment> changesOfAnAmendingAct(
-      Act act, ActIdentifier amending, Language language, @Nullable TextTags latest) {
-    var changes =
-        act.amendments().stream()
-            .filter(each -> each.act().equals(amending) && each.changes(language))
-            .toList();
-    if (latest == null) {
-      return changes;
-    }
-    var eIds = latest.eIds();
-    var occurrences = TextOccurrences.of(eIds);
-    return changes.stream()
-        .sorted(
-            Comparator.comparing(change ->
-                change
-                    .location()
-                    .in(occurrences)
-                    .or(() -> change.location().around(occurrences))
-                    .map(found -> eIds.indexOf(found.eIds().getFirst()))
-                    .orElse(Integer.MAX_VALUE)))
+      List<Amendment> amendments,
+      ActIdentifier amending,
+      Language language,
+      Map<Amendment, Integer> positions) {
+    return amendments.stream()
+        .filter(each -> each.act().equals(amending) && each.changes(language))
+        .sorted(Comparator.comparing(change -> positions.getOrDefault(change, Integer.MAX_VALUE)))
         .toList();
   }
 
   /** Returns the tags of the latest text of {@code act} that is built, or empty if none is. */
   public static Optional<TextTags> latestBuiltText(
       Act act, Language language, Map<Version, TextTags> built) {
-    return act.timeline(language).map(Timeline::versions).orElseGet(List::of).reversed().stream()
+    return act.versions(language).reversed().stream()
         .map(built::get)
         .filter(Objects::nonNull)
         .findFirst();
@@ -124,15 +124,25 @@ public final class TheHistoryOfAnAct {
   /**
    * The corrigenda of an act that change its text in the language, in the order of their numbers. A
    * corrigendum is published only in the languages that it corrects.
+   *
+   * @param corrected the act that the corrigenda correct: the act itself or an amending act
+   * @param named the acts that Cellar names for the act in the language ({@link Act#named})
+   * @param amendments Cellar's amendments of the act, with the languages of each
+   * @param publications how each act that Cellar names was published, with its titles
+   * @param language the language of the text
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-corrigenda-of-an-act")
   public static List<ActIdentifier> corrigendaOfAnAct(
-      Act act, ActIdentifier corrected, Language language) {
-    return named(act, language).stream()
+      ActIdentifier corrected,
+      Collection<ActIdentifier> named,
+      List<Amendment> amendments,
+      Map<ActIdentifier, Publication> publications,
+      Language language) {
+    return named.stream()
         .filter(each -> each.corrected().filter(corrected::equals).isPresent())
-        .filter(each -> inLanguage(act, each, language))
+        .filter(each -> inLanguage(amendments, each, language))
         .filter(each ->
-            act.publication(each)
+            Optional.ofNullable(publications.get(each))
                 .map(publication -> publication.title(language).isPresent())
                 .orElse(true))
         .sorted(Comparator.comparing(ActIdentifier::celex))
@@ -143,17 +153,21 @@ public final class TheHistoryOfAnAct {
    * Each text that includes an amending act shows changes of the act, together with the text before
    * it. An act with parts that apply from different days has more than one such text.
    *
+   * @param amending the amending act
+   * @param versions the versions of the act in the language, the oldest first ({@link
+   *     Act#versions})
    * @return one step for each version that includes {@code amending}, the oldest first
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-texts-of-an-amending-act")
-  public static List<Step> textsOfAnAmendingAct(
-      Act act, ActIdentifier amending, Language language) {
-    var timeline = act.timeline(language);
-    return timeline.map(Timeline::versions).orElseGet(List::of).stream()
-        .filter(version -> version.integrates().contains(amending))
-        .map(later ->
-            new Step(later, timeline.flatMap(each -> each.predecessor(later)).orElse(null)))
-        .toList();
+  public static List<Step> textsOfAnAmendingAct(ActIdentifier amending, List<Version> versions) {
+    var steps = new ArrayList<Step>();
+    for (var i = 0; i < versions.size(); i++) {
+      var later = versions.get(i);
+      if (later.integrates().contains(amending)) {
+        steps.add(new Step(later, i > 0 ? versions.get(i - 1) : null));
+      }
+    }
+    return List.copyOf(steps);
   }
 
   /**
@@ -434,20 +448,13 @@ public final class TheHistoryOfAnAct {
     return byOccurrence;
   }
 
-  /** Returns the acts that the data names for {@code act}: in its versions, or in an amendment. */
-  private static Set<ActIdentifier> named(Act act, Language language) {
-    var found = new LinkedHashSet<ActIdentifier>();
-    act.timeline(language)
-        .orElseGet(act::timeline)
-        .versions()
-        .forEach(each -> found.addAll(each.integrates()));
-    act.amendments().forEach(each -> found.add(each.act()));
-    return found;
-  }
-
-  /** Returns whether {@code amending} can change the text in {@code language}. */
-  static boolean inLanguage(Act act, ActIdentifier amending, Language language) {
-    var own = act.amendments().stream().filter(each -> each.act().equals(amending)).toList();
+  /**
+   * Returns whether {@code amending} can change the text in {@code language}.
+   *
+   * @param amendments Cellar's amendments of the act, with the languages of each
+   */
+  static boolean inLanguage(List<Amendment> amendments, ActIdentifier amending, Language language) {
+    var own = amendments.stream().filter(each -> each.act().equals(amending)).toList();
     return own.isEmpty()
         || own.stream()
             .anyMatch(each -> each.languages().isEmpty() || each.languages().contains(language));

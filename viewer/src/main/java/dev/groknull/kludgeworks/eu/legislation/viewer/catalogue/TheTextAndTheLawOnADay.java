@@ -397,7 +397,7 @@ public final class TheTextAndTheLawOnADay {
         .filter(each ->
             each.corrigendum()
                 ? act.publication(each).flatMap(p -> p.title(language)).isPresent()
-                : TheHistoryOfAnAct.inLanguage(act, each, language))
+                : TheHistoryOfAnAct.inLanguage(act.amendments(), each, language))
         .toList();
   }
 
