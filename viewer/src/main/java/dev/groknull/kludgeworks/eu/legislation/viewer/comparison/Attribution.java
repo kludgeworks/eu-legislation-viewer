@@ -159,8 +159,8 @@ public record Attribution(
   }
 
   /**
-   * Returns who made {@code difference}, in the comparison of the version {@code from} of {@code
-   * act} with the version {@code to}. It applies the rules of {@link WhoMadeAChange} in order:
+   * Returns who made a difference, in the comparison of the version {@code from} of {@code act}
+   * with the version {@code to}. It applies the rules of {@link WhoMadeAChange} in order:
    *
    * <ol>
    *   <li>The acts that are named for a part that applies between the two texts.
@@ -173,6 +173,8 @@ public record Attribution(
    *
    * @param included the acts that each version includes: Cellar's lists, and the acts that the
    *     built texts tag first
+   * @param kind the kind of the difference
+   * @param tags the tags of the occurrence, or of the cell or the row, in the later text
    * @param amendments Cellar's amendments of the occurrence, by the acts between the two versions
    *     ({@link #amendmentsOf})
    * @param removals Cellar's amendments that take the occurrence out of the text ({@link
@@ -183,7 +185,8 @@ public record Attribution(
       Inclusions included,
       Version from,
       Version to,
-      Difference difference,
+      Difference.Kind kind,
+      List<Difference.Tag> tags,
       List<Amendment> amendments,
       List<Amendment> removals) {
     var between = included.between(from, to);
@@ -204,12 +207,12 @@ public record Attribution(
             WhoMadeAChange.actChangesOnlyWhatTheLawHas(
                 firstWith.apply(each).map(Version::date).orElse(null),
                 removed,
-                difference.kind(),
+                kind,
                 false,
                 List.of());
 
     var parts = new LinkedHashMap<ActIdentifier, Version>();
-    for (var tag : difference.tags().later()) {
+    for (var tag : tags) {
       var each = new ActIdentifier(tag.act());
       if (!between.contains(each) && !parts.containsKey(each)) {
         WhoMadeAChange.actNamedForAPart(Applicability.daysBetween(act, each, from, to), texts)
@@ -218,7 +221,7 @@ public record Attribution(
     }
 
     var byTags = new LinkedHashMap<ActIdentifier, Modification>();
-    for (var tag : difference.tags().later()) {
+    for (var tag : tags) {
       var each = new ActIdentifier(tag.act());
       if (WhoMadeAChange.onlyActsBetweenTheTexts(between.contains(each), parts.containsKey(each))
           && stands.test(each)) {
@@ -247,10 +250,10 @@ public record Attribution(
     }
     var made = WhoMadeAChange.tagsElseCellar(byTags, byCellar, firstText);
     if (made.isEmpty()) {
-      return oneOf(WhoMadeAChange.noActNamed(included, from, to));
+      return oneOf(WhoMadeAChange.noActNamed(List.copyOf(between), included, from, to));
     }
 
-    var together = WhoMadeAChange.actsChangedTogether(difference.tags().later(), between);
+    var together = WhoMadeAChange.actsChangedTogether(tags, between);
     var textOf = new HashMap<ActIdentifier, Version>();
     for (var each : made.keySet()) {
       if (!byTags.containsKey(each)) {
@@ -286,7 +289,7 @@ public record Attribution(
               version,
               acts,
               WhoMadeAChange.modificationOfEachStep(
-                  difference.kind(),
+                  kind,
                   i == 0,
                   i == placed.size() - 1,
                   first,

@@ -90,13 +90,15 @@ public class MadeBySteps {
 
   @When("the reader asks which acts made the change")
   public void whoMadeIt() {
+    var found = Objects.requireNonNull(difference, "no difference given");
     attribution =
         Attribution.of(
             comparing.act(),
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),
             comparing.to(),
-            Objects.requireNonNull(difference, "no difference given"),
+            found.kind(),
+            found.tags().later(),
             amendments,
             removals);
   }
@@ -153,9 +155,13 @@ public class MadeBySteps {
   @Then("the sidenote names no act")
   public void noActIsNamed() {
     assertThat(attribution.steps()).isEmpty();
+    var included = Inclusions.listed(comparing.act().timeline());
     assertThat(
             WhoMadeAChange.noActNamed(
-                Inclusions.listed(comparing.act().timeline()), comparing.from(), comparing.to()))
+                List.copyOf(included.between(comparing.from(), comparing.to())),
+                included,
+                comparing.from(),
+                comparing.to()))
         .isEmpty();
   }
 

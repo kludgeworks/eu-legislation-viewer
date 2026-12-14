@@ -12,7 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableCell;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableRow;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CellStep;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CellInAStep;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.StepTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
@@ -170,7 +170,16 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
             : resolveCells(act, included, from, to, difference, amendments, tableSteps);
 
     if (difference.tables().isEmpty() || difference.proseEdited()) {
-      var attribution = Attribution.of(act, included, from, to, difference, amendments, removals);
+      var attribution =
+          Attribution.of(
+              act,
+              included,
+              from,
+              to,
+              difference.kind(),
+              difference.tags().later(),
+              amendments,
+              removals);
       var applies = appliesFor(act, included, from, to, attribution, amendments);
       return new Attributed(
           difference, new Attributed.Made(attribution, applies, null, null), cells);
@@ -281,8 +290,8 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
     boolean deleted = cell.kind() == Kind.DELETED;
     var difference = facts.difference();
     var steps =
-        WhoMadeAChange.tableCellSteps(
-            difference.eId(),
+        stepsOf(
+            facts,
             deleted ? table.index().earlier() : table.index().later(),
             deleted ? row.index().earlier() : row.index().later(),
             deleted ? cell.index().earlier() : cell.index().later(),
@@ -294,12 +303,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
                 deleted ? List.of() : cell.tags(),
                 deleted ? List.of() : row.tags(),
                 table.index().later() < 0 ? List.of() : table.tags(),
-                difference.tags().later()),
-            WhoMadeAChange.tagsOfACell(
-                cell.earlierTags(), row.earlierTags(), List.of(), difference.tags().earlier()),
-            facts.tableSteps(),
-            facts.from(),
-            facts.to());
+                difference.tags().later()));
     return cellAttribution(
         facts,
         table.rowId(row),
@@ -332,19 +336,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
             ownTags,
             table.index().later() < 0 ? List.of() : table.tags(),
             difference.tags().later());
-    var rowSteps =
-        WhoMadeAChange.tableCellSteps(
-            difference.eId(),
-            tableIdx,
-            rowIdx,
-            -1,
-            deleted,
-            row.kind(),
-            rowTags,
-            row.earlierTags(),
-            facts.tableSteps(),
-            facts.from(),
-            facts.to());
+    var rowSteps = stepsOf(facts, tableIdx, rowIdx, -1, deleted, row.kind(), rowTags);
     var rowId = table.rowId(row);
     var whole =
         cellAttribution(facts, rowId, rowId, null, CellChange.WHOLE_ROW, row.kind(), rowSteps);
@@ -361,18 +353,14 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
         continue;
       }
       var steps =
-          WhoMadeAChange.tableCellSteps(
-              difference.eId(),
+          stepsOf(
+              facts,
               tableIdx,
               rowIdx,
               deleted ? cell.index().earlier() : cell.index().later(),
               deleted,
               row.kind(),
-              cell.tags(),
-              cell.earlierTags(),
-              facts.tableSteps(),
-              facts.from(),
-              facts.to());
+              cell.tags());
       var each =
           cellAttribution(
               facts,
@@ -389,9 +377,62 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
   }
 
   /**
-   * Who made a cell or a row in its steps ({@link WhoMadeAChange#actsOfATableCell}). If the steps
-   * name no act, Cellar's amendments of the occurrence name the acts of which one made the change:
-   * Cellar does not say which cell an act changed.
+   * One step from a text to the next text where a cell or a row changed, with the tags of the cell
+   * or the row in the later text of the step.
+   */
+  private record CellStep(Version from, Version to, Kind kind, List<Difference.Tag> tags) {
+    CellStep {
+      tags = List.copyOf(tags);
+    }
+  }
+
+  /**
+   * Returns the steps of a cell or a row, each with its tags. Without the tables of each step, the
+   * comparison is the one step, with {@code tags}. Else the steps are those where the same cell is
+   * ({@link WhoMadeAChange#tableCellSteps}), each with the tags of the cell in that step.
+   */
+  private static List<CellStep> stepsOf(
+      CellFacts facts,
+      int tableIndex,
+      int rowIndex,
+      int cellIndex,
+      boolean deleted,
+      Kind kind,
+      List<Difference.Tag> tags) {
+    if (facts.tableSteps().isEmpty()) {
+      return List.of(new CellStep(facts.from(), facts.to(), kind, tags));
+    }
+    return WhoMadeAChange.tableCellSteps(
+            facts.difference().eId(), tableIndex, rowIndex, cellIndex, deleted, facts.tableSteps())
+        .stream()
+        .map(step -> new CellStep(step.from(), step.to(), step.kind(), tagsIn(step)))
+        .toList();
+  }
+
+  /**
+   * Returns the tags of a cell or a row in one step ({@link WhoMadeAChange#tagsOfACell}). The
+   * earlier text tags a deleted cell or row with the acts that made it, not with the act that
+   * deleted it (who-deleted-an-occurrence): its table in the later text tells, else the occurrence.
+   */
+  private static List<Difference.Tag> tagsIn(CellInAStep step) {
+    var table = step.table().index().later() < 0 ? List.<Difference.Tag>of() : step.table().tags();
+    if (step.kind() == Kind.DELETED) {
+      return WhoMadeAChange.tagsOfACell(List.of(), List.of(), table, step.occurrence().tags());
+    }
+    var cell = step.cell();
+    var row = step.row();
+    return WhoMadeAChange.tagsOfACell(
+        cell == null ? List.of() : cell.tags(),
+        row == null ? List.of() : cell == null ? WhoMadeAChange.tagsOfARow(row) : row.tags(),
+        step.table().tags(),
+        step.occurrence().tags());
+  }
+
+  /**
+   * Who made a cell or a row in its steps ({@link WhoMadeAChange#actsOfATableCell}): the tags of
+   * the cell in each step name the acts of that step ({@link Attribution#of}). Cellar's amendments
+   * of the occurrence count only for the acts between the two texts ({@link
+   * WhoMadeAChange#onlyActsBetweenTheTexts}).
    */
   private static CellAttribution cellAttribution(
       CellFacts facts,
@@ -401,15 +442,29 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       CellChange change,
       Kind kind,
       List<CellStep> steps) {
-    var result =
-        WhoMadeAChange.actsOfATableCell(
-            facts.act(),
-            facts.included(),
-            facts.difference().eId(),
-            facts.from(),
-            facts.to(),
-            steps,
-            facts.amendments());
+    var ofEachStep = new ArrayList<Map.Entry<Version, Attribution>>();
+    for (var step : steps) {
+      ofEachStep.add(
+          Map.entry(
+              step.to(),
+              Attribution.of(
+                  facts.act(),
+                  facts.included(),
+                  step.from(),
+                  step.to(),
+                  step.kind(),
+                  step.tags(),
+                  List.of(),
+                  List.of())));
+    }
+    var between = facts.included().between(facts.from(), facts.to());
+    var byCellar =
+        facts.amendments().stream()
+            .map(Amendment::act)
+            .filter(each -> WhoMadeAChange.onlyActsBetweenTheTexts(between.contains(each), false))
+            .distinct()
+            .toList();
+    var result = WhoMadeAChange.actsOfATableCell(ofEachStep, byCellar);
     var attribution = result.attribution();
     var applies =
         appliesFor(facts.act(), facts.included(), facts.from(), facts.to(), attribution, List.of());
