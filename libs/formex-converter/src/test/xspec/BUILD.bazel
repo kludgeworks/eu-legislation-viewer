@@ -7,6 +7,6 @@ xspec_test(
         "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:version",  # version.txt, read by the stylesheet
         "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:xslt",
         "//libs/formex-converter/src/test/resources/fixtures:formex",
-    ],
+    ] + glob(["packages/**"]),
     specs = glob(["*.xspec"]),
 )

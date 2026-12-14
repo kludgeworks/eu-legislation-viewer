@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- The eIds of levels in an OJ act's package, where each annex file is a file of its own. The
+     <file> parts of one annex are one container, as the fragments of one annex are. The inputs are
+     in packages/: a minimal package each. -->
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+    xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
+    stylesheet="../../main/resources/dev/groknull/kludgeworks/formex/converter/xslt/formex-to-legal-text.xsl">
+
+  <!-- the CELEX number the application passes for an OJ act -->
+  <x:param name="celex" select="'32026R0001'"/>
+
+  <x:scenario label="A package with two annexes, ANNEX I and ANNEX II: a deleted point 3 without a parent level in ANNEX I, point 5 with a point 3 in ANNEX II">
+    <x:context href="packages/two-annexes/doc.xml"/>
+    <x:expect label="the two files are two annexes"
+              test="deep-equal($x:result//*:occurrence[@kind = 'annex']/@eId ! string(.), ('anx_I', 'anx_II'))"/>
+    <x:expect label="the levels keep the eIds of the first pass: the two points 3 are in different annexes, so they do not share an eId and the live point 3 does not move"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx_I/pnt_3', 'anx_II/pnt_5', 'anx_II/pnt_3'))"/>
+    <x:expect label="the deleted levels"
+              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx_I/pnt_3'))"/>
+  </x:scenario>
+
+  <x:scenario label="A package with one annex in two files, which are one container: point 5, a deleted point 3, point 6 and a point 3 in the first file, and point 5 and a point 3 in the second, all at LEVEL 1">
+    <x:context href="packages/annex-in-two-files/doc.xml"/>
+    <x:expect label="the levels keep the eIds of the first pass: the two files are one annex, and all its points are at LEVEL 1, so the deleted point 3 and the live points 3 are at one place"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_5/pnt_3'))"/>
+    <x:expect label="the deleted levels"
+              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+  </x:scenario>
+
+  <x:scenario label="A package with one annex in two files, which are one container: point 5 with a deleted point 3 in the first, a point 3 and then point 5 with a point 3 in the second">
+    <x:context href="packages/deleted-then-point-3/doc.xml"/>
+    <x:expect label="the levels keep the eIds of the first pass: the two files are one annex, and the deleted point 3 would get anx/pnt_5/pnt_3, which the point 3 of the second point 5 has, so its group does not move"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_5/pnt_3'))"/>
+    <x:expect label="the deleted levels"
+              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+  </x:scenario>
+
+  <x:scenario label="A package with one annex in two files, which are one container: point 6 with a point 9 in the first, a deleted point 9 without a parent level in the second">
+    <x:context href="packages/point-9-then-deleted/doc.xml"/>
+    <x:expect label="the two files are one annex: the deleted point 9 has no parent level and keeps the eId; the live point 9 moves under point 6"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_6', 'anx/pnt_6/pnt_9', 'anx/pnt_9'))"/>
+    <x:expect label="the deleted levels"
+              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_9'))"/>
+  </x:scenario>
+
+  <x:scenario label="A package with one annex in two files, which are one container: a deleted point 3 without a parent level in the first, point 5 with a point 3 in the second">
+    <x:context href="packages/deleted-then-nested/doc.xml"/>
+    <x:expect label="the two files are one annex: the deleted point 3 has no parent level and keeps the eId; the live point 3 moves under point 5"
+              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3', 'anx/pnt_5', 'anx/pnt_5/pnt_3'))"/>
+    <x:expect label="the deleted levels"
+              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+  </x:scenario>
+
+</x:description>
