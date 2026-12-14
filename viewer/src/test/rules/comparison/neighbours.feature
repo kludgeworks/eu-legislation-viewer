@@ -15,6 +15,11 @@ Feature: The neighbours of a difference
       When the reader asks what last changed the neighbour point 11.1.12
       Then 2020/910 last changed it: replaced, dated from 2 July 2020
 
+    Example: A neighbour without tags of its own, in a point that an act replaced whole
+      Given the comparison of the texts of 2015/1998 of 22 March 2026 and of 1 October 2026
+      When the reader asks what last changed the neighbour point 1.2.2.3 point (a)
+      Then 2026/449 last changed it: replaced, dated from 22 March 2026
+
     Example: A provision with no tag of an amending act is as in the original act
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 31 December 2021
       When the reader asks what last changed the neighbour article 1

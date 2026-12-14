@@ -22,10 +22,11 @@ Feature: Who made a change, and from when
         | 21 May 2025   | amended      | 2025/920  |
       But the sidenote does not name 2019/413
 
-  @revision-2
+  @revision-3
   Rule: tags-of-a-cell-and-a-row · The tags of a cell and of a row of a table
     A cell or a row of a table that is different has tags. The own tags of a cell are the tags in
-    the cell. The own tags of a row are the tags on the row.
+    the cell. The own tags of a row are the tags on the row. A row without tags on it, that has one
+    cell with tags, gets the tags of that cell.
 
     A cell or a row without tags gets those of the nearest part around it that has some. These parts
     are its row, its table, and then the occurrence that holds the table. The tags of that
@@ -38,6 +39,14 @@ Feature: Who made a change, and from when
       Then the cell in row 5, column 2 shows these steps
         | text of      | modification | acts      |
         | 23 June 2025 | replaced     | 2025/1088 |
+
+    Example: A row without tags on it gets the tags of its one cell with tags
+      Given the comparison of the texts of 2018/2019 of 20 February 2025 and of 23 June 2025
+      And the difference at the changed annex point 1
+      When the reader asks for the tags of row 5
+      Then the tags of the row are
+        | act       | modification | taken from |
+        | 2025/1088 | replaced     |            |
 
     Example: A row without tags gets the tag of its table
       Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
@@ -108,15 +117,10 @@ Feature: Who made a change, and from when
         | text of      | modification | acts     |
         | 5 March 2014 | deleted      | 136/2014 |
 
-  @revision-2
+  @revision-3
   Rule: tags-else-cellar · The tags, else Cellar, name the acts
     For each text, the tags tell which acts the sidenote names. Cellar names the acts of a text only
     if no tag names an act of that text.
-
-    A cell or a row of a table gets no act from Cellar as the act that made its change. Cellar
-    records an amendment for an occurrence, not for a cell. A tag can name no act for a cell or a
-    row. Then Cellar's acts for the occurrence are only the acts of which one made the change
-    (no-act-named).
 
     Example: Cellar also names an act of the text that the tag names
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 1 October 2026
@@ -143,6 +147,11 @@ Feature: Who made a change, and from when
         | text of     | modification | acts      |
         | 1 July 2022 | replaced     | 2022/1174 |
         | 26 May 2024 | deleted      | 2024/1255 |
+
+  # Reason: Cellar records an amendment for an occurrence, not for a cell.
+  Rule: tags-name-the-acts-of-a-cell · The tags name the acts of a cell or a row
+    A cell or a row of a table gets no act from Cellar as the act that made its change. If no tag
+    names an act for it, Cellar's acts for the occurrence are the acts of which one made the change.
 
     Example: Cellar names an act for an occurrence, and no tag names an act for a row of its table
       Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011

@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -171,6 +172,11 @@ class ComparisonServiceTest {
 
     @Override
     public Optional<Tagging> tags(TextId text) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Optional<Outlined> outlined(TextId text) {
       throw new UnsupportedOperationException();
     }
 

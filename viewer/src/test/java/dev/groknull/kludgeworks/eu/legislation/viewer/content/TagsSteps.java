@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import io.cucumber.java.en.Given;
@@ -15,7 +14,6 @@ import io.cucumber.java.en.When;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,13 +21,8 @@ import org.jspecify.annotations.Nullable;
  * converter's samples, as the content module stores them and reads them back. The tags are those
  * that {@link Tagging#of} reads. A step names a place as the pages do, and an act by its number
  * ({@link ContentTypes}).
- *
- * <p>A neighbour of a difference gets its tags in the comparison module ({@link NeighbourFinder}).
- * The step of a neighbour reads them there, so that the example shows that a neighbour gets the
- * tags of the rule.
  */
 public class TagsSteps {
-  private @Nullable Element version;
   private @Nullable Tagging tagging;
   private List<String> eIds = List.of();
   private List<Found> tags = List.of();
@@ -43,7 +36,6 @@ public class TagsSteps {
   @Given("the consolidated version of {act} of {day}")
   public void consolidatedVersion(ActIdentifier act, LocalDate day) {
     var element = LegalTexts.consolidated(act.celex(), day);
-    version = element;
     tagging = Tagging.of(element);
     eIds = Outlines.of(element).eIds();
   }
@@ -62,19 +54,6 @@ public class TagsSteps {
     tags =
         tagging().deletedOccurrences().getOrDefault(eId(place), List.of()).stream()
             .map(tag -> new Found(tag.act(), tag.modification(), null))
-            .toList();
-  }
-
-  @When("the reader asks for the tags of the neighbour {place}")
-  public void tagsOfTheNeighbour(Place place) {
-    var eId = eId(place);
-    var neighbour =
-        NeighbourFinder.of(
-                Objects.requireNonNull(version, "no consolidated version given"), Set.of(eId))
-            .get(eId);
-    tags =
-        Objects.requireNonNull(neighbour, place.words()).tags().stream()
-            .map(tag -> new Found(tag.act(), tag.modification(), tag.in()))
             .toList();
   }
 

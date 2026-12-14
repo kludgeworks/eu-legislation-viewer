@@ -101,7 +101,7 @@ class TaggingTest {
 
     assertThat(tagging.tagsOf("anx/anx_I/pnt_2.4.1").tags())
         .containsExactly(table("32012R0630", Modification.REPLACED));
-    assertThat(tagging.tagsOf("anx/anx_I/pnt_2.4.1", tag -> tag.on() != Tag.On.TABLE).tags())
+    assertThat(tagging.tagsOutsideTables("anx/anx_I/pnt_2.4.1").tags())
         .doesNotContain(table("32012R0630", Modification.REPLACED));
   }
 

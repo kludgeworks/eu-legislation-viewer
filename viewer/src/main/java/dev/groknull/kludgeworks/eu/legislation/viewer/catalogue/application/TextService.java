@@ -18,7 +18,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionAdded;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionRepublished;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.VersionWithdrawn;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionFailed;
@@ -156,13 +155,9 @@ class TextService implements Texts {
           switch (text) {
             case Text.Ready ready ->
                 content
-                    .outline(ready.text())
-                    .ifPresent(outline ->
-                        tags.put(
-                            version,
-                            TextTags.of(
-                                outline.eIds(),
-                                content.tags(ready.text()).orElseGet(Tagging::none))));
+                    .outlined(ready.text())
+                    .ifPresent(outlined ->
+                        tags.put(version, TextTags.of(outlined.outline().eIds(), outlined.tags())));
             case Text.Waiting _, Text.Converting _, Text.Failed _ -> {
               // not built: it gives no tags
             }

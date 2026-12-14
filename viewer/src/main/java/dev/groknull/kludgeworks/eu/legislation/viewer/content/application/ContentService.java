@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content.application;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -88,7 +89,7 @@ class ContentService implements Content {
           millis(start));
       return kept.get().id();
     }
-    var outlined = Outlined.of(Decoder.element(json));
+    var outlined = OutlinedTexts.outline(Decoder.element(json));
     kept.ifPresent(old -> store.remove(old.id()));
     var added =
         store.add(celex, language, converter, digest, outlined, OutlinesVersion.value(), json);
@@ -167,6 +168,12 @@ class ContentService implements Content {
   @Override
   public PublicText.Edited publicWording(Element occurrence) {
     return PublicTexts.edited(occurrence);
+  }
+
+  /** The outline and the tags are one read, as {@link OutlinedTexts} reads them, cached there. */
+  @Override
+  public Optional<Outlined> outlined(TextId text) {
+    return outlined.of(text);
   }
 
   /** The outline is read as {@link OutlinedTexts} reads it, and cached there. */

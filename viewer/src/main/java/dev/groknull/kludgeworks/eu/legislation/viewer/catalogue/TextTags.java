@@ -175,13 +175,14 @@ public record TextTags(
   }
 
   /**
-   * Returns the acts of the tags of the occurrence {@code eId}: its own tags, else the tags that it
-   * takes from the nearest occurrence around it that an act put in its form whole ({@link
-   * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
+   * Returns the acts of the tags of the occurrence {@code eId}, as the content module gives them
+   * ({@link Tagging#tagsOf}): its own tags, or the tags that it takes from around it. An occurrence
+   * that takes tags from around it has no own tags.
    */
   public Set<ActIdentifier> tagsOf(String eId) {
-    var own = tagging(eId);
-    return own.isEmpty() ? acts(takenFromAround, eId) : own;
+    var acts = new HashSet<>(tagging(eId));
+    acts.addAll(acts(takenFromAround, eId));
+    return Set.copyOf(acts);
   }
 
   private static Set<ActIdentifier> acts(Map<ActIdentifier, Set<String>> byAct, String eId) {

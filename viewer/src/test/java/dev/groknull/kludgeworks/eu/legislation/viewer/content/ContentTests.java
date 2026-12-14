@@ -189,7 +189,13 @@ class ContentTests {
                 "deletedOccurrences": {"anx/pnt_6.1.3": [{"act": "32019R0103",
                   "modification": "DELETED", "on": "WHOLE"}]},
                 "title": [], "elsewhere": [],
-                "fromAround": {"art_1/pnt_a": {"tags": [{"act": "32017R0815",
+                "tags": {"art_1": {"tags": [{"act": "32017R0815",
+                  "modification": "REPLACED", "on": "WHOLE"}], "takenFrom": null},
+                  "art_1/pnt_a": {"tags": [{"act": "32017R0815",
+                  "modification": "REPLACED", "on": "WHOLE"}], "takenFrom": "art_1"}},
+                "outsideTables": {"art_1": {"tags": [{"act": "32017R0815",
+                  "modification": "REPLACED", "on": "WHOLE"}], "takenFrom": null},
+                  "art_1/pnt_a": {"tags": [{"act": "32017R0815",
                   "modification": "REPLACED", "on": "WHOLE"}], "takenFrom": "art_1"}}}'::jsonb)
             where id = ?
             """)
@@ -212,7 +218,16 @@ class ContentTests {
                     List.of(new Tag("32019R0103", Modification.DELETED, Tag.On.WHOLE))),
                 List.of(),
                 List.of(),
-                Map.of("art_1/pnt_a", new Tagging.TagsOf(List.of(replaced), "art_1"))));
+                Map.of(
+                    "art_1",
+                    new Tagging.TagsOf(List.of(replaced), null),
+                    "art_1/pnt_a",
+                    new Tagging.TagsOf(List.of(replaced), "art_1")),
+                Map.of(
+                    "art_1",
+                    new Tagging.TagsOf(List.of(replaced), null),
+                    "art_1/pnt_a",
+                    new Tagging.TagsOf(List.of(replaced), "art_1"))));
   }
 
   @Test
