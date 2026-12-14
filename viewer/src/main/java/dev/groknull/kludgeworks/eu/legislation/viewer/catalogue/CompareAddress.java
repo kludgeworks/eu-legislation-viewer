@@ -75,15 +75,6 @@ public record CompareAddress(
   /** The path of the fragment with the differences at one place. */
   public static final String PLACE_PATH = PATH + "/" + PLACE;
 
-  /**
-   * The segment of the fragment with the differences that one of two or more acts made, where the
-   * data does not say which. The page of an amending act shows them in a separate list.
-   */
-  public static final String EITHER = "either";
-
-  /** The path of the fragment with the differences that one of two or more acts made. */
-  public static final String EITHER_PATH = PATH + "/" + EITHER;
-
   /** The path of the fragment with the differences. */
   public static final String DIFFERENCES_PATH = PATH + "/" + DIFFERENCES;
 
@@ -232,15 +223,6 @@ public record CompareAddress(
         + "="
         + encode(eId)
         + (deleted ? "&" + DELETED + "=true" : "");
-  }
-
-  /**
-   * Returns the address of the differences that the page's act or another act of its version made,
-   * where the data does not say which. For example, {@code
-   * …/compare/either?from=…&to=…&act=32019R0413}.
-   */
-  public String either() {
-    return path + "/" + EITHER + query(from, to) + act(act);
   }
 
   /**
