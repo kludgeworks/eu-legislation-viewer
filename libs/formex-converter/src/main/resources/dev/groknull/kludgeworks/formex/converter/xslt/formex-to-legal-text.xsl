@@ -348,7 +348,7 @@
     </xsl:variable>
     <xsl:variable name="checked" as="document-node()">
       <xsl:document>
-        <xsl:apply-templates select="$merged/lt:legalText" mode="f:ambiguity"/>
+        <xsl:apply-templates select="f:levels($merged)/lt:legalText" mode="f:ambiguity"/>
       </xsl:document>
     </xsl:variable>
     <xsl:apply-templates select="$checked/lt:legalText" mode="f:outline"/>
@@ -377,6 +377,233 @@
       </footnotes>
     </xsl:if>
   </xsl:template>
+
+  <!-- ============================================================ levels that share a deleted level's eId -->
+
+  <!-- The first pass makes the eId of a level from its label and its base (annexes.xsl). It does
+       that also for a level that an amendment deleted, and that the text keeps in <deleted>. So a
+       deleted level and a level at a different place can get one eId. Example: in the annex of
+       01971L0250 of 16 February 2005, the deleted point 8 hangs off the annex, the live point 8 is in
+       point 12, and the first pass gives the two points anx/pnt_8.
+       This pass looks only at the output. Two levels compete only if the first pass gave them one
+       eId, they are in one container (the element that holds them, through <deleted> and through
+       the <file> parts of one annex), and at least one level with that eId is in <deleted>. The
+       parent of a level is the nearest level before it in its container that has a smaller depth
+       (annex levels are flat). The place of a level is the eIds of its parent, the parent of its
+       parent, and so on, and of its container. The levels at one place, the keeping place, keep the
+       eId. If a level without a parent level has the eId, its place is the keeping place; else the
+       place of the first level is. Each other level gets the eId of its nearest parent that has a
+       label (not level_1), then the last segment of the eId; if that eId is taken, or if a level at
+       a different place gets it also, the eId of its parent, as the first pass does. The eIds that
+       hang off it follow it, in its element and in what comes after it in its container up to the
+       next level that is not deeper. Live point 8 of the example becomes anx/pnt_12/pnt_8. If a
+       new eId is the eId of an element that had a different eId, no level of the group moves. -->
+  <xsl:mode name="f:levels" on-no-match="shallow-copy" on-multiple-match="fail"/>
+
+  <xsl:key name="f:eid-holder" match="*[@eId]" use="@eId"/>
+
+  <xsl:function name="f:levels" as="document-node()">
+    <xsl:param name="text" as="document-node()"/>
+    <xsl:variable name="levels" as="element(lt:occurrence)*" select="$text//lt:occurrence[@kind = 'level']"/>
+    <xsl:variable name="up" as="map(xs:string, element(lt:occurrence))" select="f:levels-above($levels)"/>
+    <xsl:variable name="eids" as="map(xs:string, xs:string)" select="f:moved-eids($text, f:moving-levels($levels, $up), (), $up)"/>
+    <xsl:choose>
+      <xsl:when test="map:size($eids) = 0">
+        <xsl:sequence select="$text"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:document>
+          <xsl:apply-templates select="$text/node()" mode="f:levels">
+            <xsl:with-param name="eids" as="map(xs:string, xs:string)" select="$eids" tunnel="yes"/>
+          </xsl:apply-templates>
+        </xsl:document>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+
+  <xsl:template match="@eId" mode="f:levels">
+    <xsl:param name="eids" as="map(xs:string, xs:string)" tunnel="yes"/>
+    <xsl:attribute name="eId" select="($eids(generate-id(..)), string(.))[1]"/>
+  </xsl:template>
+
+  <!-- what holds a level: its parent element, through <deleted> and through the <file> parts of
+       one annex -->
+  <xsl:function name="f:level-container" as="element()">
+    <xsl:param name="level" as="element(lt:occurrence)"/>
+    <xsl:sequence select="$level/ancestor::*[not(self::lt:deleted or self::lt:file)][1]"/>
+  </xsl:function>
+
+  <!-- the children of an element, through <deleted> and <file> -->
+  <xsl:function name="f:flat-children" as="element()*">
+    <xsl:param name="e" as="element()"/>
+    <xsl:sequence select="$e/* ! (if (self::lt:deleted or self::lt:file) then f:flat-children(.) else .)"/>
+  </xsl:function>
+
+  <!-- for each child of a container that comes after a level, by generate-id: the level above it.
+       For a level, its parent level; for anything else, the last level before it. One walk per
+       container, with the levels that can hold the next child as a stack (each one deeper than the
+       one before it) -->
+  <xsl:function name="f:levels-above" as="map(xs:string, element(lt:occurrence))">
+    <xsl:param name="levels" as="element(lt:occurrence)*"/>
+    <xsl:variable name="per-container" as="map(xs:string, element(lt:occurrence))*">
+      <xsl:for-each-group select="$levels" group-by="generate-id(f:level-container(.))">
+        <xsl:sequence select="fold-left(f:flat-children(f:level-container(.)), map {'stack': (), 'up': map {}}, f:level-step#2)?up"/>
+      </xsl:for-each-group>
+    </xsl:variable>
+    <xsl:sequence select="map:merge($per-container)"/>
+  </xsl:function>
+
+  <xsl:function name="f:level-step" as="map(*)">
+    <xsl:param name="walk" as="map(*)"/>
+    <xsl:param name="child" as="element()"/>
+    <xsl:variable name="level" as="element(lt:occurrence)?" select="$child[self::lt:occurrence[@kind = 'level']]"/>
+    <xsl:variable name="stack" as="element(lt:occurrence)*" select="
+        if ($level) then $walk?stack[xs:integer(@depth) lt xs:integer($level/@depth)] else $walk?stack"/>
+    <xsl:sequence select="map {
+        'stack': ($stack, $level),
+        'up': if (exists($stack)) then map:put($walk?up, generate-id($child), $stack[last()]) else $walk?up}"/>
+  </xsl:function>
+
+  <!-- the levels above an element in its container, the nearest first -->
+  <xsl:function name="f:levels-up" as="element(lt:occurrence)*">
+    <xsl:param name="e" as="element()"/>
+    <xsl:param name="up" as="map(xs:string, element(lt:occurrence))"/>
+    <xsl:sequence select="$up(generate-id($e)) ! (., f:levels-up(., $up))"/>
+  </xsl:function>
+
+  <!-- the parent of a level: its parent level, else the nearest element above it with an eId -->
+  <xsl:function name="f:level-parent" as="element()?">
+    <xsl:param name="level" as="element(lt:occurrence)"/>
+    <xsl:param name="up" as="map(xs:string, element(lt:occurrence))"/>
+    <xsl:sequence select="($up(generate-id($level)), $level/ancestor::*[@eId][1])[1]"/>
+  </xsl:function>
+
+  <xsl:function name="f:level-place" as="xs:string">
+    <xsl:param name="level" as="element(lt:occurrence)"/>
+    <xsl:param name="up" as="map(xs:string, element(lt:occurrence))"/>
+    <xsl:sequence select="string-join((f:levels-up($level, $up), $level/ancestor::*[@eId][1])/@eId, ' ')"/>
+  </xsl:function>
+
+  <!-- the levels of one container that share one eId -->
+  <xsl:function name="f:level-group" as="xs:string">
+    <xsl:param name="level" as="element(lt:occurrence)"/>
+    <xsl:sequence select="generate-id(f:level-container($level)) || ' ' || $level/@eId"/>
+  </xsl:function>
+
+  <!-- the levels that share an eId with a deleted level in their container, and are not at the
+       keeping place -->
+  <xsl:function name="f:moving-levels" as="element(lt:occurrence)*">
+    <xsl:param name="levels" as="element(lt:occurrence)*"/>
+    <xsl:param name="up" as="map(xs:string, element(lt:occurrence))"/>
+    <xsl:for-each-group select="$levels" group-by="f:level-group(.)">
+      <xsl:if test="count(current-group()) gt 1 and exists(current-group()/ancestor::lt:deleted)">
+        <xsl:variable name="first" as="element(lt:occurrence)" select="(current-group()[not(map:contains($up, generate-id(.)))], current-group())[1]"/>
+        <xsl:variable name="keeping" as="xs:string" select="f:level-place($first, $up)"/>
+        <xsl:sequence select="current-group()[f:level-place(., $up) ne $keeping]"/>
+      </xsl:if>
+    </xsl:for-each-group>
+  </xsl:function>
+
+  <!-- the new eIds, by generate-id. A level whose new eId is the eId of an element that had a
+       different eId hangs off its parent in the next try; if it does that already, or if an eId
+       under it clashes, the next try is without its group. A new eId that is equal to the level's
+       own eId is no move, so the level also hangs off its parent in the next try. Levels at
+       different places that get one new eId are different provisions: each of them hangs off its
+       parent in the next try, as the first pass does when a label is taken. A group is cancelled
+       only in a try where no level falls back to its parent, because a clash can come from a level
+       above that falls back -->
+  <xsl:function name="f:moved-eids" as="map(xs:string, xs:string)">
+    <xsl:param name="text" as="document-node()"/>
+    <xsl:param name="moving" as="element(lt:occurrence)*"/>
+    <xsl:param name="on-parent" as="xs:string*"/>
+    <xsl:param name="up" as="map(xs:string, element(lt:occurrence))"/>
+    <xsl:variable name="moves" as="map(xs:string, map(*))" select="f:moves($moving, $on-parent, $up)"/>
+    <xsl:variable name="clashes" as="map(*)*">
+      <xsl:for-each-group select="$moves?*" group-by="?eId">
+        <xsl:variable name="levels" as="map(*)*" select="current-group()[exists(?place)]"/>
+        <xsl:choose>
+          <xsl:when test="count(distinct-values(current-group()?element/@eId)) gt 1
+                          or exists(key('f:eid-holder', current-grouping-key(), $text)[not(map:contains($moves, generate-id(.)))])">
+            <xsl:sequence select="current-group()"/>
+          </xsl:when>
+          <xsl:when test="count(distinct-values($levels?place)) gt 1">
+            <xsl:sequence select="if (exists($levels[?can-hang-off-parent])) then $levels[?can-hang-off-parent] else $levels"/>
+          </xsl:when>
+        </xsl:choose>
+      </xsl:for-each-group>
+    </xsl:variable>
+    <xsl:variable name="to-parent" as="xs:string*" select="$clashes[?can-hang-off-parent] ! generate-id(?element)"/>
+    <xsl:variable name="cancelled" as="xs:string*" select="if (exists($to-parent)) then () else $clashes ! ?group"/>
+    <xsl:sequence select="
+        if (exists($clashes)) then f:moved-eids($text, $moving[not(f:level-group(.) = $cancelled)], ($on-parent, $to-parent), $up)
+        else map:merge(map:keys($moves) ! map {.: $moves(.)?eId})"/>
+  </xsl:function>
+
+  <!-- each element whose eId changes, by generate-id: its new eId, the group of the level that
+       moves it, and whether it can still hang off its parent instead. In document order, so that
+       the new eId of a parent is there before its children need it -->
+  <xsl:function name="f:moves" as="map(xs:string, map(*))">
+    <xsl:param name="moving" as="element(lt:occurrence)*"/>
+    <xsl:param name="on-parent" as="xs:string*"/>
+    <xsl:param name="up" as="map(xs:string, element(lt:occurrence))"/>
+    <xsl:variable name="eids" as="map(xs:string, xs:boolean)" select="map:merge(distinct-values($moving/@eId ! string(.)) ! map {.: true()})"/>
+    <xsl:variable name="ids" as="map(xs:string, xs:boolean)" select="map:merge($moving ! map {generate-id(.): true()})"/>
+    <xsl:variable name="candidates" as="element()*" select="
+        if (empty($moving)) then ()
+        else ($moving | root($moving[1])//*[@eId][some $base in f:eid-bases(@eId) satisfies map:contains($eids, $base)])"/>
+    <xsl:sequence select="fold-left($candidates, map {}, function ($moves as map(xs:string, map(*)), $e as element()) as map(xs:string, map(*)) {
+        let $move := if (map:contains($ids, generate-id($e))) then f:moved-level($e, generate-id($e) = $on-parent, $up, $moves)
+                     else f:moved-by-level($e, $up, $moves)
+        return if (exists($move)) then map:put($moves, generate-id($e), $move) else $moves})"/>
+  </xsl:function>
+
+  <!-- the eIds that an eId hangs off: anx/pnt_8 and anx for anx/pnt_8/pnt_1 -->
+  <xsl:function name="f:eid-bases" as="xs:string*">
+    <xsl:param name="eid" as="xs:string"/>
+    <xsl:variable name="segments" as="xs:string+" select="tokenize($eid, '/')"/>
+    <xsl:sequence select="(1 to count($segments) - 1) ! string-join(subsequence($segments, 1, .), '/')"/>
+  </xsl:function>
+
+  <!-- a level that moves: the new eId of its nearest parent with a label (or of its parent), then
+       its last segment -->
+  <xsl:function name="f:moved-level" as="map(*)">
+    <xsl:param name="level" as="element(lt:occurrence)"/>
+    <xsl:param name="on-parent" as="xs:boolean"/>
+    <xsl:param name="up" as="map(xs:string, element(lt:occurrence))"/>
+    <xsl:param name="moves" as="map(xs:string, map(*))"/>
+    <xsl:variable name="parent" as="element()?" select="f:level-parent($level, $up)"/>
+    <xsl:variable name="labelled" as="element()?" select="(f:levels-up($level, $up)[not(matches(f:eid-segment(@eId), '^level_[0-9]+$'))][1], $parent)[1]"/>
+    <xsl:variable name="base" as="element()?" select="if ($on-parent) then $parent else $labelled"/>
+    <xsl:sequence select="map {
+        'element': $level,
+        'eId': f:eid(($moves(generate-id($base))?eId, $base/@eId)[1], f:eid-segment($level/@eId), ()),
+        'group': f:level-group($level),
+        'place': f:level-place($level, $up),
+        'can-hang-off-parent': not($on-parent) and not($labelled is $parent)}"/>
+  </xsl:function>
+
+  <!-- an element whose eId hangs off a level that moved, inside the element of that level or after
+       it in its container: its eId under the new eId of that level -->
+  <xsl:function name="f:moved-by-level" as="map(*)?">
+    <xsl:param name="e" as="element()"/>
+    <xsl:param name="up" as="map(xs:string, element(lt:occurrence))"/>
+    <xsl:param name="moves" as="map(xs:string, map(*))"/>
+    <xsl:variable name="level" as="element(lt:occurrence)?" select="f:holding-levels($e, $up)
+        [starts-with($e/@eId, @eId || '/')][map:contains($moves, generate-id(.))][1]"/>
+    <xsl:sequence select="$level ! map {
+        'element': $e,
+        'eId': $moves(generate-id(.))?eId || substring($e/@eId, string-length(@eId) + 1),
+        'group': $moves(generate-id(.))?group,
+        'can-hang-off-parent': false()}"/>
+  </xsl:function>
+
+  <!-- the levels that hold an element, the nearest first: the levels it is in, and the levels
+       above it and above each of them in their containers -->
+  <xsl:function name="f:holding-levels" as="element(lt:occurrence)*">
+    <xsl:param name="e" as="element()"/>
+    <xsl:param name="up" as="map(xs:string, element(lt:occurrence))"/>
+    <xsl:sequence select="reverse($e/ancestor-or-self::*) ! (.[not(. is $e)][self::lt:occurrence[@kind = 'level']], f:levels-up(., $up))"/>
+  </xsl:function>
 
   <!-- ============================================================ labels the source repeats -->
 
