@@ -20,22 +20,6 @@ Feature: The changes of one act
       When the reader limits the comparison to 2021/255
       Then its changes are those from the text of 2 July 2020 to the text of 15 March 2021
 
-  Rule: this-act-or-a-different-act · The changes that this act or a different act made
-    One of two or more acts can make a difference while the data does not say which act
-    (no-act-named). Then the page of each of these acts lists the difference apart from its own
-    changes. It also names the other acts.
-
-    Background:
-      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
-
-    Example: The page of one of two acts
-      When the reader opens the page of 2021/255
-      Then the page lists 3 differences apart, by this act or by 2019/413
-
-    Example: The page of the other act
-      When the reader opens the page of 2019/413
-      Then the page lists 3 differences apart, by this act or by 2021/255
-
   Rule: chapter-the-annex-keeps-flat · The changes of an act in a chapter that the annex keeps flat
     Cellar can give a chapter of an annex as the place of a change, while the text keeps the chapter
     flat. Its points and its attachments are then next to it, not in it, and the chapter has no

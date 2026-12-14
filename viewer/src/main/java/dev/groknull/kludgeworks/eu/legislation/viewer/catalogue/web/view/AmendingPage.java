@@ -40,8 +40,6 @@ import org.jspecify.annotations.Nullable;
  * @param unordered that the changes are in the order of the data, because no text of the act is
  *     built, or null
  * @param open whether the wording of each change shows when the page opens
- * @param either the address of the changes that this act or another act of its version made, or
- *     null
  * @param corrigenda the corrigenda of the amending act that correct the text in the language
  */
 public record AmendingPage(
@@ -61,7 +59,6 @@ public record AmendingPage(
     List<Sequence> sequences,
     @Nullable Message unordered,
     boolean open,
-    @Nullable String either,
     List<HistoryPage.Corrigendum> corrigenda) {
 
   /** The page shows the wording of each change when it opens, up to this many changes. */
@@ -138,7 +135,6 @@ public record AmendingPage(
         sequences(shown.stream().map(change -> change(history, change, tense, compare)).toList()),
         history.latest() == null ? Message.of("amending.unordered").with(ACT, base) : null,
         shown.size() <= OPEN,
-        compare == null || history.otherActs().isEmpty() ? null : compare.either(),
         history.corrigenda().stream().map(HistoryPage.Corrigendum::of).toList());
   }
 

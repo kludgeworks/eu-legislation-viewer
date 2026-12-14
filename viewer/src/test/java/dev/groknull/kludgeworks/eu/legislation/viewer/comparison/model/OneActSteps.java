@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
@@ -33,7 +32,6 @@ public class OneActSteps {
 
   private @Nullable Inclusion inclusion;
   private List<Attributed> unnamed = List.of();
-  private @Nullable Alternatives alternatives;
   private List<Difference> changes = List.of();
 
   public OneActSteps(Comparing comparing) {
@@ -72,20 +70,6 @@ public class OneActSteps {
     assertThat(unnamed)
         .isNotEmpty()
         .allSatisfy(each -> assertThat(each.made().attribution().candidates()).isEmpty());
-  }
-
-  @When("the reader opens the page of {act}")
-  public void pageOf(ActIdentifier act) {
-    var found = inclusion(act);
-    alternatives =
-        TheChangesOfOneAct.thisActOrAnother(act, attributed(found.before(), found.first()));
-  }
-
-  @Then("the page lists {int} differences apart, by this act or by {acts}")
-  public void listedApart(int count, List<ActIdentifier> others) {
-    var found = Objects.requireNonNull(alternatives, "no page opened");
-    assertThat(found.differences()).hasSize(count);
-    assertThat(found.others()).containsExactlyElementsOf(others);
   }
 
   @When("the reader asks for the changes of {act} at {place}")
