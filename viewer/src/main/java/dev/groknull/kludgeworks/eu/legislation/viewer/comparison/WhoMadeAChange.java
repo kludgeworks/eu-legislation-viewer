@@ -432,32 +432,40 @@ public final class WhoMadeAChange {
    * the occurrence. If nothing takes it out, each act can have changed it.
    *
    * <p>Where the later text keeps a deleted provision with the number of a live provision, an act
-   * changes the live provision only from the act that inserted it. For example, the text of 1
-   * January 2026 of 2015/1998 keeps point 6.1.3, deleted by 2019/103, and has the point 6.1.3 that
-   * 2022/1174 inserted. The text of 15 March 2021 first includes 2019/413, which Cellar names at
-   * chapter 6. So 2019/413 did not change the live point 6.1.3.
+   * changes the live provision only from the act that inserted it. The deletion of the kept
+   * provision is not a change of the live provision: Cellar names it at the same number.
    *
    * @param firstIncluded the date of the first text between the two texts that includes the act.
    *     Null if none does.
    * @param removalsFirstIncluded the same date for each act that took the occurrence out of the law
-   * @param kind the kind of the difference of the occurrence. An occurrence that is not deleted is
-   *     a live provision of the later text.
+   * @param kind the kind of the difference of the occurrence
    * @param laterKeepsADeletionWithItsNumber whether the later text keeps a deleted provision with
    *     the number of the occurrence
    * @param insertionsFirstIncluded the same date for each act that the later text tags as the act
    *     that inserted the occurrence whole
+   * @param atTheNumber whether Cellar names the change of the act at the number of the occurrence
+   * @param deletedTheKeptProvision whether the later text tags the act as the act that deleted the
+   *     kept provision with that number
    * @return whether the act can have changed the occurrence
    */
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "act-changes-only-what-the-law-has",
-      revision = 2)
+      revision = 3)
   public static boolean actChangesOnlyWhatTheLawHas(
       @Nullable LocalDate firstIncluded,
       List<LocalDate> removalsFirstIncluded,
       Kind kind,
       boolean laterKeepsADeletionWithItsNumber,
-      List<LocalDate> insertionsFirstIncluded) {
+      List<LocalDate> insertionsFirstIncluded,
+      boolean atTheNumber,
+      boolean deletedTheKeptProvision) {
+    // An act can replace the live provision whole after its insertion. Then the later text does
+    // not tag the insertion, and only this keeps the deletion from the live provision. No sample
+    // text has that case.
+    if (kind != Kind.DELETED && atTheNumber && deletedTheKeptProvision) {
+      return false;
+    }
     if (firstIncluded == null) {
       return true;
     }

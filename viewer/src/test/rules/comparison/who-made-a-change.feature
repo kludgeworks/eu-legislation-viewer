@@ -618,13 +618,14 @@ Feature: Who made a change, and from when
 
   # Reason: a consolidated text can still print an occurrence that an act deleted. For example, the
   # texts of 2015/1998 from 2020 to 2021 print points 6.5.5 and 6.5.6, which 2017/815 deleted.
-  @revision-2
+  @revision-3
   Rule: act-changes-only-what-the-law-has · An act changes only what the law has
     An act can change an occurrence only while the law has the occurrence: until the act that
     deleted it, as Cellar records it. An act that changes the occurrence around a deleted occurrence
     after the deletion did not change the deleted occurrence. The later text can keep a deleted
     provision with the number of a live provision. Then an act changes the live provision only from
-    the act that inserted it.
+    the act that inserted it. The deletion of the kept provision is not a change of the live
+    provision.
 
     Example: A point that an act deleted gets no later amendment of the point around it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
