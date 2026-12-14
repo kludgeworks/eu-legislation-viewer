@@ -280,7 +280,7 @@ jobs:
 
       - name: Open or refresh the pull request
         if: steps.checkout.outputs.commit == inputs.base && fromJSON(inputs.changes)[0] != null
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           # Using the App for PR creation and branch pushes triggers pull_request CI.
           token: ${{ steps.app-token.outputs.token }}
