@@ -9,11 +9,12 @@ Feature: The history of an act
   These rules read the versions and the amendments that Cellar gives, and the tags of the texts that
   the viewer makes.
 
+  @revision-2
   Rule: the-amending-acts-of-an-act · The amending acts of an act
     They are the acts that its versions in the language integrate, and the acts that Cellar
-    annotates amendments of. An act can be in no version at this time. The act itself and the
-    corrigenda do not count: a corrigendum is not an amending act. An act that corrects only other
-    languages does not count.
+    annotates amendments of. If no version is in the language, all its versions count. An act can
+    be in no version at this time. The act itself and the corrigenda do not count: a corrigendum is
+    not an amending act. An act that corrects only other languages does not count.
 
     Example: The amending acts of an act in English
       Given the act 2015/1998 as Cellar has it
@@ -45,6 +46,12 @@ Feature: The history of an act
       Given the act 2018/1862 as Cellar has it
       Then no version of the act includes 2021/1133
       But 2021/1133 is an amending act of the act in English
+
+    Example: An act with no version in the language
+      Given the act 692/2008 as Cellar has it
+      Then no version of the act is in Irish
+      And Cellar annotates no amendment of 519/2013
+      But 519/2013 is an amending act of the act in Irish
 
   Rule: the-order-of-the-amending-acts · The order of the amending acts
     The amending acts are in the order of their publication in the Official Journal, as the
@@ -240,12 +247,13 @@ Feature: The history of an act
       Then the text of 1 August 2022 keeps article 48 paragraph 9, deleted by 2022/1190
       And in the text of 1 August 2022, 2022/1190 did not change article 48
 
-  @revision-2
+  @revision-3
   Rule: the-history-of-a-deleted-provision · The history of a deleted provision that the text keeps
     A deleted provision that the text keeps has a history of its own: each change that has the
-    deleted provision as its place. Its history also has the act that its tag names, also if Cellar
-    annotates no change of that act at it. Then the change of that act at the provision that holds
-    it gives the day of the deletion.
+    deleted provision as its place. If the text has no live provision with its number, each change
+    at that number is in its history. Its history also has the act that its tag names, also if
+    Cellar annotates no change of that act at it. Then the change of that act at the provision that
+    holds it gives the day of the deletion. The newest act is first.
 
     Example: A deleted provision and a live provision with the same number
       Given the act 2015/1998 as Cellar has it
@@ -264,6 +272,14 @@ Feature: The history of an act
       And the text of 23 June 2025 has only the deleted article 2
       And in the text of 23 June 2025, the acts that changed the deleted article 2 are, newest first, 2019/2072
       And 2019/2072 changed it at article 2
+
+    Example: A deleted point with no live point at its number, and changes of other acts at it
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 22 March 2026 keeps annex point 6.8.1.7, deleted by 2026/449
+      And the text of 22 March 2026 has only the deleted annex point 6.8.1.7
+      And in the text of 22 March 2026, the acts that changed the deleted annex point 6.8.1.7 are, newest first, 2026/449, 2021/255, 2020/910
+      And 2020/910 changed it at annex point 6.8.1.7
 
     Example: A deleted provision with no change of its act at it
       Given the act 767/2008 as Cellar has it
@@ -307,7 +323,7 @@ Feature: The history of an act
     Example: The acts between two days that changed one provision
       Given the act 767/2008 as Cellar has it
       And the viewer makes its texts where the converter has a sample
-      Then of the amending acts between 29 December 2017 and 12 June 2026, those that changed article 6 paragraph 2 in the text of 12 October 2025 are 2024/1356, 2021/1152, 2021/1134, 2019/817
+      Then of the amending acts between 29 December 2017 and 12 June 2026, those that changed article 6 paragraph 2 in the text of 12 October 2025 are 2019/817, 2021/1134, 2021/1152, 2024/1356
 
   Rule: the-days-of-change · The days on which an amending act changes the act
     The days on which an amending act changes the act:

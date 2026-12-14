@@ -55,6 +55,16 @@ public class HistorySteps {
     assertThat(the.amendingActs(language)).doesNotContain(act);
   }
 
+  @Then("no version of the act is in {language}")
+  public void noVersionIn(Language language) {
+    assertThat(the.act().versions(language)).isEmpty();
+  }
+
+  @Then("Cellar annotates no amendment of {act}")
+  public void noAmendmentOf(ActIdentifier act) {
+    assertThat(the.act().amendments()).noneMatch(each -> each.act().equals(act));
+  }
+
   @Then("no version of the act includes {act}")
   public void inNoVersion(ActIdentifier act) {
     assertThat(the.act().timeline().versions())
@@ -326,12 +336,12 @@ public class HistorySteps {
 
   @Then("the amending acts between {day} and {day} are {acts}")
   public void between(LocalDate from, LocalDate to, List<ActIdentifier> acts) {
-    assertThat(the.between(from, to)).contains(acts);
+    assertThat(the.between(from, to, null)).contains(acts);
   }
 
   @Then("the act has no amending acts between {day} and {day}")
   public void noneBetween(LocalDate from, LocalDate to) {
-    assertThat(the.between(from, to)).isEmpty();
+    assertThat(the.between(from, to, null)).isEmpty();
   }
 
   @Then(
@@ -339,11 +349,7 @@ public class HistorySteps {
           + " {day} are {acts}")
   public void betweenForAProvision(
       LocalDate from, LocalDate to, Place place, LocalDate day, List<ActIdentifier> acts) {
-    assertThat(the.between(from, to)).isPresent();
-    assertThat(
-            TheHistoryOfAnAct.actsOfAProvisionBetweenTwoDays(
-                historyOf(day, place), the.between(from, to).orElseGet(List::of)))
-        .containsExactlyElementsOf(acts);
+    assertThat(the.between(from, to, historyOf(day, place))).contains(acts);
   }
 
   @Then("the act changes on {int} days")
