@@ -155,8 +155,8 @@ class ApiSlashCelexComparisonControllerTests {
                   act.amended(
                       from,
                       to,
-                      TextTags.of(List.of(), Tagging.none()),
-                      TextTags.of(List.of(), Tagging.none()),
+                      TextTags.of(Outline.empty(), Tagging.none()),
+                      TextTags.of(Outline.empty(), Tagging.none()),
                       shown.language()),
                   List.of(
                       Attributed.of(

@@ -215,3 +215,19 @@ languages-, dates-, titles-, amendments- and publications-32004R0881.json. Cella
 each from 1 January 2009. Cellar writes that day as 2009/01/01, a form that the viewer does not
 read as a day (CellarDates.day). 2 consolidations, of 1 January 2009 and 15 June 2016. The rule
 date-from-the-act uses it.
+
+32020R0466: Regulation (EU) 2020/466. Recorded 2026-12-14 with the seven queries above. Its
+English consolidations of 2 June 2020 and 2 February 2021 are converter samples (05.59/
+02020R0466-20200602 and 05.59/02020R0466-20210202). Regulation 2020/1087 deleted Article 3
+on 2 August 2020; Regulation 2021/83 inserted a new Article 3 on 2 February 2021. The English
+text of 2 February 2021 keeps the deleted Article 3 alongside the live Article 3.
+
+31993R0752: Commission Regulation (EEC) No 752/93 (the export of cultural goods), repealed by
+Implementing Regulation (EU) No 1081/2012. Recorded 2026-12-12 with the queries above, celex
+31993R0752: act-, versions-, languages-, dates-, titles-, amendments- and
+publications-31993R0752.json. 4 consolidations. Its English text of 1 July 2004 is a converter
+sample (libs/formex-converter fixture 02.00/01993R0752-20040701). 1526/98 deleted Article 10 and
+inserted a new Article 10, both from 1 September 1998: Cellar names an ADDITION and a DELETION at
+AR 10. The text keeps the deleted Article 10 and has the new one, which has no tag of its own: it
+takes its tag from Section III, which 1526/98 inserted. The rule a-place-is-the-occurrences-it-names
+uses it.

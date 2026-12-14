@@ -140,6 +140,7 @@ public record Attribution(
         .filter(each ->
             WhoMadeAChange.actChangesOnlyWhatTheLawHas(
                 new WhoMadeAChange.NamedBy.Cellar(
+                    each.role(),
                     keepsADeletion,
                     insertions,
                     atTheNumber.contains(each),

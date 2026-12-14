@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -20,13 +21,15 @@ import java.util.Set;
  * RunningText#text(List)}), as the page prints them: with their quotation marks and formulas,
  * without the footnotes that they cite and without the words that an amendment deleted.
  *
- * <p>The outline also holds the eId of every container: an element that holds elements and is not a
- * block. These include the occurrences in kept deletions, so that a place that Cellar names at a
- * deleted provision finds it.
+ * <p>The outline also holds the eIds of elements outside blocks, including empty occurrences. These
+ * include the occurrences in kept deletions, so that a place that Cellar names at a deleted
+ * provision finds it. The live set holds the eIds of elements that are not a kept deletion and are
+ * not in one.
  *
- * <p>{@link OutlinesVersion} is the version of these rules, of the rules of {@link RunningText} and
- * of the rules of {@code Tagging}, which reads the tags that the store keeps with the outline. A
- * kept outline that other rules made is made again.
+ * <p>{@link OutlinesVersion} is the version of these rules, of the form of the {@link Outline} that
+ * the store keeps, of the rules of {@link RunningText} and of the rules of {@code Tagging}, which
+ * reads the tags that the store keeps with the outline. A kept outline that other rules made is
+ * made again.
  */
 public final class Outlines {
 
@@ -39,6 +42,7 @@ public final class Outlines {
 
   private final List<Occurrence> outermost = new ArrayList<>();
   private final List<String> eIds = new ArrayList<>();
+  private final Set<String> live = new HashSet<>();
   private final Deque<Occurrence> open = new ArrayDeque<>();
 
   private Outlines() {}
@@ -49,24 +53,28 @@ public final class Outlines {
   public static Outline of(Element text) {
     var outlines = new Outlines();
     outlines.walk(text, false);
-    return new Outline(outlines.outermost.stream().map(Occurrence::entry).toList(), outlines.eIds);
+    return new Outline(
+        outlines.outermost.stream().map(Occurrence::entry).toList(), outlines.eIds, outlines.live);
   }
 
   /**
-   * Walks a container and the containers in it, in order. {@code deleted} is true in a kept
-   * deletion: its occurrences have an eId in the outline, but no entry.
+   * Walks a container and the containers in it, in order. {@code deleted} is true at a kept
+   * deletion and in it. The walk adds these eIds only to the list of all eIds.
    */
   private void walk(Element container, boolean deleted) {
     var eId = container.attribute("eId");
     if (eId != null) {
       eIds.add(eId);
+      if (!deleted) {
+        live.add(eId);
+      }
     }
     var rank = container.attribute("rank");
     if (!deleted && container.name().equals("occurrence") && rank != null) {
       add(container, Integer.parseInt(rank));
     }
     for (var child : container.children()) {
-      if (!BLOCKS.contains(child.name()) && !child.children().isEmpty()) {
+      if (!BLOCKS.contains(child.name())) {
         walk(child, deleted || child.name().equals("deleted"));
       }
     }

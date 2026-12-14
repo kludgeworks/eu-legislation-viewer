@@ -315,6 +315,18 @@ public class HistorySteps {
         .anyMatch(each -> each.act().equals(act) && each.place().words().equals(place.words()));
   }
 
+  @Then("its only change by {act} is the {role} at {place}, from {day}")
+  public void onlyChange(ActIdentifier act, Amendment.Role role, Place place, LocalDate from) {
+    assertThat(history.changes())
+        .filteredOn(each -> each.act().equals(act))
+        .singleElement()
+        .satisfies(each -> {
+          assertThat(each.role()).isEqualTo(role);
+          assertThat(each.place().words()).isEqualTo(place.words());
+          assertThat(each.from()).isEqualTo(from);
+        });
+  }
+
   @Then("the text tags it with {act}, which Cellar names no change of there")
   public void tagging(ActIdentifier act) {
     assertThat(history.tagging()).contains(act);
@@ -329,6 +341,22 @@ public class HistorySteps {
   @Then("the text of {day} does not tag {place} with {act}")
   public void doesNotTag(LocalDate day, Place place, ActIdentifier act) {
     assertThat(text(day).tagging(occurrence(day, place))).doesNotContain(act);
+  }
+
+  @Then("the live {place} in the text of {day} has no tags of its own")
+  public void noOwnTags(Place place, LocalDate day) {
+    var eId = occurrence(day, place);
+    var tags = text(day);
+    assertThat(tags.live(eId)).isTrue();
+    assertThat(tags.tagging(eId)).isEmpty();
+  }
+
+  @Then("the text of {day} has {string} only in a kept deletion")
+  public void onlyInAKeptDeletion(LocalDate day, String eId) {
+    var tags = text(day);
+    assertThat(tags.eIds()).contains(eId);
+    assertThat(tags.keeps(eId)).isFalse();
+    assertThat(tags.live(eId)).isFalse();
   }
 
   @Then("the text of {day} keeps {place}, deleted by {act}")

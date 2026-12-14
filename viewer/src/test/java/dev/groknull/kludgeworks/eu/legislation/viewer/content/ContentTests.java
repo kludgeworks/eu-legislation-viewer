@@ -16,6 +16,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.stream.Stream;
@@ -170,7 +171,7 @@ class ContentTests {
                 .param(id.value())
                 .query(String.class)
                 .list())
-        .containsExactlyInAnyOrder("rules", "entries", "eIds", "tags");
+        .containsExactlyInAnyOrder("rules", "entries", "eIds", "live", "tags");
   }
 
   @Test
@@ -184,6 +185,7 @@ class ContentTests {
               'entries', '[{"eId": "art_1", "kind": "article", "num": "Article 1",
                 "heading": "Objectives", "entries": []}]'::jsonb,
               'eIds', '["art_1", "anx/pnt_6.1.3"]'::jsonb,
+              'live', '["art_1"]'::jsonb,
               'tags', '{"occurrences": {"art_1": [{"act": "32017R0815",
                   "modification": "REPLACED", "on": "WHOLE"}]},
                 "deletedOccurrences": {"anx/pnt_6.1.3": [{"act": "32019R0103",
@@ -207,7 +209,8 @@ class ContentTests {
         .contains(
             new Outline(
                 List.of(new Entry("art_1", "article", "Article 1", "Objectives", List.of())),
-                List.of("art_1", "anx/pnt_6.1.3")));
+                List.of("art_1", "anx/pnt_6.1.3"),
+                Set.of("art_1")));
     var replaced = new Tag("32017R0815", Modification.REPLACED, Tag.On.WHOLE);
     assertThat(content.tags(id))
         .contains(
@@ -235,7 +238,9 @@ class ContentTests {
     var text = LegalTexts.sample(SAMPLE);
     // A language that no other test stores, so that no outline of it is cached
     var id = content.store(CELEX, Language.ITA, "test", text);
-    jdbc.sql("update text set outline = outline - 'tags' || '{\"rules\": \"older\"}' where id = ?")
+    jdbc.sql(
+            "update text set outline = outline - 'tags' - 'live'"
+                + " || '{\"rules\": \"older\"}' where id = ?")
         .param(id.value())
         .update();
 

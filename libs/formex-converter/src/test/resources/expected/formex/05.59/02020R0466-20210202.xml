@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<legalText xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           act="32020R0466"
+           kind="consolidated"
+           xsi:schemaLocation="https://kludgeworks.groknull.dev/ns/legal-text/1 https://kludgeworks.groknull.dev/schema/legal-text/1.0/legal-text.xsd"
+           version="2021-02-02"
+           xml:lang="en"
+           formexVersion="05.59"
+           converter="1.0.0">
+   <source celex="02020R0466-20210202">
+      <publication series="L" number="98" date="2020-03-31" page="30"/>
+   </source>
+   <lifecycle end="2021-07-01" produced="2021-01-28" sequence="004.001.0">
+      <eventRef type="amendment" act="32020R0714" date="2020-05-28" label="M1">
+         <publication series="L" number="167" date="2020-05-29" page="6"/>
+         <longTitle>
+            <p>
+               <docType>
+                  <emphasis kind="uc">
+                     <t v="Commission Implementing Regulation"/>
+                  </emphasis>
+               </docType>
+               <t v=" "/>
+               <docNumber>
+                  <t v="(EU) 2020/714"/>
+               </docNumber>
+            </p>
+            <p>
+               <t v="of "/>
+               <docDate date="2020-05-28">
+                  <t v="28 May 2020"/>
+               </docDate>
+            </p>
+            <p>
+               <docPurpose>
+                  <t v="amending Implementing Regulation (EU) 2020/466 as regards the use of electronic documentation for the performance of official controls and other official activities and the period of application of temporary measures"/>
+               </docPurpose>
+            </p>
+            <p>
+               <t v="(Text with EEA relevance)"/>
+            </p>
+         </longTitle>
+      </eventRef>
+      <eventRef type="amendment" act="32020R1087" date="2020-07-23" label="M2">
+         <publication series="L" number="239" date="2020-07-24" page="12"/>
+         <longTitle>
+            <p>
+               <docType>
+                  <emphasis kind="uc">
+                     <t v="Commission Implementing Regulation"/>
+                  </emphasis>
+               </docType>
+               <t v=" "/>
+               <docNumber>
+                  <t v="(EU) 2020/1087"/>
+               </docNumber>
+            </p>
+            <p>
+               <t v="of "/>
+               <docDate date="2020-07-23">
+                  <t v="23 July 2020"/>
+               </docDate>
+            </p>
+            <p>
+               <docPurpose>
+                  <t v="amending Implementing Regulation (EU) 2020/466 as regards the performance of official controls and other official activities by specifically authorised natural persons, the performance of analyses, testing or diagnoses and the period of application of temporary measures"/>
+               </docPurpose>
+            </p>
+            <p>
+               <t v="(Text with EEA relevance)"/>
+            </p>
+         </longTitle>
+      </eventRef>
+      <eventRef type="amendment" act="32020R1341" date="2020-09-28" label="M3">
+         <publication series="L" number="314" date="2020-09-29" page="2"/>
+         <longTitle>
+            <p>
+               <docType>
+                  <emphasis kind="uc">
+                     <t v="Commission Implementing Regulation"/>
+                  </emphasis>
+               </docType>
+               <t v=" "/>
+               <docNumber>
+                  <t v="(EU) 2020/1341"/>
+               </docNumber>
+            </p>
+            <p>
+               <t v="of "/>
+               <docDate date="2020-09-28">
+                  <t v="28 September 2020"/>
+               </docDate>
+            </p>
+            <p>
+               <docPurpose>
+                  <t v="amending Implementing Regulation (EU) 2020/466 as regards the period of application of temporary measures"/>
+               </docPurpose>
+            </p>
+            <p>
+               <t v="(Text with EEA relevance)"/>
+            </p>
+         </longTitle>
+      </eventRef>
+      <eventRef type="amendment" act="32021R0083" date="2021-01-27" label="M4">
+         <publication series="L" number="29" date="2021-01-28" page="23"/>
+         <longTitle>
+            <p>
+               <docType>
+                  <emphasis kind="uc">
+                     <t v="Commission Implementing Regulation"/>
+                  </emphasis>
+               </docType>
+               <t v=" "/>
+               <docNumber>
+                  <t v="(EU) 2021/83"/>
+               </docNumber>
+            </p>
+            <p>
+               <t v="of "/>
+               <docDate date="2021-01-27">
+                  <t v="27 January 2021"/>
+               </docDate>
+            </p>
+            <p>
+               <docPurpose>
+                  <t v="amending Implementing Regulation (EU) 2020/466 as regards the performance of official controls and other official activities by specifically authorised natural persons and the period of application of temporary measures"/>
+               </docPurpose>
+            </p>
+            <p>
+               <t v="(Text with EEA relevance)"/>
+            </p>
+         </longTitle>
+      </eventRef>
+   </lifecycle>
+   <preface>
+      <longTitle>
+         <p>
+            <docType>
+               <emphasis kind="uc">
+                  <t v="Commission Implementing Regulation"/>
+               </emphasis>
+            </docType>
+            <t v=" "/>
+            <docNumber>
+               <t v="(EU) 2020/466"/>
+            </docNumber>
+         </p>
+         <p>
+            <t v="of "/>
+            <docDate date="2020-03-30">
+               <t v="30 March 2020"/>
+            </docDate>
+         </p>
+         <p>
+            <docPurpose>
+               <t v="on temporary measures to contain risks to human, animal and plant health and animal welfare during certain serious disruptions of Member States’ control systems due to coronavirus disease (COVID-19)"/>
+            </docPurpose>
+         </p>
+         <p>
+            <t v="(Text with EEA relevance)"/>
+         </p>
+      </longTitle>
+   </preface>
+   <body>
+      <occurrence eId="art_1" kind="article" rank="1">
+         <num>
+            <t v="Article 1"/>
+         </num>
+         <p>
+            <t v="This Regulation lays down temporary measures necessary to contain widespread risks to human, animal and plant health and animal welfare, in order to address serious disruptions in the functioning of Member States’ control systems in view of the crisis linked to COVID-19."/>
+         </p>
+      </occurrence>
+      <occurrence eId="art_2" kind="article" rank="1">
+         <num>
+            <t v="Article 2"/>
+         </num>
+         <p>
+            <t v="Member States that wish to apply the temporary measures laid down in this Regulation shall inform the Commission and the other Member States thereof, as well as of measures taken to remedy their difficulties in carrying out official controls and other official activities in accordance with Regulation (EU) 2017/625."/>
+         </p>
+      </occurrence>
+      <deleted>
+         <tag amendingAct="32020R1087"
+              modification="deleted"
+              location="AR:1;PT:1"
+              tagId="O002001M001000"/>
+         <occurrence eId="art_3" kind="article" rank="1">
+            <num>
+               <t v="Article 3"/>
+            </num>
+            <p>
+               <t v="Official controls and other official activities may exceptionally be performed by one or more natural persons specifically authorised by the competent authority on the basis of their qualifications, training and practical experience, who are in contact with the competent authority by any available means of communication, and who are required to follow the instructions of the competent authority for the performance of such official controls and other official activities. Such persons shall act impartially, and they shall be free from any conflict of interest as regards the official controls and other official activities performed by them."/>
+            </p>
+         </occurrence>
+      </deleted>
+      <occurrence eId="art_3" kind="article" rank="1">
+         <tag amendingAct="32021R0083"
+              modification="inserted"
+              location="AR:1;PT:1"
+              tagId="O004001M001000"/>
+         <num>
+            <t v="Article 3"/>
+         </num>
+         <p>
+            <t v="Official controls and other official activities may exceptionally be performed by one or more natural persons specifically authorised by the competent authority on the basis of their qualifications, training and practical experience, who are in contact with the competent authority by any available means of communication, and who are required to follow the instructions of the competent authority for the performance of such official controls and other official activities. Such persons shall act impartially, and they shall be free from any conflict of interest as regards the official controls and other official activities performed by them."/>
+         </p>
+      </occurrence>
+      <occurrence eId="art_4" kind="article" rank="1">
+         <tag amendingAct="32020R0714"
+              modification="replaced"
+              location="AR:1;PT:1"
+              tagId="O001001M001000"/>
+         <num>
+            <t v="Article 4"/>
+         </num>
+         <occurrence eId="art_4/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="Official controls and other official activities on official certificates and official attestations may exceptionally be performed:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="art_4/par_1/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="on a copy of the original of such certificates or attestations, that is made available electronically, provided the person responsible for presenting the official certificate or official attestation presents to the competent authority a statement affirming that the original of the official certificate or official attestation will be submitted as soon as technically feasible; or"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_4/par_1/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="on electronic data from such certificates or attestations, where such data has been produced and submitted by the competent authority in TRACES."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="art_4/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="When performing official controls and other official activities referred to in paragraph 1 of this Article, the competent authority shall take into account the risk of non-compliance of animals and goods concerned and operators’ past record as regards the outcome of official controls performed on them and their compliance with the rules referred to in Article 1(2) of Regulation (EU) 2017/625."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_5" kind="article" rank="1">
+         <num>
+            <t v="Article 5"/>
+         </num>
+         <p>
+            <t v="Official controls and other official activities may exceptionally be performed:"/>
+         </p>
+         <list kind="alpha">
+            <deleted>
+               <tag amendingAct="32020R1087"
+                    modification="deleted"
+                    location="AR:1;PT:2"
+                    tagId="O002001M002000"/>
+               <occurrence eId="art_5/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="in the case of analyses, testing or diagnoses to be performed by official laboratories, by any laboratory designated for this purpose by the competent authority on a temporary basis;"/>
+                  </p>
+               </occurrence>
+            </deleted>
+            <occurrence eId="art_5/pnt_b" kind="point" numbered="true">
+               <num>
+                  <t v="(b)"/>
+               </num>
+               <p>
+                  <t v="in the case of physical meetings with operators and their staff in the context of official control methods and techniques referred to in Article 14 of Regulation (EU) 2017/625, via available means of distance communication."/>
+               </p>
+            </occurrence>
+         </list>
+      </occurrence>
+      <occurrence eId="art_6" kind="article" rank="1">
+         <num>
+            <t v="Article 6"/>
+         </num>
+         <occurrence eId="art_6/unp_1" kind="paragraph">
+            <p>
+               <t v="This Regulation shall enter into force on the day following that of its publication in the "/>
+               <emphasis kind="i">
+                  <t v="Official Journal of the European Union"/>
+               </emphasis>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_6/unp_2" kind="paragraph">
+            <tag amendingAct="32020R1087"
+                 modification="replaced"
+                 location="AR:1;PT:3"
+                 tagId="O002001M003000"/>
+            <p>
+               <t v="It shall apply until "/>
+               <changed amendingAct="32021R0083"
+                        modification="replaced"
+                        location="AR:1;PT:2"
+                        tagId="O004001M002000">
+                  <date date="2021-07-01">
+                     <t v="1 July 2021"/>
+                  </date>
+               </changed>
+               <t v="."/>
+            </p>
+         </occurrence>
+      </occurrence>
+   </body>
+   <conclusions>
+      <p>
+         <t v="This Regulation shall be binding in its entirety and directly applicable in all Member States."/>
+      </p>
+   </conclusions>
+</legalText>
+

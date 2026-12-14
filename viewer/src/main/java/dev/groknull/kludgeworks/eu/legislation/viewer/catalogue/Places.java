@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -67,40 +68,41 @@ public final class Places {
    * of points is each occurrence from the first point to the last.
    *
    * <p>A text can keep a deleted provision and have a live provision with the same number. The two
-   * have one eId. The live provision has the tag of the act that inserted it. The place of a change
-   * of the act that deleted the kept provision is the kept provision. The place of each other
-   * change at that number is the live provision. For example, the text of 2015/1998 of 22 March
-   * 2026 keeps point 6.1.3 of its annex, deleted by 2019/103, and has the point 6.1.3 that
-   * 2022/1174 inserted.
+   * have one eId. A live provision is a provision that is not a kept deletion and is not in one.
+   * The place of the deletion or the repeal by the act that deleted the kept provision is the kept
+   * provision. The place of each other change at that number is the live provision, also a change
+   * of the same act. For example, the text of 752/1993 of 1 July 2004 keeps Article 10, deleted by
+   * 1526/1998, and has the Article 10 that 1526/1998 inserted. The place of the deletion is the
+   * kept Article 10, and the place of the insertion is the live one.
    *
    * <p>A place that finds no occurrence, or that finds more than one occurrence where it names one,
    * finds none.
    *
    * @param location the place, as Cellar codes it
+   * @param role what the change did there. For example, a deletion.
    * @param text the occurrences of the text
    * @param deletedByItsAct the eIds of the deleted provisions that the text keeps, and that the act
    *     of the change deleted
-   * @param tagged the occurrences that each act tags in the text, by act ({@link
-   *     TextTags#occurrences})
+   * @param live whether the text has a live provision with an eId ({@link TextTags#live}). It is
+   *     asked only for an eId of {@code deletedByItsAct}.
    * @return the occurrences that the place is, or empty if it finds none
    */
   @BusinessRule(
       group = RuleGroup.PLACES,
       name = "a-place-is-the-occurrences-it-names",
-      revision = 3)
+      revision = 5)
   public static Optional<Found> aPlaceIsTheOccurrencesItNames(
       Location location,
+      Amendment.Role role,
       TextOccurrences text,
       Set<String> deletedByItsAct,
-      Map<ActIdentifier, Set<String>> tagged) {
+      Predicate<String> live) {
     if (!(walk(location, text) instanceof Walk.Reached reached)) {
       return Optional.empty();
     }
     var kept =
         reached.eIds().stream()
-            .filter(eId ->
-                deletedByItsAct.contains(eId)
-                    && tagged.values().stream().anyMatch(each -> each.contains(eId)))
+            .filter(eId -> role.removes() && deletedByItsAct.contains(eId) && live.test(eId))
             .collect(Collectors.toUnmodifiableSet());
     return Optional.of(new Found(reached.eIds(), reached.within(), kept));
   }

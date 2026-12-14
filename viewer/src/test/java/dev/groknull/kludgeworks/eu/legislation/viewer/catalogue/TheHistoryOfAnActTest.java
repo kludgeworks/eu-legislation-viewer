@@ -181,6 +181,16 @@ class TheHistoryOfAnActTest {
               "art_21/par_1",
               "art_22",
               "art_22/par_1"),
+          Set.of(
+              "art_3",
+              "art_3/pnt_8",
+              "art_20",
+              "art_20/par_1",
+              "art_20/par_1/pnt_a",
+              "art_21",
+              "art_21/par_1",
+              "art_22",
+              "art_22/par_1"),
           Map.of(
               PHASED,
               Set.of("art_20/par_1"),

@@ -446,6 +446,7 @@ public final class WhoMadeAChange {
     /**
      * Cellar's amendment of the occurrence, of an occurrence around it or of one in it.
      *
+     * @param role what the amendment did
      * @param laterKeepsADeletionWithItsNumber whether the later text keeps a deleted provision with
      *     the number of the occurrence
      * @param insertionsFirstIncluded the date of the first text between the two texts that includes
@@ -455,6 +456,7 @@ public final class WhoMadeAChange {
      *     the kept provision with that number
      */
     record Cellar(
+        Amendment.Role role,
         boolean laterKeepsADeletionWithItsNumber,
         List<LocalDate> insertionsFirstIncluded,
         boolean atTheNumber,
@@ -500,9 +502,13 @@ public final class WhoMadeAChange {
     var live = kind != Kind.DELETED;
     var inserted = Optional.<LocalDate>empty();
     if (namedBy instanceof NamedBy.Cellar cellar) {
-      // A later replacement can hide the insertion tag, so this excludes the kept deletion.
-      // No sample text has that case.
-      if (live && cellar.atTheNumber() && cellar.deletedTheKeptProvision()) {
+      // Article 3 of 2020/466 shows the result because the insertion tag excludes the deleting act.
+      // Only the test shaped like Article 11c of 329/2007 needs this check. A later replacement
+      // hides the insertion tag in that test.
+      if (live
+          && cellar.role().removes()
+          && cellar.atTheNumber()
+          && cellar.deletedTheKeptProvision()) {
         return false;
       }
       if (live && cellar.laterKeepsADeletionWithItsNumber()) {

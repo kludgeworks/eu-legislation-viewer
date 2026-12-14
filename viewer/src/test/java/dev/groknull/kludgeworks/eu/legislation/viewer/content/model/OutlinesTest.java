@@ -36,6 +36,41 @@ class OutlinesTest {
   }
 
   @Test
+  void aLiveArticleAndItsParagraphsAreLiveWhenTheTextAlsoKeepsTheDeletedArticle() {
+    var outline = outline("02.00/01993R0752-20040701.xml");
+
+    assertThat(outline.eIds().stream().filter("art_10"::equals)).hasSize(2);
+    assertThat(outline.live()).contains("art_10", "art_10/par_1", "art_10/par_2", "art_10/par_3");
+  }
+
+  @Test
+  void aKeptArticleAndItsParagraphsAreOutsideTheLiveSet() {
+    var outline = outline("06.02.1/02018R2019-20250623.xml");
+
+    assertThat(outline.eIds()).contains("art_2", "art_2/unp_1", "art_2/unp_2");
+    assertThat(outline.live())
+        .contains("art_1", "art_3")
+        .doesNotContain("art_2", "art_2/unp_1", "art_2/unp_2");
+  }
+
+  @Test
+  void pointsOnlyInAKeptAnnexAreOutsideTheLiveSet() {
+    var outline = outline("05.22/01968R0821-20080701.xml");
+
+    assertThat(outline.eIds()).contains("anx/pnt_1", "anx/pnt_2");
+    assertThat(outline.live()).doesNotContain("anx/pnt_1", "anx/pnt_2");
+  }
+
+  @Test
+  void anEmptyOccurrenceIsLiveOutsideAKeptDeletion() {
+    var outline = outline("05.51/02008R0692-20160101.xml");
+    var eId = "anx/anx_I/app_3/pnt_1/level_1";
+
+    assertThat(outline.eIds()).contains(eId);
+    assertThat(outline.live()).contains(eId);
+  }
+
+  @Test
   void doesNotListADeletedPointOrAttachmentThatTheTextKeeps() {
     assertThat(all(outline("06.02.1/02015R1998-20260322.xml").entries()))
         .extracting(Entry::eId)
