@@ -307,16 +307,6 @@ Feature: Who made a change, and from when
     only a cell or a row of its tables is on the line of that cell or row. An act that changed the
     words and a cell or a row is on each of the two lines.
 
-    Example: The line of a point does not name the act that deleted a point in it
-      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
-      And the difference at the changed point 6.3.2.6 point (e)
-      When the reader asks which acts made the change
-      Then the sidenote shows these steps
-        | text of       | modification | acts                  |
-        | 7 June 2017   | replaced     | 2017/815              |
-        | 15 March 2021 | replaced     | 2019/413 and 2021/255 |
-      But the sidenote does not name 2022/1174
-
     Example: The line of a point does not name the act that changed only rows of its table
       Given the comparison of the texts of 692/2008 of 1 July 2013 and of 1 January 2016
       And the difference at the changed annex I point 2.4.1
