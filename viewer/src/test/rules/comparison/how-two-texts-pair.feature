@@ -65,24 +65,21 @@ Feature: How the occurrences of two texts pair
       And point 14 of the later text pairs with point 13 of the earlier text
       And point 15 of the later text pairs with point 14 of the earlier text
 
-  @revision-2
+  @revision-3
   Rule: moved-occurrence · An occurrence that moved
-    An occurrence that moved into the occurrence before it, or out of it, pairs with what it was.
-    The two must have the same number. If none of the two has a number, they must have words that
-    are alike.
+    An occurrence can move into the occurrence before it or out of it. It pairs by number.
+    Two occurrences without numbers pair there if their words are alike.
 
-    An occurrence that moved to a different place pairs with the one occurrence of the other text
-    for which these conditions are correct:
-    - It pairs with nothing else.
-    - It has the same number.
-    - It has the same or alike words.
+    An occurrence without a pair can pair by number at a different place. Its words must also be
+    alike. A local number, such as a letter in a list, refers to the provision that contains it.
 
-    If these conditions are correct for more than one occurrence, the occurrence that moved pairs
-    with none. An occurrence in an inserted or deleted occurrence shows whole with it, so it does
-    not pair.
+    An occurrence can also pair by the same words. The words must have 30 or more characters.
+    They must appear one time in each text in occurrences without a pair.
 
-    Two occurrences have alike words if half or more of all their words are in the two
-    occurrences.
+    Pairs by words must have the same type and number. A list item can pair at the same position
+    if the list changes from letters to Roman numerals.
+
+    Words are alike if half or more of all their words are in the two occurrences.
 
     Example: A point that moved into the point before it
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
@@ -104,9 +101,26 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of 2015/1998 of 7 June 2017 and of 15 March 2021
       Then point 6.8.3.6 of the later text pairs with point 6.8.3.6 of the earlier text
 
-    Example: A point in an inserted occurrence does not pair
-      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 22 March 2026
-      Then point 12.9.3.14 of the later text has no pair in the earlier text
+    Example: An amended point moves into a new level
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      Then point 12.9.3.14 of the later text pairs with point 12.9.3.14 of the earlier text
+      And point 12.9.3.15 of the later text pairs with point 12.9.3.15 of the earlier text
+
+    Example: An act deletes a point and uses its words in a different point
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
+      Then point 12.7.1.3 point (a) of the later text has no pair in the earlier text
+
+    Example: A different provision uses the words of an earlier point
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
+      Then point 6.8.5.4 point (b) of the later text has no pair in the earlier text
+
+    Example: A list changes from letters to Roman numerals
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      Then the occurrence "anx/anx_II/level_1/pnt_2/pnt_2.5/pnt_2.5.10/pnt_v" pairs with "anx/anx_II/pnt_2.5.10/pnt_e"
+
+    Example: A definition pairs by its long, unique words
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      Then the unique words "pressure in gaseous fuel tank after the operating cycle in pa;" pair occurrences "anx/anx_XII/pnt_3/pnt_3.3/qstr_1/list_2/def_11" and "anx/anx_XII/pnt_3/pnt_3.3/pnt_1.4.3/pnt_i/list_2/def_3"
 
     Example: The conditions are correct for two points, for a point that moved to a different place
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020

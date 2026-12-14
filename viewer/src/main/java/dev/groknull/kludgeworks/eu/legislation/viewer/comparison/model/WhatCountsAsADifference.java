@@ -78,13 +78,18 @@ final class WhatCountsAsADifference {
    * @param inTheEarlierText whether the earlier text has the occurrence
    * @param inTheLaterText whether the later text has the occurrence
    * @param ownWordsDiffer whether the own words of the occurrence differ between the two texts
+   * @param wrapper whether the occurrence only wraps existing provisions
    * @return the kind of the difference that the occurrence is, or empty if it is none
    */
   @BusinessRule(
       group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-      name = "one-difference-for-each-occurrence")
+      name = "one-difference-for-each-occurrence",
+      revision = 2)
   static Optional<Kind> oneDifferenceForEachOccurrence(
-      boolean inTheEarlierText, boolean inTheLaterText, boolean ownWordsDiffer) {
+      boolean inTheEarlierText, boolean inTheLaterText, boolean ownWordsDiffer, boolean wrapper) {
+    if (wrapper) {
+      return Optional.empty();
+    }
     if (!inTheEarlierText) {
       return Optional.of(Kind.INSERTED);
     }

@@ -112,8 +112,8 @@ Feature: Who made a change, and from when
         | level 2 of Attachment 6-F            |
 
     Example: Nothing in the later text names the act
-      Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
-      And the difference at the deleted article 23 paragraph 1 point (a)
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the deleted difference with eId "anx/anx_XIII/app_2/level_2"
       Then the difference has no tags
 
     Example: An act replaced the point around a deleted table whole
@@ -209,16 +209,13 @@ Feature: Who made a change, and from when
     It tells the reader that the data does not identify the act. If the conditions are not correct,
     the sidenote names no act.
 
-    # In the law, only 2021/1134 changed Article 9 (its Article 1, point 10). 2021/1152 did not
-    # change it. The later text puts points 1 to 6 of Article 9 in a new first subparagraph, and the
-    # comparison pairs by number, so no tag and no amendment of Cellar is at these 7 differences.
     Example: One text is the first text that includes two acts, and no data identifies the act
-      Given the comparison of the texts of 767/2008 of 11 June 2019 and of 3 August 2021
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
       When the reader asks which acts made the differences that the data names no act for
-      Then one of 2021/1134 and 2021/1152 made 7 differences, and the data does not identify the act
+      Then one of 2017/815 and 2017/837 made 1 difference, and the data does not identify the act
 
     Example: Two texts between the two texts of the comparison first include acts
-      Given the comparison of the texts of 767/2008 of 11 June 2019 and of 27 December 2023
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 4 June 2012
       When the reader asks which acts made the differences that the data names no act for
       Then the sidenote names no act for each of them
 
@@ -233,29 +230,29 @@ Feature: Who made a change, and from when
        text that has the change.
 
     Example: The later text follows the earlier text
-      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
-      And the difference at the deleted point 12.9.3.14
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the difference at the changed annex XIII point 3.4
       When the reader asks which acts made the change
       Then the sidenote names no act
       When the reader asks where the change first appears
-      Then it first appears in the text of 22 March 2026, which consolidates 2026/449 and Corrigendum 1 to 2026/449
+      Then it first appears in the text of 19 June 2011, which consolidates 566/2011
 
     Example: The first pair of neighbouring texts that has the difference in its comparison
-      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 1 October 2026
-      And the difference at the deleted point 12.9.3.14
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 4 June 2012
+      And the difference at the changed annex XIII point 3.4
       When the reader asks which acts made the change
       Then the sidenote names no act
       When the reader asks where the change first appears
-      Then it first appears in the text of 22 March 2026, which consolidates 2026/449 and Corrigendum 1 to 2026/449
+      Then it first appears in the text of 19 June 2011, which consolidates 566/2011
 
     Example: The sidenote ignores a pair if the viewer did not make its two texts
-      Given the comparison of the texts of 2015/1998 of 31 December 2021 and of 22 March 2026
-      And the viewer made only the texts of 31 December 2021, 1 January 2026 and 22 March 2026
-      And the difference at the deleted point 12.9.3.14
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 4 June 2012
+      And the viewer made only the texts of 19 June 2011 and 4 June 2012
+      And the changed difference with eId "anx/anx_XV/app_1/pnt_2/level_1"
       When the reader asks which acts made the change
       Then the sidenote names no act
       When the reader asks where the change first appears
-      Then it first appears in the text of 22 March 2026, which consolidates 2026/449 and Corrigendum 1 to 2026/449
+      Then it first appears in the text of 4 June 2012, which consolidates 459/2012
 
   # Reason: the occurrences in a changed occurrence are differences of their own.
   @revision-4
@@ -497,10 +494,10 @@ Feature: Who made a change, and from when
         | changed  | amended      |
 
     Example: The first text with a change that the data names no act for
-      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
-      And the difference at the deleted point 12.9.3.14
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the difference at the changed annex XIII point 3.4
       When the reader asks where the change first appears
-      Then the sidenote gives the word deleted for the change
+      Then the sidenote gives the word amended for the change
 
     Example: A row that the data names no act for, in an occurrence that the two texts have
       Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
