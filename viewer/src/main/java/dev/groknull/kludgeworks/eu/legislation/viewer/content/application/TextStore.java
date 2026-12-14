@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.content.application;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.Collection;
@@ -10,9 +9,9 @@ import java.util.Optional;
 
 /**
  * The store of texts. It keeps one text for each version and language: its JSON, the digest of the
- * JSON, its outline, the version of the outline rules that made the outline and the converter that
- * made the text. All of it is written once, with the text. Only an outline that other outline rules
- * made is written again.
+ * JSON, its outline and its tags ({@link Outlined}), the version of the outline rules that made
+ * them and the converter that made the text. All of it is written once, with the text. Only an
+ * outline that other outline rules made is written again, with its tags.
  */
 public interface TextStore {
 
@@ -26,7 +25,7 @@ public interface TextStore {
   /**
    * Keeps a text. There must be no text for the version in the language.
    *
-   * @param rules the version of the outline rules that made {@code outline}
+   * @param rules the version of the outline rules that made {@code outlined}
    * @param json the text as {@code Encoder} writes it
    */
   Added add(
@@ -34,7 +33,7 @@ public interface TextStore {
       Language language,
       String converter,
       byte[] digest,
-      Outline outline,
+      Outlined outlined,
       String rules,
       byte[] json);
 
@@ -52,13 +51,16 @@ public interface TextStore {
   Optional<byte[]> json(TextId text);
 
   /**
-   * Returns the outline of the text, if it is kept and the outline rules of {@code rules} made it.
-   * Returns empty for an outline that other rules made.
+   * Returns the outline and the tags of the text, if it is kept and the outline rules of {@code
+   * rules} made them. Returns empty for an outline that other rules made.
    */
-  Optional<Outline> outline(TextId text, String rules);
+  Optional<Outlined> outline(TextId text, String rules);
 
-  /** Replaces the outline of the text, which must be kept, with one that {@code rules} made. */
-  void outline(TextId text, Outline outline, String rules);
+  /**
+   * Replaces the outline and the tags of the text, which must be kept, with those that {@code
+   * rules} made.
+   */
+  void outline(TextId text, Outlined outlined, String rules);
 
   /** Returns whether the text is kept. */
   boolean contains(TextId text);

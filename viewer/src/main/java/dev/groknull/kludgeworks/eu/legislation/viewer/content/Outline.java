@@ -22,15 +22,14 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * deletion. These find an occurrence for a {@code Location}, so that a place that Cellar names at a
  * deleted provision finds it.
  *
- * <p>It also holds the tags of the text ({@link Tagging}).
+ * <p>It does not hold the tags of the text: {@link Content#tags} gives them.
  *
  * @param entries the outermost occurrences, without those in a kept deletion or in a row of a table
  * @param eIds the eIds of all its occurrences and other containers that have one, in document
  *     order, with those in a kept deletion and without those in a row of a table
- * @param tags the tags of the text, by the part of the text that each tag is on
  */
 @ValueObject
-public record Outline(List<Entry> entries, List<String> eIds, Tagging tags) {
+public record Outline(List<Entry> entries, List<String> eIds) {
 
   public Outline {
     entries = List.copyOf(entries);
@@ -39,7 +38,7 @@ public record Outline(List<Entry> entries, List<String> eIds, Tagging tags) {
 
   /** Returns the outline of a text that has no occurrences. */
   public static Outline empty() {
-    return new Outline(List.of(), List.of(), Tagging.none());
+    return new Outline(List.of(), List.of());
   }
 
   /**

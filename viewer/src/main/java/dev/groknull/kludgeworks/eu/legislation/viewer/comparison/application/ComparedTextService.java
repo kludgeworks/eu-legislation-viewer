@@ -25,6 +25,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Neighbour
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -175,8 +177,8 @@ public class ComparedTextService implements ComparedTexts {
             .amended(
                 built.earlier(),
                 built.later(),
-                TextTags.of(content.outline(built.before()).orElseGet(Outline::empty)),
-                TextTags.of(content.outline(built.after()).orElseGet(Outline::empty)),
+                tags(built.before()),
+                tags(built.after()),
                 ends.language()));
   }
 
@@ -202,6 +204,13 @@ public class ComparedTextService implements ComparedTexts {
     return ends.preparation().texts().get(ends.to()) instanceof Text.Ready later
         ? content.read(later.text())
         : Optional.empty();
+  }
+
+  /** Returns the tags of the stored text {@code text}, from its outline and its tags. */
+  private TextTags tags(TextId text) {
+    return TextTags.of(
+        content.outline(text).orElseGet(Outline::empty).eIds(),
+        content.tags(text).orElseGet(Tagging::none));
   }
 
   private static List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {

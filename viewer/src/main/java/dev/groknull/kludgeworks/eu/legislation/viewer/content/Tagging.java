@@ -110,7 +110,7 @@ public record Tagging(
    *
    * @param text the element of a text, {@code legalText}
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-an-occurrence", revision = 6)
+  @BusinessRule(group = RuleGroup.THE_TAGS_OF_A_TEXT, name = "tags-of-an-occurrence", revision = 6)
   public static Tagging of(Element text) {
     var reading = new Reading();
     reading.read(text, null, null, false, false);

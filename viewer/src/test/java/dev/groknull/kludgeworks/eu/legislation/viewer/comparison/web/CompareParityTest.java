@@ -35,6 +35,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparis
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
@@ -66,8 +67,8 @@ class CompareParityTest {
       AVSEC.amended(
           AVSEC.timeline().versions().getFirst(),
           AVSEC.timeline().versions().getFirst(),
-          TextTags.of(Outline.empty()),
-          TextTags.of(Outline.empty()),
+          TextTags.of(List.of(), Tagging.none()),
+          TextTags.of(List.of(), Tagging.none()),
           Language.ENG);
 
   /** A difference of a comparison of two versions in sequence, with who made it. */

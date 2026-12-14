@@ -18,6 +18,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionAdded;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionRepublished;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.VersionWithdrawn;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionFailed;
@@ -143,7 +144,7 @@ class TextService implements Texts {
   /**
    * {@inheritDoc}
    *
-   * <p>The tags are in the outline of each text, which the content module keeps.
+   * <p>The content module keeps the outline and the tags of each text.
    */
   @Override
   public Map<Version, TextTags> tags(Preparation preparation) {
@@ -154,7 +155,14 @@ class TextService implements Texts {
         .forEach((version, text) -> {
           switch (text) {
             case Text.Ready ready ->
-                content.outline(ready.text()).ifPresent(o -> tags.put(version, TextTags.of(o)));
+                content
+                    .outline(ready.text())
+                    .ifPresent(outline ->
+                        tags.put(
+                            version,
+                            TextTags.of(
+                                outline.eIds(),
+                                content.tags(ready.text()).orElseGet(Tagging::none))));
             case Text.Waiting _, Text.Converting _, Text.Failed _ -> {
               // not built: it gives no tags
             }

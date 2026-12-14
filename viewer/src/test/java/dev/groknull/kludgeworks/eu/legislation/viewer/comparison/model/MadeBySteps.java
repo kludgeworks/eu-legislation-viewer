@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -20,7 +19,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Occu
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -74,14 +72,14 @@ public class MadeBySteps {
             .amended(
                 comparing.from(),
                 comparing.to(),
-                TextTags.of(Outlines.of(comparing.earlier())),
-                TextTags.of(Outlines.of(comparing.later())),
+                Comparing.tags(comparing.earlier()),
+                Comparing.tags(comparing.later()),
                 Language.ENG);
     amendments =
         Attribution.amendmentsOf(
             amended,
             found,
-            TextTags.of(Outlines.of(comparing.later())),
+            Comparing.tags(comparing.later()),
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),
             comparing.to());
