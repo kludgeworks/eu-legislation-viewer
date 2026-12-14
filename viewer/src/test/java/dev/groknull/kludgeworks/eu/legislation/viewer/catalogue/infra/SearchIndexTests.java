@@ -297,7 +297,8 @@ class SearchIndexTests {
           act[3]);
     }
     assertThat(named("2015/1998")).containsExactly("32015R1998", "31998R2015");
-    assertThat(named("2015/98")).containsExactly("31998R2015", "32015R0098");
+    assertThat(named("2015/98")).containsExactly("32015R0098", "31998R2015");
+    assertThat(named("No 2015/98")).containsExactly("31998R2015", "32015R0098");
     assertThat(named("Regulation (EC) No 2015/98")).containsExactly("31998R2015", "32015R0098");
     assertThat(named("2531/98")).containsExactly("31998R2531");
     assertThat(named("Regulation (EC) No 2531/98")).containsExactly("31998R2531");

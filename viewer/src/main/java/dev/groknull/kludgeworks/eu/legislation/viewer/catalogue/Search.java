@@ -78,13 +78,13 @@ public final class Search {
   /**
    * A citation names acts of the type and subtype that the reader typed, if any. The acts have the
    * year and number of the citation in either order. The acts with the number as typed come first.
-   * Each group has the order of its CELEX numbers.
+   * In each group, acts whose "No" agrees with the citation come first, then CELEX order.
    *
    * @param citation the citation that the reader typed
    * @param candidates the acts whose year and number are the two numbers of the citation
    * @return the acts that the citation names. The search goes to the first act if there is one.
    */
-  @BusinessRule(group = RuleGroup.SEARCH, name = "a-citation-goes-to-one-act", revision = 3)
+  @BusinessRule(group = RuleGroup.SEARCH, name = "a-citation-goes-to-one-act", revision = 4)
   public static List<ActIdentifier> aCitationGoesToOneAct(
       Citation citation, List<Citation.Candidate> candidates) {
     return candidates.stream()
@@ -95,6 +95,8 @@ public final class Search {
                 || each.type() != null && each.type().code().endsWith("_" + citation.subtype()))
         .sorted(
             Comparator.<Citation.Candidate, Boolean>comparing(each -> !asTyped(citation, each))
+                .thenComparing(
+                    each -> each.written() == null || each.written().no() != citation.no())
                 .thenComparing(each -> each.act().celex()))
         .map(Citation.Candidate::act)
         .distinct()

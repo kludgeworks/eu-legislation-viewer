@@ -63,21 +63,19 @@ Feature: Search
         | 32013D1082 | Decision No 1082/2013/EU of the European Parliament and of the Council       | No 1082/2013 |
         | 31996D1692 | Decision No 1692/96/EC of the European Parliament and of the Council         | No 1692/96   |
 
-  @revision-3
+  @revision-4
   Rule: a-citation-goes-to-one-act · The search goes to the first act that the citation names
     A citation names acts with its year and number. The year or the number can come first.
     If the reader types a type or subtype, only acts of that type or subtype qualify.
     The types are Regulation, Directive and Decision. The subtypes are Implementing and Delegated.
 
-    Acts with the number as typed come before the other acts. The number as typed agrees with
-    these items:
-    - the order and the digits of the two numbers in the Official Journal
-    - the word "No", if the reader types it
-    - the designation in the title, for example "(EC)", if the reader types it
-    - the suffix in the title, for example "/CFSP", if the reader types it
+    Acts with the number as typed come first. The number as typed agrees with the order and the
+    digits of the two numbers in the Official Journal. It also agrees with each of these items
+    that the reader types: "No", the designation, for example "(EC)", and the suffix, for
+    example "/CFSP". Without "No", an act that the Official Journal writes without "No" comes
+    before an act with "No".
 
-    Each group has the order of its CELEX numbers. If the citation names one or more acts, the
-    search goes to the first act.
+    Each group has the order of its CELEX numbers. The search goes to the first act.
 
     Example: The year and the number in the other order
       Given these acts have the year and the number of the citation:
@@ -116,7 +114,7 @@ Feature: Search
         | 32015R0098 | REG_DEL | Commission Delegated Regulation (EU) 2015/98 of 18 November 2014 |
         | 31998R2015 | REG     | Commission Regulation (EC) No 2015/98 of 22 September 1998 |
       When the reader types "2015/98"
-      Then the citation names 31998R2015 first, then 32015R0098
+      Then the citation names 32015R0098 first, then 31998R2015
 
     Example: "No" tells the two acts apart
       Given these acts have the year and the number of the citation:
@@ -124,6 +122,14 @@ Feature: Search
         | 31998R2015 | REG     | Commission Regulation (EC) No 2015/98 of 22 September 1998 |
         | 32015R0098 | REG_DEL | Commission Delegated Regulation (EU) 2015/98 of 18 November 2014 |
       When the reader types "Regulation (EC) No 2015/98"
+      Then the citation names 31998R2015 first, then 32015R0098
+
+    Example: "No" without a type tells the two acts apart
+      Given these acts have the year and the number of the citation:
+        | act        | type    | title                                                      |
+        | 31998R2015 | REG     | Commission Regulation (EC) No 2015/98 of 22 September 1998 |
+        | 32015R0098 | REG_DEL | Commission Delegated Regulation (EU) 2015/98 of 18 November 2014 |
+      When the reader types "No 2015/98"
       Then the citation names 31998R2015 first, then 32015R0098
 
     Example: The designation tells the two acts apart

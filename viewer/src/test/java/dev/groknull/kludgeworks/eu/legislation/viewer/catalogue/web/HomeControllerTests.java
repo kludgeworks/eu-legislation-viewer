@@ -117,12 +117,23 @@ class HomeControllerTests {
                 Search.theNumberAsWritten(old, oldTitle).orElseThrow()));
     var ordered = Search.aCitationGoesToOneAct(Citation.read("2015/98").orElseThrow(), candidates);
     when(search.identified("2015/98")).thenReturn(ordered.stream().findFirst());
+    var noOrdered =
+        Search.aCitationGoesToOneAct(Citation.read("No 2015/98").orElseThrow(), candidates);
+    when(search.identified("No 2015/98")).thenReturn(noOrdered.stream().findFirst());
+    var delegatedAct = mock(Act.class);
+    when(delegatedAct.id()).thenReturn(delegated);
+    when(delegatedAct.eli()).thenReturn(new Eli("reg_del/2015/98"));
+    when(acts.catalogued(delegated)).thenReturn(Optional.of(delegatedAct));
     var act = mock(Act.class);
     when(act.id()).thenReturn(old);
     when(act.eli()).thenReturn(new Eli("reg/1998/2015"));
     when(acts.catalogued(old)).thenReturn(Optional.of(act));
 
     assertThat(mvc.get().uri("/?q=2015/98"))
+        .hasStatus(HttpStatus.SEE_OTHER)
+        .headers()
+        .hasValue(HttpHeaders.LOCATION, "/eli/reg_del/2015/98/eng");
+    assertThat(mvc.get().uri("/?q={q}", "No 2015/98"))
         .hasStatus(HttpStatus.SEE_OTHER)
         .headers()
         .hasValue(HttpHeaders.LOCATION, "/eli/reg/1998/2015/eng");
