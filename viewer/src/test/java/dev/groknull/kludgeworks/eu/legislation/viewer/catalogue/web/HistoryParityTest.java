@@ -143,6 +143,7 @@ class HistoryParityTest {
                                     version ->
                                         new TextTags(
                                             List.of("art_1"),
+                                            Set.of("art_1"),
                                             Map.of(),
                                             Map.of(),
                                             Set.of(),
@@ -193,6 +194,7 @@ class HistoryParityTest {
     var aviation =
         new TextTags(
             List.of("anx", "anx/pnt_6", "anx/pnt_6.1", point),
+            Set.of("anx", "anx/pnt_6", "anx/pnt_6.1", point),
             Map.of(inserting, Set.of(point)),
             Map.of(deleting, Set.of(point)),
             Set.of(deleting, inserting),
@@ -206,6 +208,7 @@ class HistoryParityTest {
             new ProvisionId.Deleted("art_2"),
             new TextTags(
                 List.of("art_1", "art_2", "art_3"),
+                Set.of("art_1", "art_3"),
                 Map.of(),
                 Map.of(repealing, Set.of("art_2")),
                 Set.of(repealing),
@@ -222,6 +225,7 @@ class HistoryParityTest {
             new ProvisionId.Deleted("art_4/pnt_1/pnt_b"),
             new TextTags(
                 List.of("art_4", "art_4/pnt_1", "art_4/pnt_1/pnt_a", "art_4/pnt_1/pnt_b"),
+                Set.of("art_4", "art_4/pnt_1", "art_4/pnt_1/pnt_a"),
                 Map.of(),
                 Map.of(visas, Set.of("art_4/pnt_1/pnt_b")),
                 Set.of(visas),
@@ -234,6 +238,7 @@ class HistoryParityTest {
             new ProvisionId.Title(),
             new TextTags(
                 List.of("art_1"),
+                Set.of("art_1"),
                 Map.of(),
                 Map.of(),
                 Set.of(replacing),

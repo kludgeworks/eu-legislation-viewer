@@ -63,6 +63,7 @@ final class CompareFixtures {
                     latest,
                     new TextTags(
                         List.of("anx", "anx/pnt_4", "anx/pnt_4.1", "anx/pnt_4.1.3", POINT),
+                        Set.of("anx", "anx/pnt_4", "anx/pnt_4.1", "anx/pnt_4.1.3", POINT),
                         Map.of(),
                         Map.of(),
                         Set.of(),

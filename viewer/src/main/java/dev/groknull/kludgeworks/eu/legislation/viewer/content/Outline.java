@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
 import java.util.List;
+import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -12,33 +13,37 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * occurrence holds the occurrences ranked below it, until the next occurrence of its rank or
  * higher. The levels of an annex, which legal-text keeps flat, also nest by their rank.
  *
- * <p>It does not hold an occurrence in a kept deletion. For example, the version of 2018/2019 of 23
- * June 2025 keeps Article 2 and Annex II, deleted by 2019/2072, and its outline does not list them.
- * It does not hold an occurrence in a row of a table: a table is one block of the occurrence that
- * holds it. For example, Annex II of 1221/2009 has the headed levels A.4 and A.5 in the cells of a
- * table.
+ * <p>The entries exclude kept deletions and occurrences in them. They also exclude occurrences in
+ * table rows. For example, Annex II of 1221/2009 has the headed levels A.4 and A.5 in table cells.
  *
- * <p>It also holds the eIds of all its occurrences, with a title or not, and also those in a kept
- * deletion. These find an occurrence for a {@code Location}, so that a place that Cellar names at a
- * deleted provision finds it.
+ * <p>The list of eIds includes kept deletions and occurrences in them. A place that Cellar names
+ * can refer to these eIds.
  *
- * <p>It does not hold the tags of the text: {@link Content#tags} gives them.
+ * <p>The live set holds the eIds of occurrences that are not a kept deletion and are not in one.
+ * The text of 752/1993 of 1 July 2004 keeps the deleted Article 10 and has a live Article 10. Both
+ * have the eId {@code art_10}, which is in the live set. The text of 2018/2019 of 23 June 2025 has
+ * only a kept Article 2. Its live set does not include {@code art_2}.
  *
- * @param entries the outermost occurrences, without those in a kept deletion or in a row of a table
+ * <p>{@link Content#tags} gives the tags of the text.
+ *
+ * @param entries the outermost live occurrences outside the rows of tables
  * @param eIds the eIds of all its occurrences and other containers that have one, in document
  *     order, with those in a kept deletion and without those in a row of a table
+ * @param live the eIds in that list of the occurrences and other containers that are not a kept
+ *     deletion and are not in one
  */
 @ValueObject
-public record Outline(List<Entry> entries, List<String> eIds) {
+public record Outline(List<Entry> entries, List<String> eIds, Set<String> live) {
 
   public Outline {
     entries = List.copyOf(entries);
     eIds = List.copyOf(eIds);
+    live = Set.copyOf(live);
   }
 
   /** Returns the outline of a text that has no occurrences. */
   public static Outline empty() {
-    return new Outline(List.of(), List.of());
+    return new Outline(List.of(), List.of(), Set.of());
   }
 
   /**

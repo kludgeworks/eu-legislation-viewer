@@ -182,6 +182,7 @@ class VersionControllerTests {
     var text =
         new TextTags(
             List.of("anx", "anx/pnt_6", "anx/pnt_6.1", "anx/pnt_6.1.3"),
+            Set.of("anx", "anx/pnt_6", "anx/pnt_6.1"),
             Map.of(),
             Map.of(deleting, Set.of("anx/pnt_6.1.3")),
             Set.of(deleting),

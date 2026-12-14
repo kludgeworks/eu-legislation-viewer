@@ -256,6 +256,7 @@ class DivergencesTest {
           versions.get(i),
           new TextTags(
               each.occurrences(),
+              Set.copyOf(each.occurrences()),
               tagged.isEmpty() ? Map.of() : Map.of(AMENDING, tagged),
               Map.of(),
               tagged.isEmpty() ? Set.of() : Set.of(AMENDING),
@@ -265,7 +266,15 @@ class DivergencesTest {
     }
     texts.put(
         versions.getFirst(),
-        new TextTags(OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of()));
+        new TextTags(
+            OCCURRENCES,
+            Set.copyOf(OCCURRENCES),
+            Map.of(),
+            Map.of(),
+            Set.of(),
+            Map.of(),
+            Map.of(),
+            Set.of()));
     return texts;
   }
 

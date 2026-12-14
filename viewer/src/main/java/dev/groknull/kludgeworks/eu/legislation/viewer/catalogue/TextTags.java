@@ -2,10 +2,10 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -22,6 +22,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *
  * @param eIds the eIds of the occurrences of the text, in document order. A {@link Location} is
  *     found among them.
+ * @param live the eIds of the occurrences that are not a kept deletion and are not in one ({@link
+ *     Outline#live})
  * @param occurrences the occurrences that each act tags, by their eIds. The text keeps these
  *     occurrences: they are not deleted.
  * @param deletedOccurrences the occurrences that each act deleted, and that the text keeps as kept
@@ -40,6 +42,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record TextTags(
     List<String> eIds,
+    Set<String> live,
     Map<ActIdentifier, Set<String>> occurrences,
     Map<ActIdentifier, Set<String>> deletedOccurrences,
     Set<ActIdentifier> named,
@@ -49,6 +52,7 @@ public record TextTags(
 
   public TextTags {
     eIds = List.copyOf(eIds);
+    live = Set.copyOf(live);
     occurrences = copy(occurrences);
     deletedOccurrences = copy(deletedOccurrences);
     named = Set.copyOf(named);
@@ -59,21 +63,23 @@ public record TextTags(
 
   /** Returns the tags of an outlined text, by act. */
   public static TextTags of(Outlined outlined) {
-    return of(outlined.outline().eIds(), outlined.tags());
+    return of(outlined.outline(), outlined.tags());
   }
 
   /** Returns the tags of a text with no occurrences and no tags. */
   public static TextTags empty() {
-    return of(List.of(), Tagging.none());
+    return of(Outline.empty(), Tagging.none());
   }
 
   /**
    * Returns the tags of a text, by act. A tag whose act is not a CELEX number is left out.
    *
-   * @param eIds the eIds of the occurrences of the text, in document order ({@code Outline#eIds})
+   * @param outline the outline of the text: the eIds of its occurrences, in document order, and its
+   *     live eIds
    * @param tagging the tags of the text, as the content module reads them
    */
-  public static TextTags of(List<String> eIds, Tagging tagging) {
+  public static TextTags of(Outline outline, Tagging tagging) {
+    var eIds = outline.eIds();
     var title = acts(tagging.title());
     var named = new HashSet<>(title);
     named.addAll(acts(tagging.elsewhere()));
@@ -102,7 +108,14 @@ public record TextTags(
       }
     }
     return new TextTags(
-        eIds, occurrences, deletedOccurrences, named, takenFromAround, insertedWhole, title);
+        eIds,
+        outline.live(),
+        occurrences,
+        deletedOccurrences,
+        named,
+        takenFromAround,
+        insertedWhole,
+        title);
   }
 
   /**
@@ -148,24 +161,14 @@ public record TextTags(
   }
 
   /**
-   * Returns whether the text has the live occurrence {@code eId}: an occurrence that is not a
-   * deleted provision that the text keeps, and that is not in one. The eIds of the text are also
-   * those of its kept deletions. A live occurrence with the eId of a kept deletion came after the
-   * deletion, so the act that inserted it tags it ({@link #tagging}). For example, the text of
-   * 2015/1998 of 22 March 2026 keeps point 6.1.3 of its annex, deleted by 2019/103, and has the
-   * point 6.1.3 that 2022/1174 inserted. The text of 2018/2019 of 23 June 2025 keeps Article 2,
-   * deleted by 2019/2072, and has no live Article 2.
+   * Returns whether the text has the live occurrence {@code eId}: an occurrence with that eId that
+   * is not a kept deletion and is not in one ({@link Outline#live}). For example, the text of
+   * 752/1993 of 1 July 2004 keeps Article 10, deleted by 1526/1998, and has the live Article 10
+   * that 1526/1998 inserted. The text of 2018/2019 of 23 June 2025 keeps Article 2, deleted by
+   * 2019/2072, and has no live Article 2.
    */
   public boolean live(String eId) {
-    if (!eIds.contains(eId)) {
-      return false;
-    }
-    var holders = new ArrayList<String>();
-    holders.add(eId);
-    for (var at = eId.lastIndexOf('/'); at > 0; at = eId.lastIndexOf('/', at - 1)) {
-      holders.add(eId.substring(0, at));
-    }
-    return holders.stream().noneMatch(each -> keeps(each) && tagging(each).isEmpty());
+    return live.contains(eId);
   }
 
   /**

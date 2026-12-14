@@ -108,7 +108,7 @@ class ApiSlashCelexControllerTests {
         .thenReturn(
             Optional.of(
                 new PublicText(null, List.of(), List.of(), List.of(), List.of(), List.of())));
-    when(content.outline(stored)).thenReturn(Optional.of(new Outline(List.of(), List.of())));
+    when(content.outline(stored)).thenReturn(Optional.of(Outline.empty()));
   }
 
   @Test

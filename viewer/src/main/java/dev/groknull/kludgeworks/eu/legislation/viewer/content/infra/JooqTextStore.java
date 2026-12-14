@@ -35,8 +35,8 @@ import tools.jackson.databind.node.ObjectNode;
  *   <li>It compresses the JSON of each text with zstd. Postgres can compress only with pglz or lz4,
  *       which take about 60% more space.
  *   <li>It keeps the outline and the tags of a text in the column {@code outline}, as one JSON
- *       object: the members {@code entries} and {@code eIds} of the outline, the member {@code
- *       tags}, and the member {@code rules}.
+ *       object. It has the members {@code entries}, {@code eIds} and {@code live} of the outline,
+ *       and the members {@code tags} and {@code rules}.
  * </ul>
  */
 @Repository

@@ -57,7 +57,14 @@ class ProvisionViewTest {
             Map.of(
                 READING,
                 new TextTags(
-                    OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
+                    OCCURRENCES,
+                    Set.copyOf(OCCURRENCES),
+                    Map.of(),
+                    Map.of(),
+                    Set.of(),
+                    Map.of(),
+                    Map.of(),
+                    Set.of())));
 
     assertThat(said(view.heading())).startsWith("History of ").doesNotContain("this provision");
     assertThat(said(view.count())).endsWith(" amending acts changed it");
@@ -81,7 +88,14 @@ class ProvisionViewTest {
             Map.of(
                 READING,
                 new TextTags(
-                    OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
+                    OCCURRENCES,
+                    Set.copyOf(OCCURRENCES),
+                    Map.of(),
+                    Map.of(),
+                    Set.of(),
+                    Map.of(),
+                    Map.of(),
+                    Set.of())));
 
     assertThat(view.compare())
         .startsWith("/eli/reg_impl/2015/1998/eng/compare?from=2016-02-29&to=2026-10-01")
@@ -100,7 +114,14 @@ class ProvisionViewTest {
                 Map.of(
                     READING,
                     new TextTags(
-                        OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())),
+                        OCCURRENCES,
+                        Set.copyOf(OCCURRENCES),
+                        Map.of(),
+                        Map.of(),
+                        Set.of(),
+                        Map.of(),
+                        Map.of(),
+                        Set.of())),
                 day),
             TODAY);
 
@@ -124,6 +145,7 @@ class ProvisionViewTest {
                 READING,
                 new TextTags(
                     OCCURRENCES,
+                    Set.copyOf(OCCURRENCES),
                     Map.of(tagged, Set.of(ARTICLE)),
                     Map.of(),
                     Set.of(tagged),
@@ -147,6 +169,7 @@ class ProvisionViewTest {
             READING,
             new TextTags(
                 OCCURRENCES,
+                Set.copyOf(OCCURRENCES),
                 Map.of(tagged, Set.of(ARTICLE)),
                 Map.of(),
                 Set.of(tagged),
@@ -178,7 +201,14 @@ class ProvisionViewTest {
             Map.of(
                 READING,
                 new TextTags(
-                    OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
+                    OCCURRENCES,
+                    Set.copyOf(OCCURRENCES),
+                    Map.of(),
+                    Map.of(),
+                    Set.of(),
+                    Map.of(),
+                    Map.of(),
+                    Set.of())));
 
     assertThat(view.lines()).isEmpty();
     assertThat(view.count()).isNull();
@@ -196,7 +226,14 @@ class ProvisionViewTest {
             Map.of(
                 READING,
                 new TextTags(
-                    OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())));
+                    OCCURRENCES,
+                    Set.copyOf(OCCURRENCES),
+                    Map.of(),
+                    Map.of(),
+                    Set.of(),
+                    Map.of(),
+                    Map.of(),
+                    Set.of())));
 
     assertThat(occurrences)
         .contains(new ProvisionId.Occurrence(POINT))
@@ -228,6 +265,7 @@ class ProvisionViewTest {
             new ProvisionId.Occurrence(point),
             new TextTags(
                 List.of("art_10", "art_10/par_1", point),
+                Set.of("art_10", "art_10/par_1", point),
                 Map.of(tagged, Set.of(point)),
                 Map.of(),
                 Set.of(tagged),
@@ -251,6 +289,7 @@ class ProvisionViewTest {
             new ProvisionId.Deleted("art_2"),
             new TextTags(
                 List.of("art_1", "art_2", "art_3"),
+                Set.of("art_1", "art_3"),
                 Map.of(),
                 Map.of(repealing, Set.of("art_2")),
                 Set.of(repealing),
@@ -281,6 +320,7 @@ class ProvisionViewTest {
             new ProvisionId.Deleted("art_4/pnt_1/pnt_b"),
             new TextTags(
                 List.of("art_4", "art_4/pnt_1", "art_4/pnt_1/pnt_a", "art_4/pnt_1/pnt_b"),
+                Set.of("art_4", "art_4/pnt_1", "art_4/pnt_1/pnt_a"),
                 Map.of(),
                 Map.of(deleting, Set.of("art_4/pnt_1/pnt_b")),
                 Set.of(deleting),
@@ -308,6 +348,7 @@ class ProvisionViewTest {
             new ProvisionId.Title(),
             new TextTags(
                 List.of("art_1"),
+                Set.of("art_1"),
                 Map.of(),
                 Map.of(),
                 Set.of(replacing),

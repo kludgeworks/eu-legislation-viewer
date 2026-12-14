@@ -35,7 +35,7 @@ public final class SampleTexts {
           .findFirst()
           .ifPresent(sample -> {
             var text = Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
-            texts.put(version, TextTags.of(Outlines.of(text).eIds(), Tagging.of(text)));
+            texts.put(version, TextTags.of(Outlines.of(text), Tagging.of(text)));
           });
     }
     return texts;
