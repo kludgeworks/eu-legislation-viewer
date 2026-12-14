@@ -78,7 +78,7 @@ public class MadeBySteps {
                 TextTags.of(Outlines.of(comparing.later())),
                 Language.ENG);
     amendments =
-        WhoMadeAChange.amendmentsAroundAndInside(
+        Attribution.amendmentsOf(
             amended,
             found,
             TextTags.of(Outlines.of(comparing.later())),

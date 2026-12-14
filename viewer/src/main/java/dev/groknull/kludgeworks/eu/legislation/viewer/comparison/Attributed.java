@@ -135,7 +135,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
    * @param included the acts that each version includes: Cellar's lists, and the acts that the
    *     built texts tag first
    * @param amendments Cellar's amendments of the occurrence, by the acts between the two versions
-   *     ({@link WhoMadeAChange#amendmentsAroundAndInside})
+   *     ({@link Attribution#amendmentsOf})
    * @param removals Cellar's amendments that take the occurrence out of the text ({@link
    *     Attribution#removalsOf})
    */

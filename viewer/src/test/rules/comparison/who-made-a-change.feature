@@ -22,7 +22,7 @@ Feature: Who made a change, and from when
         | 21 May 2025   | amended      | 2025/920  |
       But the sidenote does not name 2019/413
 
-  @revision-5
+  @revision-6
   Rule: tags-of-an-occurrence · The tags of an occurrence
     An occurrence's tags are its own, each one time and in order. An occurrence without tags gets
     the tags on the nearest occurrence around it that an act put in its form whole. That act
@@ -30,13 +30,8 @@ Feature: Who made a change, and from when
 
     The own tags of an occurrence are the tags on it and on its parts that have no number. These
     parts are its words, its paragraphs without a number, its tables, and the words that an act
-    deleted in it.
-    A deleted provision that the text keeps is not a part of the occurrence around it. Its tag
-    tells only which act deleted that provision (who-deleted-an-occurrence).
-
-    The viewer finds the tags thus for each occurrence that it reads the tags of:
-    - the occurrence of a difference
-    - a neighbour of a difference, which the Synopsis shows
+    deleted in it. A deleted provision that the text keeps is not a part of the occurrence around
+    it. The tag of the kept deletion names the act that deleted it.
 
     Example: A point has a tag of its own
       Given the consolidated version of 2015/1998 of 1 October 2026
@@ -53,6 +48,13 @@ Feature: Who made a change, and from when
         | 2017/815  | replaced     |            |
         | 2022/1174 | deleted      |            |
 
+    Example: Words that an act deleted in a point are a tag of the point
+      Given the consolidated version of Directive 2013/36 of 11 January 2026
+      When the reader asks for the tags of article 18 point (e)
+      Then the tags are
+        | act                 | modification | taken from |
+        | Directive 2024/1619 | deleted      |            |
+
     Example: A deleted point that the text keeps is not a part of the point around it
       Given the consolidated version of 2015/1998 of 22 March 2026
       When the reader asks for the tags of point 6.3.2.6 point (e)
@@ -65,6 +67,10 @@ Feature: Who made a change, and from when
       Given the consolidated version of Directive 2013/36 of 11 January 2026
       When the reader asks for the tags of article 67 paragraph 1
       Then there are no tags
+
+    Example: The tag of a deleted point that the text keeps names the act that deleted it
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      Then the later text keeps point 6.1.3, deleted by 2019/103
 
     Example: A point without tags gets the tag of the point that an act replaced whole
       Given the consolidated version of 2015/1998 of 22 March 2026
@@ -127,14 +133,12 @@ Feature: Who made a change, and from when
 
   # Reason: the earlier text tags a deleted row or cell with the acts that made it, not with the act
   # that deleted it.
-  @revision-2
+  @revision-3
   Rule: who-deleted-an-occurrence · Who deleted an occurrence
     The later text does not have a deleted occurrence, so the occurrence has no tags of its own that
     tell which act deleted it. Other tags can tell it:
-    - A consolidated text frequently keeps a deleted provision, with the mark of a deletion and the
-      tag of the act that deleted it. That act deleted it.
-    - If the text does not keep the occurrence, an act that replaced the whole occurrence around it
-      deleted it with the other content.
+    - the tag of the kept deletion, if the later text keeps the occurrence
+    - else the tag of an act that replaced the whole occurrence around it
 
     If none of the two applies, no tag names the act.
 
@@ -298,19 +302,15 @@ Feature: Who made a change, and from when
       When the reader asks where the change first appears
       Then it first appears in the text of 22 March 2026, which consolidates 2026/449 and Corrigendum 1 to 2026/449
 
-  @revision-3
+  # Reason: the occurrences in a changed occurrence are differences of their own.
+  @revision-4
   Rule: amendments-around-and-in-an-occurrence · Amendments of the occurrences around an occurrence and in it
     The amendments of an occurrence in Cellar include those of an occurrence around it. If the
     comparison shows the whole occurrence as inserted or deleted, they also include those of the
-    occurrences in it. A changed occurrence does not get those of the occurrences in it, because
-    those occurrences are differences of their own.
+    occurrences in it. A changed occurrence does not get those of the occurrences in it.
 
     A point can have a number that puts it in a different point, while the text keeps it next to
     that point. That point counts as in the other point.
-
-    A text can keep a deleted provision and have a live provision with the same number. If the
-    act of an amendment at that number deleted the kept provision, the amendment is an amendment
-    of the deleted provision. It is not an amendment of the live provision.
 
     Example: A point gets the amendment of the point around it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
@@ -338,14 +338,6 @@ Feature: Who made a change, and from when
         | 15 March 2021 | inserted     | 2021/255 |
         | 1 April 2023  | amended      | 2023/566 |
 
-    Example: A live point does not get the deletion of a kept point with the same number
-      Given the comparison of the texts of 2015/1998 of 15 March 2021 and of 1 January 2026
-      And the difference at the inserted point 6.1.3
-      When the reader asks which acts made the change
-      Then the sidenote shows these steps
-        | text of     | modification | acts      |
-        | 1 July 2022 | inserted     | 2022/1174 |
-
     Example: A changed point does not get the amendments of the points in it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
       And the difference at the changed point 12.0
@@ -364,11 +356,11 @@ Feature: Who made a change, and from when
         | text of         | modification | acts     |
         | 1 February 2019 | replaced     | 2019/103 |
 
+  @revision-2
   Rule: the-line-of-an-occurrence · The acts on the line of an occurrence
     The line of an occurrence names only the acts that changed its own words. An act that changed
     only a cell or a row of its tables is on the line of that cell or row. An act that changed the
-    words and a cell or a row is on each of the two lines. The act that deleted a provision that the
-    text keeps is not on the line of the occurrence around it.
+    words and a cell or a row is on each of the two lines.
 
     Example: The line of a point does not name the act that deleted a point in it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
@@ -626,10 +618,13 @@ Feature: Who made a change, and from when
 
   # Reason: a consolidated text can still print an occurrence that an act deleted. For example, the
   # texts of 2015/1998 from 2020 to 2021 print points 6.5.5 and 6.5.6, which 2017/815 deleted.
+  @revision-2
   Rule: act-changes-only-what-the-law-has · An act changes only what the law has
     An act can change an occurrence only while the law has the occurrence: until the act that
     deleted it, as Cellar records it. An act that changes the occurrence around a deleted occurrence
-    after the deletion did not change the deleted occurrence.
+    after the deletion did not change the deleted occurrence. The later text can keep a deleted
+    provision with the number of a live provision. Then an act changes the live provision only from
+    the act that inserted it.
 
     Example: A point that an act deleted gets no later amendment of the point around it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
@@ -647,11 +642,6 @@ Feature: Who made a change, and from when
         | text of         | modification | acts     |
         | 1 February 2019 | deleted      | 2019/103 |
 
-  Rule: live-provision-starts-at-its-insertion · A live provision starts at its insertion
-    An act changes a live provision only from the act that inserted it. This also applies if a
-    deleted provision that the later text keeps has the same number. An act that a text includes
-    before the first text with the inserting act did not change the live provision.
-
     Example: A live point gets no amendment from before its insertion
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
       And the difference at the inserted point 6.1.3
@@ -660,6 +650,14 @@ Feature: Who made a change, and from when
         | text of     | modification | acts      |
         | 1 July 2022 | inserted     | 2022/1174 |
       And the later text keeps point 6.1.3, deleted by 2019/103
+
+    Example: A live point does not get the deletion of a kept point with the same number
+      Given the comparison of the texts of 2015/1998 of 15 March 2021 and of 1 January 2026
+      And the difference at the inserted point 6.1.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of     | modification | acts      |
+        | 1 July 2022 | inserted     | 2022/1174 |
 
   @revision-2
   Rule: the-same-cell-in-each-text · The same cell in each text

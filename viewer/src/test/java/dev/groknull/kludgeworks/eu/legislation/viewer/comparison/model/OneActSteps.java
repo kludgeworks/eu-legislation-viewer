@@ -15,7 +15,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Inclusion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Then;
@@ -181,7 +180,7 @@ public class OneActSteps {
                         from,
                         to,
                         difference,
-                        WhoMadeAChange.amendmentsAroundAndInside(
+                        Attribution.amendmentsOf(
                             amended,
                             difference,
                             TextTags.of(Outlines.of(later)),

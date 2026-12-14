@@ -189,17 +189,13 @@ Feature: The history of an act
 
   # Reason: an act that replaced or inserted an occurrence whole gave the wording of all that is in
   # that occurrence.
-  @revision-4
+  @revision-5
   Rule: the-history-of-a-provision · The acts that changed one provision
     A change at the occurrence of the provision is a change of the provision. So is a change at a
     part of it that the text does not number, and a change at an occurrence that holds the
     provision. A change at an occurrence in the provision is not in its history: that occurrence
     has its own history. An act that the text tags the occurrence with changed the provision, also
     if Cellar annotates no change of it there. The newest act is first.
-
-    The tags of the occurrence are the tags that a comparison gives it. An occurrence without tags
-    of its own gets the tags on the nearest occurrence around it that an act replaced or inserted
-    whole.
 
     Example: The changes of a provision and of the occurrence that holds it
       Given the act 767/2008 as Cellar has it
@@ -232,40 +228,24 @@ Feature: The history of an act
       And in the text of 11 January 2026, the acts that changed article 27a include Directive 2024/1619
       And the text tags it with Directive 2024/1619, which Cellar names no change of there
 
-  Rule: a-deletion-in-a-provision · A deletion in a provision
-    Words that an act deleted in the provision are a change of the provision. A provision that an
-    act deleted, and that the text keeps, is not a part of the provision around it. Its act did not
-    change a provision with the same number. This also applies where Cellar names the change of that
-    act at that number.
-
-    Example: Words that an act deleted in the provision
-      Given the act Directive 2013/36 as Cellar has it
-      And the viewer makes its texts where the converter has a sample
-      Then the text of 11 January 2026 tags article 18 point (e) with Directive 2024/1619
-      And in the text of 11 January 2026, the acts that changed article 18 point (e) include Directive 2024/1619
-      And the text tags it with Directive 2024/1619, which Cellar names no change of there
-
     Example: Words that an act deleted in the provision, where Cellar also names the change
       Given the act 767/2008 as Cellar has it
       And the viewer makes its texts where the converter has a sample
       Then the text of 12 October 2025 tags article 19 paragraph 2 point (c) with 810/2009
       And in the text of 12 October 2025, the acts that changed article 19 paragraph 2 point (c) include 810/2009
 
-    Example: A deleted provision that the text keeps is not a part of the provision around it
+    Example: A deleted provision in the provision is not in its history
       Given the act 2018/1862 as Cellar has it
       And the viewer makes its texts where the converter has a sample
       Then the text of 1 August 2022 keeps article 48 paragraph 9, deleted by 2022/1190
       And in the text of 1 August 2022, 2022/1190 did not change article 48
 
+  @revision-2
   Rule: the-history-of-a-deleted-provision · The history of a deleted provision that the text keeps
-    A deleted provision that the text keeps has a history of its own. A change that Cellar annotates
-    at its number is in the history of the deleted provision if one of these conditions is correct:
-    - The text has only the deleted provision at that number.
-    - The act of the change deleted the provision.
-    Each other change at that number is in the history of the provision of the text. Thus a change
-    is not in the two histories. The act that the tag of the kept deletion names deleted the
-    provision. Cellar can annotate no change of that act at the deleted provision. Then the change
-    of that act at the provision that holds it gives the day of the deletion.
+    A deleted provision that the text keeps has a history of its own: each change that has the
+    deleted provision as its place. Its history also has the act that its tag names, also if Cellar
+    annotates no change of that act at it. Then the change of that act at the provision that holds
+    it gives the day of the deletion.
 
     Example: A deleted provision and a live provision with the same number
       Given the act 2015/1998 as Cellar has it
