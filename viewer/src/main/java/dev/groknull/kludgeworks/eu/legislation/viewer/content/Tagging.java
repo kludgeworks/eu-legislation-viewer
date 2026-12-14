@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -104,13 +103,11 @@ public record Tagging(
    * tag on a table and on a different part counts one time, as the tag on that part. An occurrence
    * without own tags gets the tags on the nearest occurrence around it that an act put in its form
    * whole ({@link Tag.On#WHOLE}): the act replaced or inserted that occurrence with all that is in
-   * it. The occurrence around a level of an annex is the level that holds it, also where legal-text
-   * keeps the two beside each other ({@link OccurrenceAround}). For example, the text of 2015/1998
-   * of 22 March 2026 tags point 1.2.2.3 with 2026/449, which replaced it. Its point (a) has no own
-   * tags, so it takes that tag from point 1.2.2.3. The tags outside the tables of an occurrence are
-   * found in the same way, without the tags in its tables. For example, the text of 692/2008 of 4
-   * February 2015 tags only the table of Annex III, point 3.8, indent 5, so outside its table the
-   * indent takes the tag of 630/2012 from point 3.8.
+   * it. For example, the text of 2015/1998 of 22 March 2026 tags point 1.2.2.3 with 2026/449, which
+   * replaced it. Its point (a) has no own tags, so it takes that tag from point 1.2.2.3. The tags
+   * outside the tables of an occurrence are found in the same way, without the tags in its tables.
+   * For example, the text of 692/2008 of 4 February 2015 tags only the table of Annex III, point
+   * 3.8, indent 5, so outside its table the indent takes the tag of 630/2012 from point 3.8.
    *
    * @param text the element of a text, {@code legalText}
    */
@@ -196,19 +193,11 @@ public record Tagging(
     final Set<String> read = new HashSet<>();
 
     /**
-     * The tags on the nearest occurrence that an act put in its form whole, for the occurrences in
-     * each occurrence, by its eId. The occurrence itself counts. An occurrence without such tags is
-     * left out.
-     */
-    final Map<String, TagsOf> wholeIn = new HashMap<>();
-
-    /**
      * Reads the children of {@code element}. {@code occurrence} is the eId of the nearest
      * occurrence whose element holds them, or null for none. {@code whole} are the tags on the
-     * nearest occurrence around them that an act put in its form whole, or null for none. A level
-     * of an annex that legal-text keeps flat takes them from the occurrence around it ({@link
-     * OccurrenceAround}), not from {@code whole}. {@code inTitle} is true in the title of the act.
-     * {@code inTable} is true in a table of that occurrence ({@link Tag.On#TABLE}).
+     * nearest occurrence whose element holds them that an act put in its form whole, or null for
+     * none. {@code inTitle} is true in the title of the act. {@code inTable} is true in a table of
+     * that occurrence ({@link Tag.On#TABLE}).
      */
     void read(
         Element element,
@@ -233,19 +222,12 @@ public record Tagging(
         var eId = eId(child);
         var wholeAround = whole;
         if (eId != null) {
-          var around = OccurrenceAround.of(eId, occurrence, read::contains);
-          if (around != null && !around.equals(occurrence)) {
-            wholeAround = wholeIn.get(around);
-          }
           if (read.add(eId) && wholeAround != null) {
             fromAround.put(eId, wholeAround);
           }
           var itsWhole = whole(child);
           if (!itsWhole.isEmpty()) {
             wholeAround = new TagsOf(itsWhole, eId);
-          }
-          if (wholeAround != null) {
-            wholeIn.putIfAbsent(eId, wholeAround);
           }
         }
         read(

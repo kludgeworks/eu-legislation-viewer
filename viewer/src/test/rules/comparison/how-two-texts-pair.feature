@@ -65,19 +65,20 @@ Feature: How the occurrences of two texts pair
       And point 14 of the later text pairs with point 13 of the earlier text
       And point 15 of the later text pairs with point 14 of the earlier text
 
-  @revision-3
+  @revision-4
   Rule: moved-occurrence · An occurrence that moved
     An occurrence can move into the occurrence before it or out of it. It pairs by number.
-    Two occurrences without numbers pair there if their words are alike.
+    Occurrences without numbers pair there if their words are alike.
 
-    An occurrence without a pair can pair by number at a different place. Its words must also be
-    alike. A local number, such as a letter in a list, refers to the provision that contains it.
+    An occurrence can pair at a different place by number and alike words. A local number refers
+    to the provision that contains it. If the conditions are correct for two candidates or more,
+    none pairs.
 
-    An occurrence can also pair by the same words. The words must have 30 or more characters.
-    They must appear one time in each text in occurrences without a pair.
-
-    Pairs by words must have the same type and number. A list item can pair at the same position
-    if the list changes from letters to Roman numerals.
+    Occurrences without a pair can pair by words of 30 or more characters. The words must appear
+    one time in these occurrences in each text. The type and number must agree.
+    A list item can pair at the same position if letters change to Roman numerals.
+    An occurrence without a number pairs by words only in provisions with the same number.
+    A definition can pair by words with no such number.
 
     Words are alike if half or more of all their words are in the two occurrences.
 
@@ -117,6 +118,15 @@ Feature: How the occurrences of two texts pair
     Example: A list changes from letters to Roman numerals
       Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
       Then the occurrence "anx/anx_II/level_1/pnt_2/pnt_2.5/pnt_2.5.10/pnt_v" pairs with "anx/anx_II/pnt_2.5.10/pnt_e"
+
+    Example: Roman numerals have no pair by position in a list with letters
+      Given the comparison of the texts of 692/2008 of 19 June 2011 and of 31 July 2008
+      Then the occurrence "anx/anx_II/pnt_2.5.10/pnt_e" of the second text has no pair
+
+    Example: An occurrence without a number has no pair by words in a provision with a different number
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the unnumbered occurrences "anx/anx_II/pnt_2.5.11/pnt_e/idt_5" and "anx/anx_II/level_1/pnt_2/pnt_2.5/pnt_2.5.11/pnt_vi/idt_2" have the same words in provisions with different numbers
+      Then the occurrence "anx/anx_II/level_1/pnt_2/pnt_2.5/pnt_2.5.11/pnt_vi/idt_2" of the second text has no pair
 
     Example: A definition pairs by its long, unique words
       Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015

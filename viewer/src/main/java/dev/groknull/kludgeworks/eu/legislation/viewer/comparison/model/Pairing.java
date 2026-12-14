@@ -327,6 +327,7 @@ final class Pairing {
       if (from.size() == 1 && occurrences.size() == 1) {
         var was = from.getFirst();
         var is = occurrences.getFirst();
+        var number = num(is);
         pairs.addAll(
             HowTwoTextsPair.movedOccurrence(
                 new Moved.SameWords(
@@ -334,7 +335,9 @@ final class Pairing {
                     is,
                     words.length(),
                     pairing.sameNumberOrListPosition(before, after, was, is),
-                    pairing.sameCitation(before, after, was, is, num(is)),
+                    pairing.sameCitation(before, after, was, is, number),
+                    !number.isEmpty(),
+                    sameNumberedHolders(before, after, was, is),
                     Objects.equals(
                         was.element().attribute("kind"), is.element().attribute("kind")))));
       }
@@ -404,8 +407,7 @@ final class Pairing {
     }
     var oldKind = oldList.attribute("kind");
     var newKind = newList.attribute("kind");
-    if (!("alpha".equals(oldKind) && "roman".equals(newKind))
-        && !("roman".equals(oldKind) && "alpha".equals(newKind))) {
+    if (!"alpha".equals(oldKind) || !"roman".equals(newKind)) {
       return false;
     }
     var earlier = numberedHolder(before, was);
@@ -415,6 +417,13 @@ final class Pairing {
     }
     int position = earlier.occurrences().indexOf(was.eId());
     return position >= 0 && position == later.occurrences().indexOf(is.eId());
+  }
+
+  private static boolean sameNumberedHolders(
+      Occurrences before, Occurrences after, Occurrence was, Occurrence is) {
+    var earlier = numberedHolder(before, was);
+    var later = numberedHolder(after, is);
+    return earlier != null && later != null && num(earlier).equals(num(later));
   }
 
   private static @Nullable Occurrence numberedHolder(Occurrences text, Occurrence occurrence) {

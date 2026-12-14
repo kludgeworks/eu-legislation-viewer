@@ -3,23 +3,24 @@ Feature: What counts as a difference, and how its edits show
   A comparison counts as a difference only a change of the words of the law. It shows the words
   that an act inserted and the words that it deleted: the edits.
 
-  @revision-2
+  @revision-3
   Rule: one-difference-for-each-occurrence · One difference for each occurrence
-    A difference is an occurrence that the comparison shows as inserted or deleted, or that has
-    changes in its own words. The own words of an occurrence are these:
+    A difference is an occurrence that the comparison shows as inserted or deleted, or one with
+    changes in its own words. Its own words are these:
     - its number
     - its heading
     - its blocks that are not in an occurrence of their own
     - the footnotes that it refers to
 
-    An occurrence in it is a difference of its own. An inserted or deleted occurrence is one
-    difference, with the occurrences in it.
+    An inserted or deleted occurrence is one difference with all the occurrences in it.
+    An occurrence in it can be a difference of its own.
 
-    A move alone is no difference. If the words or the number also change, the moved occurrence
-    is one changed occurrence at its place in the later text.
+    A move alone is no difference. This includes an opening that moves into a new first paragraph.
+    If the words or number change, the moved occurrence is a change at its place in the later text.
 
-    A new occurrence that only holds existing provisions and adds no words of its own is no
-    difference.
+    A new occurrence is no difference only if it adds no words of its own and each occurrence in
+    it pairs.
+    The heading or number of the level around it can appear again.
 
     Example: Old points and their introduction move into the first paragraph
       Given the comparison of the texts of 767/2008 of 11 June 2019 and of 3 August 2021
@@ -36,6 +37,11 @@ Feature: What counts as a difference, and how its edits show
       Then the occurrences "art_23/par_2" and "art_23/par_2/sub_1" are not differences
       When the reader reads the inserted difference with eId "art_23/par_2/sub_2"
       Then it inserts all its words
+
+    Example: A new level repeats its heading but holds a new point
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      When the reader reads the inserted difference with eId "anx/pnt_12.9.3/level_5/level_1"
+      Then it shows the occurrences in it whole, and none of them is a difference of its own
 
     Example: A renumbered point keeps its words
       Given the texts of the Council Resolution on a Model Agreement for a Joint Investigation Team of 28 January 2022 and of 29 April 2026

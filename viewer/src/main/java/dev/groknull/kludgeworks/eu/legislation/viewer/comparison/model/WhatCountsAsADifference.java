@@ -11,13 +11,16 @@ import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "What counts as a difference, and how its edits show": one function for each of its
@@ -68,35 +71,81 @@ final class WhatCountsAsADifference {
     record Token(String text) implements Read {}
   }
 
+  record WordsOfBlock(String kind, String words) {}
+
+  record Insertion(
+      List<WordsOfBlock> blocks,
+      List<WordsOfBlock> surroundingBlocks,
+      boolean hasFootnotes,
+      List<Boolean> childrenPair) {}
+
+  record ReadOccurrence(Occurrence occurrence, List<String> words) {}
+
+  record Opening(
+      ReadOccurrence earlier,
+      ReadOccurrence later,
+      ReadOccurrence first,
+      boolean firstPairs,
+      List<Boolean> childrenPair) {}
+
   /**
-   * One difference for each occurrence. An occurrence of only the later text is inserted, and an
-   * occurrence of only the earlier text is deleted: each is one difference, with the occurrences in
-   * it. An occurrence of both texts is changed if its own words differ: its number, its heading,
-   * its blocks that are not in an occurrence of their own, and the footnotes that it refers to. An
-   * occurrence in it is a difference of its own.
+   * An occurrence is one difference if it is inserted, deleted or has changed words of its own. A
+   * move alone is no difference. This includes the unchanged opening of a provision that moves into
+   * a first paragraph.
    *
    * @param inTheEarlierText whether the earlier text has the occurrence
    * @param inTheLaterText whether the later text has the occurrence
    * @param ownWordsDiffer whether the own words of the occurrence differ between the two texts
-   * @param wrapper whether the occurrence only wraps existing provisions
+   * @param insertion the words and pairs of the children of an occurrence of only the later text
+   * @param opening the first paragraph of a provision of both texts, if any
    * @return the kind of the difference that the occurrence is, or empty if it is none
    */
   @BusinessRule(
       group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
       name = "one-difference-for-each-occurrence",
-      revision = 2)
+      revision = 3)
   static Optional<Kind> oneDifferenceForEachOccurrence(
-      boolean inTheEarlierText, boolean inTheLaterText, boolean ownWordsDiffer, boolean wrapper) {
-    if (wrapper) {
-      return Optional.empty();
-    }
-    if (!inTheEarlierText) {
-      return Optional.of(Kind.INSERTED);
-    }
+      boolean inTheEarlierText,
+      boolean inTheLaterText,
+      boolean ownWordsDiffer,
+      @Nullable Insertion insertion,
+      @Nullable Opening opening) {
     if (!inTheLaterText) {
       return Optional.of(Kind.DELETED);
     }
-    return ownWordsDiffer ? Optional.of(Kind.CHANGED) : Optional.empty();
+    var openingMoved = opening != null && openingMoved(opening);
+    if (!inTheEarlierText) {
+      var facts = Objects.requireNonNull(insertion);
+      var onlyRepeatedLabels =
+          !facts.hasFootnotes()
+              && facts.blocks().stream()
+                  .allMatch(block ->
+                      ("heading".equals(block.kind()) || "num".equals(block.kind()))
+                          && facts.surroundingBlocks().contains(block));
+      var onlyPairedChildren = facts.childrenPair().stream().allMatch(Boolean::booleanValue);
+      return onlyPairedChildren && (onlyRepeatedLabels || openingMoved)
+          ? Optional.empty()
+          : Optional.of(Kind.INSERTED);
+    }
+    return ownWordsDiffer && !openingMoved ? Optional.of(Kind.CHANGED) : Optional.empty();
+  }
+
+  private static boolean openingMoved(Opening opening) {
+    var later = opening.later().occurrence();
+    var first = opening.first().occurrence();
+    var suffix = "article".equals(later.element().attribute("kind")) ? "/unp_1" : "/sub_1";
+    if (opening.firstPairs()
+        || first.blocks().isEmpty()
+        || !first.eId().equals(later.eId() + suffix)) {
+      return false;
+    }
+    var earlier = opening.earlier().occurrence();
+    var words = new ArrayList<>(opening.later().words());
+    words.addAll(opening.first().words());
+    return opening.earlier().words().equals(words)
+        && earlier.footnotes().equals(first.footnotes())
+        && ((earlier.occurrences().isEmpty() && first.occurrences().isEmpty())
+            || opening.childrenPair().contains(true));
   }
 
   /**

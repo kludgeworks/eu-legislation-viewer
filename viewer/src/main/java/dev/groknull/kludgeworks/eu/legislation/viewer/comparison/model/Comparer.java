@@ -8,10 +8,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Stan
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Edits.Edited;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Insertion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Opening;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.ReadOccurrence;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.WordsOfBlock;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -50,7 +54,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
       var occurrence = earlier.get(i);
       var kind =
           WhatCountsAsADifference.oneDifferenceForEachOccurrence(
-              true, pairs.is(occurrence) != null, false, false);
+              true, pairs.is(occurrence) != null, false, null, null);
       if (kind.filter(Kind.DELETED::equals).isPresent()) {
         var place = WhatCountsAsADifference.deletedTextStandsWhereItWas(laterOf, i);
         deleted.get(place).add(deleted(occurrence, is, standing(later, place, is)));
@@ -74,9 +78,10 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     if (was == null) {
       return inserted(is, earlierHolder, laterHolder);
     }
-    var editing = firstParagraph(was, is) == null ? OccurrenceEdits.of(was, is) : null;
+    var editing = OccurrenceEdits.of(was, is);
     var kind =
-        WhatCountsAsADifference.oneDifferenceForEachOccurrence(true, true, editing != null, false);
+        WhatCountsAsADifference.oneDifferenceForEachOccurrence(
+            true, true, editing != null, null, firstParagraph(was, is).orElse(null));
     return editing != null && kind.filter(Kind.CHANGED::equals).isPresent()
         ? changed(was, is, editing)
         : ComparedOccurrence.of(is, false, null, null, occurrences(was, is));
@@ -141,19 +146,17 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
   private ComparedOccurrence inserted(
       Occurrence occurrence, @Nullable Occurrence earlierHolder, @Nullable Occurrence laterHolder) {
     var in = after.around(occurrence.eId(), occurrence.parent());
-    var ownWords = occurrence.keys().stream().anyMatch(key -> !key.isBlank());
-    var onlyRepeatedHeading =
-        in != null
-            && !occurrence.blocks().isEmpty()
-            && occurrence.blocks().stream().allMatch(block -> block.name().equals("heading"))
-            && in.keys().containsAll(occurrence.keys());
-    var carried =
-        earlierHolder != null
-            && laterHolder != null
-            && Objects.equals(firstParagraph(earlierHolder, laterHolder), occurrence);
-    var wrapper =
-        carried || ((!ownWords || onlyRepeatedHeading) && holdsMovedOccurrence(occurrence));
-    if (WhatCountsAsADifference.oneDifferenceForEachOccurrence(false, true, false, wrapper)
+    var insertion =
+        new Insertion(
+            words(occurrence),
+            in == null ? List.of() : words(in),
+            !occurrence.footnotes().isEmpty(),
+            childrenPair(occurrence));
+    var opening =
+        firstParagraph(earlierHolder, laterHolder)
+            .filter(facts -> facts.first().occurrence().equals(occurrence));
+    if (WhatCountsAsADifference.oneDifferenceForEachOccurrence(
+            false, true, false, insertion, opening.orElse(null))
         .isEmpty()) {
       return ComparedOccurrence.of(occurrence, false, null, null, occurrences(null, occurrence));
     }
@@ -168,38 +171,29 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     return ComparedOccurrence.of(occurrence, false, difference, null, List.of());
   }
 
-  /** Finds the first paragraph that carries the existing opening of its enclosing provision. */
-  private @Nullable Occurrence firstParagraph(Occurrence was, Occurrence is) {
-    if (is.occurrences().isEmpty()) {
-      return null;
+  /** Reads the first paragraph and its enclosing provision in both texts. */
+  private Optional<Opening> firstParagraph(@Nullable Occurrence was, @Nullable Occurrence is) {
+    if (was == null || is == null || is.occurrences().isEmpty()) {
+      return Optional.empty();
     }
-    var first = after.get(is.occurrences().getFirst());
-    if (first == null
-        || pairs.was(first) != null
-        || first.blocks().isEmpty()
-        || !first
-            .eId()
-            .equals(
-                is.eId()
-                    + "/"
-                    + ("article".equals(is.element().attribute("kind")) ? "unp_1" : "sub_1"))) {
-      return null;
-    }
-    var opening = new ArrayList<>(is.keys());
-    opening.addAll(first.keys());
-    return was.keys().equals(opening)
-            && was.footnotes().equals(first.footnotes())
-            && (was.occurrences().isEmpty() && first.occurrences().isEmpty()
-                || holdsMovedOccurrence(first))
-        ? first
-        : null;
+    return Optional.ofNullable(after.get(is.occurrences().getFirst()))
+        .map(first ->
+            new Opening(
+                new ReadOccurrence(was, was.keys()),
+                new ReadOccurrence(is, is.keys()),
+                new ReadOccurrence(first, first.keys()),
+                pairs.was(first) != null,
+                childrenPair(first)));
   }
 
-  /** Returns whether the later occurrence directly holds a provision that pairs. */
-  private boolean holdsMovedOccurrence(Occurrence occurrence) {
-    return occurrence.occurrences().stream()
-        .map(after::get)
-        .anyMatch(child -> child != null && pairs.was(child) != null);
+  private List<Boolean> childrenPair(Occurrence occurrence) {
+    return in(after, occurrence).stream().map(child -> pairs.was(child) != null).toList();
+  }
+
+  private static List<WordsOfBlock> words(Occurrence occurrence) {
+    return occurrence.blocks().stream()
+        .map(block -> new WordsOfBlock(block.name(), Wording.key(block)))
+        .toList();
   }
 
   /**

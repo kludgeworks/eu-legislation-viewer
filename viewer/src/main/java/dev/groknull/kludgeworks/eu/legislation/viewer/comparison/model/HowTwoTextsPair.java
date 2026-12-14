@@ -266,6 +266,8 @@ final class HowTwoTextsPair {
         int length,
         boolean sameNumberOrListPosition,
         boolean sameCitation,
+        boolean hasNumber,
+        boolean sameNumberedHolders,
         boolean sameKind)
         implements Moved {}
   }
@@ -291,8 +293,9 @@ final class HowTwoTextsPair {
    *       3.2.12.2.1.11 of Annex XVIII directly in the annex, and the one of 16 May 2016 has it
    *       four occurrences down.
    *   <li>By words: two occurrences pair if their words have at least 30 characters and occur once
-   *       on each side among the occurrences without a pair. A list item can keep its position when
-   *       the list changes its numbering style.
+   *       on each side among the occurrences without a pair. An unnumbered occurrence has to be in
+   *       a provision with the same number in both texts, unless it is a definition. A list item
+   *       can keep its position when the list changes from letters to Roman numerals.
    * </ul>
    *
    * <p>Two occurrences are alike if half or more of all their words are in the two: a likeness of
@@ -301,7 +304,7 @@ final class HowTwoTextsPair {
    *
    * @param moved the occurrences that can be one occurrence, moved
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence", revision = 3)
+  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence", revision = 4)
   static List<Pair> movedOccurrence(Moved moved) {
     return switch (moved) {
       case Moved.IntoOrOutOf(var earlier, var later) -> {
@@ -329,6 +332,9 @@ final class HowTwoTextsPair {
           same.length() >= 30
                   && same.sameNumberOrListPosition()
                   && same.sameCitation()
+                  && (same.hasNumber()
+                      || same.sameNumberedHolders()
+                      || "definition".equals(same.is().element().attribute("kind")))
                   && same.sameKind()
               ? List.of(new Pair(same.was(), same.is()))
               : List.of();

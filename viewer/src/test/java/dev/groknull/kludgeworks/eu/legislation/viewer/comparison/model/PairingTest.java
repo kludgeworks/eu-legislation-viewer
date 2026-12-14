@@ -262,6 +262,15 @@ class PairingTest {
   }
 
   @Test
+  void leavesAnUnnumberedOccurrenceWithoutANumberedHolderUnpaired() {
+    var words = block("p", "The competent authority shall maintain records of all inspections.");
+    var earlier = text(occurrence("old", occurrence("old/paragraph", words)));
+    var later = text(occurrence("new", occurrence("new/paragraph", words)));
+
+    assertThat(was(earlier, later, "new/paragraph")).isEmpty();
+  }
+
+  @Test
   void pairsAPointThatMovedOutOfOccurrencesFurtherUp() {
     // As 692/2008 from 16 May 2016 to 27 July 2017: point 3.2.12.2.1.11 of Annex XVIII is no
     // longer four occurrences down, but directly in the annex.
