@@ -16,10 +16,15 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.Sparql;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.observation.ObservationRegistry;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.jooq.DSLContext;
+import org.jooq.ExecuteListener;
+import org.jooq.impl.DSL;
+import org.jooq.impl.DefaultExecuteListenerProvider;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,6 +44,8 @@ class SearchIndexTests {
   @Autowired Searches search;
   @Autowired NamedActs namedActs;
   @Autowired JdbcTemplate database;
+  @Autowired DSLContext catalogue;
+  @Autowired SearchTuning tuning;
   @Autowired PlatformTransactionManager transactionManager;
   @MockitoBean Sparql cellar;
 
@@ -278,7 +285,33 @@ class SearchIndexTests {
     rolledBack(this::namesTheActsOfNumbers);
   }
 
-  private void namesTheActsOfNumbers() {
+  @Test
+  void identifiesTheFirstActWithOneQuery() {
+    rolledBack(() -> {
+      insertNumberedActs();
+      var queries = new AtomicInteger();
+      var counted =
+          DSL.using(
+              catalogue
+                  .configuration()
+                  .deriveAppending(
+                      new DefaultExecuteListenerProvider(
+                          ExecuteListener.onExecuteStart(_ -> queries.incrementAndGet()))));
+      var search =
+          new PostgresSearch(
+              counted,
+              cellar,
+              new TransactionTemplate(transactionManager),
+              ObservationRegistry.NOOP,
+              tuning);
+
+      assertThat(search.identified("2015/1998"))
+          .hasValueSatisfying(act -> assertThat(act.celex()).isEqualTo("32015R1998"));
+      assertThat(queries.get()).isEqualTo(1);
+    });
+  }
+
+  private void insertNumberedActs() {
     database.update("update catalogue_search_rebuild set completed_at=now()");
     for (var act : NUMBERED_ACTS) {
       database.update("delete from catalogue_search_work where celex = ?::act_identifier", act[0]);
@@ -296,6 +329,10 @@ class SearchIndexTests {
           act[3],
           act[3]);
     }
+  }
+
+  private void namesTheActsOfNumbers() {
+    insertNumberedActs();
     assertThat(named("2015/1998")).containsExactly("32015R1998", "31998R2015");
     assertThat(named("2015/98")).containsExactly("32015R0098", "31998R2015");
     assertThat(named("No 2015/98")).containsExactly("31998R2015", "32015R0098");

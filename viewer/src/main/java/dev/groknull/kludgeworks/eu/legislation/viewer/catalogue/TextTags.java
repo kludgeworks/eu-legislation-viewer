@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
@@ -54,6 +55,16 @@ public record TextTags(
     takenFromAround = copy(takenFromAround);
     insertedWhole = copy(insertedWhole);
     title = Set.copyOf(title);
+  }
+
+  /** Returns the tags of an outlined text, by act. */
+  public static TextTags of(Outlined outlined) {
+    return of(outlined.outline().eIds(), outlined.tags());
+  }
+
+  /** Returns the tags of a text with no occurrences and no tags. */
+  public static TextTags empty() {
+    return of(List.of(), Tagging.none());
   }
 
   /**

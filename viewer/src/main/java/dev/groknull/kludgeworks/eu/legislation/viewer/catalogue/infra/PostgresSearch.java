@@ -117,13 +117,21 @@ class PostgresSearch implements Searches {
                 .observe(() -> numbered(citation.get()))));
   }
 
+  @Override
+  public Optional<ActIdentifier> identified(String typed) {
+    return Citation.read(typed)
+        .flatMap(citation ->
+            Observation.createNotStarted("catalogue.search.identify", observations)
+                .observe(() -> named(citation).stream().findFirst()));
+  }
+
   /**
    * Returns the acts that {@code citation} names ({@link Search#aCitationGoesToOneAct}). The
    * candidates are the acts whose year and number are its two numbers, in either order, where a
    * number can be a year ({@link Search#aYearOfTwoDigits}). Each has its number as written ({@link
    * Search#theNumberAsWritten}).
    */
-  private List<Match> numbered(Citation citation) {
+  private List<ActIdentifier> named(Citation citation) {
     var work = CATALOGUE_SEARCH_WORK;
     var expression = CATALOGUE_SEARCH_EXPRESSION;
     List<Row2<Integer, Integer>> pairs = new ArrayList<>();
@@ -151,9 +159,16 @@ class PostgresSearch implements Searches {
             });
     var named = Search.aCitationGoesToOneAct(citation, candidates);
     LOG.debug("Citation {}: {} candidates, names {}", citation.numbers(), candidates.size(), named);
+    return named;
+  }
+
+  private List<Match> numbered(Citation citation) {
+    var named = named(citation);
     if (named.isEmpty()) {
       return List.of();
     }
+    var work = CATALOGUE_SEARCH_WORK;
+    var expression = CATALOGUE_SEARCH_EXPRESSION;
     var amendment = CATALOGUE_SEARCH_AMENDMENT;
     var rows =
         catalogue

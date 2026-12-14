@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -104,17 +105,21 @@ public record ActIdentifier(String celex) {
     return !matched.matches() || Integer.parseInt(matched.group(1)) >= YEAR_FIRST;
   }
 
-  /** Returns the number as written, with the facts from CELEX alone. */
+  /** Returns the written number when the search rule gives one, else the CELEX year and number. */
   public Optional<String> number() {
-    return Search.theNumberAsWritten(this, "").map(WrittenNumber::number);
+    return Search.theNumberAsWritten(this, "")
+        .map(WrittenNumber::number)
+        .or(() ->
+            numbered()
+                .map(each -> String.format(Locale.ROOT, "%04d/%d", each.year(), each.number())));
   }
 
   /**
    * Returns how the Official Journal cites the act:
    *
    * <ul>
-   *   <li>An act is cited by its number, as the Official Journal writes it ({@link
-   *       Search#theNumberAsWritten}), without its title. For example, 2017/815.
+   *   <li>A numbered act is cited by its number ({@link #number}), without its title. For example,
+   *       2017/815.
    *   <li>A corrigendum is cited by its number and the act. For example, "Corrigendum 1 to
    *       2019/103".
    *   <li>Anything else is cited by its CELEX.

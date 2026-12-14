@@ -555,9 +555,10 @@ public final class WhoMadeAChange {
   /**
    * Returns the tags of a cell or a row of a table that the later text has. The own tags of a cell
    * are the tags in the cell. The own tags of a row are the tags on the row. A row without tags on
-   * it, that has one cell with tags, gets the tags of that cell. A cell or a row without tags gets
-   * those of the nearest part around it that has some: its row, its table, and then the occurrence
-   * that holds the table. The tags of that occurrence are those of its words outside its tables.
+   * it takes its cells' tags if all tagged cells have the same tags. A cell or a row without tags
+   * gets those of the nearest part around it that has some: its row, its table, and then the
+   * occurrence that holds the table. The tags of that occurrence are those of its words outside its
+   * tables.
    *
    * @param cell the tags in the cell. Empty for a row.
    * @param row the tags on the row
@@ -575,9 +576,9 @@ public final class WhoMadeAChange {
       List<List<Difference.Tag>> cells,
       List<Difference.Tag> table,
       List<Difference.Tag> occurrence) {
-    var tagged = cells.stream().filter(tags -> !tags.isEmpty()).toList();
-    var ofTheOneTaggedCell = tagged.size() == 1 ? tagged.getFirst() : List.<Difference.Tag>of();
-    for (var tags : List.of(cell, row, ofTheOneTaggedCell, table)) {
+    var tagged = cells.stream().filter(tags -> !tags.isEmpty()).distinct().toList();
+    var common = tagged.size() == 1 ? tagged.getFirst() : List.<Difference.Tag>of();
+    for (var tags : List.of(cell, row, common, table)) {
       if (!tags.isEmpty()) {
         return tags;
       }

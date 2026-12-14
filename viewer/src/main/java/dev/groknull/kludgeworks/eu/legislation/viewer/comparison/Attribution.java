@@ -161,11 +161,14 @@ public record Attribution(
    */
   private static Function<ActIdentifier, Optional<Version>> firstIncluded(
       Inclusions included, Version from, Version to) {
-    var texts =
-        included.timeline().versions().stream()
-            .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
-            .toList();
+    var texts = textsBetween(included, from, to);
     return each -> texts.stream().filter(v -> included.includes(v, each)).findFirst();
+  }
+
+  private static List<Version> textsBetween(Inclusions included, Version from, Version to) {
+    return included.timeline().versions().stream()
+        .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
+        .toList();
   }
 
   /**
@@ -200,12 +203,8 @@ public record Attribution(
       List<Amendment> amendments,
       List<Amendment> removals) {
     var between = included.between(from, to);
-    var texts =
-        included.timeline().versions().stream()
-            .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
-            .toList();
-    Function<ActIdentifier, Optional<Version>> firstWith =
-        each -> texts.stream().filter(v -> included.includes(v, each)).findFirst();
+    var texts = textsBetween(included, from, to);
+    var firstWith = firstIncluded(included, from, to);
     var removed = datesOf(removals.stream().map(Amendment::act).toList(), firstWith);
     Predicate<ActIdentifier> stands =
         each ->

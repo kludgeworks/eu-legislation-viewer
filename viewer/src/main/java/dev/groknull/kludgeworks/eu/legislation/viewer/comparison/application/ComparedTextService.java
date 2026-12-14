@@ -23,7 +23,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -196,10 +195,7 @@ public class ComparedTextService implements ComparedTexts {
 
   /** Returns the tags of the stored text {@code text}, from its outline and its tags. */
   private TextTags tags(TextId text) {
-    return content
-        .outlined(text)
-        .map(outlined -> TextTags.of(outlined.outline().eIds(), outlined.tags()))
-        .orElseGet(() -> TextTags.of(List.of(), Tagging.none()));
+    return content.outlined(text).map(TextTags::of).orElseGet(TextTags::empty);
   }
 
   private static List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {

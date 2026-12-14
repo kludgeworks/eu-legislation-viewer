@@ -156,8 +156,7 @@ class TextService implements Texts {
             case Text.Ready ready ->
                 content
                     .outlined(ready.text())
-                    .ifPresent(outlined ->
-                        tags.put(version, TextTags.of(outlined.outline().eIds(), outlined.tags())));
+                    .ifPresent(outlined -> tags.put(version, TextTags.of(outlined)));
             case Text.Waiting _, Text.Converting _, Text.Failed _ -> {
               // not built: it gives no tags
             }

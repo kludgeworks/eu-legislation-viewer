@@ -33,6 +33,14 @@ class ActIdentifierTest {
   }
 
   @Test
+  void numbersAndCitesOtherNumberedActsWithTheYearFirst() {
+    var frameworkDecision = new ActIdentifier("32002F0584");
+    assertThat(frameworkDecision.number()).contains("2002/584");
+    assertThat(frameworkDecision.cited()).isEqualTo("2002/584");
+    assertThat(Search.theNumberAsWritten(frameworkDecision, "")).isEmpty();
+  }
+
+  @Test
   void givesTheYearTheTypeAndTheNumberOfANumberedAct() {
     assertThat(new ActIdentifier("31998R2531").numbered())
         .contains(new ActIdentifier.Numbered(1998, 'R', 2531));

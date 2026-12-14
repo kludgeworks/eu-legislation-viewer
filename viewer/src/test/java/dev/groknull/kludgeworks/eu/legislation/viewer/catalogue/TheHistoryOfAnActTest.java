@@ -88,6 +88,37 @@ class TheHistoryOfAnActTest {
               GERMAN_CORRIGENDUM,
               new Publication(null, Map.of(Language.DEU, "Berichtigung"), null)));
 
+  @Test
+  void findsCorrigendaInOtherVersionsWhenTheLanguageHasNone() {
+    var day = LocalDate.of(2019, 6, 11);
+    var english =
+        new Version(
+            Version.Kind.CONSOLIDATED,
+            day,
+            "02018R1862-20190611",
+            false,
+            List.of(CORRIGENDUM),
+            Set.of(Language.ENG),
+            Map.of());
+    var act =
+        new Act(
+            BASE,
+            null,
+            ACT.type(),
+            Map.of(),
+            null,
+            true,
+            null,
+            List.of(),
+            new Timeline(List.of(english)),
+            ACT.dates(),
+            List.of(),
+            Map.of());
+
+    assertThat(act.versions(Language.GLE)).isEmpty();
+    assertThat(ActOverTime.corrigendaOf(act, BASE, Language.GLE)).containsExactly(CORRIGENDUM);
+  }
+
   private static Version version(String day, ActIdentifier... integrates) {
     return new Version(
         Version.Kind.CONSOLIDATED,

@@ -127,7 +127,9 @@ public record ActOverTime(
   public static List<ActIdentifier> corrigendaOf(
       Act act, ActIdentifier corrected, Language language) {
     var named = new LinkedHashSet<ActIdentifier>();
-    act.versions(language).forEach(each -> named.addAll(each.integrates()));
+    var inTheLanguage = act.versions(language);
+    var versions = inTheLanguage.isEmpty() ? act.timeline().versions() : inTheLanguage;
+    versions.forEach(each -> named.addAll(each.integrates()));
     act.amendments().forEach(each -> named.add(each.act()));
     return TheHistoryOfAnAct.corrigendaOfAnAct(
         corrected, named, act.amendments(), act.publications(), language);
