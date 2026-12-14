@@ -45,7 +45,8 @@ public final class TextOccurrences {
           .add(occurrence);
     }
     named.forEach((segment, occurrences) -> bySegment.put(segment, List.copyOf(occurrences)));
-    var annexes = eIds.stream().filter(e -> e.startsWith("anx") && !e.contains("/")).toList();
+    var annexes =
+        eIds.stream().filter(e -> e.startsWith("anx") && !e.contains("/")).distinct().toList();
     this.annex = annexes.size() == 1 ? annexes.getFirst() : null;
   }
 
