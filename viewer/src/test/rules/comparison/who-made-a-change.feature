@@ -587,13 +587,15 @@ Feature: Who made a change, and from when
         | 1 July 2022 | inserted     | 2022/1174 |
       And the later text keeps point 6.1.3, deleted by 2019/103
 
-    Example: A live point does not get the deletion of a kept point with the same number
-      Given the comparison of the texts of 2015/1998 of 15 March 2021 and of 1 January 2026
-      And the difference at the inserted point 6.1.3
+    Example: A live article does not get the deletion of a kept article with the same number
+      Given the comparison of the texts of 2020/466 of 2 June 2020 and of 2 February 2021
+      And the difference at the inserted article 3
       When the reader asks which acts made the change
       Then the sidenote shows these steps
-        | text of     | modification | acts      |
-        | 1 July 2022 | inserted     | 2022/1174 |
+        | text of         | modification | acts    |
+        | 2 February 2021 | inserted     | 2021/83 |
+      And the later text keeps article 3, deleted by 2020/1087
+      But the sidenote does not name 2020/1087
 
   @revision-2
   Rule: the-same-cell-in-each-text · The same cell in each text

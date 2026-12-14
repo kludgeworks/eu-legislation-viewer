@@ -78,16 +78,18 @@ class WhoMadeAChangeTest {
 
   @Test
   void cellarsDeletionOfTheKeptProvisionIsNotAChangeOfTheLiveProvisionReplacedWhole() {
-    var deleter = new ActIdentifier("32019R0103");
-    var replacer = new ActIdentifier("32022R1174");
-    var eId = "art_2";
+    var deleter = new ActIdentifier("32016R0841");
+    var inserter = new ActIdentifier("32017R0330");
+    var replacer = new ActIdentifier("32017R1501");
+    var eId = "art_11c";
     var deletion = amendment(deleter, Role.DELETION);
+    var insertion = amendment(inserter, Role.ADDITION);
     var replacement = amendment(replacer, Role.REPLACEMENT);
-    var amended = new Amended(Map.of(eId, List.of(deletion, replacement)), 0);
+    var amended = new Amended(Map.of(eId, List.of(deletion, insertion, replacement)), 0);
     var later =
         new TextTags(
             List.of(eId),
-            Map.of(),
+            Map.of(replacer, Set.of(eId)),
             Map.of(deleter, Set.of(eId)),
             Set.of(deleter, replacer),
             Map.of(),
@@ -101,11 +103,19 @@ class WhoMadeAChangeTest {
             amended,
             difference(eId),
             later,
-            Inclusions.listed(act.timeline()),
+            new Inclusions(
+                act.timeline(),
+                Map.of(
+                    versions.get(1),
+                    List.of(deleter),
+                    versions.get(2),
+                    List.of(inserter),
+                    versions.get(3),
+                    List.of(replacer))),
             first(versions),
             versions.getLast());
 
-    assertThat(result).containsExactly(replacement);
+    assertThat(result).containsExactly(insertion, replacement);
   }
 
   private static Version first(List<Version> versions) {
@@ -122,7 +132,7 @@ class WhoMadeAChangeTest {
 
   private static Amendment amendment(ActIdentifier act, Role role) {
     return new Amendment(
-        act, new Location("AR 2"), new Place("Article 2"), role, null, null, Set.of());
+        act, new Location("AR 11c"), new Place("Article 11c"), role, null, null, Set.of());
   }
 
   private static Difference difference(String eId) {

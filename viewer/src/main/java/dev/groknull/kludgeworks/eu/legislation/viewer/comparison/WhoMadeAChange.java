@@ -501,7 +501,8 @@ public final class WhoMadeAChange {
     var inserted = Optional.<LocalDate>empty();
     if (namedBy instanceof NamedBy.Cellar cellar) {
       // A later replacement can hide the insertion tag, so this excludes the kept deletion.
-      // No sample text has that case.
+      // Article 3 of 2020/466 is a real case. The test has the shape where only this guard
+      // keeps the deleting act out.
       if (live && cellar.atTheNumber() && cellar.deletedTheKeptProvision()) {
         return false;
       }
