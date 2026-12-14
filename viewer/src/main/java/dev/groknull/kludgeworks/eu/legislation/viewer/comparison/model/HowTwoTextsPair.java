@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -211,6 +212,15 @@ final class HowTwoTextsPair {
     return pairs;
   }
 
+  /**
+   * An occurrence as the comparison reads it.
+   *
+   * @param occurrence the occurrence
+   * @param num what its num says, as the comparison reads it. Empty if it has no num.
+   * @param words how often each word occurs in its own blocks, without its num and its headings
+   */
+  record ReadOccurrence(Occurrence occurrence, String num, Map<String, Integer> words) {}
+
   /** The occurrences that can be one occurrence, moved. */
   sealed interface Moved {
 
@@ -218,21 +228,34 @@ final class HowTwoTextsPair {
      * Occurrences that one text has in an occurrence, and the other text has right after that
      * occurrence, as its siblings. None of them pairs yet.
      *
-     * @param earlier those of the earlier text, in order
-     * @param later those of the later text, in order
+     * @param earlier those of the earlier text, in order, as the comparison reads them
+     * @param later those of the later text, in order, as the comparison reads them
      */
-    record IntoOrOutOf(List<Occurrence> earlier, List<Occurrence> later) implements Moved {}
+    record IntoOrOutOf(List<ReadOccurrence> earlier, List<ReadOccurrence> later) implements Moved {}
 
     /**
      * Two occurrences that pair with none and have the same last segment of their eIds.
      *
      * @param was the occurrence of the earlier text
      * @param is the occurrence of the later text
+     * @param wasNum what the num of {@code was} says, as the comparison reads it. Empty if it has
+     *     no num.
+     * @param isNum the same for {@code is}
      * @param eachAroundPairs whether each occurrence that the two are in pairs
      * @param theOnlyOnes whether no other occurrence that pairs with none has that segment in the
      *     two occurrences that hold the two, the nearest that pair with each other
+     * @param sayTheSameOrAreAlike whether the two say the same in their own blocks without their
+     *     num, or are alike in them from {@link Likeness#MINIMUM}. The rule asks it last, because
+     *     the reading is costly.
      */
-    record Further(Occurrence was, Occurrence is, boolean eachAroundPairs, boolean theOnlyOnes)
+    record Further(
+        Occurrence was,
+        Occurrence is,
+        String wasNum,
+        String isNum,
+        boolean eachAroundPairs,
+        boolean theOnlyOnes,
+        BooleanSupplier sayTheSameOrAreAlike)
         implements Moved {}
   }
 
@@ -256,26 +279,22 @@ final class HowTwoTextsPair {
   static List<Pair> movedOccurrence(Moved moved) {
     return switch (moved) {
       case Moved.IntoOrOutOf(var earlier, var later) -> {
-        var earlierNums = earlier.stream().map(HowTwoTextsPair::num).toList();
-        var laterNums = later.stream().map(HowTwoTextsPair::num).toList();
-        var earlierWords =
-            earlier.stream().map(occurrence -> Likeness.words(substantive(occurrence))).toList();
-        var laterWords =
-            later.stream().map(occurrence -> Likeness.words(substantive(occurrence))).toList();
         var found =
             Likeness.best(
                 earlier.size(),
                 later.size(),
                 (i, j) -> {
-                  if (earlierNums.get(i).isEmpty() && laterNums.get(j).isEmpty()) {
-                    return Likeness.of(earlierWords.get(i), laterWords.get(j));
+                  var was = earlier.get(i);
+                  var is = later.get(j);
+                  if (was.num().isEmpty() && is.num().isEmpty()) {
+                    return Likeness.of(was.words(), is.words());
                   }
-                  return earlierNums.get(i).equals(laterNums.get(j)) ? 1.0 : 0.0;
+                  return was.num().equals(is.num()) ? 1.0 : 0.0;
                 });
         var pairs = new ArrayList<Pair>();
         for (var j = 0; j < found.length; j++) {
           if (found[j] >= 0) {
-            pairs.add(new Pair(earlier.get(found[j]), later.get(j)));
+            pairs.add(new Pair(earlier.get(found[j]).occurrence(), later.get(j).occurrence()));
           }
         }
         yield pairs;
@@ -283,12 +302,20 @@ final class HowTwoTextsPair {
       case Moved.Further further ->
           further.eachAroundPairs()
                   && further.theOnlyOnes()
-                  && num(further.was()).equals(num(further.is()))
-                  && alikeWithHeadings(further.was(), further.is())
+                  && further.wasNum().equals(further.isNum())
+                  && further.sayTheSameOrAreAlike().getAsBoolean()
               ? List.of(new Pair(further.was(), further.is()))
               : List.of();
     };
   }
+
+  /**
+   * A block as the comparison reads it.
+   *
+   * @param name the name of its element
+   * @param words how often each word occurs in what it says
+   */
+  record ReadBlock(String name, Map<String, Integer> words) {}
 
   /**
    * Blocks pair with what they were. The blocks are those between two blocks that say the same in
@@ -302,13 +329,13 @@ final class HowTwoTextsPair {
    *       example, the num "12." with the num "13.".
    * </ul>
    *
-   * @param from the blocks of the earlier text
-   * @param to the blocks of the later text
+   * @param from the blocks of the earlier text, as the comparison reads them
+   * @param to the blocks of the later text, as the comparison reads them
    * @return for each block of {@code to}, the position in {@code from} of the block that it pairs
    *     with, or -1 if it pairs with none
    */
   @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "blocks-pair-with-what-they-were")
-  static int[] blocksPairWithWhatTheyWere(List<Element> from, List<Element> to) {
+  static int[] blocksPairWithWhatTheyWere(List<ReadBlock> from, List<ReadBlock> to) {
     var sourceOf = new int[to.size()];
     Arrays.fill(sourceOf, -1);
     if ((long) from.size() * to.size() <= Likeness.MOST) {
@@ -349,8 +376,11 @@ final class HowTwoTextsPair {
     return from.name().equals(to.name()) && PIECES.contains(to.name());
   }
 
-  /** Returns whether the two say the same in their blocks without the num, or are alike in them. */
-  private static boolean alikeWithHeadings(Occurrence earlier, Occurrence later) {
+  /**
+   * Returns whether {@code earlier} and {@code later} say the same in their own blocks without the
+   * num, or are alike in them from {@link Likeness#MINIMUM}.
+   */
+  static boolean sayTheSameOrAreAlike(Occurrence earlier, Occurrence later) {
     var was = said(earlier, Set.of("num"));
     var is = said(later, Set.of("num"));
     return was.equals(is)
@@ -362,15 +392,6 @@ final class HowTwoTextsPair {
    */
   private static String relative(String eId, @Nullable String in) {
     return in != null && eId.startsWith(in + "/") ? eId.substring(in.length() + 1) : eId;
-  }
-
-  /** Returns the num of {@code occurrence} as it is matched, without the full stop after it. */
-  private static String num(Occurrence occurrence) {
-    return occurrence.blocks().stream()
-        .filter(block -> block.name().equals("num"))
-        .findFirst()
-        .map(block -> Wording.key(block).replaceFirst("\\.$", ""))
-        .orElse("");
   }
 
   /**
@@ -416,7 +437,7 @@ final class HowTwoTextsPair {
    * Returns what {@code occurrence} says in its own blocks, without its num and headings, in lower
    * case. A renumbering changes the num, so two occurrences are alike by the rest.
    */
-  private static String substantive(Occurrence occurrence) {
+  static String substantive(Occurrence occurrence) {
     return said(occurrence, TITLES);
   }
 

@@ -54,7 +54,7 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
           blocks.delete(a, diffed.edited());
           tables.add(diffed.table());
         } else {
-          blocks.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
+          blocks.delete(a, Edits.show(was, null));
         }
       }
       if (a == after.size()) {
@@ -69,7 +69,7 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
           blocks.replace(a, diffed.edited());
           tables.add(diffed.table());
         } else {
-          blocks.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+          blocks.replace(a, Edits.show(null, is));
         }
       } else if (ch != null) {
         var was = before.get(b++);
@@ -82,21 +82,21 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
             var d = Tables.deleted(earlierTable++, laterTable, was);
             blocks.delete(a, d.edited());
           } else {
-            blocks.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
+            blocks.delete(a, Edits.show(was, null));
           }
           if ("table".equals(is.name())) {
             var d = Tables.inserted(laterTable++, is);
             blocks.replace(a, d.edited());
             tables.add(d.table());
           } else {
-            blocks.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+            blocks.replace(a, Edits.show(null, is));
           }
         } else if (WhatCountsAsADifference.imageShowsBeforeAndAfter(was, is)
             == FigureComparison.BEFORE_AND_AFTER) {
-          blocks.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
-          blocks.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+          blocks.delete(a, Edits.show(was, null));
+          blocks.replace(a, Edits.show(null, is));
         } else {
-          blocks.replace(a, WhatCountsAsADifference.whatTheEditsShow(was, is));
+          blocks.replace(a, Edits.show(was, is));
         }
       } else {
         var was = before.get(b++);
@@ -107,9 +107,7 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
     @Nullable Element footnotes = null;
     if (WhatCountsAsADifference.footnotesBelongToTheirOccurrence(
         keys(from.footnotes()), keys(to.footnotes()))) {
-      var edited =
-          WhatCountsAsADifference.whatTheEditsShow(
-              Differ.footnotes(from.footnotes()), Differ.footnotes(to.footnotes()));
+      var edited = Edits.show(Differ.footnotes(from.footnotes()), Differ.footnotes(to.footnotes()));
       footnotes = edited.element();
       blocks.count(edited);
     }

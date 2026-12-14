@@ -48,7 +48,7 @@ final class Tables {
     var headers = HeaderGrid.resolve(is);
     var rows = new ArrayList<TableRow>();
     var stamped = stampWholeTable(is, tableIndex, false, -1, headers, rows);
-    var edited = WhatCountsAsADifference.whatTheEditsShow(null, stamped);
+    var edited = Edits.show(null, stamped);
     return new Diffed(
         edited, new Table(new Difference.Index(tableIndex, -1, -1), tableTags(is), rows));
   }
@@ -58,7 +58,7 @@ final class Tables {
     var headers = HeaderGrid.resolve(was);
     var rows = new ArrayList<TableRow>();
     var stamped = stampWholeTable(was, earlierTableIndex, true, standingBefore, headers, rows);
-    var edited = WhatCountsAsADifference.whatTheEditsShow(stamped, null);
+    var edited = Edits.show(stamped, null);
     return new Diffed(
         edited,
         new Table(
@@ -184,7 +184,7 @@ final class Tables {
           } else if ("rowGroup".equals(was.name())) {
             shown.delete(a, deletedRowGroup(was));
           } else if (!WhatCountsAsADifference.keptDeletionIsNotWords(was)) {
-            shown.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
+            shown.delete(a, Edits.show(was, null));
           }
         }
         if (a == after.size()) {
@@ -199,7 +199,7 @@ final class Tables {
           } else if ("rowGroup".equals(is.name())) {
             shown.replace(a, insertedRowGroup(is));
           } else {
-            shown.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+            shown.replace(a, Edits.show(null, is));
           }
         } else if (ch != null) {
           var was = before.get(b++);
@@ -214,14 +214,14 @@ final class Tables {
             } else if ("rowGroup".equals(was.name())) {
               shown.delete(a, deletedRowGroup(was));
             } else {
-              shown.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
+              shown.delete(a, Edits.show(was, null));
             }
             if ("tr".equals(is.name())) {
               shown.replace(a, insertedRow(is));
             } else if ("rowGroup".equals(is.name())) {
               shown.replace(a, insertedRowGroup(is));
             } else {
-              shown.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+              shown.replace(a, Edits.show(null, is));
             }
           }
         } else {
@@ -259,8 +259,7 @@ final class Tables {
       rows.add(
           new TableRow(
               new Difference.Index(r, -1, -1), Kind.INSERTED, directTags(isRow), List.of(), cells));
-      return WhatCountsAsADifference.whatTheEditsShow(
-          null, withAttr(Differ.copy(isRow, children), "cell", rowId));
+      return Edits.show(null, withAttr(Differ.copy(isRow, children), "cell", rowId));
     }
 
     private Edited deletedRow(Element wasRow) {
@@ -292,8 +291,7 @@ final class Tables {
               directTags(wasRow),
               List.of(),
               cells));
-      return WhatCountsAsADifference.whatTheEditsShow(
-          withAttr(Differ.copy(wasRow, children), "cell", rowId), null);
+      return Edits.show(withAttr(Differ.copy(wasRow, children), "cell", rowId), null);
     }
 
     private Edited insertedRowGroup(Element isGroup) {
@@ -305,7 +303,7 @@ final class Tables {
           children.add(e.element());
           insWords += e.inserted();
         } else {
-          var e = WhatCountsAsADifference.whatTheEditsShow(null, child);
+          var e = Edits.show(null, child);
           children.add(e.element());
           insWords += e.inserted();
         }
@@ -322,7 +320,7 @@ final class Tables {
           children.add(e.element());
           delWords += e.deleted();
         } else if (!WhatCountsAsADifference.keptDeletionIsNotWords(child)) {
-          var e = WhatCountsAsADifference.whatTheEditsShow(child, null);
+          var e = Edits.show(child, null);
           children.add(e.element());
           delWords += e.deleted();
         }
@@ -354,8 +352,7 @@ final class Tables {
           if (isCell(was)) {
             int ec = beforeCellIdx[bi];
             String cellId = "del-t" + earlierTableIndex + "-r" + rEarlier + "-c" + ec;
-            var edited =
-                WhatCountsAsADifference.whatTheEditsShow(withAttr(was, "cell", cellId), null);
+            var edited = Edits.show(withAttr(was, "cell", cellId), null);
             shown.delete(a, edited);
             int standingCell =
                 (a < afterCellIdx.length && afterCellIdx[a] >= 0)
@@ -370,7 +367,7 @@ final class Tables {
                     ownTags(was),
                     List.of()));
           } else if (!WhatCountsAsADifference.keptDeletionIsNotWords(was)) {
-            shown.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
+            shown.delete(a, Edits.show(was, null));
           }
         }
         if (a == after.size()) {
@@ -383,8 +380,7 @@ final class Tables {
           if (isCell(is)) {
             int lc = afterCellIdx[a];
             String cellId = "t" + tableIndex + "-r" + rLater + "-c" + lc;
-            var edited =
-                WhatCountsAsADifference.whatTheEditsShow(null, withAttr(is, "cell", cellId));
+            var edited = Edits.show(null, withAttr(is, "cell", cellId));
             shown.replace(a, edited);
             rowCells.add(
                 new TableCell(
@@ -395,7 +391,7 @@ final class Tables {
                     ownTags(is),
                     List.of()));
           } else {
-            shown.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+            shown.replace(a, Edits.show(null, is));
           }
         } else if (ch != null) {
           int bi = b++;
@@ -403,8 +399,8 @@ final class Tables {
           if (isCell(was) && isCell(is)) {
             changedCell(was, is, beforeCellIdx[bi], afterCellIdx[a], rLater, a, shown, rowCells);
           } else {
-            shown.delete(a, WhatCountsAsADifference.whatTheEditsShow(was, null));
-            shown.replace(a, WhatCountsAsADifference.whatTheEditsShow(null, is));
+            shown.delete(a, Edits.show(was, null));
+            shown.replace(a, Edits.show(null, is));
           }
         } else {
           b++;
@@ -450,7 +446,7 @@ final class Tables {
         Pieces.Shown shown,
         List<TableCell> rowCells) {
       String cellId = "t" + tableIndex + "-r" + rLater + "-c" + lc;
-      var rawEdited = WhatCountsAsADifference.whatTheEditsShow(was, is);
+      var rawEdited = Edits.show(was, is);
       shown.replace(
           at,
           new Edited(
