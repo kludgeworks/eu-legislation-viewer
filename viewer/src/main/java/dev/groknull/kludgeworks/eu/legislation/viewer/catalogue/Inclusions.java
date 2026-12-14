@@ -2,10 +2,12 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
+import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -58,6 +60,21 @@ public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> ta
     var acts = new ArrayList<>(version.integrates());
     acts.addAll(first);
     return List.copyOf(acts);
+  }
+
+  /**
+   * Returns the acts that the text of the version contains, including those integrated by earlier
+   * versions. Cellar lists the acts that each version integrates.
+   */
+  public Set<ActIdentifier> through(Version version) {
+    var acts = new HashSet<ActIdentifier>();
+    for (var each : timeline.versions()) {
+      if (each.date().isAfter(version.date())) {
+        break;
+      }
+      acts.addAll(of(each));
+    }
+    return Set.copyOf(acts);
   }
 
   /** Returns whether {@code version} includes {@code act}. */

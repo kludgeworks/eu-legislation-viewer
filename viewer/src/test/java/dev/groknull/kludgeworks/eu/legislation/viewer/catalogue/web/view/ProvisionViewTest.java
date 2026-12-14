@@ -19,7 +19,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -45,7 +44,7 @@ class ProvisionViewTest {
             ActOverTime.of(AVSEC, Language.ENG),
             READING,
             new ProvisionId.Occurrence(occurrence),
-            Objects.requireNonNull(texts.get(READING)),
+            texts,
             TODAY),
         TODAY);
   }
@@ -98,18 +97,10 @@ class ProvisionViewTest {
                 ActOverTime.of(AVSEC, Language.ENG),
                 READING,
                 new ProvisionId.Occurrence(POINT),
-                Objects.requireNonNull(
-                    Map.of(
-                            READING,
-                            new TextTags(
-                                OCCURRENCES,
-                                Map.of(),
-                                Map.of(),
-                                Set.of(),
-                                Map.of(),
-                                Map.of(),
-                                Set.of()))
-                        .get(READING)),
+                Map.of(
+                    READING,
+                    new TextTags(
+                        OCCURRENCES, Map.of(), Map.of(), Set.of(), Map.of(), Map.of(), Set.of())),
                 day),
             TODAY);
 
@@ -168,7 +159,7 @@ class ProvisionViewTest {
                 ActOverTime.of(AVSEC, Language.ENG),
                 READING,
                 new ProvisionId.Occurrence(ARTICLE),
-                Objects.requireNonNull(texts.get(READING)),
+                texts,
                 READING.date()),
             TODAY);
 
@@ -221,8 +212,33 @@ class ProvisionViewTest {
     var act = RecordedActs.act(new ActIdentifier(celex));
     var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
     return ProvisionView.of(
-        ProvisionOnADay.of(ActOverTime.of(act, Language.ENG), reading, provision, text, day),
+        ProvisionOnADay.of(
+            ActOverTime.of(act, Language.ENG), reading, provision, Map.of(reading, text), day),
         TODAY);
+  }
+
+  @Test
+  void aNewerActNamedByATagComesFirstAndItsComparisonEndsAtTheText() {
+    var tagged = new ActIdentifier("32017R2226");
+    var point = "art_10/par_1/pnt_k";
+    var view =
+        history(
+            "32008R0767",
+            LocalDate.of(2017, 12, 29),
+            new ProvisionId.Occurrence(point),
+            new TextTags(
+                List.of("art_10", "art_10/par_1", point),
+                Map.of(tagged, Set.of(point)),
+                Map.of(),
+                Set.of(tagged),
+                Map.of(),
+                Map.of(),
+                Set.of()));
+
+    assertThat(view.lines())
+        .extracting(ProvisionView.Line::act)
+        .containsExactly("2017/2226", "Reg. (EC) 810/2009", "Reg. (EC) 810/2009");
+    assertThat(view.compare()).contains("&to=2017-12-29");
   }
 
   @Test

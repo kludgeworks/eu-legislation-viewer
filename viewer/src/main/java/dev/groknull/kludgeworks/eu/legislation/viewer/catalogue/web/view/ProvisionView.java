@@ -14,6 +14,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -89,7 +90,7 @@ public record ProvisionView(
     var on = day.equals(today) ? null : day;
     var amending =
         provision.overTime().amendingActs().stream().map(ActOverTime.Amending::act).toList();
-    var lines = new ArrayList<Line>();
+    var lines = new HashMap<ActIdentifier, List<Line>>();
     for (var each : provision.changes()) {
       var change = each.change();
       if (!kept.test(change.act())) {
@@ -97,7 +98,8 @@ public record ProvisionView(
       }
       var place = change.place().words();
       var page = href(eli, change.act(), on, language, amending);
-      lines.add(
+      var linesOfAct = lines.computeIfAbsent(change.act(), _ -> new ArrayList<>());
+      linesOfAct.add(
           new Line(
               act.cited(change.act()),
               page,
@@ -121,7 +123,8 @@ public record ProvisionView(
       if (!kept.test(each.act())) {
         continue;
       }
-      lines.add(
+      var linesOfAct = lines.computeIfAbsent(each.act(), _ -> new ArrayList<>());
+      linesOfAct.add(
           new Line(
               act.cited(each.act()),
               href(eli, each.act(), on, language, amending),
@@ -141,7 +144,8 @@ public record ProvisionView(
         continue;
       }
       var corrigendum = each.act().corrigendum();
-      lines.add(
+      var linesOfAct = lines.computeIfAbsent(each.act(), _ -> new ArrayList<>());
+      linesOfAct.add(
           new Line(
               act.cited(each.act()),
               href(eli, each.act(), on, language, amending),
@@ -158,7 +162,9 @@ public record ProvisionView(
               corrigendum ? null : Tone.of(each.onTheDay().state().state()),
               null));
     }
-    return lines;
+    return provision.history().acts().stream()
+        .flatMap(each -> lines.getOrDefault(each, List.of()).stream())
+        .toList();
   }
 
   /**

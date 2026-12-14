@@ -196,20 +196,24 @@ Feature: The history of an act
 
   # Reason: an act that replaced or inserted an occurrence whole gave the wording of all that is in
   # that occurrence.
-  @revision-5
+  @revision-6
   Rule: the-history-of-a-provision · The acts that changed one provision
     A change at the occurrence of the provision is a change of the provision. So is a change at a
     part of it that the text does not number, and a change at an occurrence that holds the
     provision. A change at an occurrence in the provision is not in its history: that occurrence
     has its own history. An act that the text tags the occurrence with changed the provision, also
-    if Cellar annotates no change of it there. The newest act is first.
+    if Cellar annotates no change of it there.
+
+    The history names only acts that the text includes. The history names each act one time.
+    The newest act is first.
 
     Example: The changes of a provision and of the occurrence that holds it
       Given the act 767/2008 as Cellar has it
       And the viewer makes its texts where the converter has a sample
-      Then in the text of 12 October 2025, the acts that changed article 6 paragraph 2 are, newest first, 2024/1356, 2021/1152, 2021/1134, 2019/817
+      Then in the text of 12 October 2025, the acts that changed article 6 paragraph 2 are, newest first, 2021/1152, 2021/1134, 2019/817
       And 2021/1134 changed it at article 6
       And 2021/1152 changed it at article 6 paragraph 2
+      And the text of 12 October 2025 tags article 6 paragraph 2 with 2021/1152
 
     Example: A change in the provision is not in its history
       Given the act 767/2008 as Cellar has it
@@ -227,6 +231,26 @@ Feature: The history of an act
       And the viewer makes its texts where the converter has a sample
       Then in the text of 12 October 2025, the acts that changed article 10 paragraph 1 point (k) include 2017/2226
       And the text tags it with 2017/2226, which Cellar names no change of there
+
+    Example: A tag names a newer act and Cellar names a change of a later act
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 29 December 2017, the acts that changed article 10 paragraph 1 point (k) are, newest first, 2017/2226, 810/2009
+      And the text tags it with 2017/2226, which Cellar names no change of there
+      And Cellar names a change of 2023/2667 at article 10 paragraph 1 point (k)
+
+    Example: A later act deletes a provision that the text has
+      Given the act 2018/1862 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar names a change of 2022/1190 at article 48 paragraph 9
+      And in the text of 3 August 2021, 2022/1190 did not change article 48 paragraph 9
+      And the text of 3 August 2021 has no link to the history of article 48 paragraph 9
+
+    Example: A corrigendum that the text tags a provision with
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 29 December 2017 tags article 5 paragraph 1 with Corrigendum 5 to 767/2008
+      And in the text of 29 December 2017, the acts that changed article 5 paragraph 1 include Corrigendum 5 to 767/2008
 
     Example: A provision without tags gets the tag of the chapter that an act inserted whole
       Given the act Directive 2013/36 as Cellar has it
@@ -247,13 +271,14 @@ Feature: The history of an act
       Then the text of 1 August 2022 keeps article 48 paragraph 9, deleted by 2022/1190
       And in the text of 1 August 2022, 2022/1190 did not change article 48
 
-  @revision-3
+  @revision-4
   Rule: the-history-of-a-deleted-provision · The history of a deleted provision that the text keeps
     A deleted provision that the text keeps has a history of its own: each change that has the
     deleted provision as its place. If the text has no live provision with its number, each change
     at that number is in its history. Its history also has the act that its tag names, also if
     Cellar annotates no change of that act at it. Then the change of that act at the provision that
-    holds it gives the day of the deletion. The newest act is first.
+    holds it gives the day of the deletion. The history names only acts that the text includes.
+    The newest act is first.
 
     Example: A deleted provision and a live provision with the same number
       Given the act 2015/1998 as Cellar has it
@@ -264,6 +289,13 @@ Feature: The history of an act
       And in the text of 22 March 2026, 2019/103 did not change annex
       And in the text of 22 March 2026, the acts that changed the deleted annex point 6.1.3 are, newest first, 2019/103
       And 2019/103 changed it at annex point 6.1.3
+
+    Example: A later act inserts a provision with the same number
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 31 December 2021 has only the deleted annex point 6.1.3
+      And Cellar names a change of 2022/1174 at annex point 6.1.3
+      And in the text of 31 December 2021, the acts that changed the deleted annex point 6.1.3 are, newest first, 2019/103
 
     Example: A deleted article that the text keeps, and no article with its number
       Given the act 2018/2019 as Cellar has it
@@ -290,9 +322,11 @@ Feature: The history of an act
       And Cellar names no change of 810/2009 there
       And the deletion applies from 5 April 2010, the day of the change of 810/2009 at article 4.1
 
+  @revision-2
   Rule: the-history-of-the-title · The history of the title of an act
     The title of the act has a history. It is each change that Cellar annotates at the title
-    of the act, and each act that the text tags in the title.
+    of the act, and each act that the text tags in the title. The history names only acts that
+    the text includes.
 
     Example: The title of the act
       Given the act Directive 2013/36 as Cellar has it
@@ -300,6 +334,12 @@ Feature: The history of an act
       Then the text of 11 January 2026 tags the title of the act with Directive 2019/2034
       And in the text of 11 January 2026, the acts that changed the title of the act are, newest first, Directive 2019/2034
       And Directive 2019/2034 changed it at title
+
+    Example: A later act changes the title
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar names a change of 2021/1134 at title
+      And in the text of 29 December 2017, the title of the act has no history
 
   Rule: the-amending-acts-between-two-days · The amending acts between two days
     They are the amending acts that the text of the later day includes and the text of the earlier
@@ -323,7 +363,7 @@ Feature: The history of an act
     Example: The acts between two days that changed one provision
       Given the act 767/2008 as Cellar has it
       And the viewer makes its texts where the converter has a sample
-      Then of the amending acts between 29 December 2017 and 12 June 2026, those that changed article 6 paragraph 2 in the text of 12 October 2025 are 2019/817, 2021/1134, 2021/1152, 2024/1356
+      Then of the amending acts between 29 December 2017 and 12 June 2026, those that changed article 6 paragraph 2 in the text of 12 October 2025 are 2019/817, 2021/1134, 2021/1152
 
   Rule: the-days-of-change · The days on which an amending act changes the act
     The days on which an amending act changes the act:

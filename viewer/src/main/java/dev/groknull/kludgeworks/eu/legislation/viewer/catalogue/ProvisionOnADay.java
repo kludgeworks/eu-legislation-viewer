@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -88,14 +89,20 @@ public record ProvisionOnADay(
   public record Deletion(ActIdentifier act, OnTheDay onTheDay) {}
 
   /**
-   * Returns the history of the provision {@code provision} of {@code text}, the text of {@code
-   * reading}, a version of the act of {@code overTime}, on {@code day}.
+   * Returns the history of {@code provision} in the text of {@code reading}, on {@code day}. {@code
+   * texts} contains the tags of the built texts, including those of {@code reading}.
    */
   public static ProvisionOnADay of(
-      ActOverTime overTime, Version reading, ProvisionId provision, TextTags text, LocalDate day) {
+      ActOverTime overTime,
+      Version reading,
+      ProvisionId provision,
+      Map<Version, TextTags> texts,
+      LocalDate day) {
     var act = overTime.act();
     var language = overTime.language();
-    var history = history(act, language, provision, text);
+    var text = Objects.requireNonNull(texts.get(reading));
+    var inclusions = act.inclusions(language, texts);
+    var history = history(act, language, provision, text, inclusions.through(reading));
     var changes =
         history.changes().stream()
             .map(change -> {
@@ -150,9 +157,9 @@ public record ProvisionOnADay(
         history.acts().stream()
             .filter(each -> !each.corrigendum())
             .flatMap(each ->
-                ActOverTime.textsOf(act, each, language).stream()
-                    .limit(1)
-                    .map(TheHistoryOfAnAct.Step::later))
+                inclusions.timeline().versions().stream()
+                    .filter(version -> inclusions.includes(version, each))
+                    .limit(1))
             .sorted(Comparator.comparing(Version::date))
             .toList());
   }
@@ -168,28 +175,49 @@ public record ProvisionOnADay(
     if (text == null) {
       return List.of();
     }
+    var included = act.inclusions(language, texts).through(reading);
     var provisions = new ArrayList<ProvisionId>();
-    TheHistoryOfAnAct.changedOccurrences(act.places(text), language).keySet().stream()
+    TheHistoryOfAnAct.changedOccurrences(act.places(text), language, included).keySet().stream()
         .filter(text::live)
         .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
     var title = new ProvisionId.Title();
-    if (!history(act, language, title, text).acts().isEmpty()) {
+    if (!history(act, language, title, text, included).acts().isEmpty()) {
       provisions.add(title);
     }
     return provisions;
   }
 
   /**
-   * Returns the acts that changed {@code provision} of {@code text}. It applies the rule of the
-   * kind of the provision: a provision of the text ({@link TheHistoryOfAnAct#historyOfAProvision}),
-   * a deleted provision that the text keeps ({@link TheHistoryOfAnAct#historyOfADeletedProvision}),
-   * or the title of the act ({@link TheHistoryOfAnAct#historyOfTheTitle}). The place of each change
-   * in the text is found one time ({@link Act#places}).
+   * Returns the acts that changed {@code provision} in the text of {@code reading}. It applies the
+   * rule of the kind of the provision: a provision of the text ({@link
+   * TheHistoryOfAnAct#historyOfAProvision}), a deleted provision that the text keeps ({@link
+   * TheHistoryOfAnAct#historyOfADeletedProvision}), or the title of the act ({@link
+   * TheHistoryOfAnAct#historyOfTheTitle}). The place of each change in the text is found one time
+   * ({@link Act#places}).
    *
-   * @param text the tags of the text that has the provision
+   * @param reading the version whose text has the provision
+   * @param texts the tags of the built texts, including those of {@code reading}
    */
   public static ProvisionHistory history(
-      Act act, Language language, ProvisionId provision, TextTags text) {
+      Act act,
+      Language language,
+      Version reading,
+      ProvisionId provision,
+      Map<Version, TextTags> texts) {
+    return history(
+        act,
+        language,
+        provision,
+        Objects.requireNonNull(texts.get(reading)),
+        act.inclusions(language, texts).through(reading));
+  }
+
+  private static ProvisionHistory history(
+      Act act,
+      Language language,
+      ProvisionId provision,
+      TextTags text,
+      Set<ActIdentifier> included) {
     var order = TheHistoryOfAnAct.orderOfTheAmendingActs(act);
     return switch (provision) {
       case ProvisionId.Occurrence occurrence ->
@@ -199,13 +227,14 @@ public record ProvisionOnADay(
               occurrence,
               act.places(text),
               text.tagsOf(occurrence.eId()),
+              included,
               order);
       case ProvisionId.Deleted deleted ->
           TheHistoryOfAnAct.historyOfADeletedProvision(
-              act.id(), language, deleted, act.places(text), text, order);
+              act.id(), language, deleted, act.places(text), text, included, order);
       case ProvisionId.Title title ->
           TheHistoryOfAnAct.historyOfTheTitle(
-              act.id(), language, title, act.amendments(), text.title(), order.reversed());
+              act.id(), language, title, act.amendments(), text.title(), included, order);
     };
   }
 

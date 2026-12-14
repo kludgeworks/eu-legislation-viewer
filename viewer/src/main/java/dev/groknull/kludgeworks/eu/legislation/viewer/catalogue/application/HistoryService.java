@@ -101,7 +101,7 @@ public class HistoryService implements Histories {
             Optional.ofNullable(texts.get(reading))
                 .filter(text -> text.has(provision))
                 .map(text ->
-                    ProvisionOnADay.of(overTime(act, language), reading, provision, text, day)));
+                    ProvisionOnADay.of(overTime(act, language), reading, provision, texts, day)));
   }
 
   @Override
