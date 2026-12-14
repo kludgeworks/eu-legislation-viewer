@@ -62,6 +62,15 @@ class OutlinesTest {
   }
 
   @Test
+  void anEmptyOccurrenceIsLiveOutsideAKeptDeletion() {
+    var outline = outline("05.51/02008R0692-20160101.xml");
+    var eId = "anx/anx_I/app_3/pnt_1/level_1";
+
+    assertThat(outline.eIds()).contains(eId);
+    assertThat(outline.live()).contains(eId);
+  }
+
+  @Test
   void doesNotListADeletedPointOrAttachmentThatTheTextKeeps() {
     assertThat(all(outline("06.02.1/02015R1998-20260322.xml").entries()))
         .extracting(Entry::eId)

@@ -5,16 +5,17 @@ Feature: Places
   of the annex. The viewer finds the place in the occurrences of a text, by their eIds. The changes
   are those to the English text. The texts are those that the converter has a sample of.
 
+  A live provision is a provision that is not a kept deletion and is not in a kept deletion.
+
   @revision-5
   Rule: a-place-is-the-occurrences-it-names · A place is the occurrences of the text that it names
     A place is the occurrence of the text that it names. A part of an occurrence that the text does
     not number, such as a subparagraph or a sentence, is in the occurrence that holds it. A range of
     points is each occurrence from the first point to the last.
 
-    A text can keep a deleted provision and have a live provision with the same number. A live
-    provision is a provision that is not a kept deletion and is not in one. The place of the
-    deletion or the repeal by the act that deleted the kept provision is the kept provision. The
-    place of each other change at that number is the live provision, also a change of that act.
+    A text can keep a deleted provision and have a live provision with the same number. The place
+    of the deletion or the repeal by the act that deleted the kept provision is the kept provision.
+    The place of each other change at that number is the live provision, also a change of that act.
 
     A place that finds no occurrence, or that finds more than one occurrence where it names one,
     finds none.
@@ -44,7 +45,7 @@ Feature: Places
       Given the act 752/1993 as Cellar has it
       And the viewer makes its texts where the converter has a sample
       Then the text of 1 July 2004 keeps article 10, deleted by 1526/1998
-      And the text of 1 July 2004 does not tag article 10 with 1526/1998
+      And the live article 10 in the text of 1 July 2004 has no tags of its own
       And in the text of 1 July 2004, the insertion of 1526/1998 at article 10 is article 10
       And in the text of 1 July 2004, the acts that changed article 10 are, newest first, 1526/1998
       And its only change by 1526/1998 is the insertion at article 10, from 1 September 1998
@@ -55,6 +56,12 @@ Feature: Places
       Then in the text of 1 July 2004, the deletion of 1526/1998 at article 10 is the deleted article 10
       And in the text of 1 July 2004, the acts that changed the deleted article 10 are, newest first, 1526/1998
       And its only change by 1526/1998 is the deletion at article 10, from 1 September 1998
+
+    Example: A paragraph in a kept deletion
+      Given the act 2018/2019 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 23 June 2025 keeps article 2, deleted by 2019/2072
+      And the text of 23 June 2025 has "art_2/unp_1" only in a kept deletion
 
     Example: A point that the text does not have at this time
       Given the act 2015/1998 as Cellar has it

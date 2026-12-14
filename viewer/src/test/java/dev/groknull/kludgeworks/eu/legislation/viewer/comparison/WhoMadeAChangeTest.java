@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedAc
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -64,7 +65,8 @@ class WhoMadeAChangeTest {
   @Test
   void anActThatATagNamesIsNotCheckedAgainstTheInsertionOfTheLiveProvision() {
     var cellar =
-        new WhoMadeAChange.NamedBy.Cellar(true, List.of(FIRST_INCLUDED.plusDays(1)), false, false);
+        new WhoMadeAChange.NamedBy.Cellar(
+            Role.ADDITION, true, List.of(FIRST_INCLUDED.plusDays(1)), false, false);
 
     assertThat(
             WhoMadeAChange.actChangesOnlyWhatTheLawHas(
@@ -102,7 +104,7 @@ class WhoMadeAChangeTest {
     var result =
         Attribution.amendmentsOf(
             amended,
-            difference(eId),
+            difference(eId, Kind.CHANGED),
             later,
             new Inclusions(
                 act.timeline(),
@@ -113,19 +115,63 @@ class WhoMadeAChangeTest {
                     List.of(inserter),
                     versions.get(3),
                     List.of(replacer))),
-            first(versions),
+            versions.getFirst(),
             versions.getLast());
 
     assertThat(result).containsExactly(insertion, replacement);
   }
 
-  private static Version first(List<Version> versions) {
-    return versions.getFirst();
+  @Test
+  void cellarNamesTheInsertionByTheActThatAlsoDeletedTheKeptProvision() {
+    var act = RecordedActs.act(new ActIdentifier("31993R0752"));
+    var amendingAct = new ActIdentifier("31998R1526");
+    var eId = "art_10";
+    var atTheNumber =
+        act.amendments().stream()
+            .filter(
+                each -> each.act().equals(amendingAct) && each.location().code().equals("AR 10"))
+            .toList();
+    assertThat(atTheNumber)
+        .extracting(Amendment::role)
+        .containsExactlyInAnyOrder(Role.ADDITION, Role.DELETION);
+    var amended = new Amended(Map.of(eId, atTheNumber), 0);
+    var later =
+        new TextTags(
+            List.of(eId, eId),
+            Set.of(eId),
+            Map.of(),
+            Map.of(amendingAct, Set.of(eId)),
+            Set.of(amendingAct),
+            Map.of(),
+            Map.of(),
+            Set.of());
+    var timeline = act.timeline();
+    var from = version(timeline.versions(), "01993R0752-19930401");
+    var firstIncluded = version(timeline.versions(), "01993R0752-19980901");
+    var to = version(timeline.versions(), "01993R0752-20040701");
+    var included = Inclusions.listed(timeline);
+    var difference = difference(eId, Kind.INSERTED);
+
+    var amendments = Attribution.amendmentsOf(amended, difference, later, included, from, to);
+
+    assertThat(amendments).extracting(Amendment::role).containsExactly(Role.ADDITION);
+    var attribution =
+        Attribution.of(
+            act, included, from, to, difference.kind(), List.of(), amendments, List.of());
+    assertThat(attribution.steps())
+        .containsExactly(
+            new Attribution.Step(
+                firstIncluded, List.of(amendingAct), Modification.INSERTED, Set.of()));
+  }
+
+  private static Version version(List<Version> versions, String celex) {
+    return versions.stream().filter(each -> each.celex().equals(celex)).findFirst().orElseThrow();
   }
 
   private static boolean rule(Kind kind, boolean atTheNumber, boolean deletedTheKeptProvision) {
     return WhoMadeAChange.actChangesOnlyWhatTheLawHas(
-        new WhoMadeAChange.NamedBy.Cellar(true, List.of(), atTheNumber, deletedTheKeptProvision),
+        new WhoMadeAChange.NamedBy.Cellar(
+            Role.DELETION, true, List.of(), atTheNumber, deletedTheKeptProvision),
         FIRST_INCLUDED,
         List.of(),
         kind);
@@ -136,10 +182,10 @@ class WhoMadeAChangeTest {
         act, new Location("AR 11c"), new Place("Article 11c"), role, null, null, Set.of());
   }
 
-  private static Difference difference(String eId) {
+  private static Difference difference(String eId, Kind kind) {
     return new Difference(
         eId,
-        Kind.CHANGED,
+        kind,
         new Sibling(eId, "article", ""),
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,

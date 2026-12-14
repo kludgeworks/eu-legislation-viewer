@@ -21,10 +21,10 @@ import java.util.Set;
  * RunningText#text(List)}), as the page prints them: with their quotation marks and formulas,
  * without the footnotes that they cite and without the words that an amendment deleted.
  *
- * <p>The outline also holds the eId of every container: an element that holds elements and is not a
- * block. These include the occurrences in kept deletions, so that a place that Cellar names at a
- * deleted provision finds it. The live set holds the eIds of containers that are not a kept
- * deletion and are not in one.
+ * <p>The outline also holds the eIds of elements outside blocks, including empty occurrences. These
+ * include the occurrences in kept deletions, so that a place that Cellar names at a deleted
+ * provision finds it. The live set holds the eIds of elements that are not a kept deletion and are
+ * not in one.
  *
  * <p>{@link OutlinesVersion} is the version of these rules, of the form of the {@link Outline} that
  * the store keeps, of the rules of {@link RunningText} and of the rules of {@code Tagging}, which
@@ -74,7 +74,7 @@ public final class Outlines {
       add(container, Integer.parseInt(rank));
     }
     for (var child : container.children()) {
-      if (!BLOCKS.contains(child.name()) && !child.children().isEmpty()) {
+      if (!BLOCKS.contains(child.name())) {
         walk(child, deleted || child.name().equals("deleted"));
       }
     }

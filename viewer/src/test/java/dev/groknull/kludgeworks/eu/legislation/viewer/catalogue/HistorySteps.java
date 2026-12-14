@@ -343,6 +343,22 @@ public class HistorySteps {
     assertThat(text(day).tagging(occurrence(day, place))).doesNotContain(act);
   }
 
+  @Then("the live {place} in the text of {day} has no tags of its own")
+  public void noOwnTags(Place place, LocalDate day) {
+    var eId = occurrence(day, place);
+    var tags = text(day);
+    assertThat(tags.live(eId)).isTrue();
+    assertThat(tags.tagging(eId)).isEmpty();
+  }
+
+  @Then("the text of {day} has {string} only in a kept deletion")
+  public void onlyInAKeptDeletion(LocalDate day, String eId) {
+    var tags = text(day);
+    assertThat(tags.eIds()).contains(eId);
+    assertThat(tags.keeps(eId)).isFalse();
+    assertThat(tags.live(eId)).isFalse();
+  }
+
   @Then("the text of {day} keeps {place}, deleted by {act}")
   public void keeps(LocalDate day, Place place, ActIdentifier act) {
     assertThat(text(day).deletedOccurrencesOf(act)).contains(occurrence(day, place));
