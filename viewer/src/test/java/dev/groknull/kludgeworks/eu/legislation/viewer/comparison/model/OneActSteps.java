@@ -3,22 +3,29 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Inclusion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,23 +37,92 @@ import org.jspecify.annotations.Nullable;
 public class OneActSteps {
   private final Comparing comparing;
 
-  private @Nullable Inclusion inclusion;
+  private @Nullable Act history;
+  private boolean samples;
+
+  @Given("the comparison history of {act}")
+  public void history(ActIdentifier act) {
+    history = RecordedActs.act(act);
+  }
+
+  @Given("the comparison uses the sample texts")
+  public void samples() {
+    samples = true;
+  }
+
+  @Then("the changes of {act} show between the texts of {day} and of {day}")
+  public void showsBetween(ActIdentifier selected, LocalDate earlier, LocalDate later) {
+    var pair = historyOf(selected).orElseThrow();
+    assertThat(Objects.requireNonNull(pair.earlier()).date()).isEqualTo(earlier);
+    assertThat(pair.later().date()).isEqualTo(later);
+  }
+
+  @Then("the changes of {act} show between the act as adopted and the text of {day}")
+  public void showsFromAdopted(ActIdentifier selected, LocalDate later) {
+    var pair = historyOf(selected).orElseThrow();
+    assertThat(Objects.requireNonNull(pair.earlier()).kind()).isEqualTo(Version.Kind.ORIGINAL);
+    assertThat(pair.later().date()).isEqualTo(later);
+  }
+
+  @Then("the first text of {act} is the text of {day}")
+  public void firstText(ActIdentifier selected, LocalDate first) {
+    var act = Objects.requireNonNull(history);
+    var included = included(act);
+    assertThat(
+            ActOverTime.firstTextOf(act, selected, included, included.timeline().versions())
+                .orElseThrow()
+                .first()
+                .date())
+        .isEqualTo(first);
+  }
+
+  @Then("no texts show the changes of {act}")
+  public void noTexts(ActIdentifier selected) {
+    assertThat(historyOf(selected)).isEmpty();
+  }
+
+  @Then("the act as adopted has only the text of {day}")
+  public void adopted(LocalDate original) {
+    var pair = historyOf(Objects.requireNonNull(history).id()).orElseThrow();
+    assertThat(pair.earlier()).isNull();
+    assertThat(pair.later().date()).isEqualTo(original);
+  }
+
+  private Inclusions included(Act act) {
+    var timeline = act.timeline().in(Language.ENG).orElseThrow();
+    var tags =
+        timeline.versions().stream()
+            .filter(version -> samples && Comparing.hasText(version))
+            .collect(
+                Collectors.toMap(
+                    Function.identity(), version -> Comparing.tags(Comparing.text(version))));
+    return act.inclusions(Language.ENG, tags);
+  }
+
+  private Optional<AmendmentTexts> historyOf(ActIdentifier selected) {
+    var act = Objects.requireNonNull(history);
+    var included = included(act);
+    var versions = included.timeline().versions();
+    return ActOverTime.firstTextOf(act, selected, included, versions)
+        .map(start ->
+            AmendmentTexts.of(
+                start,
+                versions.stream()
+                    .filter(version ->
+                        samples
+                            && !version.date().isBefore(start.first().date())
+                            && Comparing.hasText(version))
+                    .toList(),
+                (from, to) ->
+                    attributed(act, included, from, to).stream()
+                        .anyMatch(each -> each.made().attribution().acts().contains(selected))));
+  }
+
   private List<Attributed> unnamed = List.of();
   private List<Difference> changes = List.of();
 
   public OneActSteps(Comparing comparing) {
     this.comparing = comparing;
-  }
-
-  @When("the reader limits the comparison to {act}")
-  public void limitedTo(ActIdentifier act) {
-    inclusion = inclusion(act);
-  }
-
-  @Then("its changes are those from the text of {day} to the text of {day}")
-  public void itsChanges(LocalDate before, LocalDate first) {
-    var found = Objects.requireNonNull(inclusion, "no act given");
-    assertThat(List.of(found.before().date(), found.first().date())).containsExactly(before, first);
   }
 
   @When("the reader asks which acts made the differences that the data names no act for")
@@ -75,8 +151,8 @@ public class OneActSteps {
   @When("the reader asks for the changes of {act} at {place}")
   public void changesAt(ActIdentifier act, Place place) {
     var found = inclusion(act);
-    var attributed = attributed(found.before(), found.first());
-    var later = Occurrences.of(Comparing.text(found.first()));
+    var attributed = attributed(Objects.requireNonNull(found.earlier()), found.later());
+    var later = Occurrences.of(Comparing.text(found.later()));
     var at =
         PlaceWords.location(place)
             .in(List.copyOf(later.byEId().keySet()))
@@ -127,32 +203,38 @@ public class OneActSteps {
   }
 
   /** Returns the texts of the changes of {@code act} in the comparison. */
-  private Inclusion inclusion(ActIdentifier act) {
-    return TheChangesOfOneAct.oneActIsOneStep(
-            comparing.act().timeline(),
-            Inclusions.listed(comparing.act().timeline()),
-            comparing.from(),
-            comparing.to(),
-            act)
+  private AmendmentTexts inclusion(ActIdentifier act) {
+    var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
+    return ActOverTime.firstTextOf(
+            comparing.act(),
+            act,
+            Inclusions.listed(timeline),
+            timeline.versions().stream()
+                .filter(version -> !version.date().isAfter(comparing.to().date()))
+                .toList())
+        .map(start -> AmendmentTexts.of(start, List.of(), (from, to) -> false))
         .orElseThrow(() -> new AssertionError("No text includes " + act.cited()));
   }
 
   /** Returns each difference between the texts of {@code from} and {@code to}, with who made it. */
   private List<Attributed> attributed(Version from, Version to) {
+    var act = comparing.act();
+    return attributed(act, Inclusions.listed(act.timeline()), from, to);
+  }
+
+  private static List<Attributed> attributed(
+      Act act, Inclusions included, Version from, Version to) {
     var earlier = Comparing.text(from);
     var later = Comparing.text(to);
     var amended =
-        comparing
-            .act()
-            .amended(from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
-    var included = Inclusions.listed(comparing.act().timeline());
+        act.amended(from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
     return Differ.differences(earlier, later).differences().stream()
         .map(difference ->
             new Attributed(
                 difference,
                 Attributed.Made.by(
                     Attribution.of(
-                        comparing.act(),
+                        act,
                         included,
                         from,
                         to,

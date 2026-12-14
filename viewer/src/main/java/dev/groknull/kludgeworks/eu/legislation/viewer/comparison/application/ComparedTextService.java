@@ -3,15 +3,19 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
@@ -70,7 +74,12 @@ public class ComparedTextService implements ComparedTexts {
   @Override
   public Optional<Ends> ends(
       Eli eli, Language language, LocalDate from, LocalDate to, @Nullable String only) {
-    return acts.find(eli).flatMap(act -> ends(act, language, from, to, only));
+    return acts.find(eli)
+        .flatMap(act -> {
+          var preparation = texts.preparation(act, language);
+          return ends(
+              act, language, from, to, only, preparation, only == null ? null : resolver(act));
+        });
   }
 
   @Override
@@ -82,7 +91,23 @@ public class ComparedTextService implements ComparedTexts {
   private Optional<Ends> ends(
       Act act, Language language, LocalDate from, LocalDate to, @Nullable String only) {
     var preparation = texts.preparation(act, language);
-    return Ends.of(act, language, from, to, only, preparation, texts.tags(preparation));
+    return ends(act, language, from, to, only, preparation, null);
+  }
+
+  private Optional<Ends> ends(
+      Act act,
+      Language language,
+      LocalDate from,
+      LocalDate to,
+      @Nullable String only,
+      Preparation preparation,
+      Ends.@Nullable ResolveAmendmentTexts resolve) {
+    return Ends.of(act, language, from, to, only, preparation, texts.tags(preparation), resolve);
+  }
+
+  private Ends.ResolveAmendmentTexts resolver(Act act) {
+    return (versions, selected, start, through) ->
+        amendmentTexts(act, versions, selected, start, through);
   }
 
   @Override
@@ -114,18 +139,34 @@ public class ComparedTextService implements ComparedTexts {
 
   @Override
   public Ends prepared(Ends ends) {
-    var versions = ends.versions();
-    return new Ends(
-        ends.act(),
-        new Versions(
-            versions.language(),
-            versions.timeline(),
-            texts.prepare(ends.act(), versions.language()),
-            versions.included()),
-        ends.from(),
-        ends.to(),
-        ends.only(),
-        ends.inclusion());
+    var act = ends.act();
+    var language = ends.language();
+    var preparation = texts.prepare(act, language);
+    return ends(
+            act,
+            language,
+            ends.from().date(),
+            ends.to().date(),
+            ends.only() == null ? null : ends.only().celex(),
+            preparation,
+            resolver(act))
+        .orElse(ends);
+  }
+
+  @Override
+  public AmendmentTexts amendmentTexts(
+      Act act, Versions versions, ActIdentifier selected, AmendmentStart start, Version through) {
+    var built =
+        selected.equals(act.id())
+            ? List.<Version>of()
+            : AmendmentTexts.builtFrom(versions, start.first(), through);
+    return AmendmentTexts.of(
+        start,
+        built,
+        (from, to) ->
+            attributions.of(act, versions, from, to, null).stream()
+                .flatMap(comparison -> comparison.each().stream())
+                .anyMatch(each -> each.made().attribution().acts().contains(selected)));
   }
 
   @Override

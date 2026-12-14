@@ -5,6 +5,8 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.Frag
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.FragmentFixtures.queued;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -129,6 +131,24 @@ class DifferenceControllerTests {
     assertThat(result).hasStatusOk();
     assertThat(Jsoup.parse(result.getResponse().getContentAsString()).select("p.hint").text())
         .isEqualTo("The text before this act and the text with it have the same wording here.");
+  }
+
+  @Test
+  void answersAnAmendingActWordingRequestWithTheLastTextOfItsChanges() {
+    when(texts.preparation(any(), any())).thenAnswer(asked -> built(asked.getArgument(1)));
+    var timeline = OneActCellar.ACT.timeline().versions();
+    var first = timeline.get(3);
+    var later = timeline.get(4);
+    when(attributions.of(eq(OneActCellar.ACT), any(), eq(first), eq(later), isNull()))
+        .thenAnswer(
+            asked -> FragmentFixtures.changedBy2026_449(asked.getArgument(1), first, later));
+    var url = ACT + "eng/compare/place?from=2021-12-31&to=2026-03-22&act=32026R0449&eId=art_1";
+    var etag = "W/\"2026.11.5-9-2-" + DifferVersion.value() + "\"";
+
+    var result = mvc.get().uri(url).header(HttpHeaders.IF_NONE_MATCH, etag).exchange();
+
+    assertThat(result).hasStatus(HttpStatus.NOT_MODIFIED);
+    verify(comparisons, never()).between(any(), any());
   }
 
   @Test

@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+/** No sample text shows the first case, in which other acts change the text in between. */
+class AmendmentTextsTest {
+  private static final ActIdentifier SELECTED = new ActIdentifier("32021R0255");
+  private static final Version EARLIER = version("2020-07-02");
+  private static final Version FIRST = version("2021-03-15", SELECTED);
+  private static final Version JULY = version("2021-07-01");
+  private static final Version DECEMBER = version("2021-12-31", new ActIdentifier("32019R0103"));
+  private static final Version MARCH = version("2022-03-01");
+
+  @Test
+  void findsTheLastChangeAcrossChangesOfOtherActs() {
+    var withChanges = Set.of(FIRST, JULY, MARCH);
+    assertThat(
+            AmendmentTexts.of(
+                new AmendmentStart(EARLIER, FIRST),
+                List.of(EARLIER, FIRST, JULY, DECEMBER, MARCH),
+                (from, to) -> withChanges.contains(to)))
+        .isEqualTo(new AmendmentTexts(EARLIER, MARCH));
+  }
+
+  @Test
+  void usesTheFirstTextWhenNoLaterTextHasAChangeOfTheAct() {
+    assertThat(
+            AmendmentTexts.of(
+                new AmendmentStart(EARLIER, FIRST),
+                List.of(FIRST, JULY, DECEMBER, MARCH),
+                (from, to) -> false))
+        .isEqualTo(new AmendmentTexts(EARLIER, FIRST));
+  }
+
+  private static Version version(String date, ActIdentifier... includes) {
+    return new Version(
+        Version.Kind.CONSOLIDATED,
+        LocalDate.parse(date),
+        "02015R1998-" + date.replace("-", ""),
+        false,
+        List.of(includes),
+        Set.of(),
+        Map.of());
+  }
+}

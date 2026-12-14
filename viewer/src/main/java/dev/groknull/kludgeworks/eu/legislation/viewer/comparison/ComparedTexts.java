@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -52,9 +55,14 @@ public interface ComparedTexts {
 
   /**
    * Starts the preparation of the act of {@code ends} in their language, if it does not run, and
-   * returns the ends with the preparation as it is now.
+   * returns the ends with the preparation as it is now. If the comparison is limited to one act and
+   * the texts are settled, it finds the first and later texts of that act.
    */
   Ends prepared(Ends ends);
+
+  /** Returns the two texts of the selected act through the last possible text. */
+  AmendmentTexts amendmentTexts(
+      Act act, Versions versions, ActIdentifier selected, AmendmentStart start, Version through);
 
   /**
    * Returns the comparison of the two texts, each difference with who made it ({@link

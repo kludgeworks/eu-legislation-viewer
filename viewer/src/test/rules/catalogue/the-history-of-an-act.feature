@@ -9,6 +9,8 @@ Feature: The history of an act
   These rules read the versions and the amendments that Cellar gives, and the tags of the texts that
   the viewer makes.
 
+  The first text of an amending act is the first text that includes it.
+
   @revision-2
   Rule: the-amending-acts-of-an-act · The amending acts of an act
     They are the acts that its versions in the language integrate, and the acts that Cellar
@@ -129,51 +131,22 @@ Feature: The history of an act
       Then the corrigenda of 2017/815 in English are none
       But the corrigenda of 2017/815 in German are Corrigendum 1 to 2017/815
 
-  Rule: the-texts-of-an-amending-act · The texts that show the changes of an amending act
-    Each text that includes the act shows changes of the act, together with the text before it. An
-    act with parts that apply from different days has more than one such text. From each of these
-    texts, the page of the act shows only the differences that the act made.
-
-    Example: An act with one text
-      Given the act 2018/1862 as Cellar has it
-      Then 1 texts show changes of 2022/1190
-      And the changes of 2022/1190 show between the texts of 3 August 2021 and of 1 August 2022
-
-    Example: An act with two texts
-      Given the act 2015/1998 as Cellar has it
-      Then 2 texts show changes of 2026/449
-      And the changes of 2026/449 show between the texts of 1 January 2026 and of 22 March 2026
-      And the changes of 2026/449 show between the texts of 22 March 2026 and of 1 October 2026
-
-    Example: An act with three texts, and other acts between them
-      Given the act 2015/1998 as Cellar has it
-      Then 3 texts show changes of 2021/255
-      And the changes of 2021/255 show between the texts of 2 July 2020 and of 15 March 2021
-      And the changes of 2021/255 show between the texts of 15 March 2021 and of 1 July 2021
-      And the changes of 2021/255 show between the texts of 31 December 2021 and of 1 March 2022
-
-    Example: Two acts that one version first includes
-      Given the act 2015/1998 as Cellar has it
-      Then the changes of 2019/413 show between the texts of 2 July 2020 and of 15 March 2021
-
-    Example: An act that no version includes
-      Given the act 2018/1862 as Cellar has it
-      Then no texts show the changes of 2021/1133
-
+  @revision-2
   Rule: the-occurrences-of-a-change · The occurrences of a change
-    The occurrences of a change are those of the later text, if it has the place itself. If none of
-    the two texts has the place itself, they are the occurrences that the place is in.
+    The occurrences of a change are those of the first text of its amending act, if that text has
+    the place itself. If that text and the text before it do not have the place itself, they are the
+    occurrences that the place is in.
 
-    Example: The later text has the place
+    Example: The first text of the act has the place
       Given the act 2018/1862 as Cellar has it
       And the viewer makes its texts where the converter has a sample
-      Then the occurrences of the change of 2022/1190 at article 79 paragraph 7 are article 79 paragraph 7 of the later text
+      Then the occurrences of the change of 2022/1190 at article 79 paragraph 7 are article 79 paragraph 7 of the first text of 2022/1190
 
-    Example: None of the two texts has the place itself
+    Example: The two texts do not have the place itself
       Given the act 767/2008 as Cellar has it
       And the viewer makes its texts where the converter has a sample
-      Then the changes of 810/2009 show between the texts of 2 September 2008 and of 5 April 2010
-      And the occurrences of the change of 810/2009 at article 9.4 are article 9 point 4 of the later text
+      Then the first text of 810/2009 is the text of 5 April 2010
+      And the occurrences of the change of 810/2009 at article 9.4 are article 9 point 4 of the first text of 810/2009
 
   Rule: the-other-acts-of-its-version · A change that one of two acts made
     The text tags most changes with the act that made them. If the first version with an act

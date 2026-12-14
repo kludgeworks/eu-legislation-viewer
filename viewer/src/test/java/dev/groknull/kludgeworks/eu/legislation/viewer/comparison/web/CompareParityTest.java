@@ -255,7 +255,8 @@ class CompareParityTest {
                           new LinkedHashMap<>(),
                           List.of(),
                           0),
-                      Map.of())
+                      Map.of(),
+                      null)
                   .orElseThrow(),
               new Attributions.Compared(
                   new Comparison(new TextId(1), new TextId(2), List.of(), List.of(), null),

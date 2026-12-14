@@ -165,13 +165,25 @@ public record ActOverTime(
         act.amendments(), amending, language, latest.eIds(), places, holders);
   }
 
-  /**
-   * Returns the texts of {@code amending} in {@code language} ({@link
-   * TheHistoryOfAnAct#textsOfAnAmendingAct}), from what {@code act} holds.
-   */
-  public static List<TheHistoryOfAnAct.Step> textsOf(
-      Act act, ActIdentifier amending, Language language) {
-    return TheHistoryOfAnAct.textsOfAnAmendingAct(amending, act.versions(language));
+  /** The first text that includes an act, and the version that precedes it, if any. */
+  public record AmendmentStart(@Nullable Version earlier, Version first) {}
+
+  /** Returns the first text that includes the act, or the original text for the act as adopted. */
+  public static Optional<AmendmentStart> firstTextOf(
+      Act act, ActIdentifier selected, Inclusions included, List<Version> versions) {
+    if (selected.equals(act.id())) {
+      return versions.stream()
+          .filter(version -> version.kind() == Version.Kind.ORIGINAL)
+          .findFirst()
+          .map(original -> new AmendmentStart(null, original));
+    }
+    for (int i = 0; i < versions.size(); i++) {
+      var version = versions.get(i);
+      if (included.includes(version, selected)) {
+        return Optional.of(new AmendmentStart(i == 0 ? null : versions.get(i - 1), version));
+      }
+    }
+    return Optional.empty();
   }
 
   /** Works out {@code amending}, an act that amends {@code act}, for each day. */
