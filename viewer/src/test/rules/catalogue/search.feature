@@ -1,79 +1,222 @@
 # SPDX-License-Identifier: MIT
 Feature: Search
-  Which act a citation that a reader types in the search names. A citation has the year and the
-  number of an act. The year or the number can be first. It can also name the type of act. If the
-  citation names one act, the search goes to that act. If not, the reader gets the list that the
-  search finds.
+  A citation has the year and the number of an act. The year or the number can come first.
+  A slash separates the two numbers. A citation can also name the type of act.
 
-  Rule: a-citation-goes-to-one-act · A citation goes to an act only if it names one act
-    A citation can name the acts that have its two numbers as their year and number, in the one
-    order or the other. Of these acts, the citation names only the acts of its type and its
-    subtype, if the reader typed them:
-    - the type: Regulation, Directive or Decision
-    - the subtype: Implementing or Delegated
+  # Reason: the CELEX number gives the year and the number of an act, but not how the Official
+  # Journal writes them. The limits come from the English titles of the 171 957 regulations,
+  # directives and decisions of the catalogue. All the regulations of 1998 have "No", the number
+  # and the year of two digits, and all the regulations of 1999 have the year of four digits.
+  # The limit is the year of the number, not the date of the act: Decision 1999/1/EC is of
+  # 14 December 1998. From 2015, the acts have one numbering, also the acts of 2015 that are of
+  # 2014.
+  Rule: the-number-as-written · How the Official Journal writes the number of an act
+    The Official Journal writes an act's number with the year and the number. The form changes
+    with the type of act and the year of its number.
+    - An act of 2015 or later: the year of four digits, then the number.
+    - A regulation from 1999 to 2014: "No", the number, then the year of four digits.
+    - A regulation until 1998: "No", the number, then the year of two digits.
+    - A directive or a decision from 1999 to 2014: the year of four digits, then the number.
+    - A directive or a decision until 1998: the year of two digits, then the number.
+    - A decision until 2014 can have "Decision No" before its number in the title. This decision
+      uses the form for a regulation of the same year.
 
-    If the citation names only one act, the search goes to that act. If it names two or more acts,
-    or none, the search does not guess: the reader gets the list.
+    Example: An act from 2015
+      Then the Official Journal writes the numbers of these acts:
+        | act        | title                                                                     | number    |
+        | 32015R0001 | Commission Delegated Regulation (EU) 2015/1 of 30 September 2014         | 2015/1    |
+        | 32015R1998 | Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015     | 2015/1998 |
+        | 32016L0680 | Directive (EU) 2016/680 of the European Parliament and of the Council    | 2016/680  |
+
+    Example: A regulation from 1999 to 2014
+      Then the Official Journal writes the numbers of these acts:
+        | act        | title                                                                     | number       |
+        | 31999R0001 | Commission Regulation (EC) No 1/1999 of 5 January 1999                    | No 1/1999    |
+        | 32010R0185 | Commission Regulation (EU) No 185/2010 of 4 March 2010                    | No 185/2010  |
+        | 32014R1384 | Regulation (EU) No 1384/2014 of the European Parliament and of the Council | No 1384/2014 |
+
+    Example: A regulation until 1998
+      Then the Official Journal writes the numbers of these acts:
+        | act        | title                                                     | number      |
+        | 31998R2531 | Council Regulation (EC) No 2531/98 of 23 November 1998    | No 2531/98  |
+        | 31998R2852 | Commission Regulation (EC) No 2852/98 of 30 December 1998 | No 2852/98  |
+        | 31998R2015 | Commission Regulation (EC) No 2015/98 of 22 September 1998 | No 2015/98 |
+
+    Example: A directive or a decision from 1999 to 2014
+      Then the Official Journal writes the numbers of these acts:
+        | act        | title                                                       | number   |
+        | 31999L0001 | Commission Directive 1999/1/EC of 21 January 1999           | 1999/1   |
+        | 31999D0001 | 1999/1/EC: Commission Decision of 14 December 1998          | 1999/1   |
+        | 32010D0185 | 2010/185/CFSP: Political and Security Committee Decision Atalanta/2/2010 | 2010/185 |
+        | 32014L0001 | Commission Delegated Directive 2014/1/EU of 18 October 2013 | 2014/1   |
+
+    Example: A directive or a decision until 1998
+      Then the Official Journal writes the numbers of these acts:
+        | act        | title                                                    | number |
+        | 31995L0046 | Directive 95/46/EC of the European Parliament and of the Council | 95/46 |
+        | 31998L0001 | Commission Directive 98/1/EC of 8 January 1998           | 98/1   |
+        | 31998D0001 | 98/1/EC, Euratom: Council Decision of 18 December 1997   | 98/1   |
+
+    Example: A decision with "Decision No" in its title
+      Then the Official Journal writes the numbers of these acts:
+        | act        | title                                                                       | number       |
+        | 32013D1082 | Decision No 1082/2013/EU of the European Parliament and of the Council       | No 1082/2013 |
+        | 31996D1692 | Decision No 1692/96/EC of the European Parliament and of the Council         | No 1692/96   |
+
+  @revision-3
+  Rule: a-citation-goes-to-one-act · The search goes to the first act that the citation names
+    A citation names acts with its year and number. The year or the number can come first.
+    If the reader types a type or subtype, only acts of that type or subtype qualify.
+    The types are Regulation, Directive and Decision. The subtypes are Implementing and Delegated.
+
+    Acts with the number as typed come before the other acts. The number as typed agrees with
+    these items:
+    - the order and the digits of the two numbers in the Official Journal
+    - the word "No", if the reader types it
+    - the designation in the title, for example "(EC)", if the reader types it
+    - the suffix in the title, for example "/CFSP", if the reader types it
+
+    Each group has the order of its CELEX numbers. If the citation names one or more acts, the
+    search goes to the first act.
 
     Example: The year and the number in the other order
       Given these acts have the year and the number of the citation:
-        | act      | type |
-        | 2016/679 | REG  |
+        | act      | type | title                                                                 |
+        | 2016/679 | REG  | Regulation (EU) 2016/679 of the European Parliament and of the Council |
       When the reader types "679/2016"
       Then the search goes to 2016/679
 
-    Example: Two acts with the same year and number
+    Example: The number as written tells two acts apart
       Given these acts have the year and the number of the citation:
-        | act               | type |
-        | 185/2010          | REG  |
-        | Decision 2010/185 | DEC  |
+        | act               | type | title                                                                    |
+        | 185/2010          | REG  | Commission Regulation (EU) No 185/2010 of 4 March 2010                   |
+        | Decision 2010/185 | DEC  | 2010/185/CFSP: Political and Security Committee Decision Atalanta/2/2010 |
       When the reader types "185/2010"
-      Then the reader gets the list
+      Then the citation names 185/2010 first, then Decision 2010/185
+
+    Example: The number of a decision as written
+      Given these acts have the year and the number of the citation:
+        | act               | type | title                                                                    |
+        | 185/2010          | REG  | Commission Regulation (EU) No 185/2010 of 4 March 2010                   |
+        | Decision 2010/185 | DEC  | 2010/185/CFSP: Political and Security Committee Decision Atalanta/2/2010 |
+      When the reader types "2010/185"
+      Then the citation names Decision 2010/185 first, then 185/2010
 
     Example: The type of act tells the two acts apart
       Given these acts have the year and the number of the citation:
-        | act               | type |
-        | 185/2010          | REG  |
-        | Decision 2010/185 | DEC  |
+        | act               | type | title                                                                    |
+        | 185/2010          | REG  | Commission Regulation (EU) No 185/2010 of 4 March 2010                   |
+        | Decision 2010/185 | DEC  | 2010/185/CFSP: Political and Security Committee Decision Atalanta/2/2010 |
       When the reader types "Decision 2010/185/EU"
       Then the search goes to Decision 2010/185
 
+    Example: Two acts have the number as written
+      Given these acts have the year and the number of the citation:
+        | act        | type    | title                                                      |
+        | 32015R0098 | REG_DEL | Commission Delegated Regulation (EU) 2015/98 of 18 November 2014 |
+        | 31998R2015 | REG     | Commission Regulation (EC) No 2015/98 of 22 September 1998 |
+      When the reader types "2015/98"
+      Then the citation names 31998R2015 first, then 32015R0098
+
+    Example: "No" tells the two acts apart
+      Given these acts have the year and the number of the citation:
+        | act        | type    | title                                                      |
+        | 31998R2015 | REG     | Commission Regulation (EC) No 2015/98 of 22 September 1998 |
+        | 32015R0098 | REG_DEL | Commission Delegated Regulation (EU) 2015/98 of 18 November 2014 |
+      When the reader types "Regulation (EC) No 2015/98"
+      Then the citation names 31998R2015 first, then 32015R0098
+
+    Example: The designation tells the two acts apart
+      Given these acts have the year and the number of the citation:
+        | act        | type    | title                                                      |
+        | 31998R2015 | REG     | Commission Regulation (EC) No 2015/98 of 22 September 1998 |
+        | 32015R0098 | REG_DEL | Commission Delegated Regulation (EU) 2015/98 of 18 November 2014 |
+      When the reader types "Regulation (EU) 2015/98"
+      Then the citation names 32015R0098 first, then 31998R2015
+
+    Example: The number of an act from 2015 as written
+      Given these acts have the year and the number of the citation:
+        | act        | type     | title                                                                 |
+        | 31998R2015 | REG      | Commission Regulation (EC) No 2015/98 of 22 September 1998            |
+        | 32015R1998 | REG_IMPL | Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015 |
+      When the reader types "2015/1998"
+      Then the citation names 2015/1998 first, then 31998R2015
+
+    Example: A year of two digits as written
+      Given these acts have the year and the number of the citation:
+        | act        | type | title                                                  |
+        | 31998R2531 | REG  | Council Regulation (EC) No 2531/98 of 23 November 1998 |
+      When the reader types "Regulation (EC) No 2531/98"
+      Then the search goes to 31998R2531
+
+    Example: No act has the number as written
+      Given these acts have the year and the number of the citation:
+        | act        | type | title                                                  |
+        | 31998R2531 | REG  | Council Regulation (EC) No 2531/98 of 23 November 1998 |
+      When the reader types "2531/1998"
+      Then the search goes to 31998R2531
+
+    Example: A decision and a directive have the number as written
+      Given these acts have the year and the number of the citation:
+        | act        | type          | title                                                            |
+        | 31995D0046 | DEC_ENTSCHEID | 95/46/EC: Commission Decision of 22 February 1995                |
+        | 31995L0046 | DIR           | Directive 95/46/EC of the European Parliament and of the Council |
+        | 31995R0046 | REG           | COMMISSION REGULATION (EC) No 46/95 of 12 January 1995           |
+      When the reader types "95/46/EC"
+      Then the citation names 31995D0046 first, then 31995L0046 and 31995R0046
+
+    Example: The type of act tells the directive apart
+      Given these acts have the year and the number of the citation:
+        | act        | type          | title                                                            |
+        | 31995D0046 | DEC_ENTSCHEID | 95/46/EC: Commission Decision of 22 February 1995                |
+        | 31995L0046 | DIR           | Directive 95/46/EC of the European Parliament and of the Council |
+        | 31995R0046 | REG           | COMMISSION REGULATION (EC) No 46/95 of 12 January 1995           |
+      When the reader types "Directive 95/46/EC"
+      Then the search goes to 31995L0046
+
     Example: An implementing regulation
       Given these acts have the year and the number of the citation:
-        | act       | type     |
-        | 2015/1998 | REG_IMPL |
+        | act       | type     | title                                                                |
+        | 2015/1998 | REG_IMPL | Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015 |
       When the reader types "Implementing Regulation (EU) 2015/1998"
       Then the search goes to 2015/1998
 
     Example: A delegated regulation
       Given these acts have the year and the number of the citation:
-        | act      | type    |
-        | 2019/945 | REG_DEL |
+        | act      | type    | title                                                            |
+        | 2019/945 | REG_DEL | Commission Delegated Regulation (EU) 2019/945 of 12 March 2019   |
       When the reader types "Delegated Regulation (EU) 2019/945"
       Then the search goes to 2019/945
 
     Example: A subtype that the act does not have
       Given these acts have the year and the number of the citation:
-        | act      | type |
-        | 2016/679 | REG  |
+        | act      | type | title                                                                 |
+        | 2016/679 | REG  | Regulation (EU) 2016/679 of the European Parliament and of the Council |
       When the reader types "Implementing Regulation 2016/679"
-      Then the reader gets the list
+      Then the citation names no act
 
+  @revision-2
   Rule: a-year-of-two-digits · A year of two digits is before 2000
-    An act from before 2000 can cite its year with two digits, as Directive 95/46/EC does. The first
-    number is the year 19xx if these conditions are correct:
-    - The citation names the type of act.
-    - The first number has two digits, and the second number has fewer than four digits.
-    - The first number is 50 or more.
+    A number in a citation can be the year of the act:
+    - A number of four digits is the year.
+    - A number of two digits is a year from 1900 to 1999.
+    - A number of one digit or of three digits is no year.
+
+    Example: A regulation from 1998
+      When the reader types "2531/98"
+      Then the number "98" can be the year 1998
+      And the number "2531" can be the year 2531
+
+    Example: A regulation from 2010
+      When the reader types "185/2010"
+      Then the number "2010" can be the year 2010
+      But the number "185" can be no year
 
     Example: A directive from 1995
       When the reader types "Directive 95/46/EC"
-      Then its numbers are 1995 and 46
+      Then the number "95" can be the year 1995
+      And the number "46" can be the year 1946
 
-    Example: Without the type of act, the year stays as the reader typed it
-      When the reader types "95/46/EC"
-      Then its numbers are 95 and 46
-
-    Example: Words that are no citation
-      When the reader types "GDPR"
-      Then it is no citation
+    Example: A number of one digit
+      When the reader types "2015/1"
+      Then the number "1" can be no year

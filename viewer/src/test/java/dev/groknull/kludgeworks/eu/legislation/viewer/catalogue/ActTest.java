@@ -48,7 +48,7 @@ class ActTest {
                   "Council Directive 2010/18/EU of 8 March 2010 implementing the revised Framework"
                       + " Agreement on parental leave"),
               EURATOM,
-              published("Council Regulation (Euratom) No 1/1993 of 4 January 1993 on a test"),
+              published("Council Regulation (Euratom) No 1/93 of 4 January 1993 on a test"),
               RECENT,
               published("Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015")));
 
@@ -60,7 +60,7 @@ class ActTest {
   void citesAnOlderActWithItsKindFromItsTitle() {
     assertThat(ACT.cited(SUPPLEMENT)).isEqualTo("Reg. (EC) 272/2009");
     assertThat(ACT.cited(DIRECTIVE)).isEqualTo("Dir. 2010/18/EU");
-    assertThat(ACT.cited(EURATOM)).isEqualTo("Reg. (Euratom) 1/1993");
+    assertThat(ACT.cited(EURATOM)).isEqualTo("Reg. (Euratom) 1/93");
   }
 
   @Test
