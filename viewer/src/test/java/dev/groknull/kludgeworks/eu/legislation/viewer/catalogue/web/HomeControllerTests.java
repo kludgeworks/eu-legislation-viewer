@@ -3,12 +3,20 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citation;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Search;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.NamedActService;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.jsoup.Jsoup;
@@ -87,6 +95,37 @@ class HomeControllerTests {
         .headers()
         .hasValue(HttpHeaders.LOCATION, READ);
     assertThat(mvc.get().uri("/?q=2015/1998&type=directive")).hasStatusOk();
+  }
+
+  @Test
+  void goesToTheFirstActNamedByAnAmbiguousNumber() {
+    var old = new ActIdentifier("31998R2015");
+    var delegated = new ActIdentifier("32015R0098");
+    var oldTitle = "Commission Regulation (EC) No 2015/98 of 22 September 1998";
+    var delegatedTitle = "Commission Delegated Regulation (EU) 2015/98 of 18 November 2014";
+    var candidates =
+        List.of(
+            new Citation.Candidate(
+                delegated,
+                new ResourceType("REG_DEL"),
+                delegatedTitle,
+                Search.theNumberAsWritten(delegated, delegatedTitle).orElseThrow()),
+            new Citation.Candidate(
+                old,
+                new ResourceType("REG"),
+                oldTitle,
+                Search.theNumberAsWritten(old, oldTitle).orElseThrow()));
+    var ordered = Search.aCitationGoesToOneAct(Citation.read("2015/98").orElseThrow(), candidates);
+    when(search.identified("2015/98")).thenReturn(ordered.stream().findFirst());
+    var act = mock(Act.class);
+    when(act.id()).thenReturn(old);
+    when(act.eli()).thenReturn(new Eli("reg/1998/2015"));
+    when(acts.catalogued(old)).thenReturn(Optional.of(act));
+
+    assertThat(mvc.get().uri("/?q=2015/98"))
+        .hasStatus(HttpStatus.SEE_OTHER)
+        .headers()
+        .hasValue(HttpHeaders.LOCATION, "/eli/reg/1998/2015/eng");
   }
 
   @Test
