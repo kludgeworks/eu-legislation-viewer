@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrenc
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -149,7 +150,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     var carried =
         earlierHolder != null
             && laterHolder != null
-            && firstParagraph(earlierHolder, laterHolder) == occurrence;
+            && Objects.equals(firstParagraph(earlierHolder, laterHolder), occurrence);
     var wrapper =
         carried || ((!ownWords || onlyRepeatedHeading) && holdsMovedOccurrence(occurrence));
     if (WhatCountsAsADifference.oneDifferenceForEachOccurrence(false, true, false, wrapper)

@@ -358,7 +358,7 @@ final class Pairing {
     var earlier = numberedHolder(before, was);
     var later = numberedHolder(after, is);
     while (earlier != null && later != null) {
-      if (is(earlier) == later) {
+      if (Objects.equals(is(earlier), later)) {
         return true;
       }
       var number = num(earlier);
@@ -371,11 +371,24 @@ final class Pairing {
       earlier = numberedHolder(before, earlier);
       later = numberedHolder(after, later);
     }
-    return earlier == later;
+    return earlier == null && later == null;
   }
 
   private static boolean dotted(String label) {
-    return label.matches("[0-9]+(?:[.][0-9]+)+");
+    boolean dot = false;
+    boolean digit = false;
+    for (int i = 0; i < label.length(); i++) {
+      char c = label.charAt(i);
+      if (c >= '0' && c <= '9') {
+        digit = true;
+      } else if (c == '.' && digit) {
+        dot = true;
+        digit = false;
+      } else {
+        return false;
+      }
+    }
+    return dot && digit;
   }
 
   /** A whole list can change its numbering style while keeping an item in the same position. */
@@ -397,7 +410,7 @@ final class Pairing {
     }
     var earlier = numberedHolder(before, was);
     var later = numberedHolder(after, is);
-    if (earlier == null || later == null || is(earlier) != later) {
+    if (earlier == null || later == null || !Objects.equals(is(earlier), later)) {
       return false;
     }
     int position = earlier.occurrences().indexOf(was.eId());
