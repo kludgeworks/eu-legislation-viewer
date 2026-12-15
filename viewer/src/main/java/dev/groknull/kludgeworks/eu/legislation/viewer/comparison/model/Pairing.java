@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -32,8 +33,9 @@ import org.jspecify.annotations.Nullable;
  *   <li><b>Among siblings.</b> The occurrences in two occurrences that pair, then the occurrences
  *       in each of those pairs, to the innermost. Among siblings, the renumbered occurrences pair
  *       first, then each other occurrence by its eId.
- *   <li><b>Moved into the occurrence before it, or out of it.</b> For each pair of stage 1: the
- *       occurrences in one of the two pair with the occurrences that stand right after the other.
+ *   <li><b>Moved into the occurrence before it, or out of it.</b> For each pair of stage 1 or 3:
+ *       the occurrences in one of the two pair with the occurrences that stand right after the
+ *       other.
  *   <li><b>Moved further.</b> Each occurrence that still pairs with none, in the order of the later
  *       text.
  * </ol>
@@ -71,9 +73,34 @@ final class Pairing {
         break;
       }
       var paired = pairing.with(further);
-      pairing = settled(before, after, paired, paired.within(before, after, further));
+      var open = paired.among(before, after, further);
+      open.addAll(paired.within(before, after, further));
+      pairing = settled(before, after, paired, open);
     }
     return pairing;
+  }
+
+  /**
+   * Returns each of {@code pairs}, which this pairing holds, among its siblings, for stage 2. A
+   * sibling that pairs ends the siblings after a pair.
+   */
+  private List<Among> among(Occurrences before, Occurrences after, List<Pair> pairs) {
+    var found = new ArrayList<Among>();
+    for (var pair : pairs) {
+      var was = pair.was();
+      var is = pair.is();
+      found.add(
+          new Among(
+              pair,
+              after(siblings(before, was), was, this::paired),
+              after(siblings(after, is), is, later -> was(later) != null)));
+    }
+    return found;
+  }
+
+  /** Returns the occurrences of {@code text} that {@code occurrence} is among, itself included. */
+  private static List<Occurrence> siblings(Occurrences text, Occurrence occurrence) {
+    return text.in(occurrence.parent()).stream().map(text::get).filter(Objects::nonNull).toList();
   }
 
   /**
@@ -208,23 +235,22 @@ final class Pairing {
       here.add(
           new Among(
               pair,
-              after(siblings.earlier(), pair.was(), earlier),
-              after(siblings.later(), pair.is(), later)));
+              after(siblings.earlier(), pair.was(), each -> earlier.contains(each.eId())),
+              after(siblings.later(), pair.is(), each -> later.contains(each.eId()))));
     }
     found.addAll(here);
   }
 
   /**
    * Returns the occurrences of {@code siblings} that stand right after {@code occurrence} and pair
-   * with none: up to the next sibling that pairs. {@code paired} holds the eIds of the siblings
-   * that pair.
+   * with none: up to the next sibling that pairs. {@code paired} tells whether a sibling pairs.
    */
   private static List<Occurrence> after(
-      List<Occurrence> siblings, Occurrence occurrence, Set<String> paired) {
+      List<Occurrence> siblings, Occurrence occurrence, Predicate<Occurrence> paired) {
     var found = new ArrayList<Occurrence>();
     for (var i = siblings.indexOf(occurrence) + 1; i < siblings.size(); i++) {
       var each = siblings.get(i);
-      if (paired.contains(each.eId())) {
+      if (paired.test(each)) {
         break;
       }
       found.add(each);

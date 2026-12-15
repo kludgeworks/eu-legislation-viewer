@@ -80,7 +80,8 @@ final class WhatCountsAsADifference {
       boolean hasFootnotes,
       List<Boolean> childrenPair) {}
 
-  record ReadOccurrence(Occurrence occurrence, List<String> words) {}
+  /** An occurrence, with the keys of its own blocks and of its footnotes ({@link Wording#key}). */
+  record ReadOccurrence(Occurrence occurrence, List<String> words, List<String> footnotes) {}
 
   record Opening(
       ReadOccurrence earlier,
@@ -143,10 +144,10 @@ final class WhatCountsAsADifference {
     var earlier = opening.earlier().occurrence();
     var words = new ArrayList<>(opening.later().words());
     words.addAll(opening.first().words());
-    var footnotes = new LinkedHashSet<>(later.footnotes());
-    footnotes.addAll(first.footnotes());
+    var footnotes = new LinkedHashSet<>(opening.later().footnotes());
+    footnotes.addAll(opening.first().footnotes());
     return opening.earlier().words().equals(words)
-        && earlier.footnotes().equals(List.copyOf(footnotes))
+        && opening.earlier().footnotes().equals(List.copyOf(footnotes))
         && ((earlier.occurrences().isEmpty() && first.occurrences().isEmpty())
             || opening.childrenPair().contains(true));
   }

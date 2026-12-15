@@ -435,6 +435,61 @@ class PairingTest {
   }
 
   /**
+   * Point 3.4 moves by its words from Annex I to Annex II, and its point (a) moves by its words
+   * with it. Point (b) stood after point (a), and is now in it: it moves into point (a). The point
+   * 3.4 of Annex II with its own point (a) goes, so neither point 3.4 is the only one.
+   */
+  @Test
+  void pairsAnOccurrenceThatMovedIntoAPairOfOneBatch() {
+    var earlier =
+        text(
+            paragraph(
+                "anx_I",
+                "ANNEX I",
+                "",
+                paragraph(
+                    "anx_I/pnt_3.4",
+                    "3.4",
+                    "Screening of hold baggage shall use approved equipment.",
+                    paragraph("anx_I/pnt_3.4/pnt_a", "(a)", "Explosive detection systems apply."),
+                    paragraph(
+                        "anx_I/pnt_3.4/pnt_b", "(b)", "Hand searches shall be done by staff."))),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph(
+                    "anx_II/pnt_3.4",
+                    "3.4",
+                    "Cargo shall be protected from unauthorised interference.",
+                    paragraph(
+                        "anx_II/pnt_3.4/pnt_a", "(a)", "Known consignors shall be listed."))));
+    var later =
+        text(
+            paragraph("anx_I", "ANNEX I", ""),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph(
+                    "anx_II/pnt_3.5",
+                    "3.4",
+                    "Screening of hold baggage shall use approved equipment.",
+                    paragraph(
+                        "anx_II/pnt_3.5/pnt_a",
+                        "(a)",
+                        "Explosive detection systems apply.",
+                        paragraph(
+                            "anx_II/pnt_3.5/pnt_a/pnt_b",
+                            "(b)",
+                            "Hand searches shall be done by staff.")))));
+
+    assertThat(was(earlier, later, "anx_II/pnt_3.5")).hasValue("anx_I/pnt_3.4");
+    assertThat(was(earlier, later, "anx_II/pnt_3.5/pnt_a")).hasValue("anx_I/pnt_3.4/pnt_a");
+    assertThat(was(earlier, later, "anx_II/pnt_3.5/pnt_a/pnt_b")).hasValue("anx_I/pnt_3.4/pnt_b");
+  }
+
+  /**
    * The eId of the occurrence of {@code earlier} that the occurrence {@code eId} of {@code later}
    * pairs with.
    */

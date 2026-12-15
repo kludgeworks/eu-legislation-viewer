@@ -32,15 +32,24 @@ class WhatCountsAsADifferenceTest {
     assertThat(moved(List.of(HEADING, OPENING), List.of(HEADING))).isEmpty();
   }
 
+  @Test
+  void aFootnoteWithTheSameWordsAndAnotherNumberIsNoDifference() {
+    assertThat(moved(List.of(footnote("ftn_3", "Opening note.")), List.of())).isEmpty();
+  }
+
   private static Optional<Kind> moved(List<Element> earlier, List<Element> later) {
     var opening =
         new Opening(
-            new ReadOccurrence(occurrence("art_5", earlier), List.of("Heading", "Opening.")),
-            new ReadOccurrence(occurrence("art_5", later), List.of("Heading")),
-            new ReadOccurrence(occurrence("art_5/unp_1", List.of(OPENING)), List.of("Opening.")),
+            read(occurrence("art_5", earlier), List.of("Heading", "Opening.")),
+            read(occurrence("art_5", later), List.of("Heading")),
+            read(occurrence("art_5/unp_1", List.of(OPENING)), List.of("Opening.")),
             false,
             List.of());
     return WhatCountsAsADifference.oneDifferenceForEachOccurrence(true, true, true, null, opening);
+  }
+
+  private static ReadOccurrence read(Occurrence occurrence, List<String> words) {
+    return new ReadOccurrence(occurrence, words, occurrence.footnoteKeys());
   }
 
   /** An article, whose own blocks refer to {@code footnotes}. */

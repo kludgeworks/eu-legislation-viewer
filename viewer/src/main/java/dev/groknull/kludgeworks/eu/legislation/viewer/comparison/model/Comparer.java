@@ -179,9 +179,9 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     return Optional.ofNullable(after.get(is.occurrences().getFirst()))
         .map(first ->
             new Opening(
-                new ReadOccurrence(was, was.keys()),
-                new ReadOccurrence(is, is.keys()),
-                new ReadOccurrence(first, first.keys()),
+                new ReadOccurrence(was, was.keys(), was.footnoteKeys()),
+                new ReadOccurrence(is, is.keys(), is.footnoteKeys()),
+                new ReadOccurrence(first, first.keys(), first.footnoteKeys()),
                 pairs.was(first) != null,
                 childrenPair(first)));
   }
