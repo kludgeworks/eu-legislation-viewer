@@ -383,6 +383,58 @@ class PairingTest {
   }
 
   /**
+   * Point 3.4 moves by its words from Annex I to Annex II, and its point 3.4.2 moves by its words
+   * with it. Another point 3.4 of the earlier text goes, so neither point 3.4 is the only one.
+   * Point 3.4.2 pairs once: stage 1 in the moved pair does not pair it again by its eId.
+   */
+  @Test
+  void pairsAChildThatMovedByWordsWithItsHolderOnce() {
+    var earlier =
+        text(
+            paragraph(
+                "anx_I",
+                "ANNEX I",
+                "",
+                paragraph(
+                    "anx_I/pnt_3.4",
+                    "3.4",
+                    "Screening of hold baggage shall use approved equipment.",
+                    paragraph(
+                        "anx_I/pnt_3.4/pnt_1", "3.4.1", "Explosive detection systems shall apply."),
+                    paragraph(
+                        "anx_I/pnt_3.4/pnt_2", "3.4.2", "Hand searches shall be done by staff."))),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph(
+                    "anx_II/pnt_3.4",
+                    "3.4",
+                    "Cargo shall be protected from unauthorised interference.",
+                    paragraph(
+                        "anx_II/pnt_3.4/pnt_2", "3.4.2", "Known consignors shall be listed."))));
+    var later =
+        text(
+            paragraph("anx_I", "ANNEX I", ""),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph(
+                    "anx_II/pnt_3.5",
+                    "3.4",
+                    "Screening of hold baggage shall use approved equipment.",
+                    paragraph(
+                        "anx_II/pnt_3.5/pnt_1",
+                        "3.4.2",
+                        "Hand searches shall be done by staff."))));
+
+    assertThat(was(earlier, later, "anx_II/pnt_3.5")).hasValue("anx_I/pnt_3.4");
+    assertThat(was(earlier, later, "anx_II/pnt_3.5/pnt_1")).hasValue("anx_I/pnt_3.4/pnt_2");
+    assertThat(is(earlier, later, "anx_I/pnt_3.4/pnt_1")).isEmpty();
+  }
+
+  /**
    * The eId of the occurrence of {@code earlier} that the occurrence {@code eId} of {@code later}
    * pairs with.
    */

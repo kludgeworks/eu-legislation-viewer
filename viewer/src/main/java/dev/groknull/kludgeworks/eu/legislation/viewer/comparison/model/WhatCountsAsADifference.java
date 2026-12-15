@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrenc
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -142,8 +143,10 @@ final class WhatCountsAsADifference {
     var earlier = opening.earlier().occurrence();
     var words = new ArrayList<>(opening.later().words());
     words.addAll(opening.first().words());
+    var footnotes = new LinkedHashSet<>(later.footnotes());
+    footnotes.addAll(first.footnotes());
     return opening.earlier().words().equals(words)
-        && earlier.footnotes().equals(first.footnotes())
+        && earlier.footnotes().equals(List.copyOf(footnotes))
         && ((earlier.occurrences().isEmpty() && first.occurrences().isEmpty())
             || opening.childrenPair().contains(true));
   }

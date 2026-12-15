@@ -70,8 +70,8 @@ final class Pairing {
       if (further.isEmpty()) {
         break;
       }
-      pairing =
-          settled(before, after, pairing.with(further), pairing.within(before, after, further));
+      var paired = pairing.with(further);
+      pairing = settled(before, after, paired, paired.within(before, after, further));
     }
     return pairing;
   }

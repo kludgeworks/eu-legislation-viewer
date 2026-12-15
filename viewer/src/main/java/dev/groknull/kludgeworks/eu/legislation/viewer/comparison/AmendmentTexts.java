@@ -56,4 +56,11 @@ public record AmendmentTexts(@Nullable Version earlier, Version later) {
         .map(version -> versions.preparation().texts().get(version))
         .allMatch(text -> text == null || text.settled());
   }
+
+  /** Returns whether a text from the first text through the last possible text failed. */
+  public static boolean failedFrom(Versions versions, Version first, Version through) {
+    var all = versions.timeline().versions();
+    return all.subList(all.indexOf(first), all.indexOf(through) + 1).stream()
+        .anyMatch(version -> versions.preparation().texts().get(version) instanceof Text.Failed);
+  }
 }

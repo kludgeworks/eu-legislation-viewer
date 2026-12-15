@@ -31,7 +31,8 @@ import org.jspecify.annotations.Nullable;
  * @param to the version that starts on the later day
  * @param only the act that the comparison is limited to, or null
  * @param inclusion the two texts of the changes of {@code only}, or null if there is no selected
- *     act or its texts are not settled
+ *     act, its texts are not settled or a text failed
+ * @param failed whether a text failed from the first text of {@code only} on, once prepared
  */
 public record Ends(
     Act act,
@@ -39,7 +40,8 @@ public record Ends(
     Version from,
     Version to,
     @Nullable ActIdentifier only,
-    @Nullable AmendmentTexts inclusion) {
+    @Nullable AmendmentTexts inclusion,
+    boolean failed) {
 
   @FunctionalInterface
   public interface ResolveAmendmentTexts {
@@ -84,7 +86,7 @@ public record Ends(
     var earlier = two.get().from();
     var later = two.get().to();
     if (only == null) {
-      return Optional.of(new Ends(act, versions, earlier, later, null, null));
+      return Optional.of(new Ends(act, versions, earlier, later, null, null, false));
     }
     var all = versions.timeline().versions();
     var through = all.getLast();
@@ -102,8 +104,11 @@ public record Ends(
                         one,
                         resolve != null
                                 && AmendmentTexts.settledFrom(versions, start.first(), through)
+                                && !AmendmentTexts.failedFrom(versions, start.first(), through)
                             ? resolve.of(versions, one, start, through)
-                            : null)));
+                            : null,
+                        resolve != null
+                            && AmendmentTexts.failedFrom(versions, start.first(), through))));
   }
 
   /** Returns the language of the texts. */
@@ -148,6 +153,9 @@ public record Ends(
 
   /** Returns the two texts that the comparison compares, as the preparation has them. */
   public TwoTexts texts() {
+    if (failed) {
+      return new Failed();
+    }
     if (only != null && inclusion == null) {
       return new NotBuiltYet();
     }
