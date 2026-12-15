@@ -187,7 +187,7 @@ default_java_toolchain(
 # Our packages, stricter than Error Prone's defaults as Bazel runs them, its errors alone: Picnic's
 # checks above, Error Prone's Javadoc checks, and three of Error Prone's own, are errors too.
 # RequireExplicitNullMarking: no class slips past NullAway unmarked;
-# ReturnMissingNullable (off in rules_java's defaults): a return of null says @Nullable;
+# ReturnMissingNullable (off by default in Error Prone): a return of null says @Nullable;
 # SameNameButDifferent: one simple name means one type in a file.
 # Error Prone's Javadoc checks replace doclint: InvalidLink checks {@link} targets, InvalidParam
 # checks parameter names, InvalidThrows checks exceptions, EmptyBlockTag flags empty tags, etc.
