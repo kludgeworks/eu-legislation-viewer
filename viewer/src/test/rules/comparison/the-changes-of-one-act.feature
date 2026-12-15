@@ -45,14 +45,9 @@ Feature: The changes of one act
       When the reader asks for the differences at article 22b paragraph 18
       Then they are the difference at chapter IIIa
 
-  @revision-3
-  Rule: two-texts-of-an-amending-act · The two texts of an amending act
-    If no text includes the amending act, the amending act has no texts.
-    The first text of the amending act is the first text that includes it.
-    The earlier text is the text before the first text.
-
-    The later text is the last text with a difference that the amending act made since
-    the text before.
+  Rule: the-later-text-of-an-amending-act · The later text of an amending act
+    The later text of an amending act is the last text with a difference that the amending act made
+    since the text before.
     If no such text follows the first text, the first text is the later text.
 
     Example: An act with changes from two days
@@ -64,24 +59,10 @@ Feature: The changes of one act
       Given the comparison history of 2018/1862
       Then the changes of 2022/1190 show between the texts of 3 August 2021 and of 1 August 2022
 
-    Example: One text first includes two acts
-      Given the comparison history of 2015/1998
-      Then the changes of 2019/413 show between the texts of 2 July 2020 and of 15 March 2021
-      And the first text of 2021/255 is the text of 15 March 2021
-
     Example: A later text has more changes of the same act
       Given the comparison history of Directive 2013/36
       And the comparison uses the sample texts
-      Then the first text of Directive 2024/1619 is the text of 29 July 2024
-      And the changes of Directive 2024/1619 show between the texts of 9 January 2024 and of 11 January 2026
-
-    Example: No text includes the act
-      Given the comparison history of 2018/1862
-      Then no texts show the changes of 2021/1133
-
-    Example: The earlier text of the first amending act
-      Given the comparison history of 2015/1998
-      Then the changes of 2015/2426 show between the texts of 15 November 2015 and of 29 February 2016
+      Then the changes of Directive 2024/1619 show between the texts of 9 January 2024 and of 11 January 2026
 
     Example: Points move into a first paragraph with the same words
       Given the comparison history of 767/2008
@@ -91,11 +72,9 @@ Feature: The changes of one act
     Example: Other acts make changes after the last change
       Given the comparison history of 767/2008
       And the comparison uses the sample texts
-      Then the first text of 2021/1134 is the text of 3 August 2021
-      And the changes of 2021/1134 show between the texts of 11 June 2019 and of 3 August 2023
+      Then the changes of 2021/1134 show between the texts of 11 June 2019 and of 3 August 2023
 
     Example: The earlier text is the act as adopted
       Given the comparison history of 2023/2713
       And the comparison uses the sample texts
-      Then the first text of 2025/2526 is the text of 20 December 2025
-      And the changes of 2025/2526 show between the act as adopted and the text of 1 May 2026
+      Then the changes of 2025/2526 show between the act as adopted and the text of 1 May 2026

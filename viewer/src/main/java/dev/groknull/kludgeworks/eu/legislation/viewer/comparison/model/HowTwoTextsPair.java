@@ -291,7 +291,8 @@ final class HowTwoTextsPair {
    *       occurrence meets the conditions, and they say the same or are alike from {@link
    *       Likeness#MINIMUM}. For example, the consolidation of 692/2008 of 27 July 2017 has point
    *       3.2.12.2.1.11 of Annex XVIII directly in the annex, and the one of 16 May 2016 has it
-   *       four occurrences down.
+   *       four occurrences down. An occurrence without a num pairs this way only if each occurrence
+   *       around it pairs.
    *   <li>By words: two occurrences pair if their words have at least 30 characters and occur once
    *       on each side among the occurrences without a pair. An unnumbered occurrence has to be in
    *       a provision with the same number in both texts, unless it is a definition. A list item
@@ -304,7 +305,7 @@ final class HowTwoTextsPair {
    *
    * @param moved the occurrences that can be one occurrence, moved
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence", revision = 4)
+  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence", revision = 5)
   static List<Pair> movedOccurrence(Moved moved) {
     return switch (moved) {
       case Moved.IntoOrOutOf(var earlier, var later) -> {

@@ -153,16 +153,12 @@ public class ComparedTextService implements ComparedTexts {
         .orElse(ends);
   }
 
-  @Override
-  public AmendmentTexts amendmentTexts(
+  /** Returns the two texts of the selected act through the last possible text. */
+  private AmendmentTexts amendmentTexts(
       Act act, Versions versions, ActIdentifier selected, AmendmentStart start, Version through) {
-    var built =
-        selected.equals(act.id())
-            ? List.<Version>of()
-            : AmendmentTexts.builtFrom(versions, start.first(), through);
     return AmendmentTexts.of(
         start,
-        built,
+        AmendmentTexts.builtFrom(versions, start.first(), through),
         (from, to) ->
             attributions.of(act, versions, from, to, null).stream()
                 .flatMap(comparison -> comparison.each().stream())

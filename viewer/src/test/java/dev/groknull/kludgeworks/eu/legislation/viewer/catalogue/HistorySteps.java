@@ -169,6 +169,23 @@ public class HistorySteps {
         .hasValueSatisfying(pair -> assertThat(pair.first().date()).isEqualTo(first));
   }
 
+  @Then("the earlier text of {act} is the text of {day}")
+  public void earlierText(ActIdentifier act, LocalDate earlier) {
+    assertThat(textsOf(act).map(ActOverTime.AmendmentStart::earlier))
+        .hasValueSatisfying(version -> assertThat(version.date()).isEqualTo(earlier));
+  }
+
+  @Then("the earlier text of {act} is the act as adopted")
+  public void earlierAdopted(ActIdentifier act) {
+    assertThat(textsOf(act).map(ActOverTime.AmendmentStart::earlier))
+        .hasValueSatisfying(version -> assertThat(version.kind()).isEqualTo(Version.Kind.ORIGINAL));
+  }
+
+  @Then("{act} has no first text")
+  public void noFirstText(ActIdentifier act) {
+    assertThat(textsOf(act)).isEmpty();
+  }
+
   @Then("the occurrences of the change of {act} at {place} are {place} of the first text of {act}")
   public void occurrences(ActIdentifier act, Place place, Place occurrence, ActIdentifier of) {
     assertThat(of).isEqualTo(act);

@@ -65,22 +65,22 @@ Feature: How the occurrences of two texts pair
       And point 14 of the later text pairs with point 13 of the earlier text
       And point 15 of the later text pairs with point 14 of the earlier text
 
-  @revision-4
+  @revision-5
   Rule: moved-occurrence · An occurrence that moved
     An occurrence can move into the occurrence before it or out of it. It pairs by number.
-    Occurrences without numbers pair there if their words are alike.
+    Those without numbers pair there if their words are alike.
 
-    An occurrence can pair at a different place by number and alike words. A local number refers
-    to the provision that contains it. If the conditions are correct for two candidates or more,
-    none pairs.
+    An occurrence can pair at a different place by number and alike words. It pairs with nothing
+    else. Without a number, it pairs there only if each occurrence around it pairs. A local number
+    refers to the provision that contains it. If two or more can pair, none pairs.
 
-    Occurrences without a pair can pair by words of 30 or more characters. The words must appear
-    one time in these occurrences in each text. The type and number must agree.
-    A list item can pair at the same position if letters change to Roman numerals.
-    An occurrence without a number pairs by words only in provisions with the same number.
-    A definition can pair by words with no such number.
+    Occurrences without a pair can pair by words of 30 or more characters that appear one time in
+    them in each text. Type and number must agree.
+    A list item can keep its position if letters change to Roman numerals.
+    An occurrence without a number, other than a definition, pairs by words only in provisions
+    with the same number.
 
-    Words are alike if half or more of all their words are in the two occurrences.
+    Words are alike if half or more of all their words are in the two.
 
     Example: A point that moved into the point before it
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
@@ -102,6 +102,14 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of 2015/1998 of 7 June 2017 and of 15 March 2021
       Then point 6.8.3.6 of the later text pairs with point 6.8.3.6 of the earlier text
 
+    Example: A level without a number moves into a level without a number
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      Then the occurrence "anx/level_ATTACHMENT-6-F/level_1/level_3" pairs with "anx/level_ATTACHMENT-6-F/level_3"
+
+    Example: A definition does not pair at a different place in a new point
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      Then the occurrence "anx/anx_XII/pnt_3/pnt_3.3/pnt_1.4.3/pnt_i/def_8" of the second text has no pair
+
     Example: An amended point moves into a new level
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
       Then point 12.9.3.14 of the later text pairs with point 12.9.3.14 of the earlier text
@@ -118,10 +126,6 @@ Feature: How the occurrences of two texts pair
     Example: A list changes from letters to Roman numerals
       Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
       Then the occurrence "anx/anx_II/level_1/pnt_2/pnt_2.5/pnt_2.5.10/pnt_v" pairs with "anx/anx_II/pnt_2.5.10/pnt_e"
-
-    Example: Roman numerals have no pair by position in a list with letters
-      Given the comparison of the texts of 692/2008 of 19 June 2011 and of 31 July 2008
-      Then the occurrence "anx/anx_II/pnt_2.5.10/pnt_e" of the second text has no pair
 
     Example: An occurrence without a number has no pair by words in a provision with a different number
       Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011

@@ -3,7 +3,7 @@ Feature: What counts as a difference, and how its edits show
   A comparison counts as a difference only a change of the words of the law. It shows the words
   that an act inserted and the words that it deleted: the edits.
 
-  @revision-3
+  @revision-4
   Rule: one-difference-for-each-occurrence · One difference for each occurrence
     A difference is an occurrence that the comparison shows as inserted or deleted, or one with
     changes in its own words. Its own words are these:
@@ -12,8 +12,8 @@ Feature: What counts as a difference, and how its edits show
     - its blocks that are not in an occurrence of their own
     - the footnotes that it refers to
 
+    An occurrence in a changed occurrence can be a difference of its own.
     An inserted or deleted occurrence is one difference with all the occurrences in it.
-    An occurrence in it can be a difference of its own.
 
     A move alone is no difference. This includes an opening that moves into a new first paragraph.
     If the words or number change, the moved occurrence is a change at its place in the later text.
@@ -40,8 +40,11 @@ Feature: What counts as a difference, and how its edits show
 
     Example: A new level repeats its heading but holds a new point
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      And the inserted difference with eId "anx/pnt_12.9.3/level_5/level_1"
       When the reader reads the inserted difference with eId "anx/pnt_12.9.3/level_5/level_1"
       Then it shows the occurrences in it whole, and none of them is a difference of its own
+      When the reader asks which acts made the change
+      Then the difference is a change of 2026/449
 
     Example: A renumbered point keeps its words
       Given the texts of the Council Resolution on a Model Agreement for a Joint Investigation Team of 28 January 2022 and of 29 April 2026

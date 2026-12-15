@@ -131,6 +131,44 @@ Feature: The history of an act
       Then the corrigenda of 2017/815 in English are none
       But the corrigenda of 2017/815 in German are Corrigendum 1 to 2017/815
 
+  Rule: the-first-text-of-an-amending-act · The first text of an amending act, and the text before it
+    The earlier text of an amending act is the text before its first text.
+    The earlier text can be the act as adopted.
+    If no text includes the amending act, it has no first text and no earlier text.
+
+    Example: One text first includes two acts
+      Given the act 2015/1998 as Cellar has it
+      Then the first text of 2019/413 is the text of 15 March 2021
+      And the earlier text of 2019/413 is the text of 2 July 2020
+      And the first text of 2021/255 is the text of 15 March 2021
+
+    Example: The earlier text of the first amending act
+      Given the act 2015/1998 as Cellar has it
+      Then the first text of 2015/2426 is the text of 29 February 2016
+      And the earlier text of 2015/2426 is the text of 15 November 2015
+
+    Example: Other acts make changes after the first text
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the first text of 2021/1134 is the text of 3 August 2021
+      And the earlier text of 2021/1134 is the text of 11 June 2019
+
+    Example: A later text has more changes of the same act
+      Given the act Directive 2013/36 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the first text of Directive 2024/1619 is the text of 29 July 2024
+      And the earlier text of Directive 2024/1619 is the text of 9 January 2024
+
+    Example: The earlier text is the act as adopted
+      Given the act 2023/2713 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the first text of 2025/2526 is the text of 20 December 2025
+      And the earlier text of 2025/2526 is the act as adopted
+
+    Example: No text includes the act
+      Given the act 2018/1862 as Cellar has it
+      Then 2021/1133 has no first text
+
   @revision-2
   Rule: the-occurrences-of-a-change · The occurrences of a change
     The occurrences of a change are those of the first text of its amending act, if that text has

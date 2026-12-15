@@ -161,6 +161,26 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
+   * The first text of an amending act is the first text that includes it, and its earlier text is
+   * the text before it. Empty if no text includes the act.
+   *
+   * @param versions the versions of the act in the language, in date order
+   * @param including the versions that include the amending act
+   */
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-first-text-of-an-amending-act")
+  public static Optional<ActOverTime.AmendmentStart> firstTextOfAnAmendingAct(
+      List<Version> versions, Set<Version> including) {
+    for (int i = 0; i < versions.size(); i++) {
+      var version = versions.get(i);
+      if (including.contains(version)) {
+        return Optional.of(
+            new ActOverTime.AmendmentStart(i == 0 ? null : versions.get(i - 1), version));
+      }
+    }
+    return Optional.empty();
+  }
+
+  /**
    * The occurrences of a change are those of the first text of its amending act: the place itself,
    * or else the occurrences that the place is in. Only if that text does not have the place are
    * they those of the text before it.

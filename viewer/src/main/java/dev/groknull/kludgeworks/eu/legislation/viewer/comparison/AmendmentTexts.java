@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
+import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -13,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 /** The versions before and after the changes of an amending act. */
 public record AmendmentTexts(@Nullable Version earlier, Version later) {
 
-  /** Returns the texts from the differences that the act made between successive built texts. */
+  /** Gathers the built texts with a difference that the act made, and asks for the later text. */
   public static AmendmentTexts of(
       AmendmentStart start, List<Version> built, BiPredicate<Version, Version> changedByAct) {
     var changes = new ArrayList<Version>();
@@ -22,10 +23,22 @@ public record AmendmentTexts(@Nullable Version earlier, Version later) {
         changes.add(built.get(i));
       }
     }
-    var range =
-        ActOverTime.twoTextsOfAnAmendingAct(start.versions(), start.including(), changes)
-            .orElseThrow();
-    return new AmendmentTexts(range.start().earlier(), range.later());
+    return new AmendmentTexts(start.earlier(), laterTextOfAnAmendingAct(start.first(), changes));
+  }
+
+  /**
+   * The later text of an amending act is the last text with a difference that the act made since
+   * the text before. If no such text follows the first text, the first text is the later text.
+   *
+   * @param first the first text of the amending act
+   * @param withChanges the texts after the first text with a difference that the act made since the
+   *     text before, in date order
+   */
+  @BusinessRule(
+      group = RuleGroup.THE_CHANGES_OF_ONE_ACT,
+      name = "the-later-text-of-an-amending-act")
+  public static Version laterTextOfAnAmendingAct(Version first, List<Version> withChanges) {
+    return withChanges.isEmpty() ? first : withChanges.getLast();
   }
 
   /** Returns the versions with built texts from the first text through the last possible text. */

@@ -64,23 +64,6 @@ public class OneActSteps {
     assertThat(pair.later().date()).isEqualTo(later);
   }
 
-  @Then("the first text of {act} is the text of {day}")
-  public void firstText(ActIdentifier selected, LocalDate first) {
-    var act = Objects.requireNonNull(history);
-    var included = included(act);
-    assertThat(
-            ActOverTime.firstTextOf(selected, included, included.timeline().versions())
-                .orElseThrow()
-                .first()
-                .date())
-        .isEqualTo(first);
-  }
-
-  @Then("no texts show the changes of {act}")
-  public void noTexts(ActIdentifier selected) {
-    assertThat(historyOf(selected)).isEmpty();
-  }
-
   private Inclusions included(Act act) {
     var timeline = act.timeline().in(Language.ENG).orElseThrow();
     var tags =

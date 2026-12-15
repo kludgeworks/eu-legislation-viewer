@@ -3,6 +3,10 @@ Feature: Who made a change, and from when
   What the sidenote of a difference says: which act made the change, in which order, and from
   when it applies.
 
+  The occurrence around an occurrence is the occurrence that holds it. A text keeps the levels of an
+  annex one after the other, but a level is in the level above it. For example, in 2015/1998,
+  Attachment 3-B holds its level "Aircraft security".
+
   Rule: only-acts-between-the-texts · An act that the earlier text includes
     The sidenote reads these sources:
     - the tags of the occurrence in the later text
@@ -498,6 +502,13 @@ Feature: Who made a change, and from when
       And the difference at the changed annex XIII point 3.4
       When the reader asks where the change first appears
       Then the sidenote gives the word amended for the change
+
+    Example: An occurrence that the later text deleted, and that the data names no act for
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the deleted difference with eId "anx/anx_XIII/app_2/level_2"
+      When the reader asks which acts made the change
+      Then the sidenote names no act
+      And the sidenote gives the word deleted for the change
 
     Example: A row that the data names no act for, in an occurrence that the two texts have
       Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011

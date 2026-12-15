@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -168,12 +166,8 @@ public record ActOverTime(
         act.amendments(), amending, language, latest.eIds(), places, holders);
   }
 
-  /** The first text that includes an act, its earlier text, and the facts that give them. */
-  public record AmendmentStart(
-      @Nullable Version earlier, Version first, List<Version> versions, Set<Version> including) {}
-
-  /** The earlier and first texts of an amending act, and its later text. */
-  public record AmendmentRange(AmendmentStart start, Version later) {}
+  /** The first text that includes an amending act, and its earlier text: the text before it. */
+  public record AmendmentStart(@Nullable Version earlier, Version first) {}
 
   /** Gathers which versions include the act and asks the rule for its first and earlier texts. */
   public static Optional<AmendmentStart> firstTextOf(
@@ -182,27 +176,7 @@ public record ActOverTime(
         versions.stream()
             .filter(version -> included.includes(version, selected))
             .collect(Collectors.toUnmodifiableSet());
-    return twoTextsOfAnAmendingAct(List.copyOf(versions), including, List.of())
-        .map(AmendmentRange::start);
-  }
-
-  /** Returns the texts of an amending act from the versions, in date order. */
-  @BusinessRule(
-      group = RuleGroup.THE_CHANGES_OF_ONE_ACT,
-      name = "two-texts-of-an-amending-act",
-      revision = 3)
-  public static Optional<AmendmentRange> twoTextsOfAnAmendingAct(
-      List<Version> versions, Set<Version> including, List<Version> withChanges) {
-    for (int i = 0; i < versions.size(); i++) {
-      var version = versions.get(i);
-      if (including.contains(version)) {
-        var earlier = i == 0 ? null : versions.get(i - 1);
-        var later = withChanges.isEmpty() ? version : withChanges.getLast();
-        return Optional.of(
-            new AmendmentRange(new AmendmentStart(earlier, version, versions, including), later));
-      }
-    }
-    return Optional.empty();
+    return TheHistoryOfAnAct.firstTextOfAnAmendingAct(List.copyOf(versions), including);
   }
 
   /** Works out {@code amending}, an act that amends {@code act}, for each day. */

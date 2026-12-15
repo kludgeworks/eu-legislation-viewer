@@ -5,8 +5,9 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The occurrence around an occurrence of a legal text: the occurrence that holds it. Each module
- * that asks for the occurrence around another asks here, so that all of them get the same one.
+ * The occurrence around an occurrence of a legal text, as the comparison reads it: the occurrence
+ * that holds it. The tags of a text ({@link Tagging}) do not use it: an occurrence takes tags only
+ * from the occurrence whose element holds it.
  *
  * <p>Mostly it is the element of the occurrence that the occurrence is in. Legal-text keeps the
  * levels of an annex flat: each level is beside the levels that hold it, and only its eId tells
