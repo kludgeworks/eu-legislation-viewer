@@ -15,8 +15,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrenc
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -144,12 +145,24 @@ final class WhatCountsAsADifference {
     var earlier = opening.earlier().occurrence();
     var words = new ArrayList<>(opening.later().words());
     words.addAll(opening.first().words());
-    var footnotes = new LinkedHashSet<>(opening.later().footnotes());
-    footnotes.addAll(opening.first().footnotes());
+    var footnotes = new LinkedHashMap<Element, String>();
+    keep(footnotes, opening.later());
+    keep(footnotes, opening.first());
     return opening.earlier().words().equals(words)
-        && opening.earlier().footnotes().equals(List.copyOf(footnotes))
+        && opening.earlier().footnotes().equals(List.copyOf(footnotes.values()))
         && ((earlier.occurrences().isEmpty() && first.occurrences().isEmpty())
             || opening.childrenPair().contains(true));
+  }
+
+  /**
+   * Adds the footnotes of {@code read} to {@code footnotes}, by footnote, not by words: two
+   * footnotes with the same words are two. A footnote that both refer to counts once.
+   */
+  private static void keep(Map<Element, String> footnotes, ReadOccurrence read) {
+    var keys = read.footnotes().iterator();
+    for (var footnote : read.occurrence().footnotes()) {
+      footnotes.putIfAbsent(footnote, keys.next());
+    }
   }
 
   /**

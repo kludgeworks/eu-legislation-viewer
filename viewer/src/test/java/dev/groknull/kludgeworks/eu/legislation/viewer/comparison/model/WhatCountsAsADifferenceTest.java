@@ -37,15 +37,27 @@ class WhatCountsAsADifferenceTest {
     assertThat(moved(List.of(footnote("ftn_3", "Opening note.")), List.of())).isEmpty();
   }
 
+  @Test
+  void twoFootnotesWithTheSameWordsInOneArticleAreNoDifference() {
+    var first = footnote("ftn_2", "Same note.");
+    var second = footnote("ftn_3", "Same note.");
+    assertThat(moved(List.of(first, second), List.of(first), List.of(second))).isEmpty();
+  }
+
   private static Optional<Kind> moved(List<Element> earlier, List<Element> later) {
-    var opening =
+    return moved(earlier, later, List.of(OPENING));
+  }
+
+  private static Optional<Kind> moved(
+      List<Element> earlier, List<Element> later, List<Element> opening) {
+    var read =
         new Opening(
             read(occurrence("art_5", earlier), List.of("Heading", "Opening.")),
             read(occurrence("art_5", later), List.of("Heading")),
-            read(occurrence("art_5/unp_1", List.of(OPENING)), List.of("Opening.")),
+            read(occurrence("art_5/unp_1", opening), List.of("Opening.")),
             false,
             List.of());
-    return WhatCountsAsADifference.oneDifferenceForEachOccurrence(true, true, true, null, opening);
+    return WhatCountsAsADifference.oneDifferenceForEachOccurrence(true, true, true, null, read);
   }
 
   private static ReadOccurrence read(Occurrence occurrence, List<String> words) {
