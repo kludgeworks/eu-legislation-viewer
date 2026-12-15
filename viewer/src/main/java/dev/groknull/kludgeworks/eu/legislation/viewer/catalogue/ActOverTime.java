@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -14,6 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -165,22 +168,38 @@ public record ActOverTime(
         act.amendments(), amending, language, latest.eIds(), places, holders);
   }
 
-  /** The first text that includes an act, and the version that precedes it, if any. */
-  public record AmendmentStart(@Nullable Version earlier, Version first) {}
+  /** The first text that includes an act, its earlier text, and the facts that give them. */
+  public record AmendmentStart(
+      @Nullable Version earlier, Version first, List<Version> versions, Set<Version> including) {}
 
-  /** Returns the first text that includes the act, or the original text for the act as adopted. */
+  /** The earlier and first texts of an amending act, and its later text. */
+  public record AmendmentRange(AmendmentStart start, Version later) {}
+
+  /** Gathers which versions include the act and asks the rule for its first and earlier texts. */
   public static Optional<AmendmentStart> firstTextOf(
-      Act act, ActIdentifier selected, Inclusions included, List<Version> versions) {
-    if (selected.equals(act.id())) {
-      return versions.stream()
-          .filter(version -> version.kind() == Version.Kind.ORIGINAL)
-          .findFirst()
-          .map(original -> new AmendmentStart(null, original));
-    }
+      ActIdentifier selected, Inclusions included, List<Version> versions) {
+    var including =
+        versions.stream()
+            .filter(version -> included.includes(version, selected))
+            .collect(Collectors.toUnmodifiableSet());
+    return twoTextsOfAnAmendingAct(List.copyOf(versions), including, List.of())
+        .map(AmendmentRange::start);
+  }
+
+  /** Returns the texts of an amending act from the versions, in date order. */
+  @BusinessRule(
+      group = RuleGroup.THE_CHANGES_OF_ONE_ACT,
+      name = "two-texts-of-an-amending-act",
+      revision = 3)
+  public static Optional<AmendmentRange> twoTextsOfAnAmendingAct(
+      List<Version> versions, Set<Version> including, List<Version> withChanges) {
     for (int i = 0; i < versions.size(); i++) {
       var version = versions.get(i);
-      if (included.includes(version, selected)) {
-        return Optional.of(new AmendmentStart(i == 0 ? null : versions.get(i - 1), version));
+      if (including.contains(version)) {
+        var earlier = i == 0 ? null : versions.get(i - 1);
+        var later = withChanges.isEmpty() ? version : withChanges.getLast();
+        return Optional.of(
+            new AmendmentRange(new AmendmentStart(earlier, version, versions, including), later));
       }
     }
     return Optional.empty();

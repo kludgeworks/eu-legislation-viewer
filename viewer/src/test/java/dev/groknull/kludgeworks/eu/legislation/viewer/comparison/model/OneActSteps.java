@@ -69,7 +69,7 @@ public class OneActSteps {
     var act = Objects.requireNonNull(history);
     var included = included(act);
     assertThat(
-            ActOverTime.firstTextOf(act, selected, included, included.timeline().versions())
+            ActOverTime.firstTextOf(selected, included, included.timeline().versions())
                 .orElseThrow()
                 .first()
                 .date())
@@ -79,13 +79,6 @@ public class OneActSteps {
   @Then("no texts show the changes of {act}")
   public void noTexts(ActIdentifier selected) {
     assertThat(historyOf(selected)).isEmpty();
-  }
-
-  @Then("the act as adopted has only the text of {day}")
-  public void adopted(LocalDate original) {
-    var pair = historyOf(Objects.requireNonNull(history).id()).orElseThrow();
-    assertThat(pair.earlier()).isNull();
-    assertThat(pair.later().date()).isEqualTo(original);
   }
 
   private Inclusions included(Act act) {
@@ -103,7 +96,7 @@ public class OneActSteps {
     var act = Objects.requireNonNull(history);
     var included = included(act);
     var versions = included.timeline().versions();
-    return ActOverTime.firstTextOf(act, selected, included, versions)
+    return ActOverTime.firstTextOf(selected, included, versions)
         .map(start ->
             AmendmentTexts.of(
                 start,
@@ -206,7 +199,6 @@ public class OneActSteps {
   private AmendmentTexts inclusion(ActIdentifier act) {
     var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
     return ActOverTime.firstTextOf(
-            comparing.act(),
             act,
             Inclusions.listed(timeline),
             timeline.versions().stream()

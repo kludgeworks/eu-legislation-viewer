@@ -4,7 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import java.time.LocalDate;
 import java.util.List;
@@ -21,13 +23,16 @@ class AmendmentTextsTest {
   private static final Version DECEMBER = version("2021-12-31", new ActIdentifier("32019R0103"));
   private static final Version MARCH = version("2022-03-01");
 
+  private static final List<Version> VERSIONS = List.of(EARLIER, FIRST, JULY, DECEMBER, MARCH);
+  private static final Inclusions INCLUDED = Inclusions.listed(new Timeline(VERSIONS));
+
   @Test
   void findsTheLastChangeAcrossChangesOfOtherActs() {
     var withChanges = Set.of(FIRST, JULY, MARCH);
     assertThat(
             AmendmentTexts.of(
-                new AmendmentStart(EARLIER, FIRST),
-                List.of(EARLIER, FIRST, JULY, DECEMBER, MARCH),
+                ActOverTime.firstTextOf(SELECTED, INCLUDED, VERSIONS).orElseThrow(),
+                VERSIONS,
                 (from, to) -> withChanges.contains(to)))
         .isEqualTo(new AmendmentTexts(EARLIER, MARCH));
   }
@@ -36,7 +41,7 @@ class AmendmentTextsTest {
   void usesTheFirstTextWhenNoLaterTextHasAChangeOfTheAct() {
     assertThat(
             AmendmentTexts.of(
-                new AmendmentStart(EARLIER, FIRST),
+                ActOverTime.firstTextOf(SELECTED, INCLUDED, VERSIONS).orElseThrow(),
                 List.of(FIRST, JULY, DECEMBER, MARCH),
                 (from, to) -> false))
         .isEqualTo(new AmendmentTexts(EARLIER, FIRST));

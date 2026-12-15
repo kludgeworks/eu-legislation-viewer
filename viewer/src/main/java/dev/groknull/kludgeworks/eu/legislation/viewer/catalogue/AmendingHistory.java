@@ -125,7 +125,7 @@ public record AmendingHistory(
     var included = act.timeline(language).map(timeline -> Inclusions.of(timeline, built));
     var shown =
         included.flatMap(
-            each -> ActOverTime.firstTextOf(act, amending, each, each.timeline().versions()));
+            each -> ActOverTime.firstTextOf(amending, each, each.timeline().versions()));
     var texts = shown.flatMap(pair -> texts(pair, built)).orElse(null);
     var dated = DatedAct.of(act, amending);
     var changes =

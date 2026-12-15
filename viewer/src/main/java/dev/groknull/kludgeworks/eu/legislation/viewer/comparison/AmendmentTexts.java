@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -23,7 +22,10 @@ public record AmendmentTexts(@Nullable Version earlier, Version later) {
         changes.add(built.get(i));
       }
     }
-    return twoTextsOfAnAmendingAct(start, changes);
+    var range =
+        ActOverTime.twoTextsOfAnAmendingAct(start.versions(), start.including(), changes)
+            .orElseThrow();
+    return new AmendmentTexts(range.start().earlier(), range.later());
   }
 
   /** Returns the versions with built texts from the first text through the last possible text. */
@@ -40,15 +42,5 @@ public record AmendmentTexts(@Nullable Version earlier, Version later) {
     return all.subList(all.indexOf(first), all.indexOf(through) + 1).stream()
         .map(version -> versions.preparation().texts().get(version))
         .allMatch(text -> text == null || text.settled());
-  }
-
-  /** The later text is the last one with a difference that the act made. */
-  @BusinessRule(
-      group = RuleGroup.THE_CHANGES_OF_ONE_ACT,
-      name = "two-texts-of-an-amending-act",
-      revision = 2)
-  static AmendmentTexts twoTextsOfAnAmendingAct(AmendmentStart start, List<Version> withChanges) {
-    return new AmendmentTexts(
-        start.earlier(), withChanges.isEmpty() ? start.first() : withChanges.getLast());
   }
 }

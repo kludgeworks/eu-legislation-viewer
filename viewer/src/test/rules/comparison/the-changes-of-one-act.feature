@@ -45,14 +45,15 @@ Feature: The changes of one act
       When the reader asks for the differences at article 22b paragraph 18
       Then they are the difference at chapter IIIa
 
-  @revision-2
+  @revision-3
   Rule: two-texts-of-an-amending-act · The two texts of an amending act
-    The later text is the last text with a difference that the act made since the text before.
-    If no such text follows the first text that includes the act, the first text is its later text.
+    If no text includes the amending act, the amending act has no texts.
+    The first text of the amending act is the first text that includes it.
+    The earlier text is the text before the first text.
 
-    The earlier text is the text before the first text that includes the act.
-    An amending act that no text includes has no texts.
-    The act as adopted has its original text and no earlier text.
+    The later text is the last text with a difference that the amending act made since
+    the text before.
+    If no such text follows the first text, the first text is the later text.
 
     Example: An act with changes from two days
       Given the comparison history of 2015/1998
@@ -81,10 +82,6 @@ Feature: The changes of one act
     Example: The earlier text of the first amending act
       Given the comparison history of 2015/1998
       Then the changes of 2015/2426 show between the texts of 15 November 2015 and of 29 February 2016
-
-    Example: The act as adopted
-      Given the comparison history of 2015/1998
-      Then the act as adopted has only the text of 15 November 2015
 
     Example: Points move into a first paragraph with the same words
       Given the comparison history of 767/2008

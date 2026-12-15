@@ -78,7 +78,7 @@ Feature: Who made a change, and from when
 
   # Reason: the earlier text tags a deleted row or cell with the acts that made it, not with the act
   # that deleted it.
-  @revision-3
+  @revision-4
   Rule: who-deleted-an-occurrence · Who deleted an occurrence
     The later text does not have a deleted occurrence, so the occurrence has no tags of its own that
     tell which act deleted it. Other tags can tell it:

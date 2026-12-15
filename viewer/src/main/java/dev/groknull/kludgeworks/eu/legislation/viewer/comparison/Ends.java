@@ -92,7 +92,7 @@ public record Ends(
         .included()
         .oneBetween(earlier, later, only)
         .flatMap(one ->
-            ActOverTime.firstTextOf(act, one, versions.included(), all)
+            ActOverTime.firstTextOf(one, versions.included(), all)
                 .map(start ->
                     new Ends(
                         act,

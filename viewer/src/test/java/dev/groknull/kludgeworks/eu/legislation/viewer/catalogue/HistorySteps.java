@@ -160,7 +160,7 @@ public class HistorySteps {
 
   private Optional<ActOverTime.AmendmentStart> textsOf(ActIdentifier act) {
     var facts = included();
-    return ActOverTime.firstTextOf(the.act(), act, facts, facts.timeline().versions());
+    return ActOverTime.firstTextOf(act, facts, facts.timeline().versions());
   }
 
   @Then("the first text of {act} is the text of {day}")
