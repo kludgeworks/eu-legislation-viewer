@@ -135,6 +135,44 @@ for path in (workflow, composite):
 PY
 }
 
+@test "error-prone-contrib is offered only up to the Error Prone that rules_java bundles" {
+	PLANNER="$project/tools/build/upgrade_dependencies.py" python3 -B - <<'PY'
+import os
+import runpy
+from pathlib import Path
+from unittest.mock import patch
+
+planner = runpy.run_path(os.environ["PLANNER"])
+os.chdir(os.environ["BATS_TEST_TMPDIR"])
+contrib = planner["CONTRIB"]
+Path("MODULE.bazel").write_text(
+    'bazel_dep(name = "rules_java", version = "9.9.0")\n    "%s:0.30.0",\n' % contrib
+)
+summary = Path("summary.md")
+os.environ["GITHUB_STEP_SUMMARY"] = str(summary)
+built_on = {"0.30.0": "2.50.0", "0.30.1": "2.50.0", "0.31.0": "2.53.0"}
+
+def plan(bundled):
+    summary.write_text("")
+    with patch.dict(planner["discover"].__globals__, {
+        "mise_tools": lambda: {},
+        "releases": lambda *_: list(built_on),
+        "bundled_error_prone": lambda rules_java: bundled if rules_java == "9.9.0" else None,
+        "contrib_error_prone": built_on.__getitem__,
+    }):
+        return planner["discover"]()
+
+# Newer Error Prone than the bundled one: the newest release that fits is offered, the rest is held.
+minor, majors = plan("2.50.0")
+assert minor == [["bazel", contrib, "0.30.0", "0.30.1"]] and not majors
+assert f"- `{contrib}@0.31.0` — built on Error Prone 2.53.0, rules_java has 2.50.0" in summary.read_text()
+# Equal or older Error Prone: the release is offered and nothing is held.
+minor, _ = plan("2.53.0")
+assert minor == [["bazel", contrib, "0.30.0", "0.31.0"]]
+assert "Error Prone" not in summary.read_text()
+PY
+}
+
 @test "reports uncovered pins and separates calendar releases from numeric Maven versions" {
 	PLANNER="$project/tools/build/upgrade_dependencies.py" python3 -B - <<'PY'
 import os

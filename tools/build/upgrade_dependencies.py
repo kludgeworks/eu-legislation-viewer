@@ -33,6 +33,7 @@ SOURCE_TITLES = {
     "pipx": "pipx",
     "actions": "GitHub Actions",
 }
+CONTRIB = "tech.picnic.error-prone-support:error-prone-contrib"
 # Match direct bazel_dep declarations and explicit Maven pins only.
 BAZEL_PINS = re.compile(
     r'^(?:bazel_dep\(name = "(?P<module>[\w.-]+)", version = "'
@@ -205,6 +206,47 @@ def releases(ecosystem, name):
     return [v for v in metadata["versions"] if v not in metadata.get("yanked_versions", {})]
 
 
+def _fetch_text(url):
+    # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+    with urlopen(url, timeout=30) as response:
+        return response.read().decode()
+
+
+def _first(pattern, text, source):
+    match = re.search(pattern, text)
+    if not match:
+        raise ValueError(f"No match for {pattern!r} in {source}")
+    return match[1]
+
+
+@cache
+def bundled_error_prone(rules_java):
+    """Return the Error Prone version inside the java_tools that this rules_java release uses.
+
+    Bazel compiles Error Prone into JavaBuilder (java_tools). rules_java names the Bazel commit that
+    built its java_tools (source_revision), and that commit's MODULE.bazel pins error_prone_core.
+    Both files are fixed by a tag or a commit, so the answer is the same on every run.
+    """
+    repositories = _fetch_text(
+        f"https://raw.githubusercontent.com/bazelbuild/rules_java/{rules_java}/java/repositories.bzl"
+    )
+    revision = _first(r'"source_revision":\s*"([0-9a-f]{40})"', repositories, "rules_java")
+    pins = _fetch_text(
+        f"https://raw.githubusercontent.com/bazelbuild/bazel/{revision}/MODULE.bazel"
+    )
+    return _first(r'"com\.google\.errorprone:error_prone_core:([0-9.]+)"', pins, "Bazel")
+
+
+@cache
+def contrib_error_prone(version):
+    """Return the Error Prone version that a released error-prone-contrib is built on."""
+    pom = _fetch_text(
+        "https://repo.maven.apache.org/maven2/tech/picnic/error-prone-support/"
+        f"error-prone-support/{version}/error-prone-support-{version}.pom"
+    )
+    return _first(r"<version\.error-prone-orig>([0-9.]+)</", pom, f"the pom of {version}")
+
+
 def version_scheme(version):
     first = version.split(".")[0]
     if len(first) == 8 and first.startswith(("19", "20")):
@@ -260,7 +302,7 @@ def discover():
         if not RELEASE.fullmatch(current):
             skipped.append((f"{name}@{current}", "unsupported version format"))
             continue
-        same, higher = [], []
+        same, higher, held = [], [], []
         for v in releases(ecosystem, name):
             if ecosystem == "mise":
                 v = v.removeprefix("v")
@@ -274,10 +316,23 @@ def discover():
                 and numbers(v)[0] != node_major
             ):
                 continue
+            if name == CONTRIB:
+                # Error Prone in rules_java's JavaBuilder is older than contrib's: it fails to load.
+                rules_java = next(
+                    m["version"] for m in BAZEL_PINS.finditer(module) if m["module"] == "rules_java"
+                )
+                bundled = bundled_error_prone(rules_java)
+                built_on = contrib_error_prone(v)
+                if numbers(built_on) > numbers(bundled):
+                    held.append((v, f"built on Error Prone {built_on}, rules_java has {bundled}"))
+                    continue
             if version_scheme(v) != version_scheme(current):
                 skipped.append((f"{name}@{v}", f"different version scheme from {current}"))
             else:
                 (same if numbers(v)[0] == numbers(current)[0] else higher).append(v)
+        if held:
+            newest, reason = max(held, key=lambda h: numbers(h[0]))
+            skipped.append((f"{name}@{newest}", reason))
         if same:
             minor.append([ecosystem, name, current, max(same, key=numbers)])
         # PMD uses its own Saxon 12 engine (MODULE.bazel).
