@@ -2,9 +2,11 @@
 """Tests of the version skips of upgrade_dependencies.py, with real dependency-skips.toml files."""
 
 import importlib.util
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("updater", HERE / "upgrade_dependencies.py")
@@ -24,17 +26,11 @@ class SkipTests(unittest.TestCase):
             path.write_text(text)
             return updater.load_skips(path)
 
-    def offered(self, skips, current, releases):
-        kept = [v for v in releases if not updater.skip_for(skips, "lib", v)]
-        newer = [v for v in kept if updater.numbers(v) > updater.numbers(current)]
-        return max(newer, key=updater.numbers)
-
     def test_exact_skip_hides_that_version_and_offers_the_newest_other(self):
         skips = self.load(entry('["6.1.0"]'))
         self.assertIsNotNone(updater.skip_for(skips, "lib", "6.1.0"))
         self.assertIsNone(updater.skip_for(skips, "lib", "6.0.3"))
         self.assertIsNone(updater.skip_for(skips, "other", "6.1.0"))
-        self.assertEqual("6.0.3", self.offered(skips, "6.0.1", ["6.0.2", "6.0.3", "6.1.0"]))
 
     def test_range_skip_covers_the_range_and_an_exact_item_beside_it(self):
         skips = self.load(entry('["2.0.0", ">=6.1.0, <6.1.2"]'))
@@ -44,9 +40,6 @@ class SkipTests(unittest.TestCase):
             if updater.skip_for(skips, "lib", v)
         ]
         self.assertEqual(["2.0.0", "6.1.0", "6.1.1"], banned)
-        self.assertEqual(
-            "6.1.2", self.offered(skips, "6.0.1", ["6.0.3", "6.1.0", "6.1.1", "6.1.2"])
-        )
 
     def test_invalid_entries_fail_with_a_clear_message(self):
         cases = {
@@ -83,11 +76,35 @@ class SkipTests(unittest.TestCase):
         self.assertIn("entry can be removed", note)
 
     def test_the_real_skips_file_is_valid(self):
-        skips = updater.load_skips(HERE / "dependency-skips.toml")
-        self.assertTrue(skips)
-        self.assertIsNotNone(
-            updater.skip_for(skips, "io.github.wimdeblauwe:htmx-spring-boot", "6.1.0")
-        )
+        updater.load_skips(HERE / "dependency-skips.toml")
+
+
+class DiscoverTests(unittest.TestCase):
+    def test_discover_offers_the_newest_release_that_is_not_skipped_and_reports_the_skip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "MODULE.bazel").write_text(
+                'maven.install(artifacts = [\n    "io.x:lib:6.0.1",\n])\n'
+            )
+            (root / "tools/build").mkdir(parents=True)
+            (root / "tools/build/dependency-skips.toml").write_text(
+                entry('["6.1.0"]', reason='"broken release"').replace('"lib"', '"io.x:lib"')
+            )
+            reported = []
+            previous = Path.cwd()
+            os.chdir(root)
+            self.addCleanup(os.chdir, previous)
+            with (
+                mock.patch.object(updater, "releases", return_value=["6.0.3", "6.1.0"]),
+                mock.patch.object(updater, "mise_tools", return_value={}),
+                mock.patch.object(updater, "npm_packages", return_value={}),
+                mock.patch.object(updater, "action_files", return_value=[]),
+                mock.patch.object(updater, "report_skipped", side_effect=reported.extend),
+            ):
+                minor, majors = updater.discover()
+        self.assertEqual([["bazel", "io.x:lib", "6.0.1", "6.0.3"]], minor)
+        self.assertEqual({}, majors)
+        self.assertEqual([("io.x:lib@6.1.0", "broken release")], reported)
 
 
 if __name__ == "__main__":
