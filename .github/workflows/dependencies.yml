@@ -19,6 +19,7 @@ on:
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - 'tools/build/plan-dependency-prs.bash'
+      - 'tools/build/dependency-skips.toml'
       - 'tools/build/upgrade_dependencies.py'
       - 'tools/build/verify_dependency_patch.py'
   schedule:

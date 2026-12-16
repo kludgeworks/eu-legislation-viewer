@@ -2,6 +2,7 @@
 load("@contrib_rules_jvm//java:defs.bzl", "pmd_binary", "pmd_ruleset", "spotbugs_binary", "spotbugs_config")
 load("@rules_java//java:defs.bzl", "java_import", "java_library", "java_package_configuration", "java_plugin")
 load("@rules_java//toolchains:default_java_toolchain.bzl", "DEFAULT_TOOLCHAIN_CONFIGURATION", "default_java_toolchain")
+load("@rules_python//python:defs.bzl", "py_test")
 load("//tools/bzl/rules:cpd_test.bzl", "cpd_test")
 
 package(default_visibility = ["//visibility:public"])
@@ -11,6 +12,7 @@ package(default_visibility = ["//visibility:public"])
 
 exports_files([
     "defs.bzl",
+    "dependency-skips.toml",
     "plan-dependency-prs.bash",
     "pmd.xml",
     "spotbugs-exclude.xml",
@@ -18,6 +20,18 @@ exports_files([
     "verify_dependency_patch.py",
     "xslt-quality.conf.xml",
 ])
+
+# The dependency updater: stdlib unittest, on the pinned Python of MODULE.bazel
+py_test(
+    name = "upgrade_dependencies_test",
+    size = "small",
+    srcs = [
+        "upgrade_dependencies.py",
+        "upgrade_dependencies_test.py",
+    ],
+    data = ["dependency-skips.toml"],
+    main = "upgrade_dependencies_test.py",
+)
 
 # PMD and CPD (ISS-82)
 pmd_binary(
