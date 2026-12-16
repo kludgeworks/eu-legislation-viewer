@@ -3,7 +3,7 @@
 // the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
 
 long_about """
-    Make the repository's rulesets on GitHub those of .github/rulesets. The Rulesets workflow runs it, with the token of the GitHub App (kludgebot), when a ruleset changes on main.
+    Make the repository's rulesets on GitHub those of .github/rulesets. The Rulesets workflow runs it, with the token of the GitHub App (kludgeodian), when a ruleset changes on main.
 
     A file is one ruleset, as GitHub's API takes it and as the repository's settings export it. For each file it:
 

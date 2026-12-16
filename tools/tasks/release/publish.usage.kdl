@@ -3,7 +3,7 @@
 // the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
 
 long_about """
-    Commit a prepared release to main, and tag it. The Release workflow runs it last, with the token of the GitHub App (kludgebot), once the release is tested and its JAR and image are built.
+    Commit a prepared release to main, and tag it. The Release workflow runs it last, with the token of the GitHub App (kludgeodian), once the release is tested and its JAR and image are built.
 
     It:
 
