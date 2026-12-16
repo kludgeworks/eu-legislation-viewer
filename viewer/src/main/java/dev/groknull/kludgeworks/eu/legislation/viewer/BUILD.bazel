@@ -88,6 +88,8 @@ java_library(
         "@maven//:org_springframework_spring_core",
         "@maven//:org_springframework_spring_web",
         "@maven//:org_springframework_spring_webmvc",
+        "@maven//:tools_jackson_core_jackson_core",
+        "@maven//:tools_jackson_core_jackson_databind",
     ],
 )
 

@@ -32,6 +32,8 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.mvc.WebContentInterceptor;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
+import tools.jackson.core.json.JsonWriteFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Configures the API, the interface for other programs at {@code /api}, in HAL. See "HATEOAS REST
@@ -56,6 +58,23 @@ public class ApiConfiguration implements WebMvcConfigurer {
 
   /** The path of the root of the API. */
   private static final String ROOT = "/api";
+
+  /**
+   * Returns the mapper that htmx-spring-boot uses to write JSON into the headers of a response,
+   * such as {@code HX-Trigger}. It is built as the library builds it, with non-ASCII characters
+   * escaped, because header values must be ASCII.
+   *
+   * <p>Since version 6.1.0 the library declares a {@link JsonMapper} bean of this name (upstream
+   * pull request 207). That bean would make Boot's own mapper back off, and the answers of the API
+   * would change: the members of a {@code ProblemDetail} would move into {@code properties}. This
+   * bean has the name that the library checks, so the library skips its own. It is not a default
+   * candidate, so Boot still creates its mapper, which stays the one that other code gets by type.
+   * The library asks for this one by the qualifier {@code htmxJsonMapper}.
+   */
+  @Bean(defaultCandidate = false)
+  JsonMapper htmxJsonMapper() {
+    return JsonMapper.builder().enable(JsonWriteFeature.ESCAPE_NON_ASCII).build();
+  }
 
   /**
    * Returns the {@code av} CURIE, whose address gives the documentation of a relation. Only a

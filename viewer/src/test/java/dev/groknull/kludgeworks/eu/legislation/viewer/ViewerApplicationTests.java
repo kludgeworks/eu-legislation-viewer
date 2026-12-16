@@ -8,10 +8,13 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Tests that the whole application starts on a web server, that Actuator says it is up, and that
@@ -28,6 +31,21 @@ class ViewerApplicationTests {
 
   @Value("${local.server.port}")
   int port;
+
+  @Autowired ApplicationContext context;
+
+  /**
+   * htmx-spring-boot 6.1.0 would declare a mapper of its own and make Boot's back off. The API
+   * writes its answers with Boot's mapper, so the one by type must be Boot's, and the mapper of the
+   * library, named {@code htmxJsonMapper}, must be ours.
+   */
+  @Test
+  void keepsBootsJsonMapperAsTheOneByType() {
+    var ours = context.getBean("htmxJsonMapper", JsonMapper.class);
+
+    assertThat(context.getBeansOfType(JsonMapper.class)).hasSize(2).containsValue(ours);
+    assertThat(context.getBean(JsonMapper.class)).isNotSameAs(ours);
+  }
 
   @Test
   void startsAndReportsItselfUp() throws Exception {
