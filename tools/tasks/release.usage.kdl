@@ -10,7 +10,7 @@ long_about """
     1. prepares the release (release:prepare): names the pending migrations with the version, and pins the deployment's image
     2. runs every check and every test on what it prepared, and builds the JAR
     3. builds and publishes the image
-    4. commits the release to main as kludgeworks' GitHub App (kludgebot), signed by GitHub, and tags it (release:publish)
+    4. commits the release to main as kludgeworks' GitHub App (kludgeodian), signed by GitHub, and tags it (release:publish)
     5. publishes the GitHub release, with the JAR
 
     Nothing is committed or tagged until the JAR and the image are built. A run that fails leaves main and the tags as they were, and the next run makes the same version.
