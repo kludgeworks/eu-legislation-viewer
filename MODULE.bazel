@@ -130,7 +130,7 @@ maven.install(
         "org.webjars.npm:highlightjs__cdn-assets:11.12.0",
         # htmx's requests in Spring MVC: @HxRequest handlers for fragments, Vary: HX-Request on their
         # responses (not on the full page's: that one sets it itself)
-        "io.github.wimdeblauwe:htmx-spring-boot:6.0.1",
+        "io.github.wimdeblauwe:htmx-spring-boot:6.1.0",
         "org.webjars:webjars-locator-lite",
         # comparisons: Myers's diff of the words of two versions' wording (the comparison module)
         "io.github.java-diff-utils:java-diff-utils:4.18",
