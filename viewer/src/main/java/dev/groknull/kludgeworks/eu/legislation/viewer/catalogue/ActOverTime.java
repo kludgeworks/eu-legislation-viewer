@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -165,13 +166,17 @@ public record ActOverTime(
         act.amendments(), amending, language, latest.eIds(), places, holders);
   }
 
-  /**
-   * Returns the texts of {@code amending} in {@code language} ({@link
-   * TheHistoryOfAnAct#textsOfAnAmendingAct}), from what {@code act} holds.
-   */
-  public static List<TheHistoryOfAnAct.Step> textsOf(
-      Act act, ActIdentifier amending, Language language) {
-    return TheHistoryOfAnAct.textsOfAnAmendingAct(amending, act.versions(language));
+  /** The first text that includes an amending act, and its earlier text: the text before it. */
+  public record AmendmentStart(@Nullable Version earlier, Version first) {}
+
+  /** Gathers which versions include the act and asks the rule for its first and earlier texts. */
+  public static Optional<AmendmentStart> firstTextOf(
+      ActIdentifier selected, Inclusions included, List<Version> versions) {
+    var including =
+        versions.stream()
+            .filter(version -> included.includes(version, selected))
+            .collect(Collectors.toUnmodifiableSet());
+    return TheHistoryOfAnAct.firstTextOfAnAmendingAct(List.copyOf(versions), including);
   }
 
   /** Works out {@code amending}, an act that amends {@code act}, for each day. */

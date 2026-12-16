@@ -83,7 +83,7 @@ public final class WhoMadeAChange {
   @BusinessRule(
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "who-deleted-an-occurrence",
-      revision = 3)
+      revision = 4)
   public static List<Tag> whoDeletedAnOccurrence(
       @Nullable List<Tag> ofTheKeptDeletion,
       List<List<Tag>> ofReplacementsAround,

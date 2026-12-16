@@ -3,18 +3,19 @@ Feature: The tags of a text
   A tag of a consolidated text names an amending act and what it did to a part of the text:
   replaced, inserted, deleted or renumbered. The content module reads the tags of each text.
 
-  @revision-7
+  @revision-8
   Rule: tags-of-an-occurrence · The tags of an occurrence
     An occurrence's tags are its own, each one time and in order. An occurrence without tags gets
-    the tags on the nearest occurrence around it that an act put in its form whole. That act
-    replaced or inserted the occurrence with all that is in it.
+    the tags of an occurrence that holds it in the structure of the text. This is the nearest such
+    occurrence that an act put in its form whole. That act replaced or inserted the occurrence with
+    all that is in it.
 
     The same applies to the tags of an occurrence if the tags in its tables do not count.
 
     The own tags of an occurrence are the tags on it and on its parts that have no number. These
     parts are its words, its paragraphs without a number, its tables, and the words that an act
-    deleted in it. A deleted provision that the text keeps is not a part of the occurrence around
-    it. The tag of the kept deletion names the act that deleted it.
+    deleted in it. A deleted provision that the text keeps is not a part of the occurrence that
+    holds it. The tag of the kept deletion names the act that deleted it.
 
     Example: A point has a tag of its own
       Given the consolidated version of 2015/1998 of 1 October 2026

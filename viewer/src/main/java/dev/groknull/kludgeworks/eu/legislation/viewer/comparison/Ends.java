@@ -3,6 +3,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -21,15 +23,16 @@ import org.jspecify.annotations.Nullable;
  * days, From not after To. {@link #of} is the one place that finds them.
  *
  * <p>A comparison can be limited to the changes of one act. That act is between the two versions,
- * and the comparison is then of the two texts of its changes ({@link Inclusion}).
+ * and the comparison is then of the two texts of its changes ({@link AmendmentTexts}).
  *
  * @param act the act
  * @param versions the versions of the act in the language, with the acts that each includes
  * @param from the version that starts on the earlier day
  * @param to the version that starts on the later day
  * @param only the act that the comparison is limited to, or null
- * @param inclusion the two texts of the changes of {@code only}, or null if the comparison is not
- *     limited to one act
+ * @param inclusion the two texts of the changes of {@code only}, or null if there is no selected
+ *     act, its texts are not settled or a text failed
+ * @param failed whether a text failed from the first text of {@code only} on, once prepared
  */
 public record Ends(
     Act act,
@@ -37,7 +40,14 @@ public record Ends(
     Version from,
     Version to,
     @Nullable ActIdentifier only,
-    @Nullable Inclusion inclusion) {
+    @Nullable AmendmentTexts inclusion,
+    boolean failed) {
+
+  @FunctionalInterface
+  public interface ResolveAmendmentTexts {
+    AmendmentTexts of(
+        Versions versions, ActIdentifier selected, AmendmentStart start, Version through);
+  }
 
   /**
    * Returns the ends of the comparison of {@code act} at a canonical address.
@@ -49,6 +59,7 @@ public record Ends(
    * @param only the CELEX number of the act that the address limits the comparison to, or null
    * @param preparation the preparation of the act in the language
    * @param tags the tags of the texts in the language that are built, by version
+   * @param resolve the source of the texts of the amending act, or null before preparation
    * @return the ends. Empty if the act has no version in the language, if a day is not the first
    *     day of a version, if From is after To, or if {@code only} is not an act between the two
    *     versions.
@@ -60,7 +71,8 @@ public record Ends(
       LocalDate to,
       @Nullable String only,
       Preparation preparation,
-      Map<Version, TextTags> tags) {
+      Map<Version, TextTags> tags,
+      @Nullable ResolveAmendmentTexts resolve) {
     var timeline = act.timeline().in(language);
     if (timeline.isEmpty()) {
       return Optional.empty();
@@ -74,15 +86,29 @@ public record Ends(
     var earlier = two.get().from();
     var later = two.get().to();
     if (only == null) {
-      return Optional.of(new Ends(act, versions, earlier, later, null, null));
+      return Optional.of(new Ends(act, versions, earlier, later, null, null, false));
     }
+    var all = versions.timeline().versions();
+    var through = all.getLast();
     return versions
         .included()
         .oneBetween(earlier, later, only)
         .flatMap(one ->
-            TheChangesOfOneAct.oneActIsOneStep(
-                    timeline.get(), versions.included(), earlier, later, one)
-                .map(inclusion -> new Ends(act, versions, earlier, later, one, inclusion)));
+            ActOverTime.firstTextOf(one, versions.included(), all)
+                .map(start ->
+                    new Ends(
+                        act,
+                        versions,
+                        earlier,
+                        later,
+                        one,
+                        resolve != null
+                                && AmendmentTexts.settledFrom(versions, start.first(), through)
+                                && !AmendmentTexts.failedFrom(versions, start.first(), through)
+                            ? resolve.of(versions, one, start, through)
+                            : null,
+                        resolve != null
+                            && AmendmentTexts.failedFrom(versions, start.first(), through))));
   }
 
   /** Returns the language of the texts. */
@@ -127,6 +153,12 @@ public record Ends(
 
   /** Returns the two texts that the comparison compares, as the preparation has them. */
   public TwoTexts texts() {
+    if (failed) {
+      return new Failed();
+    }
+    if (only != null && inclusion == null) {
+      return new NotBuiltYet();
+    }
     var before = preparation().texts().get(earlier());
     var after = preparation().texts().get(later());
     if (before instanceof Text.Ready(var first) && after instanceof Text.Ready(var second)) {
@@ -145,14 +177,14 @@ public record Ends(
    * changes of {@link #only}, or {@link #from}.
    */
   public Version earlier() {
-    return inclusion == null ? from : inclusion.before();
+    return inclusion == null || inclusion.earlier() == null ? from : inclusion.earlier();
   }
 
   /**
-   * Returns the version of the later text that the comparison compares: the first text with the
+   * Returns the version of the later text that the comparison compares: the last text with new
    * changes of {@link #only}, or {@link #to}.
    */
   public Version later() {
-    return inclusion == null ? to : inclusion.first();
+    return inclusion == null ? to : inclusion.later();
   }
 }

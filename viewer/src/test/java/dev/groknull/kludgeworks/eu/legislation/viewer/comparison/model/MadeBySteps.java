@@ -29,6 +29,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -40,6 +41,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class MadeBySteps {
   private final Comparing comparing;
+  private final OneActSteps oneActSteps;
 
   private @Nullable Difference difference;
   private @Nullable Set<LocalDate> built;
@@ -50,8 +52,14 @@ public class MadeBySteps {
   private @Nullable Attributed attributed;
   private List<Difference.Tag> rowTags = List.of();
 
-  public MadeBySteps(Comparing comparing) {
+  public MadeBySteps(Comparing comparing, OneActSteps oneActSteps) {
     this.comparing = comparing;
+    this.oneActSteps = oneActSteps;
+  }
+
+  @Then("one of {acts} made {int} difference, and the data does not identify the act")
+  public void madeByOneOf(List<ActIdentifier> acts, int count) {
+    oneActSteps.madeByOneOf(acts, count);
   }
 
   @Given("the difference at the {word} {place}")
@@ -60,12 +68,17 @@ public class MadeBySteps {
     var later = Occurrences.of(comparing.later());
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var eId = Comparing.eId(place, expected == Kind.DELETED ? earlier : later);
+    differenceAtOccurrence(kind, eId);
+  }
+
+  @Given("the {word} difference with eId {string}")
+  public void differenceAtOccurrence(String kind, String eId) {
+    var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var found =
         Differ.differences(comparing.earlier(), comparing.later()).differences().stream()
             .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
-            .orElseThrow(
-                () -> new AssertionError("No " + kind + " difference at " + place.words()));
+            .orElseThrow(() -> new AssertionError("No " + kind + " difference at " + eId));
     difference = found;
     var amended =
         comparing
@@ -181,7 +194,7 @@ public class MadeBySteps {
     var id = DifferenceId.of(Objects.requireNonNull(difference, "no difference given"));
     appeared =
         WhoMadeAChange.firstTextWithTheChange(
-                comparing.act().timeline(),
+                comparing.act().timeline().in(Language.ENG).orElseThrow(),
                 comparing.from(),
                 comparing.to(),
                 Set.of(id),
@@ -228,6 +241,8 @@ public class MadeBySteps {
     return comparing
         .act()
         .timeline()
+        .in(Language.ENG)
+        .orElseThrow()
         .predecessor(version)
         .filter(this::isBuilt)
         .filter(before -> isBuilt(version))
@@ -241,6 +256,80 @@ public class MadeBySteps {
 
   private boolean isBuilt(Version version) {
     return (built == null || built.contains(version.date())) && Comparing.hasText(version);
+  }
+
+  @Then("the difference is a change of {act}")
+  public void changedBy(ActIdentifier act) {
+    assertThat(attribution.acts()).containsExactly(act);
+  }
+
+  /**
+   * Each deleted level of an annex in {@code levels} has the tags of {@code act}, which replaced
+   * whole a level around it, and the sidenote names only {@code act}. A level is written "level 1
+   * in level 1 of Attachment 3-B" or "level 2 of Attachment 6-F".
+   */
+  @Then("{act} deleted each of these levels, by its tag on the level around it")
+  public void deletedByTheLevelAround(ActIdentifier act, List<String> levels) {
+    var differences = Differ.differences(comparing.earlier(), comparing.later()).differences();
+    var amended =
+        comparing
+            .act()
+            .amended(
+                comparing.from(),
+                comparing.to(),
+                Comparing.tags(comparing.earlier()),
+                Comparing.tags(comparing.later()),
+                Language.ENG);
+    var included = Inclusions.listed(comparing.act().timeline());
+    for (var level : levels) {
+      var eId = levelOfAnAttachment(level);
+      var found =
+          differences.stream()
+              .filter(each -> each.eId().equals(eId) && each.kind() == Kind.DELETED)
+              .findFirst()
+              .orElseThrow(() -> new AssertionError("No deleted " + level));
+      assertThat(found.tags().later())
+          .as(level)
+          .isNotEmpty()
+          .allSatisfy(tag -> {
+            assertThat(tag.act()).isEqualTo(act.celex());
+            assertThat(tag.modification()).isEqualTo(Modification.REPLACED);
+            assertThat(eId).startsWith(Objects.requireNonNull(tag.in()) + "/");
+          });
+      var made =
+          Attribution.of(
+              comparing.act(),
+              included,
+              comparing.from(),
+              comparing.to(),
+              found.kind(),
+              found.tags().later(),
+              Attribution.amendmentsOf(
+                  amended,
+                  found,
+                  Comparing.tags(comparing.later()),
+                  included,
+                  comparing.from(),
+                  comparing.to()),
+              Attribution.removalsOf(amended, found));
+      assertThat(made.acts()).as(level).containsExactly(act);
+      assertThat(made.candidates()).as(level).isEmpty();
+    }
+  }
+
+  /** Returns the eId of a level of an attachment of the annex, as the steps write it. */
+  private static String levelOfAnAttachment(String words) {
+    var nested = Pattern.compile("level (\\d+) in level (\\d+) of Attachment (\\S+)");
+    var matcher = nested.matcher(words);
+    if (matcher.matches()) {
+      return "anx/level_ATTACHMENT-%s/level_%s/level_%s"
+          .formatted(matcher.group(3), matcher.group(2), matcher.group(1));
+    }
+    matcher = Pattern.compile("level (\\d+) of Attachment (\\S+)").matcher(words);
+    if (matcher.matches()) {
+      return "anx/level_ATTACHMENT-%s/level_%s".formatted(matcher.group(2), matcher.group(1));
+    }
+    throw new AssertionError("Not a level of an attachment: " + words);
   }
 
   @Then("the sidenote does not name {act}")

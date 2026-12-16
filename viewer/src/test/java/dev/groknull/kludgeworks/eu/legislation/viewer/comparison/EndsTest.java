@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The two texts of a comparison of 2015/1998 limited to one act, when a text after the first text
+ * of the act is not built. The later text, the last text, is built.
+ */
+class EndsTest {
+
+  @Test
+  void aFailedTextAfterTheFirstTextOfTheActFailsTheComparison() {
+    assertThat(texts(new Text.Failed(Failure.UNAVAILABLE, null))).isInstanceOf(Ends.Failed.class);
+  }
+
+  @Test
+  void aTextNotSettledAfterTheFirstTextOfTheActIsNotBuiltYet() {
+    assertThat(texts(new Text.Waiting(0))).isInstanceOf(Ends.NotBuiltYet.class);
+  }
+
+  /** Compares the second and third versions, limited to an act that the third includes first. */
+  private static Ends.TwoTexts texts(Text fourth) {
+    var act = RecordedActs.act(new ActIdentifier("32015R1998"));
+    var all = act.timeline().in(Language.ENG).orElseThrow().versions();
+    var texts = new LinkedHashMap<Version, Text>();
+    for (var i = 0; i < all.size(); i++) {
+      texts.put(all.get(i), i == 3 ? fourth : new Text.Ready(new TextId(i)));
+    }
+    var only = act.inclusions(Language.ENG, Map.of()).between(all.get(1), all.get(2)).getFirst();
+    var started = Instant.parse("2026-12-15T08:00:00Z");
+    return Ends.of(
+            act,
+            Language.ENG,
+            all.get(1).date(),
+            all.get(2).date(),
+            only.celex(),
+            new Preparation(act.id(), Language.ENG, started, null, texts, List.of(), 0),
+            Map.of(),
+            (versions, selected, start, through) -> new AmendmentTexts(start.earlier(), through))
+        .orElseThrow()
+        .texts();
+  }
+}

@@ -254,8 +254,21 @@ final class HowTwoTextsPair {
         String wasNum,
         String isNum,
         boolean eachAroundPairs,
+        boolean sameCitation,
         boolean theOnlyOnes,
         Supplier<Words> words)
+        implements Moved {}
+
+    /** Two occurrences with words found once in each text among those that pair with none. */
+    record SameWords(
+        Occurrence was,
+        Occurrence is,
+        int length,
+        boolean sameNumberOrListPosition,
+        boolean sameCitation,
+        boolean hasNumber,
+        boolean sameNumberedHolders,
+        boolean sameKind)
         implements Moved {}
   }
 
@@ -274,11 +287,16 @@ final class HowTwoTextsPair {
    *   <li>Into the occurrence before it, or out of it: two occurrences pair, in order, if they have
    *       the same num, or if neither has a num and they are alike in what they say. For example,
    *       12.4.2.1 stood after 12.4.2 in 2015/1998 until 2021, and is in 12.4.2 since.
-   *   <li>Further: two occurrences pair if each occurrence that they are in pairs, no other
-   *       occurrence meets the conditions, they have the same num, and they say the same or are
-   *       alike from {@link Likeness#MINIMUM}. For example, the consolidation of 692/2008 of 27
-   *       July 2017 has point 3.2.12.2.1.11 of Annex XVIII directly in the annex, and the one of 16
-   *       May 2016 has it four occurrences down.
+   *   <li>By number: two occurrences pair if their numbers cite the same provision, no other
+   *       occurrence meets the conditions, and they say the same or are alike from {@link
+   *       Likeness#MINIMUM}. For example, the consolidation of 692/2008 of 27 July 2017 has point
+   *       3.2.12.2.1.11 of Annex XVIII directly in the annex, and the one of 16 May 2016 has it
+   *       four occurrences down. An occurrence without a num pairs this way only if each occurrence
+   *       around it pairs.
+   *   <li>By words: two occurrences pair if their words have at least 30 characters and occur once
+   *       on each side among the occurrences without a pair. An unnumbered occurrence has to be in
+   *       a provision with the same number in both texts, unless it is a definition. A list item
+   *       can keep its position when the list changes from letters to Roman numerals.
    * </ul>
    *
    * <p>Two occurrences are alike if half or more of all their words are in the two: a likeness of
@@ -287,7 +305,7 @@ final class HowTwoTextsPair {
    *
    * @param moved the occurrences that can be one occurrence, moved
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence", revision = 2)
+  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence", revision = 5)
   static List<Pair> movedOccurrence(Moved moved) {
     return switch (moved) {
       case Moved.IntoOrOutOf(var earlier, var later) -> {
@@ -311,10 +329,21 @@ final class HowTwoTextsPair {
         }
         yield pairs;
       }
+      case Moved.SameWords same ->
+          same.length() >= 30
+                  && same.sameNumberOrListPosition()
+                  && same.sameCitation()
+                  && (same.hasNumber()
+                      || same.sameNumberedHolders()
+                      || "definition".equals(same.is().element().attribute("kind")))
+                  && same.sameKind()
+              ? List.of(new Pair(same.was(), same.is()))
+              : List.of();
       case Moved.Further further -> {
-        if (!further.eachAroundPairs()
-            || !further.theOnlyOnes()
-            || !further.wasNum().equals(further.isNum())) {
+        if (!further.theOnlyOnes()
+            || !further.wasNum().equals(further.isNum())
+            || !further.sameCitation()
+            || (further.isNum().isEmpty() && !further.eachAroundPairs())) {
           yield List.of();
         }
         var words = further.words().get();

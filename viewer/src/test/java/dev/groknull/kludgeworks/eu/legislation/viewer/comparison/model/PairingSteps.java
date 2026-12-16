@@ -48,6 +48,55 @@ public class PairingSteps {
         Comparing.consolidated(new ActIdentifier(RESOLUTION), to));
   }
 
+  @Then("the occurrence {string} pairs with {string}")
+  public void occurrencePairs(String later, String earlier) {
+    var before = Occurrences.of(comparing.earlier());
+    var after = Occurrences.of(comparing.later());
+    assertThat(Pairing.of(before, after).was(Objects.requireNonNull(after.get(later))))
+        .isEqualTo(before.get(earlier));
+  }
+
+  @Then("the occurrence {string} of the second text has no pair")
+  public void occurrenceHasNoPair(String later) {
+    var before = Occurrences.of(comparing.earlier());
+    var after = Occurrences.of(comparing.later());
+    assertThat(Pairing.of(before, after).was(Objects.requireNonNull(after.get(later)))).isNull();
+  }
+
+  @Given(
+      "the unnumbered occurrences {string} and {string} have the same words in provisions with"
+          + " different numbers")
+  public void sameWordsInDifferentProvisions(String earlier, String later) {
+    var before = Occurrences.of(comparing.earlier());
+    var after = Occurrences.of(comparing.later());
+    var was = Objects.requireNonNull(before.get(earlier));
+    var is = Objects.requireNonNull(after.get(later));
+    assertThat(List.of(Comparer.sibling(was).num(), Comparer.sibling(is).num())).containsOnly("");
+    assertThat(HowTwoTextsPair.substantive(was)).isEqualTo(HowTwoTextsPair.substantive(is));
+    var earlierHolder = Objects.requireNonNull(before.around(earlier, was.parent()));
+    var laterHolder = Objects.requireNonNull(after.around(later, is.parent()));
+    assertThat(Comparer.sibling(earlierHolder).num()).isNotBlank();
+    assertThat(Comparer.sibling(laterHolder).num())
+        .isNotBlank()
+        .isNotEqualTo(Comparer.sibling(earlierHolder).num());
+  }
+
+  @Then("the unique words {string} pair occurrences {string} and {string}")
+  public void uniqueWordsPair(String words, String earlier, String later) {
+    var before = Occurrences.of(comparing.earlier());
+    var after = Occurrences.of(comparing.later());
+    assertThat(words.length()).isGreaterThanOrEqualTo(30);
+    assertThat(before.byEId().values())
+        .filteredOn(occurrence -> HowTwoTextsPair.substantive(occurrence).equals(words))
+        .extracting(Occurrences.Occurrence::eId)
+        .containsExactly(earlier);
+    assertThat(after.byEId().values())
+        .filteredOn(occurrence -> HowTwoTextsPair.substantive(occurrence).equals(words))
+        .extracting(Occurrences.Occurrence::eId)
+        .containsExactly(later);
+    occurrencePairs(later, earlier);
+  }
+
   @Then("{place} of the later text pairs with {place} of the earlier text")
   public void pairs(Place is, Place was) {
     var before = Occurrences.of(comparing.earlier());

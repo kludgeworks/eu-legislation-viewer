@@ -33,20 +33,6 @@ public final class TheHistoryOfAnAct {
   private TheHistoryOfAnAct() {}
 
   /**
-   * A text that shows changes of an amending act, with the text before it.
-   *
-   * @param later a version that includes the act
-   * @param earlier the version before it. Null if there is none.
-   */
-  public record Step(Version later, @Nullable Version earlier) {
-
-    /** Returns the version before {@link #later}, or empty if there is none. */
-    public Optional<Version> before() {
-      return Optional.ofNullable(earlier);
-    }
-  }
-
-  /**
    * The amending acts of an act: the acts that its versions in the language integrate, and the acts
    * whose amendments Cellar annotates. If no version is in the language, all its versions count.
    * For example, no version of 692/2008 is in Irish, and its versions integrate 519/2013, which
@@ -175,39 +161,41 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * Each text that includes an amending act shows changes of the act, together with the text before
-   * it. An act with parts that apply from different days has more than one such text.
+   * The first text of an amending act is the first text that includes it, and its earlier text is
+   * the text before it. Empty if no text includes the act.
    *
-   * @param amending the amending act
-   * @param versions the versions of the act in the language, the oldest first ({@link
-   *     Act#versions})
-   * @return one step for each version that includes {@code amending}, the oldest first
+   * @param versions the versions of the act in the language, in date order
+   * @param including the versions that include the amending act
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-texts-of-an-amending-act")
-  public static List<Step> textsOfAnAmendingAct(ActIdentifier amending, List<Version> versions) {
-    var steps = new ArrayList<Step>();
-    for (var i = 0; i < versions.size(); i++) {
-      var later = versions.get(i);
-      if (later.integrates().contains(amending)) {
-        steps.add(new Step(later, i > 0 ? versions.get(i - 1) : null));
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-first-text-of-an-amending-act")
+  public static Optional<ActOverTime.AmendmentStart> firstTextOfAnAmendingAct(
+      List<Version> versions, Set<Version> including) {
+    for (int i = 0; i < versions.size(); i++) {
+      var version = versions.get(i);
+      if (including.contains(version)) {
+        return Optional.of(
+            new ActOverTime.AmendmentStart(i == 0 ? null : versions.get(i - 1), version));
       }
     }
-    return List.copyOf(steps);
+    return Optional.empty();
   }
 
   /**
-   * The occurrences of a change are those of the later text: the place itself, or else the
-   * occurrences that the place is in. Only if the later text does not have the place are they those
-   * of the earlier text.
+   * The occurrences of a change are those of the first text of its amending act: the place itself,
+   * or else the occurrences that the place is in. Only if that text does not have the place are
+   * they those of the text before it.
    *
-   * @param inTheLaterText the place of the change in the later text ({@link Act#place}). Null if
-   *     that text does not have it.
-   * @param inTheEarlierText the same for the earlier text
+   * @param inTheFirstText the place of the change in the first text of its amending act ({@link
+   *     Act#place}). Null if that text does not have it.
+   * @param inTheTextBefore the same for the text before the first text
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-occurrences-of-a-change")
+  @BusinessRule(
+      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
+      name = "the-occurrences-of-a-change",
+      revision = 2)
   public static List<String> occurrencesOfAChange(
-      @Nullable Found inTheLaterText, @Nullable Found inTheEarlierText) {
-    var found = inTheLaterText != null ? inTheLaterText : inTheEarlierText;
+      @Nullable Found inTheFirstText, @Nullable Found inTheTextBefore) {
+    var found = inTheFirstText != null ? inTheFirstText : inTheTextBefore;
     return found == null ? List.of() : found.eIds();
   }
 
@@ -215,19 +203,12 @@ public final class TheHistoryOfAnAct {
    * For a change with no tag, the data does not say which act of the version made it: the amending
    * act, or one of the other acts that its first version integrates. Corrigenda do not count.
    *
-   * @param texts the texts of {@code amending}
+   * @param first the acts that the first text of the amending act includes
    */
   @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-other-acts-of-its-version")
   public static List<ActIdentifier> otherActsOfItsVersion(
-      ActIdentifier amending, List<Step> texts) {
-    return texts.stream()
-        .findFirst()
-        .map(Step::later)
-        .map(Version::integrates)
-        .orElseGet(List::of)
-        .stream()
-        .filter(each -> !each.corrigendum() && !each.equals(amending))
-        .toList();
+      ActIdentifier amending, List<ActIdentifier> first) {
+    return first.stream().filter(each -> !each.corrigendum() && !each.equals(amending)).toList();
   }
 
   /**

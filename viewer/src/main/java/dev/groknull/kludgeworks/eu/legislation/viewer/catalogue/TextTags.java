@@ -31,12 +31,12 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * @param named the acts that the text tags anywhere: at an occurrence, at a deleted occurrence, at
  *     its title or elsewhere
  * @param takenFromAround the occurrences without tags of their own that take the tags of each act
- *     from an occurrence around them ({@link Tagging#tagsOf}), by their eIds
+ *     from an occurrence that holds them ({@link Tagging#tagsOf}), by their eIds
  * @param insertedWhole the occurrences that each act inserted whole, by their eIds: a tag on the
- *     occurrence itself, or a tag that it takes from an occurrence around it that the act inserted
- *     whole. An occurrence takes a tag from around it only if it has no tags of its own. Thus an
- *     occurrence with a tag of its own, in an occurrence that an act inserted whole, is not here
- *     for that act. A tag of words that an act inserted in the occurrence is not one.
+ *     occurrence itself, or a tag from an occurrence that holds it and that the act inserted whole.
+ *     An occurrence takes such a tag only if it has no tags of its own. Thus an occurrence with a
+ *     tag of its own, in an occurrence that an act inserted whole, is not here for that act. A tag
+ *     of words that an act inserted in the occurrence is not one.
  * @param title the acts that the text tags in the title of the act
  */
 @ValueObject

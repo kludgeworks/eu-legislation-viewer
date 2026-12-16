@@ -52,7 +52,8 @@ public interface ComparedTexts {
 
   /**
    * Starts the preparation of the act of {@code ends} in their language, if it does not run, and
-   * returns the ends with the preparation as it is now.
+   * returns the ends with the preparation as it is now. If the comparison is limited to one act and
+   * the texts are settled, it finds the first and later texts of that act.
    */
   Ends prepared(Ends ends);
 

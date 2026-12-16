@@ -4,13 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * The feature "The changes of one act": one function for each of its rules. A rule reads facts and
@@ -19,29 +15,6 @@ import java.util.Optional;
 public final class TheChangesOfOneAct {
 
   private TheChangesOfOneAct() {}
-
-  /**
-   * Limited to one act, the changes are those between the first text that includes the act and the
-   * text just before it. So the changes of two acts that one text first includes are the same
-   * changes.
-   *
-   * @param timeline the versions of the act in the language
-   * @param included the acts that each text includes
-   * @param from the version of the earlier text
-   * @param to the version of the later text
-   * @param act the one act
-   * @return the two texts of the changes of the act. Empty if no version after {@code from}, up to
-   *     {@code to}, includes the act.
-   */
-  @BusinessRule(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "one-act-is-one-step")
-  public static Optional<Inclusion> oneActIsOneStep(
-      Timeline timeline, Inclusions included, Version from, Version to, ActIdentifier act) {
-    return timeline.versions().stream()
-        .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
-        .filter(v -> included.includes(v, act))
-        .findFirst()
-        .map(first -> new Inclusion(timeline.predecessor(first).orElse(first), first));
-  }
 
   /**
    * Cellar can give a chapter of an annex as the place of a change, while the text keeps the

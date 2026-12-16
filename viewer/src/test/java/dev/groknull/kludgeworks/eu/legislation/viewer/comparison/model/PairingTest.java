@@ -262,6 +262,15 @@ class PairingTest {
   }
 
   @Test
+  void leavesAnUnnumberedOccurrenceWithoutANumberedHolderUnpaired() {
+    var words = block("p", "The competent authority shall maintain records of all inspections.");
+    var earlier = text(occurrence("old", occurrence("old/paragraph", words)));
+    var later = text(occurrence("new", occurrence("new/paragraph", words)));
+
+    assertThat(was(earlier, later, "new/paragraph")).isEmpty();
+  }
+
+  @Test
   void pairsAPointThatMovedOutOfOccurrencesFurtherUp() {
     // As 692/2008 from 16 May 2016 to 27 July 2017: point 3.2.12.2.1.11 of Annex XVIII is no
     // longer four occurrences down, but directly in the annex.
@@ -371,6 +380,113 @@ class PairingTest {
         text(pointWithNum("1/pnt_13", "13.", "Point thirteen new text.", "ActX", "renumbered"));
 
     assertThat(was(earlier, later, "1/pnt_13")).hasValue("1/pnt_13");
+  }
+
+  /**
+   * Point 3.4 moves by its words from Annex I to Annex II, and its point 3.4.2 moves by its words
+   * with it. Another point 3.4 of the earlier text goes, so neither point 3.4 is the only one.
+   * Point 3.4.2 pairs once: stage 1 in the moved pair does not pair it again by its eId.
+   */
+  @Test
+  void pairsAChildThatMovedByWordsWithItsHolderOnce() {
+    var earlier =
+        text(
+            paragraph(
+                "anx_I",
+                "ANNEX I",
+                "",
+                paragraph(
+                    "anx_I/pnt_3.4",
+                    "3.4",
+                    "Screening of hold baggage shall use approved equipment.",
+                    paragraph(
+                        "anx_I/pnt_3.4/pnt_1", "3.4.1", "Explosive detection systems shall apply."),
+                    paragraph(
+                        "anx_I/pnt_3.4/pnt_2", "3.4.2", "Hand searches shall be done by staff."))),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph(
+                    "anx_II/pnt_3.4",
+                    "3.4",
+                    "Cargo shall be protected from unauthorised interference.",
+                    paragraph(
+                        "anx_II/pnt_3.4/pnt_2", "3.4.2", "Known consignors shall be listed."))));
+    var later =
+        text(
+            paragraph("anx_I", "ANNEX I", ""),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph(
+                    "anx_II/pnt_3.5",
+                    "3.4",
+                    "Screening of hold baggage shall use approved equipment.",
+                    paragraph(
+                        "anx_II/pnt_3.5/pnt_1",
+                        "3.4.2",
+                        "Hand searches shall be done by staff."))));
+
+    assertThat(was(earlier, later, "anx_II/pnt_3.5")).hasValue("anx_I/pnt_3.4");
+    assertThat(was(earlier, later, "anx_II/pnt_3.5/pnt_1")).hasValue("anx_I/pnt_3.4/pnt_2");
+    assertThat(is(earlier, later, "anx_I/pnt_3.4/pnt_1")).isEmpty();
+  }
+
+  /**
+   * Point 3.4 moves by its words from Annex I to Annex II, and its point (a) moves by its words
+   * with it. Point (b) stood after point (a), and is now in it: it moves into point (a). The point
+   * 3.4 of Annex II with its own point (a) goes, so neither point 3.4 is the only one.
+   */
+  @Test
+  void pairsAnOccurrenceThatMovedIntoAPairOfOneBatch() {
+    var earlier =
+        text(
+            paragraph(
+                "anx_I",
+                "ANNEX I",
+                "",
+                paragraph(
+                    "anx_I/pnt_3.4",
+                    "3.4",
+                    "Screening of hold baggage shall use approved equipment.",
+                    paragraph("anx_I/pnt_3.4/pnt_a", "(a)", "Explosive detection systems apply."),
+                    paragraph(
+                        "anx_I/pnt_3.4/pnt_b", "(b)", "Hand searches shall be done by staff."))),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph(
+                    "anx_II/pnt_3.4",
+                    "3.4",
+                    "Cargo shall be protected from unauthorised interference.",
+                    paragraph(
+                        "anx_II/pnt_3.4/pnt_a", "(a)", "Known consignors shall be listed."))));
+    var later =
+        text(
+            paragraph("anx_I", "ANNEX I", ""),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph(
+                    "anx_II/pnt_3.5",
+                    "3.4",
+                    "Screening of hold baggage shall use approved equipment.",
+                    paragraph(
+                        "anx_II/pnt_3.5/pnt_a",
+                        "(a)",
+                        "Explosive detection systems apply.",
+                        paragraph(
+                            "anx_II/pnt_3.5/pnt_a/pnt_b",
+                            "(b)",
+                            "Hand searches shall be done by staff.")))));
+
+    assertThat(was(earlier, later, "anx_II/pnt_3.5")).hasValue("anx_I/pnt_3.4");
+    assertThat(was(earlier, later, "anx_II/pnt_3.5/pnt_a")).hasValue("anx_I/pnt_3.4/pnt_a");
+    assertThat(was(earlier, later, "anx_II/pnt_3.5/pnt_a/pnt_b")).hasValue("anx_I/pnt_3.4/pnt_b");
   }
 
   /**

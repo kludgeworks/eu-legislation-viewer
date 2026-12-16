@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -10,13 +11,18 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
@@ -27,6 +33,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -135,6 +142,10 @@ final class FragmentFixtures {
 
   /** A change of point 1.2 of the annex, as the act of the comparison tests has it. */
   static Difference difference() {
+    return difference("32019R0103");
+  }
+
+  private static Difference difference(String celex) {
     var occurrence = new Element("occurrence", Map.of("eId", "anx/pnt_1.2"), List.of(), "");
     return new Difference(
         "anx/pnt_1.2",
@@ -145,9 +156,37 @@ final class FragmentFixtures {
         1,
         new Difference.Where("anx/pnt_1", null, "anx/pnt_1.2", null),
         Difference.Before.nothing(),
-        new Difference.Tags(List.of(new Tag("32019R0103", Modification.REPLACED, null)), List.of()),
+        new Difference.Tags(List.of(new Tag(celex, Modification.REPLACED, null)), List.of()),
         null,
         List.of());
+  }
+
+  /** A change that 2026/449 made, for a test of the comparison ends. */
+  static Optional<Attributions.Compared> changedBy2026_449(
+      Versions versions, Version from, Version to) {
+    var difference = difference("32026R0449");
+    var after = new TextId(2);
+    return Optional.of(
+        new Attributions.Compared(
+            new Comparison(
+                new TextId(from.date().equals(LocalDate.of(2026, 3, 22)) ? 1 : 9),
+                after,
+                List.of(difference),
+                List.of(),
+                null),
+            after,
+            Outline.empty(),
+            Outline.empty(),
+            new Amended(Map.of(), 0),
+            List.of(
+                Attributed.of(
+                    OneActCellar.ACT,
+                    versions.included(),
+                    from,
+                    to,
+                    difference,
+                    List.of(),
+                    List.of()))));
   }
 
   /** Links to an act, as the catalogue gives them. */

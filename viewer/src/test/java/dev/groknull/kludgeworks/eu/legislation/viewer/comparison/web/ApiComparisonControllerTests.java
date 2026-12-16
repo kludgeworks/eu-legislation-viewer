@@ -4,6 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.isNull;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration;
@@ -343,6 +346,30 @@ class ApiComparisonControllerTests {
 
     assertThat(difference.at("/_links/up/href").asString())
         .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng?amendingAct=32019R0103");
+  }
+
+  @Test
+  void comparesThroughTheLastChangeOfTheSelectedAct() {
+    var timeline = OneActCellar.ACT.timeline().versions();
+    var earlier = timeline.get(2);
+    var first = timeline.get(3);
+    var later = timeline.get(4);
+    when(texts.prepare(OneActCellar.ACT, Language.ENG))
+        .thenReturn(FragmentFixtures.built(Language.ENG));
+    doAnswer(asked ->
+            FragmentFixtures.changedBy2026_449(asked.getArgument(1), asked.getArgument(2), later))
+        .when(attributions)
+        .of(eq(OneActCellar.ACT), any(), any(), eq(later), isNull());
+
+    var result =
+        mvc.get()
+            .uri(
+                "/api/acts/32015R1998/comparisons/2021-12-31..2026-10-01/texts/eng?amendingAct=32026R0449")
+            .exchange();
+
+    assertThat(result).hasStatusOk();
+    verify(attributions).of(eq(OneActCellar.ACT), any(), eq(first), eq(later), isNull());
+    verify(attributions).of(eq(OneActCellar.ACT), any(), eq(earlier), eq(later), isNull());
   }
 
   @Test

@@ -56,6 +56,18 @@ public class DifferenceSteps {
     assertThat(compared().differences()).extracting(Difference::eId).doesNotContain(eId);
   }
 
+  @Then("the occurrences {string} and {string} are not differences")
+  public void noDifferences(String first, String second) {
+    assertThat(compared().differences()).extracting(Difference::eId).doesNotContain(first, second);
+  }
+
+  @Then("the occurrences {string}, {string} and {string} are not differences")
+  public void noDifferences(String first, String second, String third) {
+    assertThat(compared().differences())
+        .extracting(Difference::eId)
+        .doesNotContain(first, second, third);
+  }
+
   @When("the reader reads the difference at the {word} {place}")
   public void reads(String kind, Place place) {
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
@@ -63,12 +75,17 @@ public class DifferenceSteps {
         Comparing.eId(
             place,
             Occurrences.of(expected == Kind.DELETED ? comparing.earlier() : comparing.later()));
+    readsOccurrence(kind, eId);
+  }
+
+  @When("the reader reads the {word} difference with eId {string}")
+  public void readsOccurrence(String kind, String eId) {
+    var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     difference =
         compared().differences().stream()
             .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
-            .orElseThrow(
-                () -> new AssertionError("No " + kind + " difference at " + place.words()));
+            .orElseThrow(() -> new AssertionError("No " + kind + " difference at " + eId));
   }
 
   @Then("it does not edit {string}")

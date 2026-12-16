@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<legalText xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           act="32023R2713"
+           kind="original"
+           xsi:schemaLocation="https://kludgeworks.groknull.dev/ns/legal-text/1 https://kludgeworks.groknull.dev/schema/legal-text/1.0/legal-text.xsd"
+           xml:lang="en"
+           formexVersion="06.00"
+           converter="1.0.0">
+   <source celex="32023R2713"
+           eli="http://data.europa.eu/eli/reg_impl/2023/2713/oj">
+      <publication series="L" date="2023-12-06" page="1" document="2023/2713"/>
+   </source>
+   <preface>
+      <longTitle>
+         <p>
+            <docType>
+               <emphasis kind="uc">
+                  <t v="Commission Implementing Regulation"/>
+               </emphasis>
+            </docType>
+            <t v=" "/>
+            <docNumber>
+               <t v="(EU) 2023/2713"/>
+            </docNumber>
+         </p>
+         <p>
+            <t v="of "/>
+            <docDate date="2023-12-05">
+               <t v="5 December 2023"/>
+            </docDate>
+         </p>
+         <p>
+            <docPurpose>
+               <t v="designating European Union reference laboratories in the field of "/>
+               <emphasis kind="i">
+                  <t v="in vitro"/>
+               </emphasis>
+               <t v=" diagnostic medical devices"/>
+            </docPurpose>
+         </p>
+         <p>
+            <t v="(Text with EEA relevance)"/>
+         </p>
+      </longTitle>
+   </preface>
+   <preamble eId="pbl_1">
+      <formula name="actingEntity">
+         <p>
+            <t v="THE EUROPEAN COMMISSION,"/>
+         </p>
+      </formula>
+      <citations>
+         <occurrence eId="pbl_1/cit_1" kind="citation">
+            <p>
+               <t v="Having regard to the Treaty on the Functioning of the European Union,"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/cit_2" kind="citation">
+            <p>
+               <t v="Having regard to Regulation (EU) 2017/746 of the European Parliament and of the Council of "/>
+               <date date="2017-04-05">
+                  <t v="5 April 2017"/>
+               </date>
+               <t v=" on "/>
+               <emphasis kind="i">
+                  <t v="in vitro"/>
+               </emphasis>
+               <t v=" diagnostic medical devices and repealing Directive 98/79/EC and Commission Decision 2010/227/EU"/>
+               <footnoteRef href="#note_1" marker="1"/>
+               <t v=", and in particular Article 100(1) thereof,"/>
+            </p>
+         </occurrence>
+      </citations>
+      <recitals>
+         <intro>
+            <p>
+               <t v="Whereas:"/>
+            </p>
+         </intro>
+         <occurrence eId="pbl_1/rct_1" kind="recital">
+            <num>
+               <t v="(1)"/>
+            </num>
+            <p>
+               <t v="In accordance with Article 100(1) of Regulation (EU) 2017/746, in July 2022 the Commission launched a call for applications for EU reference laboratories in eight scopes of designation as referred to in Article 1(1) of Commission Implementing Regulation (EU) 2022/944"/>
+               <footnoteRef href="#note_2" marker="2"/>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_2" kind="recital">
+            <num>
+               <t v="(2)"/>
+            </num>
+            <p>
+               <t v="In response to the call of July 2022, applications for designation were submitted by Member States by "/>
+               <date date="2023-03-31">
+                  <t v="31 March 2023"/>
+               </date>
+               <t v=" and evaluated by a selection board set up by the Commission services."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_3" kind="recital">
+            <num>
+               <t v="(3)"/>
+            </num>
+            <p>
+               <t v="The selection board took into account the criteria for EU reference laboratories laid down in Article 100(4) of Regulation (EU) 2017/746 as well as Articles 1 to 9 of Implementing Regulation (EU) 2022/944."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_4" kind="recital">
+            <num>
+               <t v="(4)"/>
+            </num>
+            <p>
+               <t v="When an EU reference laboratory is designated, according to Article 48(5) of Regulation (EU) 2017/746, and Sections 4.11 and 4.12 of Annex IX, as well as Section 5.4 of Annex X, and Section 5.1 of Annex XI, to Regulation (EU) 2017/746, class D devices have to undergo performance verification and batch testing by the EU reference laboratory in accordance with Article 100(2), points (a) and (b), respectively, of that Regulation. Therefore, to ensure sufficient availability of EU reference laboratory services, the selection board also took into account the collective capacity of the candidate laboratories for performance verification and batch testing."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_5" kind="recital">
+            <num>
+               <t v="(5)"/>
+            </num>
+            <p>
+               <t v="Following the completion of the selection procedure, the successful laboratories should be designated as the EU reference laboratories, specifying their scope of designation."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_6" kind="recital">
+            <num>
+               <t v="(6)"/>
+            </num>
+            <p>
+               <t v="Article 100(5) of Regulation (EU) 2017/746 provides that the EU reference laboratories are to form a network in order to coordinate and harmonise their working methods as regards testing and assessment, which is necessary for performing the tasks set out in Article 100(2) of that Regulation. Moreover, manufacturers and notified bodies need to adapt their existing processes for conformity assessment of devices as a consequence of the designation of EU reference laboratories and their involvement in conformity assessment. To allow the newly designated EU reference laboratories sufficient time to form a network and coordinate and harmonise their working methods, and manufacturers and notified bodies to adapt their processes, the application of the designation of the EU reference laboratories for the purposes of the tasks referred to in Article 100(2) of Regulation (EU) 2017/746 should be deferred until a later date."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_7" kind="recital">
+            <num>
+               <t v="(7)"/>
+            </num>
+            <p>
+               <t v="To ensure legal certainty and predictability of conformity assessment procedures, the newly designated EU reference laboratories should only perform the task set out in Article 100(2), point (a), of Regulation (EU) 2017/746 in respect of devices for which the formal application for conformity assessment is lodged after the designation of the EU reference laboratories applies for the purpose of the tasks set out in Article 100(2) of that Regulation,"/>
+            </p>
+         </occurrence>
+      </recitals>
+      <formula name="enactingFormula">
+         <p>
+            <t v="HAS ADOPTED THIS REGULATION:"/>
+         </p>
+      </formula>
+   </preamble>
+   <body>
+      <occurrence eId="art_1" kind="article" rank="1">
+         <num>
+            <t v="Article 1"/>
+         </num>
+         <p>
+            <t v="The laboratories listed in the Annex are designated as EU reference laboratories for the specific devices or a category or group of devices, or for specific hazards related to a category or group of devices, as specified in that Annex."/>
+         </p>
+      </occurrence>
+      <occurrence eId="art_2" kind="article" rank="1">
+         <num>
+            <t v="Article 2"/>
+         </num>
+         <occurrence eId="art_2/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="This Regulation shall enter into force on the third day following that of its publication in the "/>
+               <emphasis kind="i">
+                  <t v="Official Journal of the European Union"/>
+               </emphasis>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_2/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="For the purpose of the tasks referred to in Article 100(2) of Regulation (EU) 2017/746, this Regulation shall apply from "/>
+               <date date="2024-10-01">
+                  <t v="1 October 2024"/>
+               </date>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_2/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="Without prejudice to paragraph 2 of this Article, EU reference laboratories shall carry out the task referred to in Article 100(2), point (a), of Regulation (EU) 2017/746, only for devices for which manufacturers or authorised representatives lodge formal applications for conformity assessment with a notified body in accordance with Section 4.3, first subparagraph, of Annex VII to Regulation (EU) 2017/746 from "/>
+               <date date="2024-10-01">
+                  <t v="1 October 2024"/>
+               </date>
+               <t v="."/>
+            </p>
+         </occurrence>
+      </occurrence>
+   </body>
+   <conclusions>
+      <p>
+         <t v="This Regulation shall be binding in its entirety and directly applicable in all Member States."/>
+      </p>
+      <signature>
+         <placeAndDate>
+            <t v="Done at Brussels, "/>
+            <date date="2023-12-05">
+               <t v="5 December 2023"/>
+            </date>
+            <t v="."/>
+         </placeAndDate>
+         <signatory>
+            <organization>
+               <emphasis kind="i">
+                  <t v="For the Commission"/>
+               </emphasis>
+            </organization>
+            <role>
+               <emphasis kind="i">
+                  <t v="The President"/>
+               </emphasis>
+            </role>
+            <person>
+               <t v="Ursula "/>
+               <emphasis kind="uc">
+                  <t v="von der Leyen"/>
+               </emphasis>
+            </person>
+         </signatory>
+      </signature>
+   </conclusions>
+   <footnotes>
+      <footnote eId="note_1" marker="1" kind="footnote">
+         <p>
+            <t v="Regulation (EU) 2017/746 of the European Parliament and of the Council of "/>
+            <date date="2017-04-05">
+               <t v="5 April 2017"/>
+            </date>
+            <t v=" on "/>
+            <emphasis kind="i">
+               <t v="in vitro"/>
+            </emphasis>
+            <t v=" diagnostic medical devices and repealing Directive 98/79/EC and Commission Decision 2010/227/EU ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="117"
+                 date="2017-05-05"
+                 page="176">
+               <t v="OJ L 117, 5.5.2017, p. 176"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_2" marker="2" kind="footnote">
+         <p>
+            <t v="Commission Implementing Regulation (EU) 2022/944 of "/>
+            <date date="2022-06-17">
+               <t v="17 June 2022"/>
+            </date>
+            <t v=" laying down rules for the application of Regulation (EU) 2017/746 of the European Parliament and of the Council as regards the tasks of and criteria for European Union reference laboratories in the field of "/>
+            <emphasis kind="i">
+               <t v="in vitro"/>
+            </emphasis>
+            <t v=" diagnostic medical devices ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="164"
+                 date="2022-06-20"
+                 page="7">
+               <t v="OJ L 164, 20.6.2022, p. 7"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+   </footnotes>
+   <annexes>
+      <occurrence eId="anx" kind="annex" eurlexAnchor="1" rank="1">
+         <num>
+            <t v="ANNEX"/>
+         </num>
+         <subheading>
+            <t v="EU reference laboratories designated in accordance with Article 1"/>
+         </subheading>
+         <occurrence eId="anx/pnt_1" kind="point" numbered="true">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection or quantification of markers of hepatitis or retrovirus infection:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_1/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="EU Referenzlabor für In-vitro-Diagnostika am Paul-Ehrlich-Institut, Paul-Ehrlich-Straße 51–59, 63225, Langen, Germany"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_1/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="Instituto de Salud Carlos III, Carretera de Majadahonda – Pozuelo, Km. 2,200, 28220, Majadahonda, Madrid, Spain"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="anx/pnt_2" kind="point" numbered="true">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection or quantification of markers of herpesvirus infection:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_2/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="Consortium managed by:"/>
+                  </p>
+                  <p>
+                     <t v="Servicio Madrileño de Salud (SERMAS), Paseo de la Castellana 280, 28046, Madrid, Spain"/>
+                  </p>
+                  <p>
+                     <t v="and composed of:"/>
+                  </p>
+                  <list kind="none">
+                     <occurrence eId="anx/pnt_2/pnt_a/idt_1" kind="indent">
+                        <p>
+                           <t v="Hospital General Universitario Gregorio Marañón, C/Doctor Esquerdo n°46, 28007, Madrid, Spain,"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx/pnt_2/pnt_a/idt_2" kind="indent">
+                        <p>
+                           <t v="Hospital Universitario la Paz, Paseo de la Castellana 261, 28046, Madrid, Spain"/>
+                           <t v=", and"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx/pnt_2/pnt_a/idt_3" kind="indent">
+                        <p>
+                           <t v="Hospital Universitario Ramón y Cajal, Carretera de Colmenar Viejo Km 9,100, 28034, Madrid, Spain"/>
+                           <t v=";"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx/pnt_2/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="Instituto de Salud Carlos III, Carretera de Majadahonda – Pozuelo, Km. 2,200, 28220, Majadahonda, Madrid, Spain"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_2/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="Consulting Químico Sanitario SLU, Calle Marie Curie 7, 28521, Rivas-Vaciamadrid, Madrid, Spain"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="anx/pnt_3" kind="point" numbered="true">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection or quantification of markers of infection with bacterial agents:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_3/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="Consortium managed by:"/>
+                  </p>
+                  <p>
+                     <t v="Servicio Madrileño de Salud (SERMAS), Paseo de la Castellana 280, 28046, Madrid, Spain"/>
+                  </p>
+                  <p>
+                     <t v="and composed of:"/>
+                  </p>
+                  <list kind="none">
+                     <occurrence eId="anx/pnt_3/pnt_a/idt_1" kind="indent">
+                        <p>
+                           <t v="Hospital General Universitario Gregorio Marañón, C/Doctor Esquerdo n°46, 28007, Madrid, Spain"/>
+                           <t v=","/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx/pnt_3/pnt_a/idt_2" kind="indent">
+                        <p>
+                           <t v="Hospital Universitario la Paz, Paseo de la Castellana 261, 28046, Madrid, Spain"/>
+                           <t v=", and"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx/pnt_3/pnt_a/idt_3" kind="indent">
+                        <p>
+                           <t v="Hospital Universitario Ramón y Cajal, Carretera de Colmenar Viejo Km 9,100, 28034, Madrid, Spain"/>
+                           <t v=";"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx/pnt_3/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="Instituto de Salud Carlos III, Carretera de Majadahonda – Pozuelo, Km. 2,200, 28220, Majadahonda, Madrid, Spain"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_3/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="Consulting Químico Sanitario SLU, Calle Marie Curie 7, 28521, Rivas-Vaciamadrid, Madrid, Spain"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="anx/pnt_4" kind="point" numbered="true">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection or quantification of markers of respiratory virus infection:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_4/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="EU Referenzlabor für In-vitro-Diagnostika am Paul-Ehrlich-Institut, Paul-Ehrlich-Straße 51–59, 63225, Langen, Germany"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_4/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="RISE Research Institutes of Sweden AB, Brinellgatan 4, 504 62, Borås, Sweden"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+      </occurrence>
+   </annexes>
+</legalText>
+

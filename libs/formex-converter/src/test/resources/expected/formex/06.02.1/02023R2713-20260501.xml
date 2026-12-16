@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<legalText xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           act="32023R2713"
+           kind="consolidated"
+           xsi:schemaLocation="https://kludgeworks.groknull.dev/ns/legal-text/1 https://kludgeworks.groknull.dev/schema/legal-text/1.0/legal-text.xsd"
+           version="2026-05-01"
+           xml:lang="en"
+           formexVersion="06.02.1"
+           converter="1.0.0">
+   <source celex="02023R2713-20260501">
+      <publication series="L" date="2023-12-06" page="1" document="2023/2713"/>
+   </source>
+   <lifecycle produced="2026-04-17" sequence="002.001.0">
+      <eventRef type="amendment" act="32025R2526" date="2025-12-16" label="M1">
+         <publication series="L" date="2025-12-17" page="1" document="2025/2526"/>
+         <longTitle>
+            <p>
+               <docType>
+                  <emphasis kind="uc">
+                     <t v="Commission Implementing Regulation"/>
+                  </emphasis>
+               </docType>
+               <t v=" "/>
+               <docNumber>
+                  <t v="(EU) 2025/2526"/>
+               </docNumber>
+            </p>
+            <p>
+               <t v="of "/>
+               <docDate date="2025-12-16">
+                  <t v="16 December 2025"/>
+               </docDate>
+            </p>
+            <p>
+               <docPurpose>
+                  <t v="amending Implementing Regulation (EU) 2023/2713 to correct the designation of an EU reference laboratory and to designate European Union reference laboratories for "/>
+                  <emphasis kind="i">
+                     <t v="in vitro"/>
+                  </emphasis>
+                  <t v=" diagnostic medical devices intended for detection or quantification of markers of parasite infection and detection of blood grouping markers"/>
+               </docPurpose>
+            </p>
+            <p>
+               <t v="(Text with EEA relevance)"/>
+            </p>
+         </longTitle>
+      </eventRef>
+   </lifecycle>
+   <preface>
+      <longTitle>
+         <p>
+            <docType>
+               <emphasis kind="uc">
+                  <t v="Commission Implementing Regulation"/>
+               </emphasis>
+            </docType>
+            <t v=" "/>
+            <docNumber>
+               <t v="(EU) 2023/2713"/>
+            </docNumber>
+         </p>
+         <p>
+            <t v="of "/>
+            <docDate date="2023-12-05">
+               <t v="5 December 2023"/>
+            </docDate>
+         </p>
+         <p>
+            <docPurpose>
+               <t v="designating European Union reference laboratories in the field of "/>
+               <emphasis kind="i">
+                  <t v="in vitro"/>
+               </emphasis>
+               <t v=" diagnostic medical devices"/>
+            </docPurpose>
+         </p>
+         <p>
+            <t v="(Text with EEA relevance)"/>
+         </p>
+      </longTitle>
+   </preface>
+   <body>
+      <occurrence eId="art_1" kind="article" rank="1">
+         <num>
+            <t v="Article 1"/>
+         </num>
+         <p>
+            <t v="The laboratories listed in the Annex are designated as EU reference laboratories for the specific devices or a category or group of devices, or for specific hazards related to a category or group of devices, as specified in that Annex."/>
+         </p>
+      </occurrence>
+      <occurrence eId="art_2" kind="article" rank="1">
+         <num>
+            <t v="Article 2"/>
+         </num>
+         <occurrence eId="art_2/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="This Regulation shall enter into force on the third day following that of its publication in the "/>
+               <emphasis kind="i">
+                  <t v="Official Journal of the European Union"/>
+               </emphasis>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_2/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="For the purpose of the tasks referred to in Article 100(2) of Regulation (EU) 2017/746, this Regulation shall apply from "/>
+               <date date="2024-10-01">
+                  <t v="1 October 2024"/>
+               </date>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_2/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="Without prejudice to paragraph 2 of this Article, EU reference laboratories shall carry out the task referred to in Article 100(2), point (a), of Regulation (EU) 2017/746, only for devices for which manufacturers or authorised representatives lodge formal applications for conformity assessment with a notified body in accordance with Section 4.3, first subparagraph, of Annex VII to Regulation (EU) 2017/746 from "/>
+               <date date="2024-10-01">
+                  <t v="1 October 2024"/>
+               </date>
+               <t v="."/>
+            </p>
+         </occurrence>
+      </occurrence>
+   </body>
+   <conclusions>
+      <p>
+         <t v="This Regulation shall be binding in its entirety and directly applicable in all Member States."/>
+      </p>
+   </conclusions>
+   <annexes>
+      <occurrence eId="anx" kind="annex" eurlexAnchor="1" rank="1">
+         <num>
+            <t v="ANNEX"/>
+         </num>
+         <subheading>
+            <t v="EU reference laboratories designated in accordance with Article 1"/>
+         </subheading>
+         <occurrence eId="anx/pnt_1" kind="point" numbered="true">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection or quantification of markers of hepatitis or retrovirus infection:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_1/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="EU Referenzlabor für In-vitro-Diagnostika am Paul-Ehrlich-Institut, Paul-Ehrlich-Straße 51–59, 63225, Langen, Germany"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_1/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="Instituto de Salud Carlos III, Carretera de Majadahonda – Pozuelo, Km. 2,200, 28220, Majadahonda, Madrid, Spain"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="anx/pnt_2" kind="point" numbered="true">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection or quantification of markers of herpesvirus infection:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_2/pnt_a" kind="point" numbered="true">
+                  <tag amendingAct="32025R2526"
+                       modification="replaced"
+                       location="AR:1 .AND. AX:0;PT:1"
+                       tagId="O001001M001000"/>
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="Consortium managed by:"/>
+                  </p>
+                  <p>
+                     <t v="Servicio Madrileño de Salud (SERMAS), Paseo de la Castellana 280, 28046, Madrid, Spain"/>
+                  </p>
+                  <p>
+                     <t v="and composed of"/>
+                  </p>
+                  <p>
+                     <t v="Hospital General Universitario Gregorio Marañón and Fundación para la Investigación Biomédica del Hospital Gregorio Marañón, C/Doctor Esquerdo n"/>
+                     <emphasis kind="sup">
+                        <t v="o"/>
+                     </emphasis>
+                     <t v="46, 28007, Madrid, Spain,"/>
+                  </p>
+                  <p>
+                     <t v="Hospital Universitario la Paz, Paseo de la Castellana 261, 28046, Madrid, Spain, and"/>
+                  </p>
+                  <p>
+                     <t v="Hospital Universitario Ramón y Cajal, Carretera de Colmenar Viejo Km 9,100, 28034, Madrid, Spain;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_2/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="Instituto de Salud Carlos III, Carretera de Majadahonda – Pozuelo, Km. 2,200, 28220, Majadahonda, Madrid, Spain"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_2/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="Consulting Químico Sanitario SLU, Calle Marie Curie 7, 28521, Rivas-Vaciamadrid, Madrid, Spain"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="anx/pnt_3" kind="point" numbered="true">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection or quantification of markers of infection with bacterial agents:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_3/pnt_a" kind="point" numbered="true">
+                  <tag amendingAct="32025R2526"
+                       modification="replaced"
+                       location="AR:1 .AND. AX:0;PT:2"
+                       tagId="O001001M002000"/>
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="Consortium managed by:"/>
+                  </p>
+                  <p>
+                     <t v="Servicio Madrileño de Salud (SERMAS), Paseo de la Castellana 280, 28046, Madrid, Spain"/>
+                  </p>
+                  <p>
+                     <t v="and composed of"/>
+                  </p>
+                  <p>
+                     <t v="Hospital General Universitario Gregorio Marañón and Fundación para la Investigación Biomédica del Hospital Gregorio Marañón, C/Doctor Esquerdo n"/>
+                     <emphasis kind="sup">
+                        <t v="o"/>
+                     </emphasis>
+                     <t v="46, 28007, Madrid, Spain,"/>
+                  </p>
+                  <p>
+                     <t v="Hospital Universitario la Paz, Paseo de la Castellana 261, 28046, Madrid, Spain, and"/>
+                  </p>
+                  <p>
+                     <t v="Hospital Universitario Ramón y Cajal, Carretera de Colmenar Viejo Km 9,100, 28034, Madrid, Spain;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_3/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="Instituto de Salud Carlos III, Carretera de Majadahonda – Pozuelo, Km. 2,200, 28220, Majadahonda, Madrid, Spain"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_3/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="Consulting Químico Sanitario SLU, Calle Marie Curie 7, 28521, Rivas-Vaciamadrid, Madrid, Spain"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="anx/pnt_4" kind="point" numbered="true">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection or quantification of markers of respiratory virus infection:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_4/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="EU Referenzlabor für In-vitro-Diagnostika am Paul-Ehrlich-Institut, Paul-Ehrlich-Straße 51–59, 63225, Langen, Germany"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_4/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="RISE Research Institutes of Sweden AB, Brinellgatan 4, 504 62, Borås, Sweden"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="anx/pnt_5" kind="point" numbered="true">
+            <tag amendingAct="32025R2526"
+                 modification="inserted"
+                 location="AR:1 .AND. AX:0;PT:3"
+                 tagId="O002001M001000"/>
+            <num>
+               <t v="5."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection or quantification of markers of parasite infection:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_5/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="Instituto de Salud Carlos III, Carretera de Majadahonda – Pozuelo, Km. 2,200, 28220, Majadahonda, Madrid, Spain"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_5/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="Consulting Químico Sanitario SLU, Calle Marie Curie 7, 28521, Rivas-Vaciamadrid, Madrid, Spain"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="anx/pnt_6" kind="point" numbered="true">
+            <tag amendingAct="32025R2526"
+                 modification="inserted"
+                 location="AR:1 .AND. AX:0;PT:3"
+                 tagId="O002001M001000"/>
+            <num>
+               <t v="6."/>
+            </num>
+            <p>
+               <t v="EU reference laboratories for devices intended for detection of blood grouping markers:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx/pnt_6/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="EU Referenzlabor für In-vitro-Diagnostika am Paul-Ehrlich-Institut, Paul-Ehrlich-Straße 51–59, 63225, Langen, Germany"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_6/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="Consulting Químico Sanitario SLU, Calle Marie Curie 7, 28521, Rivas-Vaciamadrid, Madrid, Spain"/>
+                     <t v=";"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/pnt_6/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="RISE Research Institutes of Sweden AB, Brinellgatan 4, 504 62, Borås, Sweden"/>
+                     <t v="."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+      </occurrence>
+   </annexes>
+</legalText>
+

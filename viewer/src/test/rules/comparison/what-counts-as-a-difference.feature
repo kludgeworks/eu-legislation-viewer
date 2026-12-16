@@ -3,16 +3,57 @@ Feature: What counts as a difference, and how its edits show
   A comparison counts as a difference only a change of the words of the law. It shows the words
   that an act inserted and the words that it deleted: the edits.
 
+  @revision-4
   Rule: one-difference-for-each-occurrence · One difference for each occurrence
-    A difference is an occurrence that the comparison shows as inserted or deleted, or that has
-    changes in its own words. The own words of an occurrence are these:
+    A difference is an occurrence that the comparison shows as inserted or deleted, or one with
+    changes in its own words. Its own words are these:
     - its number
     - its heading
     - its blocks that are not in an occurrence of their own
     - the footnotes that it refers to
 
-    An occurrence in it is a difference of its own. An inserted or deleted occurrence is one
-    difference, with the occurrences in it.
+    An occurrence in a changed occurrence can be a difference of its own.
+    An inserted or deleted occurrence is one difference with all the occurrences in it.
+
+    A move alone is no difference. This includes an opening that moves into a new first paragraph.
+    If the words or number change, the moved occurrence is a change at its place in the later text.
+
+    A new occurrence is no difference only if it adds no words of its own and each occurrence in
+    it pairs.
+    The heading or number of the level around it can appear again.
+
+    Example: Old points and their introduction move into the first paragraph
+      Given the comparison of the texts of 767/2008 of 11 June 2019 and of 3 August 2021
+      Then the occurrences "art_9", "art_9/pnt_1" and "art_9/unp_1" are not differences
+      And the occurrences "art_9/unp_1/pnt_1", "art_9/pnt_4" and "art_9/unp_1/pnt_4" are not differences
+
+    Example: Old points move into the first subparagraph
+      Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
+      Then the occurrences "art_23/par_1", "art_23/par_1/sub_1" and "art_23/par_1/pnt_b" are not differences
+      And the occurrences "art_23/par_1/sub_1/pnt_b", "art_23/par_1/pnt_c" and "art_23/par_1/sub_1/pnt_c" are not differences
+
+    Example: A lone paragraph becomes the first subparagraph
+      Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
+      Then the occurrences "art_23/par_2" and "art_23/par_2/sub_1" are not differences
+      When the reader reads the inserted difference with eId "art_23/par_2/sub_2"
+      Then it inserts all its words
+
+    Example: A new level repeats its heading but holds a new point
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      And the inserted difference with eId "anx/pnt_12.9.3/level_5/level_1"
+      When the reader reads the inserted difference with eId "anx/pnt_12.9.3/level_5/level_1"
+      Then it shows the occurrences in it whole, and none of them is a difference of its own
+      When the reader asks which acts made the change
+      Then the difference is a change of 2026/449
+
+    Example: A renumbered point keeps its words
+      Given the texts of the Council Resolution on a Model Agreement for a Joint Investigation Team of 28 January 2022 and of 29 April 2026
+      When the reader reads the difference at the changed point 13
+      Then it deletes
+        """
+        12
+        """
+      And it inserts "13" immediately after it
 
     Example: A point is not different where only a point in it changed
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
@@ -154,8 +195,8 @@ Feature: What counts as a difference, and how its edits show
       Then it inserts all its words
 
     Example: A deleted point
-      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
-      When the reader reads the difference at the deleted point 12.9.3.14
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
+      When the reader reads the difference at the deleted point 12.7.1.4
       Then it deletes all its words
 
   Rule: replaced-phrase · A replaced phrase
@@ -281,15 +322,15 @@ Feature: What counts as a difference, and how its edits show
         """
       And it inserts "(a)" immediately after it
 
-    Example: A deleted point before the occurrence inserted in its place
+    Example: A deleted subparagraph before the occurrence inserted in its place
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
-      When the reader reads the difference at the deleted article 23 paragraph 1 point (e)
-      Then the next difference is an inserted occurrence in article 23 paragraph 1
+      When the reader reads the deleted difference with eId "art_74/par_1/sub_2"
+      Then the next difference is an inserted occurrence in article 74 paragraph 1
 
-    Example: A deleted point that was first in its paragraph
+    Example: A deleted subparagraph that was first in its paragraph
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
-      When the reader reads the difference at the deleted article 23 paragraph 1 point (a)
-      Then it is first in article 23 paragraph 1
+      When the reader reads the deleted difference with eId "art_74/par_1/sub_1"
+      Then it is first in article 74 paragraph 1
 
     Example: A deleted point after the point before it
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026

@@ -74,8 +74,8 @@ java_junit5_test(
     ],
 )
 
-# The comparison module's API and domain: the folds of a difference's rows, and who made a
-# difference. Who made a difference is tested on the acts as Cellar's recorded answers make them
+# The comparison module's API and domain: the folds of a difference's rows, who made a difference,
+# and the two texts of a comparison limited to one act. Who made a difference is tested on the acts as Cellar's recorded answers make them
 # (catalogue:recorded-acts).
 java_test_suite(
     name = "comparison",
@@ -91,6 +91,8 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:recorded-acts",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",

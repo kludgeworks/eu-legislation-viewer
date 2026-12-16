@@ -31,8 +31,8 @@ import org.jspecify.annotations.Nullable;
  *     the title, for example a deleted footnote or the conclusions, and the tags in an occurrence
  *     that a kept deletion holds
  * @param tags the tags of each occurrence, by its eId ({@link #tagsOf(String)}): its own tags, each
- *     act and modification one time, else the tags from around it. An occurrence without tags is
- *     left out.
+ *     act and modification one time, else the tags from an occurrence that holds it. An occurrence
+ *     without tags is left out.
  * @param outsideTables the tags of each occurrence with the tags in its tables not counted, by its
  *     eId ({@link #tagsOutsideTables}). An occurrence without such tags is left out.
  */
@@ -58,8 +58,8 @@ public record Tagging(
    * The tags of an occurrence, and the occurrence that they are on.
    *
    * @param tags the tags, each once and in the order of the text. Empty if the occurrence has none.
-   * @param takenFrom the eId of the occurrence around it that the tags are on. Null for the own
-   *     tags of the occurrence, and for no tags.
+   * @param takenFrom the eId of the occurrence that holds it and that the tags are on. Null for the
+   *     own tags of the occurrence, and for no tags.
    */
   @ValueObject
   public record TagsOf(List<Tag> tags, @Nullable String takenFrom) {
@@ -77,7 +77,8 @@ public record Tagging(
 
   /**
    * Returns the tags of the occurrence {@code eId}, as {@link #of} gave them: its own tags, each
-   * act and modification one time, in order, else the tags from around it. Empty if it has none.
+   * act and modification one time, in order, else the tags from an occurrence that holds it. Empty
+   * if it has none.
    */
   public TagsOf tagsOf(String eId) {
     return tags.getOrDefault(eId, NONE);
@@ -96,23 +97,23 @@ public record Tagging(
    * Returns the tags of {@code text}, by the part of the text that each tag is on, and the tags of
    * each occurrence. The own tags of an occurrence are the tags on it and on its parts that have no
    * number: its words, its paragraphs without a number, its tables, and the words that an act
-   * deleted in it. A deleted provision that the text keeps is not a part of the occurrence around
-   * it: its tags are the tags of the act that deleted it ({@link #deletedOccurrences}).
+   * deleted in it. A deleted provision that the text keeps is not a part of the occurrence that
+   * holds it: its tags are the tags of the act that deleted it ({@link #deletedOccurrences}).
    *
    * <p>The tags of an occurrence are its own tags, each act and modification one time, in order. A
-   * tag that is on a table and also on a different part of the occurrence counts one time, as the
-   * tag on that part. An occurrence without own tags gets the tags on the nearest occurrence around
-   * it that an act put in its form whole ({@link Tag.On#WHOLE}): the act replaced or inserted that
-   * occurrence with all that is in it. For example, the text of 2015/1998 of 22 March 2026 tags
-   * point 1.2.2.3 with 2026/449, which replaced it. Point 1.2.2.3 point (a) has no tags of its own,
-   * so it has the tag of 2026/449, taken from point 1.2.2.3. The tags outside the tables of an
-   * occurrence are found in the same way, with the tags in its tables not counted as its own. For
-   * example, the text of 692/2008 of 4 February 2015 tags only the table of Annex III, point 3.8,
-   * indent 5, so outside its table the indent has the tag of 630/2012, taken from point 3.8.
+   * tag on a table and on a different part counts one time, as the tag on that part. An occurrence
+   * without own tags gets the tags on the nearest occurrence whose element holds it and that an act
+   * put in its form whole ({@link Tag.On#WHOLE}): the act replaced or inserted that occurrence with
+   * all that is in it. For example, the text of 2015/1998 of 22 March 2026 tags point 1.2.2.3 with
+   * 2026/449, which replaced it. Its point (a) has no own tags, so it takes that tag from point
+   * 1.2.2.3. The tags outside the tables of an occurrence are found in the same way, without the
+   * tags in its tables. For example, the text of 692/2008 of 4 February 2015 tags only the table of
+   * Annex III, point 3.8, indent 5, so outside its table the indent takes the tag of 630/2012 from
+   * point 3.8.
    *
    * @param text the element of a text, {@code legalText}
    */
-  @BusinessRule(group = RuleGroup.THE_TAGS_OF_A_TEXT, name = "tags-of-an-occurrence", revision = 7)
+  @BusinessRule(group = RuleGroup.THE_TAGS_OF_A_TEXT, name = "tags-of-an-occurrence", revision = 8)
   public static Tagging of(Element text) {
     var reading = new Reading();
     reading.read(text, null, null, false, false);
@@ -195,10 +196,10 @@ public record Tagging(
 
     /**
      * Reads the children of {@code element}. {@code occurrence} is the eId of the nearest
-     * occurrence around them, or null for none. {@code whole} are the tags on the nearest
-     * occurrence around them that an act put in its form whole, or null for none. {@code inTitle}
-     * is true in the title of the act. {@code inTable} is true in a table of that occurrence
-     * ({@link Tag.On#TABLE}).
+     * occurrence whose element holds them, or null for none. {@code whole} are the tags on the
+     * nearest occurrence whose element holds them that an act put in its form whole, or null for
+     * none. {@code inTitle} is true in the title of the act. {@code inTable} is true in a table of
+     * that occurrence ({@link Tag.On#TABLE}).
      */
     void read(
         Element element,
@@ -223,8 +224,8 @@ public record Tagging(
         var eId = eId(child);
         var wholeAround = whole;
         if (eId != null) {
-          if (read.add(eId) && whole != null) {
-            fromAround.put(eId, whole);
+          if (read.add(eId) && wholeAround != null) {
+            fromAround.put(eId, wholeAround);
           }
           var itsWhole = whole(child);
           if (!itsWhole.isEmpty()) {

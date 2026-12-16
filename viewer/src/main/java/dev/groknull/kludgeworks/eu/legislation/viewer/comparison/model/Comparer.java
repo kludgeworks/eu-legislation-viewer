@@ -8,9 +8,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Stan
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Edits.Edited;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Insertion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Opening;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.ReadOccurrence;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.WordsOfBlock;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -49,7 +54,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
       var occurrence = earlier.get(i);
       var kind =
           WhatCountsAsADifference.oneDifferenceForEachOccurrence(
-              true, pairs.is(occurrence) != null, false);
+              true, pairs.is(occurrence) != null, false, null, null);
       if (kind.filter(Kind.DELETED::equals).isPresent()) {
         var place = WhatCountsAsADifference.deletedTextStandsWhereItWas(laterOf, i);
         deleted.get(place).add(deleted(occurrence, is, standing(later, place, is)));
@@ -57,20 +62,26 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     }
     var nodes = new ArrayList<ComparedOccurrence>(deleted.get(0));
     for (var j = 0; j < later.size(); j++) {
-      nodes.add(compared(pairs.was(later.get(j)), later.get(j)));
+      var occurrence = later.get(j);
+      nodes.add(compared(pairs.was(occurrence), occurrence, was, is));
       nodes.addAll(deleted.get(j + 1));
     }
     return nodes;
   }
 
   /** Returns the occurrence {@code is} of the later text, compared with what it was, if any. */
-  private ComparedOccurrence compared(@Nullable Occurrence was, Occurrence is) {
-    var editing = was == null ? null : OccurrenceEdits.of(was, is);
-    var kind =
-        WhatCountsAsADifference.oneDifferenceForEachOccurrence(was != null, true, editing != null);
-    if (was == null || kind.filter(Kind.INSERTED::equals).isPresent()) {
-      return inserted(is);
+  private ComparedOccurrence compared(
+      @Nullable Occurrence was,
+      Occurrence is,
+      @Nullable Occurrence earlierHolder,
+      @Nullable Occurrence laterHolder) {
+    if (was == null) {
+      return inserted(is, earlierHolder, laterHolder);
     }
+    var editing = OccurrenceEdits.of(was, is);
+    var kind =
+        WhatCountsAsADifference.oneDifferenceForEachOccurrence(
+            true, true, editing != null, null, firstParagraph(was, is).orElse(null));
     return editing != null && kind.filter(Kind.CHANGED::equals).isPresent()
         ? changed(was, is, editing)
         : ComparedOccurrence.of(is, false, null, null, occurrences(was, is));
@@ -132,7 +143,23 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
   }
 
   /** Returns the occurrence {@code occurrence} of only the later text. */
-  private ComparedOccurrence inserted(Occurrence occurrence) {
+  private ComparedOccurrence inserted(
+      Occurrence occurrence, @Nullable Occurrence earlierHolder, @Nullable Occurrence laterHolder) {
+    var in = after.around(occurrence.eId(), occurrence.parent());
+    var insertion =
+        new Insertion(
+            words(occurrence),
+            in == null ? List.of() : words(in),
+            !occurrence.footnotes().isEmpty(),
+            childrenPair(occurrence));
+    var opening =
+        firstParagraph(earlierHolder, laterHolder)
+            .filter(facts -> facts.first().occurrence().equals(occurrence));
+    if (WhatCountsAsADifference.oneDifferenceForEachOccurrence(
+            false, true, false, insertion, opening.orElse(null))
+        .isEmpty()) {
+      return ComparedOccurrence.of(occurrence, false, null, null, occurrences(null, occurrence));
+    }
     var difference =
         whole(
             occurrence,
@@ -142,6 +169,31 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
                 occurrence.parent(), occurrence.list(), occurrence.section(), null),
             new Difference.Tags(Tags.of(occurrence, after), List.of()));
     return ComparedOccurrence.of(occurrence, false, difference, null, List.of());
+  }
+
+  /** Reads the first paragraph and its enclosing provision in both texts. */
+  private Optional<Opening> firstParagraph(@Nullable Occurrence was, @Nullable Occurrence is) {
+    if (was == null || is == null || is.occurrences().isEmpty()) {
+      return Optional.empty();
+    }
+    return Optional.ofNullable(after.get(is.occurrences().getFirst()))
+        .map(first ->
+            new Opening(
+                new ReadOccurrence(was, was.keys(), was.footnoteKeys()),
+                new ReadOccurrence(is, is.keys(), is.footnoteKeys()),
+                new ReadOccurrence(first, first.keys(), first.footnoteKeys()),
+                pairs.was(first) != null,
+                childrenPair(first)));
+  }
+
+  private List<Boolean> childrenPair(Occurrence occurrence) {
+    return in(after, occurrence).stream().map(child -> pairs.was(child) != null).toList();
+  }
+
+  private static List<WordsOfBlock> words(Occurrence occurrence) {
+    return occurrence.blocks().stream()
+        .map(block -> new WordsOfBlock(block.name(), Wording.key(block)))
+        .toList();
   }
 
   /**

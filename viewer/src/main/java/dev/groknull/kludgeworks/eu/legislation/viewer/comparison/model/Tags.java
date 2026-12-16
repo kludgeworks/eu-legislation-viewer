@@ -52,21 +52,24 @@ final class Tags {
   /**
    * Returns the tags of the act that deleted {@code occurrence} of the earlier text ({@link
    * WhoMadeAChange#whoDeletedAnOccurrence}). The later text {@code after} tells which act it was.
-   * The occurrence was in the occurrence that {@code in} is in the later text. {@code in} is null
-   * for an outermost occurrence. The tags of an occurrence around it name that occurrence in {@code
-   * in}.
+   * The element of the occurrence was in the occurrence that {@code in} is in the later text.
+   * {@code in} is null for an outermost occurrence. The occurrences around it are those of the
+   * later text ({@link Occurrences#around}): for a level of an annex that legal-text keeps flat,
+   * the levels that hold it, nearest first. The tags of an occurrence around it name that
+   * occurrence in {@code in}.
    */
   static List<Difference.Tag> deleted(
       Occurrence occurrence, Occurrences after, @Nullable Occurrence in) {
     var replaced = new ArrayList<List<Difference.Tag>>();
-    for (var enclosing = in; enclosing != null; ) {
+    for (var enclosing = after.around(occurrence.eId(), in == null ? null : in.eId());
+        enclosing != null;
+        enclosing = after.around(enclosing.eId(), enclosing.parent())) {
       replaced.add(
           tags(
               enclosing.eId(),
               after.tags(),
               tag -> tag.whole() && tag.modification() == Modification.REPLACED,
               enclosing.eId()));
-      enclosing = enclosing.parent() == null ? null : after.get(enclosing.parent());
     }
     var kept = after.tags().deletedOccurrences().get(occurrence.eId());
     return WhoMadeAChange.whoDeletedAnOccurrence(
