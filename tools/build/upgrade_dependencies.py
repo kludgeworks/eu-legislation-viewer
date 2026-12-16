@@ -8,6 +8,7 @@ import argparse
 import calendar
 import hashlib
 import json
+import operator
 import os
 import re
 import subprocess
@@ -33,6 +34,10 @@ SOURCE_TITLES = {
     "pipx": "pipx",
     "actions": "GitHub Actions",
 }
+SKIPS_FILE = Path("tools/build/dependency-skips.toml")
+SKIP_KEYS = {"artifact", "versions", "reason"}
+COMPARATORS = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt}
+SKIP_TERM = re.compile(r"(?P<op>>=|<=|>|<)?\s*(?P<version>[0-9]+(?:\.[0-9]+){0,2})")
 CONTRIB = "tech.picnic.error-prone-support:error-prone-contrib"
 # Match direct bazel_dep declarations and explicit Maven pins only.
 BAZEL_PINS = re.compile(
@@ -107,6 +112,83 @@ def upgrade_actions(changes):
 
 def numbers(version):
     return tuple(map(int, version.split("."))) + (0,) * (2 - version.count("."))
+
+
+def parse_skip_versions(entry):
+    """Return, for each version of a skip entry, its comparators as (operator, version) pairs.
+
+    "6.1.0" is an exact version. ">=6.1.0, <6.1.1" is a range: all its comparators must match.
+    """
+    label = f"skip for {entry['artifact']}"
+    parsed = []
+    for text in entry["versions"]:
+        terms = [SKIP_TERM.fullmatch(term.strip()) for term in text.split(",")]
+        if not all(terms) or (len(terms) > 1 and not all(t["op"] for t in terms)):
+            raise ValueError(f"{label}: cannot read version {text!r}")
+        parsed.append([(t["op"] or "==", numbers(t["version"])) for t in terms])
+    return parsed
+
+
+def load_skips(path=SKIPS_FILE):
+    """Read the versions that the updater must never offer; every entry needs a reason."""
+    if not path.is_file():
+        return []
+    import tomllib
+
+    entries = tomllib.loads(path.read_text()).get("skip", [])
+    for entry in entries:
+        label = f"{path}: skip for {entry.get('artifact', '?')}"
+        if unknown := set(entry) - SKIP_KEYS:
+            raise ValueError(f"{label}: unknown keys {sorted(unknown)}")
+        for key in ("artifact", "reason"):
+            if not isinstance(entry.get(key), str) or not entry[key].strip():
+                raise ValueError(f"{label}: needs a non-empty {key}")
+        versions = entry.get("versions")
+        if not isinstance(versions, list) or not versions or not all(map(_is_text, versions)):
+            raise ValueError(f"{label}: needs versions, a list of strings")
+        entry["terms"] = parse_skip_versions(entry)
+    return entries
+
+
+def _is_text(value):
+    return isinstance(value, str)
+
+
+def _term_matches(op, bound, version):
+    return numbers(version) == bound if op == "==" else COMPARATORS[op](numbers(version), bound)
+
+
+def skip_for(skips, name, version):
+    """Return the skip entry that bans name@version, or None."""
+    return next(
+        (
+            entry
+            for entry in skips
+            if entry["artifact"] == name
+            and any(all(_term_matches(op, b, version) for op, b in t) for t in entry["terms"])
+        ),
+        None,
+    )
+
+
+def skip_notes(entry, banned, currents):
+    """Return the summary lines of an entry: its newest banned release, and whether it is stale."""
+    notes = []
+    if banned:
+        notes.append((f"{entry['artifact']}@{max(banned, key=numbers)}", entry["reason"]))
+    if currents and all(skip_is_stale(entry, c) for c in currents):
+        notes.append((entry["artifact"], f"entry can be removed from {SKIPS_FILE}"))
+    return notes
+
+
+def skip_is_stale(entry, current):
+    """Return True when the pin is above every version that the entry bans."""
+
+    def above(terms):
+        uppers = [(op, b) for op, b in terms if op in ("==", "<", "<=")]
+        return bool(uppers) and any(current >= b if op == "<" else current > b for op, b in uppers)
+
+    return all(above(terms) for terms in entry["terms"])
 
 
 def mise_tools():
@@ -294,10 +376,12 @@ def discover():
         pins.update(
             ("action", m["repo"], m["version"]) for m in ACTION_PIN.finditer(path.read_text())
         )
+    skips = load_skips()
     node_pin = tools.get("node", "")
     node_major = numbers(node_pin)[0] if RELEASE.fullmatch(node_pin) else None
     minor = []
     majors = {}
+    banned_seen = {}
     for ecosystem, name, current in sorted(pins):
         if not RELEASE.fullmatch(current):
             skipped.append((f"{name}@{current}", "unsupported version format"))
@@ -315,6 +399,9 @@ def discover():
                 and node_major is not None
                 and numbers(v)[0] != node_major
             ):
+                continue
+            if banned := skip_for(skips, name, v):
+                banned_seen.setdefault(id(banned), []).append(v)
                 continue
             if name == CONTRIB:
                 # Error Prone in rules_java's JavaBuilder is older than contrib's: it fails to load.
@@ -341,6 +428,9 @@ def discover():
             majors.setdefault(
                 (ecosystem, name), [ecosystem, name, current, max(higher, key=numbers)]
             )
+    for entry in skips:
+        pinned = [numbers(v) for _, n, v in pins if n == entry["artifact"] and RELEASE.fullmatch(v)]
+        skipped.extend(skip_notes(entry, banned_seen.get(id(entry), []), pinned))
     report_skipped(skipped)
     return minor, majors
 

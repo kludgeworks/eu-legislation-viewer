@@ -34,6 +34,16 @@ use_repo(npm, "npm")
 # through rules_jvm_external and contrib_rules_jvm
 bazel_dep(name = "bazel_lib", version = "3.9.0")
 
+# py_test: the tests of the dependency updater (tools/build), on a pinned Python: the updater reads
+# its config with tomllib (3.11+), which the system Python of a Mac does not have
+bazel_dep(name = "rules_python", version = "2.5.2")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
+
 # A C toolchain for Linux, as Bazel brings its own JDK: nothing here is C, but every java_test needs
 # one to analyse (the Windows launcher maker), so a Linux machine with no compiler would fail. macOS
 # keeps Xcode's.
