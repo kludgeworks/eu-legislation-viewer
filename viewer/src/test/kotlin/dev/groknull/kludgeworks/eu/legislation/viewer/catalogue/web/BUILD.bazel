@@ -4,7 +4,10 @@ load("//tools/build:defs.bzl", "compose_html_library")
 compose_html_library(
     name = "compose_html_fixture",
     testonly = True,
-    srcs = ["HomeComponents.kt"],
+    srcs = [
+        "HandbookComponents.kt",
+        "HomeComponents.kt",
+    ],
     associates = ["//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views"],
     visibility = ["//viewer/src/test:__subpackages__"],
     deps = [

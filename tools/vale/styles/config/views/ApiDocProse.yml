@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Vale reads as prose: a string that is directly an argument of Prose, Text, Rule or ApiAspect,
+# also a multiline string; and each string in a "+" chain of any length, in any place. In a
+# *Section.kt file only prose is joined with "+". Vale reads each string as Markdown, as Prose
+# does: it reads the text of a link, and not a code span or the target of a link.
+engine: tree-sitter
+scopes:
+  - name: prose
+    expr: |
+      ((call_expression
+         (simple_identifier) @_f
+         (call_suffix (value_arguments (value_argument (string_literal) @prose))))
+       (#match? @_f "^(Prose|Text|Rule|ApiAspect)$"))
+      (additive_expression (string_literal) @prose)
+    type: md

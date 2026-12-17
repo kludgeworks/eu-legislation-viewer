@@ -484,8 +484,8 @@ export const locate = (nav, root, ordered) => {
 
 /**
  * Custom element for the contents beside a page of reference, for example About and the API's
- * documentation (catalogue/handbook.jte). It marks the entry of the section the reader is in, as the
- * outline of an act does. Only the links in the page itself, `#name`, follow the reader.
+ * documentation (catalogue/web/Handbook.kt). It marks the entry of the section the reader is in, as
+ * the outline of an act does. Only the links in the page itself, `#name`, follow the reader.
  */
 export class PageContents extends HTMLElement {
   /** @type {IntersectionObserver | null} */

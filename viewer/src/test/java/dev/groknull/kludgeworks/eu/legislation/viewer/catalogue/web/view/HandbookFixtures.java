@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.HandbookComponents;
 import java.util.List;
 import java.util.Map;
 
@@ -10,24 +11,27 @@ import java.util.Map;
  */
 final class HandbookFixtures {
   private static final List<ApiResourceView> RESOURCES =
-      List.of(
-          new ApiResourceView("search", "Search", output -> {}),
-          new ApiResourceView("history", "History", output -> {}));
-  private static final List<ApiTermView> PROBLEMS =
-      List.of(new ApiTermView("text-failed", output -> {}));
+      List.of(new ApiResourceView("search", "Search"), new ApiResourceView("history", "History"));
+  private static final List<ApiTermView> PROBLEMS = List.of(new ApiTermView("text-failed"));
 
   private HandbookFixtures() {}
 
   /** Returns the fixtures. */
   static List<Fixture> all() {
     return List.of(
-        new Fixture(
-            "handbookContents",
-            "The contents beside the About page",
-            Map.of("contents", HandbookContents.ofAbout(RESOURCES, PROBLEMS))),
-        new Fixture(
-            "handbookContents",
+        contents(
+            "The contents beside the About page", HandbookContents.ofAbout(RESOURCES, PROBLEMS)),
+        contents(
             "The contents beside the documentation of the API",
-            Map.of("contents", HandbookContents.ofDocs(RESOURCES, PROBLEMS))));
+            HandbookContents.ofDocs(RESOURCES, PROBLEMS)));
+  }
+
+  private static Fixture contents(String name, HandbookContents contents) {
+    return new Fixture(
+        "catalogue",
+        "handbookContents",
+        name,
+        Map.of("contents", contents),
+        words -> HandbookComponents.handbookContents(words, contents));
   }
 }

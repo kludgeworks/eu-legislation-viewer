@@ -45,8 +45,8 @@ import tools.jackson.databind.json.JsonMapper;
  * checks them against the examples the page shows. A test documents an exchange with {@code
  * ApiSnippets.document("act/lookup").handle(result.getMvcResult())}, and REST Docs writes the
  * exchange as data, {@code act/lookup/example.json}: the request's method and path, the response's
- * status, headers and body, and the request as a curl command. The page shows it with one template,
- * {@code catalogue/api/example.jte}.
+ * status, headers and body, and the request as a curl command. The page shows it with one Kotlin
+ * view, {@code site/ApiExampleCard.kt}.
  *
  * <p>The page's examples are golden files: the resources {@code api/snippets/<name>/example.json},
  * which {@code ApiDocs} reads. After each test, every fragment it wrote must be the same as the

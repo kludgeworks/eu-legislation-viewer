@@ -38,6 +38,7 @@
     "net.ttddyy.observation:datasource-micrometer-spring-boot": 1675122349,
     "org.assertj:assertj-core": 1863574844,
     "org.awaitility:awaitility": -1630939750,
+    "org.commonmark:commonmark": -1239389478,
     "org.flywaydb:flyway-core": 1866554074,
     "org.flywaydb:flyway-database-postgresql": 751277013,
     "org.hamcrest:hamcrest": -29695334,
@@ -253,6 +254,7 @@
     "org.awaitility:awaitility": 146142818,
     "org.checkerframework:checker-qual": -1543380368,
     "org.checkerframework:dataflow-nullaway": 1153433772,
+    "org.commonmark:commonmark": 1262776093,
     "org.dom4j:dom4j": -355280329,
     "org.flywaydb:flyway-core": -1104832433,
     "org.flywaydb:flyway-database-postgresql": 1190473795,
@@ -1345,6 +1347,12 @@
         "jar": "dc7b9ceddc9a68a1ffa9d66b5d62967ca3843712a671127c5a6c184f23a4f940"
       },
       "version": "4.3.1"
+    },
+    "org.commonmark:commonmark": {
+      "shasums": {
+        "jar": "9f92ba931b9318d091f3491291858eb61b518b0b554cb79520cf645d55c3b533"
+      },
+      "version": "0.33.0"
     },
     "org.dom4j:dom4j": {
       "shasums": {
@@ -5296,6 +5304,23 @@
       "org.checkerframework.nullaway.org.plumelib.reflection",
       "org.checkerframework.nullaway.org.plumelib.util"
     ],
+    "org.commonmark:commonmark": [
+      "org.commonmark",
+      "org.commonmark.internal",
+      "org.commonmark.internal.inline",
+      "org.commonmark.internal.renderer",
+      "org.commonmark.internal.util",
+      "org.commonmark.node",
+      "org.commonmark.parser",
+      "org.commonmark.parser.beta",
+      "org.commonmark.parser.block",
+      "org.commonmark.parser.delimiter",
+      "org.commonmark.renderer",
+      "org.commonmark.renderer.html",
+      "org.commonmark.renderer.markdown",
+      "org.commonmark.renderer.text",
+      "org.commonmark.text"
+    ],
     "org.dom4j:dom4j": [
       "org.dom4j",
       "org.dom4j.bean",
@@ -7765,6 +7790,7 @@
       "org.awaitility:awaitility",
       "org.checkerframework:checker-qual",
       "org.checkerframework:dataflow-nullaway",
+      "org.commonmark:commonmark",
       "org.dom4j:dom4j",
       "org.flywaydb:flyway-core",
       "org.flywaydb:flyway-database-postgresql",
@@ -8074,6 +8100,7 @@
       "org.awaitility:awaitility",
       "org.checkerframework:checker-qual",
       "org.checkerframework:dataflow-nullaway",
+      "org.commonmark:commonmark",
       "org.dom4j:dom4j",
       "org.flywaydb:flyway-core",
       "org.flywaydb:flyway-database-postgresql",
@@ -8383,6 +8410,7 @@
       "org.awaitility:awaitility",
       "org.checkerframework:checker-qual",
       "org.checkerframework:dataflow-nullaway",
+      "org.commonmark:commonmark",
       "org.dom4j:dom4j",
       "org.flywaydb:flyway-core",
       "org.flywaydb:flyway-database-postgresql",

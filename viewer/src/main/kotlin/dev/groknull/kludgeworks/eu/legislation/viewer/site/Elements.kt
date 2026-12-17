@@ -37,3 +37,10 @@ public fun Noscript(content: @Composable () -> Unit): Unit = TagElement<HTMLElem
 public fun ThemeSwitchElement(content: @Composable () -> Unit) {
     TagElement<HTMLElement>("theme-switch", null) { content() }
 }
+
+/** Writes a `<page-contents>` element. */
+@Composable
+public fun PageContents(
+    attrs: AttrBuilderContext<HTMLElement>? = null,
+    content: @Composable () -> Unit,
+): Unit = TagElement<HTMLElement>("page-contents", attrs) { content() }

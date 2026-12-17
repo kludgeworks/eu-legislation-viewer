@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The contents beside a page of reference (catalogue/components/handbookContents.jte): two groups
- * of links, About and API. The link of the section that the reader is in has the colour of
+/* The contents beside a page of reference (catalogue/web/HandbookContents.kt): two groups of
+ * links, About and API. The link of the section that the reader is in has the colour of
  * selection (js/outline.js, page-contents). */
 @layer components {
   @scope (.handbook-contents) {

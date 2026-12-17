@@ -147,11 +147,14 @@ maven.install(
         # language, which java.text does not have
         "com.ibm.icu:icu4j:79.1",
         "org.webjars.npm:htmx.org:4.0.2",
-        # the API documentation's examples, tokenised for colour in the browser (catalogue/api.jte)
+        # the API documentation's examples, tokenised for colour in the browser
+        # (catalogue/web/ApiDocsPage.kt)
         "org.webjars.npm:highlightjs__cdn-assets:11.12.0",
         "org.webjars:webjars-locator-lite",
         # comparisons: Myers's diff of the words of two versions' wording (the comparison module)
         "io.github.java-diff-utils:java-diff-utils:4.18",
+        # the inline Markdown of the API prose: code spans and links (site/Prose.kt)
+        "org.commonmark:commonmark:0.33.0",
         # the texts' chunks, compressed by the app: Postgres compresses with pglz or lz4 only (the content
         # module)
         "com.github.luben:zstd-jni:1.5.7-4",

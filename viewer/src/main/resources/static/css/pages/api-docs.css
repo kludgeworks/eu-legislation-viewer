@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The layout of the documentation of the API (catalogue/api.jte): its first paragraph, the heading
- * of a resource, the headings of its members and its links, and the lists of names with what each
- * means. Each element that a rule changes has a class. */
+/* The layout of the documentation of the API (catalogue/web/ApiDocsPage.kt): its first paragraph,
+ * the heading of a resource, the headings of its members and its links, and the lists of names with
+ * what each means. Each element that a rule changes has a class. */
 @layer layout {
   @scope (.api-docs) {
     .lead {
