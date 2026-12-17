@@ -8,26 +8,21 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExamples
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMember
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMembers
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMembersScope
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Mono
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.MonoLink
-import org.jetbrains.compose.web.dom.A
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Prose
 import org.jetbrains.compose.web.dom.P
-import org.jetbrains.compose.web.dom.Text
 
 /** Writes the resource "Difference" of the documentation of the API: its members, its links and its examples. */
 @Composable
 internal fun DifferenceSection(examples: ApiExamples) {
     P {
-        Text("An occurrence of the text that changed between the two versions of a comparison. Its JSON Schema is ")
-        MonoLink("/api/schemas/v1/difference.schema.json", "difference.schema.json")
-        Text(". The address of a deleted difference has ")
-        Mono("deleted/")
-        Text(
-            " before the eId: the eId is that of the earlier text. If the comparison has no such difference, the" +
-                " status is ",
+        Prose(
+            """
+            An occurrence of the text that changed between the two versions of a comparison. Its JSON Schema is
+            [`difference.schema.json`](/api/schemas/v1/difference.schema.json). The address of a deleted difference
+            has `deleted/` before the eId: the eId is that of the earlier text. If the comparison has no such
+            difference, the status is `404 Not Found`.
+            """,
         )
-        Mono("404 Not Found")
-        Text(".")
     }
     ApiAspect("Members")
     ApiMembers {
@@ -37,8 +32,8 @@ internal fun DifferenceSection(examples: ApiExamples) {
     }
     ApiAspect("Links")
     ApiMembers {
-        ApiMember("up") { Text("The comparison.") }
-        ApiMember("describedby") { Text("The JSON Schema of the answer.") }
+        ApiMember("up") { Prose("The comparison.") }
+        ApiMember("describedby") { Prose("The JSON Schema of the answer.") }
     }
     ApiExampleCard(examples.of("comparisons/difference"))
 }
@@ -46,215 +41,129 @@ internal fun DifferenceSection(examples: ApiExamples) {
 @Composable
 private fun ApiMembersScope.DifferenceOccurrence() {
     ApiMember("eId") {
-        Text("The eId of the occurrence. For example, ")
-        Mono("art_3")
-        Text(" or ")
-        Mono("anx/pnt_1.2")
-        Text(".")
+        Prose("The eId of the occurrence. For example, `art_3` or `anx/pnt_1.2`.")
     }
     ApiMember("kind") {
-        Mono("inserted")
-        Text(": only the later version has the occurrence. ")
-        Mono("deleted")
-        Text(": only the earlier version has the occurrence. ")
-        Mono("changed")
-        Text(": the wording of the occurrence changed.")
+        Prose(
+            """
+            `inserted`: only the later version has the occurrence. `deleted`: only the earlier version has the
+            occurrence. `changed`: the wording of the occurrence changed.
+            """,
+        )
     }
     ApiMember("occurrenceKind") {
-        Text("What the occurrence is. For example, ")
-        Mono("article")
-        Text(".")
+        Prose("What the occurrence is. For example, `article`.")
     }
     ApiMember("num") {
-        Text("The number of the occurrence as printed. For example, ")
-        Mono("(a)")
-        Text(". Empty if it has none.")
+        Prose("The number of the occurrence as printed. For example, `(a)`. Empty if it has none.")
     }
-    ApiMember("inserted, deleted") { Text("How many words the change inserted and deleted.") }
+    ApiMember("inserted, deleted") { Prose("How many words the change inserted and deleted.") }
     ApiMember("parent") {
-        Text("The eId of the occurrence that holds the occurrence. Null for an outermost occurrence.")
+        Prose("The eId of the occurrence that holds the occurrence. Null for an outermost occurrence.")
     }
     ApiMember("section") {
-        Text("The eId of the occurrence with a title that holds the occurrence, as the ")
-        A("#outline") { Text("outline") }
-        Text(
-            " has them. A deleted occurrence with a title that the later text keeps as a kept deletion is not in" +
-                " the outline: its section is the section of the later text where it was.",
+        Prose(
+            """
+            The eId of the occurrence with a title that holds the occurrence, as the [outline](#outline) has them. A
+            deleted occurrence with a title that the later text keeps as a kept deletion is not in the outline: its
+            section is the section of the later text where it was.
+            """,
         )
     }
     ApiMember("tags, earlierTags") {
-        Text(
-            "The tags of the later text and of the earlier text: which acts gave the occurrence its form, and" +
-                " how.",
-        )
+        Prose("The tags of the later text and of the earlier text: which acts gave the occurrence its form, and how.")
     }
 }
 
 @Composable
 private fun ApiMembersScope.DifferenceOrigin() {
     ApiMember("amendments") {
-        Text(
-            "The changes that the Publications Office records at the occurrence between the two versions, as" +
-                " in ",
+        Prose(
+            """
+            The changes that the Publications Office records at the occurrence between the two versions, as in
+            [Amendments](#amendments).
+            """,
         )
-        A("#amendments") { Text("Amendments") }
-        Text(".")
     }
     ApiMember("madeBy") { DifferenceMadeBy() }
     ApiMember("applies") { DifferenceApplies() }
     ApiMember("appeared") {
-        Text("The text where the change first appears, where no act is named: ")
-        Mono("text")
-        Text(", the first day of its version, and ")
-        Mono("consolidates")
-        Text(", the acts that the version includes. Null where an act is named.")
+        Prose(
+            """
+            The text where the change first appears, where no act is named: `text`, the first day of its version,
+            and `consolidates`, the acts that the version includes. Null where an act is named.
+            """,
+        )
     }
     ApiMember("notApplying") {
-        Text("The change at the occurrence that does not yet apply on the later day of the law: its ")
-        Mono("act")
-        Text(" and the ")
-        Mono("day")
-        Text(". Null where each change applies.")
+        Prose(
+            """
+            The change at the occurrence that does not yet apply on the later day of the law: its `act` and the
+            `day`. Null where each change applies.
+            """,
+        )
     }
     ApiMember("cells") { DifferenceCells() }
 }
 
 @Composable
 private fun ApiMembersScope.DifferenceWords() {
-    ApiMember("before, after") { Text("The plain text of the occurrence before and after the change.") }
+    ApiMember("before, after") { Prose("The plain text of the occurrence before and after the change.") }
     ApiMember("runs") {
-        Text("The runs of words, in order. ")
-        Mono("op")
-        Text(" is ")
-        Mono("equal")
-        Text(" for words in the two versions, ")
-        Mono("insert")
-        Text(" for words only in the later version, and ")
-        Mono("delete")
-        Text(" for words only in the earlier version. ")
-        Mono("text")
-        Text(
-            " is the words. A line feed ends each paragraph, and each number and heading of an occurrence in" +
-                " the occurrence, but not the last.",
+        Prose(
+            """
+            The runs of words, in order. `op` is `equal` for words in the two versions, `insert` for words only in
+            the later version, and `delete` for words only in the earlier version. `text` is the words. A line feed
+            ends each paragraph, and each number and heading of an occurrence in the occurrence, but not the last.
+            """,
         )
     }
     ApiMember("shown") {
-        Text("The occurrence, as a block of the ")
-        A("#text") { Text("text") }
-        Text(". In its HTML, ")
-        Mono("ins")
-        Text(" and ")
-        Mono("del")
-        Text(" are around the words that changed. Its plain text is the text after the change.")
+        Prose(
+            """
+            The occurrence, as a block of the [text](#text). In its HTML, `ins` and `del` are around the words that
+            changed. Its plain text is the text after the change.
+            """,
+        )
     }
 }
 
 @Composable
 private fun DifferenceMadeBy() {
-    Text("Who made the difference. ")
-    Mono("acts")
-    Text(" are the acts that made it, in the order that the texts include them. ")
-    Mono("candidates")
-    Text(" are the acts of which one made it, where the data does not say which. Each act has ")
-    Mono("act")
-    Text(", ")
-    Mono("cited")
-    Text(" and ")
-    Mono("journal")
-    Text(". ")
-    Mono("steps")
-    Text(" are the acts in their steps, oldest first: ")
-    Mono("text")
-    Text(" is the first day of the version that first includes the acts of the step, ")
-    Mono("modification")
-    Text(" is what they did, and ")
-    Mono("forPart")
-    Text(" are the acts of which a part applies in the step. Where no act made it, ")
-    Mono("modification")
-    Text(" says what happened to the occurrence.")
+    Prose(
+        """
+        Who made the difference. `acts` are the acts that made it, in the order that the texts include them.
+        `candidates` are the acts of which one made it, where the data does not say which. Each act has `act`,
+        `cited` and `journal`. `steps` are the acts in their steps, oldest first: `text` is the first day of the
+        version that first includes the acts of the step, `modification` is what they did, and `forPart` are the
+        acts of which a part applies in the step. Where no act made it, `modification` says what happened to the
+        occurrence.
+        """,
+    )
 }
 
 @Composable
 private fun DifferenceApplies() {
-    Text("From when the change of each act applies. An act with no known date has no entry. For ")
-    Mono("kind")
-    Text(" ")
-    Mono("applies")
-    Text(", ")
-    Mono("when")
-    Text(" is ")
-    Mono("from")
-    Text(", ")
-    Mono("fromMoreThanOneDay")
-    Text(", ")
-    Mono("setBy")
-    Text(" or ")
-    Mono("inForce")
-    Text(", with ")
-    Mono("day")
-    Text(", ")
-    Mono("entryIntoForce")
-    Text(" and, for more than one day, ")
-    Mono("starts")
-    Text(". ")
-    Mono("source")
-    Text(" is which source gave the day: ")
-    Mono("cellar")
-    Text(", ")
-    Mono("clause_and_journal")
-    Text(", ")
-    Mono("text")
-    Text(" or ")
-    Mono("not_confirmed")
-    Text(". ")
-    DifferenceAppliesClauses()
-}
-
-@Composable
-private fun DifferenceAppliesClauses() {
-    Mono("clause")
-    Text(" is the provisions of the act that set the date, ")
-    Mono("amendedBy")
-    Text(" the later acts that amended them, and ")
-    Mono("setBy")
-    Text(" the later acts that set the day. For ")
-    Mono("kind")
-    Text(" ")
-    Mono("corrects")
-    Text(", a corrigendum corrects the act ")
-    Mono("corrected")
-    Text(" from the day ")
-    Mono("from")
-    Text(", and ")
-    Mono("firstIn")
-    Text(" is the first day of the first text that has it.")
+    Prose(
+        """
+        From when the change of each act applies. An act with no known date has no entry. For `kind` `applies`,
+        `when` is `from`, `fromMoreThanOneDay`, `setBy` or `inForce`, with `day`, `entryIntoForce` and, for more
+        than one day, `starts`. `source` is which source gave the day: `cellar`, `clause_and_journal`, `text` or
+        `not_confirmed`. `clause` is the provisions of the act that set the date, `amendedBy` the later acts that
+        amended them, and `setBy` the later acts that set the day. For `kind` `corrects`, a corrigendum corrects the
+        act `corrected` from the day `from`, and `firstIn` is the first day of the first text that has it.
+        """,
+    )
 }
 
 @Composable
 private fun DifferenceCells() {
-    Text("The cells and the rows of the tables of the occurrence that are different, in order. For each one: ")
-    Mono("rowId")
-    Text(" and ")
-    Mono("cellId")
-    Text(", the same as ")
-    Mono("cell")
-    Text(" on the rows and the cells of the text; ")
-    Mono("column")
-    Text(", the words of the column head; ")
-    Mono("change")
-    Text(", ")
-    Mono("cell")
-    Text(", ")
-    Mono("value")
-    Text(" or ")
-    Mono("wholeRow")
-    Text("; and ")
-    Mono("madeBy")
-    Text(", ")
-    Mono("applies")
-    Text(", ")
-    Mono("appeared")
-    Text(" and ")
-    Mono("notApplying")
-    Text(", as for the occurrence.")
+    Prose(
+        """
+        The cells and the rows of the tables of the occurrence that are different, in order. For each one: `rowId`
+        and `cellId`, the same as `cell` on the rows and the cells of the text; `column`, the words of the column
+        head; `change`, `cell`, `value` or `wholeRow`; and `madeBy`, `applies`, `appeared` and `notApplying`, as
+        for the occurrence.
+        """,
+    )
 }
