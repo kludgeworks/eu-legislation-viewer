@@ -75,6 +75,7 @@ rules:
       include:
         - "/viewer/src/**/*.js"
         - "/viewer/src/**/*.jte"
+        - "/viewer/src/**/*.kt"
     pattern-regex: '\bhtmx:[a-z]+[A-Z]\w*'
 
   - id: modulith-no-named-interface

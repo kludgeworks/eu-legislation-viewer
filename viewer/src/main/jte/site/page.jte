@@ -1,4 +1,5 @@
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
+@import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame.Assets.Script.Kind
 @import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
 @param Frame frame
 @param String title
@@ -28,18 +29,13 @@
     <link rel="stylesheet" href="${href}">
   @endfor
   <script type="importmap">$unsafe{frame.assets().imports()}</script>
-  <script src="${frame.assets().htmx()}" defer></script>
-  <script src="${frame.assets().sse()}" defer></script>
-  <script type="module" src="${frame.assets().theme()}"></script>
-  <script type="module" src="${frame.assets().clock()}"></script>
-  <script type="module" src="${frame.assets().outline()}"></script>
-  <script type="module" src="${frame.assets().words()}"></script>
-  <script type="module" src="${frame.assets().tags()}"></script>
-  <script type="module" src="${frame.assets().divergenceNotes()}"></script>
-  <script type="module" src="${frame.assets().sidenotes()}"></script>
-  <script type="module" src="${frame.assets().copy()}"></script>
-  <script type="module" src="${frame.assets().daypicker()}"></script>
-  <script type="module" src="${frame.assets().loading()}"></script>
+  @for(var script : frame.assets().scripts())
+    @if(script.kind() == Kind.DEFERRED)
+      <script src="${script.src()}" defer></script>
+    @else
+      <script type="module" src="${script.src()}"></script>
+    @endif
+  @endfor
   ${head}
 </head>
 <body>

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("//tools/build:defs.bzl", "compose_html_library")
+
+compose_html_library(
+    name = "views",
+    srcs = glob(["*.kt"]),
+    visibility = ["//viewer:__subpackages__"],
+    deps = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site"],
+)
+
+# The Kotlin sources that the stylesheet tests read.
+js_library(
+    name = "sources",
+    srcs = glob(["*.kt"]),
+    visibility = ["//viewer:__subpackages__"],
+)

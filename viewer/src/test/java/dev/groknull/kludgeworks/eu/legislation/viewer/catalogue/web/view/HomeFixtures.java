@@ -5,6 +5,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.HomeComponents;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.List;
 import java.util.Map;
 
@@ -48,20 +50,17 @@ final class HomeFixtures {
 
   /** Returns the fixtures. */
   static List<Fixture> all() {
-    var empty = HomePage.empty();
+    var examples = HomePage.empty().examples();
+    var line = ActLookupPage.looking("reg/2005/396");
     return List.of(
+        findAct("The box before a search", "", examples),
+        findAct("The box with what the reader typed", "aviation security", examples),
         new Fixture(
-            "findAct",
-            "The box before a search",
-            Map.of("typed", "", "examples", empty.examples())),
-        new Fixture(
-            "findAct",
-            "The box with what the reader typed",
-            Map.of("typed", "aviation security", "examples", empty.examples())),
-        new Fixture(
+            "catalogue",
             "looking",
             "The viewer looks an act up",
-            Map.of("line", ActLookupPage.looking("reg/2005/396"))),
+            Map.of("line", line),
+            words -> HomeComponents.looking(words, line)),
         results(
             "Results: an act, an amending act and an act without an ELI",
             1,
@@ -71,12 +70,24 @@ final class HomeFixtures {
         results("A page after the last act", 2, new Searches.Found(List.of(), false)));
   }
 
-  private static Fixture results(String name, int page, Searches.Found found) {
+  private static Fixture findAct(String name, String typed, Message examples) {
     return new Fixture(
+        "catalogue",
+        "findAct",
+        name,
+        Map.of("typed", typed, "examples", examples),
+        words -> HomeComponents.findAct(words, typed, examples));
+  }
+
+  private static Fixture results(String name, int page, Searches.Found found) {
+    var results =
+        (HomePage.Results)
+            HomePage.found("aviation security", Searches.Kind.REGULATION, page, 20, found);
+    return new Fixture(
+        "catalogue",
         "searchResults",
         name,
-        Map.of(
-            "results",
-            HomePage.found("aviation security", Searches.Kind.REGULATION, page, 20, found)));
+        Map.of("results", results),
+        words -> HomeComponents.searchResults(words, results));
   }
 }

@@ -123,6 +123,7 @@ class WordBundlesTest {
 
   private static boolean isApplicationOrTemplateJar(String entryName) {
     return entryName.startsWith("BOOT-INF/lib/dev.groknull.kludgeworks.eu.legislation.viewer")
+        || entryName.startsWith("BOOT-INF/lib/viewer.src.main.kotlin.")
         || "BOOT-INF/lib/viewer.src.main.jte-jte.jar".equals(entryName);
   }
 

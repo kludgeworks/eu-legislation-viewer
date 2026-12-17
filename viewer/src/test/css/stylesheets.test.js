@@ -121,8 +121,18 @@ describe("the stylesheet of a component", () => {
     },
   );
 
+  test("the tests read JTE templates and Kotlin views", () => {
+    const paths = users().map((user) => user.path);
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/\.jte$/),
+        expect.stringMatching(/\.kt$/),
+      ]),
+    );
+  });
+
   test.each(COMPONENTS)(
-    "each class of $path is in a template or a page script",
+    "each class of $path is in a JTE template, Kotlin view or page script",
     ({ root }) => {
       const text = users()
         .map((user) => user.text)

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
 /* What a page says while the viewer looks an act up at the Publications Office
- * (catalogue/components/looking.jte). A dot pulses before the line. After 15 s, a second line says
+ * (catalogue/web/Looking.kt). A dot pulses before the line. After 15 s, a second line says
  * that the Publications Office is slow. The two animations are in site.css. */
 @layer components {
   @scope (.looking) {
