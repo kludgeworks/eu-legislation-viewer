@@ -10,7 +10,7 @@ import org.jetbrains.compose.web.dom.Script
 
 /** Writes a classic script at [src] that the browser runs after it reads the document. */
 @Composable
-internal fun DeferredScript(src: String) {
+public fun DeferredScript(src: String) {
     Script {
         src(src)
         attr("defer", "")
@@ -19,7 +19,7 @@ internal fun DeferredScript(src: String) {
 
 /** Writes a JavaScript module at [src]. */
 @Composable
-internal fun ModuleScript(src: String) {
+public fun ModuleScript(src: String) {
     Script {
         type(ScriptType.Module)
         src(src)
