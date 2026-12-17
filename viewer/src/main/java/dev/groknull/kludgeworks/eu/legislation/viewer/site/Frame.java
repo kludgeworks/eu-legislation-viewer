@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 
+import static dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame.Assets.Script.Kind.DEFERRED;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame.Assets.Script.Kind.MODULE;
+
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URLDecoder;
@@ -112,18 +115,7 @@ public record Frame(
   public record Assets(
       List<String> css,
       String imports,
-      String htmx,
-      String sse,
-      String theme,
-      String clock,
-      String outline,
-      String words,
-      String tags,
-      String divergenceNotes,
-      String sidenotes,
-      String copy,
-      String daypicker,
-      String loading,
+      List<Script> scripts,
       String highlight,
       String highlightHttp,
       String examples,
@@ -186,18 +178,19 @@ public record Frame(
               url(urls, request, "/css/components/handbook-contents.css"),
               url(urls, request, "/css/components/api-example.css")),
           imports(urls, request),
-          url(urls, request, "/webjars/htmx.org/dist/htmx.min.js"),
-          url(urls, request, "/webjars/htmx.org/dist/ext/hx-sse.min.js"),
-          url(urls, request, "/js/theme.js"),
-          url(urls, request, "/js/clock.js"),
-          url(urls, request, "/js/outline.js"),
-          url(urls, request, "/js/words.js"),
-          url(urls, request, "/js/tags.js"),
-          url(urls, request, "/js/divergence-notes.js"),
-          url(urls, request, "/js/sidenotes.js"),
-          url(urls, request, "/js/copy.js"),
-          url(urls, request, "/js/daypicker.js"),
-          url(urls, request, "/js/loading.js"),
+          List.of(
+              new Script(url(urls, request, "/webjars/htmx.org/dist/htmx.min.js"), DEFERRED),
+              new Script(url(urls, request, "/webjars/htmx.org/dist/ext/hx-sse.min.js"), DEFERRED),
+              new Script(url(urls, request, "/js/theme.js"), MODULE),
+              new Script(url(urls, request, "/js/clock.js"), MODULE),
+              new Script(url(urls, request, "/js/outline.js"), MODULE),
+              new Script(url(urls, request, "/js/words.js"), MODULE),
+              new Script(url(urls, request, "/js/tags.js"), MODULE),
+              new Script(url(urls, request, "/js/divergence-notes.js"), MODULE),
+              new Script(url(urls, request, "/js/sidenotes.js"), MODULE),
+              new Script(url(urls, request, "/js/copy.js"), MODULE),
+              new Script(url(urls, request, "/js/daypicker.js"), MODULE),
+              new Script(url(urls, request, "/js/loading.js"), MODULE)),
           url(urls, request, "/webjars/highlightjs__cdn-assets/highlight.min.js"),
           url(urls, request, "/webjars/highlightjs__cdn-assets/languages/http.min.js"),
           url(urls, request, "/js/examples.js"),
@@ -205,6 +198,13 @@ public record Frame(
               url(urls, request, "/favicon.svg"),
               url(urls, request, "/favicon.ico"),
               url(urls, request, "/apple-touch-icon.png")));
+    }
+
+    public record Script(String src, Kind kind) {
+      public enum Kind {
+        DEFERRED,
+        MODULE
+      }
     }
 
     /**

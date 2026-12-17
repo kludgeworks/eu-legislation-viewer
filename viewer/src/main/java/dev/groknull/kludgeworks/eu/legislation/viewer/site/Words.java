@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -47,6 +48,32 @@ import org.jspecify.annotations.Nullable;
  * of data cannot add markup, and a link stays a link.
  */
 public final class Words {
+
+  /** Resolved message content. The strings are ready for a renderer to escape. */
+  public sealed interface Part {
+    /** Words from a bundle or produced by ICU, marked in the pseudo-language. */
+    record Said(String text) implements Part {}
+
+    /** Data from outside the bundle. */
+    record Data(String text) implements Part {}
+
+    /** Data displayed as code. */
+    record Coded(String text) implements Part {}
+
+    /** A link with its label, optional hover title and optional opening announcement. */
+    record Linked(String href, List<Part> label, @Nullable String title, @Nullable List<Part> opens)
+        implements Part {
+      public Linked {
+        label = List.copyOf(label);
+        opens = opens == null ? null : List.copyOf(opens);
+      }
+
+      /** Returns whether the link leaves the viewer. */
+      public boolean external() {
+        return opens != null;
+      }
+    }
+  }
 
   /** The language of the words where the reader has no other: British English. */
   public static final Locale SOURCE = Locale.UK;
@@ -135,13 +162,15 @@ public final class Words {
 
   /** Returns {@code message} in words, as HTML. */
   public Content say(Message message) {
-    return out -> {
-      var slots = new ArrayList<Slot>();
-      write(
-          format(message, language, slots),
-          slots,
-          out instanceof HtmlTemplateOutput html ? html : new OwaspHtmlTemplateOutput(out));
-    };
+    return out ->
+        write(
+            parts(message),
+            out instanceof HtmlTemplateOutput html ? html : new OwaspHtmlTemplateOutput(out));
+  }
+
+  /** Returns the message as resolved parts in display order. */
+  public List<Part> parts(Message message) {
+    return parts(message, language);
   }
 
   /** Returns the message {@code key} in words, as text for an attribute. */
@@ -276,31 +305,62 @@ public final class Words {
     return String.valueOf(OPEN) + (slots.size() - 1) + CLOSE;
   }
 
-  private void write(String said, List<Slot> slots, HtmlTemplateOutput out) {
+  private List<Part> parts(Message message, Locale inherited) {
+    var slots = new ArrayList<Slot>();
+    var said = format(message, inherited, slots);
+    var parts = new ArrayList<Part>();
     var at = 0;
     while (at < said.length()) {
       var open = said.indexOf(OPEN, at);
       if (open < 0) {
         break;
       }
-      out.writeUserContent(mark(said.substring(at, open)));
-      var close = said.indexOf(CLOSE, open);
-      switch (slots.get(Integer.parseInt(said.substring(open + 1, close)))) {
-        case Slot.Data(String value) -> out.writeUserContent(value);
-        case Slot.Coded(String value) -> {
-          out.writeContent("<code>");
-          out.writeUserContent(value);
-          out.writeContent("</code>");
-        }
-        case Slot.Made(String words) -> out.writeUserContent(mark(words));
-        case Slot.Linked(Link link, Locale inLanguage) -> write(link, inLanguage, out);
+      if (open > at) {
+        parts.add(new Part.Said(mark(said.substring(at, open))));
       }
+      var close = said.indexOf(CLOSE, open);
+      parts.add(
+          switch (slots.get(Integer.parseInt(said.substring(open + 1, close)))) {
+            case Slot.Data(String value) -> new Part.Data(value);
+            case Slot.Coded(String value) -> new Part.Coded(value);
+            case Slot.Made(String words) -> new Part.Said(mark(words));
+            case Slot.Linked(Link link, Locale inLanguage) -> resolve(link, inLanguage);
+          });
       at = close + 1;
     }
-    out.writeUserContent(mark(said.substring(at)));
+    if (at < said.length()) {
+      parts.add(new Part.Said(mark(said.substring(at))));
+    }
+    return List.copyOf(parts);
   }
 
-  private void write(Link link, Locale inLanguage, HtmlTemplateOutput out) {
+  private Part.Linked resolve(Link link, Locale inLanguage) {
+    var says = link.says();
+    var label =
+        says == null
+            ? List.<Part>of(new Part.Data(Objects.requireNonNull(link.data())))
+            : parts(says, inLanguage);
+    var opens = link.opens();
+    return new Part.Linked(
+        link.href(), label, link.title(), opens == null ? null : parts(opens, inLanguage));
+  }
+
+  private static void write(List<Part> parts, HtmlTemplateOutput out) {
+    for (var part : parts) {
+      switch (part) {
+        case Part.Said(String text) -> out.writeUserContent(text);
+        case Part.Data(String text) -> out.writeUserContent(text);
+        case Part.Coded(String text) -> {
+          out.writeContent("<code>");
+          out.writeUserContent(text);
+          out.writeContent("</code>");
+        }
+        case Part.Linked link -> write(link, out);
+      }
+    }
+  }
+
+  private static void write(Part.Linked link, HtmlTemplateOutput out) {
     out.writeContent("<a href=\"");
     out.setContext("a", "href");
     out.writeUserContent(link.href());
@@ -313,23 +373,13 @@ public final class Words {
     out.setContext("a", null);
     var opens = link.opens();
     out.writeContent(opens == null ? "\">" : "\" rel=\"external\">");
-    var says = link.says();
-    if (says == null) {
-      out.writeUserContent(link.data());
-    } else {
-      say(says, inLanguage, out);
-    }
+    write(link.label(), out);
     if (opens != null) {
       out.writeContent("<span aria-hidden=\"true\"> ↗</span><span class=\"visually-hidden\"> ");
-      say(opens, inLanguage, out);
+      write(opens, out);
       out.writeContent("</span>");
     }
     out.writeContent("</a>");
-  }
-
-  private void say(Message message, Locale inLanguage, HtmlTemplateOutput out) {
-    var slots = new ArrayList<Slot>();
-    write(format(message, inLanguage, slots), slots, out);
   }
 
   private String mark(String words) {
