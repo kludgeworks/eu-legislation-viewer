@@ -4,6 +4,7 @@
 load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test")
 load("@rules_java//java:java_library.bzl", "java_library")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("//tools/bzl/rules:jooq_sources.bzl", "jooq_sources")
 load("//tools/bzl/rules:jte_sources.bzl", "jte_sources")
 
@@ -347,6 +348,51 @@ jte_library = macro(
             configurable = False,
             mandatory = True,
             doc = "The .jte templates, all below root.",
+        ),
+    },
+)
+
+def _compose_html_library_impl(name, visibility, srcs, deps, associates, plugins, runtime_deps, kotlinc_opts, **kwargs):
+    kt_jvm_library(
+        name = name,
+        srcs = srcs,
+        associates = associates or [],
+        kotlinc_opts = kotlinc_opts or "//tools/build:jvm25_options",
+        plugins = (plugins or []) + ["@spring_compose_html//:compose_compiler"],
+        deps = (deps or []) + [
+            "@maven//:androidx_compose_runtime_runtime_desktop",
+            "@maven//:org_jetbrains_compose_html_eap_html_core_eap_jvm",
+            "@maven//:org_jetbrains_compose_html_eap_html_svg_eap_jvm",
+            "@spring_compose_html//:webmvc",
+        ],
+        runtime_deps = runtime_deps or [],
+        visibility = visibility,
+        **_clean_kwargs(kwargs)
+    )
+
+compose_html_library = macro(
+    implementation = _compose_html_library_impl,
+    inherit_attrs = "common",
+    doc = "Compile Kotlin Compose HTML views with the Compose compiler plugin and JVM 25 by default.",
+    attrs = {
+        "associates": attr.label_list(
+            doc = "A views target whose internal composables these sources use: the fixtures of its tests.",
+        ),
+        "deps": attr.label_list(
+            doc = "Module domain/view targets and libraries used by these composables.",
+        ),
+        "kotlinc_opts": attr.label(
+            doc = "Optional kt_kotlinc_options overriding //tools/build:jvm25_options.",
+        ),
+        "plugins": attr.label_list(
+            doc = "Additional Kotlin compiler plugins to use alongside the Compose compiler plugin.",
+        ),
+        "runtime_deps": attr.label_list(doc = "Runtime-only dependencies needed by the compiled views."),
+        "srcs": attr.label_list(
+            allow_files = [".kt"],
+            configurable = False,
+            mandatory = True,
+            doc = "Kotlin view source files.",
         ),
     },
 )
