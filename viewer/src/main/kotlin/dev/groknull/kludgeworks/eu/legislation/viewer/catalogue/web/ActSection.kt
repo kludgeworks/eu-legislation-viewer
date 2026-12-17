@@ -7,14 +7,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExampleCard
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExamples
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMember
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMembers
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Mono
-import org.jetbrains.compose.web.dom.A
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Prose
 import org.jetbrains.compose.web.dom.P
-import org.jetbrains.compose.web.dom.Text
 
 @Composable
 internal fun ActSection(examples: ApiExamples) {
-    P { Text("An EU act, by its CELEX number.") }
+    P { Prose("An EU act, by its CELEX number.") }
     ApiAspect("Members")
     ActMembers()
     ApiAspect("Links")
@@ -25,31 +23,26 @@ internal fun ActSection(examples: ApiExamples) {
 @Composable
 private fun ActMembers() {
     ApiMembers {
-        ApiMember("celex") { Text("Its CELEX number.") }
+        ApiMember("celex") { Prose("Its CELEX number.") }
         ApiMember("eli") {
-            Text("The path of its ELI. For example, ")
-            Mono("reg_impl/2015/1998")
-            Text(". Older acts have none.")
+            Prose("The path of its ELI. For example, `reg_impl/2015/1998`. Older acts have none.")
         }
         ApiMember("type") {
-            Text("Its resource type, as the code of the Publications Office. For example, ")
-            Mono("REG_IMPL")
-            Text(".")
+            Prose("Its resource type, as the code of the Publications Office. For example, `REG_IMPL`.")
         }
         ApiMember("titles") {
-            Text(
-                "Its title in each language that the Publications Office has, by the EU's code of the language." +
-                    " For example, ",
+            Prose(
+                """
+                Its title in each language that the Publications Office has, by the EU's code of the language. For
+                example, `eng`.
+                """,
             )
-            Mono("eng")
-            Text(".")
         }
-        ApiMember("dateOfDocument") { Text("The day on which it was adopted or signed.") }
+        ApiMember("dateOfDocument") { Prose("The day on which it was adopted or signed.") }
         ApiMember("inForce") {
-            Mono("true")
-            Text(" if it is in force, as the Publications Office records it.")
+            Prose("`true` if it is in force, as the Publications Office records it.")
         }
-        ApiMember("endOfValidity") { Text("The day on which it stops to apply. Null if it has no end.") }
+        ApiMember("endOfValidity") { Prose("The day on which it stops to apply. Null if it has no end.") }
     }
 }
 
@@ -57,32 +50,22 @@ private fun ActMembers() {
 private fun ActLinks() {
     ApiMembers {
         ApiMember("version-history") {
-            Text("The list of its ")
-            A("#version") { Text("versions") }
-            Text(".")
+            Prose("The list of its [versions](#version).")
         }
-        ApiMember("latest-version") { Text("Its latest version.") }
+        ApiMember("latest-version") { Prose("Its latest version.") }
         ApiMember("av:on") {
-            A("#on") { Text("The law on a day") }
-            Text(". A template with one variable, ")
-            Mono("day")
-            Text(". For example, ")
-            Mono("2022-02-14")
-            Text(".")
+            Prose("[The law on a day](#on). A template with one variable, `day`. For example, `2022-02-14`.")
         }
         ApiMember("av:history") {
-            Text("Its ")
-            A("#history") { Text("history") }
-            Text(", by its changes to the text in one language. A template with one variable, ")
-            Mono("language")
-            Text(". For example, ")
-            Mono("eng")
-            Text(".")
+            Prose(
+                """
+                Its [history](#history), by its changes to the text in one language. A template with one variable,
+                `language`. For example, `eng`.
+                """,
+            )
         }
         ApiMember("av:amendments") {
-            Text("The ")
-            A("#amendments") { Text("amendments") }
-            Text(" of its provisions.")
+            Prose("The [amendments](#amendments) of its provisions.")
         }
         ApiMember("av:comparisons", id = "comparisons") { ActComparisons() }
     }
@@ -91,51 +74,33 @@ private fun ActLinks() {
 @Composable
 private fun ActComparisons() {
     P {
-        Text("Finds the ")
-        A("#comparison") { Text("comparison") }
-        Text(
-            " of its text in one language between the law on two days. The answer redirects to the comparison" +
-                " of the versions that apply on the two days. A template with these query parameters:",
+        Prose(
+            """
+            Finds the [comparison](#comparison) of its text in one language between the law on two days. The answer
+            redirects to the comparison of the versions that apply on the two days. A template with these query
+            parameters:
+            """,
         )
     }
     ApiMembers {
-        ApiMember("from") { Text("The first day.") }
+        ApiMember("from") { Prose("The first day.") }
         ApiMember("to") {
-            Text("The second day. It must not be before ")
-            Mono("from")
-            Text(".")
+            Prose("The second day. It must not be before `from`.")
         }
         ApiMember("language") {
-            Text("The language. For example, ")
-            Mono("eng")
-            Text(".")
+            Prose("The language. For example, `eng`.")
         }
         ApiMember("amendingAct") {
-            Text(
-                "Optional. The CELEX number of an act. The comparison then gives the changes between the first text" +
-                    " that includes that act and the text immediately before it. That text must be after ",
+            Prose(
+                """
+                Optional. The CELEX number of an act. The comparison then gives the changes between the first text that
+                includes that act and the text immediately before it. That text must be after `from` and not after `to`.
+                If it is not, the status is `404 Not Found`.
+                """,
             )
-            Mono("from")
-            Text(" and not after ")
-            Mono("to")
-            Text(". If it is not, the status is ")
-            Mono("404 Not Found")
-            Text(".")
         }
     }
     P {
-        Text("If ")
-        Mono("from")
-        Text(", ")
-        Mono("to")
-        Text(" or ")
-        Mono("language")
-        Text(" is missing, or ")
-        Mono("from")
-        Text(" is after ")
-        Mono("to")
-        Text(", the status is ")
-        Mono("400 Bad Request")
-        Text(".")
+        Prose("If `from`, `to` or `language` is missing, or `from` is after `to`, the status is `400 Bad Request`.")
     }
 }

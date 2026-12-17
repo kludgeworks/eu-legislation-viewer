@@ -5,29 +5,28 @@ import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiAspect
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMember
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMembers
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Mono
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Prose
 import org.jetbrains.compose.web.dom.P
-import org.jetbrains.compose.web.dom.Text
 
 /** Writes the changes to an act and the dates of the acts that made them. */
 @Composable
 internal fun AmendmentsSection() {
     P {
-        Text(
-            "The changes that other acts made to the provisions of an act, as the Publications Office records them." +
-                " It links to the act, ",
+        Prose(
+            """
+            The changes that other acts made to the provisions of an act, as the Publications Office records them. It
+            links to the act, `up`.
+            """,
         )
-        Mono("up")
-        Text(".")
     }
     ApiAspect("Members")
     ApiMembers {
         ApiMember("amendments") {
-            P { Text("Each change. It has:") }
+            P { Prose("Each change. It has:") }
             AmendmentMembers()
         }
         ApiMember("dates") {
-            P { Text("The dates of each amending act, by its CELEX number. Each date has:") }
+            P { Prose("The dates of each amending act, by its CELEX number. Each date has:") }
             AmendmentDateMembers()
         }
     }
@@ -37,46 +36,29 @@ internal fun AmendmentsSection() {
 @Composable
 private fun AmendmentMembers() {
     ApiMembers {
-        ApiMember("act") { Text("The CELEX number of the amending act.") }
+        ApiMember("act") { Prose("The CELEX number of the amending act.") }
         ApiMember("cited") {
-            Text("How the Official Journal cites the amending act. For example, ")
-            Mono("2019/103")
-            Text(".")
+            Prose("How the Official Journal cites the amending act. For example, `2019/103`.")
         }
         ApiMember("location") {
-            Text("Where it acts, as the Publications Office codes it. For example, ")
-            Mono("AN PO 8.1.2.3 PTA (c)")
-            Text(".")
+            Prose("Where it acts, as the Publications Office codes it. For example, `AN PO 8.1.2.3 PTA (c)`.")
         }
         ApiMember("role") {
-            Text("What it did: ")
-            Mono("replacement")
-            Text(", ")
-            Mono("addition")
-            Text(", ")
-            Mono("deletion")
-            Text(", ")
-            Mono("repeal")
-            Text(", ")
-            Mono("amendment")
-            Text(", ")
-            Mono("extension")
-            Text(", ")
-            Mono("suspension")
-            Text(", ")
-            Mono("deferral")
-            Text(" or ")
-            Mono("other")
-            Text(".")
+            Prose(
+                """
+                What it did: `replacement`, `addition`, `deletion`, `repeal`, `amendment`, `extension`, `suspension`,
+                `deferral` or `other`.
+                """,
+            )
         }
         ApiMember("from") {
-            Text("The day from which it applies. Null if the Publications Office has none.")
+            Prose("The day from which it applies. Null if the Publications Office has none.")
         }
         ApiMember("until") {
-            Text("The day on which it ends, for a change that lapses. Null for the others.")
+            Prose("The day on which it ends, for a change that lapses. Null for the others.")
         }
         ApiMember("languages") {
-            Text("For an act that corrects only some languages: those languages. Empty if it changes all of them.")
+            Prose("For an act that corrects only some languages: those languages. Empty if it changes all of them.")
         }
     }
 }
@@ -86,44 +68,42 @@ private fun AmendmentMembers() {
 private fun AmendmentDateMembers() {
     ApiMembers {
         ApiMember("date") {
-            Text("The day. Null if the Publications Office has a placeholder or a date that cannot be.")
+            Prose("The day. Null if the Publications Office has a placeholder or a date that cannot be.")
         }
         ApiMember("kind") {
-            Mono("entry_into_force")
-            Text(", ")
-            Mono("application")
-            Text(", ")
-            Mono("taking_effect")
-            Text(" or ")
-            Mono("transposition")
-            Text(": the day from which the Member States apply a directive.")
+            Prose(
+                """
+                `entry_into_force`, `application`, `taking_effect` or `transposition`: the day from which the Member
+                States apply a directive.
+                """,
+            )
         }
         ApiMember("forPart") {
-            Mono("true")
-            Text(" if it is for a part of the act only.")
+            Prose("`true` if it is for a part of the act only.")
         }
         ApiMember("provisional") {
-            Mono("true")
-            Text(
-                " if the act applies provisionally from it, before it enters into force." +
-                    " For example, an international agreement that applies from a day that a notice in the" +
-                    " Official Journal gives.",
+            Prose(
+                """
+                `true` if the act applies provisionally from it, before it enters into force. For example, an
+                international agreement that applies from a day that a notice in the Official Journal gives.
+                """,
             )
         }
         ApiMember("clause") {
-            Text("What sets it, as the Publications Office writes it. For example, ")
-            Mono("DATPUB +20 V ART 2")
-            Text(".")
+            Prose("What sets it, as the Publications Office writes it. For example, `DATPUB +20 V ART 2`.")
         }
         ApiMember("source") { AmendmentDateSources() }
         ApiMember("provisions") { AmendmentDateProvisions() }
         ApiMember("from, days") {
-            Text("What the clause counts the days from, for example ")
-            Mono("publication")
-            Text(", and how many days. Null if the clause counts no days.")
+            Prose(
+                """
+                What the clause counts the days from, for example `publication`, and how many days. Null if the clause
+                counts no days.
+                """,
+            )
         }
         ApiMember("amendedBy, setBy") {
-            Text("The CELEX numbers of the acts that amended the date, and of the acts that set it.")
+            Prose("The CELEX numbers of the acts that amended the date, and of the acts that set it.")
         }
     }
 }
@@ -131,29 +111,16 @@ private fun AmendmentDateMembers() {
 /** Lists the sources that can settle a date. */
 @Composable
 private fun AmendmentDateSources() {
-    Text("Which source settled the day: ")
-    Mono("cellar")
-    Text(", ")
-    Mono("clause_and_journal")
-    Text(", ")
-    Mono("text")
-    Text(" or ")
-    Mono("not_confirmed")
-    Text(".")
+    Prose("Which source settled the day: `cellar`, `clause_and_journal`, `text` or `not_confirmed`.")
 }
 
 /** Describes the provisions that set a date. */
 @Composable
 private fun AmendmentDateProvisions() {
-    Text("The provisions that set it. Each has its ")
-    Mono("type")
-    Text(" (")
-    Mono("article")
-    Text(" or ")
-    Mono("annex")
-    Text("), its ")
-    Mono("number")
-    Text(", and how the act cites it, ")
-    Mono("cited")
-    Text(".")
+    Prose(
+        """
+        The provisions that set it. Each has its `type` (`article` or `annex`), its `number`, and how the act cites
+        it, `cited`.
+        """,
+    )
 }

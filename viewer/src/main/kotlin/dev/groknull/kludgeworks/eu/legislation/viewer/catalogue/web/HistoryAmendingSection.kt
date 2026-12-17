@@ -7,22 +7,19 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExampleCard
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExamples
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMember
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiMembers
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Mono
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Prose
 import org.jetbrains.compose.web.dom.P
-import org.jetbrains.compose.web.dom.Text
 
 @Composable
 internal fun HistoryAmending(examples: ApiExamples) {
     ApiAspect("One amending act in the history on a day")
     P {
-        Text(
-            "The state of one amending act on the day, and each of its changes to the text in the" +
-                " language with its state. It links to the history on the day, ",
-        )
-        Mono("up")
-        Text(
-            ". It gives each fact that the page of the amending act shows. An act that does not amend" +
-                " the act in the language answers 404.",
+        Prose(
+            """
+            The state of one amending act on the day, and each of its changes to the text in the language with its
+            state. It links to the history on the day, `up`. It gives each fact that the page of the amending act shows.
+            An act that does not amend the act in the language answers 404.
+            """,
         )
     }
     HistoryAmendingMembers()
@@ -32,57 +29,48 @@ internal fun HistoryAmending(examples: ApiExamples) {
 @Composable
 private fun HistoryAmendingMembers() {
     ApiMembers {
-        ApiMember("day") { Text("The day asked.") }
+        ApiMember("day") { Prose("The day asked.") }
         ApiMember("act") {
-            Text("How the amending act is cited and where it was published, with the members of ")
-            Mono("act")
-            Text(" above.")
+            Prose("How the amending act is cited and where it was published, with the members of `act` above.")
         }
-        ApiMember("amends") { Text("The act that it amends, with the same members.") }
+        ApiMember("amends") { Prose("The act that it amends, with the same members.") }
         ApiMember("state, applies, notApplying, notKnown, applying") {
-            Text("As the members of an amending act in the history on a day.")
+            Prose("As the members of an amending act in the history on a day.")
         }
         ApiMember("inTheOrderOfTheText") {
-            Mono("true")
-            Text(
-                " if the changes are in the order of the text. They are in the order of the data" +
-                    " while no text of the act is prepared.",
+            Prose(
+                """
+                `true` if the changes are in the order of the text. They are in the order of the data while no text of
+                the act is prepared.
+                """,
             )
         }
         ApiMember("wording") {
-            Text("The two texts that show the wording of the changes: ")
-            Mono("from")
-            Text(", the date of the version before the first version with the amending act, and ")
-            Mono("to")
-            Text(
-                ", the date of that first version. The comparison of the two days shows each change." +
-                    " Null if no version has the amending act, or if one of the two texts is not prepared.",
+            Prose(
+                """
+                The two texts that show the wording of the changes: `from`, the date of the version before the first
+                version with the amending act, and `to`, the date of that first version. The comparison of the two days
+                shows each change. Null if no version has the amending act, or if one of the two texts is not prepared.
+                """,
             )
         }
         ApiMember("changes") {
-            P { Text("Each change of the amending act to the text in the language. Each has:") }
+            P { Prose("Each change of the amending act to the text in the language. Each has:") }
             HistoryChangeMembers()
         }
         ApiMember("parts") {
-            Text("The changes by the day from which they apply, in the order of the days. Each has ")
-            Mono("from")
-            Text(", the day, ")
-            Mono("changes")
-            Text(", how many changes apply from it, and ")
-            Mono("state")
-            Text(
-                ", the state on the day of a change that applies from it. The changes with no such" +
-                    " day are last, with a null ",
+            Prose(
+                """
+                The changes by the day from which they apply, in the order of the days. Each has `from`, the day,
+                `changes`, how many changes apply from it, and `state`, the state on the day of a change that applies
+                from it. The changes with no such day are last, with a null `from` and a null `state`.
+                """,
             )
-            Mono("from")
-            Text(" and a null ")
-            Mono("state")
-            Text(".")
         }
         ApiMember("otherActs") {
-            Text("The CELEX numbers of the other acts that the first version with the amending act has.")
+            Prose("The CELEX numbers of the other acts that the first version with the amending act has.")
         }
-        ApiMember("corrigenda") { Text("The corrigenda of the amending act, as the corrigenda of the act above.") }
+        ApiMember("corrigenda") { Prose("The corrigenda of the amending act, as the corrigenda of the act above.") }
     }
 }
 
@@ -90,53 +78,41 @@ private fun HistoryAmendingMembers() {
 private fun HistoryChangeMembers() {
     ApiMembers {
         ApiMember("place") {
-            Text("Where, in words. For example, ")
-            Mono("Article 3, point 8")
-            Text(". Empty where the data has no name.")
+            Prose("Where, in words. For example, `Article 3, point 8`. Empty where the data has no name.")
         }
-        ApiMember("location") { Text("Where, as Cellar codes it.") }
+        ApiMember("location") { Prose("Where, as Cellar codes it.") }
         ApiMember("role") {
-            Text("What the act did: ")
-            Mono("replacement")
-            Text(", ")
-            Mono("addition")
-            Text(", ")
-            Mono("deletion")
-            Text(", ")
-            Mono("repeal")
-            Text(", ")
-            Mono("amendment")
-            Text(", ")
-            Mono("extension")
-            Text(", ")
-            Mono("suspension")
-            Text(", ")
-            Mono("deferral")
-            Text(" or ")
-            Mono("other")
-            Text(".")
+            Prose(
+                """
+                What the act did: `replacement`, `addition`, `deletion`, `repeal`, `amendment`, `extension`,
+                `suspension`, `deferral` or `other`.
+                """,
+            )
         }
         ApiMember("from, until, languages") {
-            Text(
-                "As the members of an amendment: the days as Cellar has them, and the only languages" +
-                    " that it changes.",
+            Prose(
+                """
+                As the members of an amendment: the days as Cellar has them, and the only languages that it changes.
+                """,
             )
         }
         ApiMember("appliesFrom") {
-            Text(
-                "The day from which the change applies, as the dates of the amending act tell. Null" +
-                    " if the data does not give one day.",
+            Prose(
+                """
+                The day from which the change applies, as the dates of the amending act tell. Null if the data does not
+                give one day.
+                """,
             )
         }
         ApiMember("state") {
-            Text("The state of the change on the day, with the members of ")
-            Mono("state")
-            Text(" above.")
+            Prose("The state of the change on the day, with the members of `state` above.")
         }
         ApiMember("occurrences") {
-            Text(
-                "The eIds of the occurrences of the two texts that are the change. Empty if the two" +
-                    " texts are not prepared.",
+            Prose(
+                """
+                The eIds of the occurrences of the two texts that are the change. Empty if the two texts are not
+                prepared.
+                """,
             )
         }
     }

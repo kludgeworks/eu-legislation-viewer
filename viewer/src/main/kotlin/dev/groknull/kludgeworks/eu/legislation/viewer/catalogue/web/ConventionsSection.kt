@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExampleCard
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiExamples
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Mono
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.MonoLink
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Prose
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaHidden
 import org.jetbrains.compose.web.attributes.ARel
 import org.jetbrains.compose.web.attributes.rel
@@ -22,19 +22,21 @@ private const val IANA = "https://www.iana.org/assignments/link-relations/link-r
 @Composable
 internal fun ApiLead() {
     P({ classes("lead") }) {
-        Text(
-            "The API gives the text of an EU act on a day that you choose, its versions, and the" +
-                " changes between two days, provision by provision. It is free and needs no key." +
-                " It starts at ",
+        Prose(
+            """
+            The API gives the text of an EU act on a day that you choose, its versions, and the changes between two
+            days, provision by provision. It is free and needs no key.
+            """,
         )
+        Prose(" It starts at ")
         A("/api") { Mono("/api") }
-        Text(".")
+        Prose(".")
     }
 }
 
 @Composable
 internal fun ResourcesLead() {
-    P { Text("The examples are answers that the API gave, for the act 2015/1998.") }
+    P { Prose("The examples are answers that the API gave, for the act 2015/1998.") }
 }
 
 @Composable
@@ -47,19 +49,15 @@ internal fun Conventions(examples: ApiExamples) {
         Waiting(examples)
         Errors()
         Rule("Caching") {
-            Text("Each answer has an ")
-            Mono("ETag")
-            Text(". Send it again in ")
-            Mono("If-None-Match")
-            Text(". If the answer did not change, the status is ")
-            Mono("304 Not Modified")
-            Text(".")
+            Prose(
+                """
+                Each answer has an `ETag`. Send it again in `If-None-Match`. If the answer did not change, the status
+                is `304 Not Modified`.
+                """,
+            )
         }
         Rule("Changes") {
-            Text(
-                "The API is in development. Until its first release, version 1 can change" +
-                    " without notice.",
-            )
+            Prose("The API is in development. Until its first release, version 1 can change without notice.")
         }
     }
 }
@@ -67,41 +65,35 @@ internal fun Conventions(examples: ApiExamples) {
 @Composable
 private fun Links() {
     Rule("Links") {
-        Text("Start at ")
+        Prose("Start at ")
         A("/api") { Mono("/api") }
-        Text(". Each answer has links, in ")
-        Mono("_links")
-        Text(
-            ". To make the next request, follow a link. Do not make addresses yourself, because an" +
-                " address can change. The name of a link does not change. A link with ",
+        Prose(". ")
+        Prose(
+            """
+            Each answer has links, in `_links`. To make the next request, follow a link. Do not make addresses
+            yourself, because an address can change. The name of a link does not change. A link with
+            `"templated" : true` is a template. Replace each `{name}` in it with a value.
+            """,
         )
-        Mono("\"templated\" : true")
-        Text(" is a template. Replace each ")
-        Mono("{name}")
-        Text(" in it with a value.")
     }
 }
 
 @Composable
 private fun Format() {
     Rule("Format") {
-        Text("The answers are HAL, ")
-        Mono("application/hal+json")
-        Text(". A link name from the ")
+        Prose("The answers are HAL, `application/hal+json`. A link name from the ")
         A(IANA, { rel(ARel.External) }) {
             Text("IANA registry")
             Span({ ariaHidden() }) { Text(" ↗") }
             Span({ classes("visually-hidden") }) { Text(" (opens the IANA registry)") }
         }
-        Text(" has its usual meaning, for example ")
-        Mono("self")
-        Text(" or ")
-        Mono("up")
-        Text(". A link name that starts with ")
-        Mono("av:")
-        Text(" is a name of this API. Its link in ")
-        Mono("curies")
-        Text(" leads to its description on this page.")
+        Prose(" has its usual meaning, for example `self` or `up`. ")
+        Prose(
+            """
+            A link name that starts with `av:` is a name of this API. Its link in `curies` leads to its description
+            on this page.
+            """,
+        )
     }
 }
 
@@ -109,26 +101,22 @@ private fun Format() {
 private fun Versions() {
     Rule("Versions", "versions") {
         P {
-            Text(
-                "The API has a version number. This is version 1. To ask for a version, give it in" +
-                    " the media type: ",
+            Prose(
+                """
+                The API has a version number. This is version 1. To ask for a version, give it in the media type:
+                `Accept: application/hal+json;version=1`. A request without a version gets version 1. A request for a
+                version that the API does not have gets `400 Bad Request`.
+                """,
             )
-            Mono("Accept: application/hal+json;version=1")
-            Text(
-                ". A request without a version gets version 1. A request for a version that the API" +
-                    " does not have gets ",
-            )
-            Mono("400 Bad Request")
-            Text(".")
         }
         P {
-            Text(
-                "A version can get new members and new links. So ignore the members and links that you" +
-                    " do not know. A change that can break a client makes a new version. The API then" +
-                    " also keeps the earlier version until a date that it announces in the header ",
+            Prose(
+                """
+                A version can get new members and new links. So ignore the members and links that you do not know. A
+                change that can break a client makes a new version. The API then also keeps the earlier version until
+                a date that it announces in the header `Sunset` of its answers.
+                """,
             )
-            Mono("Sunset")
-            Text(" of its answers.")
         }
     }
 }
@@ -136,17 +124,13 @@ private fun Versions() {
 @Composable
 private fun Schemas() {
     Rule("Schemas") {
-        Text("An answer for a ")
-        A("#text") { Text("text") }
-        Text(", a ")
-        A("#occurrence") { Text("occurrence") }
-        Text(" or a ")
-        A("#difference") { Text("difference") }
-        Text(" links to its JSON Schema, ")
-        Mono("describedby")
-        Text(". The schemas of version 1 are in ")
-        Mono("/api/schemas/v1/")
-        Text(". A schema lets an answer have members that it does not name.")
+        Prose(
+            """
+            An answer for a [text](#text), a [occurrence](#occurrence) or a [difference](#difference) links to its
+            JSON Schema, `describedby`. The schemas of version 1 are in `/api/schemas/v1/`. A schema lets an answer
+            have members that it does not name.
+            """,
+        )
     }
 }
 
@@ -154,37 +138,30 @@ private fun Schemas() {
 private fun Waiting(examples: ApiExamples) {
     Rule("Waiting", "waiting") {
         P {
-            Text(
-                "The viewer makes a text the first time that someone asks for it. Until the text is" +
-                    " ready, the answer is ",
+            Prose(
+                """
+                The viewer makes a text the first time that someone asks for it. Until the text is ready, the answer
+                is `202 Accepted`. The answer has `Retry-After`, in seconds, and a link to the
+                [preparation](#preparation).
+                """,
             )
-            Mono("202 Accepted")
-            Text(". The answer has ")
-            Mono("Retry-After")
-            Text(", in seconds, and a link to the ")
-            A("#preparation") { Text("preparation") }
-            Text(".")
         }
         P {
-            Text(
-                "The viewer also reads an act from the Publications Office the first time that someone" +
-                    " asks for it. Until it has the act, the answer is ",
+            Prose(
+                """
+                The viewer also reads an act from the Publications Office the first time that someone asks for it.
+                Until it has the act, the answer is `202 Accepted`. The answer has `Retry-After`, in seconds, and
+                `Location`: the address to ask again. If no act has the identifier, the answer is `404 Not Found`.
+                """,
             )
-            Mono("202 Accepted")
-            Text(". The answer has ")
-            Mono("Retry-After")
-            Text(", in seconds, and ")
-            Mono("Location")
-            Text(": the address to ask again. If no act has the identifier, the answer is ")
-            Mono("404 Not Found")
-            Text(".")
         }
         P {
-            Text("To wait without asking again, follow the link ")
-            MonoLink("#events", "av:events")
-            Text(" of the preparation. It is a stream of events. The last event is ")
-            Mono("settled")
-            Text(":")
+            Prose(
+                """
+                To wait without asking again, follow the link [`av:events`](#events) of the preparation. It is a
+                stream of events. The last event is `settled`:
+                """,
+            )
         }
         ApiExampleCard(examples.of("act/events"))
     }
@@ -193,15 +170,12 @@ private fun Waiting(examples: ApiExamples) {
 @Composable
 private fun Errors() {
     Rule("Errors") {
-        Text("An error is a problem, ")
-        Mono("application/problem+json")
-        Text(
-            ". Its status tells the type of error. If the status is not enough, the problem also has a ",
+        Prose(
+            """
+            An error is a problem, `application/problem+json`. Its status tells the type of error. If the status is
+            not enough, the problem also has a `type`. The types are in [Problem types](#problems).
+            """,
         )
-        Mono("type")
-        Text(". The types are in ")
-        A("#problems") { Text("Problem types") }
-        Text(".")
     }
 }
 
