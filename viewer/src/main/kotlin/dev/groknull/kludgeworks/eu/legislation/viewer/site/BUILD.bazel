@@ -6,7 +6,10 @@ compose_html_library(
     name = "views",
     srcs = glob(["*.kt"]),
     visibility = ["//viewer:__subpackages__"],
-    deps = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site"],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "@maven//:org_commonmark_commonmark",
+    ],
 )
 
 # The Kotlin sources that the stylesheet tests read.
