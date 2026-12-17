@@ -49,7 +49,6 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/resources",
         "@maven//:gg_jte_jte_spring_boot_starter_4",
-        "@maven//:io_github_wimdeblauwe_htmx_spring_boot",
         "@maven//:net_ttddyy_observation_datasource_micrometer_spring_boot",
         "@maven//:org_flywaydb_flyway_database_postgresql",
         "@maven//:org_jmolecules_integrations_jmolecules_jackson3",
