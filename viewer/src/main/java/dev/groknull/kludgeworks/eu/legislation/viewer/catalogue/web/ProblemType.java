@@ -12,8 +12,8 @@ import org.springframework.http.ProblemDetail;
  * The catalogue's own problem types of the API, as RFC 9457 has them. An error is a problem, {@code
  * application/problem+json}. A problem that the status alone explains has no type. A problem that a
  * program must tell from another with the same status has one of these. The address of the type
- * gives its documentation: {@code /api/docs#before-first-version}. Its text is the resource {@code
- * api/problems/before-first-version.html}, as {@link ApiDocsController} reads it.
+ * gives its documentation: {@code /api/docs#before-first-version}. Its text is the Kotlin view
+ * {@code BeforeFirstVersionSection} of this package.
  */
 enum ProblemType {
   BEFORE_FIRST_VERSION("before-first-version", "Before the first version", HttpStatus.NOT_FOUND),
