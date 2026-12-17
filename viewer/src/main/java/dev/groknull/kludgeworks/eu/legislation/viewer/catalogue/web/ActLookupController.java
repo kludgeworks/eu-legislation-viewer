@@ -6,7 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
@@ -46,12 +45,10 @@ class ActLookupController {
   private static final Duration LASTS = Duration.ofMinutes(2);
 
   private final Lookups lookups;
-  private final Templates templates;
   private final OpenStreams open;
 
-  ActLookupController(Lookups lookups, Templates templates, OpenStreams open) {
+  ActLookupController(Lookups lookups, OpenStreams open) {
     this.lookups = lookups;
-    this.templates = templates;
     this.open = open;
   }
 
@@ -78,10 +75,7 @@ class ActLookupController {
             } else {
               emitter.send(
                   SseEmitter.event()
-                      .data(
-                          templates
-                              .catalogueActlookupEnded(lookup, failure == null, frame.words())
-                              .render()));
+                      .data(ActLookupViews.actLookupEnded(frame.words(), lookup, failure == null)));
             }
             open.end(emitter);
           } catch (IOException | IllegalStateException e) {

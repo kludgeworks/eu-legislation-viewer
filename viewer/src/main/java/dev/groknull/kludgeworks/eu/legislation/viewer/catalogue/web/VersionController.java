@@ -19,6 +19,7 @@ import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.time.LocalDate;
 import org.jspecify.annotations.Nullable;
+import org.springframework.experimental.compose.servlet.ComposeHtml;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -174,13 +175,13 @@ class VersionController {
 
   /** Answers a page whose act the catalogue does not have yet with the page that waits for it. */
   @ExceptionHandler(NotCatalogued.class)
-  ResponseEntity<String> notCatalogued(NotCatalogued notCatalogued, Frame frame) {
-    return ActLookupPages.lookingUp(templates, notCatalogued, frame);
+  ResponseEntity<ComposeHtml> notCatalogued(NotCatalogued notCatalogued, Frame frame) {
+    return ActLookupPages.lookingUp(notCatalogued, frame);
   }
 
   /** Answers a page whose address no act has with the page that says so, with 404. */
   @ExceptionHandler(NoSuchAct.class)
-  ResponseEntity<String> missing(NoSuchAct missing, Frame frame) {
-    return ActLookupPages.missing(templates, missing, frame);
+  ResponseEntity<ComposeHtml> missing(NoSuchAct missing, Frame frame) {
+    return ActLookupPages.missing(missing, frame);
   }
 }

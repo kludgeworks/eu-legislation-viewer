@@ -6,9 +6,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ActLookupPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
 import java.net.URI;
 import java.util.Objects;
+import org.springframework.experimental.compose.servlet.ComposeHtml;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,22 +36,18 @@ final class ActLookupPages {
   }
 
   /** Returns the page that waits for the lookup of {@code notCatalogued}'s act. */
-  static ResponseEntity<String> lookingUp(
-      Templates templates, NotCatalogued notCatalogued, Frame frame) {
+  static ResponseEntity<ComposeHtml> lookingUp(NotCatalogued notCatalogued, Frame frame) {
     var eli = Objects.requireNonNull(notCatalogued.eli());
     return ResponseEntity.ok()
         .contentType(Requests.HTML)
         .cacheControl(CacheControl.noStore())
-        .body(templates.catalogueActlookup(frame, ActLookupPage.of(eli, frame.here())).render());
+        .body(ActLookupViews.actLookup(frame, ActLookupPage.of(eli, frame.here())));
   }
 
   /** Returns the page that says that no act has the address, with 404. */
-  static ResponseEntity<String> missing(Templates templates, NoSuchAct missing, Frame frame) {
+  static ResponseEntity<ComposeHtml> missing(NoSuchAct missing, Frame frame) {
     return ResponseEntity.status(HttpStatus.NOT_FOUND)
         .contentType(Requests.HTML)
-        .body(
-            templates
-                .catalogueNosuchact(frame, Objects.requireNonNull(missing.eli()).path())
-                .render());
+        .body(ActLookupViews.noSuchAct(frame, Objects.requireNonNull(missing.eli()).path()));
   }
 }
