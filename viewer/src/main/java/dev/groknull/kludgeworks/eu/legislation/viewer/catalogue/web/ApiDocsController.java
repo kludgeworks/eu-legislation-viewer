@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.HandbookContents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
+import org.springframework.experimental.compose.servlet.ComposeHtml;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -34,26 +34,24 @@ class ApiDocsController {
   /** The address of the page. */
   static final String DOCS = ApiRootController.ROOT + "/docs";
 
-  private final Templates templates;
   private final ApiDocs docs;
 
-  ApiDocsController(Templates templates, ApiDocs docs) {
-    this.templates = templates;
+  ApiDocsController(ApiDocs docs) {
     this.docs = docs;
   }
 
   /** Returns the page. */
   @GetMapping(path = DOCS, produces = MediaType.TEXT_HTML_VALUE)
-  ResponseEntity<String> docs(Frame frame) {
+  ResponseEntity<ComposeHtml> docs(Frame frame) {
     var sections = docs.read();
     return ResponseEntity.ok()
         .contentType(Requests.HTML)
         .body(
-            templates
-                .catalogueApi(
-                    frame,
-                    HandbookContents.ofDocs(sections.resources(), sections.problems()),
-                    sections.examples())
-                .render());
+            ApiDocsViews.apiDocs(
+                frame,
+                HandbookContents.ofDocs(sections.resourceViews(), sections.problemViews()),
+                sections.resources(),
+                sections.problems(),
+                sections.examples()));
   }
 }
