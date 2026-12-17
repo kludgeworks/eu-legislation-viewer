@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The results of a search for acts (catalogue/components/searchResults.jte): the head with the
+/* The results of a search for acts (catalogue/web/SearchResults.kt): the head with the
  * filters by kind of act, one row for each act, and the links to the page before and after. */
 @layer components {
   @scope (.search-results) {

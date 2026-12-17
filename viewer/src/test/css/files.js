@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file The files that the tests of the stylesheets read: the stylesheets, the templates and the
- * page scripts.
+ * @file The files that the tests of the stylesheets read.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -32,9 +31,10 @@ export const files = (folder, ending) =>
 /** The stylesheets. */
 export const stylesheets = () => files(CSS, ".css");
 
-/** The text of each template and each page script: where a class is used. */
+/** The JTE templates, Kotlin views and page scripts that can use a class. */
 export const users = () => [
   ...files(join(MAIN, "jte"), ".jte"),
+  ...files(join(MAIN, "kotlin"), ".kt"),
   ...files(join(MAIN, "resources/static/js"), ".js"),
 ];
 
