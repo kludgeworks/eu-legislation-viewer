@@ -9,7 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Links;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -17,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.experimental.compose.servlet.ComposeHtml;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -68,13 +68,11 @@ class HomeController {
 
   private final NamedActs named;
   private final Searches search;
-  private final Templates templates;
   private final OpenStreams open;
 
-  HomeController(NamedActs named, Searches search, Templates templates, OpenStreams open) {
+  HomeController(NamedActs named, Searches search, OpenStreams open) {
     this.named = named;
     this.search = search;
-    this.templates = templates;
     this.open = open;
   }
 
@@ -84,7 +82,7 @@ class HomeController {
    * exist.
    */
   @GetMapping(path = "/", produces = MediaType.TEXT_HTML_VALUE)
-  ResponseEntity<String> home(
+  ResponseEntity<ComposeHtml> home(
       @RequestParam(defaultValue = "") String q,
       @RequestParam(defaultValue = "all") String type,
       @RequestParam(defaultValue = "1") int page,
@@ -131,10 +129,7 @@ class HomeController {
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE, remembered.toString())
         .contentType(Requests.HTML)
-        .body(
-            templates
-                .catalogueHome(frame, HomePage.found(words, kind, page, PAGE, found))
-                .render());
+        .body(HomeViews.home(frame, HomePage.found(words, kind, page, PAGE, found)));
   }
 
   /**
@@ -146,7 +141,7 @@ class HomeController {
    * A lookup is logged when it starts and when it ends.
    */
   @GetMapping(path = LOOK_UP, produces = MediaType.TEXT_HTML_VALUE)
-  ResponseEntity<String> lookUp(@RequestParam String q, Frame frame) {
+  ResponseEntity<ComposeHtml> lookUp(@RequestParam String q, Frame frame) {
     var words = q.strip();
     return named
         .lookedUp(words)
@@ -184,12 +179,9 @@ class HomeController {
             if (failure == null && found) {
               emitter.send(SseEmitter.event().name("done").data(""));
             } else {
-              var ended =
-                  failure == null
-                      ? templates.catalogueLookupEnded(
-                          unanswered, frame.words(), HomePage.noActLine(words))
-                      : templates.catalogueLookupEnded(unanswered, frame.words(), null);
-              emitter.send(SseEmitter.event().data(ended.render()));
+              var none = failure == null ? HomePage.noActLine(words) : null;
+              var ended = HomeViews.lookupEnded(frame.words(), unanswered, none);
+              emitter.send(SseEmitter.event().data(ended));
             }
             open.end(emitter);
           } catch (IOException | IllegalStateException e) {
@@ -210,7 +202,7 @@ class HomeController {
    *   <li>the home page that says that the Publications Office did not answer, with 503
    * </ul>
    */
-  private ResponseEntity<String> show(NamedAct act, String words, Frame frame) {
+  private ResponseEntity<ComposeHtml> show(NamedAct act, String words, Frame frame) {
     var name = act.name();
     return switch (act) {
       case NamedAct.Found found ->
@@ -229,7 +221,7 @@ class HomeController {
       case NamedAct.Unanswered _ ->
           ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
               .contentType(Requests.HTML)
-              .body(templates.catalogueHome(frame, HomePage.noAnswer(words, name)).render());
+              .body(HomeViews.home(frame, HomePage.noAnswer(words, name)));
     };
   }
 
@@ -245,9 +237,7 @@ class HomeController {
     return Duration.ofNanos(System.nanoTime() - started).toMillis();
   }
 
-  private ResponseEntity<String> page(Frame frame, HomePage home) {
-    return ResponseEntity.ok()
-        .contentType(Requests.HTML)
-        .body(templates.catalogueHome(frame, home).render());
+  private ResponseEntity<ComposeHtml> page(Frame frame, HomePage home) {
+    return ResponseEntity.ok().contentType(Requests.HTML).body(HomeViews.home(frame, home));
   }
 }
