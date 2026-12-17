@@ -10,8 +10,3 @@
 #
 # When the pin is above every banned version, the updater writes "entry can be removed" to the
 # step summary: remove the entry then.
-
-[[skip]]
-artifact = "io.github.wimdeblauwe:htmx-spring-boot"
-versions = ["6.1.0"]
-reason = "Replaces Spring Boot's default JsonMapper bean (htmxJsonMapper), so applications lose their Spring Boot Jackson configuration; fixed upstream after 6.1.0 (wimdeblauwe/htmx-spring-boot#217)"

@@ -28,7 +28,6 @@
     "io.cucumber:messages": -1569296892,
     "io.cucumber:messages-ndjson": 1811082407,
     "io.github.java-diff-utils:java-diff-utils": 1977050384,
-    "io.github.wimdeblauwe:htmx-spring-boot": -1194420445,
     "io.soabase.record-builder:record-builder-core": -1681324538,
     "io.soabase.record-builder:record-builder-processor": -967953703,
     "io.xspec:xspec": -1230917719,
@@ -186,7 +185,6 @@
     "io.cucumber:testng-xml-formatter": 637728436,
     "io.cucumber:usage-formatter": 1950002596,
     "io.github.java-diff-utils:java-diff-utils": 668781851,
-    "io.github.wimdeblauwe:htmx-spring-boot": -1549693437,
     "io.lettuce:lettuce-core": 2041218359,
     "io.micrometer:context-propagation": 1223423881,
     "io.micrometer:micrometer-commons": 813817897,
@@ -939,12 +937,6 @@
         "jar": "a20d8f538a1254dde49370cc06466aff7df7e8cbc75d1077e14f5c951d2f8bfa"
       },
       "version": "4.18"
-    },
-    "io.github.wimdeblauwe:htmx-spring-boot": {
-      "shasums": {
-        "jar": "90de6debd2a077b1347f5bf901cfb034967607b8b8249c68c166e34acaca9d08"
-      },
-      "version": "6.1.1"
     },
     "io.lettuce:lettuce-core": {
       "shasums": {
@@ -2584,9 +2576,6 @@
       "io.cucumber:messages-ndjson",
       "io.cucumber:query",
       "org.jspecify:jspecify"
-    ],
-    "io.github.wimdeblauwe:htmx-spring-boot": [
-      "org.springframework.boot:spring-boot-starter"
     ],
     "io.lettuce:lettuce-core": [
       "io.netty:netty-common",
@@ -4293,10 +4282,6 @@
       "com.github.difflib.text",
       "com.github.difflib.text.deltamerge",
       "com.github.difflib.unifieddiff"
-    ],
-    "io.github.wimdeblauwe:htmx-spring-boot": [
-      "io.github.wimdeblauwe.htmx.spring.boot.mvc",
-      "io.github.wimdeblauwe.htmx.spring.boot.security"
     ],
     "io.lettuce:lettuce-core": [
       "io.lettuce.authx",
@@ -7712,7 +7697,6 @@
       "io.cucumber:testng-xml-formatter",
       "io.cucumber:usage-formatter",
       "io.github.java-diff-utils:java-diff-utils",
-      "io.github.wimdeblauwe:htmx-spring-boot",
       "io.lettuce:lettuce-core",
       "io.micrometer:context-propagation",
       "io.micrometer:micrometer-commons",
@@ -8022,7 +8006,6 @@
       "io.cucumber:testng-xml-formatter",
       "io.cucumber:usage-formatter",
       "io.github.java-diff-utils:java-diff-utils",
-      "io.github.wimdeblauwe:htmx-spring-boot",
       "io.lettuce:lettuce-core",
       "io.micrometer:context-propagation",
       "io.micrometer:micrometer-commons",
@@ -8332,7 +8315,6 @@
       "io.cucumber:testng-xml-formatter",
       "io.cucumber:usage-formatter",
       "io.github.java-diff-utils:java-diff-utils",
-      "io.github.wimdeblauwe:htmx-spring-boot",
       "io.lettuce:lettuce-core",
       "io.micrometer:context-propagation",
       "io.micrometer:micrometer-commons",
