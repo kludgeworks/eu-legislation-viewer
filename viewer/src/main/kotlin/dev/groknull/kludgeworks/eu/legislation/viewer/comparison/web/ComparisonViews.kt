@@ -6,6 +6,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparedView
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.NeighbourView
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SynopsisLedger
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.WholeTextView
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalTextScope
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words
@@ -42,3 +43,14 @@ public fun synopsis(
     ledger: SynopsisLedger,
     images: ImageBindings,
 ): String = siteFragmentText(words) { LegalTextScope(images) { Synopsis(view, ledger) } }
+
+/**
+ * Returns the Whole text view of a comparison, in its frame: the later text of [text] with each
+ * difference where [text] places it. The legal text has the [images] of the comparison.
+ */
+public fun whole(
+    words: Words,
+    view: ComparedView,
+    text: WholeTextView,
+    images: ImageBindings,
+): String = siteFragmentText(words) { Whole(view, text, images) }

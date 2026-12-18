@@ -13,10 +13,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Contro
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.NeighbourView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.RowFoldLinks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenotePieces;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SynopsisLedger;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.WholeTextView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
@@ -24,7 +24,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -76,21 +75,18 @@ class ComparisonViewsController {
 
   private final ComparedTexts compared;
   private final Content content;
-  private final Templates templates;
   private final Today today;
   private final Fragments fragments;
 
   ComparisonViewsController(
       ComparedTexts compared,
       Content content,
-      Templates templates,
       LegalRenderer html,
       LegalImages images,
       Release release,
       Today today) {
     this.compared = compared;
     this.content = content;
-    this.templates = templates;
     this.today = today;
     this.fragments = new Fragments(compared, release, html, images);
   }
@@ -158,7 +154,6 @@ class ComparisonViewsController {
     var views = ControlsView.views(page, view);
     var legend = ControlsView.legend(differences, sidenotes);
     var common = new ComparedView(differences, outline, sidenotes, pieces, page, views, legend);
-    var renderer = fragments.renderer(ends);
     var html =
         switch (view) {
           case DIFFERENCES ->
@@ -168,25 +163,12 @@ class ComparisonViewsController {
                   "/content/" + attributed.later() + "/occurrences",
                   fragments.images(ends));
           case WHOLE ->
-              templates
-                  .comparisonWhole(
-                      words,
-                      differences,
-                      outline,
-                      WholeText.of(
-                          content.read(attributed.later()).orElseThrow(Requests::notFound),
-                          shown,
-                          renderer,
-                          each -> RowFoldLinks.of(each.difference().shown(), each.fragment(page)),
-                          (each, occurrence) -> {
-                            var sidenote = sidenotes.get(each.number());
-                            return templates.comparisonDifference(
-                                words, each, sidenote, occurrence, page, pieces);
-                          }),
-                      pieces,
-                      views,
-                      legend)
-                  .render();
+              ComparisonViews.whole(
+                  words,
+                  common,
+                  WholeTextView.of(
+                      content.read(attributed.later()).orElseThrow(Requests::notFound), shown),
+                  fragments.images(ends));
           case SYNOPSIS -> {
             // Show the neighbours of the differences. Each neighbour shows what last changed it.
             var same = new HashSet<String>();
