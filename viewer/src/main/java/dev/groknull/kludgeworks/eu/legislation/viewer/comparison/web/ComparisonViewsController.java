@@ -287,7 +287,7 @@ class ComparisonViewsController {
         rows.size(),
         fold.asked(),
         Duration.ofNanos(System.nanoTime() - started).toMillis());
-    return templates.comparisonNeighbours(frame.words(), rows, fragments.renderer(ends)).render();
+    return ComparisonViews.neighbours(frame.words(), rows, fragments.images(ends));
   }
 
   /**
