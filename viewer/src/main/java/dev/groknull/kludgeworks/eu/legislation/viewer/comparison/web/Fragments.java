@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.DifferVer
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalTextApi;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
@@ -27,13 +26,11 @@ import org.jspecify.annotations.Nullable;
 final class Fragments {
   private final ComparedTexts compared;
   private final Release release;
-  private final LegalRenderer html;
   private final LegalImages legalImages;
 
-  Fragments(ComparedTexts compared, Release release, LegalRenderer html, LegalImages legalImages) {
+  Fragments(ComparedTexts compared, Release release, LegalImages legalImages) {
     this.compared = compared;
     this.release = release;
-    this.html = html;
     this.legalImages = legalImages;
   }
 
@@ -65,16 +62,6 @@ final class Fragments {
         response,
         Release.REVALIDATED,
         release.etag(texts.before(), texts.after(), DifferVersion.value()));
-  }
-
-  /** Returns a renderer bound to the two ends of {@code ends}, or {@link #html} if not built. */
-  LegalRenderer renderer(Ends ends) {
-    return ends.texts() instanceof Ends.Built built ? renderer(built) : html;
-  }
-
-  /** Returns a renderer bound to {@code texts} so deleted and current images resolve. */
-  LegalRenderer renderer(Ends.Built texts) {
-    return html.forComparison(texts.before(), texts.after());
   }
 
   /** Returns the images of the comparison of {@code texts}: deleted parts from the earlier text. */

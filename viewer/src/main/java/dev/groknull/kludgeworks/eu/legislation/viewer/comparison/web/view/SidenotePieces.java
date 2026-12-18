@@ -15,10 +15,10 @@ import org.jspecify.annotations.Nullable;
  * December 2024 to August 2026 has 2,685 sidenotes but 12 hover texts and 9 lists of dates, 17 MB
  * of its 35 MB.
  *
- * <p>The view sends the pieces in a template before the differences (sidenotepieces.jte), and each
- * sidenote names its pieces by id. js/sidenotes.js sets the hover text of who made the difference
- * from them, and fills a fold of dates when the reader opens it. A list of dates is a piece only if
- * it is long enough to fold ({@link #FOLDED}). A shorter one shows as it is.
+ * <p>The view sends the pieces in a template before the differences (comparison/web/Sidenote.kt),
+ * and each sidenote names its pieces by id. js/sidenotes.js sets the hover text of who made the
+ * difference from them, and fills a fold of dates when the reader opens it. A list of dates is a
+ * piece only if it is long enough to fold ({@link #FOLDED}). A shorter one shows as it is.
  */
 public final class SidenotePieces {
 

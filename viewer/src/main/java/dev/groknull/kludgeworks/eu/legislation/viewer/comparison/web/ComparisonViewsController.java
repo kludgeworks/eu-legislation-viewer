@@ -20,7 +20,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.WholeT
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
@@ -79,16 +78,11 @@ class ComparisonViewsController {
   private final Fragments fragments;
 
   ComparisonViewsController(
-      ComparedTexts compared,
-      Content content,
-      LegalRenderer html,
-      LegalImages images,
-      Release release,
-      Today today) {
+      ComparedTexts compared, Content content, LegalImages images, Release release, Today today) {
     this.compared = compared;
     this.content = content;
     this.today = today;
-    this.fragments = new Fragments(compared, release, html, images);
+    this.fragments = new Fragments(compared, release, images);
   }
 
   /**

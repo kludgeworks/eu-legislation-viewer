@@ -108,13 +108,10 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/main/jte",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "@maven//:com_fasterxml_jackson_core_jackson_annotations",
-        "@maven//:gg_jte_jte_models",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:jakarta_validation_jakarta_validation_api",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",
@@ -130,8 +127,8 @@ java_library(
 
 # web/view/
 # What the comparison's fragments of the compare page show (the Differences view, the
-# sidenotes, the outline), worked out for its templates (src/main/jte/comparison): its own target, so the
-# templates can take it while comparison/web renders them
+# sidenotes, the outline), worked out for its Kotlin views (src/main/kotlin/.../comparison/web): its
+# own target, so the views can take it while comparison/web renders them
 java_library(
     name = "view",
     srcs = glob(["web/view/*.java"]),

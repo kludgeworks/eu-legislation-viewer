@@ -26,8 +26,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
-import gg.jte.generated.precompiled.StaticTemplates;
-import gg.jte.generated.precompiled.Templates;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -46,7 +44,7 @@ import org.springframework.hateoas.server.mvc.BasicLinkBuilder;
 
 /**
  * What the tests of the comparison's fragments share: the act of {@link OneActCellar} with its
- * texts built or not, and the templates, the release and the clock that the test slice leaves out.
+ * texts built or not, and the release and the clock that the test slice leaves out.
  */
 final class FragmentFixtures {
   private FragmentFixtures() {}
@@ -97,15 +95,10 @@ final class FragmentFixtures {
         0);
   }
 
-  /** The templates of the fragments, as the app has them. The test slice leaves them out. */
+  /** The beans of the fragments that the test slice leaves out. */
   @TestConfiguration(proxyBeanMethods = false)
   @Import(ComparedTextService.class)
   static class Pages {
-    @Bean
-    Templates templates() {
-      return new StaticTemplates();
-    }
-
     /** The fragments do not ask the catalogue which text shows the law on a day: the API does. */
     @Bean
     Laws laws() {

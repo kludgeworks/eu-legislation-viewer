@@ -3,18 +3,13 @@ load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("//tools/build:defs.bzl", "jte_library")
 
 # The precompiled templates share one root and one typed facade (Templates).
-# site/ holds the page shell and comparison/ holds the comparison fragments.
+# site/ holds the page shell.
 jte_library(
     name = "jte",
     srcs = glob(["**/*.jte"]),
     root = ".",
     visibility = ["//viewer:__subpackages__"],
     deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:view",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
     ],
 )

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file The pieces that the sidenotes of a comparison repeat, comparison/sidenotepieces.jte.
+ * @file The pieces that the sidenotes of a comparison repeat, comparison/web/Sidenote.kt.
  *
  * The view sends each piece once, in `<template id="sidenote-pieces">`, before the differences. A
  * sidenote names its pieces by id. `<made-by>` takes its hover text from its piece: how the acts

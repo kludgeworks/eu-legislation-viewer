@@ -13,7 +13,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Differ
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
@@ -85,13 +84,12 @@ class DifferenceController {
       ComparedTexts compared,
       Comparisons comparisons,
       Content content,
-      LegalRenderer html,
       LegalImages images,
       Release release) {
     this.compared = compared;
     this.comparisons = comparisons;
     this.content = content;
-    this.fragments = new Fragments(compared, release, html, images);
+    this.fragments = new Fragments(compared, release, images);
   }
 
   /**
