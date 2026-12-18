@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file The theme switch of the site bar, site/theme.jte.
+ * @file The theme switch of the site bar, site/ThemeSwitch.kt.
  *
  * When the reader selects a theme, `<theme-switch>` sets it on the page at once. Then it posts the
  * choice with fetch to `POST /theme`, so the server keeps it and the page does not load again.

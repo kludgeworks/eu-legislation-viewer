@@ -5,8 +5,8 @@
  *
  * The HTML of a legal text is stored one time for all readers. Thus it has no words of the viewer:
  * it has data. The head of each page lists the words, one `meta` for each message, with the name
- * `words:` and the key of the message (site/page.jte). A message has a slot of the form `{name}`
- * for each value.
+ * `words:` and the key of the message (site/SiteDocument.kt). A message has a slot of the form
+ * `{name}` for each value.
  *
  * `<viewer-says>` shows a message in the text. Its `data-key` is the key of the message, and each
  * other `data-` attribute is a value. For example, `<viewer-says data-key="fold.rows"

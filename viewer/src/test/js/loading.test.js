@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { arrive, coming, fail, land, pageOf, start, stop } from "../../main/resources/static/js/loading.js";
 
-// The words that the head of a page lists for the scripts (site/page.jte)
+// The words that the head of a page lists for the scripts (site/SiteDocument.kt)
 document.head.innerHTML = `
   <meta name="words:page.loading" content="Loading…">`;
 

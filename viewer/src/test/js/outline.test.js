@@ -14,7 +14,7 @@ import {
   remembered,
 } from "../../main/resources/static/js/outline.js";
 
-// The words that the head of a page lists for the scripts (site/page.jte)
+// The words that the head of a page lists for the scripts (site/SiteDocument.kt)
 document.head.innerHTML = `
   <meta name="words:outline.expand" content="Open the outline">
   <meta name="words:outline.rail.collapse" content="Close the outline">
