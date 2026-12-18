@@ -223,12 +223,25 @@ final class ComponentFixtures {
     return difference("anx_II", Kind.INSERTED, new Sibling("anx_II", "annex", "ANNEX II"));
   }
 
+  /** Returns a difference of point 8.1.2.3 of the annex whose occurrence holds {@code words}. */
+  static Difference difference(Kind kind, String words) {
+    var eId = "anx/pnt_8.1.2.3";
+    var text = new Element("t", Map.of("v", words), List.of(), "");
+    var block = new Element("p", Map.of(), List.of(text), "");
+    return difference(eId, kind, new Sibling(eId, "point", "8.1.2.3"), List.of(block));
+  }
+
   private static Difference difference(String eId, Kind kind, Sibling occurrence) {
+    return difference(eId, kind, occurrence, List.of());
+  }
+
+  private static Difference difference(
+      String eId, Kind kind, Sibling occurrence, List<Element> children) {
     return new Difference(
         eId,
         kind,
         occurrence,
-        new Element("occurrence", Map.of("eId", eId), List.of(), ""),
+        new Element("occurrence", Map.of("eId", eId), children, ""),
         0,
         0,
         Difference.Where.outermost(),
