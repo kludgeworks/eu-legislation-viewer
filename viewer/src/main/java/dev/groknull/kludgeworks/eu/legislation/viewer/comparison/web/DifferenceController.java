@@ -18,7 +18,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -80,21 +79,18 @@ class DifferenceController {
   private final ComparedTexts compared;
   private final Comparisons comparisons;
   private final Content content;
-  private final Templates templates;
   private final Fragments fragments;
 
   DifferenceController(
       ComparedTexts compared,
       Comparisons comparisons,
       Content content,
-      Templates templates,
       LegalRenderer html,
       LegalImages images,
       Release release) {
     this.compared = compared;
     this.comparisons = comparisons;
     this.content = content;
-    this.templates = templates;
     this.fragments = new Fragments(compared, release, html, images);
   }
 
@@ -250,13 +246,11 @@ class DifferenceController {
     var taggedBy = found.taggedBy();
     var lead = taggedBy == null ? null : Message.of("place.tagged").with("act", taggedBy.cited());
     var shown = found.differences().stream().map(DifferencesView.Shown::alone).toList();
-    var renderer = fragments.renderer(pair);
+    var images = fragments.images(pair);
     var rendered =
         sides
-            ? templates
-                .comparisonSides(frame.words(), shown, renderer, page, page.earlier(), page.later())
-                .render()
-            : templates.comparisonPlace(frame.words(), shown, renderer, page, lead).render();
+            ? DifferenceViews.sides(frame.words(), shown, page, images)
+            : DifferenceViews.place(frame.words(), shown, page, lead, images);
     LOG.info(
         "Place of {} from {} to {} in {}{} at {} occurrences: {} differences, in {} ms",
         ends.act().id(),
