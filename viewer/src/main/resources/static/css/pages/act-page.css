@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The page of an act (#page of catalogue/read.jte, compare.jte, history.jte and amending.jte), and
- * its wait for the next page, while a boosted link loads it (js/loading.js). From 0.3 s a bar runs
+/* The page of an act (#page in catalogue/web/Read.kt, catalogue/web/Compare.kt,
+ * catalogue/web/History.kt and catalogue/web/Amending.kt) and its wait for the next page,
+ * while a boosted link loads it (js/loading.js). From 0.3 s a bar runs
  * along the top of the page and the page dims. From 1 s the shape of the view that is coming
  * covers the text (components/skeleton.css). A quick page shows none of this. The link or the
  * button that the reader chose shows pressed at once. Just after the act is prepared, the cards

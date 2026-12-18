@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
 /* The Reading card: the law on the day that the reader asked for
- * (catalogue/components/readingCard.jte). The day is the headline. The lines about divergences are
+ * (catalogue/web/ReadingCard.kt). The day is the headline. The lines about divergences are
  * words of the viewer, in ink. Amber is only in the text, on a change that does not apply on the
  * day. */
 @layer components {

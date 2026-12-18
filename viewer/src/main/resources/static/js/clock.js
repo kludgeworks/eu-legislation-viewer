@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file The clock and the asides of the preparing page, catalogue/preparing/progress.jte.
+ * @file The clock and the asides of the preparing page, catalogue/web/Progress.kt.
  *
  * Each `<elapsed-time>` element shows how long the preparation took. The server sets the
  * seconds when it renders the page. The element counts up from that number every second. It uses

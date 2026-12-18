@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* Why the viewer cannot show a text, in the place of the text (catalogue/text/failed.jte). It says
+/* Why the viewer cannot show a text, in the place of the text (catalogue/web/TextSlots.kt). It says
  * what happened, which text it is, and the actions that can help. A fault of the source or of the
  * viewer has a red head. A state of the data, for example no text in a language, has a grey head. */
 @layer components {

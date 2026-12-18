@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The page of an act while the viewer prepares it (catalogue/preparing.jte): the progress of the
+/* The page of an act while the viewer prepares it (catalogue/web/Preparing.kt): the progress of the
  * preparation, and beside it what the catalogue knows about the act. A phase that is complete has
  * a check mark. The aside of an act that waits its turn changes with a fade. */
 @layer components {

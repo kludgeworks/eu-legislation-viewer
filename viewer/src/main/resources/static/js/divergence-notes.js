@@ -2,7 +2,7 @@
 // @ts-check
 /**
  * @file The divergence notes on the Read page, beside the text where it is not the law on the day
- * asked, catalogue/text/ready.jte.
+ * asked, catalogue/web/TextReady.kt.
  *
  * The content module renders the text without the act, and htmx loads it into `.text-column`. So the
  * page lists the divergence notes in `<divergence-notes>`, next to the text. Each divergence note names an occurrence by

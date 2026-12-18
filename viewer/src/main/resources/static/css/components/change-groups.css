@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The groups of the changes of an amending act (catalogue/components/changeGroups.jte). Amber is
+/* The groups of the changes of an amending act (catalogue/web/ChangeGroups.kt). Amber is
  * only on a group that does not apply on the day. A group whose day the data does not give has a
  * broken outline. */
 @layer components {
