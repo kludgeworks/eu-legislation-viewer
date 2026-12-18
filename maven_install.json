@@ -16,10 +16,6 @@
     "com.networknt:json-schema-validator": -704756318,
     "com.uber.nullaway:nullaway": 1270940884,
     "dev.matrixlab.webp4j:webp4j-core": 797374564,
-    "gg.jte:jte": 1753066982,
-    "gg.jte:jte-jspecify-nullmarked": 309952362,
-    "gg.jte:jte-models": -1524283569,
-    "gg.jte:jte-spring-boot-starter-4": 423603224,
     "io.cucumber:cucumber-bom": -1207484760,
     "io.cucumber:cucumber-java": -1759658435,
     "io.cucumber:cucumber-junit-platform-engine": 1021216378,
@@ -154,14 +150,6 @@
     "commons-io:commons-io": 1072619124,
     "commons-logging:commons-logging": -2039356713,
     "dev.matrixlab.webp4j:webp4j-core": -1863978758,
-    "gg.jte:jte": 907072816,
-    "gg.jte:jte-extension-api": 1072899676,
-    "gg.jte:jte-jspecify-nullmarked": 297496520,
-    "gg.jte:jte-models": 96728900,
-    "gg.jte:jte-models-runtime": 1758521571,
-    "gg.jte:jte-runtime": 1392871138,
-    "gg.jte:jte-spring-boot-starter-4": 1817035211,
-    "gg.jte:jte-spring-boot-starter-4-core": 610218398,
     "io.cucumber:ci-environment": 1156668929,
     "io.cucumber:cucumber-core": 889772482,
     "io.cucumber:cucumber-expressions": 1967106455,
@@ -747,54 +735,6 @@
         "jar": "bd5462309dd3568135bc90f57b93aebff51c0cb78f0bdfe65cf51e5164cc7be7"
       },
       "version": "2.5.0"
-    },
-    "gg.jte:jte": {
-      "shasums": {
-        "jar": "c428dc63a28e9af9fdd3921e0a8d2141fac8ba70b452362de220e31264ed8e90"
-      },
-      "version": "3.2.5"
-    },
-    "gg.jte:jte-extension-api": {
-      "shasums": {
-        "jar": "5dc965c13c08b11102dd40f7ac4b571dcab66a16ed7ae33143251db7af3ea8e8"
-      },
-      "version": "3.2.5"
-    },
-    "gg.jte:jte-jspecify-nullmarked": {
-      "shasums": {
-        "jar": "77fdf51056b4a559ad22d568b4816ffb9f0885b055cb0e5768e85e181918249e"
-      },
-      "version": "3.2.5"
-    },
-    "gg.jte:jte-models": {
-      "shasums": {
-        "jar": "f46973dd101b81323c12e5496610ece77ee07236852b96fcb3d611ae32ad8f25"
-      },
-      "version": "3.2.5"
-    },
-    "gg.jte:jte-models-runtime": {
-      "shasums": {
-        "jar": "a346b3ff2477e3479a51923fc9176a26d6f3e8447f943794c4b506cfc03d5970"
-      },
-      "version": "3.2.5"
-    },
-    "gg.jte:jte-runtime": {
-      "shasums": {
-        "jar": "32023c7044336d04d2380ba8884f3f932696c612b0959321558d36775365235f"
-      },
-      "version": "3.2.5"
-    },
-    "gg.jte:jte-spring-boot-starter-4": {
-      "shasums": {
-        "jar": "ab355a406a5d0b8957d3f0bdf83f03745dd5acbe9635ff2863bab4b2ab94032b"
-      },
-      "version": "3.2.5"
-    },
-    "gg.jte:jte-spring-boot-starter-4-core": {
-      "shasums": {
-        "jar": "58c0f8ba8dc389cc370febc856425ec2963ed387570fddf94a1c07aa4c61145f"
-      },
-      "version": "3.2.5"
     },
     "io.cucumber:ci-environment": {
       "shasums": {
@@ -2445,32 +2385,6 @@
     "com.zaxxer:HikariCP": [
       "org.slf4j:slf4j-api"
     ],
-    "gg.jte:jte": [
-      "gg.jte:jte-extension-api",
-      "gg.jte:jte-runtime"
-    ],
-    "gg.jte:jte-extension-api": [
-      "gg.jte:jte-runtime"
-    ],
-    "gg.jte:jte-jspecify-nullmarked": [
-      "gg.jte:jte-extension-api"
-    ],
-    "gg.jte:jte-models": [
-      "gg.jte:jte",
-      "gg.jte:jte-extension-api",
-      "gg.jte:jte-models-runtime",
-      "gg.jte:jte-runtime"
-    ],
-    "gg.jte:jte-models-runtime": [
-      "gg.jte:jte-runtime"
-    ],
-    "gg.jte:jte-spring-boot-starter-4": [
-      "gg.jte:jte-spring-boot-starter-4-core"
-    ],
-    "gg.jte:jte-spring-boot-starter-4-core": [
-      "gg.jte:jte",
-      "org.springframework.boot:spring-boot-starter"
-    ],
     "io.cucumber:ci-environment": [
       "org.jspecify:jspecify"
     ],
@@ -4074,44 +3988,6 @@
       "dev.matrixlab.webp4j.gif",
       "dev.matrixlab.webp4j.internal",
       "dev.matrixlab.webp4j.model"
-    ],
-    "gg.jte:jte": [
-      "gg.jte.compiler",
-      "gg.jte.compiler.extensionsupport",
-      "gg.jte.compiler.java",
-      "gg.jte.migrate",
-      "gg.jte.resolve"
-    ],
-    "gg.jte:jte-extension-api": [
-      "gg.jte.extension.api"
-    ],
-    "gg.jte:jte-jspecify-nullmarked": [
-      "gg.jte.jspecify"
-    ],
-    "gg.jte:jte-models": [
-      "gg.jte.generated.precompiled.dynamictemplates",
-      "gg.jte.generated.precompiled.interfacetemplates",
-      "gg.jte.generated.precompiled.statictemplates",
-      "gg.jte.models.generator"
-    ],
-    "gg.jte:jte-models-runtime": [
-      "gg.jte.models.runtime"
-    ],
-    "gg.jte:jte-runtime": [
-      "gg.jte",
-      "gg.jte.html",
-      "gg.jte.html.escape",
-      "gg.jte.html.policy",
-      "gg.jte.html.support",
-      "gg.jte.output",
-      "gg.jte.runtime",
-      "gg.jte.support"
-    ],
-    "gg.jte:jte-spring-boot-starter-4": [
-      "gg.jte.springframework.boot.autoconfigure"
-    ],
-    "gg.jte:jte-spring-boot-starter-4-core": [
-      "gg.jte.springframework.boot.autoconfigure"
     ],
     "io.cucumber:ci-environment": [
       "io.cucumber.cienvironment"
@@ -7690,14 +7566,6 @@
       "commons-io:commons-io",
       "commons-logging:commons-logging",
       "dev.matrixlab.webp4j:webp4j-core",
-      "gg.jte:jte",
-      "gg.jte:jte-extension-api",
-      "gg.jte:jte-jspecify-nullmarked",
-      "gg.jte:jte-models",
-      "gg.jte:jte-models-runtime",
-      "gg.jte:jte-runtime",
-      "gg.jte:jte-spring-boot-starter-4",
-      "gg.jte:jte-spring-boot-starter-4-core",
       "io.cucumber:ci-environment",
       "io.cucumber:cucumber-core",
       "io.cucumber:cucumber-expressions",
@@ -8000,14 +7868,6 @@
       "commons-io:commons-io",
       "commons-logging:commons-logging",
       "dev.matrixlab.webp4j:webp4j-core",
-      "gg.jte:jte",
-      "gg.jte:jte-extension-api",
-      "gg.jte:jte-jspecify-nullmarked",
-      "gg.jte:jte-models",
-      "gg.jte:jte-models-runtime",
-      "gg.jte:jte-runtime",
-      "gg.jte:jte-spring-boot-starter-4",
-      "gg.jte:jte-spring-boot-starter-4-core",
       "io.cucumber:ci-environment",
       "io.cucumber:cucumber-core",
       "io.cucumber:cucumber-expressions",
@@ -8310,14 +8170,6 @@
       "commons-io:commons-io",
       "commons-logging:commons-logging",
       "dev.matrixlab.webp4j:webp4j-core",
-      "gg.jte:jte",
-      "gg.jte:jte-extension-api",
-      "gg.jte:jte-jspecify-nullmarked",
-      "gg.jte:jte-models",
-      "gg.jte:jte-models-runtime",
-      "gg.jte:jte-runtime",
-      "gg.jte:jte-spring-boot-starter-4",
-      "gg.jte:jte-spring-boot-starter-4-core",
       "io.cucumber:ci-environment",
       "io.cucumber:cucumber-core",
       "io.cucumber:cucumber-expressions",
