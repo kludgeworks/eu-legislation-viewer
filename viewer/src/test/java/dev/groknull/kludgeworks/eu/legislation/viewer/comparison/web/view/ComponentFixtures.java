@@ -231,6 +231,17 @@ final class ComponentFixtures {
     return difference(eId, kind, new Sibling(eId, "point", "8.1.2.3"), List.of(block));
   }
 
+  /**
+   * Returns a difference of point 8.1.2.3 of the annex whose occurrence shows the image {@code
+   * file}.
+   */
+  static Difference pictured(Kind kind, String file) {
+    var eId = "anx/pnt_8.1.2.3";
+    var image = new Element("img", Map.of("src", file), List.of(), "");
+    var block = new Element("p", Map.of(), List.of(image), "");
+    return difference(eId, kind, new Sibling(eId, "point", "8.1.2.3"), List.of(block));
+  }
+
   private static Difference difference(String eId, Kind kind, Sibling occurrence) {
     return difference(eId, kind, occurrence, List.of());
   }

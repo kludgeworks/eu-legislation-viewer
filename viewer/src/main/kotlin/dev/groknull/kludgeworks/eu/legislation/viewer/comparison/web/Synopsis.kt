@@ -6,7 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Compar
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SynopsisLedger
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalElement
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.OnDeletedSide
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaHidden
@@ -17,14 +16,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.said
 import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Nav
-import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 import java.time.LocalDate
-
-/** The kinds of a difference that only the later text, or only the earlier text, has. */
-private const val INSERTED = "inserted"
-private const val DELETED_KIND = "deleted"
 
 /**
  * Writes the Synopsis view of a comparison in its frame. A ledger aligns the two texts by
@@ -119,10 +113,10 @@ private fun SynopsisLead(lead: DifferencesView.Lead) {
         data("kind", "lead")
         role("row")
     }) {
-        Cell()
-        Cell("from") { LegalElement(lead.occurrence()) }
-        Cell("to") { LegalElement(lead.occurrence()) }
-        Cell()
+        LedgerCell()
+        LedgerCell("from") { LegalElement(lead.occurrence()) }
+        LedgerCell("to") { LegalElement(lead.occurrence()) }
+        LedgerCell()
     }
 }
 
@@ -138,10 +132,6 @@ private fun SynopsisShown(
     val page = view.page()
     val sidenote = view.sidenote(shown)
     val total = view.total()
-    val occurrence: @Composable () -> Unit = {
-        val element = shown.folded(page)
-        if (shown.kind() == DELETED_KIND) OnDeletedSide { LegalElement(element) } else LegalElement(element)
-    }
     Div(attrs = {
         classes("ledger-row")
         if (sidenote != null && sidenote.attribution().corrected()) classes("corrected")
@@ -149,21 +139,21 @@ private fun SynopsisShown(
         role("row")
         id("difference-${shown.number()}")
     }) {
-        Cell("provision") {
+        LedgerCell("provision") {
             Text(shown.cited())
             Span(attrs = { classes("n") }) {
                 Say(Message.of("synopsis.number").with("number", shown.number()).with("total", total))
             }
         }
-        Cell("from") { if (shown.kind() == INSERTED) Absent() else occurrence() }
-        Cell("to") {
+        LedgerCell("from") { if (shown.kind() == INSERTED) Absent() else ShownOccurrence(shown, page) }
+        LedgerCell("to") {
             when {
-                shown.kind() == DELETED_KIND -> Absent()
+                shown.kind() == DELETED -> Absent()
                 shown.annexInserted() -> AnnexFold(shown, page)
-                else -> occurrence()
+                else -> ShownOccurrence(shown, page)
             }
         }
-        Cell("what") {
+        LedgerCell("what") {
             Sidenote(shown, sidenote, view.pieces(), named = false)
             Moves(shown.number(), total)
         }
@@ -206,23 +196,4 @@ private fun Move(
         classes("move")
         ariaLabel(label)
     }) { Text(arrow) }
-}
-
-/** Writes that a text does not have the provision on its day. */
-@Composable
-private fun Absent() {
-    P(attrs = { classes("absent") }) { Say("difference.absent") }
-}
-
-/** Writes a cell of the ledger, with the class of its [column] if it has one. */
-@Composable
-private fun Cell(
-    column: String? = null,
-    content: @Composable () -> Unit = {},
-) {
-    Div(attrs = {
-        if (column != null) classes(column)
-        classes("cell")
-        role("cell")
-    }) { content() }
 }

@@ -5,13 +5,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.DifferenceViews;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.DifferencesWrittenComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Shown;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBinding;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jspecify.annotations.Nullable;
@@ -86,6 +91,30 @@ class PlaceWrittenTest {
         .containsExactly(
             WORDS.text(Message.of("date.plain").with("day", PAGE.earlier())),
             WORDS.text(Message.of("date.plain").with("day", PAGE.later())));
+  }
+
+  @Test
+  void aDeletedDifferenceHasTheImagesOfTheEarlierText() {
+    var images =
+        new ImageBindings(
+            new ImageBinding(new TextId(20), Set.of("new.tif"), "v1"),
+            new ImageBinding(new TextId(10), Set.of("old.tif"), "v1"));
+    var shown =
+        List.of(
+            Shown.alone(ComponentFixtures.pictured(Kind.DELETED, "old.tif")),
+            Shown.alone(ComponentFixtures.pictured(Kind.CHANGED, "old.tif")));
+
+    var place = Jsoup.parse(DifferenceViews.place(WORDS, shown, PAGE, null, images));
+    var sides = Jsoup.parse(DifferenceViews.sides(WORDS, shown, PAGE, images));
+
+    assertThat(place.select("div.difference-deleted img.img").eachAttr("src"))
+        .containsExactly("/images/10/old.tif?v=v1");
+    assertThat(place.select("div.difference-changed img")).isEmpty();
+    assertThat(place.select("div.difference-changed span.img[data-src='old.tif']")).hasSize(1);
+    assertThat(
+            sides.select("div.ledger-row[data-kind='deleted'] > div.from img.img").eachAttr("src"))
+        .containsExactly("/images/10/old.tif?v=v1");
+    assertThat(sides.select("div.ledger-row[data-kind='changed'] img")).isEmpty();
   }
 
   private static Shown shown(Kind kind) {

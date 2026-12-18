@@ -4,8 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalElement
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.OnDeletedSide
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLabel
@@ -16,12 +14,6 @@ import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Span
 import java.time.LocalDate
-
-/** The kind of a difference that only the later text has. */
-private const val INSERTED = "inserted"
-
-/** The kind of a difference that only the earlier text has. */
-private const val DELETED = "deleted"
 
 /**
  * Writes the differences at one place of a comparison: the wording of one change of an amending
@@ -51,7 +43,7 @@ internal fun Place(
                 if (each.annexInserted()) {
                     AnnexFold(each, page)
                 } else {
-                    Occurrence(each, page)
+                    ShownOccurrence(each, page)
                 }
             }
         }
@@ -122,7 +114,7 @@ private fun SideRow(
             classes("from", "cell")
             role("cell")
         }) {
-            if (each.kind() == INSERTED) Absent() else Occurrence(each, page)
+            if (each.kind() == INSERTED) Absent() else ShownOccurrence(each, page)
         }
         Div(attrs = {
             classes("to", "cell")
@@ -131,28 +123,8 @@ private fun SideRow(
             when {
                 each.kind() == DELETED -> Absent()
                 each.annexInserted() -> AnnexFold(each, page)
-                else -> Occurrence(each, page)
+                else -> ShownOccurrence(each, page)
             }
         }
-    }
-}
-
-/** Writes the line that says a text does not have the provision. */
-@Composable
-private fun Absent() {
-    P(attrs = { classes("absent") }) { Say("difference.absent") }
-}
-
-/** Writes the occurrence of a difference as it reads; a deleted one with the earlier text's images. */
-@Composable
-private fun Occurrence(
-    each: DifferencesView.Shown,
-    page: CompareAddress,
-) {
-    val element = each.folded(page)
-    if (each.kind() == DELETED) {
-        OnDeletedSide { LegalElement(element) }
-    } else {
-        LegalElement(element)
     }
 }

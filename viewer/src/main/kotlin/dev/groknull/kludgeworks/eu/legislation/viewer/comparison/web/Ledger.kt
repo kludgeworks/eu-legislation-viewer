@@ -10,9 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalElement
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Details
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Summary
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Swap
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.U
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.data
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxGet
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxSwap
@@ -82,30 +80,22 @@ internal fun LedgerFold(
         hxTarget("find .ledger-fold-rows")
         hxSwap(Swap.InnerHtml)
     }) {
-        Summary(attrs = {
-            classes("fold-line")
-            role("cell")
-        }) {
-            Say(fold.said())
-            Span(attrs = { classes("show") }) {
-                Text(" · ")
-                U(attrs = { classes("shows") }) { Say("fold.show") }
-            }
-        }
+        FoldLine(fold, cell = true)
         Div(attrs = { classes("ledger-fold-rows") }) {
             P(attrs = { classes("status") }) { Say("fold.loading") }
         }
     }
 }
 
-/** Writes a cell of a row of the ledger, with the class of its column. */
+/** Writes a cell of a row of the ledger, with the class of its [column] if it has one. */
 @Composable
-private fun LedgerCell(
-    column: String,
-    content: @Composable () -> Unit,
+internal fun LedgerCell(
+    column: String? = null,
+    content: @Composable () -> Unit = {},
 ) {
     Div(attrs = {
-        classes(column, "cell")
+        if (column != null) classes(column)
+        classes("cell")
         role("cell")
     }) { content() }
 }

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.DifferenceViews;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
@@ -63,6 +64,6 @@ class AnnexWrittenTest {
   }
 
   private static Document outline(List<Outline.Entry> entries) {
-    return Jsoup.parse(AnnexComponents.annexOutline(WORDS, entries, PAGE));
+    return Jsoup.parse(DifferenceViews.annexOutline(WORDS, entries, PAGE));
   }
 }

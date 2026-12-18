@@ -8,12 +8,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Differ
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenotePieces
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalElement
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.OnDeletedSide
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Details
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Summary
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Swap
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.U
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.data
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxGet
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxSwap
@@ -22,12 +19,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxTrigger
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Section
-import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Sup
 import org.jetbrains.compose.web.dom.Text
-
-/** The kind of a difference that only the earlier text has. */
-private const val DELETED = "deleted"
 
 /**
  * Writes a provision that differs, as the Differences view and the Whole text view show it. It has
@@ -93,13 +86,7 @@ private fun Fold(
         hxTarget("find .fold-text")
         hxSwap(Swap.InnerHtml)
     }) {
-        Summary(attrs = { classes("fold-line") }) {
-            Say(fold.said())
-            Span(attrs = { classes("show") }) {
-                Text(" · ")
-                U(attrs = { classes("shows") }) { Say("fold.show") }
-            }
-        }
+        FoldLine(fold, cell = false)
         Div(attrs = { classes("fold-text") }) {
             P(attrs = { classes("status") }) { Say("fold.loading") }
         }
@@ -119,12 +106,5 @@ private fun Shown(
     view: ComparedView,
     page: CompareAddress,
 ) {
-    Difference(shown, view.sidenote(shown), view.pieces(), page) {
-        val element = shown.folded(page)
-        if (shown.kind() == DELETED) {
-            OnDeletedSide { LegalElement(element) }
-        } else {
-            LegalElement(element)
-        }
-    }
+    Difference(shown, view.sidenote(shown), view.pieces(), page) { ShownOccurrence(shown, page) }
 }

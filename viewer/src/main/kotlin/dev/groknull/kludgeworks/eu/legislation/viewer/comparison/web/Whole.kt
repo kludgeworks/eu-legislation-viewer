@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparedView
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.RowFoldLinks
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.WholeTextView
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings
@@ -13,9 +12,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalElementAsIs
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalTextScope
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.OnDeletedSide
 import org.jetbrains.compose.web.dom.Div
-
-/** The kind of a difference that changes a provision that both texts have. */
-private const val CHANGED = "changed"
 
 /**
  * Writes the Whole text view of a comparison in its frame. It shows every provision of the later
@@ -63,7 +59,7 @@ private fun Hooked(
         LegalElementAsIs(element)
     } else {
         Difference(shown, view.sidenote(shown), view.pieces(), view.page()) {
-            LegalElementAsIs(occurrence(view, shown))
+            LegalElementAsIs(shown.foldedInPlace(view.page()))
         }
         if (shown.kind() == CHANGED) {
             for (inside in WholeTextView.inside(element)) LegalElement(inside)
@@ -79,12 +75,6 @@ private fun Deletion(
     deleted: DifferencesView.Shown,
 ) {
     Difference(deleted, view.sidenote(deleted), view.pieces(), view.page()) {
-        OnDeletedSide { LegalElementAsIs(occurrence(view, deleted)) }
+        OnDeletedSide { LegalElementAsIs(deleted.foldedInPlace(view.page())) }
     }
 }
-
-/** Returns the occurrence of [shown] with the runs of its rows that are the same folded. */
-private fun occurrence(
-    view: ComparedView,
-    shown: DifferencesView.Shown,
-): Element = RowFoldLinks.of(shown.difference().shown(), shown.fragment(view.page()))
