@@ -17,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Sideno
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
@@ -82,13 +83,14 @@ class ComparisonViewsController {
       Content content,
       Templates templates,
       LegalRenderer html,
+      LegalImages images,
       Release release,
       Today today) {
     this.compared = compared;
     this.content = content;
     this.templates = templates;
     this.today = today;
-    this.fragments = new Fragments(compared, release, html);
+    this.fragments = new Fragments(compared, release, html, images);
   }
 
   /**
