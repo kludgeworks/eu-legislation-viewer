@@ -18,6 +18,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.SidenoteComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -181,10 +182,17 @@ final class ComponentFixtures {
   private static Fixture sidenote(String name, Attributed attributed, boolean named) {
     var input = new HashMap<String, @Nullable Object>();
     var difference = attributed.difference();
-    input.put("shown", new DifferencesView.Shown(3, difference, DifferencesView.label(difference)));
-    input.put("sidenote", SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG));
+    var shown = new DifferencesView.Shown(3, difference, DifferencesView.label(difference));
+    var view = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+    input.put("shown", shown);
+    input.put("sidenote", view);
     input.put("named", named);
-    return new Fixture(MODULE, SIDENOTE, name, input);
+    return new Fixture(
+        MODULE,
+        SIDENOTE,
+        name,
+        input,
+        words -> SidenoteComponents.sidenote(words, shown, view, null, named));
   }
 
   private static Attributed attributed(Kind kind, Attribution.Step step, Applicability applies) {
