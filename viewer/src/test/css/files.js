@@ -39,9 +39,8 @@ export const users = () => [
 ];
 
 /**
- * Returns the classes that the legal text writes: those of its templates (`jte/legaltext`), and
- * those of its rows (`Rows.java`). A class with a part from the data, such as `occurrence-article`,
- * is not in the list.
+ * Returns the classes that the legal text writes in its Kotlin views and rows (`Rows.java`).
+ * A class with a part from the data, such as `occurrence-article`, is not in the list.
  *
  * @returns {Set<string>}
  */
@@ -56,9 +55,17 @@ export const written = () => {
       }
     }
   };
-  for (const template of files(join(MAIN, "jte/legaltext"), ".jte")) {
-    for (const [, names] of template.text.matchAll(/class="([^"]*)"/g)) {
-      add((names ?? "").replaceAll(/\S*\$\{[^}]*\}\S*/g, " "));
+  const views = join(
+    MAIN,
+    "kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
+  );
+  for (const view of files(views, ".kt")) {
+    for (const [, args] of view.text.matchAll(/\bclasses\s*\(([^)]*)\)/g)) {
+      for (const [, literal] of (args ?? "").matchAll(
+        /(?:^|,)\s*"([^"\\$]*)"\s*(?=,|$)/g,
+      )) {
+        add(literal ?? "");
+      }
     }
   }
   const rows = readFileSync(

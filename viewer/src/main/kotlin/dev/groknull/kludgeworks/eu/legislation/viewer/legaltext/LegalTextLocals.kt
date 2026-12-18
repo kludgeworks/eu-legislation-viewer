@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
+
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId
+
+/** The images of this subtree's text, or null when images render as spans. */
+public val LocalImageBinding: ProvidableCompositionLocal<ImageBinding?> = staticCompositionLocalOf { null }
+
+/** The images of the earlier text for deleted parts of a comparison. */
+public val LocalDeletedImageBinding: ProvidableCompositionLocal<ImageBinding?> = staticCompositionLocalOf { null }
+
+internal val LocalHoles: ProvidableCompositionLocal<Holes?> = staticCompositionLocalOf { null }
+
+internal val LocalDeletedSide: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+
+/** The eIds hooked by the JTE bridge and the holes in the order they are written. */
+internal class Holes(
+    val eIds: Set<String>,
+) {
+    val found = mutableListOf<Hole>()
+}
+
+/** The source [text], the names of its image [files], and the image URL [version]. */
+public class ImageBinding(
+    public val text: TextId,
+    public val files: Set<String>,
+    public val version: String?,
+)

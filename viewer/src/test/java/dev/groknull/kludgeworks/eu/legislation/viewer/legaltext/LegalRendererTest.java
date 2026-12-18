@@ -7,8 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import java.io.File;
 import java.util.ArrayList;
@@ -27,9 +25,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * Templates often have this bug. For example, the last newline of a template can give "Brussels ,".
  */
 class LegalRendererTest {
-  private static final TemplateEngine TEMPLATES =
-      TemplateEngine.createPrecompiled(ContentType.Html);
-  private static final LegalRenderer HTML = new LegalRenderer(TEMPLATES);
+  private static final LegalRenderer HTML = new LegalRenderer();
 
   /**
    * The elements that hold running text. A reader reads each of them as one run, and the test
@@ -63,7 +59,12 @@ class LegalRendererTest {
   @MethodSource("samples")
   void rendersRunningTextAsItReads(String sample) {
     var text = Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
-    assertThat(render(text)).startsWith("<article class=\"legal-text legal-text-");
+    assertThat(Jsoup.parse(render(text)).body().children())
+        .first()
+        .satisfies(article -> {
+          assertThat(article.tagName()).isEqualTo("article");
+          assertThat(article.attr("class")).startsWith("legal-text legal-text-");
+        });
 
     var wrong = new ArrayList<String>();
     for (var run : runs(text, new ArrayList<>())) {
