@@ -18,6 +18,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ControlsComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.SidenoteComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -166,17 +167,13 @@ final class ComponentFixtures {
 
   private static Fixture controls(
       String name, DifferencesView differences, ComparisonView shown, ControlsView.Legend legend) {
+    var views = ControlsView.views(PAGE, shown);
     return new Fixture(
         MODULE,
         "controls",
         name,
-        Map.of(
-            "differences",
-            differences,
-            "views",
-            ControlsView.views(PAGE, shown),
-            "legend",
-            legend));
+        Map.of("differences", differences, "views", views, "legend", legend),
+        words -> ControlsComponents.controls(words, differences, views, legend));
   }
 
   private static Fixture sidenote(String name, Attributed attributed, boolean named) {
