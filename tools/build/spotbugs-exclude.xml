@@ -6,11 +6,6 @@
     <Package name="~.*\.infra\.jooq(\..*)?" />
   </Match>
 
-  <!-- Generated code: jte templates -->
-  <Match>
-    <Package name="~gg\.jte\.generated(\..*)?" />
-  </Match>
-
   <!-- Generated code: RecordBuilder generated classes -->
   <Match>
     <Class name="~.*Builder(\$.*)?" />
@@ -82,8 +77,9 @@
   </Match>
 
   <!--
-    WI (Wiring Issue): LegalRenderer.instead() produces an immutable modified prototype copy with 'new',
-    which sb-contrib flags because LegalRenderer is also configured as a Spring bean.
+    WI (Wiring Issue): AddressLinks and ComparisonLinks give their own link builder factory a new
+    ApiActAddressResolver or ApiComparisonAddressResolver, which sb-contrib flags because each
+    resolver is also a Spring bean.
   -->
   <Match>
     <Bug code="WI" />
