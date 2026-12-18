@@ -13,20 +13,9 @@ internal val LocalImageBinding: ProvidableCompositionLocal<ImageBinding?> = stat
 /** The images of the earlier text for deleted parts of a comparison. */
 internal val LocalDeletedImageBinding: ProvidableCompositionLocal<ImageBinding?> = staticCompositionLocalOf { null }
 
-internal val LocalHoles: ProvidableCompositionLocal<Holes?> = staticCompositionLocalOf { null }
-
 /** The occurrences, by eId, that a caller writes in another way. */
 internal val LocalInstead: ProvidableCompositionLocal<Map<String, @Composable (Element) -> Unit>> =
     staticCompositionLocalOf { emptyMap() }
-
-internal val LocalDeletedSide: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
-
-/** The eIds hooked by the JTE bridge and the holes in the order they are written. */
-internal class Holes(
-    val eIds: Set<String>,
-) {
-    val found = mutableListOf<Hole>()
-}
 
 /** The source [text], the names of its image [files], and the image URL [version]. */
 public class ImageBinding(

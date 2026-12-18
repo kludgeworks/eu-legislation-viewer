@@ -3,10 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
 
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
-import kotlinx.browser.dom.HTMLElement
-import org.jetbrains.compose.web.dom.TagElement
-
-internal const val LEGAL_HOLE_TAG = "legal-hole"
 
 /**
  * Writes [element] and its content using a row or a composable.
@@ -31,20 +27,14 @@ internal fun LegalChildren(
     }
 }
 
-/** Writes a hole or the [LocalInstead] entry of an occurrence unless [asItself] asks for its writer. */
+/** Writes the [LocalInstead] entry of an occurrence unless [asItself] asks for its writer. */
 @Composable
 internal fun Dispatched(
     element: Element,
     parent: String?,
     asItself: Boolean = false,
 ) {
-    val holes = LocalHoles.current
     val eId = if (asItself || element.name() != "occurrence") null else element.attribute("eId")
-    if (eId != null && holes != null && eId in holes.eIds) {
-        holes.found.add(Hole(element, deletedSide = LocalDeletedSide.current))
-        TagElement<HTMLElement>(LEGAL_HOLE_TAG, null) {}
-        return
-    }
     val instead = eId?.let { LocalInstead.current[it] }
     if (instead != null) return instead(element)
 
