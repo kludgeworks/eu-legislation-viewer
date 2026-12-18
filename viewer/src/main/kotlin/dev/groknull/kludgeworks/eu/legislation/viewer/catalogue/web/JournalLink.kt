@@ -24,10 +24,16 @@ internal fun JournalLink(
         },
     ) {
         if (journal == null) Say("journal.none") else Text(journal.reference())
-        Span(attrs = { ariaHidden() }) { Text(" ↗") }
-        Span(attrs = { classes("opens") }) {
-            Text(" ")
-            Say("journal.opens")
-        }
+        OpensEurLex("opens")
+    }
+}
+
+/** The arrow and the words "(opens EUR-Lex)" after a link to EUR-Lex; [wordsClass] hides the words. */
+@Composable
+internal fun OpensEurLex(wordsClass: String = "visually-hidden") {
+    Span(attrs = { ariaHidden() }) { Text(" ↗") }
+    Span(attrs = { classes(wordsClass) }) {
+        Text(" ")
+        Say("journal.opens")
     }
 }

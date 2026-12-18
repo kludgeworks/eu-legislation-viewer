@@ -8,17 +8,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import org.jetbrains.compose.web.composeHtmlToString
 
-/** Renders [elements] in order in the given [parent] context, without hydration markers. */
-public fun html(
-    elements: List<Element>,
-    parent: String?,
-    images: ImageBinding?,
-    deletedImages: ImageBinding?,
-): String =
-    renderHtml(ImageBindings(images, deletedImages), null) {
-        elements.forEach { Dispatched(it, parent) }
-    }
-
 /** Returns whether [name] has a writer outside a specific parent. */
 public fun renders(name: String): Boolean = how(null, name) != null
 

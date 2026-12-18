@@ -13,13 +13,13 @@ internal const val LEGAL_HOLE_TAG = "legal-hole"
  * A legal-text composable can write siblings or bare text without a wrapper.
  */
 @Composable
-public fun LegalText(element: Element) {
+internal fun LegalText(element: Element) {
     Dispatched(element, parent = null)
 }
 
 /** Writes the children that [filter] keeps in order, using [element] as their parent. */
 @Composable
-public fun LegalChildren(
+internal fun LegalChildren(
     element: Element,
     filter: (Element) -> Boolean = { true },
 ) {

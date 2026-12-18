@@ -6,7 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Failure
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Code
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaHidden
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLabelledBy
 import org.jetbrains.compose.web.attributes.ARel
 import org.jetbrains.compose.web.attributes.ButtonType
@@ -25,7 +24,6 @@ import org.jetbrains.compose.web.dom.Form
 import org.jetbrains.compose.web.dom.H2
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Section
-import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 
 /** Explains why a text is unavailable and gives the actions the reader can take. */
@@ -86,11 +84,7 @@ private fun FailureAction(action: FailureView.Action) {
     }) {
         Say(action.label())
         if (external) {
-            Span(attrs = { ariaHidden() }) { Text(" ↗") }
-            Span(attrs = { classes("visually-hidden") }) {
-                Text(" ")
-                Say("journal.opens")
-            }
+            OpensEurLex()
         }
     }
 }

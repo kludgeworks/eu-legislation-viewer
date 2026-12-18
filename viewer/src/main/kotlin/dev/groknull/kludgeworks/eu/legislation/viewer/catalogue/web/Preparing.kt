@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MIT
-@file:JvmName("PreparingViews")
-
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web
 
 import androidx.compose.runtime.Composable
@@ -11,7 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Noscript
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Swap
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaHidden
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLabelledBy
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLive
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxBoostInherited
@@ -24,19 +21,18 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxVals
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.siteDocument
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.sseClose
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.sseConnect
-import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.attributes.ARel
 import org.jetbrains.compose.web.attributes.rel
 import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Aside
+import org.jetbrains.compose.web.dom.DDescription
+import org.jetbrains.compose.web.dom.DList
+import org.jetbrains.compose.web.dom.DTerm
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.H2
 import org.jetbrains.compose.web.dom.Meta
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Section
-import org.jetbrains.compose.web.dom.Span
-import org.jetbrains.compose.web.dom.TagElement
-import org.jetbrains.compose.web.dom.Text
 import org.springframework.experimental.compose.servlet.ComposeHtml
 
 /** Shows an act or comparison while its texts are prepared. */
@@ -103,11 +99,11 @@ private fun Known(
             id("known-head")
             classes("topic")
         }) { Say("preparing.known") }
-        TagElement<HTMLElement>("dl", { classes("list") }) {
+        DList(attrs = { classes("list") }) {
             for (fact in preparing.known()) {
-                TagElement<HTMLElement>("dt", { classes("term") }) { Say(fact.term()) }
+                DTerm(attrs = { classes("term") }) { Say(fact.term()) }
                 for (detail in fact.details()) {
-                    TagElement<HTMLElement>("dd", { classes("detail") }) { Say(detail) }
+                    DDescription(attrs = { classes("detail") }) { Say(detail) }
                 }
             }
         }
@@ -115,11 +111,7 @@ private fun Known(
         P(attrs = { classes("other") }) {
             A(preparing.eurLex(), attrs = { rel(ARel.External) }) {
                 Say("failure.action.eurLex")
-                Span(attrs = { ariaHidden() }) { Text(" ↗") }
-                Span(attrs = { classes("visually-hidden") }) {
-                    Text(" ")
-                    Say("journal.opens")
-                }
+                OpensEurLex()
             }
             Say("preparing.wait.eurLex")
         }

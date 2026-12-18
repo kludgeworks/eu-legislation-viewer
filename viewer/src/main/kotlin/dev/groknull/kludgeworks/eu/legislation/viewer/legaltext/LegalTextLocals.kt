@@ -6,10 +6,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId
 
 /** The images of this subtree's text, or null when images render as spans. */
-public val LocalImageBinding: ProvidableCompositionLocal<ImageBinding?> = staticCompositionLocalOf { null }
+internal val LocalImageBinding: ProvidableCompositionLocal<ImageBinding?> = staticCompositionLocalOf { null }
 
 /** The images of the earlier text for deleted parts of a comparison. */
-public val LocalDeletedImageBinding: ProvidableCompositionLocal<ImageBinding?> = staticCompositionLocalOf { null }
+internal val LocalDeletedImageBinding: ProvidableCompositionLocal<ImageBinding?> = staticCompositionLocalOf { null }
 
 internal val LocalHoles: ProvidableCompositionLocal<Holes?> = staticCompositionLocalOf { null }
 

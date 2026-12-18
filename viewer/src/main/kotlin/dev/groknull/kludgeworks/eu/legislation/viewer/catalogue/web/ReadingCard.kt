@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.Details
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Summary
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaHidden
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLabel
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.data
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.role
@@ -136,11 +135,7 @@ private fun ReadingSource(
             rel(ARel.External)
         }) {
             Text(celex)
-            Span(attrs = { ariaHidden() }) { Text(" ↗") }
-            Span(attrs = { classes("visually-hidden") }) {
-                Text(" ")
-                Say("journal.opens")
-            }
+            OpensEurLex()
         }
         Text(" ")
         Button(attrs = {

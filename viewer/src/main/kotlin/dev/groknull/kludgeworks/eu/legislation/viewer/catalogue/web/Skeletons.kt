@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MIT
-@file:JvmName("Skeletons")
-
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web
 
 import androidx.compose.runtime.Composable
@@ -50,7 +48,11 @@ private fun Skeleton(
                 shape?.let { data("shape", it) }
             }) {
                 for (part in parts) {
-                    if (part == BLOCK) B({ classes(part) }) {} else I({ attr("class", part) }) {}
+                    when (part) {
+                        BLOCK -> B({ classes("block") }) {}
+                        SHORT_LINE -> I({ classes("line", "short") }) {}
+                        else -> I({ classes("line") }) {}
+                    }
                 }
             }
         }

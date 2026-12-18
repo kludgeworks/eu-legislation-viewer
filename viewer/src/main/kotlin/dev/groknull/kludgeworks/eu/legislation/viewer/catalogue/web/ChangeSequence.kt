@@ -27,7 +27,7 @@ internal fun ChangeSequence(
     sequence: AmendingPage.Sequence,
     open: Boolean,
 ) {
-    Section(attrs = { attr("class", "change-sequence ${sequence.tone().orEmpty()}") }) {
+    Section(attrs = { classes("change-sequence", sequence.tone().orEmpty()) }) {
         val statement = sequence.statement()
         if (statement != null) {
             P(attrs = { classes("statement") }) {

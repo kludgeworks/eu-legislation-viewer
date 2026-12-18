@@ -20,9 +20,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Tests the rows and the templates of {@link LegalRenderer} on the converter's samples. Every
- * element of legal-text has a row or a template. None adds or loses a space in running text.
- * Templates often have this bug. For example, the last newline of a template can give "Brussels ,".
+ * Tests the rows and the composables of {@link LegalRenderer} on the converter's samples. Every
+ * element of legal-text has a row or a composable. None adds or loses a space in running text. For
+ * example, a stray space before a comma can give "Brussels ,".
  */
 class LegalRendererTest {
   private static final LegalRenderer HTML = new LegalRenderer();
@@ -47,8 +47,8 @@ class LegalRendererTest {
 
     assertThat(names).hasSizeGreaterThan(40);
     assertThat(names)
-        .allSatisfy(
-            name -> assertThat(HTML.renders(name)).as("a row or a template for %s", name).isTrue());
+        .allSatisfy(name ->
+            assertThat(HTML.renders(name)).as("a row or a composable for %s", name).isTrue());
   }
 
   static Stream<String> samples() {

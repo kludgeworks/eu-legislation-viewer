@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MIT
-@file:JvmName("PreparationProgress")
-
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web
 
 import androidx.compose.runtime.Composable

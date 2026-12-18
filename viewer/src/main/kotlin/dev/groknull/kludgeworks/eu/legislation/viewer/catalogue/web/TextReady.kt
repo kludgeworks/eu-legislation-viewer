@@ -12,7 +12,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.ProvisionLinks
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Swap
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Template
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaHidden
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLabel
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ariaLabelledBy
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.data
@@ -187,11 +186,7 @@ private fun TextLoadFailure(ready: ReadPage.TextRegion.Ready) {
             Text(" ")
             A(ready.eurLex(), attrs = { rel(ARel.External) }) {
                 Say("failure.action.eurLex")
-                Span(attrs = { ariaHidden() }) { Text(" ↗") }
-                Span(attrs = { classes("visually-hidden") }) {
-                    Text(" ")
-                    Say("journal.opens")
-                }
+                OpensEurLex()
             }
         }
     }

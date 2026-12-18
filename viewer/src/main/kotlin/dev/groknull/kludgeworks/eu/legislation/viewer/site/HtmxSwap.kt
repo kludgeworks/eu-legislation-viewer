@@ -34,7 +34,7 @@ public fun AttrsScope<*>.hxBoostInherited(value: String = "true") {
     attr("hx-boost:inherited", value)
 }
 
-/** The swap modes used by the home and act lookup pages. */
+/** The swap modes that the home, act lookup, notice, preparing, read, compare and amending pages use. */
 public enum class Swap(
     public val value: String,
 ) {
