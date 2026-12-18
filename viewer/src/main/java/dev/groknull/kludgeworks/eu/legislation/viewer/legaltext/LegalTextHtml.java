@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import gg.jte.output.StringOutput;
+import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,15 +18,15 @@ import org.springframework.stereotype.Component;
  * text is not kept.
  */
 @Component
-class RenderedTexts {
-  private static final Logger LOG = LoggerFactory.getLogger(RenderedTexts.class);
+class LegalTextHtml {
+  private static final Logger LOG = LoggerFactory.getLogger(LegalTextHtml.class);
 
   private final Content content;
-  private final LegalRenderer html;
+  private final LegalImages legalImages;
 
-  RenderedTexts(Content content, LegalRenderer html) {
+  LegalTextHtml(Content content, LegalImages legalImages) {
     this.content = content;
-    this.html = html;
+    this.legalImages = legalImages;
   }
 
   /**
@@ -39,13 +39,10 @@ class RenderedTexts {
       unless = "#result == null")
   public Optional<String> whole(TextId text) {
     var start = System.nanoTime();
-    var bound = html.forText(text);
     return content
         .read(text)
         .map(read -> {
-          var out = new StringOutput();
-          bound.element(read).writeTo(out);
-          var rendered = out.toString();
+          var rendered = LegalTextApi.legalHtml(List.of(read), legalImages.of(text), false);
           LOG.debug(
               "Rendered the whole text {}, not cached: {} KB of HTML, in {} ms",
               text.value(),
@@ -71,11 +68,8 @@ class RenderedTexts {
     if (read.isEmpty()) {
       return Optional.empty();
     }
-    var out = new StringOutput();
-    var bound = html.forText(text);
     var occurrences = read.get().occurrences(first, last);
-    occurrences.forEach(occurrence -> bound.element(occurrence).writeTo(out));
-    var rendered = out.toString();
+    var rendered = LegalTextApi.legalHtml(occurrences, legalImages.of(text), false);
     LOG.debug(
         "Rendered occurrences of text {} from one eId to another, not cached: {} occurrences, {} KB"
             + " of HTML, in {} ms",

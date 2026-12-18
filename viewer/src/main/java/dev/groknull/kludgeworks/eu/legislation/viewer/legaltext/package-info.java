@@ -3,14 +3,15 @@
  * Legal text as HTML, for Java and for the browser.
  *
  * <ul>
- *   <li>{@link LegalRenderer} renders legal text with the composables in {@code LegalText.kt} and
- *       passes the HTML to the comparison's pages.
+ *   <li>The Kotlin legal text ({@code LegalTextApi.kt}) writes legal text with the composables in
+ *       {@code LegalText.kt}, for the reading pages and the comparison's pages.
+ *   <li>{@link LegalImages} finds the images of the texts that the legal text writes.
  *   <li>{@link JournalHeader} supplies the Official Journal header rendered by {@code
  *       ArticleElements.kt}.
  *   <li>{@link LegalTextController} serves a stored text, or some of its occurrences, as an htmx
  *       fragment at {@code /content/{id}}, which pages transclude. Browsers ask again each time,
  *       and get 304 while the release and the text are the same.
- *   <li>{@link RenderedTexts} renders texts, whole or their occurrences from one eId to another,
+ *   <li>{@link LegalTextHtml} renders texts, whole or their occurrences from one eId to another,
  *       and keeps their HTML in Valkey, by the release and the identity of the text ({@link
  *       HtmlCacheConfiguration}).
  * </ul>
