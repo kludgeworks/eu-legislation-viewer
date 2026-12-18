@@ -31,7 +31,7 @@ internal fun LegalChildren(
     }
 }
 
-/** Writes a hole for a hooked occurrence unless [asItself] asks for its own writer. */
+/** Writes a hole or the [LocalInstead] entry of an occurrence unless [asItself] asks for its writer. */
 @Composable
 internal fun Dispatched(
     element: Element,
@@ -39,14 +39,14 @@ internal fun Dispatched(
     asItself: Boolean = false,
 ) {
     val holes = LocalHoles.current
-    if (!asItself && holes != null && element.name() == "occurrence") {
-        val eId = element.attribute("eId")
-        if (eId != null && eId in holes.eIds) {
-            holes.found.add(Hole(element, deletedSide = LocalDeletedSide.current))
-            TagElement<HTMLElement>(LEGAL_HOLE_TAG, null) {}
-            return
-        }
+    val eId = if (asItself || element.name() != "occurrence") null else element.attribute("eId")
+    if (eId != null && holes != null && eId in holes.eIds) {
+        holes.found.add(Hole(element, deletedSide = LocalDeletedSide.current))
+        TagElement<HTMLElement>(LEGAL_HOLE_TAG, null) {}
+        return
     }
+    val instead = eId?.let { LocalInstead.current[it] }
+    if (instead != null) return instead(element)
 
     when (val choice = how(parent, element.name())) {
         is ByRow -> RowElement(choice.row, element)
