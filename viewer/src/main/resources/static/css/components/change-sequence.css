@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
 /* One sequence of the changes of an amending act: changes with one state
- * (catalogue/components/changeSequence.jte). The statement says the state one time. The
+ * (catalogue/web/ChangeSequence.kt). The statement says the state one time. The
  * provisions are in columns, in the order of the text down each column. A sequence that does not
  * apply on the day has an amber bar. Where the data does not give the day, the bar is grey and
  * broken. */

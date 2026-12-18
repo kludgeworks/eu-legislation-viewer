@@ -14,9 +14,9 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Compare page of an act: the law on two days, in one of the states of the page. One template
- * shows it (catalogue/compare.jte). The rules decide which state it is ({@link ComparedLaw}): this
- * type only puts that answer into the parts of the page.
+ * The Compare page of an act: the law on two days. The composables are in {@code
+ * catalogue/web/Preparing.kt} and {@code catalogue/web/Compare.kt}. The rules decide which state it
+ * is ({@link ComparedLaw}): this type only puts that answer into the parts of the page.
  *
  * <p>The page is the catalogue's: the head of the act, the two days, the amending acts between
  * them, and the states of its preparation. What the comparison found is the comparison module's.

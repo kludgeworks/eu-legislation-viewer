@@ -28,8 +28,6 @@ local generated =
     "libs/formex-converter/src/test/resources/expected/**/*.xml",
     ".mise/locks/**",
   )
-// these files end without a newline: jte would write the newline into running text
-local legalTemplates = List("viewer/src/main/jte/legaltext/**")
 local migrations = List("viewer/src/main/resources/db/migration/**")
 local xml = List("**/*.xml", "**/*.xsl", "**/*.xsd", "**/*.xspec", "**/*.sch")
 
@@ -161,7 +159,7 @@ local linters = new Mapping<String, Step> {
     exclude = verbatimCellarResponses + vendored + generated
   }
   ["newlines"] = (Builtins.newlines) {
-    exclude = verbatimCellarResponses + vendored + generated + legalTemplates
+    exclude = verbatimCellarResponses + vendored + generated
   }
   ["mixed_line_ending"] = (Builtins.mixed_line_ending) {
     exclude = verbatimCellarResponses + vendored + generated

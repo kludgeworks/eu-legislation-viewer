@@ -4,18 +4,21 @@ load("@npm//:typescript/package_json.bzl", typescript_bin = "bin")
 load("@npm//:vitest/package_json.bzl", vitest_bin = "bin")
 
 # The tests of the stylesheets in //viewer/src/main/resources:css, with their config. They read the
-# JTE templates, Kotlin views and page scripts to find where a class is used. They read the rows
-# of the legal text to find the classes that it writes.
+# JTE templates, Kotlin views and page scripts to find where a class is used. They read the Kotlin
+# views and rows of the legal text to find the classes that it writes.
 js_library(
     name = "tests",
     srcs = glob(["*.js"]) + ["tsconfig.json"],
+    data = [
+        "//viewer/src/main/jte:templates",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:sources",
+    ],
     deps = [
         "//:node_modules/@types/node",
         "//:node_modules/postcss",
         "//:node_modules/postcss-selector-parser",
         "//:node_modules/vitest",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows",
-        "//viewer/src/main/jte:templates",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows-source",
         "//viewer/src/main/kotlin:sources",
         "//viewer/src/main/resources:css",
         "//viewer/src/main/resources:js",

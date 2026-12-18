@@ -5,12 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 
@@ -19,8 +19,7 @@ import org.junit.jupiter.api.Test;
  * LegalRenderer}.
  */
 class LegalRendererImageTest {
-  private final LegalRenderer renderer =
-      new LegalRenderer(TemplateEngine.createPrecompiled(gg.jte.ContentType.Html));
+  private final LegalRenderer renderer = new LegalRenderer();
 
   @Test
   void rendersFigureAndInlineImgWhenRegisteredAndFallsBackWhenMissing() {
@@ -107,6 +106,62 @@ class LegalRendererImageTest {
     assertThat(newImg.attr("src")).isEqualTo("/images/20/new.tif?v=v1");
     assertThat(newImg.attr("alt")).isEmpty();
     assertThat(newImg.attr("data-says-alt")).isEqualTo("image.techDesign");
+  }
+
+  @Test
+  void resolvesImagesInHookedDeletedOccurrencesAgainstBeforeText() {
+    var before = new TextId(10);
+    var after = new TextId(20);
+    var beforeFiles = Set.of("old.tif");
+    var afterFiles = Set.of("new.tif");
+    var oldImg = new Element("img", Map.of("src", "old.tif"), List.of(), "");
+    var newImg = new Element("img", Map.of("src", "new.tif"), List.of(), "");
+    var occurrence =
+        new Element("occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(oldImg), "");
+    var del = new Element("diff:del", Map.of(), List.of(occurrence), "");
+    var block =
+        new Element(
+            "legalText",
+            Map.of("kind", "consolidated", "xml:lang", "en"),
+            List.of(newImg, del),
+            "");
+    var calls = new AtomicInteger();
+    LegalRenderer.Otherwise hook =
+        (node, html) -> {
+          calls.incrementAndGet();
+          return out -> {
+            out.writeContent("<div class=\"hooked\">");
+            html.asIs(node).writeTo(out);
+            out.writeContent("</div>");
+          };
+        };
+    var hooks = Map.of("art_1", hook);
+
+    var out = new StringOutput();
+    renderer
+        .forComparison(before, beforeFiles, after, afterFiles, "v1")
+        .instead(hooks)
+        .element(block)
+        .writeTo(out);
+    var doc = Jsoup.parse(out.toString());
+
+    assertThat(calls.get()).isEqualTo(1);
+    assertThat(doc.select("del.diff > .hooked > #art_1 img.img").eachAttr("src"))
+        .containsExactly("/images/10/old.tif?v=v1");
+    assertThat(doc.select(".legal-text > img.img").eachAttr("src"))
+        .containsExactly("/images/20/new.tif?v=v1");
+
+    var exchanged = new StringOutput();
+    renderer
+        .forComparison(before, afterFiles, after, beforeFiles, "v1")
+        .instead(hooks)
+        .element(block)
+        .writeTo(exchanged);
+    var exchangedDoc = Jsoup.parse(exchanged.toString());
+
+    assertThat(calls.get()).isEqualTo(2);
+    assertThat(exchangedDoc.select(".hooked > #art_1 span.img[data-src='old.tif']")).hasSize(1);
+    assertThat(exchangedDoc.select(".hooked img")).isEmpty();
   }
 
   private static Element t(String v) {

@@ -3,10 +3,10 @@
  * Legal text as HTML, for Java and for the browser.
  *
  * <ul>
- *   <li>{@link LegalRenderer} renders a legal text, an element at a time, with the templates in
- *       {@code src/main/jte/legal}. The comparison's pages use it.
- *   <li>{@link JournalHeader} is the header of the Official Journal over a text, which {@code
- *       src/main/jte/legaltext/shared} shows.
+ *   <li>{@link LegalRenderer} renders legal text with the composables in {@code LegalText.kt} and
+ *       passes the HTML to the comparison's pages.
+ *   <li>{@link JournalHeader} supplies the Official Journal header rendered by {@code
+ *       ArticleElements.kt}.
  *   <li>{@link LegalTextController} serves a stored text, or some of its occurrences, as an htmx
  *       fragment at {@code /content/{id}}, which pages transclude. Browsers ask again each time,
  *       and get 304 while the release and the text are the same.

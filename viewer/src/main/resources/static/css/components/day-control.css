@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The day control (catalogue/day.jte, daypicker.js): one field that sets the day of a page, or its
+/* The day control (catalogue/web/Day.kt, daypicker.js): one field that sets the day of a page, or its
  * two days, and a calendar of one month. Without scripts, the date boxes and Go of the form show.
  * A dot marks a day with a change. The day of the page is filled. With two days, the first day has
  * an outline, and the days between the two have no shade. */

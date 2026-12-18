@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file The day control of a page (catalogue/day.jte): one field that sets the day of the page, or
+ * @file The day control of a page (catalogue/web/Day.kt): one field that sets the day of the page, or
  * its two days.
  *
  * A `<day-picker>` holds a GET form with date boxes and a Go button, which work without scripts.

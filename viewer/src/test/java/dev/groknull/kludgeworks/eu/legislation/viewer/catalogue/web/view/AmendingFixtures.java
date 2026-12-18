@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.AmendingComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
@@ -33,11 +34,14 @@ final class AmendingFixtures {
     fixtures.add(status("An amending act that applied in part", phased));
     fixtures.add(status("An amending act with a link to the article that sets its day", setBy));
     fixtures.add(status("An amending act that applies", applies));
+    var groups = phased.groups();
     fixtures.add(
         new Fixture(
+            "catalogue",
             "changeGroups",
             "Groups, one that did not apply yet",
-            Map.of("groups", phased.groups())));
+            Map.of("groups", groups),
+            words -> AmendingComponents.changeGroups(words, groups)));
     for (var sequence : phased.sequences()) {
       fixtures.add(
           sequence(
@@ -79,11 +83,21 @@ final class AmendingFixtures {
     input.put("day", page.day());
     input.put("state", page.state());
     input.put("clause", page.clause());
-    return new Fixture("amendingStatus", name, input);
+    return new Fixture(
+        "catalogue",
+        "amendingStatus",
+        name,
+        input,
+        words -> AmendingComponents.amendingStatus(words, page.day(), page.state(), page.clause()));
   }
 
   private static Fixture sequence(String name, AmendingPage.Sequence sequence, boolean open) {
-    return new Fixture("changeSequence", name, Map.of("sequence", sequence, "open", open));
+    return new Fixture(
+        "catalogue",
+        "changeSequence",
+        name,
+        Map.of("sequence", sequence, "open", open),
+        words -> AmendingComponents.changeSequence(words, sequence, open));
   }
 
   private static AmendingPage.Change change(

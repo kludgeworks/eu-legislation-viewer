@@ -400,7 +400,6 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/main/jte",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
@@ -425,8 +424,8 @@ java_test_suite(
     ],
 )
 
-# The templates of the pages, for a controller test of an act's pages (@WebMvcTest), the act of
-# OneActCellar while it is prepared, and the lookups that answer at once from the mocked acts
+# Controller test support (@WebMvcTest): the act of OneActCellar while it is prepared and the
+# lookups that answer at once from the mocked acts
 java_library(
     name = "controller-testing",
     testonly = True,
@@ -442,9 +441,6 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",  # its package's @NullMarked
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/main/jte",
-        "@maven//:gg_jte_jte",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:org_assertj_assertj_core",  # MvcTestResult is an AssertProvider
         "@maven//:org_springframework_boot_spring_boot_test",
         "@maven//:org_springframework_spring_beans",
@@ -479,6 +475,7 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
         "@maven//:gg_jte_jte_runtime",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",

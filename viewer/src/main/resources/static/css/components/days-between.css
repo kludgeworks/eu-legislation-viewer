@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
 /* The two days of a history, with the button that opens their comparison
- * (catalogue/components/daysBetween.jte). */
+ * (catalogue/web/DaysBetween.kt). */
 @layer components {
   @scope (.days-between) {
     :scope {

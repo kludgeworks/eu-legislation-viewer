@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The layout of a text with its outline (catalogue/text/ready.jte, and the three views of a
+/* The layout of a text with its outline (catalogue/web/TextReady.kt, and the three views of a
  * comparison): the outline is a sidebar that stays in sight, and the text is beside it. */
 @layer layout {
   @scope (.outlined) {

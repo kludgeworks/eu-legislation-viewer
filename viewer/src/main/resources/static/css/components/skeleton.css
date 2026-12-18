@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The shape of a text that loads (catalogue/skeletons.jte, catalogue/compare.jte): lines of text,
+/* The shape of a text that loads (catalogue/web/Skeletons.kt, catalogue/web/Compare.kt): lines of text,
  * with a block beside some of them for a text with sidenotes, or the rows of a table. It shows
  * only after a wait, so a quick answer never shows it. A soft shimmer moves across its shapes.
  * The animations are in site.css. */

@@ -2,19 +2,25 @@
 load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
-# The legaltext module: legal texts as HTML, from the rows of Rows and the templates of
-# src/main/jte/legaltext (the elements with logic), for every page
-# that shows legal text, and the /content fragments that pages transclude, their HTML cached in
-# Valkey
+# The legaltext module uses Kotlin composables for pages and cached /content fragments.
 java_library(
     name = "legaltext",
-    srcs = glob(["*.java"]),
+    srcs = glob(
+        ["*.java"],
+        exclude = [
+            "JournalHeader.java",
+            "Rows.java",
+        ],
+    ),
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [":rows"],
     deps = [
+        ":rows",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
         "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:jakarta_validation_jakarta_validation_api",
@@ -30,10 +36,26 @@ java_library(
     ],
 )
 
+# Row and Official Journal header data live apart from the module so that Kotlin can
+# read them and the Java module can call the Kotlin views without a cycle.
+java_library(
+    name = "rows",
+    srcs = [
+        "JournalHeader.java",
+        "Rows.java",
+    ],
+    visibility = ["//viewer:__subpackages__"],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
 # The rows of the legal text as a file, for the tests of the stylesheets (//viewer/src/test/css):
 # they find the classes that the legal text writes
 js_library(
-    name = "rows",
+    name = "rows-source",
     srcs = ["Rows.java"],
     visibility = ["//viewer:__subpackages__"],
 )

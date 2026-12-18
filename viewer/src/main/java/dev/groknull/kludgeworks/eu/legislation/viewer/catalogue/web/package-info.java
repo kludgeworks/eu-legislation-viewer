@@ -2,8 +2,8 @@
 /**
  * The web side of the catalogue module. It serves the pages of an act: the page of a version,
  * {@link VersionController}, and the compare page, {@link CompareController}, with the preparation
- * that both show while the act is prepared. The pages use the typed facade of their templates in
- * {@code src/main/jte/catalogue}.
+ * that both show while the act is prepared. The page renders use the composables in {@code
+ * catalogue/web} under {@code src/main/kotlin}.
  *
  * <p>Other modules fill fragments of the pages, by address: htmx transcludes the text of a version
  * from the content module, and the changes and the counted acts of a comparison from the comparison

@@ -119,13 +119,9 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/main/jte",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:views",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
         "@maven//:com_fasterxml_jackson_core_jackson_annotations",
-        "@maven//:gg_jte_jte_models",
-        "@maven//:gg_jte_jte_models_runtime",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:jakarta_validation_jakarta_validation_api",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",
@@ -146,9 +142,8 @@ java_library(
 
 # web/view/
 # What the catalogue's pages show (home, an act's masthead and timeline, a version's Reading
-# card, the compare page's cards, the preparing and failure panels), worked out for their
-# templates (src/main/jte/catalogue): its own target, so the templates can take it while
-# catalogue/web renders them
+# card, the compare page's cards, the preparing and failure panels). The composables in
+# catalogue/web under src/main/kotlin depend on this target.
 java_library(
     name = "view",
     srcs = glob(["web/view/*.java"]),

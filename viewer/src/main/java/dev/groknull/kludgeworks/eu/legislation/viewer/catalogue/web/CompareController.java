@@ -11,7 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Compare
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Links;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
@@ -57,11 +56,9 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller
 class CompareController {
   private final ComparedLaws compared;
-  private final Templates templates;
 
-  CompareController(ComparedLaws compared, Templates templates) {
+  CompareController(ComparedLaws compared) {
     this.compared = compared;
-    this.templates = templates;
   }
 
   /**
@@ -73,7 +70,7 @@ class CompareController {
    * then fades in.
    */
   @GetMapping(path = CompareAddress.PATH, produces = MediaType.TEXT_HTML_VALUE)
-  ResponseEntity<String> page(
+  ResponseEntity<ComposeHtml> page(
       ActAddress act, @Valid @ModelAttribute CompareRequest page, Frame frame) {
     var days = requireDays(page);
     var compared =
@@ -83,18 +80,16 @@ class CompareController {
     return ResponseEntity.ok()
         .contentType(Requests.HTML)
         .body(
-            templates
-                .catalogueCompare(
-                    frame,
-                    ComparePage.of(
-                        compared,
-                        act.eli(),
-                        act.language(),
-                        page.occurrence(),
-                        page.view(),
-                        Boolean.TRUE.equals(page.prepared()),
-                        frame))
-                .render());
+            CompareViews.compare(
+                frame,
+                ComparePage.of(
+                    compared,
+                    act.eli(),
+                    act.language(),
+                    page.occurrence(),
+                    page.view(),
+                    Boolean.TRUE.equals(page.prepared()),
+                    frame)));
   }
 
   /**

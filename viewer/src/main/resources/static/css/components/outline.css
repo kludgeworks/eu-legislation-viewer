@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The outline beside a text (catalogue/outline.jte, comparison/outline.jte, js/outline.js). It
+/* The outline beside a text (catalogue/web/Outline.kt, comparison/outline.jte, js/outline.js). It
  * stays in sight below the notice of the site as the page scrolls. Its head, and the line that
  * says where the reader is, stay at its top as it scrolls.
  * - An entry with subdivisions has its link, then the fold of its subdivisions. The summary of the

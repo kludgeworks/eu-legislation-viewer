@@ -32,3 +32,24 @@ public fun AttrsScope<*>.ariaPressed(pressed: Boolean) {
 public fun AttrsScope<*>.ariaCurrent(value: String) {
     attr("aria-current", value)
 }
+
+/** Writes `aria-disabled="true"`. */
+public fun AttrsScope<*>.ariaDisabled() {
+    attr("aria-disabled", "true")
+}
+
+/** Writes `aria-busy="true"`. */
+public fun AttrsScope<*>.ariaBusy() {
+    attr("aria-busy", "true")
+}
+
+public fun AttrsScope<*>.ariaLive(value: String) {
+    attr("aria-live", value)
+}
+
+public fun AttrsScope<*>.data(
+    name: String,
+    value: String,
+) {
+    attr("data-$name", value)
+}

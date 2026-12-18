@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The period of a comparison (catalogue/components/period.jte): the heading, the day control with
+/* The period of a comparison (catalogue/web/Period.kt): the heading, the day control with
  * the two days, and one line with the amending acts between the days. */
 @layer components {
   @scope (.period) {

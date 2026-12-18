@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* A link to an act on EUR-Lex (catalogue/components/journalLink.jte). It is quiet, with a small
+/* A link to an act on EUR-Lex (catalogue/web/JournalLink.kt). It is quiet, with a small
  * arrow. The words "opens EUR-Lex" are for a screen reader only. */
 @layer components {
   @scope (.journal-link) {

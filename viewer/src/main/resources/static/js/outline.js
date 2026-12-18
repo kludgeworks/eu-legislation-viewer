@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
 /**
- * @file The outline beside the text of an act, in Read and in Compare (catalogue/text/ready.jte,
+ * @file The outline beside the text of an act, in Read and in Compare (catalogue/web/TextReady.kt,
  * comparison/differences.jte and the other views).
  *
  * The `<act-outline>` element follows the reader. One IntersectionObserver watches the places the

@@ -4,8 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import gg.jte.ContentType;
-import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -17,10 +15,10 @@ import java.nio.file.Path;
  * files that {@code convert_texts} writes. Each text becomes a page of its own at {@code
  * {out}/{CELEX}/{language}/index.html}.
  *
- * <p>Each text is stored and read back with {@link Encoder} and {@link Decoder}, and rendered by
- * its templates. The page frame comes from {@code site/page.jte} and {@code catalogue/read.jte}.
- * The stylesheets are at {@code /css/*.css}. {@code text:survey} compares these pages with EUR-Lex.
- * No database or Cellar is necessary.
+ * <p>Each text is stored and read back with {@link Encoder} and {@link Decoder}. {@link
+ * LegalRenderer} renders it with the composables in {@code legaltext/LegalText.kt} and its element
+ * writers. This tool writes the page frame. The stylesheets are at {@code /css/*.css}. {@code
+ * text:survey} compares these pages with EUR-Lex. No database or Cellar is necessary.
  *
  * <pre>
  * bazel run …:render_texts -- {folder} {out} {language}
@@ -34,7 +32,7 @@ public final class RenderTexts {
     if (args.length != 3) {
       throw new IllegalArgumentException("usage: render_texts {folder} {out} {language}");
     }
-    var html = new LegalRenderer(TemplateEngine.createPrecompiled(ContentType.Html));
+    var html = new LegalRenderer();
     var out = Path.of(args[1]);
     var rendered = 0;
     try (var files = Files.list(Path.of(args[0]))) {

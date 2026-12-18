@@ -183,7 +183,7 @@ export const arrive = () => {
 
 /**
  * Returns the text that the page keeps when its day changes: the element of the text, which has the
- * identity of its text as its id (`hx-preserve`, catalogue/text/ready.jte).
+ * identity of its text as its id (`hx-preserve`, catalogue/web/TextReady.kt).
  *
  * @returns {HTMLElement | null}
  */

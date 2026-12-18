@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The steps between the two days of the comparison of one provision (catalogue/compare/steps.jte).
+/* The steps between the two days of the comparison of one provision (catalogue/web/CompareSteps.kt).
  * One line is for one change, as in the history of a provision on Read. An amber bar: the change
  * does not apply on the later day. */
 @layer components {

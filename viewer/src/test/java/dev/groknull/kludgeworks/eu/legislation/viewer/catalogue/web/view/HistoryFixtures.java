@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.HistoryComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
@@ -125,30 +126,56 @@ final class HistoryFixtures {
   private static Fixture status(String name, String celex, LocalDate day) {
     var page = onADay(celex, day);
     return new Fixture(
-        "actStatus", name, Map.of("day", page.day(), "state", page.state(), "read", page.read()));
+        "catalogue",
+        "actStatus",
+        name,
+        Map.of("day", page.day(), "state", page.state(), "read", page.read()),
+        words -> HistoryComponents.actStatus(words, page.day(), page.state(), page.read()));
   }
 
   private static Fixture acts(String name, HistoryPage page) {
-    return new Fixture("amendingActs", name, Map.of("page", page));
+    return new Fixture(
+        "catalogue",
+        "amendingActs",
+        name,
+        Map.of("page", page),
+        words -> HistoryComponents.amendingActs(words, page));
   }
 
   private static Fixture days(String name, Message said, @Nullable String compare) {
+    var first = LocalDate.of(2019, 1, 1);
+    var day = LocalDate.of(2021, 6, 1);
     var input = new HashMap<String, @Nullable Object>();
-    input.put("first", LocalDate.of(2019, 1, 1));
-    input.put("day", LocalDate.of(2021, 6, 1));
+    input.put("first", first);
+    input.put("day", day);
     input.put("said", said);
     input.put("compare", compare);
-    return new Fixture("daysBetween", name, input);
+    return new Fixture(
+        "catalogue",
+        "daysBetween",
+        name,
+        input,
+        words -> HistoryComponents.daysBetween(words, first, day, said, compare));
   }
 
   private static Fixture corrigenda(String name, List<HistoryPage.Corrigendum> corrigenda) {
-    return new Fixture("corrigenda", name, Map.of("corrigenda", corrigenda));
+    return new Fixture(
+        "catalogue",
+        "corrigenda",
+        name,
+        Map.of("corrigenda", corrigenda),
+        words -> HistoryComponents.corrigenda(words, corrigenda));
   }
 
   private static Fixture link(String name, Publication.@Nullable Journal journal) {
     var input = new HashMap<String, @Nullable Object>();
     input.put("href", EUR_LEX);
     input.put("journal", journal);
-    return new Fixture("journalLink", name, input);
+    return new Fixture(
+        "catalogue",
+        "journalLink",
+        name,
+        input,
+        words -> HistoryComponents.journalLink(words, EUR_LEX, journal));
   }
 }
