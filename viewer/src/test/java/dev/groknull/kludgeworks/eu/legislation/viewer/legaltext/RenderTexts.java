@@ -4,21 +4,21 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import gg.jte.output.StringOutput;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * Renders a folder of legal texts as the viewer shows them. The texts are the {@code {CELEX}.xml}
  * files that {@code convert_texts} writes. Each text becomes a page of its own at {@code
  * {out}/{CELEX}/{language}/index.html}.
  *
- * <p>Each text is stored and read back with {@link Encoder} and {@link Decoder}. {@link
- * LegalRenderer} renders it with the composables in {@code legaltext/LegalText.kt} and its element
- * writers. This tool writes the page frame. The stylesheets are at {@code /css/*.css}. {@code
- * text:survey} compares these pages with EUR-Lex. No database or Cellar is necessary.
+ * <p>Each text is stored and read back with {@link Encoder} and {@link Decoder}. The Kotlin legal
+ * text ({@code legalHtml} of {@code legaltext/LegalTextApi.kt}) writes it with no image bound. This
+ * tool writes the page frame. The stylesheets are at {@code /css/*.css}. {@code text:survey}
+ * compares these pages with EUR-Lex. No database or Cellar is necessary.
  *
  * <pre>
  * bazel run …:render_texts -- {folder} {out} {language}
@@ -32,18 +32,15 @@ public final class RenderTexts {
     if (args.length != 3) {
       throw new IllegalArgumentException("usage: render_texts {folder} {out} {language}");
     }
-    var html = new LegalRenderer();
     var out = Path.of(args[1]);
     var rendered = 0;
     try (var files = Files.list(Path.of(args[0]))) {
       for (var file : files.filter(f -> f.toString().endsWith(".xml")).sorted().toList()) {
         var celex = file.getFileName().toString().replaceFirst("\\.xml$", "");
         var text = Decoder.element(Encoder.encode(LegalTexts.parse(file)));
-        var body = new StringOutput();
-        html.element(text).writeTo(body);
+        var body = LegalTextApi.legalHtml(List.of(text), LegalImages.none(), false);
         var page = Files.createDirectories(out.resolve(celex).resolve(args[2]));
-        Files.writeString(
-            page.resolve("index.html"), page(celex, body.toString()), StandardCharsets.UTF_8);
+        Files.writeString(page.resolve("index.html"), page(celex, body), StandardCharsets.UTF_8);
         rendered++;
       }
     }
