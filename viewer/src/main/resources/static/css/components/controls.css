@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The controls of a comparison (comparison/components/controls.jte): one link for each view, how
+/* The controls of a comparison (comparison/web/Controls.kt): one link for each view, how
  * many provisions differ, the one act that made every difference, and a legend of the edits that
  * the page shows. The view that shows is filled. */
 @layer components {

@@ -3,8 +3,14 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.RowFolds;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Shown;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +35,43 @@ class RowFoldLinksTest {
 
     assertThat(RowFoldLinks.of(RowFolds.of(occurrence), DIFFERENCE))
         .isEqualTo(RowFoldLinks.of(occurrence, DIFFERENCE));
+  }
+
+  @Test
+  void foldsAShownOccurrenceInPlaceWithoutTheListThatItIsAnItemOf() {
+    var eId = "anx/pnt_1.2/pnt_a";
+    var occurrence = new Element("occurrence", Map.of("eId", eId), List.of(table()), "");
+    var list = new Element("list", Map.of(), List.of(), "");
+    var shown =
+        Shown.alone(
+            new Difference(
+                eId,
+                Kind.CHANGED,
+                new Sibling(eId, "point", "(a)"),
+                occurrence,
+                1,
+                0,
+                new Difference.Where("anx/pnt_1.2", list, "anx/pnt_1.2", null),
+                Difference.Before.nothing(),
+                Difference.Tags.none(),
+                null,
+                List.of()));
+    var page =
+        CompareAddress.ofFragment(
+            "/eli/reg/2015/35/eng/compare/differences",
+            LocalDate.of(2026, 3, 22),
+            LocalDate.of(2026, 10, 1),
+            null,
+            null);
+
+    var inPlace = shown.foldedInPlace(page);
+
+    assertThat(shown.folded(page).name()).isEqualTo("list");
+    assertThat(inPlace.name()).isEqualTo("occurrence");
+    assertThat(inPlace.attribute("eId")).isEqualTo(eId);
+    assertThat(folds(inPlace))
+        .extracting(fold -> fold.attribute(RowFoldLinks.HREF))
+        .containsExactly(shown.fragment(page) + "&table=0&rows=0-8");
   }
 
   /** Returns a table of rows r0 to r9, the same in both texts, then r10 with a word inserted. */

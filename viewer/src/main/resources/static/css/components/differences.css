@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The differences of a comparison, in the column beside the outline (comparison/differences.jte,
- * whole.jte, synopsis.jte, difference.jte). The view is in data-view.
+/* The differences of a comparison, in the column beside the outline (comparison/web/Differences.kt,
+ * Whole.kt, Synopsis.kt). The view is in data-view.
  * - A difference has its number in the margin and its sidenote beside its text.
  * - The opening of the occurrence that holds differences is grey. The occurrences that are the same
  *   in both texts are in a fold.

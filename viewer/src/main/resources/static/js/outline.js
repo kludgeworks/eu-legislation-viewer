@@ -2,7 +2,7 @@
 // @ts-check
 /**
  * @file The outline beside the text of an act, in Read and in Compare (catalogue/web/TextReady.kt,
- * comparison/differences.jte and the other views).
+ * comparison/web/Differences.kt and the other views).
  *
  * The `<act-outline>` element follows the reader. One IntersectionObserver watches the places the
  * outline leads to: the occurrences its links go to in Read, and every difference in Compare. When the

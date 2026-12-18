@@ -52,3 +52,17 @@ public fun Progress(
     attrs: AttrBuilderContext<HTMLElement>? = null,
     content: @Composable () -> Unit,
 ): Unit = TagElement<HTMLElement>("progress", attrs) { content() }
+
+/** Writes an `<ins>` element: words that a text inserted. */
+@Composable
+public fun Ins(
+    attrs: AttrBuilderContext<HTMLElement>? = null,
+    content: @Composable () -> Unit,
+): Unit = TagElement<HTMLElement>("ins", attrs) { content() }
+
+/** Writes a `<del>` element: words that a text deleted. */
+@Composable
+public fun Del(
+    attrs: AttrBuilderContext<HTMLElement>? = null,
+    content: @Composable () -> Unit,
+): Unit = TagElement<HTMLElement>("del", attrs) { content() }

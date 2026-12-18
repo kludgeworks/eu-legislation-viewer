@@ -550,6 +550,16 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
     }
 
     /**
+     * Returns its occurrence with its edits, as shown, without the list that it is an item of, with
+     * the runs of rows in its tables that are the same in both texts folded ({@link RowFoldLinks}).
+     * The Whole text writes it in place, in the list of the later text. The folds load their rows
+     * from {@link #fragment}.
+     */
+    public Element foldedInPlace(CompareAddress page) {
+      return RowFoldLinks.of(difference.shown(), fragment(page));
+    }
+
+    /**
      * Returns the address of the fragment with this difference alone, on the compare page {@code
      * page}. An annex inserted whole loads from it when the reader opens it.
      */

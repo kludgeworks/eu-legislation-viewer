@@ -17,6 +17,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ControlsComponents;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.SidenoteComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -58,6 +61,7 @@ final class ComponentFixtures {
     var differences = DifferencesView.of(comparison("02015R1998-20260322", "02015R1998-20261001"));
     var replaced = step(Modification.REPLACED);
     var applies = from(LocalDate.of(2026, 3, 22));
+    var annex = DifferencesView.Shown.alone(annex());
     return List.of(
         controls(
             "The Differences view, where one act made every difference",
@@ -102,7 +106,8 @@ final class ComponentFixtures {
             MODULE,
             "annexFold",
             "An annex that an act inserted whole",
-            Map.of("shown", DifferencesView.Shown.alone(annex()), "page", PAGE)));
+            Map.of("shown", annex, "page", PAGE),
+            words -> AnnexComponents.annexFold(words, annex, PAGE)));
   }
 
   private static Attributed tableAttributed(boolean withProse) {
@@ -162,26 +167,29 @@ final class ComponentFixtures {
 
   private static Fixture controls(
       String name, DifferencesView differences, ComparisonView shown, ControlsView.Legend legend) {
+    var views = ControlsView.views(PAGE, shown);
     return new Fixture(
         MODULE,
         "controls",
         name,
-        Map.of(
-            "differences",
-            differences,
-            "views",
-            ControlsView.views(PAGE, shown),
-            "legend",
-            legend));
+        Map.of("differences", differences, "views", views, "legend", legend),
+        words -> ControlsComponents.controls(words, differences, views, legend));
   }
 
   private static Fixture sidenote(String name, Attributed attributed, boolean named) {
     var input = new HashMap<String, @Nullable Object>();
     var difference = attributed.difference();
-    input.put("shown", new DifferencesView.Shown(3, difference, DifferencesView.label(difference)));
-    input.put("sidenote", SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG));
+    var shown = new DifferencesView.Shown(3, difference, DifferencesView.label(difference));
+    var view = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+    input.put("shown", shown);
+    input.put("sidenote", view);
     input.put("named", named);
-    return new Fixture(MODULE, SIDENOTE, name, input);
+    return new Fixture(
+        MODULE,
+        SIDENOTE,
+        name,
+        input,
+        words -> SidenoteComponents.sidenote(words, shown, view, null, named));
   }
 
   private static Attributed attributed(Kind kind, Attribution.Step step, Applicability applies) {
@@ -211,16 +219,40 @@ final class ComponentFixtures {
     return difference(eId, kind, new Sibling(eId, "point", "8.1.2.3"));
   }
 
-  private static Difference annex() {
+  static Difference annex() {
     return difference("anx_II", Kind.INSERTED, new Sibling("anx_II", "annex", "ANNEX II"));
   }
 
+  /** Returns a difference of point 8.1.2.3 of the annex whose occurrence holds {@code words}. */
+  static Difference difference(Kind kind, String words) {
+    var eId = "anx/pnt_8.1.2.3";
+    var text = new Element("t", Map.of("v", words), List.of(), "");
+    var block = new Element("p", Map.of(), List.of(text), "");
+    return difference(eId, kind, new Sibling(eId, "point", "8.1.2.3"), List.of(block));
+  }
+
+  /**
+   * Returns a difference of point 8.1.2.3 of the annex whose occurrence shows the image {@code
+   * file}.
+   */
+  static Difference pictured(Kind kind, String file) {
+    var eId = "anx/pnt_8.1.2.3";
+    var image = new Element("img", Map.of("src", file), List.of(), "");
+    var block = new Element("p", Map.of(), List.of(image), "");
+    return difference(eId, kind, new Sibling(eId, "point", "8.1.2.3"), List.of(block));
+  }
+
   private static Difference difference(String eId, Kind kind, Sibling occurrence) {
+    return difference(eId, kind, occurrence, List.of());
+  }
+
+  private static Difference difference(
+      String eId, Kind kind, Sibling occurrence, List<Element> children) {
     return new Difference(
         eId,
         kind,
         occurrence,
-        new Element("occurrence", Map.of("eId", eId), List.of(), ""),
+        new Element("occurrence", Map.of("eId", eId), children, ""),
         0,
         0,
         Difference.Where.outermost(),

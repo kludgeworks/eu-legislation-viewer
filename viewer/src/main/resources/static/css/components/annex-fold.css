@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 
-/* An annex that an act inserted whole (comparison/components/annexFold.jte). It is a box that
- * shows the size of the annex. The outline of the annex, or the annex, loads under the box when
- * the reader asks (comparison/annexoutline.jte). */
+/* An annex that an act inserted whole (comparison/web/AnnexFold.kt). It is a box that shows the
+ * size of the annex. The outline of the annex, or the annex, loads under the box when the reader
+ * asks (AnnexOutline in the same file). */
 @layer components {
   @scope (.annex-fold) {
     .head {

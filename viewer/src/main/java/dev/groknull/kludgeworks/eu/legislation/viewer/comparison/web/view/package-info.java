@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 /**
- * What the comparison's fragments of the compare page show, worked out for their templates in
- * {@code src/main/jte/comparison}.
+ * What the comparison's fragments of the compare page show, worked out for their Kotlin views in
+ * {@code src/main/kotlin/.../comparison/web}.
  *
  * <ul>
  *   <li>{@link DifferencesView} holds the differences in order, numbered and noted. The occurrences

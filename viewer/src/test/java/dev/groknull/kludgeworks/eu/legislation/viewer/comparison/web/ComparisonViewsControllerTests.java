@@ -12,7 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,14 +42,13 @@ class ComparisonViewsControllerTests {
   @MockitoBean Comparisons comparisons;
   @MockitoBean Attributions attributions;
   @MockitoBean Content content;
-  @MockitoBean LegalRenderer html;
+  @MockitoBean LegalImages images;
 
   @BeforeEach
   void act() {
     when(acts.find(OneActCellar.ELI)).thenReturn(Optional.of(OneActCellar.ACT));
     when(texts.preparation(any(), any())).thenAnswer(asked -> queued(asked.getArgument(1)));
-    when(html.forComparison(any(), any())).thenReturn(html);
-    when(html.deleted()).thenReturn(html);
+    when(images.of(any(), any())).thenReturn(LegalImages.none());
   }
 
   @Test

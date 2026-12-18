@@ -22,7 +22,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.DifferVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalRenderer;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.time.LocalDate;
@@ -61,14 +61,13 @@ class DifferenceControllerTests {
   @MockitoBean Comparisons comparisons;
   @MockitoBean Attributions attributions;
   @MockitoBean Content content;
-  @MockitoBean LegalRenderer html;
+  @MockitoBean LegalImages images;
 
   @BeforeEach
   void act() {
     when(acts.find(OneActCellar.ELI)).thenReturn(Optional.of(OneActCellar.ACT));
     when(texts.preparation(any(), any())).thenAnswer(asked -> queued(asked.getArgument(1)));
-    when(html.forComparison(any(), any())).thenReturn(html);
-    when(html.deleted()).thenReturn(html);
+    when(images.of(any(), any())).thenReturn(LegalImages.none());
   }
 
   @Test

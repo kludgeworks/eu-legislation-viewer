@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The ledger of two texts, aligned by provision (comparison/synopsis.jte, sides.jte,
- * neighbour.jte, ledgerfold.jte). The Synopsis has four columns: the provision, the two texts and
+/* The ledger of two texts, aligned by provision (comparison/web/Synopsis.kt, Place.kt,
+ * Ledger.kt). The Synopsis has four columns: the provision, the two texts and
  * what changed it. The wording of one provision on two days has the two texts only
  * (data-columns="two"). A provision that differs is a tinted row. The From column shows only the
  * words that the provision lost, and the To column only the words that it gained
