@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The History page of an act: the history on a day, or the history of two days. It has the facts of
  * {@link History}, the addresses of the links, and the messages that say the facts. It has no
- * words: the template says each message in the language of the reader.
+ * words: the view says each message in the language of the reader.
  *
  * <p>With one day, the rows are all the amending acts. With two days, the rows are the amending
  * acts between the days, and the state of each is its state on the second day.

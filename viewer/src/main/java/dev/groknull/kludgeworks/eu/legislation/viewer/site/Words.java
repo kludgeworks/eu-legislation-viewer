@@ -163,7 +163,7 @@ public final class Words {
   }
 
   /**
-   * Returns {@code message} in words, as text for an attribute. The template escapes it.
+   * Returns {@code message} in words, as text for an attribute. The view escapes it.
    *
    * @throws IllegalArgumentException if the message has a link
    */

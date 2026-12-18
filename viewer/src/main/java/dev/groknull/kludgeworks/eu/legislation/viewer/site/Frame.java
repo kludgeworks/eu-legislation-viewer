@@ -31,7 +31,7 @@ import tools.jackson.databind.json.JsonMapper;
  * </ul>
  *
  * <p>A handler of a page takes the frame as an argument, which {@link FrameResolver} makes from the
- * request. The handler passes the frame to the template of its page, for the layout.
+ * request. The handler passes the frame to the view of its page, for the layout.
  *
  * @param theme the colour theme of the reader, from the {@link #THEME} cookie. It is {@link
  *     Theme#SYSTEM} if there is no cookie.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 /**
- * What the catalogue's pages show, prepared for their templates:
+ * What the catalogue's pages show, prepared for their views:
  *
  * <ul>
  *   <li>the home page and its search, in {@link HomeView}
