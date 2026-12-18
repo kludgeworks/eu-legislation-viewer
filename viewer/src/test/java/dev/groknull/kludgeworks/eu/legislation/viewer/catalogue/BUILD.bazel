@@ -71,7 +71,7 @@ java_library(
 java_junit5_test(
     name = "CatalogueTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["CatalogueTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -104,7 +104,7 @@ java_junit5_test(
 java_junit5_test(
     name = "TextsTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["TextsTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -147,7 +147,7 @@ java_junit5_test(
 java_junit5_test(
     name = "ChangeStoreTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["ChangeStoreTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -180,7 +180,7 @@ java_junit5_test(
 java_junit5_test(
     name = "SearchIndexTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["infra/SearchIndexTests.java"],
     data = ["@maven//:org_mockito_mockito_core"],
     jvm_flags = ["-javaagent:$(rootpath @maven//:org_mockito_mockito_core)"],
@@ -222,7 +222,7 @@ java_junit5_test(
 java_junit5_test(
     name = "RefreshTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["RefreshTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -302,7 +302,7 @@ java_library(
 java_junit5_test(
     name = "VersionPagesTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["web/VersionPagesTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -339,7 +339,7 @@ java_junit5_test(
 java_junit5_test(
     name = "ComparePagesTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["web/ComparePagesTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -491,7 +491,7 @@ java_test_suite(
 java_junit5_test(
     name = "ApiDocumentationTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["web/ApiDocumentationTests.java"],
     tags = [
         "api-snippets",

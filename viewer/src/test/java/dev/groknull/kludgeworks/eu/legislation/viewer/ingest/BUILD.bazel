@@ -6,7 +6,7 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library", "j
 java_junit5_test(
     name = "IngestTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["IngestTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another

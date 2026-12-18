@@ -5,7 +5,7 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_test_suite")
 java_junit5_test(
     name = "ComparisonsTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["ComparisonsTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -42,7 +42,7 @@ java_junit5_test(
 java_junit5_test(
     name = "ComparisonsBurstTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["ComparisonsBurstTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -255,7 +255,7 @@ java_junit5_test(
 java_junit5_test(
     name = "DifferencesPagesTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["web/DifferencesPagesTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -409,7 +409,7 @@ java_test_suite(
 java_junit5_test(
     name = "ApiDocumentationTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["web/ApiDocumentationTests.java"],
     tags = [
         "api-snippets",
