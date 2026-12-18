@@ -667,7 +667,7 @@ java_test_suite(
 )
 
 # web/view/
-# The fixtures of the components, with the precompiled templates; no Spring and no database
+# The fixtures of the components; no Spring and no database
 java_library(
     name = "component-fixtures",
     testonly = True,
@@ -681,10 +681,7 @@ java_library(
         "web/view/ReadFixtures.java",
     ],
     visibility = ["//viewer:__subpackages__"],
-    runtime_deps = [
-        "//viewer/src/main/jte",
-        "//viewer/src/main/resources",
-    ],
+    runtime_deps = ["//viewer/src/main/resources"],
     deps = [
         ":recorded-acts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
