@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Outlin
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.RowFoldLinks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenotePieces;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SynopsisLedger;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
@@ -207,22 +208,16 @@ class ComparisonViewsController {
                         SidenoteView.history(ends.act(), each.lastChange(), ends.language()));
                   });
             }
-            yield templates
-                .comparisonSynopsis(
-                    words,
-                    differences,
-                    outline,
-                    sidenotes,
-                    pieces,
+            yield ComparisonViews.synopsis(
+                words,
+                common,
+                new SynopsisLedger(
                     occurrences,
                     histories,
-                    renderer,
                     page.earlier(),
                     page.later(),
-                    views,
-                    page.same(earlier.date(), later.date()),
-                    page)
-                .render();
+                    page.same(earlier.date(), later.date())),
+                fragments.images(ends));
           }
         };
     LOG.info(
