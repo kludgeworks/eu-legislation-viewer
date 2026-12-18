@@ -13,7 +13,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
-import gg.jte.generated.precompiled.Templates;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -61,12 +60,10 @@ class NoticeController {
 
   private final Set<Stream> streams = new CopyOnWriteArraySet<>();
   private final Acts acts;
-  private final Templates templates;
   private final OpenStreams open;
 
-  NoticeController(Acts acts, Templates templates, OpenStreams open) {
+  NoticeController(Acts acts, OpenStreams open) {
     this.acts = acts;
-    this.templates = templates;
     this.open = open;
   }
 
@@ -126,10 +123,7 @@ class NoticeController {
 
   private void send(Stream stream, NoticeView notice) {
     try {
-      stream
-          .emitter()
-          .send(
-              SseEmitter.event().data(templates.catalogueNotice(notice, stream.words()).render()));
+      stream.emitter().send(SseEmitter.event().data(NoticeViews.notice(stream.words(), notice)));
       LOG.debug(
           "Told a page of {} in {}: {}", stream.act(), stream.language(), notice.notice().key());
     } catch (IOException | IllegalStateException e) {

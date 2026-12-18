@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ReadComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -42,12 +43,9 @@ final class ReadFixtures {
             "A day with an act that the text did not show yet",
             LocalDate.of(2016, 2, 29),
             LocalDate.of(2017, 6, 3)),
-        new Fixture(
-            "readingCard",
+        card(
             "A day before the first text of the act",
-            Map.of(
-                "reading",
-                ReadingCard.before(ActOverTime.of(AVSEC, Language.ENG), LocalDate.of(2015, 1, 1)))),
+            ReadingCard.before(ActOverTime.of(AVSEC, Language.ENG), LocalDate.of(2015, 1, 1))),
         panel(
             "A text that the Publications Office did not send",
             FailureView.reading(
@@ -75,21 +73,32 @@ final class ReadFixtures {
 
   /** The Reading card of the version that starts on {@code version}, for the day {@code asked}. */
   private static Fixture card(String name, LocalDate version, LocalDate asked) {
+    return card(
+        name,
+        ReadingCard.of(
+            ActOverTime.of(AVSEC, Language.ENG),
+            starting(version),
+            asked,
+            TODAY,
+            List.of(),
+            LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(asked)));
+  }
+
+  private static Fixture card(String name, ReadingCard reading) {
     return new Fixture(
+        "catalogue",
         "readingCard",
         name,
-        Map.of(
-            "reading",
-            ReadingCard.of(
-                ActOverTime.of(AVSEC, Language.ENG),
-                starting(version),
-                asked,
-                TODAY,
-                List.of(),
-                LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(asked))));
+        Map.of("reading", reading),
+        words -> ReadComponents.readingCard(words, reading));
   }
 
   private static Fixture panel(String name, FailureView failure) {
-    return new Fixture("failurePanel", name, Map.of("failure", failure));
+    return new Fixture(
+        "catalogue",
+        "failurePanel",
+        name,
+        Map.of("failure", failure),
+        words -> ReadComponents.failurePanel(words, failure));
   }
 }

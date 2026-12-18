@@ -11,7 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.History
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.MastheadView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -25,7 +24,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
  * Shows the history of an act, and the page of one of its amending acts.
@@ -49,11 +47,9 @@ class HistoryController {
   private static final String HISTORY = "/eli/{type}/{year}/{number}/{language}/history";
 
   private final Histories histories;
-  private final Templates templates;
 
-  HistoryController(Histories histories, Templates templates) {
+  HistoryController(Histories histories) {
     this.histories = histories;
-    this.templates = templates;
   }
 
   /**
@@ -62,13 +58,16 @@ class HistoryController {
    * the later day.
    */
   @GetMapping(path = HISTORY, produces = MediaType.TEXT_HTML_VALUE)
-  @ResponseBody
-  String history(ActAddress act, @Valid @ModelAttribute HistoryRequest asked, Frame frame) {
+  ResponseEntity<ComposeHtml> history(
+      ActAddress act, @Valid @ModelAttribute HistoryRequest asked, Frame frame) {
     var history = histories.of(act.eli(), act.language(), asked.on(), asked.from(), asked.to());
-    return templates
-        .catalogueHistory(
-            frame, MastheadView.history(history.overTime(), history.day()), HistoryPage.of(history))
-        .render();
+    return ResponseEntity.ok()
+        .contentType(Requests.HTML)
+        .body(
+            HistoryViews.history(
+                frame,
+                MastheadView.history(history.overTime(), history.day()),
+                HistoryPage.of(history)));
   }
 
   /**
@@ -76,20 +75,21 @@ class HistoryController {
    * given, the page shows only the changes that apply from that day.
    */
   @GetMapping(path = HISTORY + "/{celex}", produces = MediaType.TEXT_HTML_VALUE)
-  @ResponseBody
-  String amending(ActAddress act, @Valid @ModelAttribute AmendingRequest asked, Frame frame) {
-    return Optional.of(asked.celex())
-        .filter(ActIdentifier::isCelex)
-        .map(ActIdentifier::new)
-        .flatMap(amending -> histories.amending(act.eli(), amending, act.language(), asked.on()))
-        .map(amending ->
-            templates
-                .catalogueAmending(
-                    frame,
-                    MastheadView.history(amending.overTime(), amending.day()),
-                    AmendingPage.of(amending, asked.applies()))
-                .render())
-        .orElseThrow(Requests::notFound);
+  ResponseEntity<ComposeHtml> amending(
+      ActAddress act, @Valid @ModelAttribute AmendingRequest asked, Frame frame) {
+    var amending =
+        Optional.of(asked.celex())
+            .filter(ActIdentifier::isCelex)
+            .map(ActIdentifier::new)
+            .flatMap(id -> histories.amending(act.eli(), id, act.language(), asked.on()))
+            .orElseThrow(Requests::notFound);
+    return ResponseEntity.ok()
+        .contentType(Requests.HTML)
+        .body(
+            HistoryViews.amending(
+                frame,
+                MastheadView.history(amending.overTime(), amending.day()),
+                AmendingPage.of(amending, asked.applies())));
   }
 
   /**

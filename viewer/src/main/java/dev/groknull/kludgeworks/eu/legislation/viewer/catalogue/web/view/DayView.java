@@ -16,8 +16,8 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The day control of a page: the field that sets the day of the page, or its two days. The template
- * {@code catalogue/day.jte} writes it as a form with date boxes, and the element {@code
+ * The day control of a page: the field that sets the day of the page, or its two days. The
+ * composable in {@code catalogue/web/Day.kt} writes a form with date boxes. The element {@code
  * <day-picker>} makes one field and a calendar of it.
  *
  * <p>The calendar marks the days on which an amending act changes the act, {@link

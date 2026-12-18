@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.CompareComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.List;
@@ -73,12 +74,9 @@ final class CompareFixtures {
             LocalDate.of(2016, 3, 15),
             TODAY,
             POINT),
-        new Fixture(
-            "period",
+        period(
             "A first day before the first text of the act",
-            Map.of(
-                "compare",
-                CompareView.before(overTime, LocalDate.of(2015, 1, 1), LocalDate.of(2017, 6, 3)))));
+            CompareView.before(overTime, LocalDate.of(2015, 1, 1), LocalDate.of(2017, 6, 3))));
   }
 
   private static Version starting(LocalDate day) {
@@ -100,9 +98,15 @@ final class CompareFixtures {
       LocalDate fromDay,
       LocalDate toDay,
       @Nullable String occurrence) {
+    return period(name, CompareView.of(compared, fromDay, toDay, occurrence, TODAY));
+  }
+
+  private static Fixture period(String name, CompareView compare) {
     return new Fixture(
+        "catalogue",
         "period",
         name,
-        Map.of("compare", CompareView.of(compared, fromDay, toDay, occurrence, TODAY)));
+        Map.of("compare", compare),
+        words -> CompareComponents.period(words, compare));
   }
 }

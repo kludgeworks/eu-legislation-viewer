@@ -13,7 +13,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Provisi
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ReadPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
-import gg.jte.generated.precompiled.Templates;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
@@ -66,12 +65,10 @@ class VersionController {
 
   private final Readings readings;
   private final Today today;
-  private final Templates templates;
 
-  VersionController(Readings readings, Today today, Templates templates) {
+  VersionController(Readings readings, Today today) {
     this.readings = readings;
     this.today = today;
-    this.templates = templates;
   }
 
   /**
@@ -98,13 +95,13 @@ class VersionController {
    * then fades in.
    */
   @GetMapping(path = PATH, produces = MediaType.TEXT_HTML_VALUE)
-  @ResponseBody
-  String page(ActAddress act, @Valid @ModelAttribute DayRequest day, Frame frame) {
+  ResponseEntity<ComposeHtml> page(
+      ActAddress act, @Valid @ModelAttribute DayRequest day, Frame frame) {
     var reading =
         readings.of(act.eli(), act.language(), day.date()).orElseThrow(Requests::notFound);
     var page =
         ReadPage.of(reading, day.date(), Boolean.TRUE.equals(day.prepared()), frame.results());
-    return templates.catalogueRead(frame, page).render();
+    return ResponseEntity.ok().contentType(Requests.HTML).body(ReadViews.read(frame, page));
   }
 
   /**
@@ -129,9 +126,7 @@ class VersionController {
     return readings
         .provision(act.eli(), act.language(), asked.date(), ProvisionId.ofPath(path.substring(1)))
         .map(provision ->
-            templates
-                .catalogueProvision(ProvisionView.of(provision, today.today()), frame.words())
-                .render())
+            ReadViews.provision(frame.words(), ProvisionView.of(provision, today.today())))
         .orElseThrow(Requests::notFound);
   }
 

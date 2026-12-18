@@ -15,7 +15,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Read page of an act: the law on one day. The page is one of two kinds. While the viewer
  * prepares the act, it shows the progress. After that, it shows the Reading card and the text, or
- * what stands in the place of the text. One template writes the page ({@code catalogue/read.jte}).
+ * what stands in the place of the text. The composables are in {@code catalogue/web/Preparing.kt}
+ * and {@code catalogue/web/Read.kt}.
  *
  * <p>The page has no words: it has facts, addresses and messages. The rules are of the domain
  * ({@link Reading}): this type only puts a reading into the parts of the page.

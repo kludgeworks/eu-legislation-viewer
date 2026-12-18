@@ -28,9 +28,9 @@ import org.jspecify.annotations.Nullable;
  * of the components write it, in English and in the pseudo-language.
  *
  * @param module the module of the component, which is the folder of its template. For example,
- *     {@code catalogue}.
- * @param component the name of the component, which is the name of its template. For example,
- *     {@code actStatus} for {@code catalogue/components/actStatus.jte}.
+ *     {@code comparison}.
+ * @param component the name of the component, which is the name of its template when it has one.
+ *     For example, {@code sidenote} for {@code comparison/components/sidenote.jte}.
  * @param name what the fixture shows. For example, "An act that applies in part".
  * @param input the input of the component, by the names of its parameters, without the words. A
  *     parameter that is not in it is null.
@@ -65,11 +65,6 @@ public record Fixture(
   public Fixture(
       String module, String component, String name, Map<String, @Nullable Object> input) {
     this(module, component, name, input, null);
-  }
-
-  /** A fixture of a component of the catalogue. */
-  Fixture(String component, String name, Map<String, @Nullable Object> input) {
-    this("catalogue", component, name, input);
   }
 
   /** Returns the template of the component. */
