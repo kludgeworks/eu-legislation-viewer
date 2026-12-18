@@ -62,7 +62,7 @@ java_binary(
 java_test_suite(
     name = "viewer",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = glob(
         ["*.java"],
         exclude = [

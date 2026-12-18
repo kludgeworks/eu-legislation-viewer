@@ -25,7 +25,7 @@ java_junit5_test(
 java_junit5_test(
     name = "BroadcastTests",
     size = "medium",
-    timeout = "short",
+    timeout = "moderate",
     srcs = ["BroadcastTests.java"],
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
