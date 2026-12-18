@@ -17,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -58,6 +59,7 @@ final class ComponentFixtures {
     var differences = DifferencesView.of(comparison("02015R1998-20260322", "02015R1998-20261001"));
     var replaced = step(Modification.REPLACED);
     var applies = from(LocalDate.of(2026, 3, 22));
+    var annex = DifferencesView.Shown.alone(annex());
     return List.of(
         controls(
             "The Differences view, where one act made every difference",
@@ -102,7 +104,8 @@ final class ComponentFixtures {
             MODULE,
             "annexFold",
             "An annex that an act inserted whole",
-            Map.of("shown", DifferencesView.Shown.alone(annex()), "page", PAGE)));
+            Map.of("shown", annex, "page", PAGE),
+            words -> AnnexComponents.annexFold(words, annex, PAGE)));
   }
 
   private static Attributed tableAttributed(boolean withProse) {
@@ -211,7 +214,7 @@ final class ComponentFixtures {
     return difference(eId, kind, new Sibling(eId, "point", "8.1.2.3"));
   }
 
-  private static Difference annex() {
+  static Difference annex() {
     return difference("anx_II", Kind.INSERTED, new Sibling("anx_II", "annex", "ANNEX II"));
   }
 

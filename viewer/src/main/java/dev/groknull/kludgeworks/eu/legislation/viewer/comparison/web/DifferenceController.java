@@ -151,7 +151,7 @@ class DifferenceController {
               .outline(pair.after())
               .flatMap(each -> entry(each.entries(), eId))
               .orElseThrow(Requests::notFound);
-      return templates.comparisonAnnexoutline(frame.words(), entry.entries(), page).render();
+      return DifferenceViews.annexOutline(frame.words(), entry.entries(), page);
     }
     var difference =
         comparisons
