@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ibm.icu.text.MessageFormat;
-import gg.jte.output.StringOutput;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -235,9 +234,7 @@ class WordsTest {
   }
 
   private static String said(Words words, Message message) {
-    var out = new StringOutput();
-    words.say(message).writeTo(out);
-    return out.toString();
+    return Rendering.said(words, message);
   }
 
   /** The translations of bundle {@code base}, by their language. */

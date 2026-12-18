@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * The home page. It has the "Find an act" box, with what the reader typed in it. After a search, it
  * has one more part: the results of the search, the reason why there are none, the lookup of the
  * act that the reader named, or what can help when the lookup got no answer. It has no words: the
- * template says each message in the language of the reader.
+ * view says each message in the language of the reader.
  */
 public sealed interface HomePage {
   /** The searches that the box offers as examples: a CELEX number, an ELI and words of a title. */

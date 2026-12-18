@@ -135,7 +135,7 @@ java_junit5_test(
     ],
 )
 
-# Checks that every key in words.properties and scripts.properties is used by Java, jte or JS
+# Checks that every key in words.properties and scripts.properties is used by Java, Kotlin or JS
 java_junit5_test(
     name = "WordBundlesTest",
     size = "small",

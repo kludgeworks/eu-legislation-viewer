@@ -10,8 +10,7 @@ import java.nio.charset.StandardCharsets;
  * An act's page while the viewer looks the act up at the Publications Office, because the catalogue
  * does not have it yet. The page keeps the address that the reader asked for. When the lookup ends,
  * the page becomes the page of that address, or says that no act has it, or that the Publications
- * Office did not answer. It has no words: the template says each message in the language of the
- * reader.
+ * Office did not answer. It has no words: the view says each message in the language of the reader.
  *
  * @param title the title of the page
  * @param line what the page says while it waits. For example, "The viewer gets reg/2005/396 from

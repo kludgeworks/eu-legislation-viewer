@@ -31,9 +31,8 @@ export const files = (folder, ending) =>
 /** The stylesheets. */
 export const stylesheets = () => files(CSS, ".css");
 
-/** The JTE templates, Kotlin views and page scripts that can use a class. */
+/** The Kotlin views and page scripts that can use a class. */
 export const users = () => [
-  ...files(join(MAIN, "jte"), ".jte"),
   ...files(join(MAIN, "kotlin"), ".kt"),
   ...files(join(MAIN, "resources/static/js"), ".js"),
 ];

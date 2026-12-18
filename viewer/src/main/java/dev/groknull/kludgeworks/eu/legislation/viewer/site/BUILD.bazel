@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
-# The site module: the frame of every page, the layout's
-# (src/main/jte/site), the reader's colour theme and where the page is; and how every page reads
-# and answers a request, and how a browser caches the answer (Release). Its own target, so the
-# templates can take it while the modules' web packages render them
+# The site module: the frame of every page, the reader's colour theme and where the page is; and
+# how every page reads and answers a request, and how a browser caches the answer (Release). Its
+# own target, so the Kotlin views can take it while the modules' web packages render them
 java_library(
     name = "site",
     srcs = glob(["*.java"]),
@@ -12,7 +11,6 @@ java_library(
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "@maven//:com_ibm_icu_icu4j",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:org_jetbrains_annotations",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",

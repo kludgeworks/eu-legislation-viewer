@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 /**
  * The messages that the pages of the catalogue use for a version: what made it, which version gives
  * the law on a day, and its period. It builds no sentence: the words are in the bundle. A line of
- * the page is a list of parts, and the template puts " · " between them.
+ * the page is a list of parts, and the view puts " · " between them.
  */
 final class VersionMessages {
   private static final String DAY = "day";

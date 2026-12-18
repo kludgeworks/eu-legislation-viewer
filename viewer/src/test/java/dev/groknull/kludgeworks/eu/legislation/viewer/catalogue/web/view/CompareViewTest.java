@@ -12,8 +12,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Rendering;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
-import gg.jte.output.StringOutput;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -140,8 +140,6 @@ class CompareViewTest {
 
   private static String html(@Nullable Message message) {
     assertThat(message).isNotNull();
-    var out = new StringOutput();
-    WORDS.say(message).writeTo(out);
-    return out.toString();
+    return Rendering.said(WORDS, message);
   }
 }

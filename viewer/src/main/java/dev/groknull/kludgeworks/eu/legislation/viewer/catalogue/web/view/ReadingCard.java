@@ -25,8 +25,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Reading card of the Read page: the law on the day that the reader asked for. It has the
- * facts, the addresses and the messages of the card. It has no words: the template says each
- * message in the language of the reader. The card shows:
+ * facts, the addresses and the messages of the card. It has no words: the view says each message in
+ * the language of the reader. The card shows:
  *
  * <ul>
  *   <li>the day, as its headline

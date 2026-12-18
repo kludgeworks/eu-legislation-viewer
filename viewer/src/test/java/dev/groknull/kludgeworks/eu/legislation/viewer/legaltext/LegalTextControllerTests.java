@@ -37,7 +37,7 @@ class LegalTextControllerTests {
 
   @Autowired MockMvcTester mvc;
   @MockitoBean Content content;
-  @MockitoBean RenderedTexts texts;
+  @MockitoBean LegalTextHtml texts;
 
   @BeforeEach
   void stored() {

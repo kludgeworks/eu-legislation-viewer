@@ -13,10 +13,7 @@ internal val diffElements: List<OwnElement> = listOf(OwnElement("diff/del") { Di
 @Composable
 private fun DiffDeletion(element: Element) {
     TagElement<HTMLElement>("del", { classes("diff") }) {
-        CompositionLocalProvider(
-            LocalImageBinding provides LocalDeletedImageBinding.current,
-            LocalDeletedSide provides true,
-        ) {
+        CompositionLocalProvider(LocalImageBinding provides LocalDeletedImageBinding.current) {
             LegalChildren(element)
         }
     }

@@ -5,18 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import gg.jte.output.StringOutput;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
 
 /** Tests the interface of the legal text for a Kotlin caller (LegalTextApi.kt). */
 class LegalTextApiTest {
@@ -74,17 +68,6 @@ class LegalTextApiTest {
         .containsExactly("/images/10/old.tif?v=v1");
     assertThat(current.select("img")).isEmpty();
     assertThat(current.select("span.img[data-src='old.tif']")).hasSize(1);
-  }
-
-  @ParameterizedTest
-  @MethodSource("dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts#samples")
-  void legalHtmlWritesWhatTheRendererWrites(String sample) {
-    var text = Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
-    var out = new StringOutput();
-    new LegalRenderer().element(text).writeTo(out);
-
-    assertThat(LegalTextApi.legalHtml(List.of(text), LegalImages.none(), false))
-        .isEqualTo(out.toString());
   }
 
   private static ImageBindings compared(String after, String before) {

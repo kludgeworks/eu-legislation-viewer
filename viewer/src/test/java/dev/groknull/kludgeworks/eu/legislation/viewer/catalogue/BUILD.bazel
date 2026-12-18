@@ -476,7 +476,7 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
-        "@maven//:gg_jte_jte_runtime",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",
@@ -667,7 +667,7 @@ java_test_suite(
 )
 
 # web/view/
-# The fixtures of the components, with the precompiled templates; no Spring and no database
+# The fixtures of the components; no Spring and no database
 java_library(
     name = "component-fixtures",
     testonly = True,
@@ -681,10 +681,7 @@ java_library(
         "web/view/ReadFixtures.java",
     ],
     visibility = ["//viewer:__subpackages__"],
-    runtime_deps = [
-        "//viewer/src/main/jte",
-        "//viewer/src/main/resources",
-    ],
+    runtime_deps = ["//viewer/src/main/resources"],
     deps = [
         ":recorded-acts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
@@ -693,7 +690,6 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
-        "@maven//:gg_jte_jte_runtime",
         "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",
     ],

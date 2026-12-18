@@ -2,8 +2,8 @@
 // @ts-check
 import { afterEach, describe, expect, test } from "vitest";
 
-// The words that the head of a page lists for the scripts (site/page.jte). They are there before
-// the script loads, as on a page.
+// The words that the head of a page lists for the scripts (site/SiteDocument.kt). They are there
+// before the script loads, as on a page.
 document.head.innerHTML = `
   <meta name="words:image" content="[image]">
   <meta name="words:image.techDesign" content="Technical diagram">

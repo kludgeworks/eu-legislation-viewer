@@ -12,9 +12,9 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Generated sources as a source jar, the form java_library takes them in: what the generators
- * (JooqCodegen, JteGenerate) write in a directory, packed so that the same sources make the same
- * jar, byte for byte, and Bazel's cache holds.
+ * Generated sources as a source jar, the form java_library takes them in: what the generator
+ * (JooqCodegen) writes in a directory, packed so that the same sources make the same jar, byte for
+ * byte, and Bazel's cache holds.
  */
 final class SourceJar {
   /** A fixed time for every entry: 1980-01-01, the earliest a zip can record. */

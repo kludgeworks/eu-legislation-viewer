@@ -22,8 +22,8 @@ import org.springframework.web.context.request.ServletWebRequest;
  *
  * <p>The release is {@code build.version} of Boot's build info, which a release build stamps from
  * its tag ({@code --embed_label}). A build without it, in development, gets a release of its own
- * each time it starts. The templates can change from one release to the next, so the release is
- * part of every key that HTML is cached by: in Valkey, and in the entity tag of a response.
+ * each time it starts. The views can change from one release to the next, so the release is part of
+ * every key that HTML is cached by: in Valkey, and in the entity tag of a response.
  */
 @Component
 public class Release {

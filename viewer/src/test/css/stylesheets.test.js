@@ -121,18 +121,18 @@ describe("the stylesheet of a component", () => {
     },
   );
 
-  test("the tests read JTE templates and Kotlin views", () => {
+  test("the tests read Kotlin views and page scripts", () => {
     const paths = users().map((user) => user.path);
     expect(paths).toEqual(
       expect.arrayContaining([
-        expect.stringMatching(/\.jte$/),
         expect.stringMatching(/\.kt$/),
+        expect.stringMatching(/\.js$/),
       ]),
     );
   });
 
   test.each(COMPONENTS)(
-    "each class of $path is in a JTE template, Kotlin view or page script",
+    "each class of $path is in a Kotlin view or page script",
     ({ root }) => {
       const text = users()
         .map((user) => user.text)
@@ -211,7 +211,7 @@ describe("a stylesheet with legal text in its scope", () => {
     expect(named).toEqual([]);
   });
 
-  // If these fail, the rows or the templates of the legal text changed their form, and written()
+  // If these fail, the rows or the Kotlin views of the legal text changed their form, and written()
   // in files.js does not find their classes.
   test("the classes that the legal text writes are found", () => {
     expect([...written()]).toEqual(

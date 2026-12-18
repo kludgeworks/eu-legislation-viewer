@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * Serves texts as htmx fragments, by their identity. A page transcludes a fragment with {@code
  * hx-get} when its text is built. An identity always names the same text, so its fragment is the
  * same wherever it is asked for. The folds of a comparison load some occurrences of a text, by eId,
- * when they open. The HTML is cached in Valkey ({@link RenderedTexts}).
+ * when they open. The HTML is cached in Valkey ({@link LegalTextHtml}).
  *
  * <p>An identity is never used again, but the HTML of a text changes with the release. Thus a
  * browser asks again each time ({@link Release#REVALIDATED}), with an entity tag of the release and
@@ -34,10 +34,10 @@ class LegalTextController {
   private static final Logger LOG = LoggerFactory.getLogger(LegalTextController.class);
 
   private final Content content;
-  private final RenderedTexts texts;
+  private final LegalTextHtml texts;
   private final Release release;
 
-  LegalTextController(Content content, RenderedTexts texts, Release release) {
+  LegalTextController(Content content, LegalTextHtml texts, Release release) {
     this.content = content;
     this.texts = texts;
     this.release = release;

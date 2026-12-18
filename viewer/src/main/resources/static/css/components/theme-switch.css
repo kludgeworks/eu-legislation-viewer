@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The theme switch (site/theme.jte, js/theme.js): three icons in one pill. The icon of the theme
+/* The theme switch (site/ThemeSwitch.kt, js/theme.js): three icons in one pill. The icon of the theme
  * in use is raised. */
 @layer components {
   @scope (.theme-switch) {

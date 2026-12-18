@@ -25,8 +25,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Checks that every message key in {@code words.properties} and {@code scripts.properties} is used
- * by the compiled application, its templates or its scripts, and that script literals exist in
- * {@code scripts.properties}.
+ * by the compiled application or its scripts, and that script literals exist in {@code
+ * scripts.properties}.
  */
 @AutoBazelRepository
 @NullMarked
@@ -60,10 +60,10 @@ class WordBundlesTest {
         var name = entry.getName();
         if (name.startsWith("BOOT-INF/classes/") && name.endsWith(".class")) {
           var className = name.substring("BOOT-INF/classes/".length());
-          if (isApplicationOrTemplateClass(className)) {
+          if (isApplicationClass(className)) {
             readClassStrings(app.getInputStream(entry).readAllBytes(), classes);
           }
-        } else if (isApplicationOrTemplateJar(name)) {
+        } else if (isApplicationJar(name)) {
           try (var jar = new ZipInputStream(app.getInputStream(entry))) {
             scanLibraryJar(jar, classes);
           }
@@ -116,21 +116,19 @@ class WordBundlesTest {
         .allSatisfy(key -> assertThat(scriptKeys).contains(key));
   }
 
-  private static boolean isApplicationOrTemplateClass(String className) {
-    return className.startsWith("dev/groknull/kludgeworks/eu/legislation/viewer/")
-        || className.startsWith("gg/jte/generated/precompiled/");
+  private static boolean isApplicationClass(String className) {
+    return className.startsWith("dev/groknull/kludgeworks/eu/legislation/viewer/");
   }
 
-  private static boolean isApplicationOrTemplateJar(String entryName) {
+  private static boolean isApplicationJar(String entryName) {
     return entryName.startsWith("BOOT-INF/lib/dev.groknull.kludgeworks.eu.legislation.viewer")
-        || entryName.startsWith("BOOT-INF/lib/viewer.src.main.kotlin.")
-        || "BOOT-INF/lib/viewer.src.main.jte-jte.jar".equals(entryName);
+        || entryName.startsWith("BOOT-INF/lib/viewer.src.main.kotlin.");
   }
 
   private static void scanLibraryJar(ZipInputStream jar, Set<String> classes) throws IOException {
     for (ZipEntry entry = jar.getNextEntry(); entry != null; entry = jar.getNextEntry()) {
       var name = entry.getName();
-      if (name.endsWith(".class") && isApplicationOrTemplateClass(name)) {
+      if (name.endsWith(".class") && isApplicationClass(name)) {
         readClassStrings(jar.readAllBytes(), classes);
       }
     }

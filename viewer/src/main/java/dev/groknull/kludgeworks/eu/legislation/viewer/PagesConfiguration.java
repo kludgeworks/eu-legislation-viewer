@@ -1,26 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer;
 
-import gg.jte.generated.precompiled.StaticTemplates;
-import gg.jte.generated.precompiled.Templates;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Configures the templates of the pages, and their clock.
- *
- * <p>The pages use the typed facade of jte-models on the templates that {@code jte_library}
- * precompiled. The legal text uses the composables in {@code LegalText.kt} through {@code
- * LegalRenderer}.
- */
+/** Configures the clock of the pages. */
 @Configuration(proxyBeanMethods = false)
 class PagesConfiguration {
-
-  @Bean
-  Templates templates() {
-    return new StaticTemplates();
-  }
 
   /**
    * Returns the one {@link Clock}, which the pages use to tell which version applies today. The

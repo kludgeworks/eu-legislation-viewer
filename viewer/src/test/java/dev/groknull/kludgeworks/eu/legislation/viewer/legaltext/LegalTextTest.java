@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import gg.jte.output.StringOutput;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,13 +20,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Tests the rows and the composables of {@link LegalRenderer} on the converter's samples. Every
- * element of legal-text has a row or a composable. None adds or loses a space in running text. For
- * example, a stray space before a comma can give "Brussels ,".
+ * Tests the rows and the composables of the Kotlin legal text (LegalTextApi.kt) on the converter's
+ * samples. Every element of legal-text has a row or a composable. None adds or loses a space in
+ * running text. For example, a stray space before a comma can give "Brussels ,".
  */
-class LegalRendererTest {
-  private static final LegalRenderer HTML = new LegalRenderer();
-
+class LegalTextTest {
   /**
    * The elements that hold running text. A reader reads each of them as one run, and the test
    * checks its text.
@@ -55,7 +52,9 @@ class LegalRendererTest {
     assertThat(names).hasSizeGreaterThan(40);
     assertThat(names)
         .allSatisfy(name ->
-            assertThat(HTML.renders(name)).as("a row or a composable for %s", name).isTrue());
+            assertThat(LegalTextViews.renders(name))
+                .as("a row or a composable for %s", name)
+                .isTrue());
   }
 
   static Stream<String> samples() {
@@ -106,9 +105,7 @@ class LegalRendererTest {
   }
 
   private static String render(Element element) {
-    var out = new StringOutput();
-    HTML.element(element).writeTo(out);
-    return out.toString();
+    return LegalTextApi.legalHtml(List.of(element), LegalImages.none(), false);
   }
 
   /**

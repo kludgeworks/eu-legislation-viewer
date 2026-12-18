@@ -41,11 +41,7 @@ public fun LegalElementAsIs(element: Element) {
 /** Gives the legal text in [content] the images of the earlier text. */
 @Composable
 public fun OnDeletedSide(content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalImageBinding provides LocalDeletedImageBinding.current,
-        LocalDeletedSide provides true,
-        content = content,
-    )
+    CompositionLocalProvider(LocalImageBinding provides LocalDeletedImageBinding.current, content = content)
 }
 
 /** Returns [elements] as HTML with [images], on the deleted side when [deleted]. */

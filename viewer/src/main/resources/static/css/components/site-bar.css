@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The site bar, below the notice (site/page.jte): the name of the viewer, a link back to the
+/* The site bar, below the notice (site/SiteBar.kt): the name of the viewer, a link back to the
  * results of the last search, a small Find an act box, and the theme switch at the end. */
 @layer components {
   @scope (.site-bar) {
