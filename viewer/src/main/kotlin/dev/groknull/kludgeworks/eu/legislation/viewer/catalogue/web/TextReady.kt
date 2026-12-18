@@ -122,7 +122,7 @@ private fun PendingNote(note: DivergenceNote) {
     P(attrs = {
         classes("pending-note")
         data("occurrence", note.occurrence())
-        if (note.holds()) data("end", "")
+        if (note.holds()) data("end", "true")
     }) {
         Span(attrs = { classes("pending-note-kind") }) { Say("note.notInText") }
         note.words()?.let { Say(it) }
@@ -136,7 +136,7 @@ private fun ProspectiveNote(note: DivergenceNote) {
     P(attrs = {
         classes("prospective-note")
         data("occurrence", note.occurrence())
-        if (note.holds()) data("heading", "")
+        if (note.holds()) data("heading", "true")
     }) {
         NoteAct(note)
         Text(" · ")

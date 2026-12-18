@@ -144,19 +144,6 @@ public class LegalRenderer {
     return withHoles(element, false);
   }
 
-  /**
-   * Returns a number, written as in the text, in the form that EUR-Lex prints it.
-   *
-   * <ul>
-   *   <li>A whole number of four digits or more gets a no-break space between its thousands. For
-   *       example, "6000" becomes "6 000".
-   *   <li>Any other number stays as written. For example, "250" or "1.5".
-   * </ul>
-   */
-  public String thousands(String number) {
-    return LegalTextViews.thousands(number);
-  }
-
   private Content withHoles(Element element, boolean asItself) {
     return out -> {
       var bindings =

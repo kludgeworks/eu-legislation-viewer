@@ -11,10 +11,6 @@ import org.jetbrains.compose.web.composeHtmlToString
 /** Returns whether [name] has a writer outside a specific parent. */
 public fun renders(name: String): Boolean = how(null, name) != null
 
-/** Formats [number] with the legal text's thousands separators. */
-@JvmName("thousands")
-public fun formatThousands(number: String): String = thousands(number)
-
 /** Image bindings for the [current] and [deleted] sides of the render. */
 public class ImageBindings(
     public val current: ImageBinding?,

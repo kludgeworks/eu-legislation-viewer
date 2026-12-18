@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,12 @@ class LegalRendererTest {
    * checks its text.
    */
   private static final Set<String> RUNNING = Set.of("p", "num", "heading", "subheading");
+
+  /** A whole number of four digits or more. */
+  private static final Pattern WHOLE = Pattern.compile("[1-9][0-9]{3,}");
+
+  /** The places between groups of three digits, counted from the right. */
+  private static final Pattern THOUSANDS = Pattern.compile("\\B(?=(\\d{3})+$)");
 
   @Test
   void rendersEveryElementOfLegalText() throws Exception {
@@ -125,7 +132,7 @@ class LegalRendererTest {
   private static String plain(Element element) {
     return switch (element.name()) {
       case "t" -> Objects.requireNonNull(element.attribute("v"));
-      case "number" -> HTML.thousands(Objects.requireNonNull(element.attribute("v")));
+      case "number" -> grouped(Objects.requireNonNull(element.attribute("v")));
       case "quote" ->
           element.attribute("startQuote") + children(element) + element.attribute("endQuote");
       case "footnoteRef" -> " (" + element.attribute("marker") + ")";
@@ -134,6 +141,17 @@ class LegalRendererTest {
       case "deleted" -> "";
       default -> element.text() + children(element);
     };
+  }
+
+  /**
+   * A number as EUR-Lex prints it. A whole number of four digits or more gets a no-break space
+   * between its thousands, for example "6000" becomes "6\u00A0000". Any other number, for example
+   * "250" or "1.5", stays as written.
+   */
+  private static String grouped(String number) {
+    return WHOLE.matcher(number).matches()
+        ? THOUSANDS.matcher(number).replaceAll("\u00A0")
+        : number;
   }
 
   /** What a reader reads in the children of {@code element}, in order. */
