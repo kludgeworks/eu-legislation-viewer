@@ -19,8 +19,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Rendering;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
-import gg.jte.output.StringOutput;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -792,8 +792,6 @@ class SidenoteViewTest {
 
   private static String html(@Nullable Message message) {
     assertThat(message).isNotNull();
-    var out = new StringOutput();
-    Words.in(Locale.UK).say(message).writeTo(out);
-    return out.toString();
+    return Rendering.said(Words.in(Locale.UK), message);
   }
 }
