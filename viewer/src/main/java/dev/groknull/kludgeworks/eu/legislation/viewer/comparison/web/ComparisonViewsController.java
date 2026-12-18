@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparedView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparisonView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ControlsView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView;
@@ -154,22 +155,17 @@ class ComparisonViewsController {
         OutlineView.of(
             attributed.outline(), shown.stream().map(DifferencesView.Shown::difference).toList());
     var views = ControlsView.views(page, view);
+    var legend = ControlsView.legend(differences, sidenotes);
+    var common = new ComparedView(differences, outline, sidenotes, pieces, page, views, legend);
     var renderer = fragments.renderer(ends);
     var html =
         switch (view) {
           case DIFFERENCES ->
-              templates
-                  .comparisonDifferences(
-                      words,
-                      differences,
-                      outline,
-                      sidenotes,
-                      pieces,
-                      renderer,
-                      "/content/" + attributed.later() + "/occurrences",
-                      page,
-                      views)
-                  .render();
+              ComparisonViews.differences(
+                  words,
+                  common,
+                  "/content/" + attributed.later() + "/occurrences",
+                  fragments.images(ends));
           case WHOLE ->
               templates
                   .comparisonWhole(
@@ -188,7 +184,7 @@ class ComparisonViewsController {
                           }),
                       pieces,
                       views,
-                      ControlsView.legend(differences, sidenotes))
+                      legend)
                   .render();
           case SYNOPSIS -> {
             // Show the neighbours of the differences. Each neighbour shows what last changed it.

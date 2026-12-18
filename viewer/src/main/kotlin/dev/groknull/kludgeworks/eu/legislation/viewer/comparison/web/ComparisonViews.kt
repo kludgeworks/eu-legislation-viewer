@@ -3,6 +3,7 @@
 
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparedView
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.NeighbourView
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalTextScope
@@ -18,3 +19,14 @@ public fun neighbours(
     rows: List<NeighbourView>,
     images: ImageBindings,
 ): String = siteFragmentText(words) { LegalTextScope(images) { Neighbours(rows) } }
+
+/**
+ * Returns the Differences view of a comparison, in its frame. A fold loads its occurrences from
+ * [occurrences]. The legal text has the [images] of the comparison.
+ */
+public fun differences(
+    words: Words,
+    view: ComparedView,
+    occurrences: String,
+    images: ImageBindings,
+): String = siteFragmentText(words) { LegalTextScope(images) { Differences(view, occurrences) } }
