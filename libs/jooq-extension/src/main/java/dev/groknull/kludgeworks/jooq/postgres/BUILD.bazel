@@ -6,11 +6,18 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # viewer's application modules.
 java_library(
     name = "postgres",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "RankWeights.java",
+        "TextSearch.java",
+        "TsQuery.java",
+        "TsVector.java",
+        "package-info.java",
+    ],
     visibility = [
         "//libs/jooq-extension:__subpackages__",
         "//viewer:__subpackages__",
     ],
+    exports = ["@maven//:org_jooq_jooq"],
     deps = [
         "@maven//:org_jooq_jooq",
         "@maven//:org_jspecify_jspecify",

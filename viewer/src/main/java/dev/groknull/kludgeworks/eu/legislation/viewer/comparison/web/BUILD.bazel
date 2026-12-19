@@ -5,8 +5,29 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # versions by htmx
 java_library(
     name = "web",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "ActComparisonLinks.java",
+        "ApiComparisonAddress.java",
+        "ApiComparisonAddressResolver.java",
+        "ApiComparisonController.java",
+        "ComparisonApiDocSections.java",
+        "ComparisonLinks.java",
+        "ComparisonModelAssembler.java",
+        "ComparisonPreparingModelAssembler.java",
+        "ComparisonViewsController.java",
+        "DifferenceController.java",
+        "DifferenceModelAssembler.java",
+        "Fragments.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "@maven//:org_springframework_hateoas_spring_hateoas",
+    ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
@@ -16,9 +37,9 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",  # keep: the Kotlin views, in the same Java package
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",  # keep: the Kotlin views, in the same Java package
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",  # keep: the Kotlin views, in the same Java package
         "@maven//:com_fasterxml_jackson_core_jackson_annotations",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:jakarta_validation_jakarta_validation_api",

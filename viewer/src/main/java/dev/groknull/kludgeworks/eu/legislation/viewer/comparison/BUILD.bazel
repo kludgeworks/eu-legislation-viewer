@@ -4,8 +4,36 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # The comparison module's API and domain: Comparisons, a comparison and its differences
 java_library(
     name = "comparison",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "AmendmentTexts.java",
+        "Applicability.java",
+        "Attributed.java",
+        "Attribution.java",
+        "Attributions.java",
+        "ComparedTexts.java",
+        "Comparison.java",
+        "ComparisonKept.java",
+        "Comparisons.java",
+        "Difference.java",
+        "DifferenceId.java",
+        "Ends.java",
+        "LastChange.java",
+        "Neighbours.java",
+        "RowFolds.java",
+        "Summary.java",
+        "TheChangesOfOneAct.java",
+        "Versions.java",
+        "WhatThePageShows.java",
+        "WhenAChangeApplies.java",
+        "WhoMadeAChange.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+    ],
     deps = [
         "//tools/build:record_builder",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",

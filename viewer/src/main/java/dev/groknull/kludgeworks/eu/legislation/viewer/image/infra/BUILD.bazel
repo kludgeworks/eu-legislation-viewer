@@ -5,8 +5,17 @@ load("//tools/build:defs.bzl", "jooq_tables")
 # Cellar TIFF downloads, JDK ImageIO + webp4j conversion, and jOOQ Postgres cache storage
 java_library(
     name = "infra",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "CellarSourceFetcher.java",
+        "JooqImageStore.java",
+        "TiffWebpRenderer.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],
+    exports = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image/model",
+    ],
     deps = [
         ":jooq",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",

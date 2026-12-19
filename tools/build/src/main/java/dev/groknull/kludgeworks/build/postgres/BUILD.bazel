@@ -6,7 +6,10 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # tests attach //tools/build:postgresql in their data attribute.
 java_library(
     name = "postgres",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "Postgres.java",
+        "package-info.java",
+    ],
     visibility = ["//tools/build:__subpackages__"],
     deps = [
         "@maven//:org_jspecify_jspecify",

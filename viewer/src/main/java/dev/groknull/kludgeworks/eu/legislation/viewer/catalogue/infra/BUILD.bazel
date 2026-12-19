@@ -5,8 +5,32 @@ load("//tools/build:defs.bzl", "jooq_tables")
 # The catalogue module's infrastructure: acts read from Cellar, kept in Postgres with jOOQ
 java_library(
     name = "infra",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "CellarActs.java",
+        "CellarAmendments.java",
+        "CellarChanges.java",
+        "CellarDates.java",
+        "CellarPublications.java",
+        "CellarSearch.java",
+        "EnactedDates.java",
+        "JooqActStore.java",
+        "JooqChangeStore.java",
+        "JooqPreparationStore.java",
+        "JooqTextProgressStore.java",
+        "PostgresSearch.java",
+        "SearchConfiguration.java",
+        "SearchRebuild.java",
+        "SearchTuning.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [
+        "//libs/jooq-extension/src/main/java/dev/groknull/kludgeworks/jooq/postgres",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/application",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+    ],
     runtime_deps = [
         "//viewer/src/main/resources/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:sparql",
     ],
@@ -18,10 +42,8 @@ java_library(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/application",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "@maven//:com_fasterxml_jackson_core_jackson_annotations",
         "@maven//:io_micrometer_micrometer_observation",
         "@maven//:jakarta_validation_jakarta_validation_api",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",
@@ -30,12 +52,9 @@ java_library(
         "@maven//:org_postgresql_postgresql",
         "@maven//:org_slf4j_slf4j_api",
         "@maven//:org_springframework_boot_spring_boot",
-        "@maven//:org_springframework_boot_spring_boot_autoconfigure",
-        "@maven//:org_springframework_spring_beans",
         "@maven//:org_springframework_spring_context",
         "@maven//:org_springframework_spring_tx",
         "@maven//:org_springframework_spring_web",
-        "@maven//:tools_jackson_core_jackson_databind",
     ],
 )
 

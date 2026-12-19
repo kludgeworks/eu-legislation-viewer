@@ -4,8 +4,12 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # The broadcast module's API: an externalized event as every instance receives it (Broadcast)
 java_library(
     name = "broadcast",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "Broadcast.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = ["@maven//:org_springframework_spring_core"],
     deps = [
         "@maven//:org_jmolecules_jmolecules_onion_architecture",
         "@maven//:org_jspecify_jspecify",

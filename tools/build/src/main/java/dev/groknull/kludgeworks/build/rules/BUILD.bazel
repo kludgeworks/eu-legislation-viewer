@@ -5,11 +5,19 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_library")
 # messages, the run of a module's known bugs, and the writer of the wiki's pages from the runs
 java_library(
     name = "rules",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "KnownBugs.java",
+        "RuleCalls.java",
+        "RulesApplied.java",
+        "RulesMessages.java",
+        "RulesWiki.java",
+        "package-info.java",
+    ],
     visibility = [
         "//tools/build:__subpackages__",
         "//viewer:__subpackages__",
     ],
+    exports = ["@maven//:io_cucumber_messages"],
     deps = [
         "@maven//:io_cucumber_cucumber_core",
         "@maven//:io_cucumber_cucumber_plugin",

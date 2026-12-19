@@ -6,10 +6,29 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # own target, so the views can take it while comparison/web renders them
 java_library(
     name = "view",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "ComparedView.java",
+        "ComparisonView.java",
+        "ControlsView.java",
+        "DifferencesView.java",
+        "NeighbourView.java",
+        "OutlineView.java",
+        "Positions.java",
+        "ProvisionKind.java",
+        "RowFoldLinks.java",
+        "SidenotePieces.java",
+        "SidenoteView.java",
+        "SynopsisLedger.java",
+        "WholeTextView.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+    ],
     deps = [
-        "//tools/build:record_builder",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/model",

@@ -4,7 +4,13 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # The image module's API and domain: Images, ImageUrls, and image rendition types
 java_library(
     name = "image",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "ImageGoneException.java",
+        "ImageUnavailableException.java",
+        "ImageUrls.java",
+        "Images.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",

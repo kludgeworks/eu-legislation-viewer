@@ -5,7 +5,17 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # (Ingest, with its progress), and the events that say how it went
 java_library(
     name = "ingest",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "ConversionFailed.java",
+        "ConversionPostponed.java",
+        "ConversionRequested.java",
+        "ConversionStarted.java",
+        "Failure.java",
+        "Ingest.java",
+        "IngestProgress.java",
+        "TextConverted.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",

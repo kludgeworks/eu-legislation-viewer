@@ -11,7 +11,11 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # implement.
 java_library(
     name = "rules",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "BusinessRule.java",
+        "RuleGroup.java",
+        "package-info.java",
+    ],
     resource_strip_prefix = "viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",
     resources = ["META-INF/jmolecules-stereotypes.json"],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it

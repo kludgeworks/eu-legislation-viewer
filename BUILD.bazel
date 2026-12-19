@@ -1,4 +1,62 @@
 # SPDX-License-Identifier: MIT
+load("@gazelle//:def.bzl", "gazelle", "gazelle_binary")
+
+# Gazelle writes the srcs and deps of the Java targets from their imports: bazel run //:gazelle
+# (mise run build-files). The Java language only; the Kotlin views stay hand-written.
+gazelle_binary(
+    name = "gazelle_bin",
+    languages = ["@contrib_rules_jvm//java/gazelle"],
+)
+
+gazelle(
+    name = "gazelle",
+    gazelle = ":gazelle_bin",
+)
+
+# The Maven artifacts that an import resolves to: the lock file of the maven extension
+# gazelle:java_maven_install_file tools/build/maven_install.json
+# gazelle:java_maven_repository_name maven
+# gazelle:java_test_mode suite
+
+# Our binaries are hand-written: their main class, JVM flags and the boot jar
+# gazelle:java_generate_binary false
+
+# Our resources are in packages beside the code that reads them, not one tree per source set
+# gazelle:java_generate_resources false
+
+# The java_library of contrib_rules_jvm adds the SpotBugs and PMD tests; its java_binary is the one we load
+# gazelle:map_kind java_library java_library @contrib_rules_jvm//java:defs.bzl
+# gazelle:map_kind java_binary java_binary @contrib_rules_jvm//java:defs.bzl
+
+# Packages that more than one artifact or label holds, or that come from no Maven artifact
+# gazelle:resolve java jakarta.servlet.http @maven//:jakarta_servlet_jakarta_servlet_api
+# gazelle:resolve java org.springframework.experimental.compose.servlet @spring_compose_html//:webmvc
+# gazelle:resolve java com.google.devtools.build.runfiles @rules_java//java/runfiles
+
+# RecordBuilder's annotations, with its processor (exported_plugins)
+# gazelle:resolve java io.soabase.recordbuilder.core //tools/build:record_builder
+
+# The jOOQ classes that each module's jooq target generates from its migrations
+# gazelle:resolve java dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq //viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:jooq
+# gazelle:resolve java dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.tables //viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:jooq
+# gazelle:resolve java dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.tables.records //viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:jooq
+# gazelle:resolve java dev.groknull.kludgeworks.eu.legislation.viewer.comparison.infra.jooq //viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/infra:jooq
+# gazelle:resolve java dev.groknull.kludgeworks.eu.legislation.viewer.content.infra.jooq //viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/infra:jooq
+# gazelle:resolve java dev.groknull.kludgeworks.eu.legislation.viewer.image.infra.jooq //viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image/infra:jooq
+# gazelle:resolve java dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.jooq //viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/infra:jooq
+# gazelle:resolve java dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.jooq.tables.records //viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/infra:jooq
+
+# Not Java of ours, or a script (tools/tasks/lint/*.java)
+# gazelle:exclude formex-corpus
+# gazelle:exclude text-compare
+# gazelle:exclude **/node_modules
+# gazelle:exclude tools/tasks
+# gazelle:exclude viewer/src/test/kotlin
+
+# The test trees, until Gazelle writes their BUILD files also
+# gazelle:exclude viewer/src/test
+# gazelle:exclude libs/*/src/test
+# gazelle:exclude tools/build/src/test
 
 # The corpus regression test (the converter tests' CorpusTests target) by a short name: bazel test
 # //:corpus (see mise run corpus:test)

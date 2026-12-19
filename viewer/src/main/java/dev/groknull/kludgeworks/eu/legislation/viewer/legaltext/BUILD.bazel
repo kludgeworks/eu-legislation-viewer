@@ -5,22 +5,26 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # The legaltext module uses Kotlin composables for pages and cached /content fragments.
 java_library(
     name = "legaltext",
-    srcs = glob(
-        ["*.java"],
-        exclude = [
-            "JournalHeader.java",
-            "Rows.java",
-        ],
-    ),
+    # keep: Gazelle makes one library of a directory, and the files of :rows are not in this one
+    srcs = [
+        "HtmlCacheConfiguration.java",
+        "LegalImages.java",
+        "LegalTextController.java",
+        "LegalTextHtml.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
-    exports = [":rows"],
+    exports = [
+        ":rows",  # keep
+        "@maven//:org_springframework_data_spring_data_redis",
+    ],
     deps = [
-        ":rows",
+        ":rows",  # keep
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",  # keep: the Kotlin views, in the same Java package
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:jakarta_validation_jakarta_validation_api",
         "@maven//:org_jmolecules_jmolecules_onion_architecture",

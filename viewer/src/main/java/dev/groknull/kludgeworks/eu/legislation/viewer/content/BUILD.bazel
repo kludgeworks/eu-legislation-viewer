@@ -5,7 +5,23 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # events and outlines
 java_library(
     name = "content",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "Content.java",
+        "Element.java",
+        "Modification.java",
+        "OccurrenceAround.java",
+        "Outline.java",
+        "Outlined.java",
+        "PublicText.java",
+        "Tag.java",
+        "Tagging.java",
+        "TextId.java",
+        "TextRemoved.java",
+        "TextReplaced.java",
+        "TextStored.java",
+        "VersionWithdrawn.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",

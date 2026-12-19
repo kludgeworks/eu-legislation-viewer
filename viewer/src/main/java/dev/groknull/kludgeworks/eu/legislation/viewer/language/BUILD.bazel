@@ -4,7 +4,10 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # The EU's official languages, shared by every module
 java_library(
     name = "language",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "Language.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
     deps = [
         "@maven//:org_jmolecules_jmolecules_ddd",

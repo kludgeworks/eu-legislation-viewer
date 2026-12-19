@@ -5,8 +5,20 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # finding who made each difference
 java_library(
     name = "application",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "AttributionService.java",
+        "ComparedTextService.java",
+        "ComparisonCleanup.java",
+        "ComparisonService.java",
+        "ComparisonStore.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+    ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",

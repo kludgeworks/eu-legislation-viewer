@@ -6,8 +6,32 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # own target, so the Kotlin views can take it while the modules' web packages render them
 java_library(
     name = "site",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "Alternatives.java",
+        "ApiExample.java",
+        "ApiExamples.java",
+        "ApiLinks.java",
+        "Code.java",
+        "ComposeHtmlResponses.java",
+        "Dates.java",
+        "Frame.java",
+        "FrameResolver.java",
+        "Link.java",
+        "Message.java",
+        "Release.java",
+        "Requests.java",
+        "ShortDay.java",
+        "Theme.java",
+        "ThemeController.java",
+        "Words.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:org_springframework_hateoas_spring_hateoas",
+        "@maven//:org_springframework_spring_web",
+    ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "@maven//:com_ibm_icu_icu4j",

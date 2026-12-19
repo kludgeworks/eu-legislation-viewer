@@ -8,6 +8,10 @@
 description = "Build everything"
 run = "bazel build //..."
 
+["build-files"]
+description = "Write the srcs and deps of the Java targets in the BUILD files from the imports (Gazelle)"
+run = "bazel run //:gazelle"
+
 [test]
 description = "Run every test"
 run = "bazel test //..."

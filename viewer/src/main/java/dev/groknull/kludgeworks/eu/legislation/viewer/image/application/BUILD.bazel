@@ -4,8 +4,20 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # Single-flight coalescing, bounded worker concurrency, and Postgres LRU cache orchestration
 java_library(
     name = "application",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "ImageApplicationConfiguration.java",
+        "ImageProperties.java",
+        "ImageRenderer.java",
+        "ImageService.java",
+        "ImageStore.java",
+        "SourceFetcher.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],
+    exports = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image/model",
+    ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",

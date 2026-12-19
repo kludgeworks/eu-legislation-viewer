@@ -4,8 +4,19 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # The content module's application ring: storing, reading and outlining texts, on a store of texts
 java_library(
     name = "application",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "ContentCaches.java",
+        "ContentService.java",
+        "OutlinedTexts.java",
+        "TextStore.java",
+        "WithdrawnTexts.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+    ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",

@@ -5,11 +5,17 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 # viewer's tests and development (its TestcontainersConfiguration); never the viewer's jar
 java_library(
     name = "flyway",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "ModuleMigrations.java",
+        "PendingMigrations.java",
+        "RenamedMigrations.java",
+        "package-info.java",
+    ],
     visibility = [
         "//tools/build:__subpackages__",
         "//viewer:__subpackages__",
     ],
+    exports = ["@maven//:org_flywaydb_flyway_core"],
     deps = [
         "@maven//:org_flywaydb_flyway_core",
         "@maven//:org_jooq_jooq",

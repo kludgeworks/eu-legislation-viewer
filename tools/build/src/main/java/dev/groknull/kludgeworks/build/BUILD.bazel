@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_library")
 
+# One target for each tool, and Gazelle makes one library of a directory: hand-written
+# gazelle:ignore
+
 package(default_visibility = ["//visibility:public"])
 
 # The package's Java sources, for the copy-paste check (//tools/build:cpd)

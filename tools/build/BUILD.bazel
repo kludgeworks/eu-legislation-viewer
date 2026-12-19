@@ -7,6 +7,9 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("@rules_python//python:defs.bzl", "py_test")
 load("//tools/bzl/rules:cpd_test.bzl", "cpd_test")
 
+# The toolchain and the plugins are hand-written; Gazelle writes only src/ below
+# gazelle:ignore
+
 package(default_visibility = ["//visibility:public"])
 
 # Build tooling: the macros and rules in defs.bzl, the compiler plugins, and xslt-quality's

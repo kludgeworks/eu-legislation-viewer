@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: MIT
 load("@aspect_rules_js//js:defs.bzl", "js_library")
 
+# The Kotlin views stay hand-written: Gazelle does not know the Compose compiler plugin
+# gazelle:java_extension disabled
+
 js_library(
     name = "sources",
     srcs = [

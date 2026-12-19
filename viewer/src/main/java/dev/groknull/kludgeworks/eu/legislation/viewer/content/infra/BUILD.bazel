@@ -6,8 +6,17 @@ load("//tools/build:defs.bzl", "jooq_tables")
 # outlines cached in the process, with Caffeine
 java_library(
     name = "infra",
-    srcs = glob(["*.java"]),
+    srcs = [
+        "JooqTextStore.java",
+        "OutlineCacheConfiguration.java",
+        "package-info.java",
+    ],
     visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    exports = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:org_springframework_spring_context_support",
+    ],
     deps = [
         ":jooq",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
@@ -22,7 +31,6 @@ java_library(
         "@maven//:org_springframework_boot_spring_boot",
         "@maven//:org_springframework_spring_context",
         "@maven//:org_springframework_spring_context_support",
-        "@maven//:tools_jackson_core_jackson_core",
         "@maven//:tools_jackson_core_jackson_databind",
     ],
 )

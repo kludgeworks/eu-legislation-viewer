@@ -13,6 +13,10 @@ bazel_dep(name = "apple_rules_lint", version = "0.4.0")
 bazel_dep(name = "rules_shell", version = "0.10.0")
 bazel_dep(name = "rules_kotlin", version = "2.4.21")
 
+# Gazelle writes the srcs and deps of the Java targets (bazel run //:gazelle), with the Java language of
+# contrib_rules_jvm; the version that contrib_rules_jvm already brings into the graph
+bazel_dep(name = "gazelle", version = "0.47.0", dev_dependency = True)
+
 register_toolchains("//tools/build:kotlin_toolchain")
 
 # JavaScript: the viewer's scripts. Vitest tests them in happy-dom, and tsc checks their JSDoc
