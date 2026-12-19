@@ -217,7 +217,7 @@ maven.install(
     ],
     known_contributing_modules = ["protobuf"],
     # the resolved versions and their SHA-256s; after changing the artifacts: mise run pin
-    lock_file = "//:maven_install.json",
+    lock_file = "//tools/build:maven_install.json",
     repositories = [
         "https://repo1.maven.org/maven2",
         "https://packages.jetbrains.team/maven/p/cmp/dev",
@@ -240,7 +240,7 @@ maven.install(
         "net.sf.saxon:Saxon-HE:12.10",
         "org.slf4j:slf4j-simple:2.0.20",
     ],
-    lock_file = "//:pmd_maven_install.json",
+    lock_file = "//tools/build:pmd_maven_install.json",
     repositories = ["https://repo1.maven.org/maven2"],
 )
 use_repo(maven, "maven", "pmd_maven")

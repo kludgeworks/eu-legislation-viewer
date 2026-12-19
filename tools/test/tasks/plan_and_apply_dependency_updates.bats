@@ -555,7 +555,8 @@ git("config", "user.name", "Task tests")
 
 module = repo / "MODULE.bazel"
 module.write_text('    "org.slf4j:slf4j-simple:2.0.17",\n')
-pmd_lock = repo / "pmd_maven_install.json"
+pmd_lock = repo / "tools/build/pmd_maven_install.json"
+pmd_lock.parent.mkdir(parents=True)
 before_lock = {
     "version": "3",
     "artifacts": {

@@ -90,6 +90,8 @@ def verify_maven_lock(before, after):
             raise ValueError(f"Immutable Maven artifact changed: {coordinate}:{old['version']}")
 
 
+# rules_jvm_external writes the Maven locks that MODULE.bazel names in lock_file
+MAVEN_LOCKS = {"tools/build/maven_install.json", "tools/build/pmd_maven_install.json"}
 ALLOWED_PNPM_SECTIONS = {"lockfileVersion", "settings", "importers", "packages", "snapshots"}
 REGISTRY_RESOLUTION = re.compile(r"resolution: \{integrity: sha(?:256|512)-[A-Za-z0-9+/=]+\}")
 
@@ -195,7 +197,7 @@ def verify_patch(patch, changes, warnings=None):
         lockfiles.add("pnpm-lock.yaml")
     if bazel:
         expected["MODULE.bazel"] = updated_module(Path("MODULE.bazel").read_text(), bazel)
-        lockfiles.update(("MODULE.bazel.lock", "maven_install.json", "pmd_maven_install.json"))
+        lockfiles.update({"MODULE.bazel.lock", *MAVEN_LOCKS})
 
     found = set()
 
@@ -262,7 +264,7 @@ def verify_patch(patch, changes, warnings=None):
                 tomllib.loads(git("show", f":{name}").decode()),
                 mise,
             )
-        elif name in {"maven_install.json", "pmd_maven_install.json"}:
+        elif name in MAVEN_LOCKS:
             verify_maven_lock(json.loads(path.read_bytes()), json.loads(git("show", f":{name}")))
         elif name == "pnpm-lock.yaml":
             verify_pnpm_lock(path.read_text(), git("show", f":{name}").decode(), npm)

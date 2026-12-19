@@ -13,7 +13,7 @@ root=${REPO_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)}
 cd "$root"
 
 config_file="tools/build/osv-scanner.toml"
-lock_file="maven_install.json"
+lock_file="tools/build/maven_install.json"
 
 if [[ ! -f "$lock_file" ]]; then
 	die "Maven lockfile not found" path "$lock_file"
@@ -24,7 +24,7 @@ trap 'rm -rf "$tmp_dir"' EXIT
 
 tmp_pom="$tmp_dir/pom.xml"
 
-# Generate minimal pom.xml from maven_install.json artifacts to allow OSV-Scanner to scan Maven dependencies
+# Generate minimal pom.xml from the Maven lock file artifacts to allow OSV-Scanner to scan Maven dependencies
 python3 -c "
 import json, sys
 
