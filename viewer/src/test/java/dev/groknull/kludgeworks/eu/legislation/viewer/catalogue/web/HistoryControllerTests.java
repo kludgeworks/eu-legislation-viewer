@@ -113,7 +113,7 @@ class HistoryControllerTests {
         .isEqualTo(
             "Article 3 of 2019/413 sets the day from which it applies. The data does not give a"
                 + " date for that day.");
-    assertThat(page.select(".amending-acts tbody tr").get(0).select(".dates").text())
+    assertThat(page.select(".amending-acts tbody tr").getFirst().select(".dates").text())
         .isEqualTo(
             "Applies from more than one day: 1 February 2019 and 31 December 2021 · Article 2 of"
                 + " 2019/103");

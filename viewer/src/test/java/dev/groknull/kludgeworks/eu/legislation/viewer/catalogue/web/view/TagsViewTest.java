@@ -42,6 +42,6 @@ class TagsViewTest {
     var reading = AVSEC.timeline().startingOn(LocalDate.of(2016, 2, 29)).orElseThrow();
 
     assertThat(TagsView.of(ActOverTime.of(AVSEC, Language.ENG), reading).tags())
-        .hasSize(AVSEC.timeline().versions().get(1).integrates().size());
+        .hasSameSizeAs(AVSEC.timeline().versions().get(1).integrates());
   }
 }

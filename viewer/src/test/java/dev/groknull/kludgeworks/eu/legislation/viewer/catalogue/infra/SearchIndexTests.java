@@ -352,7 +352,7 @@ class SearchIndexTests {
     assertThat(namedActs.searched("2015/1998", Searches.Kind.ALL))
         .hasValueSatisfying(act -> assertThat(act.name().number()).isEqualTo("2015/1998"));
     var regulation = search.numbered("2531/98").orElseThrow().getFirst();
-    assertThat(regulation.number()).contains("2531/98");
+    assertThat(regulation.number()).hasValue("2531/98");
     assertThat(regulation.eli()).isNotNull();
     assertThat(regulation.title()).startsWith("Council Regulation (EC) No 2531/98");
   }

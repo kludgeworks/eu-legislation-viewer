@@ -142,7 +142,7 @@ class DivergencesTest {
                 LawOverTime.of(act, Language.ENG, texts(act))
                     .on(LocalDate.parse("2017-06-03"))
                     .shown()))
-        .contains(act.timeline().versions().get(1));
+        .hasValue(act.timeline().versions().get(1));
   }
 
   @Test
@@ -154,7 +154,7 @@ class DivergencesTest {
     assertThat(
             TheTextAComparisonShows.theTextForADay(
                 versions.get(1), List.of(pending("32017R0815", versions.get(2)))))
-        .contains(versions.get(2));
+        .hasValue(versions.get(2));
   }
 
   @Test
@@ -170,7 +170,7 @@ class DivergencesTest {
                 List.of(
                     pending("32017R0837", versions.get(3)),
                     pending("32017R0815", versions.get(2)))))
-        .contains(versions.get(3));
+        .hasValue(versions.get(3));
   }
 
   @Test
@@ -178,7 +178,7 @@ class DivergencesTest {
     version("2016-02-29", false);
     var applies = act().timeline().versions().get(1);
 
-    assertThat(TheTextAComparisonShows.theTextForADay(applies, List.of())).contains(applies);
+    assertThat(TheTextAComparisonShows.theTextForADay(applies, List.of())).hasValue(applies);
     assertThat(TheTextAComparisonShows.theTextForADay(null, List.of())).isEmpty();
   }
 

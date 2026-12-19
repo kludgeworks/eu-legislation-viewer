@@ -32,7 +32,7 @@ class TablesTest {
             "table",
             Map.of(),
             List.of(
-                headerBand.get(0),
+                headerBand.getFirst(),
                 headerBand.get(1),
                 row("Apples", "0,5", "1,0"),
                 row("Pears", "0,5", "1,0")),
@@ -42,7 +42,7 @@ class TablesTest {
             "table",
             Map.of(),
             List.of(
-                headerBand.get(0),
+                headerBand.getFirst(),
                 headerBand.get(1),
                 row("Apricots", "0,1", "0,2"),
                 row("Apples", "0,5", "1,0"),
@@ -58,7 +58,7 @@ class TablesTest {
     var table = difference.tables().getFirst();
     assertThat(table.rows()).hasSize(2);
 
-    var insertedRow = table.rows().get(0);
+    var insertedRow = table.rows().getFirst();
     assertThat(insertedRow.kind()).isEqualTo(Kind.INSERTED);
     assertThat(insertedRow.index().later()).isEqualTo(2);
     assertThat(table.rowId(insertedRow)).isEqualTo("t0-r2");

@@ -447,10 +447,10 @@ class SidenoteViewTest {
     // Table-only difference omits redundant occurrence-wide made line.
     assertThat(sidenote.made()).isNull();
     assertThat(sidenote.cells()).hasSize(3);
-    assertThat(sidenote.cells().get(0).cellIds()).containsExactly("t0-r2-c1");
-    assertThat(text(sidenote.cells().get(0).made()))
+    assertThat(sidenote.cells().getFirst().cellIds()).containsExactly("t0-r2-c1");
+    assertThat(text(sidenote.cells().getFirst().made()))
         .isEqualTo("Ethephon · 2019/413, then 2019/1583");
-    assertThat(links(sidenote.cells().get(0).made()))
+    assertThat(links(sidenote.cells().getFirst().made()))
         .extracting(a -> a.attr("href"))
         .allSatisfy(href -> assertThat(href).startsWith("https://eur-lex.europa.eu/"));
     // The cells and the row that 2019/413 alone made share one line, which counts them.
@@ -667,7 +667,7 @@ class SidenoteViewTest {
     var sidenote = tableSidenote(applying, later);
 
     assertThat(sidenote.cells()).hasSize(2);
-    assertThat(sidenote.cells().get(0).prospective()).isNull();
+    assertThat(sidenote.cells().getFirst().prospective()).isNull();
     assertThat(text(sidenote.cells().get(1).prospective()))
         .isEqualTo("2026/449 does not apply yet on 1 December 2026");
   }

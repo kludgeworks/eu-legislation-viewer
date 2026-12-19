@@ -47,8 +47,8 @@ class ComponentsTest {
     var written =
         fixtures()
             .filter(fixture -> fixture.name().startsWith("A change that did not apply"))
-            .map(fixture -> Jsoup.parse(fixture.written(Words.in(Locale.UK))))
             .findFirst()
+            .map(fixture -> Jsoup.parse(fixture.written(Words.in(Locale.UK))))
             .orElseThrow();
 
     var sidenote = written.selectFirst("aside.sidenote");

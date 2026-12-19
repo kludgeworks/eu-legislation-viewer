@@ -57,7 +57,7 @@ class ComparisonServiceTest {
   void readsTableStepsFromCompactStoreWithoutDeserializingFullComparisons() {
     var timeline = RecordedActs.act(new ActIdentifier("32015R1998")).timeline();
     var versions = timeline.versions();
-    var s0 = versions.get(0);
+    var s0 = versions.getFirst();
     var s1 = versions.get(1);
     var s2 = versions.get(2);
     var textsMap =

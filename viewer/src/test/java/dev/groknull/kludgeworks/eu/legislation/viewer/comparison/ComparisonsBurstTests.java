@@ -54,11 +54,11 @@ class ComparisonsBurstTests {
 
     transaction.executeWithoutResult(status ->
         pairs.forEach(
-            pair -> events.publishEvent(new ConsecutiveTextsBuilt(pair.get(0), pair.get(1)))));
+            pair -> events.publishEvent(new ConsecutiveTextsBuilt(pair.getFirst(), pair.get(1)))));
 
     await()
         .atMost(Duration.ofSeconds(30))
-        .until(() -> pairs.stream().allMatch(pair -> kept(pair.get(0), pair.get(1)) == 1));
+        .until(() -> pairs.stream().allMatch(pair -> kept(pair.getFirst(), pair.get(1)) == 1));
     await()
         .atMost(Duration.ofSeconds(10))
         .untilAsserted(() ->

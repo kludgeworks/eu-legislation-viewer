@@ -32,7 +32,7 @@ public class DivergenceSteps {
   public void version(LocalDate day, LocalDate version) {
     assertThat(the.act().timeline().applicableOn(day, Language.ENG).map(Version::date))
         .as("the version on %s", day)
-        .contains(version);
+        .hasValue(version);
   }
 
   /** Returns the one version of the act that starts on {@code day}. */

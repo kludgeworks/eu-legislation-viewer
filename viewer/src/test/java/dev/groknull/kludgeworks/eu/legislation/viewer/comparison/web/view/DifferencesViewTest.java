@@ -182,7 +182,7 @@ class DifferencesViewTest {
             compared.from(), compared.to(), compared.differences(), compared.closing(), Side.LATER);
 
     assertThat(DifferencesView.of(without).passages())
-        .isEqualTo(DifferencesView.of(compared).passages());
+        .containsExactlyElementsOf(DifferencesView.of(compared).passages());
   }
 
   @Test

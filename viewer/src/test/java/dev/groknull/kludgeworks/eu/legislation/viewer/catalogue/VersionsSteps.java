@@ -44,7 +44,7 @@ public class VersionsSteps {
   @Then("the next version is the consolidation of {day}")
   public void next(LocalDate day) {
     at++;
-    assertThat(versions.size()).as("a version after version %d", at).isGreaterThan(at);
+    assertThat(versions).size().as("a version after version %d", at).isGreaterThan(at);
     var version = versions.get(at);
     assertThat(version.kind()).as("version %d", at).isEqualTo(Version.Kind.CONSOLIDATED);
     assertThat(version.date()).as("version %d", at).isEqualTo(day);

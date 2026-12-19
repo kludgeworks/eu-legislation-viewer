@@ -72,10 +72,10 @@ class DifferSamplesTest {
   void findsWhatItFoundBefore() {
     var found = new ArrayList<String>();
     for (var pair : PAIRS) {
-      var compared = Differ.differences(text(pair.get(0)), text(pair.get(1)));
+      var compared = Differ.differences(text(pair.getFirst()), text(pair.get(1)));
       found.add(sha256(written(compared)));
     }
-    assertThat(found).isEqualTo(FOUND);
+    assertThat(found).containsExactlyElementsOf(FOUND);
   }
 
   /**
@@ -91,7 +91,7 @@ class DifferSamplesTest {
   void showsWhatBothTextsSay() {
     var wrong = new ArrayList<String>();
     for (var pair : PAIRS) {
-      var from = text(pair.get(0));
+      var from = text(pair.getFirst());
       var to = text(pair.get(1));
       var before = Occurrences.of(from);
       var after = Occurrences.of(to);
@@ -142,7 +142,7 @@ class DifferSamplesTest {
             .orElse("");
     return "%s -> %s, %s %s, read as the %s text, in %s: shows \"%s\" for \"%s\""
         .formatted(
-            pair.get(0),
+            pair.getFirst(),
             pair.get(1),
             difference.kind(),
             difference.eId(),

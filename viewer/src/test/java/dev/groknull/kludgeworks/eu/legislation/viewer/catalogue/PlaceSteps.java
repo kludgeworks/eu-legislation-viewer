@@ -169,8 +169,8 @@ public class PlaceSteps {
   private static String eId(TextOccurrences text, Place place) {
     var found = PlaceWords.location(place).in(text);
     assertThat(found).as("%s in the text", place.words()).isPresent();
-    assertThat(found.get().eIds()).as("%s in the text", place.words()).hasSize(1);
-    return found.get().eIds().getFirst();
+    assertThat(found.orElseThrow().eIds()).as("%s in the text", place.words()).hasSize(1);
+    return found.orElseThrow().eIds().getFirst();
   }
 
   /** Returns the occurrences of the built text of the version that starts on {@code day}. */

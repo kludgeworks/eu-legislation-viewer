@@ -146,9 +146,8 @@ public class DifferenceSteps {
   public void allWords(String how) {
     var mark = how.equals("inserts") ? INSERTED : DELETED;
     var runs = runs(difference().shown());
-    assertThat(
-            runs.stream()
-                .filter(run -> run.text().codePoints().anyMatch(Character::isLetterOrDigit)))
+    assertThat(runs)
+        .filteredOn(run -> run.text().codePoints().anyMatch(Character::isLetterOrDigit))
         .as("the runs with words")
         .isNotEmpty()
         .allMatch(run -> run.mark().equals(mark));

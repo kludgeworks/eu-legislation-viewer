@@ -69,8 +69,8 @@ class ComparedOccurrenceTest {
     var one = find(compared(earlier, later), "1", false);
 
     assertThat(WhatCountsAsADifference.sameActsOneDifference(one)).isTrue();
-    assertThat(one.inserted()).isGreaterThan(0);
-    assertThat(one.deleted()).isGreaterThan(0);
+    assertThat(one.inserted()).isPositive();
+    assertThat(one.deleted()).isPositive();
     assertThat(said(ShownOccurrence.of(one, true))).contains("[-Point a text]");
   }
 

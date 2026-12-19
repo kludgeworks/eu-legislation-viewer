@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.MatchResult;
@@ -96,7 +97,7 @@ public record Fixture(
       }
       case Message message -> data(message.arguments(), data);
       case Map<?, ?> map ->
-          map.values().stream().filter(each -> each != null).forEach(each -> data(each, data));
+          map.values().stream().filter(Objects::nonNull).forEach(each -> data(each, data));
       case Collection<?> each -> each.forEach(one -> data(one, data));
       case Publication.Journal journal -> data.add(journal.reference());
       case Record part -> {

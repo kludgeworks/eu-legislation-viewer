@@ -125,7 +125,7 @@ public final class ApiSnippets implements BeforeEachCallback, AfterEachCallback 
 
   private static String read(Path file) {
     try {
-      return Files.readString(file, StandardCharsets.UTF_8);
+      return Files.readString(file);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

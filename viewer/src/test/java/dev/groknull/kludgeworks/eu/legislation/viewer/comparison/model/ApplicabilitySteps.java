@@ -122,7 +122,7 @@ public class ApplicabilitySteps {
 
   private Applicability.Applies applies() {
     assertThat(applicability).isPresent();
-    assertThat(applicability.orElseThrow()).isInstanceOf(Applicability.Applies.class);
+    assertThat(applicability).get().isInstanceOf(Applicability.Applies.class);
     return (Applicability.Applies) applicability.orElseThrow();
   }
 
@@ -132,7 +132,7 @@ public class ApplicabilitySteps {
 
   private Applicability.Corrects correction() {
     assertThat(applicability).isPresent();
-    assertThat(applicability.orElseThrow()).isInstanceOf(Applicability.Corrects.class);
+    assertThat(applicability).get().isInstanceOf(Applicability.Corrects.class);
     return (Applicability.Corrects) applicability.orElseThrow();
   }
 

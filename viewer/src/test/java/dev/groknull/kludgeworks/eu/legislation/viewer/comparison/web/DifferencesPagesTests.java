@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
+import static java.util.function.Predicate.not;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
@@ -291,7 +292,7 @@ class DifferencesPagesTests {
                                 ? new String(
                                     response.getBody().readAllBytes(), StandardCharsets.UTF_8)
                                 : ""),
-                found -> !found.isEmpty());
+                not(String::isEmpty));
     return Jsoup.parse(body);
   }
 }

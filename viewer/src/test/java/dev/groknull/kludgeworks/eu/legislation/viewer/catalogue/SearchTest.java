@@ -14,7 +14,7 @@ class SearchTest {
   void takesTheWordsOfWhatAReaderTypedInLowerCase() {
     assertThat(Query.of("  Aviation-security, ‘air cargo’ 2015/1998 ", Kind.ALL, 0, 20))
         .map(Query::words)
-        .contains(List.of("aviation", "security", "air", "cargo", "2015", "1998"));
+        .hasValue(List.of("aviation", "security", "air", "cargo", "2015", "1998"));
   }
 
   @Test
@@ -31,18 +31,18 @@ class SearchTest {
 
   @Test
   void hasAKindByItsCode() {
-    assertThat(Kind.of("amending")).contains(Kind.AMENDING);
+    assertThat(Kind.of("amending")).hasValue(Kind.AMENDING);
     assertThat(Kind.of("treaty")).isEmpty();
   }
 
   @Test
   void readsWhatACitationHas() {
     assertThat(Citation.read("Implementing Regulation (EU) No 2015/1998"))
-        .contains(new Citation("2015", "1998", "R", "IMPL", true, "EU", ""));
+        .hasValue(new Citation("2015", "1998", "R", "IMPL", true, "EU", ""));
     assertThat(Citation.read("2010/185/CFSP"))
-        .contains(new Citation("2010", "185", "", "", false, "", "CFSP"));
+        .hasValue(new Citation("2010", "185", "", "", false, "", "CFSP"));
     assertThat(Citation.read("Regulation (EC) No 2531/98").map(Citation::numbers))
-        .contains("2531/98");
+        .hasValue("2531/98");
   }
 
   @Test

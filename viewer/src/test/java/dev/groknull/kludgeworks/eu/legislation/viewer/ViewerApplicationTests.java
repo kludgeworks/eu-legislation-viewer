@@ -52,7 +52,7 @@ class ViewerApplicationTests {
               HttpResponse.BodyHandlers.ofString());
 
       assertThat(response.statusCode()).isEqualTo(200);
-      assertThat(response.headers().firstValue("Content-Type")).contains("application/hal+json");
+      assertThat(response.headers().firstValue("Content-Type")).hasValue("application/hal+json");
       assertThat(response.body()).contains("\"av:act\"");
     }
   }

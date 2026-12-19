@@ -299,8 +299,8 @@ class ApiComparisonControllerTests {
     assertThat(applies.at("/act").asString()).isEqualTo("32019R0103");
     assertThat(applies.at("/when").asString()).isEqualTo("fromMoreThanOneDay");
     assertThat(applies.at("/day").asString()).isEqualTo("2019-02-01");
-    assertThat(applies.at("/starts").toString())
-        .isEqualTo(
+    assertThat(applies.at("/starts"))
+        .hasToString(
             "[{\"day\":\"2019-02-01\",\"entryIntoForce\":true,\"forPart\":false,"
                 + "\"source\":\"cellar\"},"
                 + "{\"day\":\"2021-12-31\",\"entryIntoForce\":false,\"forPart\":true,"

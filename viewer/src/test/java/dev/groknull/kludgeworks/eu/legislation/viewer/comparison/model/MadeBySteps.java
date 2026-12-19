@@ -224,7 +224,7 @@ public class MadeBySteps {
             Inclusions.listed(comparing.act().timeline()).of(version).stream()
                 .map(ActIdentifier::cited)
                 .toList())
-        .isEqualTo(acts.stream().map(ActIdentifier::cited).toList());
+        .containsExactlyElementsOf(acts.stream().map(ActIdentifier::cited).toList());
   }
 
   @Then("the sidenote gives the word {modification} for the change")
@@ -484,7 +484,7 @@ public class MadeBySteps {
    */
   private List<WhoMadeAChange.StepTables> tableSteps() {
     var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
-    if (timeline.predecessor(comparing.to()).filter(comparing.from()::equals).isPresent()) {
+    if (timeline.predecessor(comparing.to()).equals(Optional.of(comparing.from()))) {
       return List.of();
     }
     var steps = new ArrayList<WhoMadeAChange.StepTables>();

@@ -139,11 +139,11 @@ public final class LegalTexts {
   private static void canonical(Element element, int depth, StringBuilder out) {
     var attrs = new TreeMap<String, String>();
     element.attributes().forEach((name, value) -> attrs.put(clark(name, ""), value));
-    out.append("  ".repeat(depth)).append(clark(element.name(), LegalText.NAMESPACE)).append(' ');
+    out.repeat("  ", depth).append(clark(element.name(), LegalText.NAMESPACE)).append(' ');
     out.append(attrs).append('\n');
     element.children().forEach(child -> canonical(child, depth + 1, out));
     if (!element.text().isEmpty()) {
-      out.append("  ".repeat(depth + 1)).append('"').append(element.text()).append("\"\n");
+      out.repeat("  ", depth + 1).append('"').append(element.text()).append("\"\n");
     }
   }
 
@@ -167,7 +167,7 @@ public final class LegalTexts {
         var attrs = new TreeMap<String, String>();
         node.axisIterator(Axis.ATTRIBUTE)
             .forEachRemaining(a -> attrs.put(a.getNodeName().getClarkName(), a.getStringValue()));
-        out.append("  ".repeat(depth)).append(node.getNodeName().getClarkName()).append(' ');
+        out.repeat("  ", depth).append(node.getNodeName().getClarkName()).append(' ');
         out.append(attrs).append('\n');
         var elements = new ArrayList<XdmNode>();
         node.children().forEach(elements::add);
@@ -181,9 +181,8 @@ public final class LegalTexts {
           canonical(child, depth + 1, out);
         }
       }
-      case TEXT ->
-          out.append("  ".repeat(depth)).append('"').append(node.getStringValue()).append("\"\n");
-      default -> out.append("  ".repeat(depth)).append(node.getNodeKind()).append('\n');
+      case TEXT -> out.repeat("  ", depth).append('"').append(node.getStringValue()).append("\"\n");
+      default -> out.repeat("  ", depth).append(node.getNodeKind()).append('\n');
     }
   }
 

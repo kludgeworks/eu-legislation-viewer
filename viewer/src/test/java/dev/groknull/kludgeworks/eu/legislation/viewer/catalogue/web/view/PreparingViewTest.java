@@ -38,7 +38,7 @@ class PreparingViewTest {
     var versions = AVSEC.timeline().in(Language.ENG).orElseThrow().versions();
     var texts = new LinkedHashMap<Version, Text>();
     versions.forEach(version -> texts.put(version, new Text.Ready(new TextId(1))));
-    texts.put(versions.get(0), new Text.Converting(1));
+    texts.put(versions.getFirst(), new Text.Converting(1));
     texts.put(versions.get(1), new Text.Waiting(2));
     texts.put(versions.get(2), new Text.Waiting(0));
 
@@ -46,7 +46,7 @@ class PreparingViewTest {
 
     assertThat(progress.waiting()).isNull();
     assertThat(progress.running()).hasSize(2);
-    assertThat(said(progress.running().get(0)))
+    assertThat(said(progress.running().getFirst()))
         .startsWith("Text 1 of " + versions.size())
         .endsWith(" · converting");
     assertThat(said(progress.running().get(1)))
@@ -62,7 +62,7 @@ class PreparingViewTest {
 
     assertThat(Progress.of(AVSEC, prepared(texts), Instant.EPOCH).waiting()).isNotNull();
 
-    texts.put(versions.get(0), new Text.Waiting(1));
+    texts.put(versions.getFirst(), new Text.Waiting(1));
 
     assertThat(Progress.of(AVSEC, prepared(texts), Instant.EPOCH).waiting()).isNull();
   }

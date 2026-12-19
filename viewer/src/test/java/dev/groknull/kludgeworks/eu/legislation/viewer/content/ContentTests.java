@@ -48,7 +48,7 @@ class ContentTests {
 
     var id = content.store(CELEX, Language.ENG, "test", text);
 
-    assertThat(content.read(id)).contains(LegalTexts.element(text));
+    assertThat(content.read(id)).hasValue(LegalTexts.element(text));
     assertThat(content.contains(id)).isTrue();
     assertThat(content.texts(List.of(CELEX, "02015R1998-20261001"), Language.ENG))
         .containsExactly(entry(CELEX, id));
@@ -73,7 +73,7 @@ class ContentTests {
     assertThat(after).isNotEqualTo(before);
     assertThat(content.read(before)).isEmpty();
     assertThat(content.contains(before)).isFalse();
-    assertThat(content.read(after)).contains(LegalTexts.element(LegalTexts.sample(NEXT)));
+    assertThat(content.read(after)).hasValue(LegalTexts.element(LegalTexts.sample(NEXT)));
     assertThat(content.texts(List.of(CELEX), Language.ENG)).containsExactly(entry(CELEX, after));
   }
 
@@ -206,14 +206,14 @@ class ContentTests {
         .update();
 
     assertThat(content.outline(id))
-        .contains(
+        .hasValue(
             new Outline(
                 List.of(new Entry("art_1", "article", "Article 1", "Objectives", List.of())),
                 List.of("art_1", "anx/pnt_6.1.3"),
                 Set.of("art_1")));
     var replaced = new Tag("32017R0815", Modification.REPLACED, Tag.On.WHOLE);
     assertThat(content.tags(id))
-        .contains(
+        .hasValue(
             new Tagging(
                 Map.of("art_1", List.of(replaced)),
                 Map.of(
@@ -244,8 +244,8 @@ class ContentTests {
         .param(id.value())
         .update();
 
-    assertThat(content.outline(id)).contains(Outlines.of(LegalTexts.element(text)));
-    assertThat(content.tags(id)).contains(Tagging.of(LegalTexts.element(text)));
+    assertThat(content.outline(id)).hasValue(Outlines.of(LegalTexts.element(text)));
+    assertThat(content.tags(id)).hasValue(Tagging.of(LegalTexts.element(text)));
     assertThat(
             jdbc.sql("select outline ->> 'rules' from text where id = ?")
                 .param(id.value())

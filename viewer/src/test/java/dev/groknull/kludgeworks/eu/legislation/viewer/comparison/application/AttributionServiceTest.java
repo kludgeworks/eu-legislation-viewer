@@ -80,7 +80,7 @@ class AttributionServiceTest {
     assertThat(unnamed.made().attribution()).isEqualTo(Attribution.NONE);
     var appeared = Objects.requireNonNull(unnamed.made().appeared());
     assertThat(appeared.version()).isEqualTo(TO);
-    assertThat(appeared.consolidates()).isEqualTo(LISTED.of(TO));
+    assertThat(appeared.consolidates()).containsExactlyElementsOf(LISTED.of(TO));
     assertThat(compared.each()).extracting(each -> each.made().notApplying()).containsOnlyNulls();
   }
 

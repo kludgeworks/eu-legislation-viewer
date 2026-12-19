@@ -40,7 +40,7 @@ class EnactedDatesTest {
     assertThat(
             EnactedDates.parseMainXmlRef(
                 ACT, new ByteArrayInputStream(docXml.getBytes(StandardCharsets.UTF_8))))
-        .contains("L_2020208EN.01004301.xml");
+        .hasValue("L_2020208EN.01004301.xml");
   }
 
   @Test
