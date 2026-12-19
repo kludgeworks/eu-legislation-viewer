@@ -19,7 +19,7 @@ artifact() {
 	artifact usage_version=2026.11.0
 
 	[ "$status" -eq 0 ]
-	[ "$(args_of bazel)" = "$(printf '%s\n' build --embed_label=2026.11.0 //viewer:jar)" ]
+	[ "$(args_of bazel)" = "$(printf '%s\n' build --embed_label=2026.11.0 --stamp //viewer:jar)" ]
 }
 
 @test "writes the JAR and its checksum to dist" {

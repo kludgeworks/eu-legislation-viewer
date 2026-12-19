@@ -23,7 +23,7 @@ cd "$root"
 version=${usage_version:?}
 artifact="dist/kludgeworks-viewer-$version.jar"
 
-bazel build --embed_label="$version" //viewer:jar
+bazel build --embed_label="$version" --stamp //viewer:jar
 mkdir -p dist
 # install, not cp: Bazel's outputs are read-only, so cp couldn't replace an earlier build's copy
 install -m 0644 bazel-bin/viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/viewer-app.jar "$artifact"

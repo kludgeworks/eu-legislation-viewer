@@ -1,13 +1,21 @@
 # SPDX-License-Identifier: MIT
 load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
-load("//tools/build:defs.bzl", "build_info")
 
-# Boot's build info (META-INF/build-info.properties): the release, from --embed_label, as
-# BuildProperties, for the keys of the caches and the entity tags (site.Release) and /actuator/info
-build_info(
+# Boot's build info (META-INF/build-info.properties): the artifact and its name, and, when the build
+# has --stamp, the release from --embed_label as build.version. BuildProperties gives it to the keys
+# of the caches and the entity tags (site.Release) and to /actuator/info
+expand_template(
     name = "build_info",
-    artifact = "kludgeworks-viewer",
+    out = "META-INF/build-info.properties",
+    stamp_substitutions = {"{{VERSION}}": "build.version={{BUILD_EMBED_LABEL}}"},
+    substitutions = {"{{VERSION}}": ""},
+    template = [
+        "build.artifact=kludgeworks-viewer",
+        "build.name=kludgeworks-viewer",
+        "{{VERSION}}",
+    ],
 )
 
 # the application's configuration (application.yaml), on the classpath root, and its build info

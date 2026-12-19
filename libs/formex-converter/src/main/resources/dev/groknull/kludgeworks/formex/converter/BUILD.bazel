@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
+load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
-load("//tools/build:defs.bzl", "project_version")
 
 package(default_visibility = ["//libs/formex-converter:__subpackages__"])
 
@@ -13,10 +13,19 @@ exports_files([
     "schema/xml.xsd",
 ])
 
-# The single project version. Release builds pass the validated CalVer tag with
-# --embed_label; unlabelled builds retain the fixture-compatible fallback from
-# project_version.
-project_version(name = "version")
+# The single project version: 1.0.0, the value in the converter's fixtures, unless the build has
+# --stamp; then the --embed_label value (the release task passes the validated CalVer tag)
+expand_template(
+    name = "version",
+    out = "version.txt",
+    stamp_substitutions = {"{{VERSION}}": "{{BUILD_EMBED_LABEL}}"},
+    substitutions = {"{{VERSION}}": "1.0.0"},
+    # the "" gives the newline at the end of the file
+    template = [
+        "{{VERSION}}",
+        "",
+    ],
+)
 
 # formex-to-legal-text.xsl, the modules it includes and the vocabularies they read: Formex → legal-text
 filegroup(
