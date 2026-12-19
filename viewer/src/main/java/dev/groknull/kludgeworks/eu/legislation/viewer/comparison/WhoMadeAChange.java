@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -576,14 +577,10 @@ public final class WhoMadeAChange {
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "tags-of-a-cell-and-a-row",
       revision = 3)
-  public static List<Difference.Tag> tagsOfACellAndARow(
-      List<Difference.Tag> cell,
-      List<Difference.Tag> row,
-      List<List<Difference.Tag>> cells,
-      List<Difference.Tag> table,
-      List<Difference.Tag> occurrence) {
+  public static List<Tag> tagsOfACellAndARow(
+      List<Tag> cell, List<Tag> row, List<List<Tag>> cells, List<Tag> table, List<Tag> occurrence) {
     var tagged = cells.stream().filter(tags -> !tags.isEmpty()).distinct().toList();
-    var common = tagged.size() == 1 ? tagged.getFirst() : List.<Difference.Tag>of();
+    var common = tagged.size() == 1 ? tagged.getFirst() : List.<Tag>of();
     for (var tags : List.of(cell, row, common, table)) {
       if (!tags.isEmpty()) {
         return tags;
@@ -593,7 +590,7 @@ public final class WhoMadeAChange {
   }
 
   /** Returns the distinct tags of the tagged cells of {@code row}, in the order of the cells. */
-  public static List<List<Difference.Tag>> cellTagsOf(Difference.TableRow row) {
+  public static List<List<Tag>> cellTagsOf(Difference.TableRow row) {
     return row.cells().stream()
         .map(Difference.TableCell::tags)
         .filter(tags -> !tags.isEmpty())
@@ -702,7 +699,7 @@ public final class WhoMadeAChange {
       curRow = foundRow.index().earlier();
       curTable = foundTable.index().earlier();
     }
-    java.util.Collections.reverse(collected);
+    Collections.reverse(collected);
     return List.copyOf(collected);
   }
 

@@ -13,6 +13,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Cell
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -239,10 +240,14 @@ class TablesTest {
   }
 
   private static Element headerCell(String text, int colspan, int rowspan) {
-    var attrs = new java.util.LinkedHashMap<String, String>();
+    var attrs = new LinkedHashMap<String, String>();
     attrs.put("header", "true");
-    if (colspan > 1) attrs.put("colspan", Integer.toString(colspan));
-    if (rowspan > 1) attrs.put("rowspan", Integer.toString(rowspan));
+    if (colspan > 1) {
+      attrs.put("colspan", Integer.toString(colspan));
+    }
+    if (rowspan > 1) {
+      attrs.put("rowspan", Integer.toString(rowspan));
+    }
     return new Element("td", attrs, List.of(block("p", text)), "");
   }
 

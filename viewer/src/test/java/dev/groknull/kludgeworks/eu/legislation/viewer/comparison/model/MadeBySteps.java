@@ -24,6 +24,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -486,7 +487,7 @@ public class MadeBySteps {
     if (timeline.predecessor(comparing.to()).filter(comparing.from()::equals).isPresent()) {
       return List.of();
     }
-    var steps = new java.util.ArrayList<WhoMadeAChange.StepTables>();
+    var steps = new ArrayList<WhoMadeAChange.StepTables>();
     var previous = comparing.from();
     for (var version : timeline.versions()) {
       if (!version.date().isAfter(comparing.from().date())

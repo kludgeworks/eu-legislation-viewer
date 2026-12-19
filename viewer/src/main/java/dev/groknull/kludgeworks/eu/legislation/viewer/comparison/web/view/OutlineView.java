@@ -189,7 +189,7 @@ public record OutlineView(List<Branch> entries) {
    * IV", "Art 3" for "Article 3", or "1." for "1. AIRPORT SECURITY".
    */
   static Message shortened(String label) {
-    var words = label.strip().split("\\s+");
+    var words = label.strip().split("\\s+", -1);
     if (words.length > 1 && words[0].equalsIgnoreCase("annex")) {
       return Message.of(OTHER).with(LABEL, words[1]);
     }

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -130,8 +131,7 @@ class SynopsisWrittenTest {
         .text();
   }
 
-  private static org.jsoup.nodes.Document ledger(
-      List<Passage> passages, Map<String, Element> neighbours) {
+  private static Document ledger(List<Passage> passages, Map<String, Element> neighbours) {
     var view =
         new ComparedView(
             new DifferencesView(

@@ -179,7 +179,7 @@ class ComparisonService implements Comparisons {
       LOG.debug("Waiting for the comparison of {} with {}, being worked out already", from, to);
       return theirs;
     }
-    mine.whenComplete((comparison, failure) -> running.remove(pair, mine));
+    var answered = mine.whenComplete((comparison, failure) -> running.remove(pair, mine));
     try {
       // Another caller may have kept it between the first find and this start, so find it again.
       mine.completeAsync(
@@ -194,7 +194,7 @@ class ComparisonService implements Comparisons {
       // The executor refused the work.
       mine.completeExceptionally(e);
     }
-    return mine;
+    return answered;
   }
 
   /** Works out the comparison of {@code from} with {@code to}, and keeps it. */

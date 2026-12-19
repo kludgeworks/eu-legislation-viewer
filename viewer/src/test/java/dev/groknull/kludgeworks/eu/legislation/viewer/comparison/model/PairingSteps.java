@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import org.assertj.core.groups.Tuple;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -200,7 +201,7 @@ public class PairingSteps {
   public void tagged(ActIdentifier act, Modification modification) {
     assertThat(Objects.requireNonNull(difference, "no difference given").tags().later())
         .extracting(Difference.Tag::act, Difference.Tag::modification)
-        .contains(org.assertj.core.groups.Tuple.tuple(act.celex(), modification));
+        .contains(Tuple.tuple(act.celex(), modification));
   }
 
   /** Returns what a block or a row shows: inserted, deleted, changed or the same. */

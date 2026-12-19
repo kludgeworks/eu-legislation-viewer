@@ -153,7 +153,7 @@ final class ComponentFixtures {
                 "t0-r2-c1",
                 "Ethephon",
                 Difference.CellChange.CELL,
-                Difference.Kind.CHANGED,
+                Kind.CHANGED,
                 new Attributed.Made(
                     Attribution.inSteps(List.of(step)), List.of(applies), null, null)),
             new Attributed.CellAttribution(
@@ -161,7 +161,7 @@ final class ComponentFixtures {
                 "t0-r3",
                 null,
                 Difference.CellChange.WHOLE_ROW,
-                Difference.Kind.INSERTED,
+                Kind.INSERTED,
                 new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(), null, null))));
   }
 

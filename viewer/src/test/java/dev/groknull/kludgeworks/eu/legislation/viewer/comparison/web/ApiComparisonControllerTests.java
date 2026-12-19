@@ -25,6 +25,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
@@ -51,6 +52,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -471,14 +473,9 @@ class ApiComparisonControllerTests {
             null,
             Difference.CellChange.WHOLE_ROW,
             Kind.INSERTED,
-            new Attributed.Made(
-                dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution.NONE,
-                List.of(),
-                null,
-                null));
+            new Attributed.Made(Attribution.NONE, List.of(), null, null));
 
-    var model =
-        ApiComparisonController.CellAttributionModel.of(org.mockito.Mockito.mock(Act.class), row);
+    var model = ApiComparisonController.CellAttributionModel.of(Mockito.mock(Act.class), row);
 
     assertThat(model.madeBy().modification()).isEqualTo("inserted");
   }
@@ -539,7 +536,7 @@ class ApiComparisonControllerTests {
                                 null)),
                         List.of(),
                         List.of()))));
-    org.mockito.Mockito.doAnswer(
+    Mockito.doAnswer(
             asked -> {
               Act act = asked.getArgument(0);
               Versions versions = asked.getArgument(1);

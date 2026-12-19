@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -137,8 +138,7 @@ final class Tables {
     return withAttr(Differ.copy(row, newChildren), "cell", rowId);
   }
 
-  private static Element mapRows(
-      Element container, java.util.function.Function<Element, Element> transformRow) {
+  private static Element mapRows(Element container, Function<Element, Element> transformRow) {
     var out = new ArrayList<Element>(container.children().size());
     for (var child : container.children()) {
       if ("tr".equals(child.name())) {
@@ -177,7 +177,7 @@ final class Tables {
       var shown = new Pieces.Shown();
       int b = 0;
       for (int a = 0; a <= after.size(); a++) {
-        for (var d : byAt.deletes.getOrDefault(a, List.of())) {
+        for (var _ : byAt.deletes.getOrDefault(a, List.of())) {
           var was = before.get(b++);
           if ("tr".equals(was.name())) {
             shown.delete(a, deletedRow(was));
@@ -489,7 +489,9 @@ final class Tables {
   private static int countCells(List<Element> children, int from, int to) {
     int c = 0;
     for (int i = from; i < Math.min(to, children.size()); i++) {
-      if (isCell(children.get(i))) c++;
+      if (isCell(children.get(i))) {
+        c++;
+      }
     }
     return c;
   }

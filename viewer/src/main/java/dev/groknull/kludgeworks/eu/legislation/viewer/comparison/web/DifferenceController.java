@@ -68,13 +68,6 @@ class DifferenceController {
   /** The rows of a fold, as its address gives them. For example, {@code 10-40}. */
   private static final Pattern ROWS = Pattern.compile("(\\d{1,9})-(\\d{1,9})");
 
-  /**
-   * The list of the changes that one of two acts made shows the wording of each change when it
-   * opens, up to this many changes. The page of an amending act has the same limit for its own
-   * changes.
-   */
-  private static final int OPEN = 25;
-
   private final ComparedTexts compared;
   private final Comparisons comparisons;
   private final Content content;
