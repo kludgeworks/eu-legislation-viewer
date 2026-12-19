@@ -8,7 +8,9 @@ on:
     paths:
       - '.github/workflows/dependencies.yml'
       - '.github/workflows/publish-dependency-update.yml'
-      - '.config/mise/**'
+      - '.mise/locks/**'
+      - 'mise.lock'
+      - 'mise.toml'
       - 'tools/build/maven_install.json'
       - 'tools/build/pmd_maven_install.json'
       - 'MODULE.bazel'
@@ -51,10 +53,10 @@ jobs:
           ref: main
           persist-credentials: false
 
-      - name: Read the mise version from .config/mise/config.toml
+      - name: Read the mise version from mise.toml
         id: mise-version
         run: |
-          version=$(yq -er '.min_version' .config/mise/config.toml)
+          version=$(yq -er '.min_version' mise.toml)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2

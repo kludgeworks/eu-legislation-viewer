@@ -1023,13 +1023,13 @@ url_api = "https://api.github.com/repos/buildpacks/pack/releases/assets/74147749
 version = "0.8.0"
 backend = "pipx:jev-cli"
 specifiers = ["0.8.0"]
-uv = { path = "locks/pipx-jev-cli/0.8.0", digest = "sha256:24c67c198452787fe2126809129de49d3acb37bc491fbf67078150e705886815" }
+uv = { path = ".mise/locks/pipx-jev-cli/0.8.0", digest = "sha256:24c67c198452787fe2126809129de49d3acb37bc491fbf67078150e705886815" }
 
 [[tools."pipx:reuse"]]
 version = "6.3.0"
 backend = "pipx:reuse"
 specifiers = ["6.3.0"]
-uv = { path = "locks/pipx-reuse/6.3.0~068c1fb0", digest = "sha256:49e93953be2dbd00dc7067d7687720aa50400c4375970c3b9d1ef045c74d432d" }
+uv = { path = ".mise/locks/pipx-reuse/6.3.0~068c1fb0", digest = "sha256:49e93953be2dbd00dc7067d7687720aa50400c4375970c3b9d1ef045c74d432d" }
 
 [tools."pipx:reuse".options]
 extras = "charset-normalizer"
@@ -1038,13 +1038,13 @@ extras = "charset-normalizer"
 version = "1.188.0"
 backend = "pipx:semgrep"
 specifiers = ["1.188.0"]
-uv = { path = "locks/pipx-semgrep/1.188.0", digest = "sha256:31a83b9019bd48afd0910efd0cc4a5b6a19681d962346a2f11727a5559ac7ec8" }
+uv = { path = ".mise/locks/pipx-semgrep/1.188.0", digest = "sha256:31a83b9019bd48afd0910efd0cc4a5b6a19681d962346a2f11727a5559ac7ec8" }
 
 [[tools."pipx:sqlfluff"]]
 version = "4.6.0"
 backend = "pipx:sqlfluff"
 specifiers = ["4.6.0"]
-uv = { path = "locks/pipx-sqlfluff/4.6.0", digest = "sha256:3b37027b4d85d290f19de1e36501f60de2a2c33855597bf82a7c43e95cfddb14" }
+uv = { path = ".mise/locks/pipx-sqlfluff/4.6.0", digest = "sha256:3b37027b4d85d290f19de1e36501f60de2a2c33855597bf82a7c43e95cfddb14" }
 
 [[tools.pkl]]
 version = "0.33.1"
@@ -1135,7 +1135,7 @@ provenance = "github-attestations"
 
 [[tools.prettier]]
 version = "3.10.2"
-aube = { path = "locks/prettier/3.10.2", digest = "sha256:209c0e8400414cc9892572f8300eacebc8f0fb37c406e8e664dc523dc6c240b4" }
+aube = { path = ".mise/locks/prettier/3.10.2", digest = "sha256:209c0e8400414cc9892572f8300eacebc8f0fb37c406e8e664dc523dc6c240b4" }
 backend = "npm:prettier"
 specifiers = ["3.10.2"]
 

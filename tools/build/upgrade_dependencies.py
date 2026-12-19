@@ -35,9 +35,9 @@ SOURCE_TITLES = {
     "actions": "GitHub Actions",
 }
 SKIPS_FILE = Path("tools/build/dependency-skips.toml")
-# mise finds its config and lock in .config/mise of the repository root
-MISE_CONFIG = ".config/mise/config.toml"
-MISE_LOCK = ".config/mise/mise.lock"
+# mise finds its config and lock in the repository root
+MISE_CONFIG = "mise.toml"
+MISE_LOCK = "mise.lock"
 # the pnpm project (package.json, its lock and pnpm-workspace.yaml) is in viewer/, beside its scripts
 NPM_DIR = "viewer"
 NPM_MANIFEST = f"{NPM_DIR}/package.json"
@@ -401,7 +401,7 @@ def discover():
                 v = v.removeprefix("v")
             if not RELEASE.fullmatch(v) or numbers(v) <= numbers(current):
                 continue
-            # @types/node tracks Node's major in .config/mise/config.toml: behind catches up, never above.
+            # @types/node tracks Node's major in mise.toml: behind catches up, never above.
             if (
                 ecosystem == "npm"
                 and name == "@types/node"

@@ -232,13 +232,13 @@ def verify_patch(patch, changes, warnings=None):
     for name in changed:
         path = Path(name)
         nested_lock = (
-            len(path.parts) == 6
-            and path.parts[:3] == (".config", "mise", "locks")
+            len(path.parts) == 5
+            and path.parts[:2] == (".mise", "locks")
             and path.name in {"aube-lock.yaml", "package.json", "pyproject.toml", "uv.lock"}
             and any(
-                path.parts[3] == tool.replace(":", "-")
-                and path.parts[4].split("~")[0] in versions
-                and re.fullmatch(r"[0-9.]+(?:~[a-f0-9]+)?", path.parts[4])
+                path.parts[2] == tool.replace(":", "-")
+                and path.parts[3].split("~")[0] in versions
+                and re.fullmatch(r"[0-9.]+(?:~[a-f0-9]+)?", path.parts[3])
                 for tool, versions in mise.items()
             )
         )
