@@ -65,13 +65,14 @@ class AttributionService implements Attributions {
     var outline = laterOutlined.outline();
     var laterTags = TextTags.of(laterOutlined);
     var amended = act.amended(from, to, TextTags.of(earlierOutlined), laterTags, language);
-    var anyTables = comparison.get().differences().stream().anyMatch(d -> !d.tables().isEmpty());
+    var anyTables =
+        comparison.orElseThrow().differences().stream().anyMatch(d -> !d.tables().isEmpty());
     var tableSteps =
         anyTables
             ? comparisons.tableSteps(versions.timeline(), preparation.texts(), from, to)
             : List.<WhoMadeAChange.StepTables>of();
     var found = new ArrayList<Attributed>();
-    for (var difference : comparison.get().differences()) {
+    for (var difference : comparison.orElseThrow().differences()) {
       found.add(
           Attributed.of(
               act,
@@ -104,7 +105,7 @@ class AttributionService implements Attributions {
       each.add(prospective == null ? placed : placed.notApplying(prospective));
     }
     return Optional.of(
-        new Compared(comparison.get(), later.text(), before, outline, amended, each));
+        new Compared(comparison.orElseThrow(), later.text(), before, outline, amended, each));
   }
 
   /** Returns the outline and the tags of a text that is not stored: none. */

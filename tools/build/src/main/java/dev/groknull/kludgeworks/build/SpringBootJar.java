@@ -33,7 +33,7 @@ public final class SpringBootJar {
 
   public static void main(String[] args) throws IOException {
     var arguments = expand(args);
-    var out = new File(arguments.get(0));
+    var out = new File(arguments.getFirst());
     var repackager = new Repackager(new File(arguments.get(2)));
     repackager.setMainClass(arguments.get(1));
     repackager.setBackupSource(false); // the application's jar is Bazel's, read-only

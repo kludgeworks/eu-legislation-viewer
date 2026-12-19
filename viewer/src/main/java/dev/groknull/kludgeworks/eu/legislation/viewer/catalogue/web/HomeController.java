@@ -98,18 +98,18 @@ class HomeController {
     var started = System.nanoTime();
     var act = named.searched(words, kind);
     if (act.isPresent()) {
-      return show(act.get(), words, frame);
+      return show(act.orElseThrow(), words, frame);
     }
     var query = Searches.Query.of(words, kind, (page - 1) * PAGE, PAGE);
     if (query.isEmpty()) {
       LOG.info("Searched for “{}”: no words to search by", typed(words));
       return page(frame, HomePage.noWords(words));
     }
-    var found = search.matching(query.get());
+    var found = search.matching(query.orElseThrow());
     LOG.info(
         "Searched for “{}” by title words {} ({}, page {}): {} acts{}, in {} ms",
         typed(words),
-        query.get().words(),
+        query.orElseThrow().words(),
         kind.code(),
         page,
         found.acts().size(),

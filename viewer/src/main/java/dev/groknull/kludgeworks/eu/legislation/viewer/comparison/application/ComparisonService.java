@@ -120,7 +120,7 @@ class ComparisonService implements Comparisons {
   @Override
   public List<WhoMadeAChange.StepTables> tableSteps(
       Timeline timeline, Map<Version, Text> texts, Version from, Version to) {
-    if (timeline.predecessor(to).filter(from::equals).isPresent()) {
+    if (timeline.predecessor(to).equals(Optional.of(from))) {
       return List.of();
     }
     var steps = new ArrayList<WhoMadeAChange.StepTables>();
@@ -210,7 +210,7 @@ class ComparisonService implements Comparisons {
     var comparison =
         Observation.createNotStarted("comparison.diff", observations)
             .observe(() -> {
-              var compared = Differ.differences(earlier.get(), later.get());
+              var compared = Differ.differences(earlier.orElseThrow(), later.orElseThrow());
               return new Comparison(
                   from, to, compared.differences(), compared.closing(), compared.withoutPreamble());
             });

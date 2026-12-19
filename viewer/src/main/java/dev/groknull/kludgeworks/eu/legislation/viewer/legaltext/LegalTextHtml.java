@@ -68,7 +68,7 @@ class LegalTextHtml {
     if (read.isEmpty()) {
       return Optional.empty();
     }
-    var occurrences = read.get().occurrences(first, last);
+    var occurrences = read.orElseThrow().occurrences(first, last);
     var rendered = LegalTextApi.legalHtml(occurrences, legalImages.of(text), false);
     LOG.debug(
         "Rendered occurrences of text {} from one eId to another, not cached: {} occurrences, {} KB"

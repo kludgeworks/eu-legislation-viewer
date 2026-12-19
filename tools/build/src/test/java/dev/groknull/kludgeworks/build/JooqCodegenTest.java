@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.build;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.URI;
@@ -36,7 +37,8 @@ class JooqCodegenTest {
     try (var sources = FileSystems.newFileSystem(URI.create("jar:" + jar.toUri()), Map.of())) {
       var tables = sources.getPath("act/jooq/tables");
       assertThat(tables.resolve("Draft.java")).doesNotExist();
-      assertThat(Files.readString(tables.resolve("Act.java")))
+      assertThat(tables.resolve("Act.java"))
+          .content(UTF_8)
           .contains("DSL.name(\"celex\")")
           .doesNotContain("DSL.name(\"title\")");
     }
@@ -70,7 +72,8 @@ class JooqCodegenTest {
       var tables = sources.getPath("child/jooq/tables");
       assertThat(tables.resolve("FlywaySchemaHistoryShared.java")).doesNotExist();
       assertThat(tables.resolve("FlywaySchemaHistoryChild.java")).doesNotExist();
-      assertThat(Files.readString(tables.resolve("ActNote.java")))
+      assertThat(tables.resolve("ActNote.java"))
+          .content(UTF_8)
           .contains("java.time.Instant")
           .contains("OffsetDateTime::toInstant");
     }

@@ -81,7 +81,7 @@ class LookupService implements Lookups {
                 failure);
             lookups.invalidate(key);
           } else if (act.isPresent()) {
-            LOG.info("Looked up {}: {}, in {} ms", name, act.get().id().celex(), millis);
+            LOG.info("Looked up {}: {}, in {} ms", name, act.orElseThrow().id().celex(), millis);
             lookups.invalidate(key);
           } else {
             LOG.info("Looked up {}: no act has it, in {} ms", name, millis);

@@ -97,7 +97,7 @@ class RulesAppliedTest {
 
     RulesApplied.write(file, applied);
 
-    assertThat(RulesApplied.read(file)).isEqualTo(applied);
+    assertThat(RulesApplied.read(file)).containsExactlyElementsOf(applied);
     assertThat(applied.get(1).method()).isEqualTo("Attribution.Step.of");
     assertThat(applied.get(1).rule()).isEqualTo("THE_CHANGES_OF_ONE_ACT/one-act-is-one-step");
     assertThat(applied.get(1).source())

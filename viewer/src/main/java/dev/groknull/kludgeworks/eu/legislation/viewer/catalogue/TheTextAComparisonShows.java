@@ -82,7 +82,7 @@ public final class TheTextAComparisonShows {
     return changed.entrySet().stream()
         .filter(
             each -> Amended.in(occurrence, each.getKey()) || Amended.in(each.getKey(), occurrence))
-        .map(Map.Entry::getValue)
-        .findFirst();
+        .findFirst()
+        .map(Map.Entry::getValue);
   }
 }

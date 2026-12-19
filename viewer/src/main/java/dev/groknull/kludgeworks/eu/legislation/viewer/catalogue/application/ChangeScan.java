@@ -86,7 +86,7 @@ class ChangeScan {
       LOG.debug("Another instance scans Cellar for changes");
       return List.of();
     }
-    var since = claim.get().watermark().minus(properties.overlap());
+    var since = claim.orElseThrow().watermark().minus(properties.overlap());
     var start = System.nanoTime();
     List<CellarChange> changes;
     try {
@@ -102,7 +102,7 @@ class ChangeScan {
     var celexes = new HashSet<String>();
     changes.forEach(change -> celexes.addAll(change.celexes()));
     var touched = CellarChange.byHeldAct(changes, acts.held(celexes));
-    var watermark = latest(changes, claim.get().watermark());
+    var watermark = latest(changes, claim.orElseThrow().watermark());
     var now = clock.instant();
     var read =
         Objects.requireNonNull(
@@ -115,7 +115,7 @@ class ChangeScan {
                               .getOrDefault(each.getKey(), WaitingRefresh.none(each.getKey()))
                               .seen(each.getValue(), now, properties.debounce()))
                       .toList());
-              if (!store.advance(claim.get(), watermark)) {
+              if (!store.advance(claim.orElseThrow(), watermark)) {
                 LOG.warn("Another instance took over the scan of Cellar: this scan is undone");
                 status.setRollbackOnly();
                 return List.<ActIdentifier>of();

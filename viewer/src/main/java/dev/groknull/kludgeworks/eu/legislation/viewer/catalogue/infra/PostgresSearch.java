@@ -114,7 +114,7 @@ class PostgresSearch implements Searches {
     return Optional.of(
         Objects.requireNonNull(
             Observation.createNotStarted("catalogue.search.identify", observations)
-                .observe(() -> numbered(citation.get()))));
+                .observe(() -> numbered(citation.orElseThrow()))));
   }
 
   private List<Match> numbered(Citation citation) {

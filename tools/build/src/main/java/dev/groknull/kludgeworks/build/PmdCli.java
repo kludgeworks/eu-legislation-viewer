@@ -82,7 +82,7 @@ public final class PmdCli {
     if (!Files.exists(fileList)) {
       throw new IllegalArgumentException("Missing --file-list file: " + fileList);
     }
-    var content = Files.readString(fileList, StandardCharsets.UTF_8);
+    var content = Files.readString(fileList);
     var resolvedPaths = new ArrayList<String>();
     for (var token : content.split("[\\r\\n,]+", -1)) {
       if (token.isBlank()) {

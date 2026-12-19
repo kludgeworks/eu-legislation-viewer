@@ -179,7 +179,8 @@ public class ComparedTextService implements ComparedTexts {
     if (comparison.isEmpty()) {
       return Optional.empty();
     }
-    var found = TheChangesOfOneAct.differencesAtAPlace(comparison.get().differences(), eIds);
+    var found =
+        TheChangesOfOneAct.differencesAtAPlace(comparison.orElseThrow().differences(), eIds);
     var only = ends.only();
     if (!found.isEmpty() || only == null) {
       return Optional.of(new AtAPlace(found, null));

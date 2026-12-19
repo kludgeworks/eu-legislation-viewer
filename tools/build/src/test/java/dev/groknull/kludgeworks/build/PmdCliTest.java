@@ -36,7 +36,7 @@ class PmdCliTest {
             List.of(workspace));
 
     assertThat(rewrittenArgs).hasSize(5);
-    assertThat(rewrittenArgs.get(0)).isEqualTo("check");
+    assertThat(rewrittenArgs.getFirst()).isEqualTo("check");
     assertThat(rewrittenArgs.get(1)).isEqualTo("--file-list");
     assertThat(rewrittenArgs.get(3)).isEqualTo("-f");
     assertThat(rewrittenArgs.get(4)).isEqualTo("text");
@@ -140,7 +140,7 @@ class PmdCliTest {
     var runfilesMarker = symlinkRelative(temp.resolve("runfiles"), "a/b/c/d/pmd.xml", marker);
 
     assertThat(PmdCli.findWorkspaceRoot(List.of(temp.resolve("missing"), runfilesMarker)))
-        .contains(workspace.toRealPath());
+        .hasValue(workspace.toRealPath());
   }
 
   @Test

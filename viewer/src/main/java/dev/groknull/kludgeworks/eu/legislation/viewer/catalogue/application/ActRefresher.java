@@ -91,9 +91,14 @@ class ActRefresher {
     }
     var now = clock.instant();
     var refresh =
-        Refresh.of(stored.get(), store.missing(changed.act()), read.get(), now, withdrawnAfter);
+        Refresh.of(
+            stored.orElseThrow(),
+            store.missing(changed.act()),
+            read.orElseThrow(),
+            now,
+            withdrawnAfter);
     transactions.executeWithoutResult(status -> {
-      store.update(read.get(), refresh.missing());
+      store.update(read.orElseThrow(), refresh.missing());
       refresh.withdrawn().forEach(celex -> store.withdraw(changed.act(), celex));
       var recheckAt = refresh.recheckAt();
       if (recheckAt != null) {
@@ -108,7 +113,7 @@ class ActRefresher {
     LOG.info(
         "Read {} from Cellar again: {} version(s), {} missing, events {}, in {} ms",
         changed.act(),
-        read.get().timeline().versions().size(),
+        read.orElseThrow().timeline().versions().size(),
         refresh.missing().size(),
         refresh.events(),
         Duration.ofNanos(System.nanoTime() - start).toMillis());

@@ -264,7 +264,7 @@ public final class RulesWiki {
                         + "\" has no name (name · title, the name in kebab case)");
                 return;
               }
-              var id = title.get().group(1);
+              var id = title.orElseThrow().group(1);
               var before =
                   seen.putIfAbsent(RulesApplied.key(RulesApplied.group(document), id), uri);
               if (before != null) {
@@ -571,9 +571,9 @@ public final class RulesWiki {
         names.stream()
             .map(ISSUE::matcher)
             .filter(Matcher::matches)
+            .findFirst()
             .map(matched -> matched.group(1))
-            .map(number -> "[" + number + "](" + NOTION + number + ")")
-            .findFirst();
+            .map(number -> "[" + number + "](" + NOTION + number + ")");
     if (names.contains(KNOWN_BUG)) {
       md.append("> ⚠ **Known bug.** This example shows a bug that is filed")
           .append(issue.map(link -> ": " + link).orElse(""))
@@ -598,7 +598,7 @@ public final class RulesWiki {
       }
       md.append('\n');
       if (i == 0) {
-        md.append("  |").append(" --- |".repeat(rows.get(i).getCells().size())).append('\n');
+        md.append("  |").repeat(" --- |", rows.get(i).getCells().size()).append('\n');
       }
     }
     md.append('\n');

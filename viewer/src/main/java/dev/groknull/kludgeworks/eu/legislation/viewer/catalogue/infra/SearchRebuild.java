@@ -34,6 +34,7 @@ import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -217,7 +218,7 @@ class SearchRebuild {
 
   /** Returns the last time at or before {@code now} from which a build is due. */
   static Instant lastDue(Instant now) {
-    var today = now.atOffset(ZoneOffset.UTC).toLocalDate();
+    var today = LocalDate.ofInstant(now, ZoneOffset.UTC);
     var due = today.atTime(DUE).toInstant(ZoneOffset.UTC);
     return due.isAfter(now) ? due.minus(Duration.ofDays(1)) : due;
   }

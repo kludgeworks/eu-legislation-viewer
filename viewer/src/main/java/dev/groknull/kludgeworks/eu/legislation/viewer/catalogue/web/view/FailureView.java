@@ -108,7 +108,7 @@ public record FailureView(
       instead.add(
           Action.button(
               Message.of("failure.action.compareEitherSide"),
-              Links.compare(eli, earlier.get(), later.get(), language)));
+              Links.compare(eli, earlier.orElseThrow(), later.orElseThrow(), language)));
     }
     return of(act, failed, text.failure(), trace(failed, text, language), language, self, instead);
   }

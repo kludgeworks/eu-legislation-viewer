@@ -246,7 +246,7 @@ public record Attribution(
     for (var each : byTags.keySet()) {
       var text = Optional.ofNullable(parts.get(each)).or(() -> firstWith.apply(each));
       if (text.isPresent()) {
-        firstText.put(each, text.get());
+        firstText.put(each, text.orElseThrow());
       } else {
         firstText.remove(each);
       }

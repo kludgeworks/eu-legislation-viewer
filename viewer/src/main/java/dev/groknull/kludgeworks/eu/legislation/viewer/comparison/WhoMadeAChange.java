@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -117,7 +118,7 @@ public final class WhoMadeAChange {
       Map<ActIdentifier, Modification> byCellar,
       Map<ActIdentifier, Version> textOf) {
     var tagged = new LinkedHashSet<Version>();
-    byTags.keySet().stream().map(textOf::get).filter(text -> text != null).forEach(tagged::add);
+    byTags.keySet().stream().map(textOf::get).filter(Objects::nonNull).forEach(tagged::add);
     var named = new LinkedHashMap<>(byTags);
     byCellar.forEach((act, modification) -> {
       var text = textOf.get(act);
@@ -213,7 +214,7 @@ public final class WhoMadeAChange {
       return found;
     }
     // The comparison itself is the only pair: each of its changes appears in the later text.
-    if (timeline.predecessor(to).filter(from::equals).isPresent()) {
+    if (timeline.predecessor(to).equals(Optional.of(from))) {
       changes.forEach(change -> found.put(change, to));
       return found;
     }
@@ -520,8 +521,8 @@ public final class WhoMadeAChange {
       return true;
     }
     var removed = removalsFirstIncluded.stream().min(Comparator.naturalOrder());
-    return (removed.isEmpty() || !firstIncluded.isAfter(removed.get()))
-        && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.get()));
+    return (removed.isEmpty() || !firstIncluded.isAfter(removed.orElseThrow()))
+        && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.orElseThrow()));
   }
 
   /**

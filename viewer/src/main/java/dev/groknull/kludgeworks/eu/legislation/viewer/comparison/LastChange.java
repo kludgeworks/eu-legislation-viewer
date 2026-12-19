@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
+import static java.util.Comparator.naturalOrder;
+
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
@@ -56,7 +58,7 @@ public sealed interface LastChange {
           .filter(version -> !version.date().isAfter(to.date()))
           .filter(version -> included.includes(version, each))
           .map(Version::date)
-          .min(LocalDate::compareTo)
+          .min(naturalOrder())
           .ifPresent(day -> firstIncluded.put(each, day));
     }
     return Neighbours.lastChangeOfANeighbour(tags, firstIncluded)

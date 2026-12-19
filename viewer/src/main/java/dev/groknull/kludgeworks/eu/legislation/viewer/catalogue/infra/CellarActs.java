@@ -384,7 +384,7 @@ class CellarActs implements ActSource {
         type,
         titles,
         dateOfDocument,
-        row.find("inForce").map(CellarActs::isTrue).orElse(false),
+        row.find("inForce").filter(CellarActs::isTrue).isPresent(),
         endOfValidity.orElse(null),
         distinct(work, "repealedBy").stream().map(ActIdentifier::new).toList(),
         timeline,
@@ -419,7 +419,7 @@ class CellarActs implements ActSource {
         leftUnchanged.merge(new AmbiguousDay(amendment.act(), from), 1, Integer::sum);
         reconciled.add(amendment);
       } else {
-        reconciled.add(amendment.withFrom(corrected.get()));
+        reconciled.add(amendment.withFrom(corrected.orElseThrow()));
       }
     }
     leftUnchanged.forEach((ambiguous, count) ->
@@ -511,7 +511,7 @@ class CellarActs implements ActSource {
       formex
           .computeIfAbsent(row.get("version"), each -> new EnumMap<>(Language.class))
           .put(
-              language.get(),
+              language.orElseThrow(),
               new Version.Formex(
                   fixity(row.find("fixities").orElse("")),
                   OffsetDateTime.parse(row.get("formexModified")).toInstant()));

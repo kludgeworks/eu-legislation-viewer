@@ -65,7 +65,7 @@ final class VersionMessages {
       if (before.isPresent()) {
         return Message.of("text.made.same")
             .with("language", Locale.forLanguageTag(language.iso()))
-            .with(DAY, before.get().date());
+            .with(DAY, before.orElseThrow().date());
       }
     }
     var acts = changing.stream().filter(each -> !each.corrigendum()).toList();
@@ -195,7 +195,7 @@ final class VersionMessages {
     var applies = act.dates().appliesLater(version);
     if (applies.isPresent()) {
       // The act as published was in force before it applied.
-      var from = applies.get();
+      var from = applies.orElseThrow();
       parts.add(
           Message.of("text.inForceFrom").with("position", position).with(DAY, version.date()));
       parts.add(
@@ -246,7 +246,9 @@ final class VersionMessages {
     }
     var full = act.dates().inFullAfter(from);
     if (full.isPresent()) {
-      return Message.of("text.applies.inPart.full").with(FROM, from).with("full", full.get());
+      return Message.of("text.applies.inPart.full")
+          .with(FROM, from)
+          .with("full", full.orElseThrow());
     }
     var provisions = act.dates().unknownDays().stream().map(ActDate.Provision::cited).toList();
     return provisions.isEmpty()
@@ -264,14 +266,13 @@ final class VersionMessages {
       Act act, Version version, LocalDate today, Language language) {
     var timeline = act.timeline().in(language);
     var current = timeline.flatMap(t -> t.applicableOn(today));
-    if (current.filter(version::equals).isPresent()) {
+    if (current.equals(Optional.of(version))) {
       return Optional.of(Message.of("text.label.current"));
     }
     if (version.date().isAfter(today)
         && current
             .flatMap(c -> timeline.flatMap(t -> t.successor(c)))
-            .filter(version::equals)
-            .isPresent()) {
+            .equals(Optional.of(version))) {
       return Optional.of(Message.of("text.label.next"));
     }
     return Optional.empty();

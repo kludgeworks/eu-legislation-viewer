@@ -67,7 +67,7 @@ class ImageController {
     if (request.getHeader(HttpHeaders.IF_NONE_MATCH) != null) {
       var knownDigest = images.sourceDigest(id, file);
       if (knownDigest.isPresent()) {
-        var etag = etag(recipe, knownDigest.get());
+        var etag = etag(recipe, knownDigest.orElseThrow());
         if (Release.notModified(request, response, cacheControl, etag)) {
           return ResponseEntity.status(HttpStatus.NOT_MODIFIED).build();
         }
@@ -78,7 +78,7 @@ class ImageController {
       if (rendition.isEmpty()) {
         return notCached(HttpStatus.NOT_FOUND, response);
       }
-      var rendered = rendition.get();
+      var rendered = rendition.orElseThrow();
       var etag = etag(rendered.recipe(), rendered.sourceSha256());
       return ResponseEntity.ok()
           .contentType(IMAGE_WEBP)

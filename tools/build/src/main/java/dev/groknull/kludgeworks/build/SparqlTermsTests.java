@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.stream.Stream;
@@ -32,7 +31,7 @@ public class SparqlTermsTests {
                 () ->
                     assertEquals(
                         List.of(),
-                        terms.problems(Files.readString(query, StandardCharsets.UTF_8)),
+                        terms.problems(Files.readString(query)),
                         query + ": terms the ontologies don't declare, or deprecate")));
   }
 }

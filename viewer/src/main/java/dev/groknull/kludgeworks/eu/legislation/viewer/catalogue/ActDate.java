@@ -79,7 +79,7 @@ public record ActDate(
 
     /** Returns whichever of {@code first} and {@code second} is less certain. */
     public static Source lessCertain(Source first, Source second) {
-      return first.ordinal() >= second.ordinal() ? first : second;
+      return first.compareTo(second) >= 0 ? first : second;
     }
 
     /** Returns the least certain source among {@code dates} that fall on {@code day}. */

@@ -121,7 +121,7 @@ public record Act(
         Pattern.compile(
                 "Regulation\\s+\\(([^)]+)\\)\\s+No\\s+" + Pattern.quote(plain) + "\\b",
                 Pattern.UNICODE_CHARACTER_CLASS)
-            .matcher(title.get());
+            .matcher(title.orElseThrow());
     if (regulation.find()) {
       return "Reg. (" + regulation.group(1) + ") " + plain;
     }
@@ -131,7 +131,7 @@ public record Act(
                     + Pattern.quote(plain)
                     + "/([A-Za-z]+(?:,\\s?[A-Za-z]+)?)",
                 Pattern.UNICODE_CHARACTER_CLASS)
-            .matcher(title.get());
+            .matcher(title.orElseThrow());
     if (other.find()) {
       return (other.group(1).equals("Directive") ? "Dir. " : "Dec. ")
           + plain
@@ -237,10 +237,10 @@ public record Act(
       if (counts.isEmpty()) {
         continue;
       }
-      if (counts.get().isEmpty()) {
+      if (counts.orElseThrow().isEmpty()) {
         unplaced++;
       }
-      for (var eId : counts.get()) {
+      for (var eId : counts.orElseThrow()) {
         byOccurrence.computeIfAbsent(eId, occurrence -> new ArrayList<>()).add(amendment);
       }
     }

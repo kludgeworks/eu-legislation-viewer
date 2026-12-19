@@ -121,8 +121,8 @@ public record OutlineView(List<Branch> entries) {
   private static String num(Element occurrence) {
     return occurrence.children().stream()
         .filter(child -> child.name().equals("num"))
-        .map(Wording::of)
         .findFirst()
+        .map(Wording::of)
         .orElse("");
   }
 

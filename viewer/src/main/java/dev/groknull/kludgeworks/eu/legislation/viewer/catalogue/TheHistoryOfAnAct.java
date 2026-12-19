@@ -150,7 +150,7 @@ public final class TheHistoryOfAnAct {
       Map<ActIdentifier, Publication> publications,
       Language language) {
     return named.stream()
-        .filter(each -> each.corrected().filter(corrected::equals).isPresent())
+        .filter(each -> each.corrected().equals(Optional.of(corrected)))
         .filter(each -> inLanguage(amendments, each, language))
         .filter(each ->
             Optional.ofNullable(publications.get(each))

@@ -102,7 +102,7 @@ class ImageService implements Images {
     if (source.isEmpty()) {
       return Optional.empty();
     }
-    var foundSource = source.get();
+    var foundSource = source.orElseThrow();
     if (foundSource.goneReason() != null) {
       throw new ImageGoneException(foundSource.goneReason());
     }
@@ -164,7 +164,7 @@ class ImageService implements Images {
   private Rendition loadAndRender(ImageSource source, Variant variant, String recipe) {
     var rechecked = cached(source, variant, recipe);
     if (rechecked.isPresent()) {
-      return rechecked.get();
+      return rechecked.orElseThrow();
     }
     var started = System.nanoTime();
     var deadlineNanos = started + properties.waitTimeout().toNanos();
@@ -189,7 +189,7 @@ class ImageService implements Images {
             store.touchRenditionIfStale(
                 sha256, variant, recipe, properties.cache().touchInterval());
           });
-          return existing.get();
+          return existing.orElseThrow();
         }
         var rendered = renderWithPermit(tiff, variant, deadlineNanos);
         transactions.executeWithoutResult(status -> {

@@ -119,8 +119,8 @@ final class LegalText {
   private static String prefix(String uri) {
     return NAMESPACES.entrySet().stream()
         .filter(e -> e.getValue().equals(uri))
-        .map(Map.Entry::getKey)
         .findFirst()
+        .map(Map.Entry::getKey)
         .orElseThrow(
             () -> new IllegalArgumentException("A namespace legal-text doesn't use: " + uri));
   }
