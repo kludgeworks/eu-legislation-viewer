@@ -599,3 +599,39 @@ else:
     raise AssertionError("Tampered pmd_maven_install.json passed verification")
 PY
 }
+
+@test "verifier rejects any change to the multitool lock" {
+	VERIFY="$project/tools/build" python3 -B - <<'PY'
+import os, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, os.environ["VERIFY"])
+import verify_dependency_patch as publisher
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+repo = Path(os.environ["BATS_TEST_TMPDIR"]) / "repo"
+repo.mkdir()
+os.chdir(repo)
+git("init", "-q", "-b", "main")
+git("config", "user.email", "tests@example.invalid")
+git("config", "user.name", "Task tests")
+lock = repo / "tools/build/multitool.lock.json"
+lock.parent.mkdir(parents=True)
+lock.write_text('{"tbls": {"sha256": "old"}}\n')
+git("add", ".")
+git("commit", "-qm", "fixture")
+lock.write_text('{"tbls": {"sha256": "tampered"}}\n')
+git("add", "-A")
+patch = Path(os.environ["BATS_TEST_TMPDIR"]) / "multitool.patch"
+patch.write_bytes(git("diff", "--cached", "--binary"))
+git("reset", "--hard", "-q", "HEAD")
+try:
+    publisher.verify_patch(patch, [])
+except ValueError as exc:
+    assert "Unplanned change to tools/build/multitool.lock.json" in str(exc), str(exc)
+else:
+    raise AssertionError("Patch that changes the multitool lock passed verification")
+PY
+}

@@ -17,6 +17,7 @@ HK_MISE = 1
 _.path = ["{{config_root}}/viewer/node_modules/.bin"]
 LICENSE_TYPE = "mit"
 # the rules of semgrep: ours (tools/semgrep/rules.yaml) and the registry packs, for hk and the shell
+# semgrep splits this value at spaces, so the path of the checkout must not contain whitespace
 SEMGREP_RULES = "{{config_root}}/tools/semgrep p/java p/owasp-top-ten p/security-audit p/secrets p/python"
 LICENSE_HOLDER = "The Project Contributors"
 

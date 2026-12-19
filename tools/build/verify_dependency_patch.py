@@ -94,6 +94,8 @@ def verify_maven_lock(before, after):
 
 # rules_jvm_external writes the Maven locks that MODULE.bazel names in lock_file
 MAVEN_LOCKS = {"tools/build/maven_install.json", "tools/build/pmd_maven_install.json"}
+# rules_multitool pins tbls here. No dependency plan updates it, so each change is unplanned.
+MULTITOOL_LOCK = "tools/build/multitool.lock.json"
 ALLOWED_PNPM_SECTIONS = {"lockfileVersion", "settings", "importers", "packages", "snapshots"}
 REGISTRY_RESOLUTION = re.compile(r"resolution: \{integrity: sha(?:256|512)-[A-Za-z0-9+/=]+\}")
 
@@ -230,6 +232,8 @@ def verify_patch(patch, changes, warnings=None):
     if npm and NPM_LOCK not in changed:
         raise ValueError("Patch omits the planned pnpm lock update")
     for name in changed:
+        if name == MULTITOOL_LOCK:
+            raise ValueError(f"Unplanned change to {name}")
         path = Path(name)
         nested_lock = (
             len(path.parts) == 5
