@@ -4,14 +4,14 @@ load("//tools/bzl/rules:db.bzl", "expand_contract_test", "schema_docs", "schema_
 # Every table described (COMMENT ON) and in its module's viewpoint.
 schema_lint_test(
     name = "schema",
-    config = "//:.tbls.yml",
+    config = ":tbls.yml",
     migrations = ["//viewer/src/main/resources:migrations"],
 )
 
 # The schema's documentation and Mermaid diagrams, written into docs/database (mise run db:diagram).
 schema_docs(
     name = "diagram",
-    config = "//:.tbls.yml",
+    config = ":tbls.yml",
     migrations = ["//viewer/src/main/resources:migrations"],
 )
 

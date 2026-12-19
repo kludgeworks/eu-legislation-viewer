@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/theoremlp/rules_multitool/main/lockfile.schema.json",
+  "tbls": {
+    "binaries": [
+      {
+        "kind": "archive",
+        "url": "https://github.com/k1LoW/tbls/releases/download/v1.96.1/tbls_v1.96.1_darwin_amd64.zip",
+        "file": "tbls",
+        "sha256": "c744731de4f96517acac234d65175eb9084968abd1a77268d75007b0443a4241",
+        "os": "macos",
+        "cpu": "x86_64"
+      },
+      {
+        "kind": "archive",
+        "url": "https://github.com/k1LoW/tbls/releases/download/v1.96.1/tbls_v1.96.1_darwin_arm64.zip",
+        "file": "tbls",
+        "sha256": "99d1d53b02e06635d4d94e2823fecc78b3249e996b1785a199ba1868f9f28a8f",
+        "os": "macos",
+        "cpu": "arm64"
+      },
+      {
+        "kind": "archive",
+        "url": "https://github.com/k1LoW/tbls/releases/download/v1.96.1/tbls_v1.96.1_linux_amd64.tar.gz",
+        "file": "tbls",
+        "sha256": "18285eef0ba7d917214e8bd7dd6a22afe5fea021eed52e7149100a3d10a2af95",
+        "os": "linux",
+        "cpu": "x86_64"
+      },
+      {
+        "kind": "archive",
+        "url": "https://github.com/k1LoW/tbls/releases/download/v1.96.1/tbls_v1.96.1_linux_arm64.tar.gz",
+        "file": "tbls",
+        "sha256": "f5da6e28b787ca934326870f7b69812c76e097d35a8ae612533108060f76850a",
+        "os": "linux",
+        "cpu": "arm64"
+      }
+    ]
+  }
+}
