@@ -61,9 +61,9 @@ mise run app:dev      # the viewer, with Postgres in Docker
 mise run test         # every test
 ```
 
-`mise tasks` lists the rest; each has `--help`.
+`mise tasks` lists the rest; each has `--help`. Without mise installed, `./bin/mise install` downloads the pinned mise and runs it.
 
-Fixing Error Prone findings: the build reports them but cannot apply their fixes, so `mise run fix:errorprone [--check NAME]... [--refaster] [PATH]...` applies them in the working tree and lists what is still open. `--list` lists the open findings and changes nothing, and `--format sarif` writes them as SARIF. Without mise installed, `./bin/mise install` downloads the pinned mise and runs it.
+Fixing Error Prone findings: the build reports them but cannot apply their fixes, so `mise run fix:errorprone [--check NAME]... [--refaster] [PATH]...` applies them in the working tree and lists what is still open. `--list` lists the open findings and changes nothing, and `--format sarif` writes them as SARIF.
 
 ## Contributing
 

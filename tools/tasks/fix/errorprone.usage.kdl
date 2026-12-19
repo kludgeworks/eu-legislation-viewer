@@ -7,7 +7,7 @@ long_about """
 
     Bazel's JavaBuilder reports Error Prone's findings but ignores its patch mode. So the build runs with the checks at WARN to collect the findings, tools/build/epfix.py runs javac again outside Bazel to apply each check's fix, and Refaster's rules are applied by Error Prone as a javac plugin in a build. Each temporary change (MODULE.bazel, tools/build/BUILD.bazel, the lock files) is undone at the end. google-java-format then formats the changed files, and the task prints their names.
 
-    The exit status is 1 while a finding is open, 0 when none is.
+    The exit status is 1 while a finding is open, 0 when none is, 2 when the build fails for another reason (a compile error, or a finding of a check that is not selected), and 130 when stopped with Ctrl-C.
     """
 
 flag "--check <name>" var=#true help="Apply the fixes of this Error Prone check. Without --check and --refaster: each check in ERROR_PRONE_CHECKS of tools/build/BUILD.bazel"
