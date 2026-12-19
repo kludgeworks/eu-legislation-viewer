@@ -25,7 +25,7 @@ path = [
   "tools/build/multitool.lock.json",
   ".config/mise/mise.lock",
   "viewer/package.json",
-  ".oxlintrc.json",
+  "viewer/.oxlintrc.json",
   "viewer/.stylelintrc.json",
   "viewer/pnpm-lock.yaml",
   "**/tsconfig.json",
