@@ -60,7 +60,11 @@ local linters = new Mapping<String, Step> {
     check = "addlicense -s=only -c \"$LICENSE_HOLDER\" -l \"$LICENSE_TYPE\" -check {{files}}"
     fix = "addlicense -s=only -c \"$LICENSE_HOLDER\" -l \"$LICENSE_TYPE\" {{files}}"
   }
-  ["reuse"] = new Step { check = "reuse lint --quiet" }
+  // vale_grammars writes git-ignored files that reuse would count as unlicensed
+  ["reuse"] = new Step {
+    depends = "vale_grammars"
+    check = "reuse lint --quiet"
+  }
   // the parser of the JDK, because mise cannot install xmllint
   ["xml"] = new Step {
     glob = xml

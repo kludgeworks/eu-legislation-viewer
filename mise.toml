@@ -7,6 +7,7 @@ min_version = "2026.11.6"
 
 [settings]
 lockfile = true
+experimental = true
 
 [task_config]
 includes = ["tools/tasks.toml", "tools/tasks"]
@@ -68,4 +69,10 @@ osv-scanner = "2.7.1"
 vale = "3.30.0"                           # the business rules' words, in ASD-STE100 English (.config/vale.ini)
 
 [hooks]
-postinstall = "hk install --mise && pnpm -C viewer install --frozen-lockfile && vale sync"
+postinstall = "hk install --mise"
+
+# viewer/node_modules for the linters, installed when a mise command finds it stale
+[deps.pnpm]
+auto = true
+dir = "viewer"
+run = "pnpm install --frozen-lockfile"
