@@ -4,6 +4,8 @@ load("@npm//:defs.bzl", "npm_link_all_packages")
 
 # The amendment viewer: a Spring Boot application, laid out as Maven lays out a Java project
 # (src/main/java, src/test/java, src/test/resources), one Bazel package per Java package.
+# Gazelle writes the srcs and deps of the Java targets from their imports: run mise run build-files
+# after you add a Java file or an import. The Kotlin view targets are kept by hand.
 
 # The npm packages of package.json, as //viewer:node_modules/<package>, for the JavaScript tests
 npm_link_all_packages(name = "node_modules")

@@ -12,6 +12,10 @@ run = "bazel build //..."
 description = "Write the srcs and deps of the Java targets in the BUILD files from the imports (Gazelle)"
 run = "bazel run //:gazelle"
 
+["lint:build-files"]
+description = "Fail when a Java BUILD file differs from what Gazelle writes; mise run build-files writes them"
+run = "bazel run //:gazelle -- -mode=diff"
+
 [test]
 description = "Run every test"
 run = "bazel test //..."
