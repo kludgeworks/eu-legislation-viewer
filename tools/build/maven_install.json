@@ -105,6 +105,7 @@
     "org.xmlunit:xmlunit-assertj3": -355876019,
     "repositories": -899754602,
     "tech.picnic.error-prone-support:error-prone-contrib": 1934728221,
+    "tech.picnic.error-prone-support:refaster-runner": -1200981209,
     "tools.jackson.core:jackson-databind": 1626308344
   },
   "__RESOLVED_ARTIFACTS_HASH": {
@@ -404,6 +405,7 @@
     "redis.clients.authentication:redis-authx-core": 711753116,
     "tech.picnic.error-prone-support:error-prone-contrib": 618715265,
     "tech.picnic.error-prone-support:error-prone-utils": -1035496961,
+    "tech.picnic.error-prone-support:refaster-runner": -149014221,
     "tech.picnic.error-prone-support:refaster-support": -1353830760,
     "tools.jackson.core:jackson-core": -2112091795,
     "tools.jackson.core:jackson-databind": -521137759,
@@ -2255,6 +2257,12 @@
       },
       "version": "0.30.0"
     },
+    "tech.picnic.error-prone-support:refaster-runner": {
+      "shasums": {
+        "jar": "28614a8a9769f5b7d5c97e7a302fdc6ac05669a3c80b4b24eadb8b305b45cc84"
+      },
+      "version": "0.30.0"
+    },
     "tech.picnic.error-prone-support:refaster-support": {
       "shasums": {
         "jar": "7619423a2326ba8b40ab9b38f1c353c520456e6fef27d334b907a4cf15748185"
@@ -3380,6 +3388,9 @@
     ],
     "tech.picnic.error-prone-support:error-prone-contrib": [
       "tech.picnic.error-prone-support:error-prone-utils",
+      "tech.picnic.error-prone-support:refaster-support"
+    ],
+    "tech.picnic.error-prone-support:refaster-runner": [
       "tech.picnic.error-prone-support:refaster-support"
     ],
     "tech.picnic.error-prone-support:refaster-support": [
@@ -7458,6 +7469,9 @@
     "tech.picnic.error-prone-support:error-prone-utils": [
       "tech.picnic.errorprone.utils"
     ],
+    "tech.picnic.error-prone-support:refaster-runner": [
+      "tech.picnic.errorprone.refaster.runner"
+    ],
     "tech.picnic.error-prone-support:refaster-support": [
       "tech.picnic.errorprone.refaster",
       "tech.picnic.errorprone.refaster.annotation",
@@ -7820,6 +7834,7 @@
       "redis.clients.authentication:redis-authx-core",
       "tech.picnic.error-prone-support:error-prone-contrib",
       "tech.picnic.error-prone-support:error-prone-utils",
+      "tech.picnic.error-prone-support:refaster-runner",
       "tech.picnic.error-prone-support:refaster-support",
       "tools.jackson.core:jackson-core",
       "tools.jackson.core:jackson-databind",
@@ -8122,6 +8137,7 @@
       "redis.clients.authentication:redis-authx-core",
       "tech.picnic.error-prone-support:error-prone-contrib",
       "tech.picnic.error-prone-support:error-prone-utils",
+      "tech.picnic.error-prone-support:refaster-runner",
       "tech.picnic.error-prone-support:refaster-support",
       "tools.jackson.core:jackson-core",
       "tools.jackson.core:jackson-databind",
@@ -8424,6 +8440,7 @@
       "redis.clients.authentication:redis-authx-core",
       "tech.picnic.error-prone-support:error-prone-contrib",
       "tech.picnic.error-prone-support:error-prone-utils",
+      "tech.picnic.error-prone-support:refaster-runner",
       "tech.picnic.error-prone-support:refaster-support",
       "tools.jackson.core:jackson-core",
       "tools.jackson.core:jackson-databind",
@@ -8878,6 +8895,11 @@
         "tech.picnic.errorprone.bugpatterns.StaticImport",
         "tech.picnic.errorprone.bugpatterns.StringJoining",
         "tech.picnic.errorprone.bugpatterns.TimeZoneUsage"
+      ]
+    },
+    "tech.picnic.error-prone-support:refaster-runner": {
+      "com.google.errorprone.bugpatterns.BugChecker": [
+        "tech.picnic.errorprone.refaster.runner.Refaster"
       ]
     },
     "tools.jackson.core:jackson-core": {
