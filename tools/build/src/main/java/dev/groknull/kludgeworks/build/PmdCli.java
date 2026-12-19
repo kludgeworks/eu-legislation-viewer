@@ -84,7 +84,7 @@ public final class PmdCli {
     }
     var content = Files.readString(fileList, StandardCharsets.UTF_8);
     var resolvedPaths = new ArrayList<String>();
-    for (var token : content.split("[\\r\\n,]+")) {
+    for (var token : content.split("[\\r\\n,]+", -1)) {
       if (token.isBlank()) {
         continue;
       }

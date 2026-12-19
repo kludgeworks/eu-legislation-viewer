@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public record JournalHeader(String date, String language, String journal, String reference) {
   private static final LocalDate NICE = LocalDate.of(2003, 2, 1);
-  private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d.M.yyyy");
+  private static final DateTimeFormatter DATE =
+      DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT);
 
   /**
    * Returns the header of {@code text}, from the publication of its source. The reference has the

@@ -26,10 +26,13 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -91,7 +94,7 @@ public final class RulesWiki {
       String id, String title, String feature, String group, Rule rule, List<String> lines) {}
 
   /** Returns the name and the title of a rule, or empty if its title is not in that form. */
-  private static Optional<java.util.regex.MatchResult> title(Rule rule) {
+  private static Optional<MatchResult> title(Rule rule) {
     var named = NAMED.matcher(rule.getName());
     return named.matches() ? Optional.of(named.toMatchResult()) : Optional.empty();
   }
@@ -534,7 +537,7 @@ public final class RulesWiki {
                 ? "· not run"
                 : result == TestStepResultStatus.PASSED
                     ? "✓"
-                    : "✗ " + result.name().toLowerCase(java.util.Locale.ROOT))
+                    : "✗ " + result.name().toLowerCase(Locale.ROOT))
         .append("\n\n");
     tags(md, scenario.getTags());
     steps(md, scenario.getSteps());
@@ -567,7 +570,7 @@ public final class RulesWiki {
     var issue =
         names.stream()
             .map(ISSUE::matcher)
-            .filter(java.util.regex.Matcher::matches)
+            .filter(Matcher::matches)
             .map(matched -> matched.group(1))
             .map(number -> "[" + number + "](" + NOTION + number + ")")
             .findFirst();
