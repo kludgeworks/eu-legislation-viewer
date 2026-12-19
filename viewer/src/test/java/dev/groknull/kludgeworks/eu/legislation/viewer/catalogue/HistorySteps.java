@@ -382,6 +382,11 @@ public class HistorySteps {
     assertThat(the.between(from, to, null)).contains(acts);
   }
 
+  @Then("{act} is between the two texts")
+  public void between(ActIdentifier act) {
+    assertThat(the.act().integratedBetween(version(from()), version(to()))).contains(act);
+  }
+
   @Then("the act has no amending acts between {day} and {day}")
   public void noneBetween(LocalDate from, LocalDate to) {
     assertThat(the.between(from, to, null)).isEmpty();
@@ -412,16 +417,6 @@ public class HistorySteps {
     assertThat(daysOf(act)).containsExactlyElementsOf(days);
   }
 
-  @Then("{act} changes the act on no day")
-  public void noDay(ActIdentifier act) {
-    assertThat(daysOf(act)).isEmpty();
-  }
-
-  @Then("the entry into force of {act} is {day}")
-  public void entryIntoForce(ActIdentifier act, LocalDate day) {
-    assertThat(the.act().dates().entryIntoForce(act)).contains(day);
-  }
-
   /** Returns the days on which {@code act} changes the act of the scenario, in order. */
   private List<LocalDate> daysOf(ActIdentifier act) {
     return TheHistoryOfAnAct.daysOfChange(the.overTime(Language.ENG).amendingActs())
@@ -430,6 +425,16 @@ public class HistorySteps {
         .filter(each -> each.getValue().contains(act))
         .map(Entry::getKey)
         .toList();
+  }
+
+  @Then("{act} changes the act on no day")
+  public void noDay(ActIdentifier act) {
+    assertThat(daysOf(act)).isEmpty();
+  }
+
+  @Then("the entry into force of {act} is {day}")
+  public void entryIntoForce(ActIdentifier act, LocalDate day) {
+    assertThat(the.act().dates().entryIntoForce(act)).contains(day);
   }
 
   /** Returns the history of the provision that {@code place} names in the text of {@code day}. */
@@ -467,11 +472,6 @@ public class HistorySteps {
   public void countingActs(List<ActIdentifier> acts) {
     assertThat(counting().stream().map(Amendment::act).collect(Collectors.toSet()))
         .isEqualTo(Set.copyOf(acts));
-  }
-
-  @Then("{act} is between the two texts")
-  public void between(ActIdentifier act) {
-    assertThat(the.act().integratedBetween(version(from()), version(to()))).contains(act);
   }
 
   @Then("none of the amendments of {act} count")

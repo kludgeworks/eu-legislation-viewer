@@ -117,6 +117,38 @@ class PostgresSearch implements Searches {
                 .observe(() -> numbered(citation.get()))));
   }
 
+  private List<Match> numbered(Citation citation) {
+    var named = named(citation);
+    if (named.isEmpty()) {
+      return List.of();
+    }
+    var work = CATALOGUE_SEARCH_WORK;
+    var expression = CATALOGUE_SEARCH_EXPRESSION;
+    var amendment = CATALOGUE_SEARCH_AMENDMENT;
+    var rows =
+        catalogue
+            .select(
+                inline(false).as(TYPO),
+                work.CELEX,
+                work.ELI,
+                work.RESOURCE_TYPE,
+                work.IN_FORCE,
+                coalesce(expression.TITLE, inline("")),
+                amendment.AMENDS,
+                amendment.AMENDS_ELI)
+            .from(work)
+            .leftJoin(expression)
+            .on(expression.CELEX.eq(work.CELEX), expression.LANGUAGE_CODE.eq(Language.ENG))
+            .leftJoin(amendment)
+            .on(amendment.ACT.eq(work.CELEX))
+            .where(work.CELEX.in(named))
+            .orderBy(work.CELEX, amendment.AMENDS)
+            .fetch();
+    var acts = new ArrayList<>(read(rows, named.size()).acts());
+    acts.sort(Comparator.comparingInt(match -> named.indexOf(match.id())));
+    return List.copyOf(acts);
+  }
+
   @Override
   public Optional<ActIdentifier> identified(String typed) {
     return Citation.read(typed)
@@ -160,38 +192,6 @@ class PostgresSearch implements Searches {
     var named = Search.aCitationGoesToOneAct(citation, candidates);
     LOG.debug("Citation {}: {} candidates, names {}", citation.numbers(), candidates.size(), named);
     return named;
-  }
-
-  private List<Match> numbered(Citation citation) {
-    var named = named(citation);
-    if (named.isEmpty()) {
-      return List.of();
-    }
-    var work = CATALOGUE_SEARCH_WORK;
-    var expression = CATALOGUE_SEARCH_EXPRESSION;
-    var amendment = CATALOGUE_SEARCH_AMENDMENT;
-    var rows =
-        catalogue
-            .select(
-                inline(false).as(TYPO),
-                work.CELEX,
-                work.ELI,
-                work.RESOURCE_TYPE,
-                work.IN_FORCE,
-                coalesce(expression.TITLE, inline("")),
-                amendment.AMENDS,
-                amendment.AMENDS_ELI)
-            .from(work)
-            .leftJoin(expression)
-            .on(expression.CELEX.eq(work.CELEX), expression.LANGUAGE_CODE.eq(Language.ENG))
-            .leftJoin(amendment)
-            .on(amendment.ACT.eq(work.CELEX))
-            .where(work.CELEX.in(named))
-            .orderBy(work.CELEX, amendment.AMENDS)
-            .fetch();
-    var acts = new ArrayList<>(read(rows, named.size()).acts());
-    acts.sort(Comparator.comparingInt(match -> named.indexOf(match.id())));
-    return List.copyOf(acts);
   }
 
   @Override

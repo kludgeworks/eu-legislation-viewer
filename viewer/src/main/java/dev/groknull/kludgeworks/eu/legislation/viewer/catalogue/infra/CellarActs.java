@@ -146,6 +146,15 @@ class CellarActs implements ActSource {
     return act;
   }
 
+  @Override
+  public Optional<Act> find(Eli eli) {
+    var id =
+        identity(
+            "the ELI " + eli, sparql.select(Sparql.fill(ACT_BY_ELI, Map.of("eli", eli.path()))));
+    LOG.debug("ELI {} is {}", eli, id.map(ActIdentifier::celex).orElse("no act in Cellar"));
+    return id.flatMap(this::find);
+  }
+
   private enum ActQuery {
     ACT,
     VERSIONS,
@@ -174,15 +183,6 @@ class CellarActs implements ActSource {
   /** Fills the query template with {@code values} and sends it to Cellar. */
   private CompletableFuture<SparqlResult> select(ActQuery query, Map<String, String> values) {
     return sparql.answer(Sparql.fill(query.template, values), query.templateName);
-  }
-
-  @Override
-  public Optional<Act> find(Eli eli) {
-    var id =
-        identity(
-            "the ELI " + eli, sparql.select(Sparql.fill(ACT_BY_ELI, Map.of("eli", eli.path()))));
-    LOG.debug("ELI {} is {}", eli, id.map(ActIdentifier::celex).orElse("no act in Cellar"));
-    return id.flatMap(this::find);
   }
 
   @Override

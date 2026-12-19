@@ -37,10 +37,15 @@ final class Recorded {
 
   /** A client of a mock Cellar. A test sets up the answers on {@link #server}. */
   record Mock(MockRestServiceServer server, RestClient client, CellarProperties properties) {
+
     static Mock of(CellarProperties properties) {
       var builder = RestClient.builder();
       var server = MockRestServiceServer.bindTo(builder).build();
       return new Mock(server, builder.build(), properties);
+    }
+
+    static Mock of() {
+      return of(Recorded.properties(1_000_000));
     }
 
     /** Runs each query on its own virtual thread, as Spring Boot's task executor does. */
@@ -54,10 +59,6 @@ final class Recorded {
 
     FormexFiles formexFiles() {
       return new FormexFiles(sparql(), client, properties);
-    }
-
-    static Mock of() {
-      return of(Recorded.properties(1_000_000));
     }
   }
 }

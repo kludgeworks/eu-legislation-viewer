@@ -27,6 +27,13 @@ public sealed interface ComparePage {
   /** Returns the title of the page. */
   Message title();
 
+  private static Message title(String cited, LocalDate from, LocalDate to) {
+    return Message.of("compare.title")
+        .with("cited", cited)
+        .with("from", new ShortDay(from))
+        .with("to", new ShortDay(to));
+  }
+
   /** Returns the head of the act. */
   MastheadView masthead();
 
@@ -195,12 +202,5 @@ public sealed interface ComparePage {
     return new Changes.Loading(
         occurrence == null ? fragments.differences() : fragments.sides(List.of(occurrence)),
         Message.of("compare.comparing").with("from", days.from()).with("to", days.to()));
-  }
-
-  private static Message title(String cited, LocalDate from, LocalDate to) {
-    return Message.of("compare.title")
-        .with("cited", cited)
-        .with("from", new ShortDay(from))
-        .with("to", new ShortDay(to));
   }
 }

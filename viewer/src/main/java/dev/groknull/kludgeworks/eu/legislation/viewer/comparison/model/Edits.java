@@ -165,6 +165,23 @@ final class Edits {
     return new Edited(Runs.edited(to, INSERTED, edited, deletedAt), inserted, deleted);
   }
 
+  /** Returns how many words {@code tokens[from..to)} hold, counting each figure by its rule. */
+  private static int words(List<String> tokens, List<Element> pieces, int from, int to) {
+    var count = 0;
+    for (var i = from; i < to; i++) {
+      var piece = pieces.get(i);
+      if (piece.name().equals("figure")) {
+        count +=
+            WhatCountsAsADifference.wordsOfAFigure(
+                WhatCountsAsADifference.figureHasFile(piece),
+                wordsOfItsCaptionAndDescription(piece));
+      } else if (WhatCountsAsADifference.whatAWordIs(tokens.get(i))) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   /**
    * Returns {@code element} with every word in it edited {@code edit}, which is {@link #INSERTED}
    * or {@link #DELETED}.
@@ -210,6 +227,16 @@ final class Edits {
     return inserted.isEmpty() ? element : referring(element, inserted);
   }
 
+  private static Element referring(Element element, Set<String> inserted) {
+    if (element.name().equals("footnoteRef")) {
+      return element.attribute(ONLY) == null && inserted.contains(element.attribute("href"))
+          ? only(element, "ins")
+          : element;
+    }
+    return Differ.copy(
+        element, element.children().stream().map(child -> referring(child, inserted)).toList());
+  }
+
   private static void insertedFootnotes(Element element, Set<String> found) {
     if (element.name().equals("footnote")) {
       var eId = element.attribute("eId");
@@ -219,16 +246,6 @@ final class Edits {
       return;
     }
     element.children().forEach(child -> insertedFootnotes(child, found));
-  }
-
-  private static Element referring(Element element, Set<String> inserted) {
-    if (element.name().equals("footnoteRef")) {
-      return element.attribute(ONLY) == null && inserted.contains(element.attribute("href"))
-          ? only(element, "ins")
-          : element;
-    }
-    return Differ.copy(
-        element, element.children().stream().map(child -> referring(child, inserted)).toList());
   }
 
   /**
@@ -242,23 +259,6 @@ final class Edits {
 
   private static boolean spaces(List<String> tokens) {
     return tokens.stream().allMatch(String::isBlank);
-  }
-
-  /** Returns how many words {@code tokens[from..to)} hold, counting each figure by its rule. */
-  private static int words(List<String> tokens, List<Element> pieces, int from, int to) {
-    var count = 0;
-    for (var i = from; i < to; i++) {
-      var piece = pieces.get(i);
-      if (piece.name().equals("figure")) {
-        count +=
-            WhatCountsAsADifference.wordsOfAFigure(
-                WhatCountsAsADifference.figureHasFile(piece),
-                wordsOfItsCaptionAndDescription(piece));
-      } else if (WhatCountsAsADifference.whatAWordIs(tokens.get(i))) {
-        count++;
-      }
-    }
-    return count;
   }
 
   /** Returns how many words the caption and the description of {@code figure} have. */

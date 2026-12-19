@@ -375,6 +375,20 @@ public final class RulesWiki {
     }
   }
 
+  private static void steps(StringBuilder md, List<Step> steps) {
+    for (var step : steps) {
+      md.append("- **").append(step.getKeyword().strip()).append("** ").append(step.getText());
+      md.append('\n');
+      step.getDataTable().ifPresent(table -> table(md, table.getRows()));
+      step.getDocString()
+          .ifPresent(doc -> {
+            md.append('\n');
+            doc.getContent().lines().forEach(line -> md.append("  > ").append(line).append('\n'));
+            md.append('\n');
+          });
+    }
+  }
+
   private static Optional<String> tagLine(List<Tag> tags) {
     return tags.isEmpty()
         ? Optional.empty()
@@ -542,20 +556,6 @@ public final class RulesWiki {
     tags(md, scenario.getTags());
     steps(md, scenario.getSteps());
     md.append('\n');
-  }
-
-  private static void steps(StringBuilder md, List<Step> steps) {
-    for (var step : steps) {
-      md.append("- **").append(step.getKeyword().strip()).append("** ").append(step.getText());
-      md.append('\n');
-      step.getDataTable().ifPresent(table -> table(md, table.getRows()));
-      step.getDocString()
-          .ifPresent(doc -> {
-            md.append('\n');
-            doc.getContent().lines().forEach(line -> md.append("  > ").append(line).append('\n'));
-            md.append('\n');
-          });
-    }
   }
 
   /**

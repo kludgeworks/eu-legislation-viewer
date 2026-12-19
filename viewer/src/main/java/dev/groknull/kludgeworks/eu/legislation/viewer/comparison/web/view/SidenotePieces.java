@@ -58,13 +58,6 @@ public final class SidenotePieces {
     return Collections.unmodifiableMap(byId);
   }
 
-  /** Returns the lists of dates that fold, each by its id. */
-  public Map<String, List<Message>> dates() {
-    var byId = new LinkedHashMap<String, List<Message>>();
-    dates.forEach((list, id) -> byId.put(id, list));
-    return Collections.unmodifiableMap(byId);
-  }
-
   /** Returns the id of the hover text of {@code sidenote}, or null if it has none. */
   public @Nullable String published(SidenoteView sidenote) {
     var hover = sidenote.published();
@@ -75,6 +68,13 @@ public final class SidenotePieces {
   public @Nullable String published(SidenoteView.CellNote cell) {
     var hover = cell.published();
     return hover == null ? null : published.get(hover);
+  }
+
+  /** Returns the lists of dates that fold, each by its id. */
+  public Map<String, List<Message>> dates() {
+    var byId = new LinkedHashMap<String, List<Message>>();
+    dates.forEach((list, id) -> byId.put(id, list));
+    return Collections.unmodifiableMap(byId);
   }
 
   /** Returns the id of the dates of {@code sidenote}, or null if they are too few to fold. */

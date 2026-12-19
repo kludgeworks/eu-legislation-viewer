@@ -307,32 +307,6 @@ class TextService implements Texts {
     prepareText(republished.act(), republished.celex(), republished.language(), true);
   }
 
-  /**
-   * Prepares the text of a version in a language, which Cellar added or, {@code again},
-   * republished. It is queued and asked for, whether or not the act was ever prepared in the
-   * language. A text ready already stays as it is, and is read, until the new text replaces it in
-   * the content module. A text that failed is queued again. Each of these is idempotent: an event
-   * handed out twice asks for the text once, or converts it again to the same text.
-   */
-  private void prepareText(ActIdentifier act, String celex, Language language, boolean again) {
-    var queued = !progress.queue(List.of(celex), language).isEmpty();
-    var changed = again && progress.requeue(celex, language);
-    if (again) {
-      events.publishEvent(new ConversionRequested(celex, language, Reason.REPUBLISHED));
-    } else if (queued) {
-      events.publishEvent(new ConversionRequested(celex, language, Reason.NEEDED));
-    }
-    LOG.info(
-        "Preparing {} of {} in {}{}",
-        celex,
-        act,
-        language.code(),
-        again ? " again: Cellar republished it" : "");
-    if (changed) {
-      events.publishEvent(new PreparationChanged(act, language));
-    }
-  }
-
   @ApplicationModuleListener
   void on(TextConverted built) {
     var act = acts.findByVersion(built.celex());
@@ -370,6 +344,32 @@ class TextService implements Texts {
     }
     before.map(each -> stored.get(each.celex())).ifPresent(earlier -> consecutive(earlier, text));
     after.map(each -> stored.get(each.celex())).ifPresent(later -> consecutive(text, later));
+  }
+
+  /**
+   * Prepares the text of a version in a language, which Cellar added or, {@code again},
+   * republished. It is queued and asked for, whether or not the act was ever prepared in the
+   * language. A text ready already stays as it is, and is read, until the new text replaces it in
+   * the content module. A text that failed is queued again. Each of these is idempotent: an event
+   * handed out twice asks for the text once, or converts it again to the same text.
+   */
+  private void prepareText(ActIdentifier act, String celex, Language language, boolean again) {
+    var queued = !progress.queue(List.of(celex), language).isEmpty();
+    var changed = again && progress.requeue(celex, language);
+    if (again) {
+      events.publishEvent(new ConversionRequested(celex, language, Reason.REPUBLISHED));
+    } else if (queued) {
+      events.publishEvent(new ConversionRequested(celex, language, Reason.NEEDED));
+    }
+    LOG.info(
+        "Preparing {} of {} in {}{}",
+        celex,
+        act,
+        language.code(),
+        again ? " again: Cellar republished it" : "");
+    if (changed) {
+      events.publishEvent(new PreparationChanged(act, language));
+    }
   }
 
   /**

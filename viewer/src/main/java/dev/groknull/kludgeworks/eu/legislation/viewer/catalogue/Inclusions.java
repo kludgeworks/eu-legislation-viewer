@@ -43,11 +43,6 @@ public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> ta
         timeline, WhatAComparisonCovers.theActsAVersionIncludes(timeline.versions(), texts));
   }
 
-  /** Returns what the versions of {@code timeline} include by Cellar's lists only. */
-  public static Inclusions listed(Timeline timeline) {
-    return new Inclusions(timeline, Map.of());
-  }
-
   /**
    * Returns the acts that {@code version} includes: Cellar's list, in its order, then the acts that
    * its text tags first.
@@ -60,6 +55,11 @@ public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> ta
     var acts = new ArrayList<>(version.integrates());
     acts.addAll(first);
     return List.copyOf(acts);
+  }
+
+  /** Returns what the versions of {@code timeline} include by Cellar's lists only. */
+  public static Inclusions listed(Timeline timeline) {
+    return new Inclusions(timeline, Map.of());
   }
 
   /**

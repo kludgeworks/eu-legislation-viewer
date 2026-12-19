@@ -53,6 +53,10 @@ public class Types {
     return day(day, DAY);
   }
 
+  private static LocalDate day(String day, DateTimeFormatter format) {
+    return LocalDate.parse(day, format);
+  }
+
   /** Days, as the pages write them. For example, "1 January 2026 and 22 March 2026". */
   @ParameterType("\\d{1,2} [A-Z][a-z]+ \\d{4}(?:(?:, | and )\\d{1,2} [A-Z][a-z]+ \\d{4})*")
   public List<LocalDate> days(String days) {
@@ -169,10 +173,6 @@ public class Types {
       case "no" -> false;
       default -> throw new IllegalArgumentException("Not yes or no: " + cell);
     };
-  }
-
-  private static LocalDate day(String day, DateTimeFormatter format) {
-    return LocalDate.parse(day, format);
   }
 
   private static String cell(Map<String, String> row, String column) {

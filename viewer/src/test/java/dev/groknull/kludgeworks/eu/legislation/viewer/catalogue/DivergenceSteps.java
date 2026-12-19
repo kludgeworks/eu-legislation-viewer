@@ -35,6 +35,14 @@ public class DivergenceSteps {
         .contains(version);
   }
 
+  /** Returns the one version of the act that starts on {@code day}. */
+  private Version version(LocalDate day) {
+    var found =
+        the.act().timeline().versions().stream().filter(each -> each.date().equals(day)).toList();
+    assertThat(found).as("the versions of %s", day).hasSize(1);
+    return found.getFirst();
+  }
+
   @Then("on {day}, the reader gets no version")
   public void noVersion(LocalDate day) {
     assertThat(the.act().timeline().applicableOn(day, Language.ENG))
@@ -161,11 +169,6 @@ public class DivergenceSteps {
     assertThat(notTheLaw(day)).containsExactlyElementsOf(acts);
   }
 
-  @Then("on {day}, the text is the law")
-  public void theLaw(LocalDate day) {
-    assertThat(notTheLaw(day)).isEmpty();
-  }
-
   /**
    * Returns the acts for which the text of {@code day} is not the law: the act itself while its
    * application is deferred, then the acts of the divergences of the day.
@@ -175,6 +178,11 @@ public class DivergenceSteps {
         .on(day)
         .notTheLaw()
         .acts(the.act().id());
+  }
+
+  @Then("on {day}, the text is the law")
+  public void theLaw(LocalDate day) {
+    assertThat(notTheLaw(day)).isEmpty();
   }
 
   private boolean on(LocalDate day, ActIdentifier act) {
@@ -197,13 +205,5 @@ public class DivergenceSteps {
   private List<String> places() {
     var found = Objects.requireNonNull(divergence, "No divergence: name the divergence first");
     return found.places().stream().map(each -> each.place().words()).toList();
-  }
-
-  /** Returns the one version of the act that starts on {@code day}. */
-  private Version version(LocalDate day) {
-    var found =
-        the.act().timeline().versions().stream().filter(each -> each.date().equals(day)).toList();
-    assertThat(found).as("the versions of %s", day).hasSize(1);
-    return found.getFirst();
   }
 }

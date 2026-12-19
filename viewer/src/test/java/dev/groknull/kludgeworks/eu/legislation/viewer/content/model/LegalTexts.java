@@ -147,18 +147,6 @@ public final class LegalTexts {
     }
   }
 
-  /** A name as JSON writes it, in Clark's form, with {@code namespace} if it has no prefix. */
-  private static String clark(String name, String namespace) {
-    var colon = name.indexOf(':');
-    if (colon < 0) {
-      return namespace.isEmpty() ? name : "{" + namespace + "}" + name;
-    }
-    return "{"
-        + LegalText.NAMESPACES.get(name.substring(0, colon))
-        + "}"
-        + name.substring(colon + 1);
-  }
-
   /**
    * The elements, attributes and text of a text, one per line. The whitespace between elements is
    * left out.
@@ -197,6 +185,18 @@ public final class LegalTexts {
           out.append("  ".repeat(depth)).append('"').append(node.getStringValue()).append("\"\n");
       default -> out.append("  ".repeat(depth)).append(node.getNodeKind()).append('\n');
     }
+  }
+
+  /** A name as JSON writes it, in Clark's form, with {@code namespace} if it has no prefix. */
+  private static String clark(String name, String namespace) {
+    var colon = name.indexOf(':');
+    if (colon < 0) {
+      return namespace.isEmpty() ? name : "{" + namespace + "}" + name;
+    }
+    return "{"
+        + LegalText.NAMESPACES.get(name.substring(0, colon))
+        + "}"
+        + name.substring(colon + 1);
   }
 
   private static Path expected() {

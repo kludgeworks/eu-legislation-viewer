@@ -212,6 +212,10 @@ class DifferencesViewTest {
     return Words.in(Locale.UK).text(message);
   }
 
+  private static Element text(String celex) {
+    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
+  }
+
   private static String fold(List<Sibling> siblings) {
     return text(DifferencesView.fold(siblings));
   }
@@ -250,10 +254,6 @@ class DifferencesViewTest {
             .findFirst()
             .orElseThrow();
     return Decoder.element(Encoder.encode(LegalTexts.sample(path)));
-  }
-
-  private static Element text(String celex) {
-    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
   }
 
   @Test

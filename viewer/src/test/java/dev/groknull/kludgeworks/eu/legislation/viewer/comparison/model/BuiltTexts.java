@@ -184,6 +184,10 @@ final class BuiltTexts {
     return new Element("body", Map.of(), List.of(occurrences), "");
   }
 
+  static Element text(String celex) {
+    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
+  }
+
   /** Articles 5 and 6. Article 5(1) has a point (a). */
   static Element articlesWithPoint() {
     return text(
@@ -309,6 +313,14 @@ final class BuiltTexts {
     return differences.stream().filter(d -> d.eId().equals(eId)).findFirst().orElseThrow();
   }
 
+  /** The compared occurrence {@code eId}, of only the earlier text if {@code earlier}. */
+  static ComparedOccurrence find(List<ComparedOccurrence> compared, String eId, boolean earlier) {
+    return compared.stream()
+        .filter(each -> each.occurrence().eId().equals(eId) && each.earlier() == earlier)
+        .findFirst()
+        .orElseThrow();
+  }
+
   /** The one child of {@code occurrence} with the name {@code name}. */
   static Element only(Element occurrence, String name) {
     return occurrence.children().stream()
@@ -349,10 +361,6 @@ final class BuiltTexts {
         .toList();
   }
 
-  static Element text(String celex) {
-    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
-  }
-
   /** The occurrences of {@code earlier} and {@code later}, compared, each with those in it. */
   static List<ComparedOccurrence> compared(Element earlier, Element later) {
     var before = Occurrences.of(earlier);
@@ -367,13 +375,5 @@ final class BuiltTexts {
       all.add(each);
       add(each.occurrences(), all);
     }
-  }
-
-  /** The compared occurrence {@code eId}, of only the earlier text if {@code earlier}. */
-  static ComparedOccurrence find(List<ComparedOccurrence> compared, String eId, boolean earlier) {
-    return compared.stream()
-        .filter(each -> each.occurrence().eId().equals(eId) && each.earlier() == earlier)
-        .findFirst()
-        .orElseThrow();
   }
 }

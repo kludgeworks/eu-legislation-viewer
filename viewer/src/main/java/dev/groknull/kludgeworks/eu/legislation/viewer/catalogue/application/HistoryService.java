@@ -56,6 +56,11 @@ public class HistoryService implements Histories {
   }
 
   @Override
+  public History of(ActIdentifier id, Language language, LocalDate day) {
+    return overTime(id, language).on(day, today());
+  }
+
+  @Override
   public History between(ActIdentifier id, Language language, LocalDate from, LocalDate to) {
     return history(CataloguedActs.act(lookups, id), language, to, from, to);
   }
@@ -72,11 +77,6 @@ public class HistoryService implements Histories {
     return Optional.ofNullable(days.first())
         .map(first -> history.between(first, laws.of(act, language, built(act, language))))
         .orElse(history);
-  }
-
-  @Override
-  public History of(ActIdentifier id, Language language, LocalDate day) {
-    return overTime(id, language).on(day, today());
   }
 
   @Override

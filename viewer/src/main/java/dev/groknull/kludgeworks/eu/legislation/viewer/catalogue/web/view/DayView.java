@@ -66,6 +66,15 @@ public record DayView(
         .collect(Collectors.joining(";"));
   }
 
+  private static SortedMap<LocalDate, List<Message>> changes(ActOverTime overTime) {
+    var changes = new TreeMap<LocalDate, List<Message>>();
+    overTime
+        .daysOfChange()
+        .forEach((day, acts) ->
+            changes.put(day, acts.stream().map(amending -> does(overTime, amending)).toList()));
+    return changes;
+  }
+
   /**
    * Returns the day control of a page of the act of {@code overTime}.
    *
@@ -86,15 +95,6 @@ public record DayView(
         range,
         occurrence,
         changes(overTime));
-  }
-
-  private static SortedMap<LocalDate, List<Message>> changes(ActOverTime overTime) {
-    var changes = new TreeMap<LocalDate, List<Message>>();
-    overTime
-        .daysOfChange()
-        .forEach((day, acts) ->
-            changes.put(day, acts.stream().map(amending -> does(overTime, amending)).toList()));
-    return changes;
   }
 
   /** Returns what {@code amending} does on one of its days of change. */

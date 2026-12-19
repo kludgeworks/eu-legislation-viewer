@@ -44,6 +44,18 @@ class CatalogueService implements Acts {
     return find("ELI " + eli, () -> store.find(eli), () -> cellar.find(eli));
   }
 
+  private Optional<Act> find(
+      String name, Supplier<Optional<Act>> kept, Supplier<Optional<Act>> fromCellar) {
+    var act = kept.get();
+    if (act.isPresent()) {
+      LOG.debug("{} is in the catalogue", name);
+      return act;
+    }
+    var read = fromCellar.get();
+    read.ifPresent(this::keep);
+    return read;
+  }
+
   @Override
   public Optional<Act> findByVersion(String celex) {
     return find(
@@ -60,18 +72,6 @@ class CatalogueService implements Acts {
   @Override
   public Optional<Act> catalogued(Eli eli) {
     return store.find(eli);
-  }
-
-  private Optional<Act> find(
-      String name, Supplier<Optional<Act>> kept, Supplier<Optional<Act>> fromCellar) {
-    var act = kept.get();
-    if (act.isPresent()) {
-      LOG.debug("{} is in the catalogue", name);
-      return act;
-    }
-    var read = fromCellar.get();
-    read.ifPresent(this::keep);
-    return read;
   }
 
   private void keep(Act act) {

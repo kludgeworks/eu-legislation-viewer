@@ -223,18 +223,6 @@ public class ComparedTextService implements ComparedTexts {
         });
   }
 
-  /** Returns the later text of the comparison, if it is built. */
-  private Optional<Element> later(Ends ends) {
-    return ends.preparation().texts().get(ends.to()) instanceof Text.Ready later
-        ? content.read(later.text())
-        : Optional.empty();
-  }
-
-  /** Returns the tags of the stored text {@code text}, from its outline and its tags. */
-  private TextTags tags(TextId text) {
-    return content.outlined(text).map(TextTags::of).orElseGet(TextTags::empty);
-  }
-
   private static List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {
     var found = NeighbourFinder.of(text, Set.copyOf(eIds));
     var unchanged = new ArrayList<Unchanged>();
@@ -249,5 +237,17 @@ public class ComparedTextService implements ComparedTexts {
       }
     }
     return unchanged;
+  }
+
+  /** Returns the later text of the comparison, if it is built. */
+  private Optional<Element> later(Ends ends) {
+    return ends.preparation().texts().get(ends.to()) instanceof Text.Ready later
+        ? content.read(later.text())
+        : Optional.empty();
+  }
+
+  /** Returns the tags of the stored text {@code text}, from its outline and its tags. */
+  private TextTags tags(TextId text) {
+    return content.outlined(text).map(TextTags::of).orElseGet(TextTags::empty);
   }
 }

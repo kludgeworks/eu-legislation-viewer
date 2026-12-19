@@ -79,6 +79,17 @@ public final class RowFolds {
     return List.copyOf(all.subList(first, last + 1));
   }
 
+  /** Adds the rows of {@code element}, through its row groups, to {@code rows}. */
+  private static void rows(Element element, List<Element> rows) {
+    for (var child : element.children()) {
+      if (child.name().equals("tr")) {
+        rows.add(child);
+      } else if (child.name().equals("rowGroup")) {
+        rows(child, rows);
+      }
+    }
+  }
+
   /** Returns the table numbered {@code number}, or null if there is none. */
   private static @Nullable Element table(Element occurrence, int number) {
     var tables = new ArrayList<Element>();
@@ -95,17 +106,6 @@ public final class RowFolds {
       tables.add(element);
     }
     element.children().forEach(child -> tables(child, tables));
-  }
-
-  /** Adds the rows of {@code element}, through its row groups, to {@code rows}. */
-  private static void rows(Element element, List<Element> rows) {
-    for (var child : element.children()) {
-      if (child.name().equals("tr")) {
-        rows.add(child);
-      } else if (child.name().equals("rowGroup")) {
-        rows(child, rows);
-      }
-    }
   }
 
   private static boolean edited(Element element) {
