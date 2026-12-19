@@ -6,7 +6,6 @@ java_junit5_test(
     name = "PmdCliTest",
     size = "small",
     srcs = ["PmdCliTest.java"],
-    test_class = "dev.groknull.kludgeworks.build.PmdCliTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",

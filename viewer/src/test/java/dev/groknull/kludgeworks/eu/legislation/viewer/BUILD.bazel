@@ -121,7 +121,6 @@ java_junit5_test(
     size = "small",
     srcs = ["ViewerJarContentsTest.java"],
     data = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app"],
-    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerJarContentsTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
@@ -141,7 +140,6 @@ java_junit5_test(
     size = "small",
     srcs = ["WordBundlesTest.java"],
     data = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app"],
-    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.WordBundlesTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",

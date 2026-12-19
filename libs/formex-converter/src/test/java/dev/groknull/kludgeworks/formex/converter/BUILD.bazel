@@ -70,7 +70,7 @@ java_binary(
 
 # The corpus test's classes, on their own so that every build compiles them: the test that runs
 # them is manual, and nothing else would. CorpusEngine, a JUnit Platform engine, is registered as a
-# service: only the corpus target has it
+# service: only the CorpusTests target has it
 java_library(
     name = "corpus-tests",
     testonly = True,
@@ -94,7 +94,7 @@ java_library(
 # The regression test on the whole corpus: one language's mirror in formex-corpus/, ignored
 # (mise run corpus:fetch, then mise run corpus:test; also //:corpus; see CorpusTests)
 java_junit5_test(
-    name = "corpus",
+    name = "CorpusTests",
     size = "enormous",
     # CorpusTests' manifestations only, each a test (CorpusEngine), not Jupiter's
     include_engines = ["formex-corpus"],
@@ -114,7 +114,6 @@ java_junit5_test(
     shard_count = 50,
     # not part of //...; cached on the converter and the mirror's manifest hash (--test_env)
     tags = ["manual"],
-    test_class = "dev.groknull.kludgeworks.formex.converter.CorpusTests",
     visibility = ["//:__pkg__"],  # for the //:corpus suite
     runtime_deps = [
         ":corpus-tests",

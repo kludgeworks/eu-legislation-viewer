@@ -18,7 +18,7 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model:legal-texts",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
     ],
@@ -41,8 +41,8 @@ RULES_GLUE = [
 # The business rules that the comparison's domain applies (viewer/src/test/rules/comparison), run
 # by Cucumber. The steps depend on the domains of the comparison, the content and the catalogue
 # only: a rule that only a view or a controller applies cannot be tested here.
-# One exception: catalogue:recorded-acts, the acts as Cellar's recorded answers make them. It
-# depends on catalogue:infra, which parses those answers. So the steps can reach the catalogue's
+# One exception: catalogue/infra:recorded-acts, the acts as Cellar's recorded answers make them. It
+# depends on catalogue/infra, which parses those answers. So the steps can reach the catalogue's
 # infrastructure, though they must call only its domain. The comparison's web and view stay out
 # of reach. Kept for now, to see how big the problem becomes (decided 2026-11-22).
 java_junit5_test(
@@ -68,8 +68,8 @@ java_junit5_test(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:cited",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:recorded-acts",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:recorded-acts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model:legal-texts",
         "@maven//:io_cucumber_cucumber_java",
         "@maven//:io_cucumber_cucumber_junit_platform_engine",
         "@maven//:org_assertj_assertj_core",
@@ -104,8 +104,8 @@ java_junit5_test(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:cited",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:recorded-acts",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:recorded-acts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model:legal-texts",
         "@maven//:io_cucumber_cucumber_java",
         "@maven//:io_cucumber_cucumber_junit_platform_engine",
         "@maven//:org_assertj_assertj_core",

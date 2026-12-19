@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT
 
-# The corpus regression test by a short name: bazel test //:corpus (see mise run corpus:test)
+# The corpus regression test (the converter tests' CorpusTests target) by a short name: bazel test
+# //:corpus (see mise run corpus:test)
 test_suite(
     name = "corpus",
     tags = ["manual"],  # not part of //...
-    tests = ["//libs/formex-converter/src/test/java/dev/groknull/kludgeworks/formex/converter:corpus"],
+    tests = ["//libs/formex-converter/src/test/java/dev/groknull/kludgeworks/formex/converter:CorpusTests"],
 )

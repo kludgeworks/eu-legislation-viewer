@@ -67,7 +67,7 @@ CONTENT_RULES_GLUE = [
 
 # The deps of the glue. The steps read the converter's samples as the module stores them, and find
 # a place among the eIds of a text as the catalogue does (catalogue:cited). One step reads the tags
-# of a neighbour, which the comparison gives (comparison:model, NeighbourFinder).
+# of a neighbour, which the comparison gives (comparison/model:model, NeighbourFinder).
 CONTENT_RULES_DEPS = [
     "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model:legal-texts",
     "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
