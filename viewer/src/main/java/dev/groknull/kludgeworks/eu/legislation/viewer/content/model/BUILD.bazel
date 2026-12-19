@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+load("@contrib_rules_jvm//java:defs.bzl", "java_library")
+
+# The content model: legal texts as JSON, and back, their outlines, and the public model
+java_library(
+    name = "model",
+    srcs = glob(["*.java"]) + [":outlines_version"],
+    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:tools_jackson_core_jackson_core",
+    ],
+)
+
+# The version of the outline rules, model.OutlinesVersion: the SHA-256 of Outlines, of the outline
+# that it makes and the store keeps as JSON (Outline), of the wording of its titles (RunningText)
+# and of the reading of the tags that the store keeps with an outline (Tagging, Tag, Modification),
+# so that a change to them outlines the kept texts again, with their tags, the first time each is
+# outlined, with no migration and nothing to remember to change
+genrule(
+    name = "outlines_version",
+    srcs = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Modification.java",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Outline.java",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tag.java",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tagging.java",
+        "Outlines.java",
+        "RunningText.java",
+    ],
+    outs = ["OutlinesVersion.java"],
+    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
+    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+)
