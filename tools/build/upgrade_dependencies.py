@@ -35,6 +35,9 @@ SOURCE_TITLES = {
     "actions": "GitHub Actions",
 }
 SKIPS_FILE = Path("tools/build/dependency-skips.toml")
+# mise finds its config and lock in .config/mise of the repository root
+MISE_CONFIG = ".config/mise/config.toml"
+MISE_LOCK = ".config/mise/mise.lock"
 SKIP_KEYS = {"artifact", "versions", "reason"}
 COMPARATORS = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt}
 SKIP_TERM = re.compile(r"(?P<op>>=|<=|>|<)?\s*(?P<version>[0-9]+(?:\.[0-9]+){0,2})")
@@ -194,7 +197,7 @@ def skip_is_stale(entry, current):
 def mise_tools():
     import tomllib
 
-    tools = tomllib.loads(Path("mise.toml").read_text())["tools"]
+    tools = tomllib.loads(Path(MISE_CONFIG).read_text())["tools"]
     return {name: pin if isinstance(pin, str) else pin["version"] for name, pin in tools.items()}
 
 
@@ -392,7 +395,7 @@ def discover():
                 v = v.removeprefix("v")
             if not RELEASE.fullmatch(v) or numbers(v) <= numbers(current):
                 continue
-            # @types/node tracks Node's major in mise.toml: behind catches up, never above.
+            # @types/node tracks Node's major in .config/mise/config.toml: behind catches up, never above.
             if (
                 ecosystem == "npm"
                 and name == "@types/node"
@@ -610,7 +613,7 @@ def apply(changes):
     upgrade_actions(changes)
     mise = {name: (old, new) for kind, name, old, new in changes if kind == "mise"}
     if mise:
-        config = Path("mise.toml")
+        config = Path(MISE_CONFIG)
         planned_config = updated_mise(config.read_text(), mise)
         before = mise_tools()
         expected = before.copy()
@@ -627,7 +630,7 @@ def apply(changes):
             raise ValueError("mise pins differ from the planned updates")
         config.write_text(planned_config)
         subprocess.run(["mise", "install", "--locked"], check=True)
-        subprocess.run(["taplo", "fmt", "mise.toml"], check=True)
+        subprocess.run(["taplo", "fmt", MISE_CONFIG], check=True)
 
     npm = {name: (old, new) for kind, name, old, new in changes if kind == "npm"}
     if npm:

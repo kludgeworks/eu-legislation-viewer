@@ -26,7 +26,7 @@ local generated =
     "maven_install.json",
     "pmd_maven_install.json",
     "libs/formex-converter/src/test/resources/expected/**/*.xml",
-    ".mise/locks/**",
+    ".config/mise/locks/**",
   )
 local migrations = List("viewer/src/main/resources/db/migration/**")
 local xml = List("**/*.xml", "**/*.xsl", "**/*.xsd", "**/*.xspec", "**/*.sch")
@@ -112,7 +112,7 @@ local linters = new Mapping<String, Step> {
   }
   ["kube_linter"] = Builtins.kube_linter
   ["mise_tasks"] = new Step {
-    glob = List("mise.toml", "tools/tasks.toml")
+    glob = List(".config/mise/config.toml", "tools/tasks.toml")
     check = "mise run lint:mise-tasks"
   }
   // usage lint takes one file for each run

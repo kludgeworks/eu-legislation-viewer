@@ -24,8 +24,8 @@ LICENSE_HOLDER = "The Project Contributors"
 buildifier = "10.2.0"
 "aqua:bazelbuild/buildtools/buildozer" = "10.2.0"
 java = "temurin-25.0.5+8.0.LTS"                                                     # for the IDE and jshell; Bazel uses its own remotejdk_25
-hk = "2.16.0"                                                                       # the version in hk.pkl's amends URL
-pkl = "0.33.1"                                                                      # pkl_format: hk evaluates hk.pkl itself
+hk = "2.16.0"                                                                       # the version in the amends URL of .config/hk.pkl
+pkl = "0.33.1"                                                                      # pkl_format: hk evaluates .config/hk.pkl itself
 google-java-format = "2.0.0"
 ktlint = "2.0.0"
 "github:detekt/detekt" = { version = "1.23.8", asset_pattern = "detekt-cli-*.zip" }
@@ -62,7 +62,7 @@ gitleaks = "8.30.1"
 osv-scanner = "2.7.1"
 "pipx:sqlfluff" = "4.6.0"                 # SQL lint and format, Postgres dialect (.sqlfluff), for the unreleased migrations
 "pipx:jev-cli" = "0.8.0"                  # typed questions about a text, from TypeSafe Jev (TYPESAFE_API_KEY)
-vale = "3.30.0"                           # the business rules' words, in ASD-STE100 English (.vale.ini)
+vale = "3.30.0"                           # the business rules' words, in ASD-STE100 English (.config/vale.ini)
 
 [hooks]
 postinstall = "hk install --mise && pnpm install --frozen-lockfile && vale sync"

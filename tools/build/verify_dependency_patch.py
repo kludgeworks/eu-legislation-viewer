@@ -10,6 +10,8 @@ from pathlib import Path
 
 from upgrade_dependencies import (
     ACTION_PIN,
+    MISE_CONFIG,
+    MISE_LOCK,
     action_files,
     action_tags,
     updated_mise,
@@ -186,8 +188,8 @@ def verify_patch(patch, changes, warnings=None):
     expected = {}
     lockfiles = set()
     if mise:
-        expected["mise.toml"] = updated_mise(Path("mise.toml").read_text(), mise)
-        lockfiles.add("mise.lock")
+        expected[MISE_CONFIG] = updated_mise(Path(MISE_CONFIG).read_text(), mise)
+        lockfiles.add(MISE_LOCK)
     if npm:
         expected["package.json"] = updated_package_json(Path("package.json").read_text(), npm)
         lockfiles.add("pnpm-lock.yaml")
@@ -219,20 +221,20 @@ def verify_patch(patch, changes, warnings=None):
     changed = git("diff", "--cached", "--no-renames", "--name-only", "-z").decode().split("\0")[:-1]
     if not expected.keys() <= set(changed):
         raise ValueError("Patch omits planned pin changes")
-    if mise and "mise.lock" not in changed:
+    if mise and MISE_LOCK not in changed:
         raise ValueError("Patch omits the planned mise lock update")
     if npm and "pnpm-lock.yaml" not in changed:
         raise ValueError("Patch omits the planned pnpm lock update")
     for name in changed:
         path = Path(name)
         nested_lock = (
-            len(path.parts) == 5
-            and path.parts[:2] == (".mise", "locks")
+            len(path.parts) == 6
+            and path.parts[:3] == (".config", "mise", "locks")
             and path.name in {"aube-lock.yaml", "package.json", "pyproject.toml", "uv.lock"}
             and any(
-                path.parts[2] == tool.replace(":", "-")
-                and path.parts[3].split("~")[0] in versions
-                and re.fullmatch(r"[0-9.]+(?:~[a-f0-9]+)?", path.parts[3])
+                path.parts[3] == tool.replace(":", "-")
+                and path.parts[4].split("~")[0] in versions
+                and re.fullmatch(r"[0-9.]+(?:~[a-f0-9]+)?", path.parts[4])
                 for tool, versions in mise.items()
             )
         )
@@ -252,7 +254,7 @@ def verify_patch(patch, changes, warnings=None):
         mode = baseline[0] if baseline else b"100644"
         if mode not in {b"100644", b"100755"} or not entry.startswith(mode + b" "):
             raise ValueError(f"Missing file or unexpected mode: {name}")
-        if name == "mise.lock":
+        if name == MISE_LOCK:
             import tomllib
 
             verify_mise_lock(
@@ -269,7 +271,7 @@ def verify_patch(patch, changes, warnings=None):
         if name in expected:
             actual = git("show", f":{name}").decode()
             matches = actual == expected[name]
-            if not matches and name == "mise.toml":
+            if not matches and name == MISE_CONFIG:
                 import tomllib
 
                 # Taplo may align comments and whitespace after version strings change.

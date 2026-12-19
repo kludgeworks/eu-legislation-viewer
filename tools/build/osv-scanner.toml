@@ -2,7 +2,7 @@
 # Documented vulnerability suppressions for OSV-Scanner.
 # Every suppression must include an explicit reason explaining why it does not impact this service.
 
-# --- Semgrep CLI tool dependencies (pipx in .mise/locks) ---
+# --- Semgrep CLI tool dependencies (pipx in .config/mise/locks) ---
 # Semgrep is executed solely as a local developer / CI static analysis tool.
 # It does not operate as an MCP network server or handle untrusted network traces.
 [[IgnoredVulns]]

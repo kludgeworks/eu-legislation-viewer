@@ -56,7 +56,7 @@ The viewer's Micrometer registry records these observations:
 Java 25, Spring Boot and Spring Modulith, Postgres, htmx; built with Bazel. Tools come from [mise](https://mise.jdx.dev).
 
 ```sh
-mise install          # the tools, at the versions in mise.toml
+mise install          # the tools, at the versions in .config/mise/config.toml
 mise run app:dev      # the viewer, with Postgres in Docker
 mise run test         # every test
 ```

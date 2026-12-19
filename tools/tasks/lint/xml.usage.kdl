@@ -13,7 +13,7 @@ long_about """
     A finding is path:line:column: error: message, as gcc writes one, which hk shows against the line.
     """
 
-after_long_help "hk's xml step runs it on the XML a change touches (hk.pkl), and on every file in mise run check."
+after_long_help "hk's xml step runs it on the XML a change touches (.config/hk.pkl), and on every file in mise run check."
 
 arg "<file>..." help="The XML files to check"
 
