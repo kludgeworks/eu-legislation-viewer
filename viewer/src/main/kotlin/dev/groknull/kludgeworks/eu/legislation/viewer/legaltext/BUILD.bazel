@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: MIT
 load("@aspect_rules_js//js:defs.bzl", "js_library")
-load("//tools/build:defs.bzl", "compose_html_library")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 
 # The row target lets the Java renderer call these views without a dependency cycle.
-compose_html_library(
+kt_jvm_library(
     name = "views",
     srcs = glob(["*.kt"]),
     visibility = ["//viewer:__subpackages__"],
     deps = [
+        "//tools/build:compose_html",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows",

@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: MIT
-load("//tools/build:defs.bzl", "compose_html_library")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 
-compose_html_library(
+kt_jvm_library(
     name = "compose_html_fixture",
     testonly = True,
     srcs = glob(["*Components.kt"]),
     associates = ["//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views"],
     visibility = ["//viewer/src/test:__subpackages__"],
     deps = [
+        "//tools/build:compose_html",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:view",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
