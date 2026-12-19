@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 load("@aspect_rules_js//js:defs.bzl", "js_library")
-load("@npm//:typescript/package_json.bzl", typescript_bin = "bin")
-load("@npm//:vitest/package_json.bzl", vitest_bin = "bin")
+load("@npm//viewer:typescript/package_json.bzl", typescript_bin = "bin")
+load("@npm//viewer:vitest/package_json.bzl", vitest_bin = "bin")
 
 # The tests of the page scripts in //viewer/src/main/resources:js, with their config
 js_library(
@@ -11,8 +11,8 @@ js_library(
         "vitest.config.js",
     ],
     deps = [
-        "//:node_modules/happy-dom",
-        "//:node_modules/vitest",
+        "//viewer:node_modules/happy-dom",
+        "//viewer:node_modules/vitest",
         "//viewer/src/main/resources:js",
     ],
 )
@@ -35,6 +35,6 @@ typescript_bin.tsc_test(
     chdir = package_name(),
     data = [
         ":tests",
-        "//:node_modules/typescript",
+        "//viewer:node_modules/typescript",
     ],
 )

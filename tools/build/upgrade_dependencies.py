@@ -38,6 +38,10 @@ SKIPS_FILE = Path("tools/build/dependency-skips.toml")
 # mise finds its config and lock in .config/mise of the repository root
 MISE_CONFIG = ".config/mise/config.toml"
 MISE_LOCK = ".config/mise/mise.lock"
+# the pnpm project (package.json, its lock and pnpm-workspace.yaml) is in viewer/, beside its scripts
+NPM_DIR = "viewer"
+NPM_MANIFEST = f"{NPM_DIR}/package.json"
+NPM_LOCK = f"{NPM_DIR}/pnpm-lock.yaml"
 SKIP_KEYS = {"artifact", "versions", "reason"}
 COMPARATORS = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt}
 SKIP_TERM = re.compile(r"(?P<op>>=|<=|>|<)?\s*(?P<version>[0-9]+(?:\.[0-9]+){0,2})")
@@ -202,7 +206,7 @@ def mise_tools():
 
 
 def npm_packages():
-    manifest = Path("package.json")
+    manifest = Path(NPM_MANIFEST)
     if not manifest.is_file():
         return {}
     data = json.loads(manifest.read_text())
@@ -219,7 +223,9 @@ def bazel_name(match):
 @cache
 def npm_release_policy():
     def config(key):
-        raw = subprocess.check_output(["pnpm", "config", "get", key, "--json"], text=True).strip()
+        raw = subprocess.check_output(
+            ["pnpm", "config", "get", key, "--json"], cwd=NPM_DIR, text=True
+        ).strip()
         return json.loads(raw) if raw else None
 
     return (config("minimumReleaseAge") or 0), tuple(config("minimumReleaseAgeExclude") or ())
@@ -493,7 +499,7 @@ def pr_body(changes):
             [
                 "",
                 (
-                    "Review any transitive version changes in `pnpm-lock.yaml`. The verifier "
+                    "Review any transitive version changes in `viewer/pnpm-lock.yaml`. The verifier "
                     "rejects registry source or integrity changes for packages that retain their "
                     "version."
                 ),
@@ -634,9 +640,14 @@ def apply(changes):
 
     npm = {name: (old, new) for kind, name, old, new in changes if kind == "npm"}
     if npm:
-        manifest = Path("package.json")
+        manifest = Path(NPM_MANIFEST)
         manifest.write_text(updated_package_json(manifest.read_text(), npm))
-        subprocess.run(["pnpm", "install", "--lockfile-only"], stdin=subprocess.DEVNULL, check=True)
+        subprocess.run(
+            ["pnpm", "install", "--lockfile-only"],
+            cwd=NPM_DIR,
+            stdin=subprocess.DEVNULL,
+            check=True,
+        )
 
     bazel = {(name, old): new for kind, name, old, new in changes if kind == "bazel"}
     if bazel:

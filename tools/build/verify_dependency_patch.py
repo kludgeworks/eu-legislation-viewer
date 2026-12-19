@@ -12,6 +12,8 @@ from upgrade_dependencies import (
     ACTION_PIN,
     MISE_CONFIG,
     MISE_LOCK,
+    NPM_LOCK,
+    NPM_MANIFEST,
     action_files,
     action_tags,
     updated_mise,
@@ -193,8 +195,8 @@ def verify_patch(patch, changes, warnings=None):
         expected[MISE_CONFIG] = updated_mise(Path(MISE_CONFIG).read_text(), mise)
         lockfiles.add(MISE_LOCK)
     if npm:
-        expected["package.json"] = updated_package_json(Path("package.json").read_text(), npm)
-        lockfiles.add("pnpm-lock.yaml")
+        expected[NPM_MANIFEST] = updated_package_json(Path(NPM_MANIFEST).read_text(), npm)
+        lockfiles.add(NPM_LOCK)
     if bazel:
         expected["MODULE.bazel"] = updated_module(Path("MODULE.bazel").read_text(), bazel)
         lockfiles.update({"MODULE.bazel.lock", *MAVEN_LOCKS})
@@ -225,7 +227,7 @@ def verify_patch(patch, changes, warnings=None):
         raise ValueError("Patch omits planned pin changes")
     if mise and MISE_LOCK not in changed:
         raise ValueError("Patch omits the planned mise lock update")
-    if npm and "pnpm-lock.yaml" not in changed:
+    if npm and NPM_LOCK not in changed:
         raise ValueError("Patch omits the planned pnpm lock update")
     for name in changed:
         path = Path(name)
@@ -266,7 +268,7 @@ def verify_patch(patch, changes, warnings=None):
             )
         elif name in MAVEN_LOCKS:
             verify_maven_lock(json.loads(path.read_bytes()), json.loads(git("show", f":{name}")))
-        elif name == "pnpm-lock.yaml":
+        elif name == NPM_LOCK:
             verify_pnpm_lock(path.read_text(), git("show", f":{name}").decode(), npm)
         elif name.endswith(".json") or name == "MODULE.bazel.lock":
             json.loads(git("show", f":{name}"))

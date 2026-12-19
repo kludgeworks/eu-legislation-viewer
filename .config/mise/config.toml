@@ -13,8 +13,8 @@ includes = ["tools/tasks.toml", "tools/tasks"]
 
 [env]
 HK_MISE = 1
-# the linters of package.json (stylelint and its plugins), for hk and the shell
-_.path = ["{{config_root}}/node_modules/.bin"]
+# the linters of viewer/package.json (stylelint and its plugins), for hk and the shell
+_.path = ["{{config_root}}/viewer/node_modules/.bin"]
 LICENSE_TYPE = "mit"
 LICENSE_HOLDER = "The Project Contributors"
 
@@ -40,8 +40,8 @@ node = "24.22.1"
 prettier = "3.10.2"
 # the page scripts' linter (hk ox_lint): its JSDoc, unicorn, import and Vitest rules are built in
 oxlint = "1.92.0"
-# pnpm: the version that Bazel runs (aspect_rules_js). It installs the packages of package.json into
-# node_modules, for the linters that have plugins (stylelint)
+# pnpm: the version that Bazel runs (aspect_rules_js). It installs the packages of viewer/package.json
+# into viewer/node_modules, for the linters that have plugins (stylelint)
 pnpm = "12.28.0"
 shfmt = "3.15.0"
 bats = "1.14.0"
@@ -65,4 +65,4 @@ osv-scanner = "2.7.1"
 vale = "3.30.0"                           # the business rules' words, in ASD-STE100 English (.config/vale.ini)
 
 [hooks]
-postinstall = "hk install --mise && pnpm install --frozen-lockfile && vale sync"
+postinstall = "hk install --mise && pnpm -C viewer install --frozen-lockfile && vale sync"

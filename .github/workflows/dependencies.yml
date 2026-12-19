@@ -13,9 +13,9 @@ on:
       - 'tools/build/pmd_maven_install.json'
       - 'MODULE.bazel'
       - 'MODULE.bazel.lock'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
+      - 'viewer/package.json'
+      - 'viewer/pnpm-lock.yaml'
+      - 'viewer/pnpm-workspace.yaml'
       - 'tools/build/plan-dependency-prs.bash'
       - 'tools/build/dependency-skips.toml'
       - 'tools/build/upgrade_dependencies.py'
@@ -60,7 +60,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: ${{ steps.mise-version.outputs.version }}
-          # Only pnpm is needed here (to read effective workspace config); mise-plan keeps its cache separate.
+          # Only pnpm is needed here (the planner reads the workspace config of viewer/ with it); mise-plan keeps its cache separate.
           install_args: pnpm
           cache_key_prefix: mise-plan
 

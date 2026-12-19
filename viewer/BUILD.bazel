@@ -1,7 +1,12 @@
 # SPDX-License-Identifier: MIT
 
+load("@npm//:defs.bzl", "npm_link_all_packages")
+
 # The amendment viewer: a Spring Boot application, laid out as Maven lays out a Java project
 # (src/main/java, src/test/java, src/test/resources), one Bazel package per Java package.
+
+# The npm packages of package.json, as //viewer:node_modules/<package>, for the JavaScript tests
+npm_link_all_packages(name = "node_modules")
 
 # bazel run //viewer:app (mise run app): on Bazel's classpath, for development
 alias(

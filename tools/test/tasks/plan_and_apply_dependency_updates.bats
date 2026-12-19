@@ -315,7 +315,8 @@ from unittest.mock import patch
 planner = runpy.run_path(os.environ["PLANNER"])
 os.chdir(os.environ["BATS_TEST_TMPDIR"])
 Path("MODULE.bazel").touch()
-manifest = Path("package.json")
+manifest = Path("viewer/package.json")
+manifest.parent.mkdir()
 manifest.write_text(
     json.dumps(
         {
@@ -337,7 +338,7 @@ npm_versions = {
 }
 pnpm_calls = []
 def fake_run(args, **kwargs):
-    pnpm_calls.append((args, kwargs.get("stdin")))
+    pnpm_calls.append((args, kwargs.get("stdin"), kwargs.get("cwd")))
 
 with patch.dict(planner["discover"].__globals__, {
     "mise_tools": lambda: {"node": "24.22.1"},
@@ -365,7 +366,7 @@ with patch.dict(planner["discover"].__globals__, {
 
 updated = json.loads(manifest.read_text())
 assert updated["devDependencies"] == {"@types/node": "22.10.0"}
-assert pnpm_calls == [(["pnpm", "install", "--lockfile-only"], subprocess.DEVNULL)]
+assert pnpm_calls == [(["pnpm", "install", "--lockfile-only"], subprocess.DEVNULL, "viewer")]
 PY
 }
 
@@ -389,6 +390,7 @@ headers_seen = {}
 
 def fake_config(args, **kwargs):
     assert args[:3] == ["pnpm", "config", "get"] and args[4:] == ["--json"]
+    assert kwargs["cwd"] == "viewer"
     config_calls.append(args[3])
     return "4320\n" if args[3] == "minimumReleaseAge" else '["@types/*", "pinned-pkg@1.2.0"]\n'
 
@@ -440,9 +442,10 @@ import verify_dependency_patch as publisher
 def git(*args):
     return subprocess.check_output(["git", *args])
 
-manifest = Path("package.json")
+manifest = Path("viewer/package.json")
+manifest.parent.mkdir()
 manifest.write_text(json.dumps({"private": True, "devDependencies": {"stylelint": "18.1.0"}}, indent=2) + "\n")
-lock = Path("pnpm-lock.yaml")
+lock = Path("viewer/pnpm-lock.yaml")
 before_lock = "\n".join([
     "lockfileVersion: '9.0'",
     "",
@@ -497,7 +500,7 @@ bad_cases = [
     (
         json.dumps({"private": True, "scripts": {"postinstall": "evil"}, "devDependencies": {"stylelint": "18.2.0"}}, indent=2) + "\n",
         good_lock,
-        "Unexpected changes in package.json",
+        "Unexpected changes in viewer/package.json",
     ),
     (
         good_manifest,
