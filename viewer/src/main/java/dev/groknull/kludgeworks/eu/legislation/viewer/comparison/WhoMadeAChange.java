@@ -15,12 +15,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -116,7 +118,7 @@ public final class WhoMadeAChange {
       Map<ActIdentifier, Modification> byCellar,
       Map<ActIdentifier, Version> textOf) {
     var tagged = new LinkedHashSet<Version>();
-    byTags.keySet().stream().map(textOf::get).filter(text -> text != null).forEach(tagged::add);
+    byTags.keySet().stream().map(textOf::get).filter(Objects::nonNull).forEach(tagged::add);
     var named = new LinkedHashMap<>(byTags);
     byCellar.forEach((act, modification) -> {
       var text = textOf.get(act);
@@ -212,7 +214,7 @@ public final class WhoMadeAChange {
       return found;
     }
     // The comparison itself is the only pair: each of its changes appears in the later text.
-    if (timeline.predecessor(to).filter(from::equals).isPresent()) {
+    if (timeline.predecessor(to).equals(Optional.of(from))) {
       changes.forEach(change -> found.put(change, to));
       return found;
     }
@@ -519,8 +521,8 @@ public final class WhoMadeAChange {
       return true;
     }
     var removed = removalsFirstIncluded.stream().min(Comparator.naturalOrder());
-    return (removed.isEmpty() || !firstIncluded.isAfter(removed.get()))
-        && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.get()));
+    return (removed.isEmpty() || !firstIncluded.isAfter(removed.orElseThrow()))
+        && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.orElseThrow()));
   }
 
   /**
@@ -576,14 +578,10 @@ public final class WhoMadeAChange {
       group = RuleGroup.WHO_MADE_A_CHANGE,
       name = "tags-of-a-cell-and-a-row",
       revision = 3)
-  public static List<Difference.Tag> tagsOfACellAndARow(
-      List<Difference.Tag> cell,
-      List<Difference.Tag> row,
-      List<List<Difference.Tag>> cells,
-      List<Difference.Tag> table,
-      List<Difference.Tag> occurrence) {
+  public static List<Tag> tagsOfACellAndARow(
+      List<Tag> cell, List<Tag> row, List<List<Tag>> cells, List<Tag> table, List<Tag> occurrence) {
     var tagged = cells.stream().filter(tags -> !tags.isEmpty()).distinct().toList();
-    var common = tagged.size() == 1 ? tagged.getFirst() : List.<Difference.Tag>of();
+    var common = tagged.size() == 1 ? tagged.getFirst() : List.<Tag>of();
     for (var tags : List.of(cell, row, common, table)) {
       if (!tags.isEmpty()) {
         return tags;
@@ -593,7 +591,7 @@ public final class WhoMadeAChange {
   }
 
   /** Returns the distinct tags of the tagged cells of {@code row}, in the order of the cells. */
-  public static List<List<Difference.Tag>> cellTagsOf(Difference.TableRow row) {
+  public static List<List<Tag>> cellTagsOf(Difference.TableRow row) {
     return row.cells().stream()
         .map(Difference.TableCell::tags)
         .filter(tags -> !tags.isEmpty())
@@ -702,7 +700,7 @@ public final class WhoMadeAChange {
       curRow = foundRow.index().earlier();
       curTable = foundTable.index().earlier();
     }
-    java.util.Collections.reverse(collected);
+    Collections.reverse(collected);
     return List.copyOf(collected);
   }
 

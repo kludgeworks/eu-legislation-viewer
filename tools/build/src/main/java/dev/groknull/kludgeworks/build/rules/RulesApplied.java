@@ -293,7 +293,7 @@ public final class RulesApplied {
     var names = new TreeSet<String>();
     var seen = new LinkedHashSet<Path>();
     var queue = new ArrayList<Path>();
-    for (var entry : System.getProperty("java.class.path", "").split(File.pathSeparator)) {
+    for (var entry : System.getProperty("java.class.path", "").split(File.pathSeparator, -1)) {
       if (!entry.isBlank()) {
         queue.add(Path.of(entry).toAbsolutePath().normalize());
       }
@@ -325,7 +325,7 @@ public final class RulesApplied {
           var classPath = manifest.getMainAttributes().getValue(Attributes.Name.CLASS_PATH);
           if (classPath != null) {
             var base = path.getParent();
-            for (var each : classPath.trim().split("\\s+")) {
+            for (var each : classPath.trim().split("\\s+", -1)) {
               var next =
                   each.startsWith("file:")
                       ? Path.of(URI.create(each))

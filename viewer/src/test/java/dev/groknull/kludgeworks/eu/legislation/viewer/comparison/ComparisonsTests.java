@@ -51,7 +51,7 @@ class ComparisonsTests {
 
     assertThat(worked.differences()).hasSize(6);
     assertThat(kept(march, october)).isOne();
-    assertThat(comparisons.between(march, october)).contains(worked);
+    assertThat(comparisons.between(march, october)).hasValue(worked);
     assertThat(kept(march, october)).isOne();
   }
 
@@ -75,7 +75,7 @@ class ComparisonsTests {
         .param(october.value())
         .update();
 
-    assertThat(comparisons.between(march, october)).contains(worked);
+    assertThat(comparisons.between(march, october)).hasValue(worked);
     assertThat(
             jdbc.sql("select differ_version from text_comparison where to_text = ?")
                 .param(october.value())

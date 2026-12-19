@@ -184,7 +184,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
         LOG.debug("{}: no English Formex manifestation in Cellar", act);
         return List.of();
       }
-      return readArticles(act, manifest.get(), xml);
+      return readArticles(act, manifest.orElseThrow(), xml);
     } catch (CellarException | RestClientException | UncheckedIOException e) {
       LOG.info("{}: could not read enacted text ({})", act, e.getMessage());
       return List.of();
@@ -195,7 +195,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
       ActIdentifier act, FormexManifestation manifest, XmlReader xml) {
     var main = mainFile(act, manifest, xml);
     if (main.isPresent()) {
-      return xml.read(main.get().uri(), stream -> parseArticles(act, stream));
+      return xml.read(main.orElseThrow().uri(), stream -> parseArticles(act, stream));
     }
     for (var file : manifest.files()) {
       var lower = file.name().toLowerCase(Locale.ROOT);
@@ -215,7 +215,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
       if (file.name().toLowerCase(Locale.ROOT).endsWith(".doc.xml")) {
         var ref = xml.read(file.uri(), stream -> parseMainXmlRef(act, stream));
         if (ref.isPresent()) {
-          return manifest.file(ref.get());
+          return manifest.file(ref.orElseThrow());
         }
       }
     }
@@ -440,8 +440,8 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
       if (parts.isEmpty()) {
         continue;
       }
-      var artNo = parts.get().article();
-      var paraNo = parts.get().paragraph();
+      var artNo = parts.orElseThrow().article();
+      var paraNo = parts.orElseThrow().paragraph();
       for (var article : articles) {
         if (artNo.equalsIgnoreCase(article.number())) {
           if (paraNo != null) {
@@ -596,7 +596,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
     if (normalized.isEmpty()) {
       return sentences;
     }
-    for (var part : SENTENCE_SPLIT.split(normalized)) {
+    for (var part : SENTENCE_SPLIT.split(normalized, -1)) {
       var dates = new ArrayList<LocalDate>();
       var matcher = DATE_MARKER.matcher(part);
       var clean = new StringBuilder();

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.cucumber.gherkin.GherkinParser;
 import io.cucumber.messages.types.GherkinDocument;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -191,7 +192,7 @@ class RulesWikiTest {
                   Then the steps are told
             """,
             "who-made-a-change.feature");
-    var folder = java.nio.file.Files.createTempDirectory("rules-run");
+    var folder = Files.createTempDirectory("rules-run");
     RulesApplied.write(
         folder.resolve(RulesApplied.FILE),
         List.of(

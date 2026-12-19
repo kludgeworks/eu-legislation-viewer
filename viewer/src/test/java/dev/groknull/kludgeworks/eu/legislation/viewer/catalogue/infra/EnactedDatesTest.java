@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.CellarException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.FormexManifestation;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URI;
@@ -39,7 +40,7 @@ class EnactedDatesTest {
     assertThat(
             EnactedDates.parseMainXmlRef(
                 ACT, new ByteArrayInputStream(docXml.getBytes(StandardCharsets.UTF_8))))
-        .contains("L_2020208EN.01004301.xml");
+        .hasValue("L_2020208EN.01004301.xml");
   }
 
   @Test
@@ -311,7 +312,7 @@ class EnactedDatesTest {
             EnactedDates.lookup(
                 ACT,
                 () -> Optional.of(manifest),
-                failingXml(new UncheckedIOException(new java.io.IOException("corrupt gzip")))))
+                failingXml(new UncheckedIOException(new IOException("corrupt gzip")))))
         .isEmpty();
   }
 

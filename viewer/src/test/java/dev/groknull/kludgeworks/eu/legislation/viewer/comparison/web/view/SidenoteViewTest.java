@@ -397,7 +397,7 @@ class SidenoteViewTest {
             "t0-r2-c1",
             "Ethephon",
             Difference.CellChange.CELL,
-            Difference.Kind.CHANGED,
+            Kind.CHANGED,
             new Attributed.Made(
                 Attribution.inSteps(List.of(step1, step2)),
                 List.of(from(A2019_1583, LocalDate.of(2021, 12, 31), false, List.of())),
@@ -409,7 +409,7 @@ class SidenoteViewTest {
             "t0-r3-c1",
             "Picloram",
             Difference.CellChange.VALUE,
-            Difference.Kind.CHANGED,
+            Kind.CHANGED,
             new Attributed.Made(Attribution.inSteps(List.of(step1)), List.of(), null, null));
     var multiRowA =
         new Attributed.CellAttribution(
@@ -417,7 +417,7 @@ class SidenoteViewTest {
             "t0-r4-c1",
             "Ethephon",
             Difference.CellChange.VALUE,
-            Difference.Kind.CHANGED,
+            Kind.CHANGED,
             new Attributed.Made(Attribution.inSteps(List.of(step1)), List.of(), null, null));
     var multiRowB =
         new Attributed.CellAttribution(
@@ -425,7 +425,7 @@ class SidenoteViewTest {
             "t0-r4-c2",
             "Picloram",
             Difference.CellChange.VALUE,
-            Difference.Kind.CHANGED,
+            Kind.CHANGED,
             new Attributed.Made(Attribution.inSteps(List.of(step2)), List.of(), null, null));
     var wholeRow =
         new Attributed.CellAttribution(
@@ -433,7 +433,7 @@ class SidenoteViewTest {
             "t0-r5",
             null,
             Difference.CellChange.WHOLE_ROW,
-            Difference.Kind.INSERTED,
+            Kind.INSERTED,
             new Attributed.Made(Attribution.inSteps(List.of(step1)), List.of(), null, null));
 
     var attributed =
@@ -447,10 +447,10 @@ class SidenoteViewTest {
     // Table-only difference omits redundant occurrence-wide made line.
     assertThat(sidenote.made()).isNull();
     assertThat(sidenote.cells()).hasSize(3);
-    assertThat(sidenote.cells().get(0).cellIds()).containsExactly("t0-r2-c1");
-    assertThat(text(sidenote.cells().get(0).made()))
+    assertThat(sidenote.cells().getFirst().cellIds()).containsExactly("t0-r2-c1");
+    assertThat(text(sidenote.cells().getFirst().made()))
         .isEqualTo("Ethephon · 2019/413, then 2019/1583");
-    assertThat(links(sidenote.cells().get(0).made()))
+    assertThat(links(sidenote.cells().getFirst().made()))
         .extracting(a -> a.attr("href"))
         .allSatisfy(href -> assertThat(href).startsWith("https://eur-lex.europa.eu/"));
     // The cells and the row that 2019/413 alone made share one line, which counts them.
@@ -498,7 +498,7 @@ class SidenoteViewTest {
             "t0-r1-c1",
             "Ethephon",
             Difference.CellChange.CELL,
-            Difference.Kind.CHANGED,
+            Kind.CHANGED,
             new Attributed.Made(Attribution.inSteps(List.of(proseStep)), List.of(), null, null));
     var attributed =
         new Attributed(
@@ -517,8 +517,7 @@ class SidenoteViewTest {
   void aTableChangeThatDoesNotApplyYetGivesTheSidenoteItsWarningOnTheCellLine() {
     var cell =
         cellLine(
-            Difference.Kind.CHANGED,
-            Attribution.inSteps(List.of(step(Modification.REPLACED, A2026_449))));
+            Kind.CHANGED, Attribution.inSteps(List.of(step(Modification.REPLACED, A2026_449))));
     var attributed =
         new Attributed(
                 difference(Kind.CHANGED),
@@ -542,8 +541,7 @@ class SidenoteViewTest {
   void aTableChangeWhoseActIsOnNoCellLineSaysItOnTheTopLine() {
     var cell =
         cellLine(
-            Difference.Kind.CHANGED,
-            Attribution.inSteps(List.of(step(Modification.REPLACED, A2019_1583))));
+            Kind.CHANGED, Attribution.inSteps(List.of(step(Modification.REPLACED, A2019_1583))));
     var attributed =
         new Attributed(
                 difference(Kind.CHANGED),
@@ -564,7 +562,7 @@ class SidenoteViewTest {
 
   @Test
   void aRowThatNoActIsNamedForSaysWhatHappenedToTheRow() {
-    var row = cellLine(Difference.Kind.INSERTED, Attribution.NONE);
+    var row = cellLine(Kind.INSERTED, Attribution.NONE);
     var attributed =
         new Attributed(
             difference(Kind.CHANGED),
@@ -669,7 +667,7 @@ class SidenoteViewTest {
     var sidenote = tableSidenote(applying, later);
 
     assertThat(sidenote.cells()).hasSize(2);
-    assertThat(sidenote.cells().get(0).prospective()).isNull();
+    assertThat(sidenote.cells().getFirst().prospective()).isNull();
     assertThat(text(sidenote.cells().get(1).prospective()))
         .isEqualTo("2026/449 does not apply yet on 1 December 2026");
   }
@@ -701,8 +699,7 @@ class SidenoteViewTest {
   }
 
   /** A line of a whole row of a table, with the kind of its change and who made it. */
-  private static Attributed.CellAttribution cellLine(
-      Difference.Kind kind, Attribution attribution) {
+  private static Attributed.CellAttribution cellLine(Kind kind, Attribution attribution) {
     return new Attributed.CellAttribution(
         "t0-r3",
         "t0-r3",

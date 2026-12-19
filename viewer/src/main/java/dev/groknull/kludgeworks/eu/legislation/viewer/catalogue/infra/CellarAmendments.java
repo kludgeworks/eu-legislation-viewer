@@ -96,7 +96,7 @@ final class CellarAmendments {
    */
   private static Map<String, String> labels(String labels) {
     var words = new HashMap<String, String>();
-    for (var label : labels.split("\\|")) {
+    for (var label : labels.split("\\|", -1)) {
       var space = label.indexOf(' ');
       if (space > 0) {
         words.put(label.substring(0, space), label.substring(space + 1));
@@ -111,7 +111,7 @@ final class CellarAmendments {
    */
   private static Set<Language> languages(String list) {
     var languages = EnumSet.noneOf(Language.class);
-    for (var iso : list.toLowerCase(Locale.ROOT).split("[\\s,;]+")) {
+    for (var iso : list.toLowerCase(Locale.ROOT).split("[\\s,;]+", -1)) {
       Arrays.stream(Language.values())
           .filter(language -> language.iso().equals(iso))
           .forEach(languages::add);

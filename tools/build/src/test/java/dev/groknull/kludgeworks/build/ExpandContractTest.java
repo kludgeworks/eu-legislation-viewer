@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
@@ -234,7 +235,7 @@ class ExpandContractTest {
   }
 
   private ExpandContract.Report check() throws IOException, SQLException {
-    var instance = java.util.Objects.requireNonNull(postgres);
+    var instance = Objects.requireNonNull(postgres);
     var name = "test_" + DATABASES.incrementAndGet();
     try (var connection = instance.dataSource().getConnection();
         var statement = connection.createStatement()) {

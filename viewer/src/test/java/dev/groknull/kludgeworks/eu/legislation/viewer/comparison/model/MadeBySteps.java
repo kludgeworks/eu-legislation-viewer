@@ -24,6 +24,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -223,7 +224,7 @@ public class MadeBySteps {
             Inclusions.listed(comparing.act().timeline()).of(version).stream()
                 .map(ActIdentifier::cited)
                 .toList())
-        .isEqualTo(acts.stream().map(ActIdentifier::cited).toList());
+        .containsExactlyElementsOf(acts.stream().map(ActIdentifier::cited).toList());
   }
 
   @Then("the sidenote gives the word {modification} for the change")
@@ -483,10 +484,10 @@ public class MadeBySteps {
    */
   private List<WhoMadeAChange.StepTables> tableSteps() {
     var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
-    if (timeline.predecessor(comparing.to()).filter(comparing.from()::equals).isPresent()) {
+    if (timeline.predecessor(comparing.to()).equals(Optional.of(comparing.from()))) {
       return List.of();
     }
-    var steps = new java.util.ArrayList<WhoMadeAChange.StepTables>();
+    var steps = new ArrayList<WhoMadeAChange.StepTables>();
     var previous = comparing.from();
     for (var version : timeline.versions()) {
       if (!version.date().isAfter(comparing.from().date())

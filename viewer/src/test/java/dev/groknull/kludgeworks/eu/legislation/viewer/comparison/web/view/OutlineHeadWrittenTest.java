@@ -44,7 +44,7 @@ class OutlineHeadWrittenTest {
     assertThat(rail.expectFirst("div.rail-map > span.rail-total").text()).isEqualTo("3");
     var stops = rail.select("div.rail-map > a.stop");
     var entries = outline.rail();
-    assertThat(stops).hasSize(entries.size());
+    assertThat(stops).hasSameSizeAs(entries);
     for (var i = 0; i < entries.size(); i++) {
       var stop = stops.get(i);
       var entry = entries.get(i);

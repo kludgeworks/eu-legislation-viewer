@@ -63,7 +63,7 @@ class SparqlTest {
     assertThat(result.rows()).hasSize(4);
     assertThat(result.rows().get(3).get("file")).isEqualTo("L_2009330EN.01008102.tif");
     assertThat(result.rows().get(3).find("sha1"))
-        .contains("0e2f1dcaa096a07478cfb6a82a4b74d4e832f621");
+        .hasValue("0e2f1dcaa096a07478cfb6a82a4b74d4e832f621");
     mock.server().verify();
   }
 

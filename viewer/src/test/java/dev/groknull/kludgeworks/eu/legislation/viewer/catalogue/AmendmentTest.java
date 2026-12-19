@@ -31,7 +31,7 @@ class AmendmentTest {
     "T, DEFERRAL"
   })
   void mapsCellarCodesToRoles(String code, Role expected) {
-    assertThat(Role.of(code)).contains(expected);
+    assertThat(Role.of(code)).hasValue(expected);
   }
 
   @Test

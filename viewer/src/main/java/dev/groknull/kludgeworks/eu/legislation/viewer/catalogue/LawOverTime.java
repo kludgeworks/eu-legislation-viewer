@@ -150,7 +150,7 @@ public record LawOverTime(
         if (versionDate.isEmpty()) {
           continue;
         }
-        var version = versionDate.get().version();
+        var version = versionDate.orElseThrow().version();
         var placeDate =
             TheTextAndTheLawOnADay.aPlaceDateTheActCanApplyFrom(
                     place.from(), dated.canApplyFrom(), dated.dates())
@@ -203,9 +203,9 @@ public record LawOverTime(
       if (of.isEmpty()) {
         return places;
       }
-      var text = Objects.requireNonNull(texts.get(of.get()));
+      var text = Objects.requireNonNull(texts.get(of.orElseThrow()));
       var eIds = text.eIds();
-      var ready = occurrencesOf(of.get(), text);
+      var ready = occurrencesOf(of.orElseThrow(), text);
       return places.stream()
           .sorted(Comparator.comparingInt(place -> position(place, eIds, ready)))
           .toList();
@@ -222,7 +222,9 @@ public record LawOverTime(
      */
     private static int position(Amendment place, List<String> eIds, TextOccurrences occurrences) {
       var found = place.location().in(occurrences);
-      return found.isPresent() ? eIds.indexOf(found.get().eIds().getFirst()) : Integer.MAX_VALUE;
+      return found.isPresent()
+          ? eIds.indexOf(found.orElseThrow().eIds().getFirst())
+          : Integer.MAX_VALUE;
     }
 
     /**

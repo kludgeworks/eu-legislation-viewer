@@ -72,7 +72,7 @@ class SidenoteWrittenTest {
   @Test
   void fewerThanSixDatesShowEachAsItIs() {
     var five = plain(note(MADE, null, null, 5));
-    assertThat(five.select("> span.applies").eachText()).isEqualTo(days(5));
+    assertThat(five.select("> span.applies").eachText()).containsExactlyElementsOf(days(5));
     assertThat(five.select("details, shared-dates")).isEmpty();
   }
 
@@ -81,7 +81,7 @@ class SidenoteWrittenTest {
     var six = plain(note(MADE, null, null, 6));
     var dates = six.expectFirst("> details.dates");
     assertThat(dates.expectFirst("> summary.dates-line").text()).isEqualTo("6 dates · show");
-    assertThat(dates.select("> span.applies").eachText()).isEqualTo(days(6));
+    assertThat(dates.select("> span.applies").eachText()).containsExactlyElementsOf(days(6));
     assertThat(six.select("shared-dates")).isEmpty();
   }
 
@@ -107,12 +107,14 @@ class SidenoteWrittenTest {
     var plain = plain(note).select("li.cell-note");
     var shared = shared(note).select("li.cell-note");
     assertThat(plain.eachAttr("data-cell")).containsExactly("t0-r2-c1 t0-r2-c2", "t0-r3", "t0-r4");
-    assertThat(plain.get(0).expectFirst("> span.made").attr("title")).isEqualTo(HOVER);
+    assertThat(plain.getFirst().expectFirst("> span.made").attr("title")).isEqualTo(HOVER);
     assertThat(plain.get(2).expectFirst("> span.made").hasAttr("title")).isFalse();
-    assertThat(shared.get(0).expectFirst("> made-by.made").attr("data-published"))
+    assertThat(shared.getFirst().expectFirst("> made-by.made").attr("data-published"))
         .isEqualTo("published-1");
-    assertThat(plain.get(0).expectFirst("> span.prospective").text()).isEqualTo(WORDS.text(LATER));
-    assertThat(plain.get(0).select("> span.applies").eachText()).isEqualTo(days(2));
+    assertThat(plain.getFirst().expectFirst("> span.prospective").text())
+        .isEqualTo(WORDS.text(LATER));
+    assertThat(plain.getFirst().select("> span.applies").eachText())
+        .containsExactlyElementsOf(days(2));
   }
 
   @Test

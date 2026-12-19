@@ -49,6 +49,20 @@ class ProvisionViewTest {
         TODAY);
   }
 
+  /**
+   * Returns the history of {@code provision} on {@code day} in the text of {@code act} on that day,
+   * whose only built text is {@code text}. The act is recorded.
+   */
+  private static ProvisionView history(
+      String celex, LocalDate day, ProvisionId provision, TextTags text) {
+    var act = RecordedActs.act(new ActIdentifier(celex));
+    var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
+    return ProvisionView.of(
+        ProvisionOnADay.of(
+            ActOverTime.of(act, Language.ENG), reading, provision, Map.of(reading, text), day),
+        TODAY);
+  }
+
   @Test
   void listsTheActsThatChangedTheProvisionNewestFirstWithALinkToEachChange() {
     var view =
@@ -238,20 +252,6 @@ class ProvisionViewTest {
     assertThat(occurrences)
         .contains(new ProvisionId.Occurrence(POINT))
         .doesNotContain(new ProvisionId.Occurrence(ARTICLE));
-  }
-
-  /**
-   * Returns the history of {@code provision} on {@code day} in the text of {@code act} on that day,
-   * whose only built text is {@code text}. The act is recorded.
-   */
-  private static ProvisionView history(
-      String celex, LocalDate day, ProvisionId provision, TextTags text) {
-    var act = RecordedActs.act(new ActIdentifier(celex));
-    var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
-    return ProvisionView.of(
-        ProvisionOnADay.of(
-            ActOverTime.of(act, Language.ENG), reading, provision, Map.of(reading, text), day),
-        TODAY);
   }
 
   @Test

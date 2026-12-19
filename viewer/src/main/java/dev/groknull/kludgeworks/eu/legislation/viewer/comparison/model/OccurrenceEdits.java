@@ -100,8 +100,12 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
         }
       } else {
         var was = before.get(b++);
-        if ("table".equals(was.name())) earlierTable++;
-        if ("table".equals(is.name())) laterTable++;
+        if ("table".equals(was.name())) {
+          earlierTable++;
+        }
+        if ("table".equals(is.name())) {
+          laterTable++;
+        }
       }
     }
     @Nullable Element footnotes = null;

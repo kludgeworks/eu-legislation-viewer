@@ -63,7 +63,7 @@ final class Stylesheet {
     var result = new XdmDestination();
     try {
       if (celex.isPresent()) {
-        transformer.setStylesheetParameters(Map.of(CELEX, new XdmAtomicValue(celex.get())));
+        transformer.setStylesheetParameters(Map.of(CELEX, new XdmAtomicValue(celex.orElseThrow())));
       }
       var document = processor.newDocumentBuilder().build(formex);
       transformer.setGlobalContextItem(document);

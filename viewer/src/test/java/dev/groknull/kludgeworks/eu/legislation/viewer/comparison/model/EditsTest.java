@@ -35,7 +35,7 @@ class EditsTest {
             .findFirst()
             .orElseThrow();
     var cells = alnus.children().stream().filter(each -> each.name().equals("td")).toList();
-    assertThat(said(cells.get(0))).isEqualTo("ex0602");
+    assertThat(said(cells.getFirst())).isEqualTo("ex0602");
     assertThat(said(cells.get(1)))
         .startsWith("Alnus Mill.[+, other than:][+up to 2-year-old graftwood of ]");
   }

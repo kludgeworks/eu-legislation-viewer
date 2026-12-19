@@ -108,7 +108,7 @@ public record FailureView(
       instead.add(
           Action.button(
               Message.of("failure.action.compareEitherSide"),
-              Links.compare(eli, earlier.get(), later.get(), language)));
+              Links.compare(eli, earlier.orElseThrow(), later.orElseThrow(), language)));
     }
     return of(act, failed, text.failure(), trace(failed, text, language), language, self, instead);
   }
@@ -133,24 +133,6 @@ public record FailureView(
                 ? Message.of("failure.action.readFrom").with(DAY, first)
                 : Message.of("failure.action.readFirst"),
             Links.read(eli(act), first, language)));
-  }
-
-  /**
-   * Returns the panel in place of the changes, when From, {@code asked}, is a day before the first
-   * version of {@code act}. It says what {@link #before(Act, LocalDate, LocalDate, Language)} says.
-   * Its first button compares from the day the act came into force with the law on {@code to}.
-   */
-  public static FailureView comparingBefore(
-      Act act, LocalDate asked, LocalDate to, LocalDate today, Language language) {
-    var first = act.timeline().versions().getFirst().date();
-    return before(
-        act,
-        asked,
-        today,
-        language,
-        Action.button(
-            Message.of("failure.action.compareFrom").with(DAY, first),
-            Links.compare(eli(act), first, to, language)));
   }
 
   private static FailureView before(
@@ -182,6 +164,24 @@ public record FailureView(
             Action.link(
                 Message.of("failure.action.journal"), act.id().eurLex(language).toString())),
         null);
+  }
+
+  /**
+   * Returns the panel in place of the changes, when From, {@code asked}, is a day before the first
+   * version of {@code act}. It says what {@link #before(Act, LocalDate, LocalDate, Language)} says.
+   * Its first button compares from the day the act came into force with the law on {@code to}.
+   */
+  public static FailureView comparingBefore(
+      Act act, LocalDate asked, LocalDate to, LocalDate today, Language language) {
+    var first = act.timeline().versions().getFirst().date();
+    return before(
+        act,
+        asked,
+        today,
+        language,
+        Action.button(
+            Message.of("failure.action.compareFrom").with(DAY, first),
+            Links.compare(eli(act), first, to, language)));
   }
 
   /**

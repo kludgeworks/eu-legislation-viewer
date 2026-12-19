@@ -126,11 +126,6 @@ public class ApplyingSteps {
     provisionally(act, day, false);
   }
 
-  @Then("a part of {act} applies provisionally from {day}")
-  public void partProvisionally(ActIdentifier act, LocalDate day) {
-    provisionally(act, day, true);
-  }
-
   private void provisionally(ActIdentifier act, LocalDate day, boolean forPart) {
     assertThat(the.act().dates().datesOf(act))
         .as(act.cited())
@@ -140,6 +135,11 @@ public class ApplyingSteps {
           assertThat(date.provisional()).isTrue();
           assertThat(date.forPart()).isEqualTo(forPart);
         });
+  }
+
+  @Then("a part of {act} applies provisionally from {day}")
+  public void partProvisionally(ActIdentifier act, LocalDate day) {
+    provisionally(act, day, true);
   }
 
   @Then("{act} has no date for a part")
@@ -391,6 +391,6 @@ public class ApplyingSteps {
     var actual = Objects.requireNonNull(resolvedDate);
     assertThat(actual.date()).isEqualTo(expectedDay);
     assertThat(actual.source())
-        .isEqualTo(ActDate.Source.valueOf(expectedSource.toUpperCase(java.util.Locale.ROOT)));
+        .isEqualTo(ActDate.Source.valueOf(expectedSource.toUpperCase(Locale.ROOT)));
   }
 }

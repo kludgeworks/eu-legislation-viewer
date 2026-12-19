@@ -19,16 +19,16 @@ class PositionsTest {
 
   @Test
   void spellsOutTheirPositionsInAFold() {
-    assertThat(spelled(List.of(sub("art_3/par_1/sub_1")))).contains("First subparagraph");
+    assertThat(spelled(List.of(sub("art_3/par_1/sub_1")))).hasValue("First subparagraph");
     assertThat(spelled(List.of(sub("art_3/par_1/sub_1"), sub("art_3/par_1/sub_2"))))
-        .contains("First and second subparagraphs");
+        .hasValue("First and second subparagraphs");
     assertThat(
             spelled(
                 List.of(
                     new Sibling("anx/pnt_1/idt_2", "indent", "—"),
                     new Sibling("anx/pnt_1/idt_3", "indent", "—"),
                     new Sibling("anx/pnt_1/idt_4", "indent", "—"))))
-        .contains("Second to fourth indents");
+        .hasValue("Second to fourth indents");
   }
 
   @Test
@@ -36,7 +36,7 @@ class PositionsTest {
     assertThat(
             spelled(
                 List.of(sub("art_3/par_1/sub_21"), sub("art_3/par_1/sub_22"), sub("art_3/sub_23"))))
-        .contains("21st to 23rd subparagraphs");
+        .hasValue("21st to 23rd subparagraphs");
   }
 
   @Test
@@ -48,11 +48,11 @@ class PositionsTest {
 
   @Test
   void namesAnOutlineRowShortWithItsArticle() {
-    assertThat(row("art_9/sub_2", "subparagraph")).contains("Art. 9, 2nd subpara.");
-    assertThat(row("art_3/par_1/sub_2", "subparagraph")).contains("Art. 3(1), 2nd subpara.");
-    assertThat(row("art_2/unp_1", "paragraph")).contains("Art. 2, 1st para.");
-    assertThat(row("anx/pnt_1/idt_3", "indent")).contains("3rd indent");
-    assertThat(row("anx/pnt_1/idt_12", "indent")).contains("12th indent");
+    assertThat(row("art_9/sub_2", "subparagraph")).hasValue("Art. 9, 2nd subpara.");
+    assertThat(row("art_3/par_1/sub_2", "subparagraph")).hasValue("Art. 3(1), 2nd subpara.");
+    assertThat(row("art_2/unp_1", "paragraph")).hasValue("Art. 2, 1st para.");
+    assertThat(row("anx/pnt_1/idt_3", "indent")).hasValue("3rd indent");
+    assertThat(row("anx/pnt_1/idt_12", "indent")).hasValue("12th indent");
     assertThat(row("pbl", "preamble")).isEmpty();
   }
 

@@ -146,6 +146,15 @@ class CellarActs implements ActSource {
     return act;
   }
 
+  @Override
+  public Optional<Act> find(Eli eli) {
+    var id =
+        identity(
+            "the ELI " + eli, sparql.select(Sparql.fill(ACT_BY_ELI, Map.of("eli", eli.path()))));
+    LOG.debug("ELI {} is {}", eli, id.map(ActIdentifier::celex).orElse("no act in Cellar"));
+    return id.flatMap(this::find);
+  }
+
   private enum ActQuery {
     ACT,
     VERSIONS,
@@ -174,15 +183,6 @@ class CellarActs implements ActSource {
   /** Fills the query template with {@code values} and sends it to Cellar. */
   private CompletableFuture<SparqlResult> select(ActQuery query, Map<String, String> values) {
     return sparql.answer(Sparql.fill(query.template, values), query.templateName);
-  }
-
-  @Override
-  public Optional<Act> find(Eli eli) {
-    var id =
-        identity(
-            "the ELI " + eli, sparql.select(Sparql.fill(ACT_BY_ELI, Map.of("eli", eli.path()))));
-    LOG.debug("ELI {} is {}", eli, id.map(ActIdentifier::celex).orElse("no act in Cellar"));
-    return id.flatMap(this::find);
   }
 
   @Override
@@ -384,7 +384,7 @@ class CellarActs implements ActSource {
         type,
         titles,
         dateOfDocument,
-        row.find("inForce").map(CellarActs::isTrue).orElse(false),
+        row.find("inForce").filter(CellarActs::isTrue).isPresent(),
         endOfValidity.orElse(null),
         distinct(work, "repealedBy").stream().map(ActIdentifier::new).toList(),
         timeline,
@@ -419,7 +419,7 @@ class CellarActs implements ActSource {
         leftUnchanged.merge(new AmbiguousDay(amendment.act(), from), 1, Integer::sum);
         reconciled.add(amendment);
       } else {
-        reconciled.add(amendment.withFrom(corrected.get()));
+        reconciled.add(amendment.withFrom(corrected.orElseThrow()));
       }
     }
     leftUnchanged.forEach((ambiguous, count) ->
@@ -511,7 +511,7 @@ class CellarActs implements ActSource {
       formex
           .computeIfAbsent(row.get("version"), each -> new EnumMap<>(Language.class))
           .put(
-              language.get(),
+              language.orElseThrow(),
               new Version.Formex(
                   fixity(row.find("fixities").orElse("")),
                   OffsetDateTime.parse(row.get("formexModified")).toInstant()));
@@ -526,7 +526,7 @@ class CellarActs implements ActSource {
    */
   static @Nullable String fixity(String listed) {
     var each = new TreeSet<String>();
-    for (var fixity : WHITESPACE.split(listed.trim())) {
+    for (var fixity : WHITESPACE.split(listed.trim(), -1)) {
       if (!fixity.isEmpty()) {
         each.add(fixity.toLowerCase(Locale.ROOT));
       }

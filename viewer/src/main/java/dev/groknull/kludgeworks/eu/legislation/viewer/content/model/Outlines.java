@@ -89,11 +89,11 @@ public final class Outlines {
             title(element, "num"),
             title(element, "heading"),
             rank);
-    while (!open.isEmpty() && open.peek().rank >= rank) {
-      open.pop();
+    while (!open.isEmpty() && open.peekFirst().rank >= rank) {
+      open.removeFirst();
     }
-    (open.isEmpty() ? outermost : open.peek().under).add(occurrence);
-    open.push(occurrence);
+    (open.isEmpty() ? outermost : open.peekFirst().under).add(occurrence);
+    open.addFirst(occurrence);
   }
 
   /**

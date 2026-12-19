@@ -61,7 +61,11 @@ final class CellarPublications {
       return Optional.empty();
     }
     return Optional.of(
-        new Journal(series(collection.get()), number.get(), null, day(published.get())));
+        new Journal(
+            series(collection.orElseThrow()),
+            number.orElseThrow(),
+            null,
+            day(published.orElseThrow())));
   }
 
   /**
@@ -77,7 +81,10 @@ final class CellarPublications {
     }
     return Optional.of(
         new Journal(
-            series(collection.get()), null, Integer.valueOf(issue.get()), day(published.get())));
+            series(collection.orElseThrow()),
+            null,
+            Integer.valueOf(issue.orElseThrow()),
+            day(published.orElseThrow())));
   }
 
   /**

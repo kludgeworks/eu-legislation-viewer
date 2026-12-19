@@ -370,7 +370,7 @@ public final class TheStateOnADay {
     }
     var end =
         inForce.isPresent()
-            ? inForce.get().until()
+            ? inForce.orElseThrow().until()
             : Span.earlier(days.entryIntoForce(), days.until());
     return Span.of(days.provisionalInPart(), end);
   }
@@ -426,6 +426,6 @@ public final class TheStateOnADay {
   }
 
   private static int count(List<State> states, State state) {
-    return (int) states.stream().filter(state::equals).count();
+    return (int) states.stream().filter(v -> v == state).count();
   }
 }

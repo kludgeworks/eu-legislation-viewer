@@ -39,7 +39,7 @@ public class SearchSteps {
               Objects.requireNonNull(row.get("title")));
       assertThat(written.map(each -> (each.no() ? "No " : "") + each.number()))
           .as(row.get("act"))
-          .contains(row.get("number"));
+          .hasValue(row.get("number"));
     }
   }
 

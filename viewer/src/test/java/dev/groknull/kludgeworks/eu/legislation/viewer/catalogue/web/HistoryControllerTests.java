@@ -24,6 +24,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.Brus
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.io.UnsupportedEncodingException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -112,7 +113,7 @@ class HistoryControllerTests {
         .isEqualTo(
             "Article 3 of 2019/413 sets the day from which it applies. The data does not give a"
                 + " date for that day.");
-    assertThat(page.select(".amending-acts tbody tr").get(0).select(".dates").text())
+    assertThat(page.select(".amending-acts tbody tr").getFirst().select(".dates").text())
         .isEqualTo(
             "Applies from more than one day: 1 February 2019 and 31 December 2021 · Article 2 of"
                 + " 2019/103");
@@ -266,7 +267,7 @@ class HistoryControllerTests {
     assertThat(result).hasStatusOk();
     try {
       return Jsoup.parse(result.getResponse().getContentAsString());
-    } catch (java.io.UnsupportedEncodingException e) {
+    } catch (UnsupportedEncodingException e) {
       throw new IllegalStateException(e);
     }
   }

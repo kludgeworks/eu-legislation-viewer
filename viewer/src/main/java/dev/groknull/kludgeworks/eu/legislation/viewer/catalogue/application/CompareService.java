@@ -46,7 +46,7 @@ public class CompareService implements ComparedLaws {
     if (inLanguage.isEmpty()) {
       return Optional.empty();
     }
-    var timeline = inLanguage.get();
+    var timeline = inLanguage.orElseThrow();
     var days = new TwoDays(from, to);
     if (timeline.startsAfter(days.from())) {
       return Optional.of(

@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
@@ -100,7 +101,7 @@ public final class PublicTexts {
           new PublicTexts().allFootnotes(legalText, List.of(), all);
           return new OccurrenceWithFootnotes(
               occurrence(occurrence),
-              referred.stream().map(all::get).filter(footnote -> footnote != null).toList());
+              referred.stream().map(all::get).filter(Objects::nonNull).toList());
         });
   }
 

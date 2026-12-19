@@ -37,7 +37,7 @@ class OrderingTest {
   @Test
   void foldsTheOccurrencesBetweenTwoDifferencesThatAreTheSame() {
     var differences = ORDERED.placed();
-    assertThat(differences.get(0).before().context().getLast().occurrences())
+    assertThat(differences.getFirst().before().context().getLast().occurrences())
         .extracting(Sibling::num)
         .containsExactly("(a)", "(b)");
     assertThat(differences.get(1).before().context())

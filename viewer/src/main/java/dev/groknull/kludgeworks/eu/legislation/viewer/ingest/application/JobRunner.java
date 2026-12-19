@@ -113,7 +113,7 @@ class JobRunner {
           requested.language().code());
       return CompletableFuture.completedFuture(null);
     }
-    var deferred = run(started.get());
+    var deferred = run(started.orElseThrow());
     return deferred == null
         ? CompletableFuture.completedFuture(null)
         : CompletableFuture.failedFuture(deferred);
@@ -168,7 +168,7 @@ class JobRunner {
       var stored =
           Objects.requireNonNull(
               transactions.execute(status -> {
-                var result = converted.get();
+                var result = converted.orElseThrow();
                 var id = content.store(job.celex(), job.language(), converter, result.legalText());
                 images.register(id, result.manifestation(), result.images());
                 jobs.save(job.built());

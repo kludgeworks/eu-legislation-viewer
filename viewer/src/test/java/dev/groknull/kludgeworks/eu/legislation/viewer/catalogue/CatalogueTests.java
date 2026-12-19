@@ -28,22 +28,22 @@ class CatalogueTests {
     var askedForTheFirst = List.copyOf(cellar.asked);
     var kept = acts.find(OneActCellar.CELEX);
 
-    assertThat(read).contains(OneActCellar.ACT);
-    assertThat(kept).contains(OneActCellar.ACT);
-    assertThat(cellar.asked).isEqualTo(askedForTheFirst);
+    assertThat(read).hasValue(OneActCellar.ACT);
+    assertThat(kept).hasValue(OneActCellar.ACT);
+    assertThat(cellar.asked).containsExactlyElementsOf(askedForTheFirst);
   }
 
   @Test
   void findsAKeptActByItsEli() {
     acts.find(OneActCellar.CELEX);
 
-    assertThat(acts.find(OneActCellar.ELI)).contains(OneActCellar.ACT);
+    assertThat(acts.find(OneActCellar.ELI)).hasValue(OneActCellar.ACT);
     assertThat(cellar.asked).doesNotContain("ELI " + OneActCellar.ELI);
   }
 
   @Test
   void findsAnActByTheCelexNumberOfOneOfItsConsolidatedVersions() {
-    assertThat(acts.findByVersion("02015R1998-20260322")).contains(OneActCellar.ACT);
+    assertThat(acts.findByVersion("02015R1998-20260322")).hasValue(OneActCellar.ACT);
     assertThat(acts.findByVersion("02099R9999-20260322")).isEmpty();
   }
 

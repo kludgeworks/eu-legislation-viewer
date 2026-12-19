@@ -7,6 +7,7 @@ import com.google.devtools.build.runfiles.Runfiles;
 import dev.groknull.kludgeworks.build.rules.RuleCalls;
 import dev.groknull.kludgeworks.build.rules.RulesApplied;
 import dev.groknull.kludgeworks.build.rules.RulesWiki;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
 import org.jspecify.annotations.NullMarked;
@@ -46,7 +47,7 @@ class RulesCheckTest {
     assertThat(RuleCalls.check(scan)).isEmpty();
   }
 
-  private static Path folder() throws java.io.IOException {
+  private static Path folder() throws IOException {
     var comparison =
         Runfiles.preload().unmapped().rlocation("_main/viewer/src/test/rules/comparison");
     return Objects.requireNonNull(Path.of(comparison).getParent());

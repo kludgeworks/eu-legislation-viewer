@@ -230,7 +230,7 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
     var last = siblings.getLast();
     var count = siblings.size();
     var kind = ProvisionKind.of(first.kind());
-    if (siblings.stream().allMatch(sibling -> !WORD.matcher(sibling.num()).find())) {
+    if (siblings.stream().noneMatch(sibling -> WORD.matcher(sibling.num()).find())) {
       return Positions.spelled(siblings, kind.noun(count))
           .orElseGet(() ->
               Message.of("provision.run.counted").with(COUNT, count).with(KIND, kind.noun(count)));
@@ -254,10 +254,12 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
                 .with(LAST, named(last, true, false));
       }
       return count == 1
-          ? Message.of(ONE).with(KIND, coded.get().first(1)).with(NUM, named.getFirst().group(2))
+          ? Message.of(ONE)
+              .with(KIND, coded.orElseThrow().first(1))
+              .with(NUM, named.getFirst().group(2))
           : Message.of("provision.run")
               .with(COUNT, count)
-              .with(KIND, coded.get().first(count))
+              .with(KIND, coded.orElseThrow().first(count))
               .with(FIRST, named.getFirst().group(2))
               .with(LAST, named.getLast().group(2));
     }
@@ -307,9 +309,9 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
       var end = NAMED.matcher(last.num());
       return counted(
           numbered.size() == 1 || !end.matches()
-              ? Message.of(ONE).with(KIND, coded.get().first(1)).with(NUM, word.group(2))
+              ? Message.of(ONE).with(KIND, coded.orElseThrow().first(1)).with(NUM, word.group(2))
               : Message.of("provision.across")
-                  .with(KIND, coded.get().first(numbered.size()))
+                  .with(KIND, coded.orElseThrow().first(numbered.size()))
                   .with(FIRST, word.group(2))
                   .with(LAST, end.group(2)),
           count);
@@ -370,7 +372,7 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
     if (named.matches() && coded.isPresent()) {
       var num = named.group(2);
       return Message.of(ONE)
-          .with(KIND, first ? coded.get().first(1) : coded.get().noun(1))
+          .with(KIND, first ? coded.orElseThrow().first(1) : coded.orElseThrow().noun(1))
           .with(NUM, stripped ? stripped(num) : num);
     }
     if (named.matches()) {

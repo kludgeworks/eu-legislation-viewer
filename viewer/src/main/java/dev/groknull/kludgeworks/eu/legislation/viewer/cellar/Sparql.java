@@ -83,14 +83,14 @@ public class Sparql {
       LOG.debug("Waiting for the same SPARQL query, already asked");
       return theirs.copy();
     }
-    mine.whenComplete((result, failure) -> running.remove(query, mine));
+    var answered = mine.whenComplete((result, failure) -> running.remove(query, mine));
     try {
       mine.completeAsync(() -> ask(query, templateName), executor);
     } catch (RuntimeException e) {
       // The executor refused the task.
       mine.completeExceptionally(e);
     }
-    return mine.copy();
+    return answered.copy();
   }
 
   /**

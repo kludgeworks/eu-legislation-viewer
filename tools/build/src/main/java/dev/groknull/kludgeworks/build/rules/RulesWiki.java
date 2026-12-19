@@ -26,10 +26,13 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -91,7 +94,7 @@ public final class RulesWiki {
       String id, String title, String feature, String group, Rule rule, List<String> lines) {}
 
   /** Returns the name and the title of a rule, or empty if its title is not in that form. */
-  private static Optional<java.util.regex.MatchResult> title(Rule rule) {
+  private static Optional<MatchResult> title(Rule rule) {
     var named = NAMED.matcher(rule.getName());
     return named.matches() ? Optional.of(named.toMatchResult()) : Optional.empty();
   }
@@ -261,7 +264,7 @@ public final class RulesWiki {
                         + "\" has no name (name · title, the name in kebab case)");
                 return;
               }
-              var id = title.get().group(1);
+              var id = title.orElseThrow().group(1);
               var before =
                   seen.putIfAbsent(RulesApplied.key(RulesApplied.group(document), id), uri);
               if (before != null) {
@@ -368,6 +371,20 @@ public final class RulesWiki {
             lines.add("    \"\"\"");
             doc.getContent().lines().map(line -> "    " + line).forEach(lines::add);
             lines.add("    \"\"\"");
+          });
+    }
+  }
+
+  private static void steps(StringBuilder md, List<Step> steps) {
+    for (var step : steps) {
+      md.append("- **").append(step.getKeyword().strip()).append("** ").append(step.getText());
+      md.append('\n');
+      step.getDataTable().ifPresent(table -> table(md, table.getRows()));
+      step.getDocString()
+          .ifPresent(doc -> {
+            md.append('\n');
+            doc.getContent().lines().forEach(line -> md.append("  > ").append(line).append('\n'));
+            md.append('\n');
           });
     }
   }
@@ -534,25 +551,11 @@ public final class RulesWiki {
                 ? "· not run"
                 : result == TestStepResultStatus.PASSED
                     ? "✓"
-                    : "✗ " + result.name().toLowerCase(java.util.Locale.ROOT))
+                    : "✗ " + result.name().toLowerCase(Locale.ROOT))
         .append("\n\n");
     tags(md, scenario.getTags());
     steps(md, scenario.getSteps());
     md.append('\n');
-  }
-
-  private static void steps(StringBuilder md, List<Step> steps) {
-    for (var step : steps) {
-      md.append("- **").append(step.getKeyword().strip()).append("** ").append(step.getText());
-      md.append('\n');
-      step.getDataTable().ifPresent(table -> table(md, table.getRows()));
-      step.getDocString()
-          .ifPresent(doc -> {
-            md.append('\n');
-            doc.getContent().lines().forEach(line -> md.append("  > ").append(line).append('\n'));
-            md.append('\n');
-          });
-    }
   }
 
   /**
@@ -567,10 +570,10 @@ public final class RulesWiki {
     var issue =
         names.stream()
             .map(ISSUE::matcher)
-            .filter(java.util.regex.Matcher::matches)
+            .filter(Matcher::matches)
+            .findFirst()
             .map(matched -> matched.group(1))
-            .map(number -> "[" + number + "](" + NOTION + number + ")")
-            .findFirst();
+            .map(number -> "[" + number + "](" + NOTION + number + ")");
     if (names.contains(KNOWN_BUG)) {
       md.append("> ⚠ **Known bug.** This example shows a bug that is filed")
           .append(issue.map(link -> ": " + link).orElse(""))
@@ -595,7 +598,7 @@ public final class RulesWiki {
       }
       md.append('\n');
       if (i == 0) {
-        md.append("  |").append(" --- |".repeat(rows.get(i).getCells().size())).append('\n');
+        md.append("  |").repeat(" --- |", rows.get(i).getCells().size()).append('\n');
       }
     }
     md.append('\n');

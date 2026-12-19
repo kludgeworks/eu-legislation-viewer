@@ -66,11 +66,6 @@ public record TextTags(
     return of(outlined.outline(), outlined.tags());
   }
 
-  /** Returns the tags of a text with no occurrences and no tags. */
-  public static TextTags empty() {
-    return of(Outline.empty(), Tagging.none());
-  }
-
   /**
    * Returns the tags of a text, by act. A tag whose act is not a CELEX number is left out.
    *
@@ -118,6 +113,11 @@ public record TextTags(
         title);
   }
 
+  /** Returns the tags of a text with no occurrences and no tags. */
+  public static TextTags empty() {
+    return of(Outline.empty(), Tagging.none());
+  }
+
   /**
    * Returns the acts of {@code tags}, each one time. A tag whose act is not a CELEX number is left
    * out.
@@ -127,6 +127,13 @@ public record TextTags(
         .map(Tag::act)
         .filter(ActIdentifier::isCelex)
         .map(ActIdentifier::new)
+        .collect(Collectors.toUnmodifiableSet());
+  }
+
+  private static Set<ActIdentifier> acts(Map<ActIdentifier, Set<String>> byAct, String eId) {
+    return byAct.entrySet().stream()
+        .filter(each -> each.getValue().contains(eId))
+        .map(Map.Entry::getKey)
         .collect(Collectors.toUnmodifiableSet());
   }
 
@@ -197,13 +204,6 @@ public record TextTags(
     var acts = new HashSet<>(tagging(eId));
     acts.addAll(acts(takenFromAround, eId));
     return Set.copyOf(acts);
-  }
-
-  private static Set<ActIdentifier> acts(Map<ActIdentifier, Set<String>> byAct, String eId) {
-    return byAct.entrySet().stream()
-        .filter(each -> each.getValue().contains(eId))
-        .map(Map.Entry::getKey)
-        .collect(Collectors.toUnmodifiableSet());
   }
 
   /** Returns the acts that inserted the occurrence {@code eId} whole ({@link #insertedWhole}). */

@@ -261,6 +261,10 @@ class ReadingCardTest {
     return card.version().stream().map(WORDS::text).collect(Collectors.joining(" · "));
   }
 
+  private static Version version(String date) {
+    return AVSEC.timeline().startingOn(LocalDate.parse(date)).orElseThrow();
+  }
+
   private static String made(ReadingCard card) {
     return WORDS.text(Objects.requireNonNull(card.made()));
   }
@@ -274,9 +278,5 @@ class ReadingCardTest {
                 line.href(),
                 line.words().stream().map(WORDS::text).collect(Collectors.joining(" "))))
         .toList();
-  }
-
-  private static Version version(String date) {
-    return AVSEC.timeline().startingOn(LocalDate.parse(date)).orElseThrow();
   }
 }

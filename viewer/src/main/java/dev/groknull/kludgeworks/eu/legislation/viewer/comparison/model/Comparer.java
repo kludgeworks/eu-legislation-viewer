@@ -55,12 +55,12 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
       var kind =
           WhatCountsAsADifference.oneDifferenceForEachOccurrence(
               true, pairs.is(occurrence) != null, false, null, null);
-      if (kind.filter(Kind.DELETED::equals).isPresent()) {
+      if (kind.equals(Optional.of(Kind.DELETED))) {
         var place = WhatCountsAsADifference.deletedTextStandsWhereItWas(laterOf, i);
         deleted.get(place).add(deleted(occurrence, is, standing(later, place, is)));
       }
     }
-    var nodes = new ArrayList<ComparedOccurrence>(deleted.get(0));
+    var nodes = new ArrayList<ComparedOccurrence>(deleted.getFirst());
     for (var j = 0; j < later.size(); j++) {
       var occurrence = later.get(j);
       nodes.add(compared(pairs.was(occurrence), occurrence, was, is));
@@ -82,7 +82,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     var kind =
         WhatCountsAsADifference.oneDifferenceForEachOccurrence(
             true, true, editing != null, null, firstParagraph(was, is).orElse(null));
-    return editing != null && kind.filter(Kind.CHANGED::equals).isPresent()
+    return editing != null && kind.equals(Optional.of(Kind.CHANGED))
         ? changed(was, is, editing)
         : ComparedOccurrence.of(is, false, null, null, occurrences(was, is));
   }

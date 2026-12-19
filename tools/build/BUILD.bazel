@@ -109,10 +109,15 @@ java_plugin(
     deps = ["@maven//:com_uber_nullaway_nullaway"],
 )
 
-# Picnic's Error Prone checks (error-prone-contrib), for every Java target (see .bazelrc), as NullAway
+# Picnic's Error Prone checks (error-prone-contrib), for every Java target (see .bazelrc), as NullAway.
+# It holds Picnic's Refaster rules also: the compiled rules are in error-prone-contrib, and the
+# check that runs them (Refaster) is in refaster-runner.
 java_plugin(
     name = "picnic",
-    deps = ["@maven//:tech_picnic_error_prone_support_error_prone_contrib"],
+    deps = [
+        "@maven//:tech_picnic_error_prone_support_error_prone_contrib",
+        "@maven//:tech_picnic_error_prone_support_refaster_runner",
+    ],
 )
 
 # RecordBuilder: builders and withers for the records annotated @RecordBuilder, generated as they
@@ -189,6 +194,28 @@ PICNIC_OFF = [
     "StaticImport",
 ]
 
+# Error Prone's own checks that are errors in our packages. Bazel's JavaBuilder runs only Error
+# Prone's default errors, so a check of default severity WARNING, or one that Error Prone has off,
+# reports here only when it is named. A warning would not fail the build: -Werror does not count
+# Error Prone's warnings. UngroupedOverloads is on: the overloads of one name stand together. Off,
+# with the reason: Var and VarWithPrimitive, BooleanParameter, AddNullMarkedToClass, YodaCondition,
+# SystemOut and Java8ApiChecker (not our style, or thousands of findings with no gain);
+# ImmutableMemberCollection and the checks that prefer Guava (we do not use Guava types);
+# InconsistentOverloads (it offers no fix, and its fix would reorder record components and the
+# parameters of Cucumber steps).
+ERROR_PRONE_CHECKS = [
+    "DefaultLocale",
+    "DifferentNameButSame",
+    "FutureReturnValueIgnored",
+    "MissingBraces",
+    "RemoveUnusedImports",
+    "StringSplitter",
+    "UngroupedOverloads",
+    "UnnecessarilyFullyQualified",
+    "UnusedMethod",
+    "UnusedVariable",
+]
+
 # The Java toolchain (see .bazelrc): rules_java's default for Java 25, stricter on our own packages.
 # Third-party code (rules_java's runfiles among it) is left alone: doclint can't resolve its links,
 # and its warnings aren't ours to fix.
@@ -212,13 +239,24 @@ define_kt_toolchain(
 )
 
 # Our packages, stricter than Error Prone's defaults as Bazel runs them, its errors alone: Picnic's
-# checks above, Error Prone's Javadoc checks, and three of Error Prone's own, are errors too.
+# checks above, Error Prone's Javadoc checks, ERROR_PRONE_CHECKS above, and three more of Error
+# Prone's own, are errors too.
 # RequireExplicitNullMarking: no class slips past NullAway unmarked;
 # ReturnMissingNullable (off in rules_java's defaults): a return of null says @Nullable;
 # SameNameButDifferent: one simple name means one type in a file.
 # Error Prone's Javadoc checks replace doclint: InvalidLink checks {@link} targets, InvalidParam
 # checks parameter names, InvalidThrows checks exceptions, EmptyBlockTag flags empty tags, etc.
 # A javac warning fails the build (-Werror).
+# Refaster: Picnic's Refaster rules are errors in our packages, less the rules that
+# Refaster:NamePattern leaves out. The pattern selects the rules by name. It leaves out:
+# the Immutable*, Multimap and Preconditions rules, StreamRules.StreamsStream,
+# StringRules.StringsIsNullOrEmpty and ComparatorRules.ComparatorsMax and ComparatorsMin: they add Guava;
+# AssertJThrowingCallableRules: they drop the typed exception of assertThatExceptionOfType;
+# AssertJIntegerRules and AssertJLongRules: isZero() and isOne() stay;
+# JUnitToAssertJRules: they add AssertJ to targets that do not depend on it;
+# OptionalRules.RefasterEmitCommentBeforeOptionalOfFilter: it writes a comment into the code;
+# StringRules.StringValueOfWithObject: Picnic's IdentityConversion rejects its result.
+# The pattern has no backslash and no dollar sign: Bazel removes backslashes from a javacopt.
 java_package_configuration(
     name = "strict",
     javacopts = [
@@ -237,7 +275,10 @@ java_package_configuration(
         "-Xep:InvalidThrows:ERROR",
         "-Xep:ReturnFromVoid:ERROR",
         "-Xep:UnescapedEntity:ERROR",
-    ] + ["-Xep:%s:ERROR" % check for check in PICNIC_CHECKS] + ["-Xep:%s:OFF" % check for check in PICNIC_OFF],
+    ] + ["-Xep:%s:ERROR" % check for check in PICNIC_CHECKS] + ["-Xep:%s:ERROR" % check for check in ERROR_PRONE_CHECKS] + ["-Xep:%s:OFF" % check for check in PICNIC_OFF] + [
+        "-Xep:Refaster:ERROR",
+        "-XepOpt:Refaster:NamePattern=(?!(?:Immutable[A-Za-z]*|Multimap|Preconditions|AssertJThrowingCallable|AssertJInteger|AssertJLong|JUnitToAssertJ)Rules[^A-Za-z]|StreamRules[^A-Za-z]StreamsStream|StringRules[^A-Za-z]StringsIsNullOrEmpty|ComparatorRules[^A-Za-z]Comparators(?:Max|Min)|StringRules[^A-Za-z]StringValueOfWithObject|OptionalRules[^A-Za-z]RefasterEmitCommentBeforeOptionalOfFilter).*",
+    ],
     packages = [":ours"],
 )
 

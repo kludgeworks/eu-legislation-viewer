@@ -206,7 +206,7 @@ public final class WhenAnActApplies {
       var first =
           found.stream().min(Comparator.comparing(date -> Objects.requireNonNull(date.date())));
       if (first.isPresent()) {
-        return new WholeAct.From(first.get());
+        return new WholeAct.From(first.orElseThrow());
       }
     }
     return new WholeAct.NotKnown(WholeAct.Why.NO_DATE, List.of());
@@ -234,7 +234,7 @@ public final class WhenAnActApplies {
         .map(ActDate::date)
         .filter(Objects::nonNull)
         .filter(day ->
-            wholeDay.filter(day::equals).isPresent()
+            wholeDay.equals(Optional.of(day))
                 || provisional
                 || dates.stream()
                     .anyMatch(date ->
@@ -307,7 +307,7 @@ public final class WhenAnActApplies {
     if (days(applying).size() == 1
         && applying.stream().noneMatch(ActDate::forPart)
         && wholeDay.isPresent()) {
-      return Optional.of(new Applying.From(wholeDay.get(), false, applying));
+      return Optional.of(new Applying.From(wholeDay.orElseThrow(), false, applying));
     }
     var parts =
         days(dated).stream()
@@ -321,8 +321,7 @@ public final class WhenAnActApplies {
             .toList();
     var first =
         parts.stream()
-            .filter(
-                part -> !part.entryIntoForce() || wholeDay.filter(part.day()::equals).isPresent())
+            .filter(part -> !part.entryIntoForce() || wholeDay.equals(Optional.of(part.day())))
             .findFirst()
             .orElseGet(parts::getFirst)
             .day();

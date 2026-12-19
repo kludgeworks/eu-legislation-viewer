@@ -15,9 +15,9 @@ class EliTest {
   @Test
   void readsAnActsEli() {
     assertThat(Eli.parse("http://data.europa.eu/eli/reg_impl/2015/1998/oj"))
-        .contains(new Eli("reg_impl", 2015, "1998"));
+        .hasValue(new Eli("reg_impl", 2015, "1998"));
     assertThat(Eli.parse("http://data.europa.eu/eli/reg_impl/2015/1998"))
-        .contains(new Eli("reg_impl", 2015, "1998"));
+        .hasValue(new Eli("reg_impl", 2015, "1998"));
   }
 
   @Test

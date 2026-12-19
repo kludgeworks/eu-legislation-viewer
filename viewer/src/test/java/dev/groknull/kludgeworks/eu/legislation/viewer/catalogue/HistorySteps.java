@@ -10,10 +10,10 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -74,7 +74,7 @@ public class HistorySteps {
 
   @Then("the Official Journal published {act} on {day}")
   public void published(ActIdentifier act, LocalDate day) {
-    assertThat(TheHistoryOfAnAct.published(the.act(), act)).contains(day);
+    assertThat(TheHistoryOfAnAct.published(the.act(), act)).hasValue(day);
   }
 
   @Then("{act} is before {act} in the amending acts of the act in {language}")
@@ -86,7 +86,7 @@ public class HistorySteps {
 
   @Then("the latest text that the viewer makes is the text of {day}")
   public void latest(LocalDate day) {
-    assertThat(the.latest()).contains(text(day));
+    assertThat(the.latest()).hasValue(text(day));
   }
 
   @Then("{act} has {int} changes, and the first three, in the order of the text, are at:")
@@ -208,7 +208,7 @@ public class HistorySteps {
             .orElseThrow(() ->
                 new AssertionError("No " + occurrence.words() + " in the first text: " + found))
             .eIds();
-    assertThat(found).isEqualTo(expected);
+    assertThat(found).containsExactlyElementsOf(expected);
   }
 
   @Then("the other acts of the first version with {act} are {acts}")
@@ -229,7 +229,7 @@ public class HistorySteps {
 
   @Then("the first version with {act} is the version of {day}")
   public void firstVersion(ActIdentifier act, LocalDate day) {
-    assertThat(textsOf(act).map(pair -> pair.first().date())).contains(day);
+    assertThat(textsOf(act).map(pair -> pair.first().date())).hasValue(day);
   }
 
   @Then("in the text of {day}, the acts that changed {place} are, newest first, {acts}")
@@ -378,7 +378,12 @@ public class HistorySteps {
 
   @Then("the amending acts between {day} and {day} are {acts}")
   public void between(LocalDate from, LocalDate to, List<ActIdentifier> acts) {
-    assertThat(the.between(from, to, null)).contains(acts);
+    assertThat(the.between(from, to, null)).hasValue(acts);
+  }
+
+  @Then("{act} is between the two texts")
+  public void between(ActIdentifier act) {
+    assertThat(the.act().integratedBetween(version(from()), version(to()))).contains(act);
   }
 
   @Then("the act has no amending acts between {day} and {day}")
@@ -391,7 +396,7 @@ public class HistorySteps {
           + " {day} are {acts}")
   public void betweenForAProvision(
       LocalDate from, LocalDate to, Place place, LocalDate day, List<ActIdentifier> acts) {
-    assertThat(the.between(from, to, historyOf(day, place))).contains(acts);
+    assertThat(the.between(from, to, historyOf(day, place))).hasValue(acts);
   }
 
   @Then("the act changes on {int} days")
@@ -411,6 +416,16 @@ public class HistorySteps {
     assertThat(daysOf(act)).containsExactlyElementsOf(days);
   }
 
+  /** Returns the days on which {@code act} changes the act of the scenario, in order. */
+  private List<LocalDate> daysOf(ActIdentifier act) {
+    return TheHistoryOfAnAct.daysOfChange(the.overTime(Language.ENG).amendingActs())
+        .entrySet()
+        .stream()
+        .filter(each -> each.getValue().contains(act))
+        .map(Entry::getKey)
+        .toList();
+  }
+
   @Then("{act} changes the act on no day")
   public void noDay(ActIdentifier act) {
     assertThat(daysOf(act)).isEmpty();
@@ -418,17 +433,7 @@ public class HistorySteps {
 
   @Then("the entry into force of {act} is {day}")
   public void entryIntoForce(ActIdentifier act, LocalDate day) {
-    assertThat(the.act().dates().entryIntoForce(act)).contains(day);
-  }
-
-  /** Returns the days on which {@code act} changes the act of the scenario, in order. */
-  private List<LocalDate> daysOf(ActIdentifier act) {
-    return TheHistoryOfAnAct.daysOfChange(the.overTime(Language.ENG).amendingActs())
-        .entrySet()
-        .stream()
-        .filter(each -> each.getValue().contains(act))
-        .map(java.util.Map.Entry::getKey)
-        .toList();
+    assertThat(the.act().dates().entryIntoForce(act)).hasValue(day);
   }
 
   /** Returns the history of the provision that {@code place} names in the text of {@code day}. */
@@ -464,13 +469,7 @@ public class HistorySteps {
 
   @Then("Cellar's amendments that count are those of {acts}")
   public void countingActs(List<ActIdentifier> acts) {
-    assertThat(counting().stream().map(Amendment::act).collect(Collectors.toSet()))
-        .isEqualTo(Set.copyOf(acts));
-  }
-
-  @Then("{act} is between the two texts")
-  public void between(ActIdentifier act) {
-    assertThat(the.act().integratedBetween(version(from()), version(to()))).contains(act);
+    assertThat(counting().stream().map(Amendment::act)).hasSameElementsAs(Set.copyOf(acts));
   }
 
   @Then("none of the amendments of {act} count")

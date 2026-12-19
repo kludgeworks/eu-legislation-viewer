@@ -32,6 +32,14 @@ public final class Links {
   }
 
   /**
+   * Returns the address of the page of the version that applies on {@code date}, in {@code
+   * language}.
+   */
+  public static String read(Eli eli, LocalDate date, Language language) {
+    return "/eli/" + eli.path() + "/" + date + "/" + language.code().toLowerCase(Locale.ROOT);
+  }
+
+  /**
    * Returns the address of the act in {@code language}. The date form on the Reading card sends its
    * date to this address, in the query parameter {@code on}.
    */
@@ -46,24 +54,6 @@ public final class Links {
    */
   public static String compare(Eli eli, Version from, Version to, Language language) {
     return page(eli, from, to, language, null, null).href();
-  }
-
-  /**
-   * Returns the compare page of the comparison of {@code from} with {@code to}, in {@code view},
-   * limited to the changes of {@code only}, if any. Its fragments are the comparison module's: the
-   * compare page loads its differences ({@link CompareAddress#differences}) into its text slot. The
-   * address of each fragment is the contract between the two modules, which {@link CompareAddress}
-   * writes: the comparison module answers them ({@code ComparisonViewsController} and {@code
-   * DifferenceController}), and no Java ties the two modules together.
-   */
-  public static CompareAddress page(
-      Eli eli,
-      Version from,
-      Version to,
-      Language language,
-      @Nullable ActIdentifier only,
-      @Nullable String view) {
-    return page(eli, from.date(), to.date(), language, only, view);
   }
 
   /**
@@ -86,6 +76,32 @@ public final class Links {
       @Nullable ActIdentifier only,
       @Nullable String view) {
     return page(eli, from, to, language, only, view).href();
+  }
+
+  /**
+   * Returns the address of the comparisons of the act in {@code language}. The date forms on the
+   * From and To cards send their dates to this address.
+   */
+  public static String compare(Eli eli, Language language) {
+    return act(eli, language) + "/compare";
+  }
+
+  /**
+   * Returns the compare page of the comparison of {@code from} with {@code to}, in {@code view},
+   * limited to the changes of {@code only}, if any. Its fragments are the comparison module's: the
+   * compare page loads its differences ({@link CompareAddress#differences}) into its text slot. The
+   * address of each fragment is the contract between the two modules, which {@link CompareAddress}
+   * writes: the comparison module answers them ({@code ComparisonViewsController} and {@code
+   * DifferenceController}), and no Java ties the two modules together.
+   */
+  public static CompareAddress page(
+      Eli eli,
+      Version from,
+      Version to,
+      Language language,
+      @Nullable ActIdentifier only,
+      @Nullable String view) {
+    return page(eli, from.date(), to.date(), language, only, view);
   }
 
   private static CompareAddress page(
@@ -121,22 +137,6 @@ public final class Links {
    */
   public static String notices(Eli eli, Language language) {
     return act(eli, language) + "/notices";
-  }
-
-  /**
-   * Returns the address of the comparisons of the act in {@code language}. The date forms on the
-   * From and To cards send their dates to this address.
-   */
-  public static String compare(Eli eli, Language language) {
-    return act(eli, language) + "/compare";
-  }
-
-  /**
-   * Returns the address of the page of the version that applies on {@code date}, in {@code
-   * language}.
-   */
-  public static String read(Eli eli, LocalDate date, Language language) {
-    return "/eli/" + eli.path() + "/" + date + "/" + language.code().toLowerCase(Locale.ROOT);
   }
 
   /**

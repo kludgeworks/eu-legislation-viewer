@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Locale;
 import org.flywaydb.core.Flyway;
 
 /**
@@ -50,13 +51,14 @@ public final class SchemaDatabase {
           .environment()
           .put(
               "DATABASE_URL",
-              "postgres://%s:%s@%s:%d/%s?sslmode=disable"
-                  .formatted(
-                      postgres.username(),
-                      postgres.password(),
-                      postgres.host(),
-                      postgres.port(),
-                      postgres.databaseName()));
+              String.format(
+                  Locale.ROOT,
+                  "postgres://%s:%s@%s:%d/%s?sslmode=disable",
+                  postgres.username(),
+                  postgres.password(),
+                  postgres.host(),
+                  postgres.port(),
+                  postgres.databaseName()));
       var exit = process.start().waitFor();
       if (exit != 0) {
         System.exit(exit);

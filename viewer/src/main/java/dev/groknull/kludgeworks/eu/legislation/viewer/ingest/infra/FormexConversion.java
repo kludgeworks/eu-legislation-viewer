@@ -64,7 +64,7 @@ class FormexConversion implements Conversions {
       return Optional.empty();
     }
     var fetched = System.nanoTime();
-    var documents = fetchedPackage.get().documents();
+    var documents = fetchedPackage.orElseThrow().documents();
     var xml = converter.convert(documents, celex);
     LOG.info(
         "Converted {} in {}: {} KB of Formex in {} file(s), fetched in {} ms, converted in {} ms",
@@ -87,7 +87,10 @@ class FormexConversion implements Conversions {
               + (starts == null ? "" : " that starts on " + starts));
     }
     return Optional.of(
-        new Converted(xml, fetchedPackage.get().manifestation(), fetchedPackage.get().images()));
+        new Converted(
+            xml,
+            fetchedPackage.orElseThrow().manifestation(),
+            fetchedPackage.orElseThrow().images()));
   }
 
   @Override

@@ -103,7 +103,7 @@ class CellarActsTest {
     assertThat(original.kind()).isEqualTo(Version.Kind.ORIGINAL);
     assertThat(original.date()).isEqualTo(LocalDate.of(2015, 11, 15));
     assertThat(original.celex()).isEqualTo(AVSEC.celex());
-    assertThat(original.languages()).isEqualTo(ALL_BUT_IRISH);
+    assertThat(original.languages()).hasSameElementsAs(ALL_BUT_IRISH);
     assertThat(original.formex()).containsOnlyKeys(ALL_BUT_IRISH);
     assertThat(versions.get(1).celex()).isEqualTo("02015R1998-20160229");
     assertThat(versions.getLast().celex()).isEqualTo("02015R1998-20261001");
@@ -193,11 +193,13 @@ class CellarActsTest {
     withoutCroatian.remove(Language.HRV);
 
     // Croatian starts at Croatia's accession in 2013. The original was translated into it then.
-    assertThat(versions.getFirst().languages()).isEqualTo(ALL_BUT_IRISH);
-    assertThat(version(versions, "02010R0185-20140701").languages()).isEqualTo(withoutCroatian);
-    assertThat(version(versions, "02010R0185-20150301").languages()).isEqualTo(ALL_BUT_IRISH);
+    assertThat(versions.getFirst().languages()).hasSameElementsAs(ALL_BUT_IRISH);
+    assertThat(version(versions, "02010R0185-20140701").languages())
+        .hasSameElementsAs(withoutCroatian);
+    assertThat(version(versions, "02010R0185-20150301").languages())
+        .hasSameElementsAs(ALL_BUT_IRISH);
     assertThat(act(AVSEC).timeline().versions())
-        .allSatisfy(v -> assertThat(v.languages()).isEqualTo(ALL_BUT_IRISH));
+        .allSatisfy(v -> assertThat(v.languages()).hasSameElementsAs(ALL_BUT_IRISH));
   }
 
   @Test
@@ -205,14 +207,16 @@ class CellarActsTest {
     var versions = act(AVSEC).timeline().versions();
 
     // Made final on the day it was recorded: one file, with its SHA-1.
-    assertThat(version(versions, "02015R1998-20261001").formex().get(Language.ENG))
-        .isEqualTo(
+    assertThat(version(versions, "02015R1998-20261001").formex())
+        .containsEntry(
+            Language.ENG,
             new Version.Formex(
                 CellarActs.fixity("5d311d6d4be77f9acc47e7bf3203ccb7444e08d7"),
                 Instant.parse("2026-11-12T13:54:59.435Z")));
     // Cellar has no technical metadata of the early versions.
-    assertThat(version(versions, "02015R1998-20160229").formex().get(Language.BUL))
-        .isEqualTo(new Version.Formex(null, Instant.parse("2016-04-13T17:07:44.543Z")));
+    assertThat(version(versions, "02015R1998-20160229").formex())
+        .containsEntry(
+            Language.BUL, new Version.Formex(null, Instant.parse("2016-04-13T17:07:44.543Z")));
   }
 
   @Test
@@ -574,7 +578,7 @@ class CellarActsTest {
                 Set.of())
             .orElseThrow();
 
-    assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
+    assertThat(date.kind()).isEqualTo(Kind.APPLICATION);
     assertThat(date.provisional()).isTrue();
     assertThat(date.forPart()).isFalse();
   }
@@ -592,7 +596,7 @@ class CellarActsTest {
                 Set.of())
             .orElseThrow();
 
-    assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
+    assertThat(date.kind()).isEqualTo(Kind.APPLICATION);
     assertThat(date.forPart()).isTrue();
     assertThat(date.provisional()).isTrue();
   }
@@ -1171,7 +1175,7 @@ class CellarActsTest {
 
     assertThat(act.titles()).hasSize(23).doesNotContainKey(Language.GLE);
     assertThat(act.title(Language.ENG))
-        .contains(
+        .hasValue(
             "Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015 laying down"
                 + " detailed measures for the implementation of the common basic standards on"
                 + " aviation security (Text with EEA relevance)");
@@ -1298,7 +1302,7 @@ class CellarActsTest {
 
     assertThat(
             CellarActs.identity("the ELI " + eli, recorded("act-by-eli-reg_impl-2015-1998.json")))
-        .contains(AVSEC);
+        .hasValue(AVSEC);
   }
 
   @Test
@@ -1307,7 +1311,7 @@ class CellarActsTest {
             CellarActs.identity(
                 "the version 02015R1998-20260322",
                 recorded("act-by-version-02015R1998-20260322.json")))
-        .contains(AVSEC);
+        .hasValue(AVSEC);
   }
 
   @Test

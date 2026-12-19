@@ -68,14 +68,14 @@ class ImageIntegrationTests {
 
     var firstRendered = images.rendition(firstText, "fig1.tif", Variant.PREVIEW).orElseThrow();
     assertThat(firstRendered.webp().length).isGreaterThan(4096);
-    assertThat(images.sourceDigest(firstText, "fig1.tif")).contains(firstRendered.sourceSha256());
+    assertThat(images.sourceDigest(firstText, "fig1.tif")).hasValue(firstRendered.sourceSha256());
 
     // Storing a second oversized rendition evicts the first while keeping source_sha256 pinned.
     var secondRendered = images.rendition(firstText, "fig2.tif", Variant.PREVIEW).orElseThrow();
     assertThat(secondRendered.webp().length).isGreaterThan(4096);
     var cachedRows = jdbc.sql("SELECT count(*) FROM image_rendition").query(Integer.class).single();
     assertThat(cachedRows).isEqualTo(1);
-    assertThat(images.sourceDigest(firstText, "fig1.tif")).contains(firstRendered.sourceSha256());
+    assertThat(images.sourceDigest(firstText, "fig1.tif")).hasValue(firstRendered.sourceSha256());
 
     // After eviction, altered upstream bytes under the pinned digest fail permanently (410 Gone)
     // and remember the failure so repeat requests do not hit Cellar again.

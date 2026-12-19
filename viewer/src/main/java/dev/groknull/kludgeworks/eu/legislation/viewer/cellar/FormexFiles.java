@@ -77,7 +77,7 @@ public class FormexFiles {
       LOG.debug("No Formex manifestation of {} in {}", celex, language);
       return Optional.empty();
     }
-    var uri = latest.get().get("manifestation");
+    var uri = latest.orElseThrow().get("manifestation");
     var items = rows.stream().filter(r -> r.get("manifestation").equals(uri)).toList();
     if (items.size() == 1 && items.getFirst().get("mime").startsWith("application/zip")) {
       var zip = URI.create(items.getFirst().get("item"));

@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -80,8 +81,8 @@ final class CellarDates {
   private static final DateTimeFormatter DAY =
       new DateTimeFormatterBuilder()
           .appendOptional(DateTimeFormatter.ISO_LOCAL_DATE)
-          .appendOptional(DateTimeFormatter.ofPattern("uuuu/MM/dd"))
-          .toFormatter()
+          .appendOptional(DateTimeFormatter.ofPattern("uuuu/MM/dd", Locale.ROOT))
+          .toFormatter(Locale.ROOT)
           .withResolverStyle(ResolverStyle.STRICT);
 
   /** The code after a type of date, for a date for a part of the act: {@code MA/PART}. */
@@ -524,7 +525,7 @@ final class CellarDates {
    */
   private static Set<ActIdentifier> amending(String value) {
     var acts = new LinkedHashSet<ActIdentifier>();
-    for (var celex : value.strip().split("\\s+")) {
+    for (var celex : value.strip().split("\\s+", -1)) {
       if (ActIdentifier.isCelex(celex)) {
         acts.add(new ActIdentifier(celex));
       }

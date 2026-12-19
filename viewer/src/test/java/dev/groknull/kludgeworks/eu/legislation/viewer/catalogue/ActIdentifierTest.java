@@ -24,10 +24,10 @@ class ActIdentifierTest {
 
   @Test
   void numbersAnActAsTheOfficialJournalCitesIt() {
-    assertThat(new ActIdentifier("32015R1998").number()).contains("2015/1998");
-    assertThat(new ActIdentifier("32019R0103").number()).contains("2019/103");
-    assertThat(new ActIdentifier("32010R0185").number()).contains("185/2010");
-    assertThat(new ActIdentifier("32008L0050").number()).contains("2008/50");
+    assertThat(new ActIdentifier("32015R1998").number()).hasValue("2015/1998");
+    assertThat(new ActIdentifier("32019R0103").number()).hasValue("2019/103");
+    assertThat(new ActIdentifier("32010R0185").number()).hasValue("185/2010");
+    assertThat(new ActIdentifier("32008L0050").number()).hasValue("2008/50");
     assertThat(new ActIdentifier("32015R1998R(01)").number()).isEmpty();
     assertThat(new ActIdentifier("12003T/ACT").number()).isEmpty();
   }
@@ -35,7 +35,7 @@ class ActIdentifierTest {
   @Test
   void numbersAndCitesOtherNumberedActsWithTheYearFirst() {
     var frameworkDecision = new ActIdentifier("32002F0584");
-    assertThat(frameworkDecision.number()).contains("2002/584");
+    assertThat(frameworkDecision.number()).hasValue("2002/584");
     assertThat(frameworkDecision.cited()).isEqualTo("2002/584");
     assertThat(Search.theNumberAsWritten(frameworkDecision, "")).isEmpty();
   }
@@ -43,9 +43,9 @@ class ActIdentifierTest {
   @Test
   void givesTheYearTheTypeAndTheNumberOfANumberedAct() {
     assertThat(new ActIdentifier("31998R2531").numbered())
-        .contains(new ActIdentifier.Numbered(1998, 'R', 2531));
+        .hasValue(new ActIdentifier.Numbered(1998, 'R', 2531));
     assertThat(new ActIdentifier("32019R0103").numbered())
-        .contains(new ActIdentifier.Numbered(2019, 'R', 103));
+        .hasValue(new ActIdentifier.Numbered(2019, 'R', 103));
     assertThat(new ActIdentifier("32015R1998R(01)").numbered()).isEmpty();
     assertThat(new ActIdentifier("12003T/ACT").numbered()).isEmpty();
   }

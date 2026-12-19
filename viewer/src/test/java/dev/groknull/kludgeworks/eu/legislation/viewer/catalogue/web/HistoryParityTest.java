@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
+import static java.util.function.Predicate.not;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
@@ -105,7 +106,7 @@ class HistoryParityTest {
     facts(history, facts);
 
     assertThat(facts).isNotEmpty();
-    assertThat(facts.stream().filter(fact -> !given.contains(fact))).isEmpty();
+    assertThat(facts).noneMatch(fact -> !given.contains(fact));
   }
 
   @ParameterizedTest
@@ -116,9 +117,9 @@ class HistoryParityTest {
         history.corrigenda().stream()
             .flatMap(corrigendum -> corrigendum.changes().stream())
             .map(change -> change.place().words())
-            .filter(words -> !words.isEmpty());
+            .filter(not(String::isEmpty));
 
-    assertThat(places.filter(place -> !given.contains(place))).isEmpty();
+    assertThat(places).noneMatch(place -> !given.contains(place));
   }
 
   /**
@@ -160,7 +161,7 @@ class HistoryParityTest {
     facts(history, facts);
 
     assertThat(facts).isNotEmpty();
-    assertThat(facts.stream().filter(fact -> !given.contains(fact))).isEmpty();
+    assertThat(facts).noneMatch(fact -> !given.contains(fact));
   }
 
   @ParameterizedTest
@@ -255,7 +256,7 @@ class HistoryParityTest {
     facts(history, facts);
 
     assertThat(history.history().acts()).isNotEmpty();
-    assertThat(facts.stream().filter(fact -> !given.contains(fact))).isEmpty();
+    assertThat(facts).noneMatch(fact -> !given.contains(fact));
   }
 
   @ParameterizedTest

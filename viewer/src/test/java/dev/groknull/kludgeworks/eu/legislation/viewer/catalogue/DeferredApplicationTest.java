@@ -54,8 +54,8 @@ class DeferredApplicationTest {
                 .deferredApplication());
 
     assertThat(deferred).isPresent();
-    assertThat(deferred.get().day()).isEqualTo(GDPR_IN_FULL);
-    assertThat(deferred.get().partial()).isFalse();
+    assertThat(deferred.orElseThrow().day()).isEqualTo(GDPR_IN_FULL);
+    assertThat(deferred.orElseThrow().partial()).isFalse();
   }
 
   @Test
@@ -83,8 +83,8 @@ class DeferredApplicationTest {
                 .deferredApplication());
 
     assertThat(deferred).isPresent();
-    assertThat(deferred.get().day()).isEqualTo(SIS_IN_FULL);
-    assertThat(deferred.get().partial()).isTrue();
+    assertThat(deferred.orElseThrow().day()).isEqualTo(SIS_IN_FULL);
+    assertThat(deferred.orElseThrow().partial()).isTrue();
     // On the day of its first version, no part applies yet.
     assertThat(
             Optional.ofNullable(

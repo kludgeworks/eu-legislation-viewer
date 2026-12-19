@@ -21,6 +21,7 @@ import io.micrometer.observation.ObservationRegistry;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -489,7 +490,7 @@ class ImageServiceTest {
     @Override
     public Map<String, URI> sourceUris(TextId text) {
       var prefix = text.value() + ":";
-      var result = new java.util.HashMap<String, URI>();
+      var result = new HashMap<String, URI>();
       sources.forEach((k, v) -> {
         if (k.startsWith(prefix)) {
           result.put(v.file(), v.itemUri());

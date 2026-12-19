@@ -37,10 +37,10 @@ class LawServiceTest {
     var law = service.on(OneActCellar.ACT, day);
 
     assertThat(law).isPresent();
-    assertThat(law.get().day()).isEqualTo(day);
-    assertThat(law.get().until()).isEqualTo(LocalDate.of(2026, 3, 22));
-    assertThat(law.get().applying()).isNotEmpty();
-    assertThat(law.get().deferred()).isNull();
+    assertThat(law.orElseThrow().day()).isEqualTo(day);
+    assertThat(law.orElseThrow().until()).isEqualTo(LocalDate.of(2026, 3, 22));
+    assertThat(law.orElseThrow().applying()).isNotEmpty();
+    assertThat(law.orElseThrow().deferred()).isNull();
   }
 
   private static final class FakeTexts implements Texts {

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -97,8 +98,8 @@ class SynopsisWrittenTest {
         ledger(List.of(shown(1, Kind.CHANGED), shown(2, Kind.CHANGED)), Map.of())
             .select("nav.moves");
 
-    assertThat(moves.get(0).child(0).hasClass("none")).isTrue();
-    assertThat(moves.get(0).child(1).tagName()).isEqualTo("a");
+    assertThat(moves.getFirst().child(0).hasClass("none")).isTrue();
+    assertThat(moves.getFirst().child(1).tagName()).isEqualTo("a");
     assertThat(moves.get(1).child(0).tagName()).isEqualTo("a");
     assertThat(moves.get(1).child(1).hasClass("none")).isTrue();
   }
@@ -109,8 +110,8 @@ class SynopsisWrittenTest {
         ledger(List.of(shown(1, Kind.INSERTED), shown(2, Kind.DELETED)), Map.of())
             .select("div.ledger-row[id^=difference-]");
 
-    assertThat(rows.get(0).select("> div.from > p.absent")).hasSize(1);
-    assertThat(rows.get(0).select("> div.to > p.absent")).isEmpty();
+    assertThat(rows.getFirst().select("> div.from > p.absent")).hasSize(1);
+    assertThat(rows.getFirst().select("> div.to > p.absent")).isEmpty();
     assertThat(rows.get(1).select("> div.to > p.absent")).hasSize(1);
     assertThat(rows.get(1).select("> div.from > p.absent")).isEmpty();
   }
@@ -130,8 +131,7 @@ class SynopsisWrittenTest {
         .text();
   }
 
-  private static org.jsoup.nodes.Document ledger(
-      List<Passage> passages, Map<String, Element> neighbours) {
+  private static Document ledger(List<Passage> passages, Map<String, Element> neighbours) {
     var view =
         new ComparedView(
             new DifferencesView(

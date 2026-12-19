@@ -111,6 +111,10 @@ class OutlineViewTest {
     return Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
   }
 
+  private static String text(Message message) {
+    return Words.in(Locale.UK).text(message);
+  }
+
   /** The label and count of each branch with differences, depth first. */
   private static List<String> counted(List<Branch> branches) {
     return all(branches)
@@ -150,10 +154,6 @@ class OutlineViewTest {
 
   private static Message num(String num) {
     return Message.of("outline.row.num").with("num", num);
-  }
-
-  private static String text(Message message) {
-    return Words.in(Locale.UK).text(message);
   }
 
   @Test

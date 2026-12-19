@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -67,7 +68,7 @@ class InclusionsTest {
   }
 
   private static TextTags tags(ActIdentifier... acts) {
-    var byAct = new java.util.HashMap<ActIdentifier, Set<String>>();
+    var byAct = new HashMap<ActIdentifier, Set<String>>();
     for (var each : acts) {
       byAct.put(each, Set.of("art_10"));
     }

@@ -6,7 +6,6 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.OCTOBER;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.only;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.said;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 

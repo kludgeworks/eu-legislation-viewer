@@ -491,6 +491,23 @@ final class Pairing {
   }
 
   /**
+   * Returns the occurrences of {@code occurrences} that pair with none, by the last segment of
+   * their eIds, in document order. {@code earlier} tells whether they are the occurrences of the
+   * earlier text.
+   */
+  private Map<String, List<Occurrence>> alone(Occurrences occurrences, boolean earlier) {
+    var found = new LinkedHashMap<String, List<Occurrence>>();
+    for (var occurrence : occurrences.byEId().values()) {
+      if (earlier ? !paired(occurrence) : was(occurrence) == null) {
+        var label = num(occurrence);
+        var key = label.isEmpty() ? segment(occurrence.eId()) : "number:" + label;
+        found.computeIfAbsent(key, each -> new ArrayList<>()).add(occurrence);
+      }
+    }
+    return found;
+  }
+
+  /**
    * Returns whether {@code holder} of {@code occurrences} holds {@code occurrence}. The whole text,
    * a null {@code holder}, holds each occurrence.
    */
@@ -507,23 +524,6 @@ final class Pairing {
       at = up == null ? null : up.parent();
     }
     return false;
-  }
-
-  /**
-   * Returns the occurrences of {@code occurrences} that pair with none, by the last segment of
-   * their eIds, in document order. {@code earlier} tells whether they are the occurrences of the
-   * earlier text.
-   */
-  private Map<String, List<Occurrence>> alone(Occurrences occurrences, boolean earlier) {
-    var found = new LinkedHashMap<String, List<Occurrence>>();
-    for (var occurrence : occurrences.byEId().values()) {
-      if (earlier ? !paired(occurrence) : was(occurrence) == null) {
-        var label = num(occurrence);
-        var key = label.isEmpty() ? segment(occurrence.eId()) : "number:" + label;
-        found.computeIfAbsent(key, each -> new ArrayList<>()).add(occurrence);
-      }
-    }
-    return found;
   }
 
   /** Returns the last segment of {@code eId}. For example, pnt_3.2 for anx/pnt_3/pnt_3.2. */

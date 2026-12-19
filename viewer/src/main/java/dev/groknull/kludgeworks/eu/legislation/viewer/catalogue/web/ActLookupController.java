@@ -68,7 +68,7 @@ class ActLookupController {
     var emitter = open.open(LASTS);
     lookups
         .lookUp(eli)
-        .whenComplete((act, failure) -> {
+        .handle((act, failure) -> {
           try {
             if (failure == null && act.isPresent()) {
               emitter.send(SseEmitter.event().name("done").data(""));
@@ -82,6 +82,11 @@ class ActLookupController {
             // The page went away, so its stream is no longer necessary.
             LOG.debug("A lookup's stream closed: {}", e.toString());
           }
+          return null;
+        })
+        .exceptionally(e -> {
+          LOG.warn("A lookup's stream failed", e);
+          return null;
         });
     return emitter;
   }

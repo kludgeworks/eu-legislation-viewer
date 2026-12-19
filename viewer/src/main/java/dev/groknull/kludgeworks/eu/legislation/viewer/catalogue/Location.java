@@ -128,7 +128,7 @@ public record Location(String code) {
    */
   List<String> tokens() {
     var tokens = new ArrayList<String>();
-    for (var word : code.replace("\"", "").split("\\s+")) {
+    for (var word : code.replace("\"", "").split("\\s+", -1)) {
       var articleParagraph = ARTICLE_PARAGRAPH.matcher(word);
       var paragraph = PARAGRAPH.matcher(word);
       if (articleParagraph.matches() && !tokens.isEmpty() && tokens.getLast().equals("AR")) {

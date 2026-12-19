@@ -124,11 +124,10 @@ class RefreshTest {
         .containsExactlyElementsOf(
             STORED.timeline().versions().stream()
                 .filter(each -> each.celex().equals(MARCH_2026))
-                .flatMap(each ->
-                    each.formex().entrySet().stream()
-                        .map(formex ->
-                            new VersionRepublished(
-                                ACT, MARCH_2026, formex.getKey(), formex.getValue().modified())))
+                .flatMap(each -> each.formex().entrySet().stream())
+                .map(formex ->
+                    new VersionRepublished(
+                        ACT, MARCH_2026, formex.getKey(), formex.getValue().modified()))
                 .toList());
   }
 

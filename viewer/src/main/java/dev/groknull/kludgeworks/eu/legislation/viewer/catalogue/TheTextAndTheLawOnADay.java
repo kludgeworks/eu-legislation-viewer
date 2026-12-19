@@ -181,7 +181,7 @@ public final class TheTextAndTheLawOnADay {
     var from = place.from();
     var onTheDay = newly.stream().filter(each -> each.date().equals(from)).findFirst();
     if (onTheDay.isPresent()) {
-      return Optional.of(new VersionDate(onTheDay.get()));
+      return Optional.of(new VersionDate(onTheDay.orElseThrow()));
     }
     if (first != null || around != null) {
       return Optional.of(new VersionDate(first != null ? first : around));
@@ -336,15 +336,16 @@ public final class TheTextAndTheLawOnADay {
     if (aProvisionGivesAnAnswer || applies.isEmpty()) {
       return Optional.empty();
     }
-    var from = day(applies.get());
+    var from = day(applies.orElseThrow());
     if (firstIncluding != null) {
       return from.isBefore(firstIncluding.date())
           ? Optional.of(
-              new Differs(Kind.PENDING, applies.get(), firstIncluding, from, firstIncluding.date()))
+              new Differs(
+                  Kind.PENDING, applies.orElseThrow(), firstIncluding, from, firstIncluding.date()))
           : Optional.empty();
     }
     return everyTextBuilt
-        ? Optional.of(new Differs(Kind.PENDING, applies.get(), null, from, null))
+        ? Optional.of(new Differs(Kind.PENDING, applies.orElseThrow(), null, from, null))
         : Optional.empty();
   }
 

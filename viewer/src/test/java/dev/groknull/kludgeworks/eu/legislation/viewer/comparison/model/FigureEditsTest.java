@@ -27,8 +27,8 @@ class FigureEditsTest {
     assertThat(edited).isNotNull();
     var rendered = edited.blocks().of(after.blocks());
     assertThat(rendered).hasSize(2);
-    assertThat(rendered.get(0).name()).isEqualTo("diff:del");
-    assertThat(rendered.get(0).children().getFirst().attribute("src")).isEqualTo("old.tif");
+    assertThat(rendered.getFirst().name()).isEqualTo("diff:del");
+    assertThat(rendered.getFirst().children().getFirst().attribute("src")).isEqualTo("old.tif");
     assertThat(rendered.get(1).name()).isEqualTo("diff:ins");
     assertThat(rendered.get(1).children().getFirst().attribute("src")).isEqualTo("new.tif");
   }
@@ -75,9 +75,9 @@ class FigureEditsTest {
     var edited = Edits.between(before, after).element();
 
     assertThat(edited.children()).hasSize(2);
-    assertThat(edited.children().get(0).name()).isEqualTo("diff:del");
-    assertThat(edited.children().get(0).children()).hasSize(1);
-    var delFigure = edited.children().get(0).children().getFirst();
+    assertThat(edited.children().getFirst().name()).isEqualTo("diff:del");
+    assertThat(edited.children().getFirst().children()).hasSize(1);
+    var delFigure = edited.children().getFirst().children().getFirst();
     assertThat(delFigure.attribute("src")).isEqualTo("old.tif");
     assertThat(BuiltTexts.said(delFigure)).contains("Diagram 1");
     assertThat(

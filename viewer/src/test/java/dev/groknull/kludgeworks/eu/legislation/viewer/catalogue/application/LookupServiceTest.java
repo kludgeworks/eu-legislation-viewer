@@ -51,7 +51,7 @@ class LookupServiceTest {
   @Test
   void joinsTwoLookupsOfOneAct() throws Exception {
     var release = new CountDownLatch(1);
-    catalogue.answers.add(() -> {
+    catalogue.answers.addLast(() -> {
       waitFor(release);
       return Optional.of(OneActCellar.ACT);
     });
@@ -61,13 +61,13 @@ class LookupServiceTest {
     release.countDown();
 
     assertThat(second).isSameAs(first);
-    assertThat(first.get(10, TimeUnit.SECONDS)).contains(OneActCellar.ACT);
+    assertThat(first.get(10, TimeUnit.SECONDS)).hasValue(OneActCellar.ACT);
     assertThat(catalogue.asked).hasValue(1);
   }
 
   @Test
   void keepsTheAnswerThatNoActHasTheIdentifier() throws Exception {
-    catalogue.answers.add(Optional::empty);
+    catalogue.answers.addLast(Optional::empty);
 
     assertThat(lookups.lookUp(OneActCellar.ELI).get(10, TimeUnit.SECONDS)).isEmpty();
     var again = lookups.lookUp(OneActCellar.ELI);
@@ -78,10 +78,10 @@ class LookupServiceTest {
 
   @Test
   void asksAgainAfterThePublicationsOfficeDidNotAnswer() {
-    catalogue.answers.add(() -> {
+    catalogue.answers.addLast(() -> {
       throw new IllegalStateException("Read timed out");
     });
-    catalogue.answers.add(() -> Optional.of(OneActCellar.ACT));
+    catalogue.answers.addLast(() -> Optional.of(OneActCellar.ACT));
 
     var failed = lookups.lookUp(OneActCellar.CELEX);
     // Until the failure is forgotten, the failed lookup answers. Then a new lookup starts.
@@ -138,7 +138,7 @@ class LookupServiceTest {
 
     private Optional<Act> ask() {
       asked.incrementAndGet();
-      var answer = answers.poll();
+      var answer = answers.pollFirst();
       return answer == null ? Optional.empty() : answer.get();
     }
   }

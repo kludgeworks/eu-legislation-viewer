@@ -46,7 +46,7 @@ class ApiSearchControllerTests {
   @BeforeEach
   void search() {
     when(search.matching(any()))
-        .thenAnswer(asked -> OneActCellar.found(asked.getArgument(0, Searches.Query.class)));
+        .thenAnswer(asked -> OneActCellar.found(asked.<Searches.Query>getArgument(0)));
   }
 
   @Test
@@ -100,7 +100,7 @@ class ApiSearchControllerTests {
     facts(OneActCellar.AMENDING, facts);
 
     assertThat(facts).isNotEmpty();
-    assertThat(facts.stream().filter(fact -> !given.contains(fact))).isEmpty();
+    assertThat(facts).noneMatch(fact -> !given.contains(fact));
   }
 
   /** Adds each fact of {@code value}, a part of a match, to {@code facts}, as the API writes it. */

@@ -69,7 +69,7 @@ public class ReadService implements Readings {
     if (applies.isEmpty()) {
       return Optional.empty();
     }
-    var version = applies.get();
+    var version = applies.orElseThrow();
     if (act.timeline().in(language).isEmpty()) {
       return Optional.of(
           new Reading.NotInTheLanguage(
@@ -138,7 +138,7 @@ public class ReadService implements Readings {
     var before = act.timeline().in(language).flatMap(t -> t.predecessor(version));
     if (before.isEmpty()
         || !(preparation.texts().get(version) instanceof Text.Ready text)
-        || !(preparation.texts().get(before.get()) instanceof Text.Ready earlier)) {
+        || !(preparation.texts().get(before.orElseThrow()) instanceof Text.Ready earlier)) {
       return List.of();
     }
     var named = new ArrayList<>(listed(text.text()));
@@ -147,7 +147,7 @@ public class ReadService implements Readings {
         "{} lists no amending act; its text names {} more than {}'s",
         version.celex(),
         named,
-        before.get().celex());
+        before.orElseThrow().celex());
     return named;
   }
 

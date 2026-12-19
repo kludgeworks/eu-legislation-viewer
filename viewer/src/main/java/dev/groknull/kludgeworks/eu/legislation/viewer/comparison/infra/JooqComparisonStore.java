@@ -75,7 +75,7 @@ class JooqComparisonStore implements ComparisonStore {
     if (row.isEmpty()) {
       return Optional.empty();
     }
-    var bytes = row.get().value1();
+    var bytes = row.orElseThrow().value1();
     if (bytes == null) {
       return find(from, to, version).map(Comparison::tables);
     }

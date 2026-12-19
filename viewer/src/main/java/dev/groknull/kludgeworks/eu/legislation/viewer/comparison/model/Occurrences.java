@@ -231,10 +231,10 @@ public record Occurrences(
     var rank = element.attribute("rank");
     if (rank != null) {
       var value = Integer.parseInt(rank);
-      while (!ranked.isEmpty() && ranked.peek().rank() >= value) {
-        ranked.pop();
+      while (!ranked.isEmpty() && ranked.peekFirst().rank() >= value) {
+        ranked.removeFirst();
       }
-      ranked.push(new Ranked(eId, value, parent));
+      ranked.addFirst(new Ranked(eId, value, parent));
       return eId;
     }
     var enclosing = new HashSet<String>();

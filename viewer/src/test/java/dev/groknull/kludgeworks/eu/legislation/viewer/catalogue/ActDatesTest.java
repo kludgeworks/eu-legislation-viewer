@@ -249,7 +249,7 @@ class ActDatesTest {
 
     var cellar = date(IN_PART, ActDate.Kind.ENTRY_INTO_FORCE, false);
     var text = cellar.resolved(IN_PART, ActDate.Source.TEXT);
-    assertThat(ActDate.Source.on(List.of(cellar, text), IN_PART)).contains(ActDate.Source.TEXT);
+    assertThat(ActDate.Source.on(List.of(cellar, text), IN_PART)).hasValue(ActDate.Source.TEXT);
     assertThat(ActDate.Source.on(List.of(cellar), IN_FULL)).isEmpty();
   }
 }

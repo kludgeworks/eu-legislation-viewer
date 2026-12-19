@@ -39,7 +39,7 @@ class OutlinesTest {
   void aLiveArticleAndItsParagraphsAreLiveWhenTheTextAlsoKeepsTheDeletedArticle() {
     var outline = outline("02.00/01993R0752-20040701.xml");
 
-    assertThat(outline.eIds().stream().filter("art_10"::equals)).hasSize(2);
+    assertThat(outline.eIds()).filteredOn("art_10"::equals).hasSize(2);
     assertThat(outline.live()).contains("art_10", "art_10/par_1", "art_10/par_2", "art_10/par_3");
   }
 

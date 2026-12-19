@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import static java.util.function.Predicate.not;
+
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -192,7 +194,7 @@ public record History(
     public List<String> places() {
       return changes.stream()
           .map(change -> change.place().words())
-          .filter(words -> !words.isEmpty())
+          .filter(not(String::isEmpty))
           .distinct()
           .toList();
     }

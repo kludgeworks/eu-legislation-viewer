@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 
+import static java.util.Objects.requireNonNullElse;
+
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
@@ -56,6 +58,11 @@ public class HistoryService implements Histories {
   }
 
   @Override
+  public History of(ActIdentifier id, Language language, LocalDate day) {
+    return overTime(id, language).on(day, today());
+  }
+
+  @Override
   public History between(ActIdentifier id, Language language, LocalDate from, LocalDate to) {
     return history(CataloguedActs.act(lookups, id), language, to, from, to);
   }
@@ -72,11 +79,6 @@ public class HistoryService implements Histories {
     return Optional.ofNullable(days.first())
         .map(first -> history.between(first, laws.of(act, language, built(act, language))))
         .orElse(history);
-  }
-
-  @Override
-  public History of(ActIdentifier id, Language language, LocalDate day) {
-    return overTime(id, language).on(day, today());
   }
 
   @Override
@@ -146,12 +148,7 @@ public class HistoryService implements Histories {
         .filter(ActOverTime.amendingActsOf(act, language)::contains)
         .map(each ->
             AmendingHistory.of(
-                act,
-                each,
-                language,
-                Optional.ofNullable(on).orElse(today),
-                today,
-                built(act, language)));
+                act, each, language, requireNonNullElse(on, today), today, built(act, language)));
   }
 
   private LocalDate today() {
@@ -179,7 +176,7 @@ public class HistoryService implements Histories {
     static Days asked(
         @Nullable LocalDate on, @Nullable LocalDate from, @Nullable LocalDate to, LocalDate today) {
       if (from == null || to == null || from.equals(to)) {
-        return new Days(null, Optional.ofNullable(on).orElse(today));
+        return new Days(null, requireNonNullElse(on, today));
       }
       return from.isBefore(to) ? new Days(from, to) : new Days(to, from);
     }

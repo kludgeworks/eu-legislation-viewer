@@ -3,7 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text.Ready;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -49,29 +55,19 @@ class ComparisonServiceTest {
 
   @Test
   void readsTableStepsFromCompactStoreWithoutDeserializingFullComparisons() {
-    var timeline =
-        dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs.act(
-                new dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier(
-                    "32015R1998"))
-            .timeline();
+    var timeline = RecordedActs.act(new ActIdentifier("32015R1998")).timeline();
     var versions = timeline.versions();
-    var s0 = versions.get(0);
+    var s0 = versions.getFirst();
     var s1 = versions.get(1);
     var s2 = versions.get(2);
     var textsMap =
-        Map
-            .<dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version,
-                dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text>
-                of(
-                    s0,
-                    new dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text.Ready(
-                        new TextId(10)),
-                    s1,
-                    new dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text.Ready(
-                        new TextId(11)),
-                    s2,
-                    new dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text.Ready(
-                        new TextId(12)));
+        Map.<Version, Text>of(
+            s0,
+            new Ready(new TextId(10)),
+            s1,
+            new Ready(new TextId(11)),
+            s2,
+            new Ready(new TextId(12)));
     var findCalls = new AtomicInteger();
     var findTablesCalls = new AtomicInteger();
     var store =
@@ -83,11 +79,8 @@ class ComparisonServiceTest {
           }
 
           @Override
-          public Optional<
-                  List<
-                      dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference
-                          .OccurrenceTables>>
-              findTables(TextId from, TextId to, String version) {
+          public Optional<List<OccurrenceTables>> findTables(
+              TextId from, TextId to, String version) {
             findTablesCalls.incrementAndGet();
             return Optional.of(List.of());
           }

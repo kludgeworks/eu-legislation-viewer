@@ -86,12 +86,6 @@ class JooqActStore implements ActStore {
     return find(ACT.ELI.eq(eli));
   }
 
-  @Override
-  @Transactional(readOnly = true)
-  public Optional<Act> findByVersion(String celex) {
-    return find(ACT.CELEX.in(select(VERSION.ACT).from(VERSION).where(VERSION.CELEX.eq(celex))));
-  }
-
   private Optional<Act> find(Condition which) {
     return db.selectFrom(ACT)
         .where(which)
@@ -113,6 +107,12 @@ class JooqActStore implements ActStore {
                     .orderBy(ACT_AMENDMENT.ORDINAL)
                     .fetch(JooqActStore::amendment),
                 publications(act.getCelex())));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<Act> findByVersion(String celex) {
+    return find(ACT.CELEX.in(select(VERSION.ACT).from(VERSION).where(VERSION.CELEX.eq(celex))));
   }
 
   /** Reads the versions of {@code act}, each with its Formex in each language. */
@@ -286,6 +286,17 @@ class JooqActStore implements ActStore {
         .set(VERSION.LANGUAGES, languages(version));
   }
 
+  private static Version version(VersionRecord version, Map<Language, Version.Formex> formex) {
+    return new Version(
+        version.getKind(),
+        version.getStartsOn(),
+        version.getCelex(),
+        version.getInterim(),
+        Arrays.stream(version.getIntegrates()).map(ActIdentifier::new).toList(),
+        Arrays.stream(version.getLanguages()).map(Language::valueOf).collect(Collectors.toSet()),
+        formex);
+  }
+
   private static String[] integrates(Version version) {
     return version.integrates().stream().map(ActIdentifier::celex).toArray(String[]::new);
   }
@@ -430,6 +441,22 @@ class JooqActStore implements ActStore {
         date.provisional());
   }
 
+  private static ActDate date(ActDateRecord date) {
+    return new ActDate(
+        date.getFallsOn(),
+        date.getKind(),
+        date.getForPart(),
+        date.getProvisional(),
+        new Clause(
+            date.getAnchor(),
+            date.getDaysAfter(),
+            Arrays.stream(date.getProvisions()).map(Provision::parse).toList(),
+            Arrays.stream(date.getAmendedBy()).map(ActIdentifier::new).toList(),
+            Arrays.stream(date.getSetBy()).map(ActIdentifier::new).toList(),
+            date.getRemark()),
+        date.getSource());
+  }
+
   private static Act act(
       ActRecord act,
       Map<Language, String> titles,
@@ -463,32 +490,5 @@ class JooqActStore implements ActStore {
   /** Returns the CELEX numbers of {@code acts}, as the store keeps a list of acts. */
   private static String[] celexes(List<ActIdentifier> acts) {
     return acts.stream().map(ActIdentifier::celex).toArray(String[]::new);
-  }
-
-  private static ActDate date(ActDateRecord date) {
-    return new ActDate(
-        date.getFallsOn(),
-        date.getKind(),
-        date.getForPart(),
-        date.getProvisional(),
-        new Clause(
-            date.getAnchor(),
-            date.getDaysAfter(),
-            Arrays.stream(date.getProvisions()).map(Provision::parse).toList(),
-            Arrays.stream(date.getAmendedBy()).map(ActIdentifier::new).toList(),
-            Arrays.stream(date.getSetBy()).map(ActIdentifier::new).toList(),
-            date.getRemark()),
-        date.getSource());
-  }
-
-  private static Version version(VersionRecord version, Map<Language, Version.Formex> formex) {
-    return new Version(
-        version.getKind(),
-        version.getStartsOn(),
-        version.getCelex(),
-        version.getInterim(),
-        Arrays.stream(version.getIntegrates()).map(ActIdentifier::new).toList(),
-        Arrays.stream(version.getLanguages()).map(Language::valueOf).collect(Collectors.toSet()),
-        formex);
   }
 }

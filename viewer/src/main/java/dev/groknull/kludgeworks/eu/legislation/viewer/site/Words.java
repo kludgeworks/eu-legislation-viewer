@@ -157,6 +157,35 @@ public final class Words {
     return parts(message, language);
   }
 
+  private List<Part> parts(Message message, Locale inherited) {
+    var slots = new ArrayList<Slot>();
+    var said = format(message, inherited, slots);
+    var parts = new ArrayList<Part>();
+    var at = 0;
+    while (at < said.length()) {
+      var open = said.indexOf(OPEN, at);
+      if (open < 0) {
+        break;
+      }
+      if (open > at) {
+        parts.add(new Part.Said(mark(said.substring(at, open))));
+      }
+      var close = said.indexOf(CLOSE, open);
+      parts.add(
+          switch (slots.get(Integer.parseInt(said.substring(open + 1, close)))) {
+            case Slot.Data(String value) -> new Part.Data(value);
+            case Slot.Coded(String value) -> new Part.Coded(value);
+            case Slot.Made(String words) -> new Part.Said(mark(words));
+            case Slot.Linked(Link link, Locale inLanguage) -> resolve(link, inLanguage);
+          });
+      at = close + 1;
+    }
+    if (at < said.length()) {
+      parts.add(new Part.Said(mark(said.substring(at))));
+    }
+    return List.copyOf(parts);
+  }
+
   /** Returns the message {@code key} in words, as text for an attribute. */
   public String text(@PropertyKey(resourceBundle = BUNDLE) String key) {
     return text(Message.of(key));
@@ -287,35 +316,6 @@ public final class Words {
   private static String slot(List<Slot> slots, Slot slot) {
     slots.add(slot);
     return String.valueOf(OPEN) + (slots.size() - 1) + CLOSE;
-  }
-
-  private List<Part> parts(Message message, Locale inherited) {
-    var slots = new ArrayList<Slot>();
-    var said = format(message, inherited, slots);
-    var parts = new ArrayList<Part>();
-    var at = 0;
-    while (at < said.length()) {
-      var open = said.indexOf(OPEN, at);
-      if (open < 0) {
-        break;
-      }
-      if (open > at) {
-        parts.add(new Part.Said(mark(said.substring(at, open))));
-      }
-      var close = said.indexOf(CLOSE, open);
-      parts.add(
-          switch (slots.get(Integer.parseInt(said.substring(open + 1, close)))) {
-            case Slot.Data(String value) -> new Part.Data(value);
-            case Slot.Coded(String value) -> new Part.Coded(value);
-            case Slot.Made(String words) -> new Part.Said(mark(words));
-            case Slot.Linked(Link link, Locale inLanguage) -> resolve(link, inLanguage);
-          });
-      at = close + 1;
-    }
-    if (at < said.length()) {
-      parts.add(new Part.Said(mark(said.substring(at))));
-    }
-    return List.copyOf(parts);
   }
 
   private Part.Linked resolve(Link link, Locale inLanguage) {

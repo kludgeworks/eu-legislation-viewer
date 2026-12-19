@@ -77,14 +77,14 @@ public record Ends(
     if (timeline.isEmpty()) {
       return Optional.empty();
     }
-    var two = timeline.get().versionsStartingOn(from, to);
+    var two = timeline.orElseThrow().versionsStartingOn(from, to);
     if (two.isEmpty()) {
       return Optional.empty();
     }
     var versions =
-        new Versions(language, timeline.get(), preparation, act.inclusions(language, tags));
-    var earlier = two.get().from();
-    var later = two.get().to();
+        new Versions(language, timeline.orElseThrow(), preparation, act.inclusions(language, tags));
+    var earlier = two.orElseThrow().from();
+    var later = two.orElseThrow().to();
     if (only == null) {
       return Optional.of(new Ends(act, versions, earlier, later, null, null, false));
     }

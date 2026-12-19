@@ -80,15 +80,10 @@ public interface Searches {
    */
   @ValueObject
   record Query(List<String> words, Kind kind, int offset, int size, String typed) {
+
     public Query(List<String> words, Kind kind, int offset, int size) {
       this(words, kind, offset, size, String.join(" ", words));
     }
-
-    /** Matches a word of letters and digits, in any script. */
-    private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}]+");
-
-    /** The most words that a search takes. Words after them are left out. */
-    public static final int MOST_WORDS = 10;
 
     public Query {
       words = List.copyOf(words);
@@ -99,6 +94,12 @@ public interface Searches {
         throw new IllegalArgumentException("Not a page: " + offset + ", " + size);
       }
     }
+
+    /** Matches a word of letters and digits, in any script. */
+    private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}]+");
+
+    /** The most words that a search takes. Words after them are left out. */
+    public static final int MOST_WORDS = 10;
 
     /**
      * Returns the search for the words in {@code text}. What is between the words, such as

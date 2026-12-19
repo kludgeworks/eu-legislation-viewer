@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import static java.util.function.Predicate.not;
+
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -257,7 +259,7 @@ public record ProvisionOnADay(
               case ProvisionId.Title _ -> true;
             })
         .map(change -> change.place().words())
-        .filter(each -> !each.isEmpty())
+        .filter(not(String::isEmpty))
         .findFirst()
         .orElse(null);
   }

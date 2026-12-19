@@ -30,7 +30,7 @@ public class ComparedTextSteps {
                     LawOverTime.of(the.act(), Language.ENG, the.texts()).on(day).shown())
                 .map(Version::date))
         .as("the text that a comparison shows for %s", day)
-        .contains(version);
+        .hasValue(version);
   }
 
   @Then("for {day}, a comparison shows no text")
@@ -56,7 +56,7 @@ public class ComparedTextSteps {
   public void at(LocalDate day, LocalDate version, Place place, ActIdentifier act) {
     assertThat(prospective(day, version).at(eId(version, place)))
         .as("%s on %s", place.words(), day)
-        .contains(act);
+        .hasValue(act);
   }
 
   @Then("on {day}, in the text of {day}, {place} has no change that does not apply yet")
@@ -75,8 +75,10 @@ public class ComparedTextSteps {
   private String eId(LocalDate version, Place place) {
     var found = PlaceWords.location(place).in(TextOccurrences.of(tags(version).eIds()));
     assertThat(found).as("%s in the text of %s", place.words(), version).isPresent();
-    assertThat(found.get().eIds()).as("%s in the text of %s", place.words(), version).hasSize(1);
-    return found.get().eIds().getFirst();
+    assertThat(found.orElseThrow().eIds())
+        .as("%s in the text of %s", place.words(), version)
+        .hasSize(1);
+    return found.orElseThrow().eIds().getFirst();
   }
 
   private TextTags tags(LocalDate version) {

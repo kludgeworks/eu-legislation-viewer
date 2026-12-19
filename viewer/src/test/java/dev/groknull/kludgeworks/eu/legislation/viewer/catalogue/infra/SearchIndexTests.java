@@ -20,6 +20,7 @@ import io.micrometer.observation.ObservationRegistry;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jooq.DSLContext;
 import org.jooq.ExecuteListener;
@@ -126,8 +127,9 @@ class SearchIndexTests {
     var attempts = new AtomicInteger();
     doAnswer(
             call -> {
-              if (attempts.incrementAndGet() == 39)
+              if (attempts.incrementAndGet() == 39) {
                 throw new IllegalStateException("last extract failed");
+              }
               Sparql.CsvSink sink = call.getArgument(1);
               sink.copy(
                   new ByteArrayInputStream(
@@ -203,11 +205,13 @@ class SearchIndexTests {
               if (queryText.contains("3201[5-9]")) {
                 var rows = new StringBuilder(csv);
                 for (int n = 1; n <= staged.get(); n++) {
-                  var celex = "32016D%04d".formatted(n);
-                  if (queryText.contains("SELECT ?celex ?eli"))
+                  var celex = String.format(Locale.ROOT, "32016D%04d", n);
+                  if (queryText.contains("SELECT ?celex ?eli")) {
                     rows.append(celex).append(",,,,true\n");
-                  if (queryText.contains("SELECT ?celex ?title"))
+                  }
+                  if (queryText.contains("SELECT ?celex ?title")) {
                     rows.append(celex).append(",Example\n");
+                  }
                 }
                 csv = rows.toString();
               }
@@ -348,7 +352,7 @@ class SearchIndexTests {
     assertThat(namedActs.searched("2015/1998", Searches.Kind.ALL))
         .hasValueSatisfying(act -> assertThat(act.name().number()).isEqualTo("2015/1998"));
     var regulation = search.numbered("2531/98").orElseThrow().getFirst();
-    assertThat(regulation.number()).contains("2531/98");
+    assertThat(regulation.number()).hasValue("2531/98");
     assertThat(regulation.eli()).isNotNull();
     assertThat(regulation.title()).startsWith("Council Regulation (EC) No 2531/98");
   }
@@ -464,11 +468,18 @@ class SearchIndexTests {
     if (query.contains("SELECT ?celex ?amends")) {
       return "celex,amends,amends_eli\n" + (inPartition ? "32016L0001,32016R0679,\n" : "");
     }
-    if (query.contains("AS ?citations")) return "celex,citations\n32016R0679,50\n";
-    if (query.contains("?concept ?pref_label ?alt_label")) return "concept,pref_label,alt_label\n";
-    if (query.contains("?short_title ?alternative_title"))
+    if (query.contains("AS ?citations")) {
+      return "celex,citations\n32016R0679,50\n";
+    }
+    if (query.contains("?concept ?pref_label ?alt_label")) {
+      return "concept,pref_label,alt_label\n";
+    }
+    if (query.contains("?short_title ?alternative_title")) {
       return "celex,short_title,alternative_title\n";
-    if (query.contains("SELECT ?celex ?concept WHERE")) return "celex,concept\n";
+    }
+    if (query.contains("SELECT ?celex ?concept WHERE")) {
+      return "celex,concept\n";
+    }
     throw new AssertionError(query);
   }
 }

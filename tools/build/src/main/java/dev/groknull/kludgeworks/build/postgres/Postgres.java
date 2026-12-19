@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -310,15 +309,13 @@ public final class Postgres implements AutoCloseable {
   private static String failureDetails(Path outputFile, Path log) throws IOException {
     var details = new StringBuilder(256);
     if (Files.isRegularFile(outputFile)) {
-      var output = Files.readString(outputFile, StandardCharsets.UTF_8);
+      var output = Files.readString(outputFile);
       if (!output.isBlank()) {
         details.append('\n').append(output);
       }
     }
     if (Files.isRegularFile(log)) {
-      details
-          .append("\n--- postgres.log ---\n")
-          .append(Files.readString(log, StandardCharsets.UTF_8));
+      details.append("\n--- postgres.log ---\n").append(Files.readString(log));
     }
     return details.toString();
   }

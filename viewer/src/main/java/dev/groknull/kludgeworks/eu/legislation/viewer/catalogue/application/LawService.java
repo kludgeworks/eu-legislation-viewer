@@ -132,7 +132,7 @@ public class LawService implements Laws {
                 .forEach(each ->
                     languages.computeIfAbsent(each, key -> new ArrayList<>()).add(language)));
     return languages.entrySet().stream()
-        .map(each -> new TheLaw.Diverged(each.getKey(), each.getValue()))
+        .map(each -> new Diverged(each.getKey(), each.getValue()))
         .toList();
   }
 

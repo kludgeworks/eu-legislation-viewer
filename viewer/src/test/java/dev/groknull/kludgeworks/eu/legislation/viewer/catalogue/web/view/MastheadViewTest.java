@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.assertj.core.groups.Tuple;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -96,8 +97,7 @@ class MastheadViewTest {
     assertThat(head.languages())
         .filteredOn(choice -> choice.missing() != null)
         .extracting(Choice::name, choice -> said(choice.missing()))
-        .contains(
-            org.assertj.core.groups.Tuple.tuple("Gaeilge", "No text in Irish for the two days"));
+        .contains(Tuple.tuple("Gaeilge", "No text in Irish for the two days"));
     // No tab opens Compare. On the Compare page, the history and Read are links.
     assertThat(head.history()).isNotNull();
     assertThat(head.read()).isNotNull();

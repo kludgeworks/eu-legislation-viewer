@@ -36,15 +36,6 @@ public class PlaceSteps {
         .containsOnly(Optional.of(new Found(List.of(eId(text, occurrence)), false)));
   }
 
-  @Then("in the text of {day}, the change of {act} at {place} is the deleted {place}")
-  public void isTheKeptDeletion(LocalDate day, ActIdentifier act, Place place, Place occurrence) {
-    var eId = eId(text(day), occurrence);
-    assertThat(tags(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
-    assertThat(placesOf(day, act, place))
-        .as("%s at %s in the text of %s", act.cited(), place.words(), day)
-        .containsOnly(Optional.of(new Found(List.of(eId), false, Set.of(eId))));
-  }
-
   @Then("in the text of {day}, the {role} of {act} at {place} is {place}")
   public void is(
       LocalDate day, Amendment.Role role, ActIdentifier act, Place place, Place occurrence) {
@@ -52,6 +43,15 @@ public class PlaceSteps {
     assertThat(placesOf(day, role, act, place))
         .as("the %s of %s at %s in the text of %s", role, act.cited(), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId(text, occurrence)), false)));
+  }
+
+  @Then("in the text of {day}, the change of {act} at {place} is the deleted {place}")
+  public void isTheKeptDeletion(LocalDate day, ActIdentifier act, Place place, Place occurrence) {
+    var eId = eId(text(day), occurrence);
+    assertThat(tags(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
+    assertThat(placesOf(day, act, place))
+        .as("%s at %s in the text of %s", act.cited(), place.words(), day)
+        .containsOnly(Optional.of(new Found(List.of(eId), false, Set.of(eId))));
   }
 
   @Then("in the text of {day}, the {role} of {act} at {place} is the deleted {place}")
@@ -169,8 +169,8 @@ public class PlaceSteps {
   private static String eId(TextOccurrences text, Place place) {
     var found = PlaceWords.location(place).in(text);
     assertThat(found).as("%s in the text", place.words()).isPresent();
-    assertThat(found.get().eIds()).as("%s in the text", place.words()).hasSize(1);
-    return found.get().eIds().getFirst();
+    assertThat(found.orElseThrow().eIds()).as("%s in the text", place.words()).hasSize(1);
+    return found.orElseThrow().eIds().getFirst();
   }
 
   /** Returns the occurrences of the built text of the version that starts on {@code day}. */

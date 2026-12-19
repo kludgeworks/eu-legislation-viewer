@@ -182,7 +182,7 @@ class DifferencesViewTest {
             compared.from(), compared.to(), compared.differences(), compared.closing(), Side.LATER);
 
     assertThat(DifferencesView.of(without).passages())
-        .isEqualTo(DifferencesView.of(compared).passages());
+        .containsExactlyElementsOf(DifferencesView.of(compared).passages());
   }
 
   @Test
@@ -210,6 +210,10 @@ class DifferencesViewTest {
 
   private static String text(Message message) {
     return Words.in(Locale.UK).text(message);
+  }
+
+  private static Element text(String celex) {
+    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
   }
 
   private static String fold(List<Sibling> siblings) {
@@ -250,10 +254,6 @@ class DifferencesViewTest {
             .findFirst()
             .orElseThrow();
     return Decoder.element(Encoder.encode(LegalTexts.sample(path)));
-  }
-
-  private static Element text(String celex) {
-    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
   }
 
   @Test

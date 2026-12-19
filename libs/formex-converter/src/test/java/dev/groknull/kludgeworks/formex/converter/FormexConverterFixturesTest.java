@@ -8,7 +8,6 @@ import java.io.StringReader;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -87,7 +86,7 @@ class FormexConverterFixturesTest {
     var expected = ExpectedOutput.of(fixture);
     assertThat(expected).as("%s: no expected output; run mise run expected", fixture).exists();
     XmlAssert.assertThat(ExpectedOutput.serialize(SAXON, legalText))
-        .and(Files.readString(expected, StandardCharsets.UTF_8))
+        .and(Files.readString(expected))
         .ignoreWhitespace()
         .areIdentical();
   }

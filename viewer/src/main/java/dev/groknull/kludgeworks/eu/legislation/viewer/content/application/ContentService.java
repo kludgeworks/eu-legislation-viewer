@@ -79,15 +79,15 @@ class ContentService implements Content {
     var json = Encoder.encode(legalText);
     var digest = sha256(json);
     var kept = store.lock(celex, language);
-    if (kept.isPresent() && MessageDigest.isEqual(kept.get().digest(), digest)) {
+    if (kept.isPresent() && MessageDigest.isEqual(kept.orElseThrow().digest(), digest)) {
       LOG.info(
           "Text {} of {} in {} is unchanged: {} KB of JSON, in {} ms",
-          kept.get().id(),
+          kept.orElseThrow().id(),
           celex,
           language.code(),
           json.length / 1024,
           millis(start));
-      return kept.get().id();
+      return kept.orElseThrow().id();
     }
     var outlined = OutlinedTexts.outline(Decoder.element(json));
     kept.ifPresent(old -> store.remove(old.id()));
@@ -95,7 +95,7 @@ class ContentService implements Content {
         store.add(celex, language, converter, digest, outlined, OutlinesVersion.value(), json);
     events.publishEvent(
         kept.isPresent()
-            ? new TextReplaced(kept.get().id(), added.id(), celex, language)
+            ? new TextReplaced(kept.orElseThrow().id(), added.id(), celex, language)
             : new TextStored(added.id()));
     LOG.info(
         "Stored text {} of {} in {}{}: {} KB of JSON, {} KB stored, in {} ms",
@@ -123,11 +123,11 @@ class ContentService implements Content {
       return Optional.empty();
     }
     var read = millis(start);
-    var element = Decoder.element(json.get());
+    var element = Decoder.element(json.orElseThrow());
     LOG.debug(
         "Read text {}: {} KB of JSON read in {} ms, decoded in {} ms",
         text,
-        json.get().length / 1024,
+        json.orElseThrow().length / 1024,
         read,
         millis(start) - read);
     return Optional.of(element);

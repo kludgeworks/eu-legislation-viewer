@@ -114,7 +114,39 @@ class PostgresSearch implements Searches {
     return Optional.of(
         Objects.requireNonNull(
             Observation.createNotStarted("catalogue.search.identify", observations)
-                .observe(() -> numbered(citation.get()))));
+                .observe(() -> numbered(citation.orElseThrow()))));
+  }
+
+  private List<Match> numbered(Citation citation) {
+    var named = named(citation);
+    if (named.isEmpty()) {
+      return List.of();
+    }
+    var work = CATALOGUE_SEARCH_WORK;
+    var expression = CATALOGUE_SEARCH_EXPRESSION;
+    var amendment = CATALOGUE_SEARCH_AMENDMENT;
+    var rows =
+        catalogue
+            .select(
+                inline(false).as(TYPO),
+                work.CELEX,
+                work.ELI,
+                work.RESOURCE_TYPE,
+                work.IN_FORCE,
+                coalesce(expression.TITLE, inline("")),
+                amendment.AMENDS,
+                amendment.AMENDS_ELI)
+            .from(work)
+            .leftJoin(expression)
+            .on(expression.CELEX.eq(work.CELEX), expression.LANGUAGE_CODE.eq(Language.ENG))
+            .leftJoin(amendment)
+            .on(amendment.ACT.eq(work.CELEX))
+            .where(work.CELEX.in(named))
+            .orderBy(work.CELEX, amendment.AMENDS)
+            .fetch();
+    var acts = new ArrayList<>(read(rows, named.size()).acts());
+    acts.sort(Comparator.comparingInt(match -> named.indexOf(match.id())));
+    return List.copyOf(acts);
   }
 
   @Override
@@ -160,38 +192,6 @@ class PostgresSearch implements Searches {
     var named = Search.aCitationGoesToOneAct(citation, candidates);
     LOG.debug("Citation {}: {} candidates, names {}", citation.numbers(), candidates.size(), named);
     return named;
-  }
-
-  private List<Match> numbered(Citation citation) {
-    var named = named(citation);
-    if (named.isEmpty()) {
-      return List.of();
-    }
-    var work = CATALOGUE_SEARCH_WORK;
-    var expression = CATALOGUE_SEARCH_EXPRESSION;
-    var amendment = CATALOGUE_SEARCH_AMENDMENT;
-    var rows =
-        catalogue
-            .select(
-                inline(false).as(TYPO),
-                work.CELEX,
-                work.ELI,
-                work.RESOURCE_TYPE,
-                work.IN_FORCE,
-                coalesce(expression.TITLE, inline("")),
-                amendment.AMENDS,
-                amendment.AMENDS_ELI)
-            .from(work)
-            .leftJoin(expression)
-            .on(expression.CELEX.eq(work.CELEX), expression.LANGUAGE_CODE.eq(Language.ENG))
-            .leftJoin(amendment)
-            .on(amendment.ACT.eq(work.CELEX))
-            .where(work.CELEX.in(named))
-            .orderBy(work.CELEX, amendment.AMENDS)
-            .fetch();
-    var acts = new ArrayList<>(read(rows, named.size()).acts());
-    acts.sort(Comparator.comparingInt(match -> named.indexOf(match.id())));
-    return List.copyOf(acts);
   }
 
   @Override
@@ -381,8 +381,10 @@ class PostgresSearch implements Searches {
   private static String terms(Query query) {
     // Preserve slashes inside citations, discarding punctuation outside the first ten words.
     var lower = query.typed().toLowerCase(Locale.ROOT);
-    var words = SEARCH_WORD.matcher(lower).results().limit(Searches.Query.MOST_WORDS).toList();
-    if (words.isEmpty()) return "";
+    var words = SEARCH_WORD.matcher(lower).results().limit(Query.MOST_WORDS).toList();
+    if (words.isEmpty()) {
+      return "";
+    }
     return lower
         .substring(words.getFirst().start(), words.getLast().end())
         .replaceAll("[^\\p{L}\\p{N}/]+", " ");

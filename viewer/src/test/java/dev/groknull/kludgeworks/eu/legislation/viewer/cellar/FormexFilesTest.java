@@ -41,7 +41,7 @@ class FormexFilesTest {
             "L_2009330EN.01008102.tif");
     assertThat(version.file("L_2009330EN.01008102.tif"))
         .map(f -> f.mediaType() + " " + f.uri() + " " + f.sha1())
-        .contains(
+        .hasValue(
             "image/tiff"
                 + " http://publications.europa.eu/resource/cellar/8f145680-d086-4e3d-b6a0-a8b83cdc04b9.0006.01/DOC_4"
                 + " 0e2f1dcaa096a07478cfb6a82a4b74d4e832f621");
@@ -65,11 +65,10 @@ class FormexFilesTest {
 
     // The package descriptor, 11 more XML files and 15 images.
     assertThat(version.files()).hasSize(27);
-    assertThat(version.files().stream().filter(f -> f.mediaType().equals("image/tiff")))
-        .hasSize(15);
+    assertThat(version.files()).filteredOn(f -> f.mediaType().equals("image/tiff")).hasSize(15);
     assertThat(version.file("L_2023214EN.01000901.doc.xml"))
         .map(FormexManifestation.File::uri)
-        .contains(
+        .hasValue(
             URI.create(
                 "http://publications.europa.eu/resource/cellar/80cad8d3-47c9-11ee-bbdc-01aa75ed71a1.0006.02/DOC_1/L_2023214EN.01000901.doc.xml"));
     mock.server().verify();

@@ -51,8 +51,8 @@ public final class KnownBugs {
     Optional<String> issue() {
       return tags.stream()
           .filter(tag -> tag.startsWith(ISSUE))
-          .map(tag -> tag + " (" + NOTION + tag + ")")
-          .findFirst();
+          .findFirst()
+          .map(tag -> tag + " (" + NOTION + tag + ")");
     }
   }
 

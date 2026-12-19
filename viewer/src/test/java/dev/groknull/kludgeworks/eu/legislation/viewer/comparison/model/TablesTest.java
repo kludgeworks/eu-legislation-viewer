@@ -13,6 +13,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Cell
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ class TablesTest {
             "table",
             Map.of(),
             List.of(
-                headerBand.get(0),
+                headerBand.getFirst(),
                 headerBand.get(1),
                 row("Apples", "0,5", "1,0"),
                 row("Pears", "0,5", "1,0")),
@@ -41,7 +42,7 @@ class TablesTest {
             "table",
             Map.of(),
             List.of(
-                headerBand.get(0),
+                headerBand.getFirst(),
                 headerBand.get(1),
                 row("Apricots", "0,1", "0,2"),
                 row("Apples", "0,5", "1,0"),
@@ -57,7 +58,7 @@ class TablesTest {
     var table = difference.tables().getFirst();
     assertThat(table.rows()).hasSize(2);
 
-    var insertedRow = table.rows().get(0);
+    var insertedRow = table.rows().getFirst();
     assertThat(insertedRow.kind()).isEqualTo(Kind.INSERTED);
     assertThat(insertedRow.index().later()).isEqualTo(2);
     assertThat(table.rowId(insertedRow)).isEqualTo("t0-r2");
@@ -239,10 +240,14 @@ class TablesTest {
   }
 
   private static Element headerCell(String text, int colspan, int rowspan) {
-    var attrs = new java.util.LinkedHashMap<String, String>();
+    var attrs = new LinkedHashMap<String, String>();
     attrs.put("header", "true");
-    if (colspan > 1) attrs.put("colspan", Integer.toString(colspan));
-    if (rowspan > 1) attrs.put("rowspan", Integer.toString(rowspan));
+    if (colspan > 1) {
+      attrs.put("colspan", Integer.toString(colspan));
+    }
+    if (rowspan > 1) {
+      attrs.put("rowspan", Integer.toString(rowspan));
+    }
     return new Element("td", attrs, List.of(block("p", text)), "");
   }
 

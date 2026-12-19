@@ -110,7 +110,7 @@ class CompareParityTest {
         var step = attribution.steps().get(i);
         var said = given.steps().get(i);
         assertThat(said.text()).isEqualTo(step.version().date());
-        assertThat(said.acts()).isEqualTo(celex(step.acts()));
+        assertThat(said.acts()).containsExactlyElementsOf(celex(step.acts()));
         assertThat(said.modification()).isEqualTo(step.modification().word());
         assertThat(said.forPart()).containsExactlyInAnyOrderElementsOf(celex(step.forPart()));
       }
@@ -146,9 +146,10 @@ class CompareParityTest {
             assertThat(said.kind()).isEqualTo("applies");
             assertThat(said.act()).isEqualTo(each.act().celex());
             assertThat(said.clause())
-                .isEqualTo(each.clause().stream().map(ActDate.Provision::cited).toList());
-            assertThat(said.amendedBy()).isEqualTo(celex(each.amendedBy()));
-            assertThat(said.setBy()).isEqualTo(celex(each.setBy()));
+                .containsExactlyElementsOf(
+                    each.clause().stream().map(ActDate.Provision::cited).toList());
+            assertThat(said.amendedBy()).containsExactlyElementsOf(celex(each.amendedBy()));
+            assertThat(said.setBy()).containsExactlyElementsOf(celex(each.setBy()));
             switch (each.applying()) {
               case Applying.From from -> {
                 assertThat(said.when()).isEqualTo("from");
@@ -161,7 +162,7 @@ class CompareParityTest {
                 assertThat(said.day()).isEqualTo(parts.first());
                 assertThat(said.source()).isEqualTo(source(parts.dates(), parts.first()));
                 assertThat(said.starts())
-                    .isEqualTo(
+                    .containsExactlyElementsOf(
                         parts.starts().stream()
                             .map(start ->
                                 new StartModel(
@@ -207,7 +208,8 @@ class CompareParityTest {
       } else {
         assertThat(given.appeared()).isNotNull();
         assertThat(given.appeared().text()).isEqualTo(appeared.version().date());
-        assertThat(given.appeared().consolidates()).isEqualTo(acts(appeared.consolidates()));
+        assertThat(given.appeared().consolidates())
+            .containsExactlyElementsOf(acts(appeared.consolidates()));
       }
       if (notApplying == null) {
         assertThat(given.notApplying()).isNull();
@@ -282,7 +284,7 @@ class CompareParityTest {
   @Test
   void theApiGivesPerCellTableAttributionsMatchingTheAttributedDifference() {
     var versions = AVSEC.timeline().in(Language.ENG).orElseThrow().versions();
-    var from = versions.get(0);
+    var from = versions.getFirst();
     var to = versions.get(1);
     var act = LISTED.between(from, to).getFirst();
     var tableDiff =

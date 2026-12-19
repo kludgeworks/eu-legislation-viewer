@@ -111,8 +111,8 @@ class TextService implements Texts {
     var settled =
         preparations
             .lock(act.id(), language)
-            .map(kept -> settle(act, language, kept))
-            .orElse(false);
+            .filter(kept -> settle(act, language, kept))
+            .isPresent();
     if (settled) {
       events.publishEvent(new PreparationChanged(act.id(), language));
     }
@@ -246,7 +246,7 @@ class TextService implements Texts {
           started.language().code(),
           started.attempt());
       changed(
-          act.get(),
+          act.orElseThrow(),
           started.celex(),
           started.language(),
           Entry.Kind.STARTED,
@@ -266,7 +266,7 @@ class TextService implements Texts {
           deferred.language().code(),
           deferred.attempt());
       changed(
-          act.get(),
+          act.orElseThrow(),
           deferred.celex(),
           deferred.language(),
           Entry.Kind.POSTPONED,
@@ -286,7 +286,12 @@ class TextService implements Texts {
           failed.language().code(),
           failed.failure());
       changed(
-          act.get(), failed.celex(), failed.language(), Entry.Kind.FAILED, null, failed.failure());
+          act.orElseThrow(),
+          failed.celex(),
+          failed.language(),
+          Entry.Kind.FAILED,
+          null,
+          failed.failure());
     }
   }
 
@@ -305,6 +310,45 @@ class TextService implements Texts {
   @ApplicationModuleListener
   void on(VersionRepublished republished) {
     prepareText(republished.act(), republished.celex(), republished.language(), true);
+  }
+
+  @ApplicationModuleListener
+  void on(TextConverted built) {
+    var act = acts.findByVersion(built.celex());
+    if (act.isEmpty()) {
+      // A version that the catalogue does not have, or no longer has: it was withdrawn while its
+      // text was built. The content module deletes the text again.
+      LOG.info(
+          "{} in {} is converted, but the version was withdrawn", built.celex(), built.language());
+      events.publishEvent(new VersionWithdrawn(built.celex()));
+      return;
+    }
+    if (progress.keep(built.celex(), built.language())) {
+      LOG.info("{} in {} is ready", built.celex(), built.language().code());
+      changed(act.orElseThrow(), built.celex(), built.language(), Entry.Kind.BUILT, null, null);
+    }
+    var timeline = act.orElseThrow().timeline().in(built.language());
+    if (timeline.isEmpty()) {
+      return;
+    }
+    var version =
+        timeline.orElseThrow().versions().stream()
+            .filter(each -> each.celex().equals(built.celex()))
+            .findFirst()
+            .orElseThrow();
+    var before = timeline.orElseThrow().predecessor(version);
+    var after = timeline.orElseThrow().successor(version);
+    var celexes = new ArrayList<String>(List.of(built.celex()));
+    before.ifPresent(each -> celexes.add(each.celex()));
+    after.ifPresent(each -> celexes.add(each.celex()));
+    var stored = content.texts(celexes, built.language());
+    var text = stored.get(built.celex());
+    if (text == null) {
+      // The content module no longer has it: nothing to compare.
+      return;
+    }
+    before.map(each -> stored.get(each.celex())).ifPresent(earlier -> consecutive(earlier, text));
+    after.map(each -> stored.get(each.celex())).ifPresent(later -> consecutive(text, later));
   }
 
   /**
@@ -331,45 +375,6 @@ class TextService implements Texts {
     if (changed) {
       events.publishEvent(new PreparationChanged(act, language));
     }
-  }
-
-  @ApplicationModuleListener
-  void on(TextConverted built) {
-    var act = acts.findByVersion(built.celex());
-    if (act.isEmpty()) {
-      // A version that the catalogue does not have, or no longer has: it was withdrawn while its
-      // text was built. The content module deletes the text again.
-      LOG.info(
-          "{} in {} is converted, but the version was withdrawn", built.celex(), built.language());
-      events.publishEvent(new VersionWithdrawn(built.celex()));
-      return;
-    }
-    if (progress.keep(built.celex(), built.language())) {
-      LOG.info("{} in {} is ready", built.celex(), built.language().code());
-      changed(act.get(), built.celex(), built.language(), Entry.Kind.BUILT, null, null);
-    }
-    var timeline = act.get().timeline().in(built.language());
-    if (timeline.isEmpty()) {
-      return;
-    }
-    var version =
-        timeline.get().versions().stream()
-            .filter(each -> each.celex().equals(built.celex()))
-            .findFirst()
-            .orElseThrow();
-    var before = timeline.get().predecessor(version);
-    var after = timeline.get().successor(version);
-    var celexes = new ArrayList<String>(List.of(built.celex()));
-    before.ifPresent(each -> celexes.add(each.celex()));
-    after.ifPresent(each -> celexes.add(each.celex()));
-    var stored = content.texts(celexes, built.language());
-    var text = stored.get(built.celex());
-    if (text == null) {
-      // The content module no longer has it: nothing to compare.
-      return;
-    }
-    before.map(each -> stored.get(each.celex())).ifPresent(earlier -> consecutive(earlier, text));
-    after.map(each -> stored.get(each.celex())).ifPresent(later -> consecutive(text, later));
   }
 
   /**

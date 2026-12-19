@@ -142,10 +142,12 @@ class TaggingTest {
     }
 
     var tagging = Tagging.of(LegalTexts.element(text));
-    assertThat(sets(tagging.occurrences())).isEqualTo(expected.occurrences);
-    assertThat(sets(tagging.deletedOccurrences())).isEqualTo(expected.deletedOccurrences);
-    assertThat(Set.copyOf(tagging.title())).isEqualTo(expected.title);
-    assertThat(Set.copyOf(tagging.elsewhere())).isEqualTo(expected.elsewhere);
+    assertThat(sets(tagging.occurrences()))
+        .containsExactlyInAnyOrderEntriesOf(expected.occurrences);
+    assertThat(sets(tagging.deletedOccurrences()))
+        .containsExactlyInAnyOrderEntriesOf(expected.deletedOccurrences);
+    assertThat(Set.copyOf(tagging.title())).hasSameElementsAs(expected.title);
+    assertThat(Set.copyOf(tagging.elsewhere())).hasSameElementsAs(expected.elsewhere);
   }
 
   static Stream<String> samples() {
