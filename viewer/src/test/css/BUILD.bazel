@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 load("@aspect_rules_js//js:defs.bzl", "js_library")
-load("@npm//:typescript/package_json.bzl", typescript_bin = "bin")
-load("@npm//:vitest/package_json.bzl", vitest_bin = "bin")
+load("@npm//viewer:typescript/package_json.bzl", typescript_bin = "bin")
+load("@npm//viewer:vitest/package_json.bzl", vitest_bin = "bin")
 
 # The tests of the stylesheets in //viewer/src/main/resources:css, with their config. They read the
 # Kotlin views and page scripts to find where a class is used. They read the Kotlin
@@ -13,10 +13,10 @@ js_library(
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:sources",
     ],
     deps = [
-        "//:node_modules/@types/node",
-        "//:node_modules/postcss",
-        "//:node_modules/postcss-selector-parser",
-        "//:node_modules/vitest",
+        "//viewer:node_modules/@types/node",
+        "//viewer:node_modules/postcss",
+        "//viewer:node_modules/postcss-selector-parser",
+        "//viewer:node_modules/vitest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:rows-source",
         "//viewer/src/main/kotlin:sources",
         "//viewer/src/main/resources:css",
@@ -42,6 +42,6 @@ typescript_bin.tsc_test(
     chdir = package_name(),
     data = [
         ":tests",
-        "//:node_modules/typescript",
+        "//viewer:node_modules/typescript",
     ],
 )

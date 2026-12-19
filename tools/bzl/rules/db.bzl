@@ -2,7 +2,6 @@
 """Rules for database schema linting, documentation, and expand/contract checks."""
 
 _PG_TOOLCHAIN = "//tools/bzl/toolchains:postgresql_toolchain_type"
-_TBLS_TOOLCHAIN = "//tools/bzl/toolchains:tbls_toolchain_type"
 
 def _shell_quote(value):
     return "'" + value.replace("'", "'\"'\"'") + "'"
@@ -49,7 +48,7 @@ exec {tool} {args} "$@"
 
 def _schema_impl(ctx, subcommand_args):
     root = _migrations_root(ctx.files.migrations)
-    tbls = ctx.toolchains[_TBLS_TOOLCHAIN].tbls
+    tbls = ctx.executable._tbls
     args = [
         root,
         tbls.short_path,
@@ -79,12 +78,17 @@ _SCHEMA_ATTRS = {
     "config": attr.label(
         allow_single_file = True,
         mandatory = True,
-        doc = "The .tbls.yml configuration file.",
+        doc = "The tbls configuration file (viewer/src/test/db/tbls.yml).",
     ),
     "migrations": attr.label_list(
         allow_files = [".sql"],
         mandatory = True,
         doc = "All module SQL migration files under one shared root directory.",
+    ),
+    "_tbls": attr.label(
+        default = "@multitool//tools/tbls",
+        executable = True,
+        cfg = "target",
     ),
     "_tool": attr.label(
         default = "//tools/build/src/main/java/dev/groknull/kludgeworks/build:schema_database",
@@ -97,7 +101,7 @@ schema_lint_test = rule(
     implementation = _schema_lint_test_impl,
     test = True,
     doc = "Lints the migrated PostgreSQL schema with tbls.",
-    toolchains = [_PG_TOOLCHAIN, _TBLS_TOOLCHAIN],
+    toolchains = [_PG_TOOLCHAIN],
     attrs = _SCHEMA_ATTRS,
 )
 
@@ -105,7 +109,7 @@ schema_docs = rule(
     implementation = _schema_docs_impl,
     executable = True,
     doc = "Generates schema documentation and Mermaid diagrams with tbls into the workspace.",
-    toolchains = [_PG_TOOLCHAIN, _TBLS_TOOLCHAIN],
+    toolchains = [_PG_TOOLCHAIN],
     attrs = _SCHEMA_ATTRS,
 )
 

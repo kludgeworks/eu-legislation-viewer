@@ -1023,13 +1023,13 @@ url_api = "https://api.github.com/repos/buildpacks/pack/releases/assets/74147749
 version = "0.8.0"
 backend = "pipx:jev-cli"
 specifiers = ["0.8.0"]
-uv = { path = ".mise/locks/pipx-jev-cli/0.8.0", digest = "sha256:9ff2c6a7d44157f0103dcc646fe9388c51d6f8ec5b4a56e6a003eec67b8587c3" }
+uv = { path = ".mise/locks/pipx-jev-cli/0.8.0", digest = "sha256:24c67c198452787fe2126809129de49d3acb37bc491fbf67078150e705886815" }
 
 [[tools."pipx:reuse"]]
 version = "6.3.0"
 backend = "pipx:reuse"
 specifiers = ["6.3.0"]
-uv = { path = ".mise/locks/pipx-reuse/6.3.0~068c1fb0", digest = "sha256:0c27f748499fcce3749e4061da2faf757d2c578ba0c5f0272f010b3d083fbf7e" }
+uv = { path = ".mise/locks/pipx-reuse/6.3.0~068c1fb0", digest = "sha256:49e93953be2dbd00dc7067d7687720aa50400c4375970c3b9d1ef045c74d432d" }
 
 [tools."pipx:reuse".options]
 extras = "charset-normalizer"
@@ -1038,13 +1038,13 @@ extras = "charset-normalizer"
 version = "1.188.0"
 backend = "pipx:semgrep"
 specifiers = ["1.188.0"]
-uv = { path = ".mise/locks/pipx-semgrep/1.188.0", digest = "sha256:b20aed4e99b028c5a66d2b1ef0df10738d5ccdcb617bf14953de4b9e5a2eb1ae" }
+uv = { path = ".mise/locks/pipx-semgrep/1.188.0", digest = "sha256:31a83b9019bd48afd0910efd0cc4a5b6a19681d962346a2f11727a5559ac7ec8" }
 
 [[tools."pipx:sqlfluff"]]
 version = "4.6.0"
 backend = "pipx:sqlfluff"
 specifiers = ["4.6.0"]
-uv = { path = ".mise/locks/pipx-sqlfluff/4.6.0", digest = "sha256:d4d13e19791348d21a6203cbb51da6b4cbe5811b7b16e82119887e43621e099a" }
+uv = { path = ".mise/locks/pipx-sqlfluff/4.6.0", digest = "sha256:3b37027b4d85d290f19de1e36501f60de2a2c33855597bf82a7c43e95cfddb14" }
 
 [[tools.pkl]]
 version = "0.33.1"

@@ -1,17 +1,13 @@
 # SPDX-License-Identifier: MIT
 load(":postgresql.bzl", "postgresql_toolchain")
-load(":tbls.bzl", "tbls_toolchain")
 
 package(default_visibility = ["//visibility:public"])
 
 exports_files([
     "postgresql.bzl",
-    "tbls.bzl",
 ])
 
 toolchain_type(name = "postgresql_toolchain_type")
-
-toolchain_type(name = "tbls_toolchain_type")
 
 _PLATFORMS = {
     "darwin_amd64": (
@@ -48,19 +44,6 @@ _PLATFORMS = {
             ],
             toolchain = ":postgresql_" + platform,
             toolchain_type = ":postgresql_toolchain_type",
-        ),
-        tbls_toolchain(
-            name = "tbls_" + platform,
-            tbls = "@tbls_" + platform + "//:tbls",
-        ),
-        toolchain(
-            name = "tbls_" + platform + "_toolchain",
-            exec_compatible_with = [
-                os_constraint,
-                cpu_constraint,
-            ],
-            toolchain = ":tbls_" + platform,
-            toolchain_type = ":tbls_toolchain_type",
         ),
     )
     for platform, (os_constraint, cpu_constraint) in _PLATFORMS.items()

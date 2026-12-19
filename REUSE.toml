@@ -12,21 +12,23 @@ path = "**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The Project Contributors"
 
-# Ours, without room for a header: versions, lock files, the source notes of the recorded files, the
-# viewer's icons, the API's documentation and REST Docs' templates of its examples, which a page
-# shows as they are, and the JSON Schema of its text and the repository's rulesets, which JSON has
+# Ours, without room for a header: versions, lock files, the mise wrapper that mise generates, the
+# source notes of the recorded files, the viewer's icons, the API's documentation and REST Docs'
+# templates of its examples, which a page shows as they are, and the JSON Schema of its text and the repository's rulesets, which JSON has
 # no comment for
 [[annotations]]
 path = [
   ".bazelversion",
   "MODULE.bazel.lock",
-  "maven_install.json",
-  "pmd_maven_install.json",
+  "tools/build/maven_install.json",
+  "tools/build/pmd_maven_install.json",
+  "tools/build/multitool.lock.json",
   "mise.lock",
-  "package.json",
-  ".oxlintrc.json",
-  ".stylelintrc.json",
-  "pnpm-lock.yaml",
+  "bin/mise",
+  "viewer/package.json",
+  "viewer/.oxlintrc.json",
+  "viewer/.stylelintrc.json",
+  "viewer/pnpm-lock.yaml",
   "**/tsconfig.json",
   ".mise/locks/**",
   "tools/tasks/**/*.py.lock",

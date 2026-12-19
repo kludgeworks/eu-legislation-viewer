@@ -32,7 +32,7 @@ mise.local.toml
 /tools/vale/styles/config/grammars/
 
 # pnpm's packages, if someone runs pnpm install outside Bazel
-/node_modules/
+/viewer/node_modules/
 
 # Python bytecode
 __pycache__/

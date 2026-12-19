@@ -38,7 +38,7 @@
   },
   "overrides": [
     {
-      "files": ["**/viewer/src/main/resources/static/css/legaltext.css"],
+      "files": ["**/static/css/legaltext.css"],
       "rules": {
         "selector-disallowed-list": [":root", "html", "body", "main"],
         "declaration-property-value-disallowed-list": {

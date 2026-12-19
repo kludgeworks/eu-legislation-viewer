@@ -12,5 +12,5 @@ directories:
   .
   -.claude
   -formex-corpus
-  -node_modules
+  -viewer/node_modules
   -.playwright-mcp

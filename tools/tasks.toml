@@ -41,15 +41,15 @@ description = "Pin the Maven dependencies after changing them in MODULE.bazel"
 run = "REPIN=1 bazel run @maven//:pin && REPIN=1 bazel run @pmd_maven//:pin"
 
 [packages]
-description = "Install the packages of package.json into node_modules: stylelint and its plugins"
-run = "pnpm install --frozen-lockfile"
-sources = ["package.json", "pnpm-lock.yaml"]
-outputs = ["node_modules/.modules.yaml"]
+description = "Install the packages of viewer/package.json into viewer/node_modules: stylelint and its plugins"
+run = "pnpm -C viewer install --frozen-lockfile"
+sources = ["viewer/package.json", "viewer/pnpm-lock.yaml"]
+outputs = ["viewer/node_modules/.modules.yaml"]
 
 ["vale:grammars"]
 description = "Install the grammars with which Vale finds code comments and the prose of the API documentation in Kotlin"
 run = "vale sync"
-sources = [".vale.ini"]
+sources = [".config/vale.ini"]
 outputs = [
   "tools/vale/styles/config/grammars/java.wasm",
   "tools/vale/styles/config/grammars/javascript.wasm",

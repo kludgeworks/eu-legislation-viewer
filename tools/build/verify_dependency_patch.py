@@ -10,6 +10,10 @@ from pathlib import Path
 
 from upgrade_dependencies import (
     ACTION_PIN,
+    MISE_CONFIG,
+    MISE_LOCK,
+    NPM_LOCK,
+    NPM_MANIFEST,
     action_files,
     action_tags,
     updated_mise,
@@ -88,6 +92,10 @@ def verify_maven_lock(before, after):
             raise ValueError(f"Immutable Maven artifact changed: {coordinate}:{old['version']}")
 
 
+# rules_jvm_external writes the Maven locks that MODULE.bazel names in lock_file
+MAVEN_LOCKS = {"tools/build/maven_install.json", "tools/build/pmd_maven_install.json"}
+# rules_multitool pins tbls here. No dependency plan updates it, so each change is unplanned.
+MULTITOOL_LOCK = "tools/build/multitool.lock.json"
 ALLOWED_PNPM_SECTIONS = {"lockfileVersion", "settings", "importers", "packages", "snapshots"}
 REGISTRY_RESOLUTION = re.compile(r"resolution: \{integrity: sha(?:256|512)-[A-Za-z0-9+/=]+\}")
 
@@ -186,14 +194,14 @@ def verify_patch(patch, changes, warnings=None):
     expected = {}
     lockfiles = set()
     if mise:
-        expected["mise.toml"] = updated_mise(Path("mise.toml").read_text(), mise)
-        lockfiles.add("mise.lock")
+        expected[MISE_CONFIG] = updated_mise(Path(MISE_CONFIG).read_text(), mise)
+        lockfiles.add(MISE_LOCK)
     if npm:
-        expected["package.json"] = updated_package_json(Path("package.json").read_text(), npm)
-        lockfiles.add("pnpm-lock.yaml")
+        expected[NPM_MANIFEST] = updated_package_json(Path(NPM_MANIFEST).read_text(), npm)
+        lockfiles.add(NPM_LOCK)
     if bazel:
         expected["MODULE.bazel"] = updated_module(Path("MODULE.bazel").read_text(), bazel)
-        lockfiles.update(("MODULE.bazel.lock", "maven_install.json", "pmd_maven_install.json"))
+        lockfiles.update({"MODULE.bazel.lock", *MAVEN_LOCKS})
 
     found = set()
 
@@ -219,11 +227,13 @@ def verify_patch(patch, changes, warnings=None):
     changed = git("diff", "--cached", "--no-renames", "--name-only", "-z").decode().split("\0")[:-1]
     if not expected.keys() <= set(changed):
         raise ValueError("Patch omits planned pin changes")
-    if mise and "mise.lock" not in changed:
+    if mise and MISE_LOCK not in changed:
         raise ValueError("Patch omits the planned mise lock update")
-    if npm and "pnpm-lock.yaml" not in changed:
+    if npm and NPM_LOCK not in changed:
         raise ValueError("Patch omits the planned pnpm lock update")
     for name in changed:
+        if name == MULTITOOL_LOCK:
+            raise ValueError(f"Unplanned change to {name}")
         path = Path(name)
         nested_lock = (
             len(path.parts) == 5
@@ -252,7 +262,7 @@ def verify_patch(patch, changes, warnings=None):
         mode = baseline[0] if baseline else b"100644"
         if mode not in {b"100644", b"100755"} or not entry.startswith(mode + b" "):
             raise ValueError(f"Missing file or unexpected mode: {name}")
-        if name == "mise.lock":
+        if name == MISE_LOCK:
             import tomllib
 
             verify_mise_lock(
@@ -260,16 +270,16 @@ def verify_patch(patch, changes, warnings=None):
                 tomllib.loads(git("show", f":{name}").decode()),
                 mise,
             )
-        elif name in {"maven_install.json", "pmd_maven_install.json"}:
+        elif name in MAVEN_LOCKS:
             verify_maven_lock(json.loads(path.read_bytes()), json.loads(git("show", f":{name}")))
-        elif name == "pnpm-lock.yaml":
+        elif name == NPM_LOCK:
             verify_pnpm_lock(path.read_text(), git("show", f":{name}").decode(), npm)
         elif name.endswith(".json") or name == "MODULE.bazel.lock":
             json.loads(git("show", f":{name}"))
         if name in expected:
             actual = git("show", f":{name}").decode()
             matches = actual == expected[name]
-            if not matches and name == "mise.toml":
+            if not matches and name == MISE_CONFIG:
                 import tomllib
 
                 # Taplo may align comments and whitespace after version strings change.

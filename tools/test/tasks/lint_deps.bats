@@ -6,7 +6,7 @@ bats_require_minimum_version 1.5.0
 
 setup() {
 	make_repo
-	write "maven_install.json" '{"artifacts":{"com.example:demo":{"version":"1.2.3"}}}'
+	write "tools/build/maven_install.json" '{"artifacts":{"com.example:demo":{"version":"1.2.3"}}}'
 	write "tools/build/osv-scanner.toml" '[[IgnoredVulns]]
 id = "GHSA-1111-1111-1111"
 reason = "fixture"
