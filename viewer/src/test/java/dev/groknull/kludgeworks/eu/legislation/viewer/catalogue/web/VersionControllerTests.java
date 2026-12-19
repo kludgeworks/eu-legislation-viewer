@@ -19,6 +19,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawS
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ReadService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import jakarta.servlet.http.Cookie;
+import java.io.UnsupportedEncodingException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -209,7 +211,7 @@ class VersionControllerTests {
   @Test
   void followsTheDeviceUntilTheReaderChoosesATheme() {
     assertThat(page(mvc.get().uri(PAGE)).root().child(0).attr("data-theme")).isEqualTo("system");
-    var dark = page(mvc.get().uri(PAGE).cookie(new jakarta.servlet.http.Cookie("theme", "dark")));
+    var dark = page(mvc.get().uri(PAGE).cookie(new Cookie("theme", "dark")));
     assertThat(dark.root().child(0).attr("data-theme")).isEqualTo("dark");
     assertThat(dark.select("form.theme-switch [aria-pressed=true]"))
         .extracting(button -> button.attr("value"))
@@ -242,7 +244,7 @@ class VersionControllerTests {
     assertThat(result).hasStatusOk();
     try {
       return Jsoup.parse(result.getResponse().getContentAsString());
-    } catch (java.io.UnsupportedEncodingException e) {
+    } catch (UnsupportedEncodingException e) {
       throw new IllegalStateException(e);
     }
   }

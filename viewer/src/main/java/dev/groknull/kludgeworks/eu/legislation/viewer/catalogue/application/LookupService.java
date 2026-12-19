@@ -70,7 +70,7 @@ class LookupService implements Lookups {
     var started = System.nanoTime();
     var lookup = CompletableFuture.supplyAsync(find, executor);
     // On the executor: a lookup that ends at once must not change the cache while it computes.
-    lookup.whenCompleteAsync(
+    return lookup.whenCompleteAsync(
         (act, failure) -> {
           var millis = Duration.ofNanos(System.nanoTime() - started).toMillis();
           if (failure != null) {
@@ -88,6 +88,5 @@ class LookupService implements Lookups {
           }
         },
         executor);
-    return lookup;
   }
 }

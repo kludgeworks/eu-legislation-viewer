@@ -174,7 +174,7 @@ class HomeController {
     var emitter = open.open(STREAM);
     running
         .found()
-        .whenComplete((found, failure) -> {
+        .handle((found, failure) -> {
           try {
             if (failure == null && found) {
               emitter.send(SseEmitter.event().name("done").data(""));
@@ -188,6 +188,11 @@ class HomeController {
             // The page went away, so its stream is no longer necessary.
             LOG.debug("A lookup's stream closed: {}", e.toString());
           }
+          return null;
+        })
+        .exceptionally(e -> {
+          LOG.warn("A lookup's stream failed", e);
+          return null;
         });
     return emitter;
   }

@@ -24,6 +24,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.Brus
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.io.UnsupportedEncodingException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -266,7 +267,7 @@ class HistoryControllerTests {
     assertThat(result).hasStatusOk();
     try {
       return Jsoup.parse(result.getResponse().getContentAsString());
-    } catch (java.io.UnsupportedEncodingException e) {
+    } catch (UnsupportedEncodingException e) {
       throw new IllegalStateException(e);
     }
   }

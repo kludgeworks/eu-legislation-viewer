@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import java.io.UnsupportedEncodingException;
 import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -44,7 +45,7 @@ class AboutControllerTests {
     assertThat(contents.select("a[href=/api/docs#text-failed]").text()).isEqualTo("text-failed");
   }
 
-  private org.jsoup.nodes.Document page() throws UnsupportedEncodingException {
+  private Document page() throws UnsupportedEncodingException {
     var result = mvc.get().uri("/about").exchange();
     assertThat(result).hasStatusOk();
     return Jsoup.parse(result.getResponse().getContentAsString());

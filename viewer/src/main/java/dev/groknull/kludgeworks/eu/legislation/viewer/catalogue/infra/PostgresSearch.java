@@ -381,8 +381,10 @@ class PostgresSearch implements Searches {
   private static String terms(Query query) {
     // Preserve slashes inside citations, discarding punctuation outside the first ten words.
     var lower = query.typed().toLowerCase(Locale.ROOT);
-    var words = SEARCH_WORD.matcher(lower).results().limit(Searches.Query.MOST_WORDS).toList();
-    if (words.isEmpty()) return "";
+    var words = SEARCH_WORD.matcher(lower).results().limit(Query.MOST_WORDS).toList();
+    if (words.isEmpty()) {
+      return "";
+    }
     return lower
         .substring(words.getFirst().start(), words.getLast().end())
         .replaceAll("[^\\p{L}\\p{N}/]+", " ");

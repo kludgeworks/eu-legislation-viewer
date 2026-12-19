@@ -45,7 +45,7 @@ public final class PlaceWords {
    */
   public static Place of(String code) {
     var words = new ArrayList<String>();
-    for (var token : code.split(" ")) {
+    for (var token : code.split(" ", -1)) {
       words.add(WORDS.getOrDefault(token, token));
     }
     return new Place(String.join(" ", words));
@@ -69,7 +69,7 @@ public final class PlaceWords {
       String found = null;
       var length = 0;
       for (var each : byWords) {
-        var named = each.getValue().split(" ");
+        var named = each.getValue().split(" ", -1);
         if (i + named.length <= tokens.length
             && String.join(" ", List.of(tokens).subList(i, i + named.length))
                 .equals(each.getValue())) {

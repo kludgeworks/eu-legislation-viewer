@@ -205,18 +205,6 @@ class DivergencesTest {
     date(day, Kind.APPLICATION, false);
   }
 
-  /** Adds a date of application of the whole act whose day Cellar has as a placeholder. */
-  private void applicationOnADayNotKnown() {
-    dates
-        .computeIfAbsent(AMENDING, act -> new ArrayList<>())
-        .add(
-            new ActDate(
-                null,
-                Kind.APPLICATION,
-                false,
-                new ActDate.Clause(null, null, List.of(), List.of(), List.of(), "")));
-  }
-
   private void date(String day, Kind kind, boolean forPart) {
     dates
         .computeIfAbsent(AMENDING, act -> new ArrayList<>())

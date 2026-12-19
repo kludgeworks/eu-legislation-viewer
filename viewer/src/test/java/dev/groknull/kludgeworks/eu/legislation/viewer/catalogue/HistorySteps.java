@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -427,7 +428,7 @@ public class HistorySteps {
         .entrySet()
         .stream()
         .filter(each -> each.getValue().contains(act))
-        .map(java.util.Map.Entry::getKey)
+        .map(Entry::getKey)
         .toList();
   }
 

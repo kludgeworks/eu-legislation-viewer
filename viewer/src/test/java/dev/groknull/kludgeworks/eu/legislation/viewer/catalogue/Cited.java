@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
@@ -54,18 +55,24 @@ public final class Cited {
     var decision = DECISION.matcher(cited);
     if (decision.matches()) {
       return new ActIdentifier(
-          "3" + decision.group(1) + "D" + "%04d".formatted(Integer.parseInt(decision.group(2))));
+          "3"
+              + decision.group(1)
+              + "D"
+              + String.format(Locale.ROOT, "%04d", Integer.parseInt(decision.group(2))));
     }
     var directive = DIRECTIVE.matcher(cited);
     if (directive.matches()) {
       return new ActIdentifier(
-          "3" + directive.group(1) + "L" + "%04d".formatted(Integer.parseInt(directive.group(2))));
+          "3"
+              + directive.group(1)
+              + "L"
+              + String.format(Locale.ROOT, "%04d", Integer.parseInt(directive.group(2))));
     }
     var corrigendum = CORRIGENDUM.matcher(cited);
     if (corrigendum.matches()) {
       return new ActIdentifier(
           act(corrigendum.group(2)).celex()
-              + "R(%02d)".formatted(Integer.parseInt(corrigendum.group(1))));
+              + String.format(Locale.ROOT, "R(%02d)", Integer.parseInt(corrigendum.group(1))));
     }
     var regulation = REGULATION.matcher(cited);
     if (!regulation.matches()) {
@@ -75,7 +82,10 @@ public final class Cited {
     var second = Integer.parseInt(regulation.group(2));
     var yearFirst = first >= YEAR_FIRST;
     return new ActIdentifier(
-        "3" + (yearFirst ? first : second) + "R" + "%04d".formatted(yearFirst ? second : first));
+        "3"
+            + (yearFirst ? first : second)
+            + "R"
+            + String.format(Locale.ROOT, "%04d", yearFirst ? second : first));
   }
 
   /**

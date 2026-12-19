@@ -574,7 +574,7 @@ class CellarActsTest {
                 Set.of())
             .orElseThrow();
 
-    assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
+    assertThat(date.kind()).isEqualTo(Kind.APPLICATION);
     assertThat(date.provisional()).isTrue();
     assertThat(date.forPart()).isFalse();
   }
@@ -592,7 +592,7 @@ class CellarActsTest {
                 Set.of())
             .orElseThrow();
 
-    assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
+    assertThat(date.kind()).isEqualTo(Kind.APPLICATION);
     assertThat(date.forPart()).isTrue();
     assertThat(date.provisional()).isTrue();
   }

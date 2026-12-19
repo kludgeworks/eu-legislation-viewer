@@ -596,7 +596,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
     if (normalized.isEmpty()) {
       return sentences;
     }
-    for (var part : SENTENCE_SPLIT.split(normalized)) {
+    for (var part : SENTENCE_SPLIT.split(normalized, -1)) {
       var dates = new ArrayList<LocalDate>();
       var matcher = DATE_MARKER.matcher(part);
       var clean = new StringBuilder();

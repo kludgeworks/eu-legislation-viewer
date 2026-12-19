@@ -391,6 +391,6 @@ public class ApplyingSteps {
     var actual = Objects.requireNonNull(resolvedDate);
     assertThat(actual.date()).isEqualTo(expectedDay);
     assertThat(actual.source())
-        .isEqualTo(ActDate.Source.valueOf(expectedSource.toUpperCase(java.util.Locale.ROOT)));
+        .isEqualTo(ActDate.Source.valueOf(expectedSource.toUpperCase(Locale.ROOT)));
   }
 }

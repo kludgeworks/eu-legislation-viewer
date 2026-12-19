@@ -526,7 +526,7 @@ class CellarActs implements ActSource {
    */
   static @Nullable String fixity(String listed) {
     var each = new TreeSet<String>();
-    for (var fixity : WHITESPACE.split(listed.trim())) {
+    for (var fixity : WHITESPACE.split(listed.trim(), -1)) {
       if (!fixity.isEmpty()) {
         each.add(fixity.toLowerCase(Locale.ROOT));
       }
