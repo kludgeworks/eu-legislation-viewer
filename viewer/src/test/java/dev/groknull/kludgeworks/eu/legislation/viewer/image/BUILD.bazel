@@ -13,20 +13,23 @@ java_junit5_test(
         "cpu:4",
         "requires-docker",
     ],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.image.ImageIntegrationTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
-        "@maven//:ch_qos_logback_logback_classic",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",  # keep
+        "@maven//:ch_qos_logback_logback_classic",  # keep
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image/application",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model:legal-texts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_awaitility_awaitility",
         "@maven//:org_junit_jupiter_junit_jupiter_api",

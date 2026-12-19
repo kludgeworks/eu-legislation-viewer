@@ -5,7 +5,7 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
 java_test_suite(
     name = "postgres",
     size = "small",
-    srcs = glob(["*Test.java"]),
+    srcs = ["TextSearchTest.java"],
     runner = "junit5",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",

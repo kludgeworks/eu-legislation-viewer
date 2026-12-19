@@ -1,49 +1,126 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library")
+
+# One test target per test class: the tests that start Postgres take their own size and data. The
+# build tools' package has one hand-written target for each tool (gazelle:ignore), so Gazelle does
+# not know them: each test names the tool it tests (keep)
+# gazelle:java_test_mode file
+# gazelle:java_test_file_suffixes Test.java
+
+# The package's annotations (package-info)
+java_library(
+    name = "build",
+    testonly = True,
+    srcs = ["package-info.java"],
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
 
 # Fast unit tests for build tools that need no Docker
 java_junit5_test(
     name = "PmdCliTest",
     size = "small",
     srcs = ["PmdCliTest.java"],
+    test_class = "dev.groknull.kludgeworks.build.PmdCliTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:package_info",
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:pmd_cli_lib",
+        ":build",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:package_info",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:pmd_cli_lib",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
         "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
     ],
 )
 
-# The build tools' own tests: one test target per *Test.java. Medium for ExpandContractTest, which
-# starts Postgres
-java_test_suite(
-    name = "build",
+# The build tools' own tests. Medium for ExpandContractTest, which starts Postgres
+java_junit5_test(
+    name = "ExpandContractTest",
     size = "medium",
-    srcs = glob(
-        ["*.java"],
-        exclude = ["PmdCliTest.java"],
-    ),
+    srcs = ["ExpandContractTest.java"],
     data = ["//tools/build:postgresql"],
-    runner = "junit5",
+    test_class = "dev.groknull.kludgeworks.build.ExpandContractTest",
     runtime_deps = [
-        "@maven//:org_flywaydb_flyway_database_postgresql",
-        "@maven//:org_jooq_jooq",
-        "@maven//:org_jooq_jooq_codegen",
-        "@maven//:org_jooq_jooq_meta",
+        "@maven//:org_flywaydb_flyway_database_postgresql",  # keep
+        "@maven//:org_jooq_jooq",  # keep
+        "@maven//:org_jooq_jooq_codegen",  # keep
+        "@maven//:org_jooq_jooq_meta",  # keep
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
-        "@maven//:org_postgresql_postgresql",
+        "@maven//:org_postgresql_postgresql",  # keep
     ],
     deps = [
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:expand_contract_lib",
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:jooq_codegen_lib",
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:sparql_terms",
+        ":build",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:expand_contract_lib",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:jooq_codegen_lib",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:sparql_terms",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
+java_junit5_test(
+    name = "JooqCodegenTest",
+    size = "medium",
+    srcs = ["JooqCodegenTest.java"],
+    data = ["//tools/build:postgresql"],
+    test_class = "dev.groknull.kludgeworks.build.JooqCodegenTest",
+    runtime_deps = [
+        "@maven//:org_flywaydb_flyway_database_postgresql",  # keep
+        "@maven//:org_jooq_jooq",  # keep
+        "@maven//:org_jooq_jooq_codegen",  # keep
+        "@maven//:org_jooq_jooq_meta",  # keep
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+        "@maven//:org_postgresql_postgresql",  # keep
+    ],
+    deps = [
+        ":build",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:expand_contract_lib",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:jooq_codegen_lib",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:sparql_terms",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
+java_junit5_test(
+    name = "SparqlTermsTest",
+    size = "medium",
+    srcs = ["SparqlTermsTest.java"],
+    data = ["//tools/build:postgresql"],
+    test_class = "dev.groknull.kludgeworks.build.SparqlTermsTest",
+    runtime_deps = [
+        "@maven//:org_flywaydb_flyway_database_postgresql",  # keep
+        "@maven//:org_jooq_jooq",  # keep
+        "@maven//:org_jooq_jooq_codegen",  # keep
+        "@maven//:org_jooq_jooq_meta",  # keep
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+        "@maven//:org_postgresql_postgresql",  # keep
+    ],
+    deps = [
+        ":build",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:expand_contract_lib",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:jooq_codegen_lib",  # keep
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:sparql_terms",  # keep
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",

@@ -1,11 +1,16 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
 
+# One test suite for the directory, whose tests take the same attributes (the parent's file mode
+# undone)
+# gazelle:java_test_mode suite
+# gazelle:java_test_file_suffixes Test.java
+
 # The languages and their codes: one test target per *Test.java
 java_test_suite(
     name = "language",
     size = "small",
-    srcs = glob(["*.java"]),
+    srcs = ["LanguageTest.java"],
     runner = "junit5",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",

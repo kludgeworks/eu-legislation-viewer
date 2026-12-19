@@ -1,12 +1,20 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
 
+# One test suite for the directory, whose tests take the same attributes (the parent's file mode
+# undone)
+# gazelle:java_test_mode suite
+# gazelle:java_test_file_suffixes Test.java
+
 # The comparison module's services: comparing, on a fake content module and store; who made each
 # difference, on the acts as Cellar's recorded answers make them, with the other modules mocked
 java_test_suite(
     name = "application",
     size = "small",
-    srcs = glob(["*Test.java"]),
+    srcs = [
+        "AttributionServiceTest.java",
+        "ComparisonServiceTest.java",
+    ],
     data = ["@maven//:org_mockito_mockito_core"],
     # Mockito as an agent, as its documentation asks: the JDK will stop it attaching itself
     jvm_flags = ["-javaagent:$(rootpath @maven//:org_mockito_mockito_core)"],
@@ -18,11 +26,12 @@ java_test_suite(
     ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/application",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:recorded-acts",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
         "@maven//:io_micrometer_micrometer_observation",
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",

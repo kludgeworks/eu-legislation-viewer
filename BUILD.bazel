@@ -32,6 +32,11 @@ gazelle(
 # gazelle:resolve java jakarta.servlet.http @maven//:jakarta_servlet_jakarta_servlet_api
 # gazelle:resolve java org.springframework.experimental.compose.servlet @spring_compose_html//:webmvc
 # gazelle:resolve java com.google.devtools.build.runfiles @rules_java//java/runfiles
+# gazelle:resolve java org.testcontainers.containers @maven//:org_testcontainers_testcontainers
+
+# The build tools' package is hand-written, one target for each tool (gazelle:ignore): a class of it
+# that other trees import
+# gazelle:resolve java dev.groknull.kludgeworks.build.Schematron //tools/build/src/main/java/dev/groknull/kludgeworks/build:schematron
 
 # RecordBuilder's annotations, with its processor (exported_plugins)
 # gazelle:resolve java io.soabase.recordbuilder.core //tools/build:record_builder
@@ -52,11 +57,6 @@ gazelle(
 # gazelle:exclude **/node_modules
 # gazelle:exclude tools/tasks
 # gazelle:exclude viewer/src/test/kotlin
-
-# The test trees, until Gazelle writes their BUILD files also
-# gazelle:exclude viewer/src/test
-# gazelle:exclude libs/*/src/test
-# gazelle:exclude tools/build/src/test
 
 # The corpus regression test (the converter tests' CorpusTests target) by a short name: bazel test
 # //:corpus (see mise run corpus:test)

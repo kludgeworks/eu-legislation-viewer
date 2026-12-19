@@ -1,31 +1,64 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library")
 
-# The app's store in a container (Testcontainers), for the tests that need one, and the viewer on it
-# for running locally (TestViewerApplication, with Grafana's OpenTelemetry stack: ObservabilityContainers)
+# One test target per test class: the whole-application checks and the checks of the jar take their
+# own size, tags and data. The modules below set their own mode.
+# gazelle:java_test_mode file
+# gazelle:java_test_file_suffixes Test.java,Tests.java
+
+# The tests' support, for each module's tests: the app's store in a container (Testcontainers) and
+# the viewer on it for running locally (TestViewerApplication, with Grafana's OpenTelemetry stack:
+# ObservabilityContainers); the JSON Schemas of the API's answers, closed for the tests (an answer
+# has no member that its schema does not name); the API's examples, written by each module's
+# documenting tests with Spring REST Docs and checked against the page's (mise run api-snippets),
+# and each answer that names its JSON Schema checked against it; the writer of the modules'
+# documentation; the layers of the sliced onion
 java_library(
-    name = "testing",
+    name = "viewer",
     testonly = True,
     srcs = [
+        "ApiSchemas.java",
+        "ApiSnippets.java",
+        "ModuleDocumentation.java",
         "ObservabilityContainers.java",
         "ProductionClasses.java",
+        "SlicedOnion.java",
         "TestViewerApplication.java",
         "TestcontainersConfiguration.java",
     ],
     visibility = ["//viewer:__subpackages__"],
+    runtime_deps = [
+        "//viewer/src/main/resources",  # keep
+    ],
     deps = [
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
         "@maven//:com_tngtech_archunit_archunit",
-        "@maven//:org_flywaydb_flyway_core",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jmolecules_jmolecules_ddd",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_springframework_boot_spring_boot",
         "@maven//:org_springframework_boot_spring_boot_flyway",
         "@maven//:org_springframework_boot_spring_boot_test",
         "@maven//:org_springframework_boot_spring_boot_testcontainers",
+        "@maven//:org_springframework_boot_spring_boot_webmvc_test",
+        "@maven//:org_springframework_modulith_spring_modulith_core",
+        "@maven//:org_springframework_modulith_spring_modulith_docs",
+        "@maven//:org_springframework_restdocs_spring_restdocs_core",
+        "@maven//:org_springframework_restdocs_spring_restdocs_mockmvc",
+        "@maven//:org_springframework_spring_beans",
         "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_web",
         "@maven//:org_testcontainers_testcontainers",
         "@maven//:org_testcontainers_testcontainers_grafana",
         "@maven//:org_testcontainers_testcontainers_postgresql",
+        "@maven//:tools_jackson_core_jackson_databind",
+        "@rules_java//java/runfiles",
     ],
 )
 
@@ -38,7 +71,7 @@ java_binary(
     env = {"TESTCONTAINERS_REUSE_ENABLE": "true"},
     main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.TestViewerApplication",
     visibility = ["//viewer:__pkg__"],
-    runtime_deps = [":testing"],
+    runtime_deps = [":viewer"],
 )
 
 # Writes the modules' documentation (mise run modules): Spring Modulith's Documenter, into
@@ -46,72 +79,8 @@ java_binary(
 java_binary(
     name = "modules",
     testonly = True,
-    srcs = ["ModuleDocumentation.java"],
     main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ModuleDocumentation",
-    deps = [
-        ":testing",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
-        "@maven//:com_tngtech_archunit_archunit",
-        "@maven//:org_springframework_modulith_spring_modulith_core",
-        "@maven//:org_springframework_modulith_spring_modulith_docs",
-    ],
-)
-
-# Whole-application checks: the module structure (Spring Modulith), and that the app starts, on
-# Bazel's classpath and as Spring Boot's jar, on Postgres in a container (Docker)
-java_test_suite(
-    name = "viewer",
-    size = "medium",
-    timeout = "moderate",
-    srcs = glob(
-        ["*.java"],
-        exclude = [
-            "ApiSchemas.java",
-            "ApiSnippets.java",
-            "ModuleDocumentation.java",
-            "ObservabilityContainers.java",
-            "ProductionClasses.java",
-            "TestViewerApplication.java",
-            "TestcontainersConfiguration.java",
-            "ViewerJarContentsTest.java",
-            "WordBundlesTest.java",
-        ],
-    ),
-    data = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app",
-        "//viewer/src/main/resources:migrations",
-    ],
-    runner = "junit5",
-    tags = [
-        "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
-        "requires-docker",
-    ],
-    # Spring's naming for whole-application checks
-    test_suffixes = ["Tests.java"],
-    runtime_deps = [
-        "@maven//:org_jmolecules_integrations_jmolecules_archunit",  # jMolecules' rules in verify()
-        "@maven//:org_junit_jupiter_junit_jupiter_engine",
-        "@maven//:org_junit_platform_junit_platform_launcher",
-        "@maven//:org_junit_platform_junit_platform_reporting",
-    ],
-    deps = [
-        ":testing",
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
-        "@maven//:com_tngtech_archunit_archunit",
-        "@maven//:org_assertj_assertj_core",
-        "@maven//:org_jmolecules_jmolecules_ddd",
-        "@maven//:org_jmolecules_jmolecules_onion_architecture",
-        "@maven//:org_jooq_jooq",
-        "@maven//:org_jspecify_jspecify",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
-        "@maven//:org_springframework_boot_spring_boot_test",
-        "@maven//:org_springframework_modulith_spring_modulith_core",
-        "@maven//:org_springframework_spring_beans",
-        "@maven//:org_springframework_spring_context",
-        "@maven//:org_testcontainers_testcontainers_postgresql",
-        "@rules_java//java/runfiles",
-    ],
+    runtime_deps = [":viewer"],
 )
 
 # What Spring Boot's jar holds: the app, its libraries once each, no test libraries, and the
@@ -121,15 +90,41 @@ java_junit5_test(
     size = "small",
     srcs = ["ViewerJarContentsTest.java"],
     data = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerJarContentsTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
+        ":viewer",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
+        "@maven//:com_tngtech_archunit_archunit",
         "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jmolecules_jmolecules_ddd",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jooq_jooq",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_springframework_boot_spring_boot",
+        "@maven//:org_springframework_boot_spring_boot_flyway",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_boot_spring_boot_testcontainers",
+        "@maven//:org_springframework_boot_spring_boot_webmvc_test",
+        "@maven//:org_springframework_modulith_spring_modulith_core",
+        "@maven//:org_springframework_modulith_spring_modulith_docs",
+        "@maven//:org_springframework_restdocs_spring_restdocs_core",
+        "@maven//:org_springframework_restdocs_spring_restdocs_mockmvc",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_web",
+        "@maven//:org_testcontainers_testcontainers",
+        "@maven//:org_testcontainers_testcontainers_grafana",
+        "@maven//:org_testcontainers_testcontainers_postgresql",
+        "@maven//:tools_jackson_core_jackson_databind",
         "@rules_java//java/runfiles",
     ],
 )
@@ -140,56 +135,256 @@ java_junit5_test(
     size = "small",
     srcs = ["WordBundlesTest.java"],
     data = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.WordBundlesTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
+        ":viewer",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
+        "@maven//:com_tngtech_archunit_archunit",
         "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jmolecules_jmolecules_ddd",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jooq_jooq",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_springframework_boot_spring_boot",
+        "@maven//:org_springframework_boot_spring_boot_flyway",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_boot_spring_boot_testcontainers",
+        "@maven//:org_springframework_boot_spring_boot_webmvc_test",
+        "@maven//:org_springframework_modulith_spring_modulith_core",
+        "@maven//:org_springframework_modulith_spring_modulith_docs",
+        "@maven//:org_springframework_restdocs_spring_restdocs_core",
+        "@maven//:org_springframework_restdocs_spring_restdocs_mockmvc",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_web",
+        "@maven//:org_testcontainers_testcontainers",
+        "@maven//:org_testcontainers_testcontainers_grafana",
+        "@maven//:org_testcontainers_testcontainers_postgresql",
+        "@maven//:tools_jackson_core_jackson_databind",
         "@rules_java//java/runfiles",
     ],
 )
 
-# The JSON Schemas of the API's answers, closed for the tests: an answer has no member that its
-# schema does not name
-java_library(
-    name = "api-schemas",
-    testonly = True,
-    srcs = ["ApiSchemas.java"],
-    visibility = ["//viewer:__subpackages__"],
-    runtime_deps = ["//viewer/src/main/resources"],
-    deps = [
-        "@maven//:com_networknt_json_schema_validator",
-        "@maven//:org_jspecify_jspecify",
-        "@maven//:org_springframework_spring_core",
-        "@maven//:tools_jackson_core_jackson_databind",
+# Whole-application checks (Spring's naming: *Tests): the module structure (Spring Modulith), and
+# that the app starts, on Bazel's classpath and as Spring Boot's jar, on Postgres in a container
+# (Docker)
+java_junit5_test(
+    name = "CodingRulesTests",
+    size = "medium",
+    timeout = "moderate",
+    srcs = ["CodingRulesTests.java"],
+    data = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app",
+        "//viewer/src/main/resources:migrations",
     ],
-)
-
-# The API's examples, written by each module's documenting tests with Spring REST Docs and checked
-# against the page's (mise run api-snippets), and each answer that names its JSON Schema checked
-# against it
-java_library(
-    name = "api-snippets",
-    testonly = True,
-    srcs = ["ApiSnippets.java"],
-    visibility = ["//viewer:__subpackages__"],
+    tags = [
+        "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
+        "requires-docker",
+    ],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.CodingRulesTests",
+    runtime_deps = [
+        "@maven//:org_jmolecules_integrations_jmolecules_archunit",  # keep: jMolecules' rules in verify()
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
     deps = [
-        ":api-schemas",
+        ":viewer",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "@maven//:com_networknt_json_schema_validator",
+        "@maven//:com_tngtech_archunit_archunit",
         "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jmolecules_jmolecules_ddd",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jooq_jooq",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_springframework_boot_spring_boot",
+        "@maven//:org_springframework_boot_spring_boot_flyway",
         "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_boot_spring_boot_testcontainers",
         "@maven//:org_springframework_boot_spring_boot_webmvc_test",
+        "@maven//:org_springframework_modulith_spring_modulith_core",
+        "@maven//:org_springframework_modulith_spring_modulith_docs",
         "@maven//:org_springframework_restdocs_spring_restdocs_core",
         "@maven//:org_springframework_restdocs_spring_restdocs_mockmvc",
+        "@maven//:org_springframework_spring_beans",
         "@maven//:org_springframework_spring_context",
         "@maven//:org_springframework_spring_core",
         "@maven//:org_springframework_spring_web",
+        "@maven//:org_testcontainers_testcontainers",
+        "@maven//:org_testcontainers_testcontainers_grafana",
+        "@maven//:org_testcontainers_testcontainers_postgresql",
         "@maven//:tools_jackson_core_jackson_databind",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+java_junit5_test(
+    name = "ModularityTests",
+    size = "medium",
+    timeout = "moderate",
+    srcs = ["ModularityTests.java"],
+    data = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app",
+        "//viewer/src/main/resources:migrations",
+    ],
+    tags = [
+        "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
+        "requires-docker",
+    ],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ModularityTests",
+    runtime_deps = [
+        "@maven//:org_jmolecules_integrations_jmolecules_archunit",  # keep: jMolecules' rules in verify()
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":viewer",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
+        "@maven//:com_tngtech_archunit_archunit",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jmolecules_jmolecules_ddd",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_springframework_boot_spring_boot",
+        "@maven//:org_springframework_boot_spring_boot_flyway",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_boot_spring_boot_testcontainers",
+        "@maven//:org_springframework_boot_spring_boot_webmvc_test",
+        "@maven//:org_springframework_modulith_spring_modulith_core",
+        "@maven//:org_springframework_modulith_spring_modulith_docs",
+        "@maven//:org_springframework_restdocs_spring_restdocs_core",
+        "@maven//:org_springframework_restdocs_spring_restdocs_mockmvc",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_web",
+        "@maven//:org_testcontainers_testcontainers",
+        "@maven//:org_testcontainers_testcontainers_grafana",
+        "@maven//:org_testcontainers_testcontainers_postgresql",
+        "@maven//:tools_jackson_core_jackson_databind",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+java_junit5_test(
+    name = "ViewerApplicationTests",
+    size = "medium",
+    timeout = "moderate",
+    srcs = ["ViewerApplicationTests.java"],
+    data = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app",
+        "//viewer/src/main/resources:migrations",
+    ],
+    tags = [
+        "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
+        "requires-docker",
+    ],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerApplicationTests",
+    runtime_deps = [
+        "@maven//:org_jmolecules_integrations_jmolecules_archunit",  # keep: jMolecules' rules in verify()
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":viewer",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
+        "@maven//:com_tngtech_archunit_archunit",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jmolecules_jmolecules_ddd",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_springframework_boot_spring_boot",
+        "@maven//:org_springframework_boot_spring_boot_flyway",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_boot_spring_boot_testcontainers",
+        "@maven//:org_springframework_boot_spring_boot_webmvc_test",
+        "@maven//:org_springframework_modulith_spring_modulith_core",
+        "@maven//:org_springframework_modulith_spring_modulith_docs",
+        "@maven//:org_springframework_restdocs_spring_restdocs_core",
+        "@maven//:org_springframework_restdocs_spring_restdocs_mockmvc",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_web",
+        "@maven//:org_testcontainers_testcontainers",
+        "@maven//:org_testcontainers_testcontainers_grafana",
+        "@maven//:org_testcontainers_testcontainers_postgresql",
+        "@maven//:tools_jackson_core_jackson_databind",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+java_junit5_test(
+    name = "ViewerJarTests",
+    size = "medium",
+    timeout = "moderate",
+    srcs = ["ViewerJarTests.java"],
+    data = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app",
+        "//viewer/src/main/resources:migrations",
+    ],
+    tags = [
+        "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
+        "requires-docker",
+    ],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerJarTests",
+    runtime_deps = [
+        "@maven//:org_jmolecules_integrations_jmolecules_archunit",  # keep: jMolecules' rules in verify()
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":viewer",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
+        "@maven//:com_tngtech_archunit_archunit",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jmolecules_jmolecules_ddd",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_springframework_boot_spring_boot",
+        "@maven//:org_springframework_boot_spring_boot_flyway",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_boot_spring_boot_testcontainers",
+        "@maven//:org_springframework_boot_spring_boot_webmvc_test",
+        "@maven//:org_springframework_modulith_spring_modulith_core",
+        "@maven//:org_springframework_modulith_spring_modulith_docs",
+        "@maven//:org_springframework_restdocs_spring_restdocs_core",
+        "@maven//:org_springframework_restdocs_spring_restdocs_mockmvc",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_web",
+        "@maven//:org_testcontainers_testcontainers",
+        "@maven//:org_testcontainers_testcontainers_grafana",
+        "@maven//:org_testcontainers_testcontainers_postgresql",
+        "@maven//:tools_jackson_core_jackson_databind",
+        "@rules_java//java/runfiles",
     ],
 )

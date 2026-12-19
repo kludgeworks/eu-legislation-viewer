@@ -1,12 +1,22 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
 
+# One test suite for the directory, whose tests take the same attributes (the parent's file mode
+# undone)
+# gazelle:java_test_mode suite
+# gazelle:java_test_file_suffixes Test.java
+
 # The site module: the theme switch, the date wording, and the words of the viewer: the bundles
 # (src/main/resources/words*.properties, scripts*.properties) and how a message goes into words
 java_test_suite(
     name = "site",
     size = "small",
-    srcs = glob(["*Test.java"]),
+    srcs = [
+        "DatesTest.java",
+        "ProseTest.java",
+        "ThemeControllerTest.java",
+        "WordsTest.java",
+    ],
     runner = "junit5",
     runtime_deps = [
         "//viewer/src/main/resources",
@@ -17,7 +27,7 @@ java_test_suite(
     ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",  # keep: Kotlin, which Gazelle does not read
         "@maven//:com_ibm_icu_icu4j",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",

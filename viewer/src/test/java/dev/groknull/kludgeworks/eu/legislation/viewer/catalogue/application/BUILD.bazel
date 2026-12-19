@@ -1,13 +1,24 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
 
+# One test suite for the directory, whose tests take the same attributes (the parent's file mode
+# undone)
+# gazelle:java_test_mode suite
+# gazelle:java_test_file_suffixes Test.java
+
 # What a change in Cellar does, without Spring: the changes mapped to held acts, their debounce,
 # and the comparison of a held act as stored with the act as Cellar has it now. And the lookups of
 # acts in the background
 java_test_suite(
     name = "application",
     size = "small",
-    srcs = glob(["*Test.java"]),
+    srcs = [
+        "CellarChangeTest.java",
+        "LawServiceTest.java",
+        "LookupServiceTest.java",
+        "RefreshTest.java",
+        "WaitingRefreshTest.java",
+    ],
     runner = "junit5",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
@@ -19,7 +30,7 @@ java_test_suite(
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/application",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:one-act-cellar",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_awaitility_awaitility",
         "@maven//:org_jspecify_jspecify",

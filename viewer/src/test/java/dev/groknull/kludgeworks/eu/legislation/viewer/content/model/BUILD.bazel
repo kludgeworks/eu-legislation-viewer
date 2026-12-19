@@ -1,87 +1,116 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library")
+
+# One test target per test class: the round trip of every version takes its own size and flags
+# gazelle:java_test_mode file
+# gazelle:java_test_file_suffixes Test.java,RoundTrip.java
 
 # The legal texts the tests encode: the converter's expected output for its fixtures, and their
 # elements as the converter wrote them
 java_library(
-    name = "legal-texts",
+    name = "model",
     testonly = True,
     srcs = ["LegalTexts.java"],
     data = ["//libs/formex-converter:expected"],
     visibility = ["//viewer:__subpackages__"],
     deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
         "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_slf4j_slf4j_api",
+        "@maven//:tools_jackson_core_jackson_databind",
         "@rules_java//java/runfiles",
     ],
 )
 
 # Legal texts written as JSON and read back, as the converter wrote them
-java_test_suite(
-    name = "model",
+java_junit5_test(
+    name = "EncoderTest",
     size = "small",
     srcs = ["EncoderTest.java"],
-    runner = "junit5",
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.content.model.EncoderTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        ":legal-texts",
+        ":model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
-        "@maven//:org_assertj_assertj_core",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
-        "@maven//:org_junit_jupiter_junit_jupiter_params",
-    ],
-)
-
-# The outlines of the converter's samples
-java_test_suite(
-    name = "outlines",
-    size = "small",
-    srcs = ["OutlinesTest.java"],
-    runner = "junit5",
-    runtime_deps = [
-        "@maven//:org_junit_jupiter_junit_jupiter_engine",
-        "@maven//:org_junit_platform_junit_platform_launcher",
-        "@maven//:org_junit_platform_junit_platform_reporting",
-    ],
-    deps = [
-        ":legal-texts",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_slf4j_slf4j_api",
+        "@maven//:tools_jackson_core_jackson_databind",
+        "@rules_java//java/runfiles",
     ],
 )
 
-# Legal texts in the public model, checked against its JSON Schema
-java_test_suite(
-    name = "public",
+# The outlines of the converter's samples
+java_junit5_test(
+    name = "OutlinesTest",
     size = "small",
-    srcs = ["PublicTextsTest.java"],
-    runner = "junit5",
+    srcs = ["OutlinesTest.java"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.content.model.OutlinesTest",
     runtime_deps = [
-        "//viewer/src/main/resources",
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        ":legal-texts",
+        ":model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:api-schemas",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "@maven//:com_networknt_json_schema_validator",
+        "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_slf4j_slf4j_api",
         "@maven//:tools_jackson_core_jackson_databind",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+# Legal texts in the public model, checked against its JSON Schema
+java_junit5_test(
+    name = "PublicTextsTest",
+    size = "small",
+    srcs = ["PublicTextsTest.java"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.content.model.PublicTextsTest",
+    runtime_deps = [
+        "//viewer/src/main/resources",  # keep
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_slf4j_slf4j_api",
+        "@maven//:tools_jackson_core_jackson_databind",
+        "@rules_java//java/runfiles",
     ],
 )
 
@@ -93,19 +122,26 @@ java_junit5_test(
     srcs = ["VersionsRoundTrip.java"],
     jvm_flags = ["-Xmx8g"],
     tags = ["manual"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.content.model.VersionsRoundTrip",
     runtime_deps = [
-        "@maven//:ch_qos_logback_logback_classic",
+        "@maven//:ch_qos_logback_logback_classic",  # keep
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        ":legal-texts",
+        ":model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_networknt_json_schema_validator",
+        "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
         "@maven//:org_slf4j_slf4j_api",
+        "@maven//:tools_jackson_core_jackson_databind",
+        "@rules_java//java/runfiles",
     ],
 )

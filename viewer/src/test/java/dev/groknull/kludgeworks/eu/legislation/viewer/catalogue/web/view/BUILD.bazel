@@ -1,63 +1,63 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_library", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
 
-# What the catalogue's pages show, on Cellar's recorded answers: one test target per *Test.java
+# One test suite for the directory, whose tests take the same attributes (the parent's file mode
+# undone)
+# gazelle:java_test_mode suite
+# gazelle:java_test_file_suffixes Test.java
+
+# What the catalogue's pages show, on Cellar's recorded answers: one test target per *Test.java. The
+# fixtures of the components (no Spring and no database) are its library, for other modules' tests too
 java_test_suite(
     name = "view",
     size = "small",
-    srcs = glob(["*Test.java"]),
+    srcs = [
+        "AmendingFixtures.java",
+        "ArrivingViewTest.java",
+        "ChangeMessagesTest.java",
+        "CompareFixtures.java",
+        "CompareViewTest.java",
+        "ComponentsTest.java",
+        "FailureViewTest.java",
+        "Fixture.java",
+        "HandbookFixtures.java",
+        "HistoryFixtures.java",
+        "HistoryMessagesTest.java",
+        "HomeFixtures.java",
+        "HomePageTest.java",
+        "MastheadViewTest.java",
+        "PreparingViewTest.java",
+        "ProvisionViewTest.java",
+        "ReadFixtures.java",
+        "ReadingCardTest.java",
+        "TagsViewTest.java",
+        "TextReadyTest.java",
+        "VersionMessagesTest.java",
+    ],
     runner = "junit5",
+    visibility = ["//viewer:__subpackages__"],
     runtime_deps = [
-        "//viewer/src/main/resources",
+        "//viewer/src/main/resources",  # keep
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        ":component-fixtures",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/application",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web/view",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:recorded-acts",
-        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
-        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",  # keep: Kotlin, which Gazelle does not read
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",  # keep: Kotlin, which Gazelle does not read
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
-    ],
-)
-
-# The fixtures of the components; no Spring and no database
-java_library(
-    name = "component-fixtures",
-    testonly = True,
-    srcs = [
-        "AmendingFixtures.java",
-        "CompareFixtures.java",
-        "Fixture.java",
-        "HandbookFixtures.java",
-        "HistoryFixtures.java",
-        "HomeFixtures.java",
-        "ReadFixtures.java",
-    ],
-    visibility = ["//viewer:__subpackages__"],
-    runtime_deps = ["//viewer/src/main/resources"],
-    deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web/view",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:recorded-acts",
-        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
-        "@maven//:org_jsoup_jsoup",
-        "@maven//:org_jspecify_jspecify",
     ],
 )

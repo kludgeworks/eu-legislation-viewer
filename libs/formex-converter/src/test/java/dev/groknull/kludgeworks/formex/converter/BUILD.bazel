@@ -1,29 +1,43 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_test_suite")
 
 # The stylesheets' tests, run as any XSLT client runs them (Stylesheet): every fixture against the schema, legal-text.sch,
 # MathML 3, its expected output, its source text and the source metadata the viewer relies on;
-# refusals and error codes; legal-text.sch's rules. One test target per *Test.java; the other classes become a shared library.
+# refusals and error codes; legal-text.sch's rules. One test target per *Test.java; the other classes become a shared library,
+# also the corpus test's classes (CorpusTests, CorpusEngine): every build compiles them, though the
+# test that runs them is manual
 java_test_suite(
     name = "converter",
     size = "medium",
-    srcs = glob(
-        ["*.java"],
-        exclude = [
-            "CorpusEngine.java",
-            "CorpusTests.java",
-        ],
-    ),
+    srcs = [
+        "ConvertTexts.java",
+        "CorpusEngine.java",
+        "CorpusTests.java",
+        "ExpectedOutput.java",
+        "FormexConverterFixturesTest.java",
+        "LegalTextRules.java",
+        "LegalTextRulesTest.java",
+        "Manifestation.java",
+        "Manifestations.java",
+        "MetadataConservation.java",
+        "RefusedDocumentsTest.java",
+        "Stylesheet.java",
+        "StylesheetTest.java",
+        "TablesTest.java",
+        "TextConservation.java",
+        "UpdateExpected.java",
+        "package-info.java",
+    ],
     data = [
         "//libs/formex-converter/src/test/resources/expected",
         "//libs/formex-converter/src/test/resources/fixtures",
     ],
     runner = "junit5",
     runtime_deps = [
-        "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:schema",
-        "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:stylesheets",
-        "//libs/formex-converter/src/test/resources/compare:resources",
-        "//libs/formex-converter/src/test/resources/mathml3:resources",
+        "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:schema",  # keep
+        "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:stylesheets",  # keep
+        "//libs/formex-converter/src/test/resources/compare:resources",  # keep
+        "//libs/formex-converter/src/test/resources/mathml3:resources",  # keep
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
@@ -35,8 +49,8 @@ java_test_suite(
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_junit_platform_junit_platform_engine",
         "@maven//:org_xmlunit_xmlunit_assertj3",
-        "@maven//:org_xmlunit_xmlunit_core",
         "@rules_java//java/runfiles",
     ],
 )
@@ -68,29 +82,6 @@ java_binary(
     ],
 )
 
-# The corpus test's classes, on their own so that every build compiles them: the test that runs
-# them is manual, and nothing else would. CorpusEngine, a JUnit Platform engine, is registered as a
-# service: only the CorpusTests target has it
-java_library(
-    name = "corpus-tests",
-    testonly = True,
-    srcs = [
-        "CorpusEngine.java",
-        "CorpusTests.java",
-    ],
-    resource_strip_prefix = package_name(),
-    resources = ["META-INF/services/org.junit.platform.engine.TestEngine"],
-    deps = [
-        ":converter-test-lib",
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:schematron",
-        "@maven//:net_sf_saxon_Saxon_HE",
-        "@maven//:org_assertj_assertj_core",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
-        "@maven//:org_junit_platform_junit_platform_engine",
-        "@maven//:org_xmlunit_xmlunit_assertj3",
-    ],
-)
-
 # The regression test on the whole corpus: one language's mirror in formex-corpus/, ignored
 # (mise run corpus:fetch, then mise run corpus:test; also //:corpus; see CorpusTests)
 java_junit5_test(
@@ -107,6 +98,10 @@ java_junit5_test(
         "-Djdk.xml.totalEntitySizeLimit=0",
         "-Xmx8g",
     ],
+    # CorpusEngine, a JUnit Platform engine, registered as a service for this target only: the
+    # suite's tests have the engine's class, not the service
+    resource_strip_prefix = package_name(),
+    resources = ["META-INF/services/org.junit.platform.engine.TestEngine"],
     # run side by side, each shard on its share of the manifestations (by a hash of the test's id),
     # in a JVM of its own and in its own time (.bazelrc's eternal timeout). Run as many at a time as
     # there are cores, 16 shards took over an hour each (about 5,500 manifestations); the most Bazel
@@ -116,7 +111,7 @@ java_junit5_test(
     tags = ["manual"],
     visibility = ["//:__pkg__"],  # for the //:corpus suite
     runtime_deps = [
-        ":corpus-tests",
+        ":converter-test-lib",  # CorpusTests and its engine, in the suite's library
         "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:schema",
         "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:stylesheets",
         "//libs/formex-converter/src/test/resources/compare:resources",

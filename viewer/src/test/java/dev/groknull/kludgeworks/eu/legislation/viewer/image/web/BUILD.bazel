@@ -1,10 +1,15 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
 
+# One test suite for the directory, whose tests take the same attributes (the parent's file mode
+# undone); its tests are controller tests (*ControllerTests)
+# gazelle:java_test_mode suite
+# gazelle:java_test_file_suffixes ControllerTests.java
+
 # ImageController alone (@WebMvcTest, MockMvc), with Images mocked: WebP headers, ETag/304,
 # variant validation, 404/410/503 mapping.
 java_test_suite(
-    name = "controllers",
+    name = "web",
     size = "small",
     srcs = ["ImageControllerTests.java"],
     data = ["@maven//:org_mockito_mockito_core"],
@@ -12,7 +17,7 @@ java_test_suite(
     runner = "junit5",
     test_suffixes = ["ControllerTests.java"],
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",  # keep
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
@@ -25,7 +30,6 @@ java_test_suite(
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_mockito_mockito_core",
-        "@maven//:org_springframework_boot_spring_boot_test",
         "@maven//:org_springframework_boot_spring_boot_webmvc_test",
         "@maven//:org_springframework_spring_beans",
         "@maven//:org_springframework_spring_test",

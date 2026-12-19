@@ -1,5 +1,41 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library")
+
+# One test target per test class: the search rebuild takes its own size, tags and timeout
+# gazelle:java_test_mode file
+# gazelle:java_test_file_suffixes Test.java,Tests.java
+
+# The acts as Cellar's recorded answers make them, for other modules' tests too
+java_library(
+    name = "infra",
+    testonly = True,
+    srcs = ["RecordedActs.java"],
+    visibility = ["//viewer:__subpackages__"],
+    runtime_deps = [
+        "//viewer/src/test/resources/acts:resources",  # keep
+    ],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:io_micrometer_micrometer_core",
+        "@maven//:io_micrometer_micrometer_observation",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_mockito_mockito_core",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_jdbc",
+        "@maven//:org_springframework_spring_test",
+        "@maven//:org_springframework_spring_tx",
+        "@maven//:org_springframework_spring_web",
+    ],
+)
 
 # An entire search rebuild on Postgres, with fixture Cellar extracts.
 java_junit5_test(
@@ -13,18 +49,22 @@ java_junit5_test(
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
         "requires-docker",
     ],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.SearchIndexTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
-        "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",  # keep
+        "@maven//:ch_qos_logback_logback_classic",  # keep: the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
+        ":infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "@maven//:io_micrometer_micrometer_core",
         "@maven//:io_micrometer_micrometer_observation",
         "@maven//:org_assertj_assertj_core",
@@ -37,43 +77,112 @@ java_junit5_test(
         "@maven//:org_springframework_spring_jdbc",
         "@maven//:org_springframework_spring_test",
         "@maven//:org_springframework_spring_tx",
+        "@maven//:org_springframework_spring_web",
     ],
 )
 
-# One test target per *Test.java: against Cellar's recorded answers to the acts queries
-java_test_suite(
-    name = "infra",
+# Against Cellar's recorded answers to the acts queries
+java_junit5_test(
+    name = "CellarActsTest",
     size = "small",
-    srcs = glob(["*Test.java"]),
-    runner = "junit5",
+    srcs = ["CellarActsTest.java"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.CellarActsTest",
     runtime_deps = [
-        "//viewer/src/test/resources/acts:resources",
+        "//viewer/src/test/resources/acts:resources",  # keep
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        ":recorded-acts",
+        ":infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:io_micrometer_micrometer_core",
+        "@maven//:io_micrometer_micrometer_observation",
         "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jooq_jooq",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_mockito_mockito_core",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_jdbc",
+        "@maven//:org_springframework_spring_test",
+        "@maven//:org_springframework_spring_tx",
         "@maven//:org_springframework_spring_web",
     ],
 )
 
-# The acts as Cellar's recorded answers make them, for other modules' tests too
-java_library(
-    name = "recorded-acts",
-    testonly = True,
-    srcs = ["RecordedActs.java"],
-    visibility = ["//viewer:__subpackages__"],
-    runtime_deps = ["//viewer/src/test/resources/acts:resources"],
+java_junit5_test(
+    name = "CellarSearchTest",
+    size = "small",
+    srcs = ["CellarSearchTest.java"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.CellarSearchTest",
+    runtime_deps = [
+        "//viewer/src/test/resources/acts:resources",  # keep
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
     deps = [
+        ":infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:io_micrometer_micrometer_core",
+        "@maven//:io_micrometer_micrometer_observation",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_mockito_mockito_core",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_jdbc",
+        "@maven//:org_springframework_spring_test",
+        "@maven//:org_springframework_spring_tx",
+        "@maven//:org_springframework_spring_web",
+    ],
+)
+
+java_junit5_test(
+    name = "EnactedDatesTest",
+    size = "small",
+    srcs = ["EnactedDatesTest.java"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.EnactedDatesTest",
+    runtime_deps = [
+        "//viewer/src/test/resources/acts:resources",  # keep
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:io_micrometer_micrometer_core",
+        "@maven//:io_micrometer_micrometer_observation",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_mockito_mockito_core",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_jdbc",
+        "@maven//:org_springframework_spring_test",
+        "@maven//:org_springframework_spring_tx",
+        "@maven//:org_springframework_spring_web",
     ],
 )

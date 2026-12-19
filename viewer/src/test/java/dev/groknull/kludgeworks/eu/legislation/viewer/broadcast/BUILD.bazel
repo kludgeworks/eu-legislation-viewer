@@ -11,16 +11,18 @@ java_junit5_test(
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
         "requires-docker",
     ],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.broadcast.BroadcastTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
-        "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",  # keep
+        "@maven//:ch_qos_logback_logback_classic",  # keep: the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/broadcast",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_awaitility_awaitility",
         "@maven//:org_junit_jupiter_junit_jupiter_api",

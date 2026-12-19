@@ -1,14 +1,22 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library", "java_test_suite")
+load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test", "java_library")
+
+# One test target per test class: the rules' suites take their own data
+# gazelle:java_test_mode file
+# gazelle:java_test_file_suffixes Test.java,Rules.java,KnownBugs.java
 
 # Formex from the converter's fixtures, for these tests and, as the app's source (a test
-# configuration), for the module's
+# configuration), for the module's; and the glue of the rules: the steps, and the words of the
+# rules for them
 java_library(
-    name = "fixtures",
+    name = "infra",
     testonly = True,
     srcs = [
+        "ConversionSteps.java",
+        "FormexExtracts.java",
         "FormexFixtures.java",
         "FormexFixturesConfiguration.java",
+        "IngestTypes.java",
     ],
     data = [
         "//libs/formex-converter:expected",
@@ -16,10 +24,19 @@ java_library(
     ],
     visibility = ["//viewer:__subpackages__"],
     deps = [
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/infra",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:io_cucumber_cucumber_java",
+        "@maven//:io_cucumber_cucumber_junit_platform_engine",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_junit_platform_junit_platform_suite_api",
         "@maven//:org_springframework_boot_spring_boot_test",
         "@maven//:org_springframework_spring_context",
         "@maven//:org_springframework_spring_web",
@@ -29,58 +46,21 @@ java_library(
 
 # The adapter on the stylesheet (FormexConverter), and legal texts converted from a fixture's
 # Formex
-java_test_suite(
-    name = "infra",
-    size = "small",
-    srcs = glob(["*Test.java"]),
-    runner = "junit5",
-    runtime_deps = [
-        "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
-        "@maven//:org_junit_jupiter_junit_jupiter_engine",
-        "@maven//:org_junit_platform_junit_platform_launcher",
-        "@maven//:org_junit_platform_junit_platform_reporting",
-    ],
-    deps = [
-        ":fixtures",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/infra",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/model",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "@maven//:net_sf_saxon_Saxon_HE",
-        "@maven//:org_assertj_assertj_core",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
-        "@maven//:org_junit_jupiter_junit_jupiter_params",
-    ],
-)
-
-# The glue of the rules: the steps, and the words of the rules for them
-INGEST_RULES_GLUE = [
-    "ConversionSteps.java",
-    "FormexExtracts.java",
-    "IngestTypes.java",
-]
-
-# The business rules that ingest applies (viewer/src/test/rules/ingest), run by Cucumber. The
-# steps convert extracts of Cellar's Formex (viewer/src/test/resources/formex) with the module's
-# own adapter on the stylesheet, as an ingest job does. They depend on the ingest module only.
 java_junit5_test(
-    name = "IngestRules",
+    name = "FormexConversionTest",
     size = "small",
-    srcs = INGEST_RULES_GLUE + ["IngestRules.java"],
-    data = ["//viewer/src/test/resources/formex"],
+    srcs = ["FormexConversionTest.java"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexConversionTest",
     runtime_deps = [
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
-        "//viewer/src/test/rules",
-        "@maven//:io_cucumber_cucumber_junit_platform_engine",
-        "@maven//:io_cucumber_cucumber_picocontainer",  # one instance of each step class a scenario
-        "@maven//:org_junit_jupiter_junit_jupiter_api",  # the runner checks for Jupiter
+        "@maven//:ch_qos_logback_logback_classic",  # keep: the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
-        "@maven//:org_junit_platform_junit_platform_suite_engine",
     ],
     deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
+        ":infra",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/infra",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
@@ -89,7 +69,87 @@ java_junit5_test(
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
         "@maven//:org_junit_platform_junit_platform_suite_api",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_web",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+java_junit5_test(
+    name = "FormexConverterTest",
+    size = "small",
+    srcs = ["FormexConverterTest.java"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexConverterTest",
+    runtime_deps = [
+        "@maven//:ch_qos_logback_logback_classic",  # keep: the log lines, in the test's log
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":infra",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:io_cucumber_cucumber_java",
+        "@maven//:io_cucumber_cucumber_junit_platform_engine",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_junit_platform_junit_platform_suite_api",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_web",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+# The business rules that ingest applies (viewer/src/test/rules/ingest), run by Cucumber. The
+# steps convert extracts of Cellar's Formex (viewer/src/test/resources/formex) with the module's
+# own adapter on the stylesheet, as an ingest job does. They depend on the ingest module only.
+java_junit5_test(
+    name = "IngestRules",
+    size = "small",
+    srcs = ["IngestRules.java"],
+    data = ["//viewer/src/test/resources/formex"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.IngestRules",
+    runtime_deps = [
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",  # keep
+        "//viewer/src/test/rules",  # keep
+        "@maven//:io_cucumber_cucumber_junit_platform_engine",  # keep
+        "@maven//:io_cucumber_cucumber_picocontainer",  # keep: one instance of each step class a scenario
+        "@maven//:org_junit_jupiter_junit_jupiter_api",  # keep: the runner checks for Jupiter
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+        "@maven//:org_junit_platform_junit_platform_suite_engine",  # keep
+    ],
+    deps = [
+        ":infra",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "@maven//:io_cucumber_cucumber_java",
+        "@maven//:io_cucumber_cucumber_junit_platform_engine",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_junit_platform_junit_platform_suite_api",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_web",
         "@rules_java//java/runfiles",
     ],
 )
@@ -100,28 +160,36 @@ java_junit5_test(
 java_junit5_test(
     name = "IngestKnownBugs",
     size = "small",
-    srcs = INGEST_RULES_GLUE + ["IngestKnownBugs.java"],
+    srcs = ["IngestKnownBugs.java"],
     data = ["//viewer/src/test/resources/formex"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.IngestKnownBugs",
     runtime_deps = [
-        "//viewer/src/test/rules",
-        "@maven//:io_cucumber_cucumber_junit_platform_engine",
-        "@maven//:io_cucumber_cucumber_picocontainer",  # one instance of each step class a scenario
+        "//viewer/src/test/rules",  # keep
+        "@maven//:io_cucumber_cucumber_junit_platform_engine",  # keep
+        "@maven//:io_cucumber_cucumber_picocontainer",  # keep: one instance of each step class a scenario
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
-        "@maven//:org_junit_platform_junit_platform_suite_engine",
+        "@maven//:org_junit_platform_junit_platform_suite_engine",  # keep
     ],
     deps = [
+        ":infra",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/infra",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest/model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "@maven//:io_cucumber_cucumber_java",
+        "@maven//:io_cucumber_cucumber_junit_platform_engine",
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_junit_platform_junit_platform_suite_api",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_web",
         "@rules_java//java/runfiles",
     ],
 )

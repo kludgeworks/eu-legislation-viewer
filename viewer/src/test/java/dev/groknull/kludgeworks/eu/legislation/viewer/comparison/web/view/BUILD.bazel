@@ -1,35 +1,63 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_test_suite")
 
+# One test suite for the directory, whose tests take the same attributes (the parent's file mode
+# undone)
+# gazelle:java_test_mode suite
+# gazelle:java_test_file_suffixes Test.java
+
 # What the comparison page shows: the Differences view, on 2015/1998's consolidations of 2026 compared,
 # and the cards and sidenotes, on Cellar's recorded answers. One test target per *Test.java
 java_test_suite(
     name = "view",
     size = "small",
-    srcs = glob(["*Test.java"]) + ["ComponentFixtures.java"],
+    srcs = [
+        "AnnexWrittenTest.java",
+        "ComponentFixtures.java",
+        "ComponentsTest.java",
+        "ControlsWrittenTest.java",
+        "DifferencesViewTest.java",
+        "DifferencesWrittenTest.java",
+        "FrameWrittenTest.java",
+        "OutlineHeadWrittenTest.java",
+        "OutlineViewTest.java",
+        "OutlineWrittenTest.java",
+        "PlaceWrittenTest.java",
+        "PositionsTest.java",
+        "RowFoldLinksTest.java",
+        "SidenoteViewTest.java",
+        "SidenoteWrittenTest.java",
+        "SynopsisWrittenTest.java",
+        "WholeTextViewTest.java",
+        "WholeWrittenTest.java",
+    ],
     runner = "junit5",
     runtime_deps = [
-        "//viewer/src/main/resources",
+        "//viewer/src/main/resources",  # keep
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web/view",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web/view",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra:recorded-acts",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web/view:component-fixtures",
-        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model:legal-texts",
-        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:compose_html_fixture",
-        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",  # keep: Kotlin, which Gazelle does not read
+        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",  # keep: Kotlin, which Gazelle does not read
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/infra",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web/view:view-test-lib",
+        "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:compose_html_fixture",  # keep: Kotlin, which Gazelle does not read
+        "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",  # keep: Kotlin, which Gazelle does not read
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",
