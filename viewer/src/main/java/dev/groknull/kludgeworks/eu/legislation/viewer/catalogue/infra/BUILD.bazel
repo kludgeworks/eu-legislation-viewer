@@ -12,7 +12,7 @@ java_library(
     ],
     deps = [
         ":jooq",
-        "//libs/jooq-extension",
+        "//libs/jooq-extension/src/main/java/dev/groknull/kludgeworks/jooq/postgres",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/application",
@@ -46,7 +46,7 @@ jooq_tables(
     migrations = ["//viewer/src/main/resources:catalogue_migrations"],
     package = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq",
     deps = [
-        "//libs/jooq-extension",
+        "//libs/jooq-extension/src/main/java/dev/groknull/kludgeworks/jooq/postgres",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",

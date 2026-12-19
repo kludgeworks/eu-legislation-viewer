@@ -22,7 +22,7 @@ java_junit5_test(
     deps = [
         ":legal-texts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:api-schemas",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
@@ -71,7 +71,7 @@ java_library(
     visibility = ["//viewer:__subpackages__"],
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "@maven//:net_sf_saxon_Saxon_HE",
         "@rules_java//java/runfiles",
     ],
@@ -91,7 +91,7 @@ java_test_suite(
     deps = [
         ":legal-texts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
@@ -112,7 +112,7 @@ java_test_suite(
     deps = [
         ":legal-texts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
@@ -135,7 +135,7 @@ java_test_suite(
     deps = [
         ":legal-texts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:api-schemas",
         "@maven//:com_networknt_json_schema_validator",
         "@maven//:org_assertj_assertj_core",
@@ -163,7 +163,7 @@ java_junit5_test(
     deps = [
         ":legal-texts",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
@@ -184,9 +184,9 @@ CONTENT_RULES_DEPS = [
     ":legal-texts",
     "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
     "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
-    "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:model",
+    "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/model",
     "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-    "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+    "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",
     "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:cited",
     "@maven//:io_cucumber_cucumber_java",
     "@maven//:org_assertj_assertj_core",
