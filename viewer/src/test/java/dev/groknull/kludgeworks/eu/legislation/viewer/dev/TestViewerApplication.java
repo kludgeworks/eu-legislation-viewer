@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer;
+package dev.groknull.kludgeworks.eu.legislation.viewer.dev;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.ViewerApplication;
 import org.springframework.boot.SpringApplication;
 
 /**

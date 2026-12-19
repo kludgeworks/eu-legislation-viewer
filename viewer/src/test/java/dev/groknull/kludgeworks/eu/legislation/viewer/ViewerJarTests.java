@@ -9,6 +9,7 @@ import static org.jooq.impl.DSL.table;
 import com.google.devtools.build.runfiles.AutoBazelRepository;
 import com.google.devtools.build.runfiles.Runfiles;
 import dev.groknull.kludgeworks.build.flyway.PendingMigrations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.dev.TestcontainersConfiguration;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer;
+package dev.groknull.kludgeworks.eu.legislation.viewer.modules;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.ViewerApplication;
 import java.nio.file.Path;
 import org.springframework.modulith.core.ApplicationModules;
 import org.springframework.modulith.docs.Documenter;

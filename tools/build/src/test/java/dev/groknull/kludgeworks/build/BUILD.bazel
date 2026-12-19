@@ -12,7 +12,7 @@ java_library(
     name = "build",
     testonly = True,
     srcs = ["package-info.java"],
-    visibility = ["//:__subpackages__"],
+    visibility = ["//tools/build/src/test/java/dev/groknull/kludgeworks/build:__subpackages__"],  # keep
     deps = [
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
         "@maven//:org_assertj_assertj_core",

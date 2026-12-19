@@ -6,11 +6,11 @@ import static org.assertj.core.api.Assertions.entry;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.awaitility.Awaitility.await;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline.Entry;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.OutlinesVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.dev.TestcontainersConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.sql.Timestamp;
 import java.time.Instant;

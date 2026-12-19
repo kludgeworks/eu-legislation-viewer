@@ -12,6 +12,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import dev.groknull.kludgeworks.eu.legislation.viewer.modules.ProductionClasses;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 import org.junit.jupiter.api.BeforeAll;

@@ -6,7 +6,7 @@ java_library(
     name = "legaltext",
     testonly = True,
     srcs = ["RenderTexts.java"],
-    visibility = ["//:__subpackages__"],
+    visibility = ["//visibility:private"],  # keep
     deps = [
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model",

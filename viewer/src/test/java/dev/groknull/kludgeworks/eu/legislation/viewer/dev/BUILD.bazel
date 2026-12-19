@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: MIT
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_library")
+
+# bazel run //viewer:dev (mise run app:dev): the viewer with its store and Grafana in containers;
+# needs Docker. Testcontainers' reuse: the running Postgres, and what was ingested into it, outlive
+# the app (the tests never reuse it: they'd share one store)
+java_binary(
+    name = "app",
+    testonly = True,
+    env = {"TESTCONTAINERS_REUSE_ENABLE": "true"},
+    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.dev.TestViewerApplication",
+    visibility = ["//viewer:__pkg__"],
+    runtime_deps = [":dev"],
+)
+
+java_library(
+    name = "dev",
+    testonly = True,
+    srcs = [
+        "ObservabilityContainers.java",
+        "TestViewerApplication.java",
+        "TestcontainersConfiguration.java",
+        "package-info.java",
+    ],
+    visibility = ["//viewer:__subpackages__"],  # keep
+    deps = [
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_springframework_boot_spring_boot",
+        "@maven//:org_springframework_boot_spring_boot_flyway",
+        "@maven//:org_springframework_boot_spring_boot_test",
+        "@maven//:org_springframework_boot_spring_boot_testcontainers",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_testcontainers_testcontainers",
+        "@maven//:org_testcontainers_testcontainers_grafana",
+        "@maven//:org_testcontainers_testcontainers_postgresql",
+    ],
+)

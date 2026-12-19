@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.broadcast;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.dev.TestcontainersConfiguration;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;

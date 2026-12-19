@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_library")
+
+# Writes the modules' documentation (mise run modules): Spring Modulith's Documenter, into
+# viewer/spring-modulith-docs, not committed
+java_binary(
+    name = "documentation",
+    testonly = True,
+    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.modules.ModuleDocumentation",
+    runtime_deps = [":modules"],
+)
+
+java_library(
+    name = "modules",
+    testonly = True,
+    srcs = [
+        "ModuleDocumentation.java",
+        "ProductionClasses.java",
+        "package-info.java",
+    ],
+    visibility = ["//viewer:__subpackages__"],  # keep
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "@maven//:com_tngtech_archunit_archunit",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_springframework_modulith_spring_modulith_core",
+        "@maven//:org_springframework_modulith_spring_modulith_docs",
+    ],
+)

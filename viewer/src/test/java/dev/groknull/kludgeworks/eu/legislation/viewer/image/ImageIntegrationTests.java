@@ -10,9 +10,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.dev.TestcontainersConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images.Source;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images.Variant;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.application.SourceFetcher;
