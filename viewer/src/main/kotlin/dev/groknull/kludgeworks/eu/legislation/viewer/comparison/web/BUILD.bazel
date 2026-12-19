@@ -10,7 +10,7 @@ kt_jvm_library(
         "//tools/build:compose_html",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:view",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web/view",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
         "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",

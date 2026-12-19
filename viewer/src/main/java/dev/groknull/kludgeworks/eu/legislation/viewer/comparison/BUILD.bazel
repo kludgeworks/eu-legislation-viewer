@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
-load("//tools/build:defs.bzl", "jooq_tables")
 
 # The comparison module's API and domain: Comparisons, a comparison and its differences
 java_library(
@@ -21,146 +20,12 @@ java_library(
     ],
 )
 
-# application/
-# The comparison module's application ring: comparing two stored texts, keeping the comparisons, and
-# finding who made each difference
-java_library(
-    name = "application",
-    srcs = glob(["application/*.java"]),
-    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
-    deps = [
-        ":comparison",
-        ":model",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "@maven//:io_micrometer_micrometer_observation",
-        "@maven//:org_jmolecules_jmolecules_onion_architecture",
-        "@maven//:org_jspecify_jspecify",
-        "@maven//:org_slf4j_slf4j_api",
-        "@maven//:org_springframework_modulith_spring_modulith_events_api",
-        "@maven//:org_springframework_spring_beans",
-        "@maven//:org_springframework_spring_context",
-        "@maven//:org_springframework_spring_tx",
-    ],
-)
-
-# infra/
-# The comparison module's infrastructure: the comparisons in Postgres, with jOOQ
-java_library(
-    name = "infra",
-    srcs = glob(["infra/*.java"]),
-    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
-    deps = [
-        ":application",
-        ":comparison",
-        ":jooq",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "@maven//:org_jmolecules_jmolecules_onion_architecture",
-        "@maven//:org_jooq_jooq",
-        "@maven//:org_jspecify_jspecify",
-        "@maven//:org_springframework_spring_context",
-        "@maven//:org_springframework_spring_tx",
-        "@maven//:tools_jackson_core_jackson_core",
-        "@maven//:tools_jackson_core_jackson_databind",
-    ],
-)
-
-# The module's table (comparison) as jOOQ classes, from its migrations
-jooq_tables(
-    name = "jooq",
-    config = "infra/jooq.xml",
-    migrations = ["//viewer/src/main/resources:comparison_migrations"],
-    package = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.infra.jooq",
-    deps = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content"],
-)
-
-# model/
-# The rules of a comparison: wording, occurrences, and how two texts differ (java-diff-utils), with
-# their version
-java_library(
-    name = "model",
-    srcs = glob(["model/*.java"]) + [":differ_version"],
-    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
-    deps = [
-        ":comparison",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "@maven//:io_github_java_diff_utils_java_diff_utils",
-        "@maven//:org_jmolecules_jmolecules_onion_architecture",
-        "@maven//:org_jspecify_jspecify",
-    ],
-)
-
-# web/
-# The comparison module's web side: the comparison page, its differences and the acts between its
-# versions by htmx
-java_library(
-    name = "web",
-    srcs = glob(["web/*.java"]),
-    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
-    deps = [
-        ":comparison",
-        ":model",
-        ":view",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/web:views",
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/legaltext:views",
-        "//viewer/src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:views",
-        "@maven//:com_fasterxml_jackson_core_jackson_annotations",
-        "@maven//:jakarta_servlet_jakarta_servlet_api",
-        "@maven//:jakarta_validation_jakarta_validation_api",
-        "@maven//:org_jmolecules_jmolecules_onion_architecture",
-        "@maven//:org_jspecify_jspecify",
-        "@maven//:org_slf4j_slf4j_api",
-        "@maven//:org_springframework_hateoas_spring_hateoas",
-        "@maven//:org_springframework_spring_context",
-        "@maven//:org_springframework_spring_core",
-        "@maven//:org_springframework_spring_web",
-        "@maven//:org_springframework_spring_webmvc",
-    ],
-)
-
-# web/view/
-# What the comparison's fragments of the compare page show (the Differences view, the
-# sidenotes, the outline), worked out for its Kotlin views (src/main/kotlin/.../comparison/web): its
-# own target, so the views can take it while comparison/web renders them
-java_library(
-    name = "view",
-    srcs = glob(["web/view/*.java"]),
-    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
-    deps = [
-        ":comparison",
-        ":model",
-        "//tools/build:record_builder",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
-        "@maven//:org_jmolecules_jmolecules_onion_architecture",
-        "@maven//:org_jspecify_jspecify",
-    ],
-)
-
-# The version of the rules of a comparison, model.DifferVersion: the SHA-256 of their sources and
-# of the reading of the tags that they give each occurrence (content's Tagging, Tag,
-# Modification), so that a change to them computes the kept comparisons again, with no migration
-# and nothing to remember to change. WhoMadeAChange is outside model/, but model.Tags applies its
-# rule who-deleted-an-occurrence to the tags that a comparison keeps
-genrule(
-    name = "differ_version",
-    srcs = glob(["model/*.java"]) + [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Modification.java",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tag.java",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tagging.java",
+# The sources outside model/ that the version of the rules of a comparison reads
+# (model:differ_version)
+exports_files(
+    [
         "Difference.java",
         "WhoMadeAChange.java",
     ],
-    outs = ["model/DifferVersion.java"],
-    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
-    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+    visibility = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/model:__pkg__"],
 )

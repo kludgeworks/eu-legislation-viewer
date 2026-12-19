@@ -22,7 +22,7 @@ java_library(
 )
 
 # The reading of the tags of a text, for the version of the rules of a comparison too
-# (comparison:differ_version): the comparison gives an occurrence its tags from this reading, and
+# (comparison/model:differ_version): the comparison gives an occurrence its tags from this reading, and
 # for the version of the outline rules (model:outlines_version)
 exports_files(
     [
@@ -31,7 +31,7 @@ exports_files(
         "Tagging.java",
     ],
     visibility = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:__pkg__",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison/model:__pkg__",
         "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content/model:__pkg__",
     ],
 )

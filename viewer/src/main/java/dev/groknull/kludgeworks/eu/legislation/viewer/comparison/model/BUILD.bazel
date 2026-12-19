@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+load("@contrib_rules_jvm//java:defs.bzl", "java_library")
+
+# The rules of a comparison: wording, occurrences, and how two texts differ (java-diff-utils), with
+# their version
+java_library(
+    name = "model",
+    srcs = glob(["*.java"]) + [":differ_version"],
+    visibility = ["//viewer:__subpackages__"],  # the viewer only: //libs/formex-converter never depends on it
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "@maven//:io_github_java_diff_utils_java_diff_utils",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+# The version of the rules of a comparison, model.DifferVersion: the SHA-256 of their sources and
+# of the reading of the tags that they give each occurrence (content's Tagging, Tag,
+# Modification), so that a change to them computes the kept comparisons again, with no migration
+# and nothing to remember to change. WhoMadeAChange is outside model/, but model.Tags applies its
+# rule who-deleted-an-occurrence to the tags that a comparison keeps
+genrule(
+    name = "differ_version",
+    srcs = glob(["*.java"]) + [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Modification.java",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tag.java",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:Tagging.java",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:Difference.java",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/comparison:WhoMadeAChange.java",
+    ],
+    outs = ["DifferVersion.java"],
+    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
+    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+)
