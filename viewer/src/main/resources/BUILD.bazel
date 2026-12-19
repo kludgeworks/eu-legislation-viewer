@@ -1,21 +1,19 @@
 # SPDX-License-Identifier: MIT
 load("@aspect_rules_js//js:defs.bzl", "js_library")
-load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
 # Boot's build info (META-INF/build-info.properties): the artifact and its name, and, when the build
-# has --stamp, the release from --embed_label as build.version. BuildProperties gives it to the keys
-# of the caches and the entity tags (site.Release) and to /actuator/info
-expand_template(
+# has --stamp and --embed_label, the label as build.version. BuildProperties gives it to the keys of
+# the caches and the entity tags (site.Release) and to /actuator/info. A genrule, as expand_template
+# writes an empty build.version for --stamp with no label, which Release takes for a release
+genrule(
     name = "build_info",
-    out = "META-INF/build-info.properties",
-    stamp_substitutions = {"{{VERSION}}": "build.version={{BUILD_EMBED_LABEL}}"},
-    substitutions = {"{{VERSION}}": ""},
-    template = [
-        "build.artifact=kludgeworks-viewer",
-        "build.name=kludgeworks-viewer",
-        "{{VERSION}}",
-    ],
+    outs = ["META-INF/build-info.properties"],
+    cmd = "printf 'build.artifact=kludgeworks-viewer\\nbuild.name=kludgeworks-viewer\\n' >$@" + select({
+        "@bazel_lib//lib:stamp_detect": "; sed -n 's/^BUILD_EMBED_LABEL \\(..*\\)/build.version=\\1/p' bazel-out/stable-status.txt >>$@",
+        "//conditions:default": "",
+    }),
+    stamp = -1,
 )
 
 # the application's configuration (application.yaml), on the classpath root, and its build info

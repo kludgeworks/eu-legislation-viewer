@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: MIT
-load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@contrib_rules_jvm//java:defs.bzl", "java_library")
 
 package(default_visibility = ["//libs/formex-converter:__subpackages__"])
@@ -14,17 +13,16 @@ exports_files([
 ])
 
 # The single project version: 1.0.0, the value in the converter's fixtures, unless the build has
-# --stamp; then the --embed_label value (the release task passes the validated CalVer tag)
-expand_template(
+# --stamp and --embed_label; then the label (the release task passes the validated CalVer tag). A
+# genrule, as expand_template writes an empty version for --stamp with no label
+genrule(
     name = "version",
-    out = "version.txt",
-    stamp_substitutions = {"{{VERSION}}": "{{BUILD_EMBED_LABEL}}"},
-    substitutions = {"{{VERSION}}": "1.0.0"},
-    # the "" gives the newline at the end of the file
-    template = [
-        "{{VERSION}}",
-        "",
-    ],
+    outs = ["version.txt"],
+    cmd = select({
+        "@bazel_lib//lib:stamp_detect": "label=$$(sed -n 's/^BUILD_EMBED_LABEL //p' bazel-out/stable-status.txt); echo \"$${label:-1.0.0}\" >$@",
+        "//conditions:default": "echo 1.0.0 >$@",
+    }),
+    stamp = -1,
 )
 
 # formex-to-legal-text.xsl, the modules it includes and the vocabularies they read: Formex → legal-text
