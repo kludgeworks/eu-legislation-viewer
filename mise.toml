@@ -75,4 +75,4 @@ postinstall = "hk install --mise"
 [deps.pnpm]
 auto = true
 dir = "viewer"
-run = "pnpm install --frozen-lockfile"
+run = "pnpm install --frozen-lockfile >&2"
