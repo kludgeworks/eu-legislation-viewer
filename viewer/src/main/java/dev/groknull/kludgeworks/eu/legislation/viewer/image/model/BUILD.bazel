@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+load("@contrib_rules_jvm//java:defs.bzl", "java_library")
+
+# Domain limits, source metadata, and the generated rendition recipe version
+java_library(
+    name = "model",
+    srcs = glob(["*.java"]) + [":recipe_version"],
+    visibility = ["//viewer:__subpackages__"],
+    deps = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
+        "@maven//:org_jmolecules_jmolecules_ddd",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+# The version of the rendition recipe (model.RecipeVersion): SHA-256 of renderer and limits so any
+# scaling or encoding change automatically invalidates old cached renditions.
+genrule(
+    name = "recipe_version",
+    srcs = [
+        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image/infra:TiffWebpRenderer.java",
+        "ImageLimits.java",
+    ],
+    outs = ["RecipeVersion.java"],
+    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.image.model RecipeVersion $(SRCS)",
+    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+)
