@@ -61,7 +61,7 @@ mise run app:dev      # the viewer, with Postgres in Docker
 mise run test         # every test
 ```
 
-`mise tasks` lists the rest; each has `--help`.
+`mise tasks` lists the rest; each has `--help`. Without mise installed, `./bin/mise install` downloads the pinned mise and runs it.
 
 ## Contributing
 
