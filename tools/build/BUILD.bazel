@@ -189,6 +189,26 @@ PICNIC_OFF = [
     "StaticImport",
 ]
 
+# Error Prone's own checks that are errors in our packages. Bazel's JavaBuilder runs only Error
+# Prone's default errors, so a check of default severity WARNING, or one that Error Prone has off,
+# reports here only when it is named. A warning would not fail the build: -Werror does not count
+# Error Prone's warnings. Off, with the reason: Var and VarWithPrimitive, BooleanParameter,
+# AddNullMarkedToClass, YodaCondition, SystemOut and Java8ApiChecker (not our style, or thousands
+# of findings with no gain); ImmutableMemberCollection and the checks that prefer Guava (we do not
+# use Guava types); InconsistentOverloads (it offers no fix, and its fix would reorder record
+# components and the parameters of Cucumber steps).
+ERROR_PRONE_CHECKS = [
+    "DefaultLocale",
+    "DifferentNameButSame",
+    "FutureReturnValueIgnored",
+    "MissingBraces",
+    "RemoveUnusedImports",
+    "StringSplitter",
+    "UnnecessarilyFullyQualified",
+    "UnusedMethod",
+    "UnusedVariable",
+]
+
 # The Java toolchain (see .bazelrc): rules_java's default for Java 25, stricter on our own packages.
 # Third-party code (rules_java's runfiles among it) is left alone: doclint can't resolve its links,
 # and its warnings aren't ours to fix.
@@ -212,7 +232,8 @@ define_kt_toolchain(
 )
 
 # Our packages, stricter than Error Prone's defaults as Bazel runs them, its errors alone: Picnic's
-# checks above, Error Prone's Javadoc checks, and three of Error Prone's own, are errors too.
+# checks above, Error Prone's Javadoc checks, ERROR_PRONE_CHECKS above, and three more of Error
+# Prone's own, are errors too.
 # RequireExplicitNullMarking: no class slips past NullAway unmarked;
 # ReturnMissingNullable (off in rules_java's defaults): a return of null says @Nullable;
 # SameNameButDifferent: one simple name means one type in a file.
@@ -237,7 +258,7 @@ java_package_configuration(
         "-Xep:InvalidThrows:ERROR",
         "-Xep:ReturnFromVoid:ERROR",
         "-Xep:UnescapedEntity:ERROR",
-    ] + ["-Xep:%s:ERROR" % check for check in PICNIC_CHECKS] + ["-Xep:%s:OFF" % check for check in PICNIC_OFF],
+    ] + ["-Xep:%s:ERROR" % check for check in PICNIC_CHECKS] + ["-Xep:%s:ERROR" % check for check in ERROR_PRONE_CHECKS] + ["-Xep:%s:OFF" % check for check in PICNIC_OFF],
     packages = [":ours"],
 )
 
