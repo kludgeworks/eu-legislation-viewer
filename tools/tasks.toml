@@ -30,11 +30,11 @@ run = "bazel run //libs/formex-converter/src/test/java/dev/groknull/kludgeworks/
 
 [modules]
 description = "Write the modules' documentation (Spring Modulith's Documenter) into viewer/spring-modulith-docs"
-run = "bazel run //viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:modules"
+run = "bazel run //viewer:modules"
 
 ["db:diagram"]
 description = "Write the database's documentation and diagrams (tbls, Mermaid) into docs/database, from the migrations"
-run = "bazel run //viewer/src/test/db:diagram"
+run = "bazel run //viewer:db_diagram"
 
 [pin]
 description = "Pin the Maven dependencies after changing them in MODULE.bazel"

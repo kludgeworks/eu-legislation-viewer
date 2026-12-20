@@ -3,12 +3,18 @@
 
 load test_helper
 
-jar=bazel-bin/viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/viewer-app.jar
+jar=bazel-out/fastbuild/bin/viewer/viewer-app.jar
 
 setup() {
 	make_repo
-	# bazel build leaves Spring Boot's jar where Bazel puts it, read-only as Bazel's outputs are
-	stub bazel "mkdir -p $(dirname "$jar") && rm -f $jar && printf 'the jar' >$jar && chmod 0444 $jar"
+	# bazel build leaves Spring Boot's jar in the execution root, read-only as Bazel's outputs are
+	stub bazel "echo \"\$*\" >>$BATS_TEST_TMPDIR/bazel.calls
+	case \$1 in
+	info) echo $BATS_TEST_TMPDIR/execroot ;;
+	cquery) echo $jar ;;
+	*) cd $BATS_TEST_TMPDIR/execroot && mkdir -p $(dirname "$jar") && rm -f $jar && printf 'the jar' >$jar && chmod 0444 $jar ;;
+	esac"
+	mkdir -p "$BATS_TEST_TMPDIR/execroot"
 }
 
 artifact() {
@@ -19,7 +25,7 @@ artifact() {
 	artifact usage_version=2026.11.0
 
 	[ "$status" -eq 0 ]
-	[ "$(args_of bazel)" = "$(printf '%s\n' build --embed_label=2026.11.0 //viewer:jar)" ]
+	[ "$(head -n 1 "$BATS_TEST_TMPDIR/bazel.calls")" = "build --embed_label=2026.11.0 //viewer:jar" ]
 }
 
 @test "writes the JAR and its checksum to dist" {
@@ -41,5 +47,5 @@ artifact() {
 	artifact
 
 	[ "$status" -ne 0 ]
-	[ ! -e "$BATS_TEST_TMPDIR/bazel.args" ]
+	[ ! -e "$BATS_TEST_TMPDIR/bazel.calls" ]
 }

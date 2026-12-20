@@ -65,7 +65,7 @@ cpd_test(
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build:java_sources",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer:viewer",
     ],
 )
 

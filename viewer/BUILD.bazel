@@ -1,27 +1,694 @@
 # SPDX-License-Identifier: MIT
 
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
 load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@npm//viewer:typescript/package_json.bzl", typescript_bin = "bin")
+load("@npm//viewer:vitest/package_json.bzl", vitest_bin = "bin")
+load("//tools/build:defs.bzl", "build_info", "compose_html_library", "jooq_tables", "sparql_terms_test", "spring_boot_jar")
+load("//tools/bzl/rules:db.bzl", "expand_contract_test", "schema_docs", "schema_lint_test")
 
-# The amendment viewer: a Spring Boot application, laid out as Maven lays out a Java project
-# (src/main/java, src/test/java, src/test/resources), one Bazel package per Java package.
+# The only BUILD file of the viewer. Its globs read the Maven layout of src/main and src/test.
 
-# The npm packages of package.json, as //viewer:node_modules/<package>, for the JavaScript tests
+JAVA = "src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/"
+
+# This code calls the jOOQ tables or the Kotlin views, so it compiles after them.
+APP_SRCS = [
+    JAVA + "*.java",
+    JAVA + "**/infra/*.java",
+    JAVA + "**/web/*.java",
+    JAVA + "legaltext/*.java",
+]
+
+# The Kotlin views read these classes, so they compile in :base.
+ROWS = [
+    JAVA + "legaltext/JournalHeader.java",
+    JAVA + "legaltext/Rows.java",
+]
+
+MODULES = [
+    "catalogue",
+    "comparison",
+    "content",
+    "image",
+    "ingest",
+]
+
 npm_link_all_packages(name = "node_modules")
 
-# bazel run //viewer:app (mise run app): on Bazel's classpath, for development
-alias(
+# The code that the Kotlin views and the jOOQ tables compile against. Bazel allows no cycle, so it
+# is a target of its own.
+java_library(
+    name = "base",
+    srcs = glob(
+        ["src/main/java/**/*.java"],
+        exclude = APP_SRCS,
+    ) + ROWS + [
+        ":differ_version",
+        ":outlines_version",
+        ":recipe_version",
+    ],
+    # jmolecules-apt 0.34.0 writes the stereotype of @BusinessRule without its "@". This file
+    # declares the stereotype correctly.
+    resource_strip_prefix = "viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/rules",
+    resources = ["src/main/java/dev/groknull/kludgeworks/eu/legislation/rules/META-INF/jmolecules-stereotypes.json"],
+    runtime_deps = [":resources"],
+    deps = [
+        "//tools/build:record_builder",
+        "@maven//:com_fasterxml_jackson_core_jackson_annotations",
+        "@maven//:com_github_ben_manes_caffeine_caffeine",
+        "@maven//:com_ibm_icu_icu4j",
+        "@maven//:io_github_java_diff_utils_java_diff_utils",
+        "@maven//:io_micrometer_micrometer_observation",
+        "@maven//:io_micrometer_micrometer_tracing",
+        "@maven//:jakarta_servlet_jakarta_servlet_api",
+        "@maven//:jakarta_validation_jakarta_validation_api",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_hibernate_validator_hibernate_validator",
+        "@maven//:org_jetbrains_annotations",
+        "@maven//:org_jmolecules_jmolecules_ddd",
+        "@maven//:org_jmolecules_jmolecules_events",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_slf4j_slf4j_api",
+        "@maven//:org_springframework_boot_spring_boot",
+        "@maven//:org_springframework_boot_spring_boot_autoconfigure",
+        "@maven//:org_springframework_hateoas_spring_hateoas",
+        "@maven//:org_springframework_modulith_spring_modulith_api",
+        "@maven//:org_springframework_modulith_spring_modulith_events_api",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_tx",
+        "@maven//:org_springframework_spring_web",
+        "@maven//:org_springframework_spring_webmvc",
+        "@maven//:tools_jackson_core_jackson_core",
+        "@maven//:tools_jackson_core_jackson_databind",
+        "@spring_compose_html//:webmvc",
+    ],
+)
+
+compose_html_library(
+    name = "views",
+    srcs = glob(["src/main/kotlin/**/*.kt"]),
+    deps = [
+        ":base",
+        "@maven//:org_commonmark_commonmark",
+    ],
+)
+
+[
+    jooq_tables(
+        name = module + "_jooq",
+        config = JAVA + module + "/infra/jooq.xml",
+        migrations = [":%s_migrations" % module],
+        package = "dev.groknull.kludgeworks.eu.legislation.viewer.%s.infra.jooq" % module,
+        deps = [
+            ":base",
+            "//libs/jooq-extension",
+        ],
+    )
+    for module in MODULES
+]
+
+java_library(
+    name = "viewer",
+    srcs = glob(
+        APP_SRCS,
+        exclude = ROWS,
+    ),
+    # The copy-paste check (//tools/build:cpd) reads its sources.
+    visibility = ["//tools/build:__pkg__"],
+    runtime_deps = [
+        ":resources",
+        "//libs/formex-converter:schema",
+        "//libs/formex-converter:stylesheets",
+        "@maven//:net_ttddyy_observation_datasource_micrometer_spring_boot",
+        "@maven//:org_flywaydb_flyway_database_postgresql",
+        "@maven//:org_jmolecules_integrations_jmolecules_jackson3",
+        "@maven//:org_jmolecules_integrations_jmolecules_spring",
+        "@maven//:org_springframework_boot_spring_boot_starter_actuator",
+        "@maven//:org_springframework_boot_spring_boot_starter_data_redis",
+        "@maven//:org_springframework_boot_spring_boot_starter_flyway",
+        "@maven//:org_springframework_boot_spring_boot_starter_hateoas",
+        "@maven//:org_springframework_boot_spring_boot_starter_jooq",
+        "@maven//:org_springframework_boot_spring_boot_starter_opentelemetry",
+        "@maven//:org_springframework_boot_spring_boot_starter_restclient",
+        "@maven//:org_springframework_boot_spring_boot_starter_validation",
+        "@maven//:org_springframework_boot_spring_boot_starter_webmvc",
+        "@maven//:org_springframework_modulith_spring_modulith_starter_insight",
+        "@maven//:org_springframework_modulith_spring_modulith_starter_jdbc",
+        "@maven//:org_webjars_npm_highlightjs__cdn_assets",
+        "@maven//:org_webjars_npm_htmx_org",
+        "@maven//:org_webjars_webjars_locator_lite",
+    ],
+    deps = [
+        ":base",
+        ":views",
+        "//libs/jooq-extension",
+        "@maven//:com_fasterxml_jackson_core_jackson_annotations",
+        "@maven//:com_github_ben_manes_caffeine_caffeine",
+        "@maven//:com_github_luben_zstd_jni",
+        "@maven//:dev_matrixlab_webp4j_webp4j_core",
+        "@maven//:io_micrometer_micrometer_observation",
+        "@maven//:jakarta_servlet_jakarta_servlet_api",
+        "@maven//:jakarta_validation_jakarta_validation_api",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_apache_tomcat_embed_tomcat_embed_core",
+        "@maven//:org_jmolecules_jmolecules_onion_architecture",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_postgresql_postgresql",
+        "@maven//:org_slf4j_slf4j_api",
+        "@maven//:org_springframework_boot_spring_boot",
+        "@maven//:org_springframework_boot_spring_boot_autoconfigure",
+        "@maven//:org_springframework_boot_spring_boot_jackson",
+        "@maven//:org_springframework_boot_spring_boot_servlet",
+        "@maven//:org_springframework_boot_spring_boot_tomcat",
+        "@maven//:org_springframework_boot_spring_boot_web_server",
+        "@maven//:org_springframework_data_spring_data_commons",
+        "@maven//:org_springframework_data_spring_data_redis",
+        "@maven//:org_springframework_hateoas_spring_hateoas",
+        "@maven//:org_springframework_modulith_spring_modulith_api",
+        "@maven//:org_springframework_modulith_spring_modulith_events_api",
+        "@maven//:org_springframework_modulith_spring_modulith_events_core",
+        "@maven//:org_springframework_spring_beans",
+        "@maven//:org_springframework_spring_context",
+        "@maven//:org_springframework_spring_context_support",
+        "@maven//:org_springframework_spring_core",
+        "@maven//:org_springframework_spring_expression",
+        "@maven//:org_springframework_spring_tx",
+        "@maven//:org_springframework_spring_web",
+        "@maven//:org_springframework_spring_webmvc",
+        "@maven//:tools_jackson_core_jackson_core",
+        "@maven//:tools_jackson_core_jackson_databind",
+        "@spring_compose_html//:webmvc",
+    ] + [":%s_jooq" % module for module in MODULES],
+)
+
+java_binary(
     name = "app",
-    actual = "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:app",
+    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerApplication",
+    runtime_deps = [":viewer"],
 )
 
-# bazel run //viewer:dev (mise run app:dev): the viewer for running locally, with its containers
-alias(
-    name = "dev",
-    actual = "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:dev",
+# Use viewer-app.jar, not app_deploy.jar. The deploy jar loses the auto-configuration.
+spring_boot_jar(
+    name = "viewer-app",
+    app = ":viewer",
+    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerApplication",
 )
 
-# bazel build //viewer:jar: Spring Boot's executable jar, for java -jar
 alias(
     name = "jar",
-    actual = "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app",
+    actual = ":viewer-app",
+)
+
+# A change to the rules of a comparison changes DifferVersion. Then the viewer compares the kept
+# texts again (model.Tags applies who-deleted-an-occurrence of WhoMadeAChange).
+genrule(
+    name = "differ_version",
+    srcs = glob([JAVA + "comparison/model/*.java"]) + [
+        JAVA + "comparison/Difference.java",
+        JAVA + "comparison/WhoMadeAChange.java",
+        JAVA + "content/Modification.java",
+        JAVA + "content/Tag.java",
+        JAVA + "content/Tagging.java",
+    ],
+    outs = [JAVA + "comparison/model/DifferVersion.java"],
+    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
+    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+)
+
+# A change to the outline rules changes OutlinesVersion. Then the viewer outlines the kept texts
+# again.
+genrule(
+    name = "outlines_version",
+    srcs = [
+        JAVA + "content/Modification.java",
+        JAVA + "content/Outline.java",
+        JAVA + "content/Tag.java",
+        JAVA + "content/Tagging.java",
+        JAVA + "content/model/Outlines.java",
+        JAVA + "content/model/RunningText.java",
+    ],
+    outs = [JAVA + "content/model/OutlinesVersion.java"],
+    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
+    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+)
+
+# A change to the renderer or its limits changes RecipeVersion. Then the viewer renders the cached
+# images again.
+genrule(
+    name = "recipe_version",
+    srcs = [
+        JAVA + "image/infra/TiffWebpRenderer.java",
+        JAVA + "image/model/ImageLimits.java",
+    ],
+    outs = [JAVA + "image/model/RecipeVersion.java"],
+    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.image.model RecipeVersion $(SRCS)",
+    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+)
+
+# The release from --embed_label. The keys of the caches, the entity tags and /actuator/info use it.
+build_info(
+    name = "build_info",
+    out = "src/main/resources/META-INF/build-info.properties",
+    artifact = "kludgeworks-viewer",
+)
+
+java_library(
+    name = "resources",
+    resource_strip_prefix = "viewer/src/main/resources",
+    resources = glob(["src/main/resources/**"]) + [":build_info"],
+)
+
+# The directory selects the migrations of a module, so a migration can have any name.
+[
+    filegroup(
+        name = module + "_migrations",
+        srcs = glob(["src/main/resources/db/migration/%s/*.sql" % module]),
+    )
+    for module in MODULES
+]
+
+# ViewerJarIT and the schema tests use the migrations as they are in the source.
+filegroup(
+    name = "migrations",
+    srcs = glob(["src/main/resources/db/migration/**/*.sql"]),
+)
+
+# Each cdm:, cmr: and annotation: term of a SPARQL query must be in CDM and not deprecated.
+sparql_terms_test(
+    name = "sparql_terms",
+    size = "small",
+    srcs = glob(["src/main/resources/**/*.rq"]),
+)
+
+js_library(
+    name = "css",
+    srcs = glob(["src/main/resources/static/css/**/*.css"]),
+)
+
+js_library(
+    name = "js",
+    srcs = glob(["src/main/resources/static/js/*.js"]),
+)
+
+# The tests of the stylesheets read these files to find the classes that a page writes.
+js_library(
+    name = "views-sources",
+    srcs = glob(["src/main/kotlin/**/*.kt"]) + [JAVA + "legaltext/Rows.java"],
+)
+
+# The tests have a target for each file. A *Test is small, and a *IT starts a Spring context or a
+# container (CodingRulesTest checks the names).
+
+TEST = "src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/"
+
+TEST_DEPS = [
+    ":base",
+    ":view-fixtures",
+    ":viewer",
+    ":views",
+    "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
+    "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+    "@maven//:com_ibm_icu_icu4j",
+    "@maven//:com_networknt_json_schema_validator",
+    "@maven//:com_tngtech_archunit_archunit",
+    "@maven//:dev_matrixlab_webp4j_webp4j_core",
+    "@maven//:io_cucumber_cucumber_java",
+    "@maven//:io_cucumber_cucumber_junit_platform_engine",
+    "@maven//:io_micrometer_micrometer_core",
+    "@maven//:io_micrometer_micrometer_observation",
+    "@maven//:io_micrometer_micrometer_tracing",
+    "@maven//:jakarta_servlet_jakarta_servlet_api",
+    "@maven//:net_sf_saxon_Saxon_HE",
+    "@maven//:org_assertj_assertj_core",
+    "@maven//:org_awaitility_awaitility",
+    "@maven//:org_flywaydb_flyway_core",
+    "@maven//:org_hamcrest_hamcrest",
+    "@maven//:org_jmolecules_jmolecules_ddd",
+    "@maven//:org_jmolecules_jmolecules_onion_architecture",
+    "@maven//:org_jooq_jooq",
+    "@maven//:org_jsoup_jsoup",
+    "@maven//:org_jspecify_jspecify",
+    "@maven//:org_junit_jupiter_junit_jupiter_api",
+    "@maven//:org_junit_jupiter_junit_jupiter_params",
+    "@maven//:org_junit_platform_junit_platform_suite_api",
+    "@maven//:org_mockito_mockito_core",
+    "@maven//:org_slf4j_slf4j_api",
+    "@maven//:org_springframework_boot_spring_boot",
+    "@maven//:org_springframework_boot_spring_boot_autoconfigure",
+    "@maven//:org_springframework_boot_spring_boot_flyway",
+    "@maven//:org_springframework_boot_spring_boot_hateoas",
+    "@maven//:org_springframework_boot_spring_boot_http_converter",
+    "@maven//:org_springframework_boot_spring_boot_jackson",
+    "@maven//:org_springframework_boot_spring_boot_test",
+    "@maven//:org_springframework_boot_spring_boot_testcontainers",
+    "@maven//:org_springframework_boot_spring_boot_tomcat",
+    "@maven//:org_springframework_boot_spring_boot_webmvc",
+    "@maven//:org_springframework_boot_spring_boot_webmvc_test",
+    "@maven//:org_springframework_data_spring_data_redis",
+    "@maven//:org_springframework_hateoas_spring_hateoas",
+    "@maven//:org_springframework_modulith_spring_modulith_core",
+    "@maven//:org_springframework_modulith_spring_modulith_docs",
+    "@maven//:org_springframework_modulith_spring_modulith_events_api",
+    "@maven//:org_springframework_modulith_spring_modulith_events_core",
+    "@maven//:org_springframework_restdocs_spring_restdocs_core",
+    "@maven//:org_springframework_restdocs_spring_restdocs_mockmvc",
+    "@maven//:org_springframework_spring_beans",
+    "@maven//:org_springframework_spring_context",
+    "@maven//:org_springframework_spring_core",
+    "@maven//:org_springframework_spring_jdbc",
+    "@maven//:org_springframework_spring_test",
+    "@maven//:org_springframework_spring_tx",
+    "@maven//:org_springframework_spring_web",
+    "@maven//:org_testcontainers_testcontainers",
+    "@maven//:org_testcontainers_testcontainers_grafana",
+    "@maven//:org_testcontainers_testcontainers_postgresql",
+    "@maven//:tools_jackson_core_jackson_databind",
+    "@rules_java//java/runfiles",
+]
+
+TEST_RUNTIME_DEPS = [
+    ":resources",
+    ":rules",
+    ":test-resources",
+    "@maven//:ch_qos_logback_logback_classic",
+    "@maven//:io_cucumber_cucumber_picocontainer",
+    "@maven//:org_apache_tomcat_embed_tomcat_embed_core",  # The app compiles against the servlet API only.
+    "@maven//:org_jmolecules_integrations_jmolecules_archunit",
+    "@maven//:org_junit_jupiter_junit_jupiter_engine",
+    "@maven//:org_junit_platform_junit_platform_launcher",
+    "@maven//:org_junit_platform_junit_platform_reporting",
+    "@maven//:org_junit_platform_junit_platform_suite_engine",
+]
+
+# The classes that the tests share. ProductionClasses keeps its jar out of the model of the modules.
+java_library(
+    name = "test-support",
+    testonly = True,
+    srcs = glob(
+        ["src/test/java/**/*.java"],
+        exclude = [
+            "src/test/java/**/*IT.java",
+            "src/test/java/**/*KnownBugs.java",
+            "src/test/java/**/*Rules.java",
+            "src/test/java/**/*Test.java",
+            TEST + "content/model/VersionsRoundTrip.java",
+        ],
+    ),
+    data = [
+        "//libs/formex-converter:expected",
+        "//libs/formex-converter:fixtures",
+    ],
+    runtime_deps = TEST_RUNTIME_DEPS,
+    deps = TEST_DEPS,
+)
+
+compose_html_library(
+    name = "view-fixtures",
+    testonly = True,
+    srcs = glob(["src/test/kotlin/**/*.kt"]),
+    associates = [":views"],
+    deps = [":base"],
+)
+
+# Cellar's answers, recorded byte for byte (see SOURCE). They are on the classpath at /acts/ and
+# /cellar/.
+java_library(
+    name = "test-resources",
+    testonly = True,
+    resource_strip_prefix = "viewer/src/test/resources",
+    resources = glob([
+        "src/test/resources/acts/**",
+        "src/test/resources/cellar/**",
+    ]),
+)
+
+filegroup(
+    name = "formex-extracts",
+    testonly = True,
+    srcs = glob(["src/test/resources/formex/**"]),
+)
+
+# Bazel keeps four cores for each of these tests. Tests that run together slow each other down.
+DOCKER = [
+    "cpu:4",
+    "requires-docker",
+]
+
+# The JDK will stop Mockito when it attaches itself, so it starts as an agent.
+MOCKITO = {
+    "data": ["@maven//:org_mockito_mockito_core"],
+    "jvm_flags": ["-javaagent:$(rootpath @maven//:org_mockito_mockito_core)"],
+}
+
+JAR = {
+    "data": [":viewer-app"],
+    "jvm_flags": ["-Dviewer.jar=$(rlocationpath :viewer-app)"],
+}
+
+java_test_suite(
+    name = "unit",
+    size = "small",
+    srcs = glob(["src/test/java/**/*Test.java"]),
+    runner = "junit5",
+    test_overrides = {
+        TEST + "CodingRulesTest.java": {
+            "data": [":test-classes"],
+            "jvm_flags": ["-Dviewer.test-classes=$(rlocationpath :test-classes)"],
+            "size": "medium",
+            "tags": DOCKER,
+        },
+        TEST + "ModularityTest.java": {
+            "size": "medium",
+            "tags": DOCKER,
+        },
+        TEST + "ViewerJarContentsTest.java": JAR,
+        TEST + "WordBundlesTest.java": JAR,
+    } | {
+        f: MOCKITO
+        for f in glob([TEST + "comparison/application/*Test.java"])
+    } | {
+        f: {
+            "data": ["//libs/formex-converter:legal-text.xsd"],
+            "jvm_flags": ["-Dlegal-text.xsd=$(rootpath //libs/formex-converter:legal-text.xsd)"],
+        }
+        for f in glob([TEST + "legaltext/*Test.java"])
+    },
+    test_suffixes = ["Test.java"],
+    runtime_deps = TEST_RUNTIME_DEPS,
+    deps = TEST_DEPS + [":test-support"],
+)
+
+# A @WebMvcTest starts a Spring context without a container.
+WEB_SLICES = glob(["src/test/java/**/*ControllerIT.java"])
+
+INTEGRATION_OVERRIDES = {
+    TEST + "ViewerJarIT.java": {
+        "data": JAR["data"] + [":migrations"],
+        "jvm_flags": JAR["jvm_flags"],
+        "tags": DOCKER,
+    },
+    TEST + "catalogue/web/ApiDocumentationIT.java": {"tags": DOCKER + ["api-snippets"]},
+    TEST + "comparison/web/ApiDocumentationIT.java": {"tags": DOCKER + ["api-snippets"]},
+    TEST + "catalogue/infra/SearchIndexIT.java": MOCKITO | {"tags": DOCKER},
+    TEST + "image/ImageIntegrationIT.java": MOCKITO | {"tags": DOCKER},
+} | {f: MOCKITO | {"size": "small"} for f in WEB_SLICES}
+
+java_test_suite(
+    name = "integration",
+    size = "medium",
+    srcs = glob(["src/test/java/**/*IT.java"]),
+    runner = "junit5",
+    test_overrides = INTEGRATION_OVERRIDES | {
+        f: {"tags": DOCKER}
+        for f in glob(["src/test/java/**/*IT.java"])
+        if f not in INTEGRATION_OVERRIDES
+    },
+    test_suffixes = ["IT.java"],
+    runtime_deps = TEST_RUNTIME_DEPS,
+    deps = TEST_DEPS + [":test-support"],
+)
+
+# Each test class compiles in its own target, so CodingRulesTest reads the names from this jar.
+java_library(
+    name = "test-classes",
+    testonly = True,
+    srcs = glob(["src/test/java/**/*.java"]),
+    tags = ["no-lint"],  # The target of each test lints its source.
+    deps = TEST_DEPS + [":test-support"],
+)
+
+# A test_suite runs a manual test that it lists, so this test is not in :unit. Run it with
+# --test_env=LEGAL_TEXT_DIR=<dir>.
+java_junit5_test(
+    name = "versions",
+    size = "enormous",
+    srcs = [TEST + "content/model/VersionsRoundTrip.java"],
+    jvm_flags = ["-Xmx8g"],
+    tags = ["manual"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.content.model.VersionsRoundTrip",
+    runtime_deps = TEST_RUNTIME_DEPS,
+    deps = TEST_DEPS + [":test-support"],
+)
+
+# The features of the business rules, on the classpath at /rules/. See src/test/rules/README.md.
+java_library(
+    name = "rules",
+    testonly = True,
+    resource_strip_prefix = "viewer/src/test",
+    resources = glob(["src/test/rules/**/*.feature"]),
+)
+
+# The writer of the wiki compares these files with the features of the last release.
+filegroup(
+    name = "features",
+    srcs = glob(["src/test/rules/**/*.feature"]),
+    visibility = ["//visibility:public"],
+)
+
+java_junit5_test(
+    name = "RulesCheckTest",
+    size = "small",
+    srcs = ["src/test/rules/RulesCheckTest.java"],
+    data = [":features"],
+    test_class = "rules.RulesCheckTest",
+    runtime_deps = [
+        ":viewer",
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+# Each module runs its rules, without the examples tagged @known-bug. Its known-bugs run fails when
+# one of those examples passes.
+[
+    java_junit5_test(
+        name = module + "-" + run,
+        size = size if run == "rules" else "small",
+        srcs = [TEST + runner + suffix + ".java"],
+        data = [":formex-extracts"] if module == "ingest" else [],
+        test_class = "dev.groknull.kludgeworks.eu.legislation.viewer." + runner.replace("/", ".") + suffix,
+        runtime_deps = TEST_RUNTIME_DEPS,
+        deps = TEST_DEPS + [":test-support"],
+    )
+    for module, runner, size in [
+        ("catalogue", "catalogue/Catalogue", "medium"),
+        ("comparison", "comparison/model/Comparison", "medium"),
+        ("content", "content/Content", "small"),
+        ("ingest", "ingest/infra/Ingest", "small"),
+    ]
+    for run, suffix in [
+        ("rules", "Rules"),
+        ("known-bugs", "KnownBugs"),
+    ]
+]
+
+# Vitest and tsc find their configuration in the directory of the tests.
+[
+    (
+        js_library(
+            name = kind + "-test-sources",
+            testonly = True,
+            srcs = glob(["src/test/%s/*.js" % kind]) + ["src/test/%s/tsconfig.json" % kind],
+            data = [":views-sources"] if kind == "css" else [],
+            deps = deps,
+        ),
+        vitest_bin.vitest_test(
+            name = kind + "_tests",
+            args = ["run"],
+            chdir = "viewer/src/test/" + kind,
+            data = [":%s-test-sources" % kind],
+        ),
+        typescript_bin.tsc_test(
+            name = kind + "_types",
+            args = [
+                "--project",
+                "tsconfig.json",
+            ],
+            chdir = "viewer/src/test/" + kind,
+            data = [
+                ":%s-test-sources" % kind,
+                ":node_modules/typescript",
+            ],
+        ),
+    )
+    for kind, deps in [
+        (
+            "css",
+            [
+                ":css",
+                ":js",
+                ":node_modules/@types/node",
+                ":node_modules/postcss",
+                ":node_modules/postcss-selector-parser",
+                ":node_modules/vitest",
+                ":views-sources",
+            ],
+        ),
+        (
+            "js",
+            [
+                ":js",
+                ":node_modules/happy-dom",
+                ":node_modules/vitest",
+            ],
+        ),
+    ]
+]
+
+# Each table has a description (COMMENT ON) and is in the viewpoint of its module.
+schema_lint_test(
+    name = "db_schema",
+    config = "src/test/db/tbls.yml",
+    migrations = [":migrations"],
+)
+
+# mise run db:diagram writes the documentation of the schema into docs/database.
+schema_docs(
+    name = "db_diagram",
+    config = "src/test/db/tbls.yml",
+    migrations = [":migrations"],
+)
+
+# The pending migrations keep the schema of the released code: expand, then contract one release
+# later.
+expand_contract_test(
+    name = "db_expand_contract",
+    migrations = [":migrations"],
+)
+
+java_binary(
+    name = "dev",
+    testonly = True,
+    # Testcontainers keeps the Postgres container and its data between runs. The tests never use
+    # this.
+    env = {"TESTCONTAINERS_REUSE_ENABLE": "true"},
+    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.TestViewerApplication",
+    runtime_deps = [":test-support"],
+)
+
+java_binary(
+    name = "modules",
+    testonly = True,
+    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ModuleDocumentation",
+    runtime_deps = [":test-support"],
+)
+
+java_binary(
+    name = "render_texts",
+    testonly = True,
+    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.RenderTexts",
+    runtime_deps = [":test-support"],
 )

@@ -9,7 +9,7 @@ import org.springframework.modulith.docs.Documenter.DiagramOptions;
 
 /**
  * Writes the documentation of the modules. Run it with {@code mise run modules}. It uses the same
- * model that {@code ModularityTests} verifies, and Spring Modulith's {@link Documenter}. It writes:
+ * model that {@code ModularityTest} verifies, and Spring Modulith's {@link Documenter}. It writes:
  *
  * <ul>
  *   <li>a C4 component diagram of all the modules, in PlantUML,

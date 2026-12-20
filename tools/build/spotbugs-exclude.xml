@@ -187,7 +187,7 @@
     and assert on constant test data. Security warnings on test infrastructure are false positives.
   -->
   <Match>
-    <Class name="~.*Test(s)?(\$.*)?" />
+    <Class name="~.*(Test|Tests|IT)(\$.*)?" />
     <Bug code="SECPTI,SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,CLI,PRMC,SACM,FS,FII,NFF" />
   </Match>
   <Match>

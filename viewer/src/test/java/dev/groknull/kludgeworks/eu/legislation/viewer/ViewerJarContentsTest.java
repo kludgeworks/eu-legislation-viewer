@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 import org.jspecify.annotations.NullMarked;
@@ -20,8 +21,8 @@ import org.junit.jupiter.api.Test;
 @NullMarked
 class ViewerJarContentsTest {
 
-  private static final String JAR =
-      "_main/viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/viewer-app.jar";
+  // the jar's runfiles path, from the test's BUILD file
+  private static final String JAR = Objects.requireNonNull(System.getProperty("viewer.jar"));
 
   @Test
   void packagesTheApplicationAndItsProductionResources() throws IOException {

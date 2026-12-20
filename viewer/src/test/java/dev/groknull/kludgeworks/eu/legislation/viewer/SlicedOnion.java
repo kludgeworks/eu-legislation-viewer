@@ -18,7 +18,7 @@ import org.springframework.modulith.core.ApplicationModules;
 
 /**
  * The rule of the sliced onion that neither Spring Modulith nor jMolecules has. {@code
- * ModularityTests} checks it.
+ * ModularityTest} checks it.
  */
 final class SlicedOnion {
 
