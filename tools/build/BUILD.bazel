@@ -2,7 +2,7 @@
 load("@contrib_rules_jvm//java:defs.bzl", "pmd_binary", "pmd_ruleset", "spotbugs_binary", "spotbugs_config")
 load("@rules_java//java:defs.bzl", "java_import", "java_library", "java_package_configuration", "java_plugin")
 load("@rules_java//toolchains:default_java_toolchain.bzl", "DEFAULT_TOOLCHAIN_CONFIGURATION", "default_java_toolchain")
-load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain", "kt_kotlinc_options")
+load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("@rules_python//python:defs.bzl", "py_test")
 load("//tools/bzl/rules:cpd_test.bzl", "cpd_test")
@@ -226,11 +226,6 @@ default_java_toolchain(
     package_configuration = [":strict"],
     source_version = "25",
     target_version = "25",
-)
-
-kt_kotlinc_options(
-    name = "jvm25_options",
-    jvm_target = "25",
 )
 
 # Use the same Kotlin runtime jar as the Maven dependencies.
