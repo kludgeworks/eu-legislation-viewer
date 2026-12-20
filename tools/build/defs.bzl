@@ -24,7 +24,7 @@ def xspec_test(name, specs, data = [], **kwargs):
             jvm_flags = ["-Dxspec.files=$(rootpath %s)" % spec],
             data = [spec] + data,
             runtime_deps = JUNIT5_DEPS + [
-                "//tools/build/src/main/java/dev/groknull/kludgeworks/build:xspec_runner",
+                "//tools/build:xspec_runner",
             ],
             **kwargs
         )
@@ -49,7 +49,7 @@ def xslt_quality_test(name, srcs, **kwargs):
         jvm_flags = ["-Dxslt-quality.files='%s'" % " ".join(["$(rootpaths %s)" % s for s in srcs])],
         data = srcs,
         runtime_deps = JUNIT5_DEPS + [
-            "//tools/build/src/main/java/dev/groknull/kludgeworks/build:xslt_quality_runner",
+            "//tools/build:xslt_quality_runner",
         ],
         **kwargs
     )
@@ -114,7 +114,7 @@ spring_boot_jar = rule(
         ),
         "main_class": attr.string(doc = "The @SpringBootApplication class.", mandatory = True),
         "_tool": attr.label(
-            default = "//tools/build/src/main/java/dev/groknull/kludgeworks/build:spring_boot_jar",
+            default = "//tools/build:spring_boot_jar",
             executable = True,
             cfg = "exec",
         ),
@@ -159,7 +159,7 @@ def sparql_terms_test(
         ],
         data = ontologies + srcs,
         runtime_deps = JUNIT5_DEPS + [
-            "//tools/build/src/main/java/dev/groknull/kludgeworks/build:sparql_terms_runner",
+            "//tools/build:sparql_terms_runner",
         ],
         **kwargs
     )

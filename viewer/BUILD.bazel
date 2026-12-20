@@ -219,8 +219,8 @@ genrule(
         JAVA + "content/Tagging.java",
     ],
     outs = [JAVA + "comparison/model/DifferVersion.java"],
-    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
-    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+    cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
+    tools = ["//tools/build:source_digest"],
 )
 
 # A change to the outline rules changes OutlinesVersion. Then the viewer outlines the kept texts
@@ -236,8 +236,8 @@ genrule(
         JAVA + "content/model/RunningText.java",
     ],
     outs = [JAVA + "content/model/OutlinesVersion.java"],
-    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
-    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+    cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
+    tools = ["//tools/build:source_digest"],
 )
 
 # A change to the renderer or its limits changes RecipeVersion. Then the viewer renders the cached
@@ -249,8 +249,8 @@ genrule(
         JAVA + "image/model/ImageLimits.java",
     ],
     outs = [JAVA + "image/model/RecipeVersion.java"],
-    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.image.model RecipeVersion $(SRCS)",
-    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+    cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.image.model RecipeVersion $(SRCS)",
+    tools = ["//tools/build:source_digest"],
 )
 
 # Boot's build info, with build.version from --embed_label when the build has --stamp. This is a
@@ -320,8 +320,8 @@ TEST_DEPS = [
     ":view-fixtures",
     ":viewer",
     ":views",
-    "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
-    "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+    "//tools/build:flyway",
+    "//tools/build:rules",
     "@maven//:com_ibm_icu_icu4j",
     "@maven//:com_networknt_json_schema_validator",
     "@maven//:com_tngtech_archunit_archunit",
@@ -575,7 +575,7 @@ java_junit5_test(
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+        "//tools/build:rules",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",

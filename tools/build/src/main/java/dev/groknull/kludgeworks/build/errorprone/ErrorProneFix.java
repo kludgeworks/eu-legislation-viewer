@@ -54,7 +54,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
       Apply the fixes that Error Prone suggests, in the working tree, then list the findings that
       are still open. It never commits.
 
-      It runs bazel run //tools/build/src/main/java/dev/groknull/kludgeworks/build/errorprone:fix.
+      It runs bazel run //tools/build:errorprone_fix.
       The errorprone aspect (tools/bzl/rules/errorprone.bzl) runs Error Prone apart from the
       compile: its findings, and for each check its patch, are cached outputs of the build. The
       tool applies each check's patch until a pass writes none, then google-java-format formats

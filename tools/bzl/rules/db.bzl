@@ -91,7 +91,7 @@ _SCHEMA_ATTRS = {
         cfg = "target",
     ),
     "_tool": attr.label(
-        default = "//tools/build/src/main/java/dev/groknull/kludgeworks/build:schema_database",
+        default = "//tools/build:schema_database",
         executable = True,
         cfg = "target",
     ),
@@ -125,7 +125,7 @@ expand_contract_test = rule(
             doc = "All module SQL migration files under one shared root directory.",
         ),
         "_tool": attr.label(
-            default = "//tools/build/src/main/java/dev/groknull/kludgeworks/build:expand_contract",
+            default = "//tools/build:expand_contract",
             executable = True,
             cfg = "target",
         ),

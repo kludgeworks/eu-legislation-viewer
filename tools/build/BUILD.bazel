@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "pmd_binary", "pmd_ruleset", "spotbugs_binary", "spotbugs_config")
-load("@rules_java//java:defs.bzl", "java_import", "java_library", "java_package_configuration", "java_plugin")
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite", "pmd_binary", "pmd_ruleset", "spotbugs_binary", "spotbugs_config")
+load("@rules_java//java:defs.bzl", "java_import", "java_package_configuration", "java_plugin")
 load("@rules_java//toolchains:default_java_toolchain.bzl", "DEFAULT_TOOLCHAIN_CONFIGURATION", "default_java_toolchain")
 load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
@@ -10,8 +10,7 @@ load("//tools/bzl/rules:errorprone_checks.bzl", "ERROR_PRONE_CHECKS")
 
 package(default_visibility = ["//visibility:public"])
 
-# Build tooling: the macros and rules in defs.bzl, the compiler plugins, and xslt-quality's
-# validator. The Java tools are in src/main/java, laid out as Maven lays out a Java project.
+# The only BUILD file of the build tools. Its globs read the Maven layout of src/main and src/test.
 
 exports_files([
     "defs.bzl",
@@ -43,7 +42,7 @@ pmd_binary(
     data = ["pmd.xml"],
     main_class = "dev.groknull.kludgeworks.build.PmdCli",
     runtime_deps = [
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:pmd_cli_lib",
+        ":pmd_cli_lib",
         "@pmd_maven//:net_sf_saxon_Saxon_HE",
         "@pmd_maven//:net_sourceforge_pmd_pmd_dist",
         "@pmd_maven//:org_slf4j_slf4j_simple",
@@ -64,9 +63,9 @@ cpd_test(
     name = "cpd",
     size = "small",
     targets = [
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:java_sources",
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/postgres",
+        ":java_sources",
+        ":flyway",
+        ":postgres",
         "//viewer:viewer",
     ],
 )
@@ -296,13 +295,13 @@ genrule(
         # the repository root, from its main schema: src/main/sch/xslt-quality.sch
         "sources=$$(dirname $(execpath @xslt_quality//:src/main/sch/xslt-quality.sch))/../../..",
         "out=$$(mktemp -d)",
-        "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:xslt_quality_build) $$out/xslt-quality $$sources $(execpath xslt-quality.conf.xml)",
+        "$(execpath :xslt_quality_build) $$out/xslt-quality $$sources $(execpath xslt-quality.conf.xml)",
         "cd $$out",
         "$$zipper c $$jar $$(find xslt-quality -type f | LC_ALL=C sort)",
         "rm -rf $$out",
     ]),
     tools = [
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:xslt_quality_build",
+        ":xslt_quality_build",
         "@bazel_tools//tools/zip:zipper",
     ],
 )
@@ -310,4 +309,344 @@ genrule(
 java_import(
     name = "xslt_quality_validator_jar",
     jars = [":xslt_quality_validator"],
+)
+
+MAIN = "src/main/java/dev/groknull/kludgeworks/build/"
+
+TEST = "src/test/java/dev/groknull/kludgeworks/build/"
+
+# The copy-paste check (:cpd) reads these sources.
+filegroup(
+    name = "java_sources",
+    srcs = glob([MAIN + "*.java"]),
+)
+
+# Each target of the package depends on this @NullMarked package-info, for NullAway.
+java_library(
+    name = "package_info",
+    srcs = [MAIN + "package-info.java"],
+    exports = ["@maven//:org_jspecify_jspecify"],
+    deps = ["@maven//:org_jspecify_jspecify"],
+)
+
+# The macro xspec_test runs XSpec suites as JUnit 5 tests with this runner.
+java_library(
+    name = "xspec_runner",
+    testonly = True,
+    srcs = [MAIN + "XSpecTests.java"],
+    runtime_deps = ["@maven//:io_xspec_xspec"],
+    deps = [
+        ":package_info",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
+# This library compiles a Schematron schema with SchXslt 2 and gives its findings.
+java_library(
+    name = "schematron",
+    srcs = [MAIN + "Schematron.java"],
+    runtime_deps = ["@maven//:name_dmaus_schxslt_schxslt2"],
+    deps = [
+        ":package_info",
+        "@maven//:net_sf_saxon_Saxon_HE",
+    ],
+)
+
+java_binary(
+    name = "xslt_quality_build",
+    srcs = [MAIN + "XsltQualityBuild.java"],
+    main_class = "dev.groknull.kludgeworks.build.XsltQualityBuild",
+    deps = [
+        ":package_info",
+        ":schematron",
+        "@maven//:net_sf_saxon_Saxon_HE",
+    ],
+)
+
+# The macro xslt_quality_test checks stylesheets with this runner.
+java_library(
+    name = "xslt_quality_runner",
+    testonly = True,
+    srcs = [
+        MAIN + "XsltQuality.java",
+        MAIN + "XsltQualityTests.java",
+    ],
+    runtime_deps = [":xslt_quality_validator_jar"],
+    deps = [
+        ":package_info",
+        ":schematron",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
+# The macro sparql_terms_test checks the terms of SPARQL queries against the ontologies.
+java_library(
+    name = "sparql_terms",
+    srcs = [MAIN + "SparqlTerms.java"],
+    deps = [":package_info"],
+)
+
+java_library(
+    name = "sparql_terms_runner",
+    testonly = True,
+    srcs = [MAIN + "SparqlTermsTests.java"],
+    deps = [
+        ":package_info",
+        ":sparql_terms",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
+# The SHA-256 of a set of sources is the version of their rules, for example //viewer:differ_version.
+java_binary(
+    name = "source_digest",
+    srcs = [MAIN + "SourceDigest.java"],
+    main_class = "dev.groknull.kludgeworks.build.SourceDigest",
+    deps = [":package_info"],
+)
+
+# The rule spring_boot_jar makes Spring Boot's executable jar from Bazel's jars with this tool.
+java_binary(
+    name = "spring_boot_jar",
+    srcs = [MAIN + "SpringBootJar.java"],
+    main_class = "dev.groknull.kludgeworks.build.SpringBootJar",
+    deps = [
+        ":package_info",
+        "@maven//:org_springframework_boot_spring_boot_loader_tools",
+    ],
+)
+
+# Flyway for pending migrations (NEXT_001__description.sql). The viewer's tests use it, but not the
+# viewer's jar.
+java_library(
+    name = "flyway",
+    srcs = glob([MAIN + "flyway/*.java"]),
+    visibility = ["//viewer:__subpackages__"],
+    deps = [
+        "@maven//:org_flywaydb_flyway_core",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+# Real Postgres binaries, without Docker. A test gets them from :postgresql in its data.
+java_library(
+    name = "postgres",
+    srcs = glob([MAIN + "postgres/*.java"]),
+    visibility = ["//visibility:private"],
+    deps = [
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_postgresql_postgresql",
+        "@rules_java//java/runfiles",
+    ],
+)
+
+# The macro jooq_tables runs jOOQ's code generator on a module's migrations with this tool.
+java_library(
+    name = "jooq_codegen_lib",
+    srcs = [
+        MAIN + "JooqCodegen.java",
+        MAIN + "SourceJar.java",
+    ],
+    deps = [
+        ":flyway",
+        ":package_info",
+        ":postgres",
+        "@maven//:org_flywaydb_flyway_core",
+        "@maven//:org_jooq_jooq_codegen",
+        "@maven//:org_jooq_jooq_meta",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+POSTGRES_RUNTIME = [
+    "@maven//:org_flywaydb_flyway_database_postgresql",
+    "@maven//:org_postgresql_postgresql",
+    "@maven//:org_slf4j_slf4j_simple",
+]
+
+# These flags show only warnings and errors, without jOOQ's logo and tips.
+java_binary(
+    name = "jooq_codegen",
+    jvm_flags = [
+        "-Dorg.jooq.no-logo=true",
+        "-Dorg.jooq.no-tips=true",
+        "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn",
+    ],
+    main_class = "dev.groknull.kludgeworks.build.JooqCodegen",
+    runtime_deps = POSTGRES_RUNTIME + [":jooq_codegen_lib"],
+)
+
+# This tool runs a command on Postgres with the schema of the viewer's migrations, for example tbls.
+java_binary(
+    name = "schema_database",
+    srcs = [MAIN + "SchemaDatabase.java"],
+    jvm_flags = ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"],
+    main_class = "dev.groknull.kludgeworks.build.SchemaDatabase",
+    runtime_deps = POSTGRES_RUNTIME,
+    deps = [
+        ":flyway",
+        ":package_info",
+        ":postgres",
+        "@maven//:org_flywaydb_flyway_core",
+    ],
+)
+
+# The pending migrations of a release must keep the schema that the running release uses.
+java_library(
+    name = "expand_contract_lib",
+    srcs = [MAIN + "ExpandContract.java"],
+    deps = [
+        ":flyway",
+        ":package_info",
+        ":postgres",
+        "@maven//:org_flywaydb_flyway_core",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+java_binary(
+    name = "expand_contract",
+    jvm_flags = ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"],
+    main_class = "dev.groknull.kludgeworks.build.ExpandContract",
+    runtime_deps = POSTGRES_RUNTIME + [":expand_contract_lib"],
+)
+
+# PMD 7.29 and later and CPD get the real paths of Bazel's symlinks from this library.
+java_library(
+    name = "pmd_cli_lib",
+    srcs = [MAIN + "PmdCli.java"],
+    deps = [
+        ":package_info",
+        "@pmd_maven//:net_sourceforge_pmd_pmd_cli",
+    ],
+)
+
+# The rules suites save their runs as Cucumber's messages, and the wiki writer makes pages from them.
+java_library(
+    name = "rules",
+    srcs = glob([MAIN + "rules/*.java"]),
+    visibility = ["//viewer:__subpackages__"],
+    deps = [
+        "@maven//:io_cucumber_cucumber_core",
+        "@maven//:io_cucumber_cucumber_plugin",
+        "@maven//:io_cucumber_gherkin",
+        "@maven//:io_cucumber_messages",
+        "@maven//:io_cucumber_messages_ndjson",
+        "@maven//:io_github_java_diff_utils_java_diff_utils",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_platform_junit_platform_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:tools_jackson_core_jackson_core",
+        "@maven//:tools_jackson_core_jackson_databind",
+    ],
+)
+
+java_binary(
+    name = "rules_wiki",
+    main_class = "dev.groknull.kludgeworks.build.rules.RulesWiki",
+    runtime_deps = [":rules"],
+)
+
+# Error Prone needs the internals of javac, as in JavaBuilder. The binaries get these flags from
+# this library.
+java_library(
+    name = "errorprone",
+    srcs = glob([MAIN + "errorprone/*.java"]),
+    add_exports = ["jdk.compiler/com.sun.tools.javac.%s" % p for p in [
+        "api",
+        "code",
+        "comp",
+        "file",
+        "main",
+        "model",
+        "parser",
+        "processing",
+        "tree",
+        "util",
+    ]],
+    add_opens = [
+        "jdk.compiler/com.sun.tools.javac.code",
+        "jdk.compiler/com.sun.tools.javac.comp",
+    ],
+    deps = [
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:tools_jackson_core_jackson_databind",
+    ],
+)
+
+# The action of the errorprone aspect (tools/bzl/rules/errorprone.bzl).
+java_binary(
+    name = "errorprone_action",
+    main_class = "dev.groknull.kludgeworks.build.errorprone.ErrorProneAction",
+    visibility = ["//tools/bzl/rules:__pkg__"],
+    runtime_deps = [":errorprone"],
+)
+
+# This tool applies the fixes of the checks that :strict makes errors, then lists the open findings.
+# Run it with --help for the options.
+java_binary(
+    name = "errorprone_fix",
+    jvm_flags = ["-Derrorprone.checks=" + ",".join(ERROR_PRONE_CHECKS)],
+    main_class = "dev.groknull.kludgeworks.build.errorprone.ErrorProneFix",
+    runtime_deps = [":errorprone"],
+)
+
+# PMD's classpath is not the classpath of the other tests, so this test is apart.
+java_junit5_test(
+    name = "PmdCliTest",
+    size = "small",
+    srcs = [TEST + "PmdCliTest.java"],
+    test_class = "dev.groknull.kludgeworks.build.PmdCliTest",
+    runtime_deps = [
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":package_info",
+        ":pmd_cli_lib",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
+# Medium, because most of these tests start Postgres.
+java_test_suite(
+    name = "tests",
+    size = "medium",
+    srcs = glob(
+        [TEST + "**/*.java"],
+        exclude = [TEST + "PmdCliTest.java"],
+    ),
+    data = [":postgresql"],
+    runner = "junit5",
+    test_overrides = {f: {"size": "small"} for f in glob([TEST + "rules/*Test.java"])},
+    test_suffixes = ["Test.java"],
+    runtime_deps = [
+        "@maven//:org_flywaydb_flyway_database_postgresql",
+        "@maven//:org_jooq_jooq",
+        "@maven//:org_jooq_jooq_codegen",
+        "@maven//:org_jooq_jooq_meta",
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+        "@maven//:org_postgresql_postgresql",
+    ],
+    deps = [
+        ":expand_contract_lib",
+        ":flyway",
+        ":jooq_codegen_lib",
+        ":postgres",
+        ":rules",
+        ":sparql_terms",
+        "@maven//:io_cucumber_gherkin",
+        "@maven//:io_cucumber_messages",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_flywaydb_flyway_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
 )

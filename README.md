@@ -63,7 +63,7 @@ mise run test         # every test
 
 `mise tasks` lists the rest; each has `--help`. Without mise installed, `./bin/mise install` downloads the pinned mise and runs it.
 
-Fixing Error Prone findings: the build reports them, and `mise run fix:errorprone [--check NAME]... [--refaster] [PATH]...` applies their fixes in the working tree and lists what is still open (`bazel run //tools/build/src/main/java/dev/groknull/kludgeworks/build/errorprone:fix`, with the errorprone aspect). `--list` lists the open findings and changes nothing, and `--format sarif` writes them as SARIF. The exit status is 0 when no finding is open, 1 when one is, and 2 for another failure: a compile error, or a finding of a check that is not selected.
+Fixing Error Prone findings: the build reports them, and `mise run fix:errorprone [--check NAME]... [--refaster] [PATH]...` applies their fixes in the working tree and lists what is still open (`bazel run //tools/build:errorprone_fix`, with the errorprone aspect). `--list` lists the open findings and changes nothing, and `--format sarif` writes them as SARIF. The exit status is 0 when no finding is open, 1 when one is, and 2 for another failure: a compile error, or a finding of a check that is not selected.
 
 ## Contributing
 

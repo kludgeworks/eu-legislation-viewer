@@ -88,7 +88,7 @@ errorprone = aspect(
         # selects the rules of Picnic.
         "fix": attr.string(default = ""),
         "_action": attr.label(
-            default = "//tools/build/src/main/java/dev/groknull/kludgeworks/build/errorprone:action",
+            default = "//tools/build:errorprone_action",
             executable = True,
             cfg = "exec",
         ),

@@ -99,7 +99,7 @@ TEST_RUNTIME_DEPS = [
 ]
 
 TEST_DEPS = [
-    "//tools/build/src/main/java/dev/groknull/kludgeworks/build:schematron",
+    "//tools/build:schematron",
     "@maven//:net_sf_saxon_Saxon_HE",
     "@maven//:org_assertj_assertj_core",
     "@maven//:org_jspecify_jspecify",
@@ -169,7 +169,7 @@ java_library(
     resources = [TEST + "META-INF/services/org.junit.platform.engine.TestEngine"],
     deps = [
         ":test-support",
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:schematron",
+        "//tools/build:schematron",
         "@maven//:net_sf_saxon_Saxon_HE",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
