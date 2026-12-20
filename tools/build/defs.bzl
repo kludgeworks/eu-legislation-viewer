@@ -10,7 +10,7 @@ def xspec_test(name, specs, data = [], **kwargs):
     """One cached JUnit 5 test per .xspec file (run by XSpecTests), plus a test_suite named `name`.
 
     Args:
-      name: the test_suite; each test is `name`_ and the spec's file name.
+      name: the test_suite. Each test is `name`_ and the spec's file name.
       specs: the .xspec files.
       data: what the specs read: the stylesheets, fixtures.
       **kwargs: passed to each java_junit5_test.
@@ -34,9 +34,9 @@ def xspec_test(name, specs, data = [], **kwargs):
 def xslt_quality_test(name, srcs, **kwargs):
     """Check stylesheets with xslt-quality: one JUnit 5 test with a dynamic test per stylesheet.
 
-    Every finding fails, whatever its level, except those of the rules
-    //tools/build:xslt-quality.conf.xml switches off. The validator is built once, by
-    //tools/build:xslt_quality_validator.
+    Every finding fails, whatever its level, except the findings of the rules that
+    //tools/build:xslt-quality.conf.xml stops. //tools/build:xslt_quality_validator builds the
+    validator one time.
 
     Args:
       name: the test.
@@ -102,7 +102,7 @@ spring_boot_jar = rule(
     doc = """A Spring Boot executable jar, <name>.jar: java -jar runs it.
 
     Not a java_binary's _deploy.jar: merging the jars keeps one META-INF/spring/*.imports of many,
-    so the app would start without most of its auto-configuration. This is the layout Spring Boot's
+    and then the app starts without most of its auto-configuration. This is the layout Spring Boot's
     Maven and Gradle plugins write, by their Repackager: app's own jar with the launcher, every
     other runtime jar nested in BOOT-INF/lib.
     """,
@@ -121,9 +121,8 @@ spring_boot_jar = rule(
     },
 )
 
-# The tdm: terms our queries use. tdm, Cellar's ontology of technical metadata (file names,
-# checksums), isn't published, so it can't be pinned as CDM is; these are declared in Cellar's
-# graph <http://publications.europa.eu/ontology/tdm> (checked 2026-10-30).
+# The tdm: terms of our queries. Cellar does not publish tdm, so these come from its graph
+# <http://publications.europa.eu/ontology/tdm> (checked 2026-10-30), not from a pinned file.
 TDM_TERMS = [
     "http://publications.europa.eu/ontology/tdm#fixity_message_digest",
     "http://publications.europa.eu/ontology/tdm#fixity_message_digest_algorithm",
@@ -140,7 +139,8 @@ def sparql_terms_test(
     """Check SPARQL queries against the ontologies that declare their terms: one test per query.
 
     A term in a namespace one of the ontologies covers (cdm:, cmr:, annotation:) fails when the
-    ontology doesn't declare it or deprecates it; other namespaces (owl:, xsd:) aren't checked.
+    ontology does not declare it or deprecates it. The test does not check other namespaces (owl:,
+    xsd:).
 
     Args:
       name: the test's name.
@@ -196,8 +196,8 @@ jooq_tables = macro(
 
     The migrations run on ephemeral Postgres (theseus-rs/postgresql-binaries via the postgresql
     toolchain), and jOOQ's generator reads the schema they make (JooqCodegen). The generated code
-    is jOOQ's, so it is left out of our checks. Each of its packages is in the infrastructure ring
-    of the sliced onion, so the architecture rules do check how it is used.
+    is jOOQ's, thus our checks omit it. Each of its packages is in the infrastructure ring of the
+    sliced onion, thus the architecture rules check how our code uses it.
     """,
     attrs = {
         "config": attr.label(

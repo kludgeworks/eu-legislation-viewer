@@ -179,7 +179,7 @@ java_library(
 )
 
 # The test of the converter on the full corpus of one language (mise run corpus:test). The heap is
-# fixed for the largest text (89 MB), and the JDK's XML limits are off because they stop its check.
+# for the largest text (89 MB), and the JDK's XML limits are 0 because they stop the check.
 java_junit5_test(
     name = "corpus",
     size = "enormous",

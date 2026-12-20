@@ -445,7 +445,7 @@ filegroup(
     srcs = glob(["src/test/resources/formex/**"]),
 )
 
-# Bazel keeps four cores for each of these tests. Tests that run together slow each other down.
+# Bazel keeps four cores for each of these tests. Tests that run together make each other slow.
 DOCKER = [
     "cpu:4",
     "requires-docker",

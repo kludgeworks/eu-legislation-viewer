@@ -15,8 +15,8 @@ bazel_dep(name = "rules_kotlin", version = "2.4.21")
 
 register_toolchains("//tools/build:kotlin_toolchain")
 
-# JavaScript: the viewer's scripts. Vitest tests them in happy-dom, and tsc checks their JSDoc
-# types. The npm packages come from viewer/package.json and viewer/pnpm-lock.yaml.
+# The viewer's scripts: Vitest tests them in happy-dom, and tsc checks their JSDoc types. The npm
+# packages come from viewer/package.json and viewer/pnpm-lock.yaml.
 bazel_dep(name = "rules_nodejs", version = "6.7.7")
 bazel_dep(name = "aspect_rules_js", version = "3.6.1")
 
@@ -33,8 +33,8 @@ npm.npm_translate_lock(
 )
 use_repo(npm, "npm")
 
-# bats_test: the task scripts' tests (tools/test/tasks), with its own bats; already in the graph
-# through rules_jvm_external and contrib_rules_jvm
+# bats_test: the task scripts' tests (tools/test/tasks), with its own bats. It is already in the
+# graph through rules_jvm_external and contrib_rules_jvm.
 bazel_dep(name = "bazel_lib", version = "3.9.0")
 
 # py_test: the tests of the dependency updater (tools/build), on a pinned Python: the updater reads
@@ -47,9 +47,8 @@ python.toolchain(
     python_version = "3.12",
 )
 
-# A C toolchain for Linux, as Bazel brings its own JDK: nothing here is C, but every java_test needs
-# one to analyse (the Windows launcher maker), so a Linux machine with no compiler would fail. macOS
-# keeps Xcode's.
+# A C toolchain for Linux: nothing here is C, but every java_test needs one to analyse (the Windows
+# launcher maker), and a Linux machine with no compiler fails. macOS keeps Xcode's.
 bazel_dep(name = "hermetic_cc_toolchain", version = "4.3.0")
 
 zig = use_extension("@hermetic_cc_toolchain//toolchain:ext.bzl", "toolchains")
@@ -70,9 +69,9 @@ maven.install(
         "name.dmaus.schxslt:schxslt2:1.11.4",
         # NullAway: JSpecify nullness checked at compile time, as an Error Prone plugin
         "com.uber.nullaway:nullaway:0.14.4",
-        # Picnic's Error Prone checks and its Refaster check, as a plugin: built on Error Prone 2.50.0, the
-        # one in rules_java's JavaBuilder; tools/build/upgrade_dependencies.py offers only a release built
-        # on that version or older. The two artifacts have one version and change together.
+        # Picnic's checks, built on Error Prone 2.50.0 of rules_java's JavaBuilder, and
+        # tools/build/upgrade_dependencies.py offers only a release built on that version or older.
+        # The two artifacts have one version and change together.
         "tech.picnic.error-prone-support:error-prone-contrib:0.30.0",
         "tech.picnic.error-prone-support:refaster-runner:0.30.0",
         # Spring: versions from the Spring Boot and Spring Modulith BOMs below
@@ -98,7 +97,8 @@ maven.install(
         "org.springframework.hateoas:spring-hateoas",
         # RestClient.Builder, configured by Boot (spring.http.clients.*)
         "org.springframework.boot:spring-boot-starter-restclient",
-        # Jakarta Bean Validation (Hibernate Validator), for @Validated configuration properties
+        # Jakarta Bean Validation (Hibernate Validator), for the configuration properties that the app
+        # checks at start
         "org.springframework.boot:spring-boot-starter-validation",
         "jakarta.validation:jakarta.validation-api",
         # the store: Postgres, its schema by Flyway, queried with jOOQ (its classes generated from the
@@ -129,8 +129,8 @@ maven.install(
         "org.springframework.boot:spring-boot-loader-tools:4.2.0",  # not in the BOM: keep it at Boot's version
         "org.springframework.modulith:spring-modulith-api",
         "tools.jackson.core:jackson-databind",
-        # jMolecules: the DDD building blocks and the sliced onion's rings, as annotations, and their ArchUnit
-        # rules (tests); versions from the jMolecules BOM below
+        # jMolecules: the DDD building blocks and the sliced onion's rings, as annotations, and their
+        # ArchUnit rules (tests). The versions come from the jMolecules BOM below.
         "org.jmolecules:jmolecules-ddd",
         "org.jmolecules:jmolecules-onion-architecture",
         "org.jmolecules:jmolecules-events",
@@ -167,9 +167,8 @@ maven.install(
         "org.junit.jupiter:junit-jupiter-engine",
         "org.junit.platform:junit-platform-launcher",
         "org.junit.platform:junit-platform-reporting",
-        # the business rules as Gherkin features, run by Cucumber on the JUnit Platform (a suite per
-        # module), and read back for the wiki: the features (gherkin) and the run (messages);
-        # versions from the Cucumber BOM below
+        # Cucumber runs the business rules on the JUnit Platform, and the wiki reads the features
+        # (gherkin) and the run (messages). The versions come from the Cucumber BOM below.
         "io.cucumber:cucumber-java",
         "io.cucumber:cucumber-junit-platform-engine",
         "io.cucumber:cucumber-picocontainer",  # one instance of each step class a scenario, with shared state by constructor
@@ -195,7 +194,7 @@ maven.install(
         # waiting on work done in the background (the ingest workers)
         "org.awaitility:awaitility",
         "org.springframework.modulith:spring-modulith-core",
-        # the modules' documentation, from the same model the boundaries are verified on (mise run modules)
+        # the modules' documentation, from the model that the boundary tests use (mise run modules)
         "org.springframework.modulith:spring-modulith-docs",
         # the app's containers, for the tests and for running the app locally (TestViewerApplication):
         # Postgres, and Grafana's OpenTelemetry stack (LGTM) to see the traces locally
@@ -218,7 +217,7 @@ maven.install(
         "io.cucumber:cucumber-bom:8.1.0",
     ],
     known_contributing_modules = ["protobuf"],
-    # the resolved versions and their SHA-256s; after changing the artifacts: mise run pin
+    # the resolved versions and their SHA-256s: after a change to the artifacts, run mise run pin
     lock_file = "//tools/build:maven_install.json",
     repositories = [
         "https://repo1.maven.org/maven2",
@@ -260,7 +259,7 @@ linter.configure(
 use_repo(linter, "apple_linters")
 
 # xslt-quality: Schematron rules for XSLT (github.com/mricaud/xslt-quality, Apache-2.0). It has no
-# releases; this is master as of 2024-11-13. The patch makes its schema work with SchXslt 2.
+# releases, thus this is master as of 2024-11-13, with a patch for SchXslt 2.
 http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
 http_archive(
@@ -283,12 +282,9 @@ http_archive(
     urls = ["https://codeload.github.com/kludgeworks/spring-compose-html/tar.gz/395ed0adf57ceb9539af771860bc84020518132b"],
 )
 
-# CDM, the ontology behind Cellar's RDF (Publications Office, CC BY 4.0): what every cdm:, cmr: and
-# annotation: term our SPARQL queries use means, and the list sparql_terms_test checks them against.
-# 4.17.0 is the latest published release; Cellar's endpoint already runs 5.0.0, which isn't
-# published yet (it adds terms and removes none): move up when it is. One zip, from Cellar,
-# which holds it. The EU Vocabularies download hands out the same zip, but now and then answers
-# 404 to CI, so it is only the fallback.
+# CDM, the ontology of Cellar's RDF (Publications Office, CC BY 4.0), which sparql_terms_test
+# checks our SPARQL terms against. Cellar already runs 5.0.0, not published yet: change to it when
+# it is, and keep the EU Vocabularies zip as the fallback, because it sometimes gives 404 to CI.
 http_archive(
     name = "cdm",
     build_file = "//tools/build:cdm.BUILD",

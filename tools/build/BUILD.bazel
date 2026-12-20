@@ -103,8 +103,8 @@ spotbugs_config(
     spotbugs_binary = ":spotbugs_cli",
 )
 
-# NullAway, an Error Prone check, for every Java target (see .bazelrc): it checks the @NullMarked
-# packages, so generated and third-party code is left alone
+# NullAway, an Error Prone check, for every Java target (see .bazelrc). It checks only the
+# @NullMarked packages, thus it does not touch generated and third-party code.
 java_plugin(
     name = "nullaway",
     deps = ["@maven//:com_uber_nullaway_nullaway"],
@@ -121,8 +121,8 @@ java_plugin(
     ],
 )
 
-# RecordBuilder: builders and withers for the records annotated @RecordBuilder, generated as they
-# are compiled. A target that uses it depends on this, for the annotations and the processor.
+# RecordBuilder makes builders and withers for the records annotated @RecordBuilder when javac
+# compiles them. A target that uses it depends on this, for the annotations and the processor.
 java_library(
     name = "record_builder",
     exported_plugins = [":record_builder_processor"],
@@ -136,12 +136,7 @@ java_plugin(
     deps = ["@maven//:io_soabase_record_builder_record_builder_processor"],
 )
 
-# Picnic's checks that hold in our code, errors there: SLF4J's placeholders and loggers, idioms
-# (DirectReturn, OptionalOrElseGet …), AssertJ and JUnit, and Spring MVC's and Jackson's, which
-# hold trivially until the first controller. Not StaticImport: its list is the reverse of ours
-# (classes named, as StandardCharsets.UTF_8, but for the test DSLs); NonStaticImport is ours. Not
-# JUnitClassModifiers (final test classes), nor the lexicographical orders: a sealed interface's
-# permits and annotations follow the domain.
+# Picnic's checks that hold in our code. The strict configuration makes them errors.
 PICNIC_CHECKS = [
     "AmbiguousJsonCreator",
     "AssertJNullnessAssertion",
@@ -187,6 +182,8 @@ PICNIC_CHECKS = [
     "TimeZoneUsage",
 ]
 
+# Picnic's checks that our code does not obey. StaticImport has the reverse of our list
+# (NonStaticImport is ours), and our order of test classes and permits is the order of the domain.
 PICNIC_OFF = [
     "JUnitClassModifiers",
     "LexicographicalAnnotationAttributeListing",
@@ -196,8 +193,8 @@ PICNIC_OFF = [
 ]
 
 # The Java toolchain (see .bazelrc): rules_java's default for Java 25, stricter on our own packages.
-# Third-party code (rules_java's runfiles among it) is left alone: doclint can't resolve its links,
-# and its warnings aren't ours to fix.
+# Third-party code keeps the defaults, because doclint cannot resolve its links and its warnings
+# are not ours to fix.
 default_java_toolchain(
     name = "java_toolchain",
     configuration = DEFAULT_TOOLCHAIN_CONFIGURATION,
@@ -226,30 +223,16 @@ kt_jvm_library(
     ],
 )
 
-# Our packages, stricter than Error Prone's defaults as Bazel runs them, its errors alone: Picnic's
-# checks above, Error Prone's Javadoc checks, ERROR_PRONE_CHECKS (errorprone_checks.bzl), and three
-# more of Error Prone's own, are errors too.
-# RequireExplicitNullMarking: no class slips past NullAway unmarked;
-# ReturnMissingNullable (off in rules_java's defaults): a return of null says @Nullable;
-# SameNameButDifferent: one simple name means one type in a file.
-# Error Prone's Javadoc checks replace doclint: InvalidLink checks {@link} targets, InvalidParam
-# checks parameter names, InvalidThrows checks exceptions, EmptyBlockTag flags empty tags, etc.
-# A javac warning fails the build (-Werror).
-# Refaster: Picnic's Refaster rules are errors in our packages, less the rules that
-# Refaster:NamePattern leaves out. The pattern selects the rules by name. It leaves out:
-# the Immutable*, Multimap and Preconditions rules, StreamRules.StreamsStream,
-# StringRules.StringsIsNullOrEmpty and ComparatorRules.ComparatorsMax and ComparatorsMin: they add Guava;
-# AssertJThrowingCallableRules: they drop the typed exception of assertThatExceptionOfType;
-# AssertJIntegerRules and AssertJLongRules: isZero() and isOne() stay;
-# JUnitToAssertJRules: they add AssertJ to targets that do not depend on it;
-# OptionalRules.RefasterEmitCommentBeforeOptionalOfFilter: it writes a comment into the code;
-# StringRules.StringValueOfWithObject: Picnic's IdentityConversion rejects its result.
-# The pattern has no backslash and no dollar sign: Bazel removes backslashes from a javacopt.
+# Our packages: stricter than Error Prone's defaults as Bazel runs them, and a javac warning fails
+# the build.
 java_package_configuration(
     name = "strict",
     javacopts = [
         "-Werror",
+        # Error Prone's Javadoc checks below replace doclint.
         "-Xdoclint:none",
+        # Each class has a mark for NullAway, a return of null has @Nullable, and one simple name
+        # is one type in a file.
         "-Xep:RequireExplicitNullMarking:ERROR",
         "-Xep:ReturnMissingNullable:ERROR",
         "-Xep:SameNameButDifferent:ERROR",
@@ -265,6 +248,9 @@ java_package_configuration(
         "-Xep:UnescapedEntity:ERROR",
     ] + ["-Xep:%s:ERROR" % check for check in PICNIC_CHECKS] + ["-Xep:%s:ERROR" % check for check in ERROR_PRONE_CHECKS] + ["-Xep:%s:OFF" % check for check in PICNIC_OFF] + [
         "-Xep:Refaster:ERROR",
+        # The pattern omits the rules that add Guava or AssertJ, drop a typed exception, replace
+        # isZero(), write a comment or give code that IdentityConversion refuses. It has no
+        # backslash, because Bazel removes backslashes from a javacopt.
         "-XepOpt:Refaster:NamePattern=(?!(?:Immutable[A-Za-z]*|Multimap|Preconditions|AssertJThrowingCallable|AssertJInteger|AssertJLong|JUnitToAssertJ)Rules[^A-Za-z]|StreamRules[^A-Za-z]StreamsStream|StringRules[^A-Za-z]StringsIsNullOrEmpty|ComparatorRules[^A-Za-z]Comparators(?:Max|Min)|StringRules[^A-Za-z]StringValueOfWithObject|OptionalRules[^A-Za-z]RefasterEmitCommentBeforeOptionalOfFilter).*",
     ],
     packages = [":ours"],
@@ -280,7 +266,7 @@ package_group(
 )
 
 # xslt-quality's validator, built once: the way its pom builds it, then transpiled with SchXslt 2,
-# with the rules xslt-quality.conf.xml rejects switched off. A jar, so it is on the test classpath.
+# without the rules that xslt-quality.conf.xml rejects. A jar, so it is on the test classpath.
 genrule(
     name = "xslt_quality_validator",
     srcs = [

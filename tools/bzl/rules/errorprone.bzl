@@ -10,7 +10,7 @@ Error Prone as a javac plugin, over the target's sources, with its classpath, it
 --plugin and exported plugins among them) and its javacopts. The classpath holds the header jars
 of the deps, so the target's own compile need not succeed. The findings action has the options of
 the build. The patch action runs only the checks in `fix`, because Error Prone's patch mode runs
-only those; its patch has paths from the workspace root (git apply -p0), and its findings
+only those. Its patch has paths from the workspace root (git apply -p0), and its findings
 (<name>.errorprone-fix.tsv) are in the same output group.
 """
 
@@ -77,7 +77,7 @@ def _errorprone_impl(target, ctx):
         run(fix_diagnostics, patch)
 
         # The group also has the findings of the checks in `fix`, also of the checks that the build
-        # has off.
+        # does not run.
         groups["errorprone_patch"] = depset([patch, fix_diagnostics])
     return [OutputGroupInfo(**groups)]
 
