@@ -46,6 +46,47 @@ public record ErrorProneFix(Path root, List<String> paths) {
   private static final List<String> DEFAULT_CHECKS =
       COMMA.splitAsStream(System.getProperty("errorprone.checks", "")).toList();
 
+  private static final String HELP =
+      """
+      Usage: mise run fix:errorprone [--check NAME]... [--refaster] [--list]
+                                     [--format text|sarif] [--output FILE] [PATH]...
+
+      Apply the fixes that Error Prone suggests, in the working tree, then list the findings that
+      are still open. It never commits.
+
+      It runs bazel run //tools/build/src/main/java/dev/groknull/kludgeworks/build/errorprone:fix.
+      The errorprone aspect (tools/bzl/rules/errorprone.bzl) runs Error Prone apart from the
+      compile: its findings, and for each check its patch, are cached outputs of the build. The
+      tool applies each check's patch until a pass writes none, then google-java-format formats
+      the changed files, and the tool prints their names.
+
+      The exit status is 1 while a finding is open, 0 when none is, 2 for another failure (a
+      compile error, a finding of a check that is not selected, or Bazel failed), and 130 when
+      stopped with Ctrl-C.
+
+      Flags:
+        --check NAME      Apply the fixes of this Error Prone check. Without --check and
+                          --refaster: each check in ERROR_PRONE_CHECKS of
+                          tools/bzl/rules/errorprone_checks.bzl
+        --refaster        Apply Picnic's Refaster rules that the NamePattern of the strict
+                          package configuration selects
+        --list            Only list the open findings: change no file
+        --format FORMAT   text (default): file:line, check and message, then the counts by check
+                          (by rule collection for Refaster); sarif: SARIF 2.1.0
+        --output FILE     Write the findings to this file, not to the standard output
+        -h, --help        Print this help
+        PATH...           Only the findings in files under these paths, from the repository
+                          root (default: the whole repository)
+
+      Examples:
+        See the open Refaster findings:
+          mise run fix:errorprone --list --refaster
+        Fix one check in one place:
+          mise run fix:errorprone --check MissingBraces viewer/src/main/java
+        Write the findings as SARIF:
+          mise run fix:errorprone --list --refaster --format sarif --output errorprone.sarif
+      """;
+
   /** One finding: the check (for Refaster, the rule's name), file, line, column and message. */
   record Finding(String check, String file, long line, long column, String message) {}
 
@@ -58,6 +99,10 @@ public record ErrorProneFix(Path root, List<String> paths) {
   }
 
   private static void fix(List<String> argv) throws IOException, InterruptedException {
+    if (argv.contains("--help") || argv.contains("-h")) {
+      System.out.print(HELP);
+      System.exit(0);
+    }
     String workspace = System.getenv("BUILD_WORKSPACE_DIRECTORY");
     if (workspace == null) {
       throw fail("run with bazel run");
