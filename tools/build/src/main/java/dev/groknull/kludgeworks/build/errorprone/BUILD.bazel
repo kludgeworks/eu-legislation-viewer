@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_library")
+
+# The errorprone aspect's action (//tools/bzl/rules:errorprone.bzl)
+java_binary(
+    name = "action",
+    main_class = "dev.groknull.kludgeworks.build.errorprone.ErrorProneAction",
+    visibility = ["//tools/bzl/rules:__pkg__"],
+    runtime_deps = [":errorprone"],
+)
+
+# Error Prone needs javac's internals, as JavaBuilder's jvm_opts open them; the action reads a
+# diagnostic's lint category. The java_binary gets the flags from here.
+java_library(
+    name = "errorprone",
+    srcs = [
+        "ErrorProneAction.java",
+        "package-info.java",
+    ],
+    add_exports = ["jdk.compiler/com.sun.tools.javac.%s" % p for p in [
+        "api",
+        "code",
+        "comp",
+        "file",
+        "main",
+        "model",
+        "parser",
+        "processing",
+        "tree",
+        "util",
+    ]],
+    add_opens = [
+        "jdk.compiler/com.sun.tools.javac.code",
+        "jdk.compiler/com.sun.tools.javac.comp",
+    ],
+    visibility = ["//:__subpackages__"],
+    deps = ["@maven//:org_jspecify_jspecify"],
+)
