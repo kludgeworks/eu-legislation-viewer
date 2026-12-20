@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_library")
+load("//tools/bzl/rules:errorprone_checks.bzl", "ERROR_PRONE_CHECKS")
 
 # The errorprone aspect's action (//tools/bzl/rules:errorprone.bzl)
 java_binary(
@@ -9,12 +10,23 @@ java_binary(
     runtime_deps = [":errorprone"],
 )
 
+# bazel run :fix -- [--check NAME]... [--refaster] [--list] [--format text|sarif] [--output FILE]
+# [PATH]...: apply the fixes of Error Prone's checks in the workspace, then list what is open. The
+# default checks are those that the strict package configuration makes errors.
+java_binary(
+    name = "fix",
+    jvm_flags = ["-Derrorprone.checks=" + ",".join(ERROR_PRONE_CHECKS)],
+    main_class = "dev.groknull.kludgeworks.build.errorprone.ErrorProneFix",
+    runtime_deps = [":errorprone"],
+)
+
 # Error Prone needs javac's internals, as JavaBuilder's jvm_opts open them; the action reads a
-# diagnostic's lint category. The java_binary gets the flags from here.
+# diagnostic's lint category. The java_binaries get the flags from here.
 java_library(
     name = "errorprone",
     srcs = [
         "ErrorProneAction.java",
+        "ErrorProneFix.java",
         "package-info.java",
     ],
     add_exports = ["jdk.compiler/com.sun.tools.javac.%s" % p for p in [
@@ -34,5 +46,8 @@ java_library(
         "jdk.compiler/com.sun.tools.javac.comp",
     ],
     visibility = ["//:__subpackages__"],
-    deps = ["@maven//:org_jspecify_jspecify"],
+    deps = [
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:tools_jackson_core_jackson_databind",
+    ],
 )
