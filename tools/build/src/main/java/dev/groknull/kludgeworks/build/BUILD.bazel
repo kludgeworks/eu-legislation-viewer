@@ -89,8 +89,8 @@ java_library(
 )
 
 # a Java class that gives the SHA-256 of a package's sources, as the version of its rules: the
-# differ's version, in //viewer/.../comparison:differ_version, and the outline rules' version, in
-# //viewer/.../content:outlines_version
+# differ's version, in //viewer:differ_version, and the outline rules' version, in
+# //viewer:outlines_version
 java_binary(
     name = "source_digest",
     srcs = ["SourceDigest.java"],
@@ -145,7 +145,7 @@ java_binary(
 )
 
 # a command run on Postgres without Docker with the app's schema, from its migrations: tbls's lint and
-# documentation (//viewer/src/test/db:schema and :diagram, mise run db:diagram)
+# documentation (//viewer:db_schema and :db_diagram, mise run db:diagram)
 java_binary(
     name = "schema_database",
     srcs = ["SchemaDatabase.java"],
@@ -165,7 +165,7 @@ java_binary(
 )
 
 # the check that a release's pending migrations keep the schema the running release uses, with
-# what it runs on: Postgres without Docker, and Flyway's support for it (//viewer/src/test/db:expand_contract)
+# what it runs on: Postgres without Docker, and Flyway's support for it (//viewer:db_expand_contract)
 java_library(
     name = "expand_contract_lib",
     srcs = ["ExpandContract.java"],

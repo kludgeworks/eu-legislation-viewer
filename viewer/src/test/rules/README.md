@@ -3,7 +3,7 @@
 # How to write a business rule
 
 `docs/design.md` says what a business rule is. This page says how to write one, and how the method
-that applies it looks. The header of `BUILD.bazel` in this folder gives the form of a feature file.
+that applies it looks, and the form of a feature file.
 
 ## The tests of a sentence
 
@@ -42,6 +42,29 @@ fails a test is not in the rule.
 
 A rule is in the feature of the module that makes the decision. A module that only uses the result
 does not state the rule again.
+
+## The feature file
+
+- One feature holds one area of rules, in the folder of the module whose domain applies them.
+  Each module's rules suite runs its own features with Cucumber. The writer of the wiki reads the
+  run.
+- A Rule holds its name in kebab case, its title and its text, for example
+  `Rule: tags-of-an-occurrence · The tags of an occurrence`. The name is unique in its feature,
+  and `@BusinessRule` names it.
+- The tag `@revision-<n>` on the Rule gives its revision when its meaning changes. A Rule without
+  the tag has revision 1.
+- A Rule has an example for each of its clauses, on real texts. Steps name places and acts as the
+  pages do.
+- The words are ASD-STE100 Simplified Technical English, and the Vale step of hk checks them. The
+  conditions of a rule, or the steps of a procedure, are a list with items that start with "-".
+  The mark "*" is a step keyword.
+- The words of a step change with its Cucumber expression, in the same change.
+- A Background in a Rule gives the step that all its examples start from. "But" starts a negative
+  step after a positive step. A quote longer than a line is a doc string (`"""`).
+- The tag `@known-bug` marks an example that states what the domain must do, which a filed bug
+  makes fail today. Give it with the number of the issue, `@ISS-<n>`. Each module's rules run
+  does not run these examples. Its known-bugs run checks that each example still fails.
+- When a known bug passes, its known-bugs run fails. Then remove the tag and close the issue.
 
 ## The method
 
