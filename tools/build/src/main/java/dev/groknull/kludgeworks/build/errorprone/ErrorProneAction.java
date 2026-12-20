@@ -159,7 +159,7 @@ public final class ErrorProneAction {
   /** One line for each diagnostic: kind, check, file, line, column and message, then RESULT. */
   private String diagnostics(
       List<Diagnostic<? extends JavaFileObject>> all, String out, boolean ok) {
-    StringBuilder lines = new StringBuilder();
+    StringBuilder lines = new StringBuilder(256 * (all.size() + 2));
     boolean failed = !ok;
     for (Diagnostic<? extends JavaFileObject> d : all) {
       boolean error = werror(d);
@@ -176,7 +176,11 @@ public final class ErrorProneAction {
     if (!out.isBlank()) {
       lines.append("NOTE\tjavac\t\t0\t0\t").append(escape(out.strip())).append('\n');
     }
-    return lines.append("RESULT\t" + (failed ? "failed" : "ok") + "\t\t0\t0\t\n").toString();
+    return lines
+        .append("RESULT\t")
+        .append(failed ? "failed" : "ok")
+        .append("\t\t0\t0\t\n")
+        .toString();
   }
 
   /**

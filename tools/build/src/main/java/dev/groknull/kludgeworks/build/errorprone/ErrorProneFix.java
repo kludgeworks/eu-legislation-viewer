@@ -90,18 +90,38 @@ public record ErrorProneFix(Path root, List<String> paths) {
   /** One finding: the check (for Refaster, the rule's name), file, line, column and message. */
   record Finding(String check, String file, long line, long column, String message) {}
 
-  public static void main(String[] args) {
-    try {
-      fix(List.of(args));
-    } catch (IOException | InterruptedException | RuntimeException e) {
-      throw fail(e.toString());
+  /** The end of the run before its report, with the exit status and the reason. */
+  static final class Exit extends RuntimeException {
+    final int status;
+    final String reason;
+
+    Exit(int status, String reason) {
+      super(reason);
+      this.status = status;
+      this.reason = reason;
     }
   }
 
-  private static void fix(List<String> argv) throws IOException, InterruptedException {
+  public static void main(String[] args) {
+    int status;
+    try {
+      status = fix(List.of(args));
+    } catch (Exit e) {
+      if (!e.reason.isEmpty()) {
+        System.err.println("fix: " + e.reason);
+      }
+      status = e.status;
+    } catch (IOException | InterruptedException | RuntimeException e) {
+      System.err.println("fix: " + e);
+      status = 2;
+    }
+    System.exit(status);
+  }
+
+  private static int fix(List<String> argv) throws IOException, InterruptedException {
     if (argv.contains("--help") || argv.contains("-h")) {
       System.out.print(HELP);
-      System.exit(0);
+      return 0;
     }
     String workspace = System.getenv("BUILD_WORKSPACE_DIRECTORY");
     if (workspace == null) {
@@ -148,7 +168,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
     } else {
       Files.writeString(fix.root.resolve(output), report, StandardCharsets.UTF_8);
     }
-    System.exit(open.isEmpty() ? 0 : 1);
+    return open.isEmpty() ? 0 : 1;
   }
 
   private static String value(List<String> argv, int i) {
@@ -159,10 +179,8 @@ public record ErrorProneFix(Path root, List<String> paths) {
   }
 
   /** A failure that is not a finding: the exit status is 2. */
-  private static AssertionError fail(String message) {
-    System.err.println("fix: " + message);
-    System.exit(2);
-    return new AssertionError(message);
+  private static Exit fail(String message) {
+    return new Exit(2, message);
   }
 
   /** The Java targets: of a file, those that have it; of a folder, those below it. */
@@ -369,7 +387,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
     }
     int status = process.start().waitFor();
     if (status == 8 && "bazel".equals(cmd.getFirst())) {
-      System.exit(130);
+      throw new Exit(130, "");
     }
     return status;
   }
