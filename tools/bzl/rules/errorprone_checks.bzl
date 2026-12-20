@@ -2,8 +2,9 @@
 """The Error Prone checks of our own that the strict package configuration makes errors.
 
 Bazel's JavaBuilder runs only the default errors of Error Prone. Thus a check with the default
-severity WARNING, or a check that is off by default, must have its name in ERROR_PRONE_CHECKS. A
-warning does not stop the build, because -Werror does not count the warnings of Error Prone.
+severity WARNING, or a check that is off by default, reports only when the strict package
+configuration (tools/build/BUILD.bazel) names it from ERROR_PRONE_CHECKS. A warning does not stop
+the build, because -Werror does not count the warnings of Error Prone.
 UngroupedOverloads is on, so that the overloads of one name stay together.
 
 These checks stay off:

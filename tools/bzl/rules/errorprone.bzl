@@ -10,7 +10,8 @@ Error Prone as a javac plugin, over the target's sources, with its classpath, it
 --plugin and exported plugins among them) and its javacopts. The classpath holds the header jars
 of the deps, so the target's own compile need not succeed. The findings action has the options of
 the build. The patch action runs only the checks in `fix`, because Error Prone's patch mode runs
-only those; its patch has paths from the workspace root (git apply -p0).
+only those; its patch has paths from the workspace root (git apply -p0), and its findings
+(<name>.errorprone-fix.tsv) are in the same output group.
 """
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
@@ -29,7 +30,9 @@ def _errorprone_impl(target, ctx):
     if JavaInfo not in target or ctx.rule.kind not in ("java_library", "java_binary", "java_test"):
         return []
     toolchain = ctx.toolchains[_JAVA_TOOLCHAIN].java
-    srcs = [f for f in getattr(ctx.rule.files, "srcs", []) if f.extension == "java" and f.is_source]
+
+    # generated sources too (OutlinesVersion.java): the build compiles and checks them
+    srcs = [f for f in getattr(ctx.rule.files, "srcs", []) if f.extension == "java"]
     info = target[JavaInfo]
     if not srcs or not info.compilation_info or not _strict(toolchain, target.label):
         return []
@@ -70,8 +73,11 @@ def _errorprone_impl(target, ctx):
     groups = {"errorprone_diagnostics": depset([diagnostics])}
     if ctx.attr.fix:
         patch = ctx.actions.declare_file(target.label.name + ".errorprone.patch")
-        run(ctx.actions.declare_file(target.label.name + ".errorprone-fix.tsv"), patch)
-        groups["errorprone_patch"] = depset([patch])
+        fix_diagnostics = ctx.actions.declare_file(target.label.name + ".errorprone-fix.tsv")
+        run(fix_diagnostics, patch)
+
+        # the patch action's findings: those of the checks in `fix`, also of a check the build has off
+        groups["errorprone_patch"] = depset([patch, fix_diagnostics])
     return [OutputGroupInfo(**groups)]
 
 errorprone = aspect(
