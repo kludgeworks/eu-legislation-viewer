@@ -36,3 +36,9 @@ build --javacopt=-XepOpt:NullAway:TreatGeneratedAsUnannotated=true
 build --javacopt=-XepOpt:NullAway:HandleTestAssertionLibraries=true
 build --javacopt=-XepOpt:NullAway:ExcludedFieldAnnotations=org.junit.jupiter.params.Parameter
 build --javacopt=-XepOpt:NullAway:CustomInitializerAnnotations=org.junit.jupiter.params.BeforeParameterizedClassInvocation
+
+# Error Prone's findings apart from the compile, cached, and only them (not the jars): bazel build
+# --config=errorprone //... writes <target>.errorprone.tsv for each Java target of the strict
+# configuration (tools/bzl/rules/errorprone.bzl)
+build:errorprone --aspects=//tools/bzl/rules:errorprone.bzl%errorprone
+build:errorprone --output_groups=errorprone_diagnostics

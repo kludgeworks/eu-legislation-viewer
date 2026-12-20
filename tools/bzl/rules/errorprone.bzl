@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: MIT
+"""Error Prone as an aspect: its findings and its fixes as outputs, apart from the compile.
+
+bazel build --config=errorprone //...  (the findings: <name>.errorprone.tsv)
+bazel build --config=errorprone --output_groups=+errorprone_patch \
+  --aspects_parameters=fix=MissingBraces //libs/...  (the fixes: <name>.errorprone.patch)
+
+For each Java target that the strict package configuration covers, an action runs javac with
+Error Prone as a javac plugin, over the target's sources, with its classpath, its processors (the
+--plugin and exported plugins among them) and its javacopts. The classpath holds the header jars
+of the deps, so the target's own compile need not succeed. The findings action has the options of
+the build. The patch action runs only the checks in `fix`, because Error Prone's patch mode runs
+only those; its patch has paths from the workspace root (git apply -p0).
+"""
+
+load("@rules_java//java/common:java_info.bzl", "JavaInfo")
+
+_JAVA_TOOLCHAIN = "@bazel_tools//tools/jdk:toolchain_type"
+
+# rules_java has no public API for these: the scope of a package configuration, and the
+# JavaBuilder jar, which holds the Error Prone of the build
+def _strict(toolchain, label):
+    for config in toolchain._package_configuration:
+        if config.matches(config.package_specs, label):
+            return True
+    return False
+
+def _errorprone_impl(target, ctx):
+    if JavaInfo not in target or ctx.rule.kind not in ("java_library", "java_binary", "java_test"):
+        return []
+    toolchain = ctx.toolchains[_JAVA_TOOLCHAIN].java
+    srcs = [f for f in getattr(ctx.rule.files, "srcs", []) if f.extension == "java" and f.is_source]
+    info = target[JavaInfo]
+    if not srcs or not info.compilation_info or not _strict(toolchain, target.label):
+        return []
+    compilation = info.compilation_info
+    processing = info.annotation_processing
+    error_prone = toolchain._javabuilder.tool.executable
+
+    # the javacopts as the Javac action gets them: toolchain, --javacopt, package configuration
+    javacopts = [t for opt in reversed(compilation.javac_options.to_list()) for t in ctx.tokenize(opt)]
+    processorpath = depset([error_prone], transitive = [processing.processor_classpath] if processing else [])
+    processors = processing.processor_classnames if processing else []
+
+    def run(diagnostics, patch = None):
+        args = ctx.actions.args()
+        args.use_param_file("@%s", use_always = True)
+        args.set_param_file_format("multiline")
+        args.add("--diagnostics", diagnostics)
+        if patch:
+            args.add("--patch", patch)
+            args.add("--patch-checks", ctx.attr.fix)
+        args.add_all(compilation.compilation_classpath, before_each = "--cp")
+        args.add_all(processorpath, before_each = "--pp")
+        args.add_all(processors, before_each = "--processor")
+        args.add_all(javacopts, before_each = "--javacopt")
+        args.add_all(srcs, before_each = "--src")
+        ctx.actions.run(
+            executable = ctx.executable._action,
+            arguments = [args],
+            inputs = depset(srcs, transitive = [compilation.compilation_classpath, processorpath]),
+            outputs = [diagnostics] + ([patch] if patch else []),
+            mnemonic = "ErrorProneFix" if patch else "ErrorProne",
+            progress_message = "Error Prone's fixes for %{label}" if patch else "Error Prone on %{label}",
+        )
+
+    # the findings action does not depend on `fix`: a new `fix` reruns only the patch action
+    diagnostics = ctx.actions.declare_file(target.label.name + ".errorprone.tsv")
+    run(diagnostics)
+    groups = {"errorprone_diagnostics": depset([diagnostics])}
+    if ctx.attr.fix:
+        patch = ctx.actions.declare_file(target.label.name + ".errorprone.patch")
+        run(ctx.actions.declare_file(target.label.name + ".errorprone-fix.tsv"), patch)
+        groups["errorprone_patch"] = depset([patch])
+    return [OutputGroupInfo(**groups)]
+
+errorprone = aspect(
+    implementation = _errorprone_impl,
+    attrs = {
+        # the checks whose fixes go into the patch, comma-separated; Refaster for Picnic's rules
+        "fix": attr.string(default = ""),
+        "_action": attr.label(
+            default = "//tools/build/src/main/java/dev/groknull/kludgeworks/build/errorprone:action",
+            executable = True,
+            cfg = "exec",
+        ),
+    },
+    toolchains = [_JAVA_TOOLCHAIN],
+)
