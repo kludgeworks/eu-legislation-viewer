@@ -1,58 +1,198 @@
 # SPDX-License-Identifier: MIT
-load("//tools/build:defs.bzl", "xslt_quality_test")
 
-# The Formex converter: XSLT 3 stylesheets from Formex 4 to legal text, and legal text's schema,
-# versioned together by version.txt and usable with any XSLT 3 processor (the contract is in
-# formex-to-legal-text.xsl's header). Laid out as Maven lays out a project: the stylesheets and the
-# schema in src/main/resources, on the classpath at /dev/groknull/kludgeworks/formex/converter/;
-# their tests in src/test/java and src/test/xspec, their data in src/test/resources. The viewer's
-# Java adapter is its own (text.infra's FormexConverter). What others use, by short names:
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
+load("//tools/build:defs.bzl", "xslt_quality_test", "xspec_test")
 
-# formex-to-legal-text.xsl, the modules it includes and version.txt, on the classpath
-alias(
+# The only BUILD file of the converter. Its globs read the Maven layout of src/main and src/test.
+
+MAIN = "src/main/resources/dev/groknull/kludgeworks/formex/converter/"
+
+TEST = "src/test/java/dev/groknull/kludgeworks/formex/converter/"
+
+XSLT = glob([
+    MAIN + "xslt/*.xsl",
+    MAIN + "xslt/*.rdf",
+])
+
+# The version is 1.0.0, or the label of --embed_label when the build has --stamp. This is a genrule
+# because expand_template writes an empty version when --stamp has no label.
+genrule(
+    name = "version",
+    outs = [MAIN + "version.txt"],
+    cmd = select({
+        "@bazel_lib//lib:stamp_detect": "label=$$(sed -n 's/^BUILD_EMBED_LABEL //p' bazel-out/stable-status.txt); echo \"$${label:-1.0.0}\" >$@",
+        "//conditions:default": "echo 1.0.0 >$@",
+    }),
+    stamp = -1,
+)
+
+# The stylesheet writes the version on each document that it makes.
+java_library(
     name = "stylesheets",
-    actual = "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:stylesheets",
+    resource_strip_prefix = "libs/formex-converter/src/main/resources",
+    resources = XSLT + [":version"],
     visibility = ["//visibility:public"],
 )
 
-# legal-text.xsd and what it needs, on the classpath at /dev/groknull/kludgeworks/formex/converter/schema/
-alias(
+java_library(
     name = "schema",
-    actual = "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:schema",
+    resource_strip_prefix = "libs/formex-converter/src/main/resources",
+    resources = glob([MAIN + "schema/*"]),
     visibility = ["//visibility:public"],
 )
 
 alias(
     name = "legal-text.xsd",
-    actual = "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:schema/legal-text.xsd",
+    actual = MAIN + "schema/legal-text.xsd",
     visibility = ["//visibility:public"],
 )
 
-alias(
-    name = "xml.xsd",
-    actual = "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:schema/xml.xsd",
-    visibility = ["//visibility:public"],
-)
-
-# the converter's output for each fixture: samples of legal text for the viewer's tests
-alias(
+# The output of the converter for each fixture. The viewer's tests use these files as samples.
+filegroup(
     name = "expected",
-    actual = "//libs/formex-converter/src/test/resources/expected",
+    srcs = glob(["src/test/resources/expected/**/*.xml"]),
     visibility = ["//visibility:public"],
 )
 
-# the fixtures' Formex, raw as Cellar serves it: for tests that read real documents
-alias(
+# The Formex of the fixtures in scope, as Cellar sends it.
+filegroup(
     name = "fixtures",
-    actual = "//libs/formex-converter/src/test/resources/fixtures:formex",
+    srcs = glob(["src/test/resources/fixtures/formex/**/*.xml"]),
     visibility = ["//visibility:public"],
 )
 
-# every stylesheet of the project, production and test
+# The files on the classpath at /compare/ and /mathml3/.
+java_library(
+    name = "test-resources",
+    testonly = True,
+    resource_strip_prefix = "libs/formex-converter/src/test/resources",
+    resources = glob([
+        "src/test/resources/compare/*.xsl",
+        "src/test/resources/mathml3/*.xsd",
+    ]),
+)
+
 xslt_quality_test(
     name = "xslt_quality",
-    srcs = [
-        "//libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter:xslt",
-        "//libs/formex-converter/src/test/resources/compare",
+    srcs = glob([
+        MAIN + "xslt/*.xsl",
+        "src/test/resources/compare/*.xsl",
+    ]),
+)
+
+xspec_test(
+    name = "xspec",
+    data = [
+        ":fixtures",
+        ":version",
+    ] + XSLT + glob(["src/test/xspec/packages/**"]),
+    specs = glob(["src/test/xspec/*.xspec"]),
+)
+
+TEST_RUNTIME_DEPS = [
+    ":schema",
+    ":stylesheets",
+    ":test-resources",
+    "@maven//:org_junit_jupiter_junit_jupiter_engine",
+    "@maven//:org_junit_platform_junit_platform_launcher",
+    "@maven//:org_junit_platform_junit_platform_reporting",
+]
+
+TEST_DEPS = [
+    "//tools/build/src/main/java/dev/groknull/kludgeworks/build:schematron",
+    "@maven//:net_sf_saxon_Saxon_HE",
+    "@maven//:org_assertj_assertj_core",
+    "@maven//:org_jspecify_jspecify",
+    "@maven//:org_junit_jupiter_junit_jupiter_api",
+    "@maven//:org_junit_jupiter_junit_jupiter_params",
+    "@maven//:org_xmlunit_xmlunit_assertj3",
+    "@maven//:org_xmlunit_xmlunit_core",
+    "@rules_java//java/runfiles",
+]
+
+TEST_DATA = [":expected"] + glob([
+    "src/test/resources/fixtures/formex/**",
+    "src/test/resources/fixtures/refused/**",
+])
+
+# The classes that the tests and the tools share.
+java_library(
+    name = "test-support",
+    testonly = True,
+    srcs = glob(
+        [TEST + "*.java"],
+        exclude = [
+            TEST + "*Test.java",
+            TEST + "Corpus*.java",
+        ],
+    ),
+    data = TEST_DATA,
+    runtime_deps = TEST_RUNTIME_DEPS,
+    deps = TEST_DEPS,
+)
+
+java_test_suite(
+    name = "unit",
+    size = "small",
+    srcs = glob([TEST + "*Test.java"]),
+    runner = "junit5",
+    # This test converts each fixture and takes about 45 seconds.
+    test_overrides = {TEST + "FormexConverterFixturesTest.java": {"size": "medium"}},
+    test_suffixes = ["Test.java"],
+    runtime_deps = TEST_RUNTIME_DEPS,
+    deps = TEST_DEPS + [":test-support"],
+)
+
+# Writes the expected outputs again from the fixtures (mise run expected).
+java_binary(
+    name = "update_expected",
+    testonly = True,
+    main_class = "dev.groknull.kludgeworks.formex.converter.UpdateExpected",
+    runtime_deps = [":test-support"],
+)
+
+# Converts the texts of a list from the mirror of the corpus (mise run text:survey).
+java_binary(
+    name = "convert_texts",
+    testonly = True,
+    main_class = "dev.groknull.kludgeworks.formex.converter.ConvertTexts",
+    runtime_deps = [":test-support"],
+)
+
+# The corpus test is manual, so this target makes each build compile its classes. Only the corpus
+# target registers CorpusEngine as a JUnit engine.
+java_library(
+    name = "corpus-tests",
+    testonly = True,
+    srcs = glob([TEST + "Corpus*.java"]),
+    resource_strip_prefix = "libs/formex-converter/" + TEST,
+    resources = [TEST + "META-INF/services/org.junit.platform.engine.TestEngine"],
+    deps = [
+        ":test-support",
+        "//tools/build/src/main/java/dev/groknull/kludgeworks/build:schematron",
+        "@maven//:net_sf_saxon_Saxon_HE",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_platform_junit_platform_engine",
+        "@maven//:org_xmlunit_xmlunit_assertj3",
     ],
+)
+
+# The test of the converter on the full corpus of one language (mise run corpus:test). The heap is
+# fixed for the largest text (89 MB), and the JDK's XML limits are off because they stop its check.
+java_junit5_test(
+    name = "corpus",
+    size = "enormous",
+    include_engines = ["formex-corpus"],
+    jvm_flags = [
+        "-Djdk.xml.maxGeneralEntitySizeLimit=0",
+        "-Djdk.xml.totalEntitySizeLimit=0",
+        "-Xmx8g",
+    ],
+    # Bazel allows 50 shards at most. Each shard then takes about 20 minutes.
+    shard_count = 50,
+    tags = ["manual"],
+    test_class = "dev.groknull.kludgeworks.formex.converter.CorpusTests",
+    visibility = ["//:__pkg__"],
+    runtime_deps = TEST_RUNTIME_DEPS + [":corpus-tests"],
 )

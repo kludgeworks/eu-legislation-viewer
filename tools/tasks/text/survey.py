@@ -33,9 +33,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = compare.ROOT
 OUT = compare.OUT / "survey"
-CONVERT = (
-    "//libs/formex-converter/src/test/java/dev/groknull/kludgeworks/formex/converter:convert_texts"
-)
+CONVERT = "//libs/formex-converter:convert_texts"
 RENDER = "//viewer:render_texts"
 CSS = ROOT / "viewer/src/main/resources/static/css"
 LARGEST = 4 * 1024 * 1024  # bytes of Formex: past this, a text takes minutes to compare
