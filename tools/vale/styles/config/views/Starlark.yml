@@ -4,19 +4,18 @@
 # not prose, as a script, starts with no capital letter, and Vale does not read it or the code.
 engine: textfsm
 template: |
-  Value List Comment (\S.*)
+  Value List Comment (.*)
   Value List Doc (\S.*)
 
   Start
-    ^\s*#\s*${Comment}
-    ^\s*#\s*$$
+    ^\s*#${Comment}
     ^\s*(doc\s*=\s*)?"""${Doc}""" -> Record
     ^\s*(doc\s*=\s*)?"""$$ -> DocString
     ^\s*(doc\s*=\s*)?"""[^A-Z] -> Code
     ^\s*(doc\s*=\s*)?"""${Doc} -> DocString
     ^.*""".*""" -> Record
     ^.*""" -> Code
-    ^(?:[^#"]|"[^"]*")*?\S\s+#\s*${Comment} -> Record
+    ^(?:[^#"']|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*?\s#${Comment} -> Record
     ^.* -> Record
 
   DocString

@@ -23,8 +23,8 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Applies the fixes of Error Prone's checks and of Refaster's rules in the workspace, then lists
- * the findings that are still open. {@code bazel run :fix -- [--check NAME]... [--refaster]
- * [--list] [--format text|sarif] [--output FILE] [PATH]...}
+ * the findings that are still open. {@code bazel run //tools/build:errorprone_fix -- [--check
+ * NAME]... [--refaster] [--list] [--format text|sarif] [--output FILE] [PATH]...}
  *
  * <p>It builds the output groups of the errorprone aspect (--config=errorprone). For each check in
  * turn, it applies the patches in passes until a pass writes none: a fix can open a finding. The
@@ -38,6 +38,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
   private static final String JAVA_RULES = "java_(library|binary|test) rule";
   private static final Pattern TAB = Pattern.compile("\t");
   private static final Pattern COMMA = Pattern.compile(",");
+  private static final Pattern ESCAPE = Pattern.compile("\\\\([\\\\nt])");
   private static final Pattern CHECK = Pattern.compile("^\\[[^]]+\\] ");
   private static final int PASSES = 5;
   private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -144,9 +145,10 @@ public record ErrorProneFix(Path root, List<String> paths) {
           if (arg.startsWith("--")) {
             throw fail("unknown argument " + arg);
           }
-          String path =
-              arg.startsWith(workspace + "/") ? arg.substring(workspace.length() + 1) : arg;
-          paths.add(path.replaceFirst("^\\./", "").replaceFirst("/$", ""));
+          String path = relative(Path.of(workspace), arg);
+          if (!path.isEmpty()) {
+            paths.add(path);
+          }
         }
       }
     }
@@ -178,33 +180,48 @@ public record ErrorProneFix(Path root, List<String> paths) {
     return argv.get(i);
   }
 
+  /** The path from the workspace root, or "" for the root itself. */
+  static String relative(Path root, String arg) {
+    Path path = root.resolve(arg).normalize();
+    if (!path.startsWith(root)) {
+      throw fail("not in the workspace: " + arg);
+    }
+    return root.relativize(path).toString();
+  }
+
   /** A failure that is not a finding: the exit status is 2. */
   private static Exit fail(String message) {
     return new Exit(2, message);
   }
 
-  /** The Java targets: of a file, those that have it; of a folder, those below it. */
+  /** The Java targets that have a file, or a Java file below a folder. */
   private List<String> targets() throws IOException, InterruptedException {
     if (paths.isEmpty()) {
       return List.of("//...");
     }
     List<String> files = new ArrayList<>();
-    List<String> sets = new ArrayList<>();
     for (String path : paths) {
-      if (Files.isRegularFile(root.resolve(path))) {
-        files.add(path);
-      } else if (Files.isDirectory(root.resolve(path))) {
-        sets.add("//" + path + "/...");
-      } else {
+      Path file = root.resolve(path);
+      if (!Files.exists(file)) {
         throw fail("no such file or folder: " + path);
       }
+      try (var walk = Files.walk(file)) {
+        walk.filter(
+                f -> !Files.isDirectory(f) && (f.equals(file) || f.toString().endsWith(".java")))
+            .map(f -> root.relativize(f).toString())
+            .forEach(files::add);
+      }
     }
-    if (!files.isEmpty()) {
-      sets.add("rdeps(//..., set(" + String.join(" ", files) + "), 1)");
+    if (files.isEmpty()) {
+      throw fail("no Java file under " + String.join(" ", paths));
     }
-    String query = "kind(\"" + JAVA_RULES + "\", " + String.join(" + ", sets) + ")";
+    Path query = temp(".txt");
+    Files.writeString(
+        query,
+        "kind(\"" + JAVA_RULES + "\", rdeps(//..., set(" + String.join(" ", files) + "), 1))");
     Path out = temp(".query");
-    List<String> cmd = List.of("bazel", "query", "--keep_going", "--noshow_progress", query);
+    List<String> cmd =
+        List.of("bazel", "query", "--keep_going", "--noshow_progress", "--query_file=" + query);
     int status = run(cmd, out);
     List<String> targets =
         Files.readAllLines(out).stream().filter(l -> l.startsWith("//")).toList();
@@ -357,13 +374,20 @@ public record ErrorProneFix(Path root, List<String> paths) {
           .map(JSON::readTree)
           .flatMap(event -> event.path("namedSetOfFiles").path("files").valueStream())
           .map(file -> file.path("uri").asString())
-          .filter(
-              uri -> uri.startsWith("file:") && uri.matches(".*\\.errorprone(-fix)?\\.(tsv|patch)"))
-          .map(uri -> Path.of(URI.create(uri)))
+          .filter(uri -> uri.matches(".*\\.errorprone(-fix)?\\.(tsv|patch)"))
+          .map(ErrorProneFix::local)
           .filter(file -> file.toFile().length() > 0)
           .forEach(outputs::add);
     }
     return List.copyOf(outputs);
+  }
+
+  /** The file of an output. A remote cache that did not download it gives a bytestream: URI. */
+  static Path local(String uri) {
+    if (!uri.startsWith("file:")) {
+      throw fail("the output is not local, build with --remote_download_outputs=all: " + uri);
+    }
+    return Path.of(URI.create(uri));
   }
 
   /** A temporary file, deleted when the program exits, also on Ctrl-C. */
@@ -404,8 +428,16 @@ public record ErrorProneFix(Path root, List<String> paths) {
         || paths.stream().anyMatch(p -> file.equals(p) || file.startsWith(p + "/"));
   }
 
-  private static String unescape(String text) {
-    return text.replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\");
+  /** The reverse of ErrorProneAction's escape, in one pass: a backslash escapes the next char. */
+  static String unescape(String text) {
+    return ESCAPE
+        .matcher(text)
+        .replaceAll(m ->
+            switch (m.group(1)) {
+              case "n" -> "\n";
+              case "t" -> "\t";
+              default -> "\\\\";
+            });
   }
 
   /** file:line, check and message, then the counts by check (by rule collection for Refaster). */

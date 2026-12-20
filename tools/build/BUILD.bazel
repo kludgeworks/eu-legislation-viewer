@@ -6,7 +6,7 @@ load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("@rules_python//python:defs.bzl", "py_test")
 load("//tools/bzl/rules:cpd_test.bzl", "cpd_test")
-load("//tools/bzl/rules:errorprone_checks.bzl", "ERROR_PRONE_CHECKS")
+load("//tools/bzl/rules:errorprone_checks.bzl", "ERROR_PRONE_CHECKS", "REFASTER_NAME_PATTERN")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -248,10 +248,8 @@ java_package_configuration(
         "-Xep:UnescapedEntity:ERROR",
     ] + ["-Xep:%s:ERROR" % check for check in PICNIC_CHECKS] + ["-Xep:%s:ERROR" % check for check in ERROR_PRONE_CHECKS] + ["-Xep:%s:OFF" % check for check in PICNIC_OFF] + [
         "-Xep:Refaster:ERROR",
-        # The pattern omits the rules that add Guava or AssertJ, drop a typed exception, replace
-        # isZero(), write a comment or give code that IdentityConversion refuses. It has no
-        # backslash, because Bazel removes backslashes from a javacopt.
-        "-XepOpt:Refaster:NamePattern=(?!(?:Immutable[A-Za-z]*|Multimap|Preconditions|AssertJThrowingCallable|AssertJInteger|AssertJLong|JUnitToAssertJ)Rules[^A-Za-z]|StreamRules[^A-Za-z]StreamsStream|StringRules[^A-Za-z]StringsIsNullOrEmpty|ComparatorRules[^A-Za-z]Comparators(?:Max|Min)|StringRules[^A-Za-z]StringValueOfWithObject|OptionalRules[^A-Za-z]RefasterEmitCommentBeforeOptionalOfFilter).*",
+        # tools/bzl/rules/errorprone_checks.bzl gives the reason for each rule that the pattern omits.
+        "-XepOpt:Refaster:NamePattern=" + REFASTER_NAME_PATTERN,
     ],
     packages = [":ours"],
 )
@@ -533,6 +531,7 @@ java_library(
 java_binary(
     name = "rules_wiki",
     main_class = "dev.groknull.kludgeworks.build.rules.RulesWiki",
+    visibility = ["//visibility:private"],
     runtime_deps = [":rules"],
 )
 
@@ -557,6 +556,7 @@ java_library(
         "jdk.compiler/com.sun.tools.javac.code",
         "jdk.compiler/com.sun.tools.javac.comp",
     ],
+    visibility = ["//visibility:private"],
     deps = [
         "@maven//:org_jspecify_jspecify",
         "@maven//:tools_jackson_core_jackson_databind",
@@ -577,6 +577,7 @@ java_binary(
     name = "errorprone_fix",
     jvm_flags = ["-Derrorprone.checks=" + ",".join(ERROR_PRONE_CHECKS)],
     main_class = "dev.groknull.kludgeworks.build.errorprone.ErrorProneFix",
+    visibility = ["//visibility:private"],
     runtime_deps = [":errorprone"],
 )
 
@@ -586,6 +587,7 @@ java_junit5_test(
     size = "small",
     srcs = [TEST + "PmdCliTest.java"],
     test_class = "dev.groknull.kludgeworks.build.PmdCliTest",
+    visibility = ["//visibility:private"],
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
@@ -611,6 +613,7 @@ java_test_suite(
     runner = "junit5",
     test_overrides = {f: {"size": "small"} for f in glob([TEST + "rules/*Test.java"])},
     test_suffixes = ["Test.java"],
+    visibility = ["//visibility:private"],
     runtime_deps = [
         "@maven//:org_flywaydb_flyway_database_postgresql",
         "@maven//:org_jooq_jooq",
@@ -622,6 +625,7 @@ java_test_suite(
         "@maven//:org_postgresql_postgresql",
     ],
     deps = [
+        ":errorprone",
         ":expand_contract_lib",
         ":flyway",
         ":jooq_codegen_lib",

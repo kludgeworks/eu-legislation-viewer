@@ -131,13 +131,12 @@ java_library(
     deps = TEST_DEPS,
 )
 
+# Medium, because the tests convert the fixtures.
 java_test_suite(
     name = "unit",
-    size = "small",
+    size = "medium",
     srcs = glob([TEST + "*Test.java"]),
     runner = "junit5",
-    # This test converts each fixture and takes about 45 seconds.
-    test_overrides = {TEST + "FormexConverterFixturesTest.java": {"size": "medium"}},
     test_suffixes = ["Test.java"],
     runtime_deps = TEST_RUNTIME_DEPS,
     deps = TEST_DEPS + [":test-support"],
@@ -178,12 +177,14 @@ java_library(
     ],
 )
 
-# The test of the converter on the full corpus of one language (mise run corpus:test). The heap is
-# for the largest text (89 MB), and the JDK's XML limits are 0 because they stop the check.
+# The test of the converter on the full corpus of one language (mise run corpus:test). Bazel caches
+# its result on the converter and on the hash of the manifest that --test_env gives.
 java_junit5_test(
     name = "corpus",
     size = "enormous",
     include_engines = ["formex-corpus"],
+    # The JDK's XML limits stop the check of a large text. The heap has a fixed size for the largest
+    # text (89 MB), so a shard stays in the memory that .bazelrc gives Bazel.
     jvm_flags = [
         "-Djdk.xml.maxGeneralEntitySizeLimit=0",
         "-Djdk.xml.totalEntitySizeLimit=0",
