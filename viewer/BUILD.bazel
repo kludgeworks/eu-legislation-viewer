@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 
 load("@aspect_rules_js//js:defs.bzl", "js_library")
-load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
 load("@npm//:defs.bzl", "npm_link_all_packages")
 load("@npm//viewer:typescript/package_json.bzl", typescript_bin = "bin")
@@ -254,17 +253,17 @@ genrule(
     tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
 )
 
-# Boot's build info. With --stamp, it has the release from --embed_label as build.version.
-expand_template(
+# Boot's build info, with build.version from --embed_label when the build has --stamp. This is a
+# genrule because expand_template writes an empty build.version when --stamp has no label, and
+# site.Release then sees a release.
+genrule(
     name = "build_info",
-    out = "src/main/resources/META-INF/build-info.properties",
-    stamp_substitutions = {"{{VERSION}}": "build.version={{BUILD_EMBED_LABEL}}"},
-    substitutions = {"{{VERSION}}": ""},
-    template = [
-        "build.artifact=kludgeworks-viewer",
-        "build.name=kludgeworks-viewer",
-        "{{VERSION}}",
-    ],
+    outs = ["src/main/resources/META-INF/build-info.properties"],
+    cmd = "printf 'build.artifact=kludgeworks-viewer\\nbuild.name=kludgeworks-viewer\\n' >$@" + select({
+        "@bazel_lib//lib:stamp_detect": "; sed -n 's/^BUILD_EMBED_LABEL \\(..*\\)/build.version=\\1/p' bazel-out/stable-status.txt >>$@",
+        "//conditions:default": "",
+    }),
+    stamp = -1,
 )
 
 java_library(
