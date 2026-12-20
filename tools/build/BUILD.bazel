@@ -3,6 +3,7 @@ load("@contrib_rules_jvm//java:defs.bzl", "pmd_binary", "pmd_ruleset", "spotbugs
 load("@rules_java//java:defs.bzl", "java_import", "java_library", "java_package_configuration", "java_plugin")
 load("@rules_java//toolchains:default_java_toolchain.bzl", "DEFAULT_TOOLCHAIN_CONFIGURATION", "default_java_toolchain")
 load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain", "kt_kotlinc_options")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("@rules_python//python:defs.bzl", "py_test")
 load("//tools/bzl/rules:cpd_test.bzl", "cpd_test")
 
@@ -236,6 +237,20 @@ kt_kotlinc_options(
 define_kt_toolchain(
     name = "kotlin_toolchain",
     jvm_runtime = ["@maven//:org_jetbrains_kotlin_kotlin_stdlib"],
+    jvm_target = "25",
+)
+
+# A Kotlin target that depends on this gets the Compose compiler plugin and the Compose HTML libraries.
+# The plugin does not go to the dependents of that target, thus each views target must depend on this.
+kt_jvm_library(
+    name = "compose_html",
+    exported_compiler_plugins = ["@spring_compose_html//:compose_compiler"],
+    visibility = ["//viewer:__subpackages__"],
+    exports = [
+        "@maven//:androidx_compose_runtime_runtime_desktop",
+        "@maven//:org_jetbrains_compose_html_eap_html_core_eap_jvm",
+        "@spring_compose_html//:webmvc",
+    ],
 )
 
 # Our packages, stricter than Error Prone's defaults as Bazel runs them, its errors alone: Picnic's

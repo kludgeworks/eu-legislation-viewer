@@ -6,7 +6,8 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "ja
 load("@npm//:defs.bzl", "npm_link_all_packages")
 load("@npm//viewer:typescript/package_json.bzl", typescript_bin = "bin")
 load("@npm//viewer:vitest/package_json.bzl", vitest_bin = "bin")
-load("//tools/build:defs.bzl", "compose_html_library", "jooq_tables", "sparql_terms_test", "spring_boot_jar")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load("//tools/build:defs.bzl", "jooq_tables", "sparql_terms_test", "spring_boot_jar")
 load("//tools/bzl/rules:db.bzl", "expand_contract_test", "schema_docs", "schema_lint_test")
 
 # The only BUILD file of the viewer. Its globs read the Maven layout of src/main and src/test.
@@ -89,12 +90,14 @@ java_library(
     ],
 )
 
-compose_html_library(
+kt_jvm_library(
     name = "views",
     srcs = glob(["src/main/kotlin/**/*.kt"]),
     deps = [
         ":base",
+        "//tools/build:compose_html",
         "@maven//:org_commonmark_commonmark",
+        "@maven//:org_jetbrains_compose_html_eap_html_svg_eap_jvm",
     ],
 )
 
@@ -414,12 +417,15 @@ java_library(
     deps = TEST_DEPS,
 )
 
-compose_html_library(
+kt_jvm_library(
     name = "view-fixtures",
     testonly = True,
     srcs = glob(["src/test/kotlin/**/*.kt"]),
     associates = [":views"],
-    deps = [":base"],
+    deps = [
+        ":base",
+        "//tools/build:compose_html",
+    ],
 )
 
 # Cellar's answers, recorded byte for byte (see SOURCE). They are on the classpath at /acts/ and
