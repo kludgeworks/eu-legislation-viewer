@@ -517,10 +517,7 @@ java_test_suite(
 java_library(
     name = "test-classes",
     testonly = True,
-    srcs = glob([
-        "src/test/java/**/*IT.java",
-        "src/test/java/**/*Test.java",
-    ]),
+    srcs = glob(["src/test/java/**/*.java"]),
     tags = ["no-lint"],  # The target of each test lints its source.
     deps = TEST_DEPS + [":test-support"],
 )

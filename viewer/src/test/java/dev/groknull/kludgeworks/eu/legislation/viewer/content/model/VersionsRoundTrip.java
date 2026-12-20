@@ -22,9 +22,7 @@ import org.slf4j.LoggerFactory;
  * GB.
  *
  * <pre>
- * bazel test
- * //viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:versions
- * --test_env=LEGAL_TEXT_DIR=…
+ * bazel test //viewer:versions --test_env=LEGAL_TEXT_DIR=…
  * </pre>
  */
 class VersionsRoundTrip {
