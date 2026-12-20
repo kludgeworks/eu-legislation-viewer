@@ -3,7 +3,7 @@ load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("@npm//viewer:typescript/package_json.bzl", typescript_bin = "bin")
 load("@npm//viewer:vitest/package_json.bzl", vitest_bin = "bin")
 
-# The tests of the page scripts in //viewer/src/main/resources:js, with their config
+# The tests of the page scripts in //viewer:js, with their config
 js_library(
     name = "tests",
     srcs = glob(["*.test.js"]) + [
@@ -11,9 +11,9 @@ js_library(
         "vitest.config.js",
     ],
     deps = [
+        "//viewer:js",
         "//viewer:node_modules/happy-dom",
         "//viewer:node_modules/vitest",
-        "//viewer/src/main/resources:js",
     ],
 )
 

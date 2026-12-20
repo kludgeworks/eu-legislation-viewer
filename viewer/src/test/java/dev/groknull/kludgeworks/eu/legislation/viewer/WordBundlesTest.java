@@ -12,6 +12,7 @@ import java.lang.classfile.constantpool.StringEntry;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
@@ -32,8 +33,8 @@ import org.junit.jupiter.api.Test;
 @NullMarked
 class WordBundlesTest {
 
-  private static final String JAR =
-      "_main/viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/viewer-app.jar";
+  // the jar's runfiles path, from the test's BUILD file
+  private static final String JAR = Objects.requireNonNull(System.getProperty("viewer.jar"));
   private static final Pattern JS_LITERAL = Pattern.compile("\"([^\"\\\\\\n]*)\"|'([^'\\\\\\n]*)'");
   private static final Pattern JS_SAY =
       Pattern.compile("\\bsay\\(\\s*(?:\"([^\"\\\\\\n]*)\"|'([^'\\\\\\n]*)')");
@@ -63,13 +64,13 @@ class WordBundlesTest {
           if (isApplicationClass(className)) {
             readClassStrings(app.getInputStream(entry).readAllBytes(), classes);
           }
-        } else if (isApplicationJar(name)) {
-          try (var jar = new ZipInputStream(app.getInputStream(entry))) {
-            scanLibraryJar(jar, classes);
-          }
         } else if ("BOOT-INF/lib/viewer-resources.jar".equals(name)) {
           try (var resources = new ZipInputStream(app.getInputStream(entry))) {
             scanResourcesJar(resources, words, scripts, js, says);
+          }
+        } else if (isApplicationJar(name)) {
+          try (var jar = new ZipInputStream(app.getInputStream(entry))) {
+            scanLibraryJar(jar, classes);
           }
         }
       }
@@ -121,8 +122,8 @@ class WordBundlesTest {
   }
 
   private static boolean isApplicationJar(String entryName) {
-    return entryName.startsWith("BOOT-INF/lib/dev.groknull.kludgeworks.eu.legislation.viewer")
-        || entryName.startsWith("BOOT-INF/lib/viewer.src.main.kotlin.");
+    // the jars of the package //viewer: viewer-base.jar, viewer-views.jar …
+    return entryName.startsWith("BOOT-INF/lib/viewer-");
   }
 
   private static void scanLibraryJar(ZipInputStream jar, Set<String> classes) throws IOException {

@@ -40,7 +40,7 @@ project_version = rule(
 
 def _build_info_impl(ctx):
     """Write Spring Boot's build-info.properties, its version from Bazel's stable workspace status."""
-    out = ctx.actions.declare_file("META-INF/build-info.properties")
+    out = ctx.actions.declare_file(ctx.attr.out)
     ctx.actions.run_shell(
         inputs = [ctx.info_file],
         outputs = [out],
@@ -62,6 +62,10 @@ build_info = rule(
     implementation = _build_info_impl,
     attrs = {
         "artifact": attr.string(mandatory = True, doc = "build.artifact and build.name"),
+        "out": attr.string(
+            default = "META-INF/build-info.properties",
+            doc = "The file, in the package: under the resource root of the java_library that holds it.",
+        ),
     },
     doc = """META-INF/build-info.properties, as Spring Boot's build plugins write it: Boot's BuildProperties.
 
@@ -156,8 +160,8 @@ def _spring_boot_jar_impl(ctx):
 def _local_jar_name(jar):
     """A target of ours by its Java package, or its component at a source root.
 
-    dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra-sparql.jar for a package below
-    src/main/java or src/main/resources, viewer-resources.jar for viewer/src/main/resources itself.
+    dev.groknull.kludgeworks.build.flyway-flyway.jar for a package below src/main/java or
+    src/main/resources, viewer-resources.jar for the target resources of the package viewer.
     """
     package = jar.owner.package
     for root in ["src/main/java", "src/main/resources"]:

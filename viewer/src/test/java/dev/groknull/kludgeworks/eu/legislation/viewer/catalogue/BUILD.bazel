@@ -14,9 +14,7 @@ java_test_suite(
     ],
     deps = [
         ":cited",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer:base",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
@@ -40,10 +38,7 @@ java_test_suite(
     ],
     deps = [
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer:base",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_awaitility_awaitility",
         "@maven//:org_jspecify_jspecify",
@@ -58,9 +53,7 @@ java_library(
     srcs = ["OneActCellar.java"],
     visibility = ["//viewer:__subpackages__"],
     deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer:base",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_springframework_boot_spring_boot_test",
         "@maven//:org_springframework_spring_context",
@@ -79,7 +72,7 @@ java_junit5_test(
     ],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
@@ -87,9 +80,7 @@ java_junit5_test(
     ],
     deps = [
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer:base",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
@@ -112,7 +103,7 @@ java_junit5_test(
     ],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextsTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
@@ -120,12 +111,7 @@ java_junit5_test(
     ],
     deps = [
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer:base",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:fixtures",
@@ -155,7 +141,7 @@ java_junit5_test(
     ],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeStoreTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
@@ -163,8 +149,7 @@ java_junit5_test(
     ],
     deps = [
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
+        "//viewer:base",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
@@ -190,16 +175,15 @@ java_junit5_test(
     ],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.SearchIndexTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:infra",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
+        "//viewer",
+        "//viewer:base",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
         "@maven//:io_micrometer_micrometer_core",
         "@maven//:io_micrometer_micrometer_observation",
@@ -230,7 +214,7 @@ java_junit5_test(
     ],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.RefreshTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
@@ -238,12 +222,7 @@ java_junit5_test(
     ],
     deps = [
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer:base",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:fixtures",
         "@maven//:org_assertj_assertj_core",
@@ -272,10 +251,8 @@ java_test_suite(
     ],
     deps = [
         ":recorded-acts",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:infra",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer",
+        "//viewer:base",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_springframework_spring_web",
@@ -290,9 +267,8 @@ java_library(
     visibility = ["//viewer:__subpackages__"],
     runtime_deps = ["//viewer/src/test/resources/acts:resources"],
     deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:infra",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/cellar",
+        "//viewer",
+        "//viewer:base",
     ],
 )
 
@@ -310,7 +286,7 @@ java_junit5_test(
     ],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.VersionPagesTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
@@ -318,7 +294,7 @@ java_junit5_test(
     ],
     deps = [
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",  # its package's @NullMarked
+        "//viewer",  # its package's @NullMarked
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:fixtures",
         "@maven//:org_assertj_assertj_core",
@@ -347,7 +323,7 @@ java_junit5_test(
     ],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ComparePagesTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
@@ -355,7 +331,7 @@ java_junit5_test(
     ],
     deps = [
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",  # its package's @NullMarked
+        "//viewer",  # its package's @NullMarked
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:fixtures",
         "@maven//:org_assertj_assertj_core",
@@ -382,7 +358,7 @@ java_test_suite(
     runner = "junit5",
     test_suffixes = ["ControllerTests.java"],
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
@@ -391,15 +367,8 @@ java_test_suite(
         ":cited",
         ":controller-testing",
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer",
+        "//viewer:base",
         "@maven//:jakarta_servlet_jakarta_servlet_api",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jsoup_jsoup",
@@ -437,10 +406,8 @@ java_library(
     ],
     deps = [
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",  # its package's @NullMarked
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer",  # its package's @NullMarked
+        "//viewer:base",
         "@maven//:org_assertj_assertj_core",  # MvcTestResult is an AssertProvider
         "@maven//:org_springframework_boot_spring_boot_test",
         "@maven//:org_springframework_spring_beans",
@@ -459,7 +426,7 @@ java_test_suite(
     srcs = glob(["web/view/*Test.java"]),
     runner = "junit5",
     runtime_deps = [
-        "//viewer/src/main/resources",
+        "//viewer:resources",
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
@@ -467,14 +434,7 @@ java_test_suite(
     deps = [
         ":component-fixtures",
         ":recorded-acts",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:application",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:view",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/image",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer:base",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
         "@maven//:org_assertj_assertj_core",
@@ -500,7 +460,7 @@ java_junit5_test(
     ],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiDocumentationTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
@@ -508,7 +468,7 @@ java_junit5_test(
     ],
     deps = [
         ":one-act-cellar",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",  # its package's @NullMarked
+        "//viewer",  # its package's @NullMarked
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:api-snippets",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest:fixtures",
@@ -535,7 +495,7 @@ java_library(
     ],
     visibility = ["//viewer:__subpackages__"],
     runtime_deps = ["//viewer/src/test/resources/acts:resources"],
-    deps = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue"],
+    deps = ["//viewer:base"],
 )
 
 # The texts of the versions of an act as the converter builds them from its samples, for the rules
@@ -545,9 +505,7 @@ java_library(
     testonly = True,
     srcs = ["SampleTexts.java"],
     deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
+        "//viewer:base",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
         "@maven//:org_jspecify_jspecify",
     ],
@@ -592,10 +550,7 @@ java_junit5_test(
         ":cited",
         ":recorded-acts",
         ":sample-texts",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer:base",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
         "@maven//:io_cucumber_cucumber_java",
         "@maven//:io_cucumber_cucumber_junit_platform_engine",
@@ -627,10 +582,7 @@ java_junit5_test(
         ":recorded-acts",
         ":sample-texts",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:model",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer:base",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/content:legal-texts",
         "@maven//:io_cucumber_cucumber_java",
         "@maven//:org_assertj_assertj_core",
@@ -656,9 +608,8 @@ java_test_suite(
     deps = [
         ":recorded-acts",
         ":sample-texts",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:web",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
+        "//viewer",
+        "//viewer:base",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_junit_jupiter_junit_jupiter_params",
@@ -681,14 +632,10 @@ java_library(
         "web/view/ReadFixtures.java",
     ],
     visibility = ["//viewer:__subpackages__"],
-    runtime_deps = ["//viewer/src/main/resources"],
+    runtime_deps = ["//viewer:resources"],
     deps = [
         ":recorded-acts",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue:view",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/ingest",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/language",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer:base",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/catalogue/web:compose_html_fixture",
         "@maven//:org_jsoup_jsoup",
         "@maven//:org_jspecify_jspecify",

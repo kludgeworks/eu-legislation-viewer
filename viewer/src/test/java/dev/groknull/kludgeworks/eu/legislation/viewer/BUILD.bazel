@@ -15,7 +15,7 @@ java_library(
     visibility = ["//viewer:__subpackages__"],
     deps = [
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:com_tngtech_archunit_archunit",
         "@maven//:org_flywaydb_flyway_core",
         "@maven//:org_springframework_boot_spring_boot",
@@ -50,7 +50,7 @@ java_binary(
     main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ModuleDocumentation",
     deps = [
         ":testing",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:com_tngtech_archunit_archunit",
         "@maven//:org_springframework_modulith_spring_modulith_core",
         "@maven//:org_springframework_modulith_spring_modulith_docs",
@@ -78,9 +78,10 @@ java_test_suite(
         ],
     ),
     data = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app",
-        "//viewer/src/main/resources:migrations",
+        "//viewer:migrations",
+        "//viewer:viewer-app",
     ],
+    jvm_flags = ["-Dviewer.jar=$(rlocationpath //viewer:viewer-app)"],
     runner = "junit5",
     tags = [
         "cpu:4",  # its cores reserved: tests run at once would otherwise starve one another
@@ -97,7 +98,7 @@ java_test_suite(
     deps = [
         ":testing",
         "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:com_tngtech_archunit_archunit",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jmolecules_jmolecules_ddd",
@@ -120,7 +121,8 @@ java_junit5_test(
     name = "ViewerJarContentsTest",
     size = "small",
     srcs = ["ViewerJarContentsTest.java"],
-    data = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app"],
+    data = ["//viewer:viewer-app"],
+    jvm_flags = ["-Dviewer.jar=$(rlocationpath //viewer:viewer-app)"],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerJarContentsTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
@@ -140,7 +142,8 @@ java_junit5_test(
     name = "WordBundlesTest",
     size = "small",
     srcs = ["WordBundlesTest.java"],
-    data = ["//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer:viewer-app"],
+    data = ["//viewer:viewer-app"],
+    jvm_flags = ["-Dviewer.jar=$(rlocationpath //viewer:viewer-app)"],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.WordBundlesTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
@@ -162,7 +165,7 @@ java_library(
     testonly = True,
     srcs = ["ApiSchemas.java"],
     visibility = ["//viewer:__subpackages__"],
-    runtime_deps = ["//viewer/src/main/resources"],
+    runtime_deps = ["//viewer:resources"],
     deps = [
         "@maven//:com_networknt_json_schema_validator",
         "@maven//:org_jspecify_jspecify",

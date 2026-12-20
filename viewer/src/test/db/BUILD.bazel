@@ -5,18 +5,18 @@ load("//tools/bzl/rules:db.bzl", "expand_contract_test", "schema_docs", "schema_
 schema_lint_test(
     name = "schema",
     config = ":tbls.yml",
-    migrations = ["//viewer/src/main/resources:migrations"],
+    migrations = ["//viewer:migrations"],
 )
 
 # The schema's documentation and Mermaid diagrams, written into docs/database (mise run db:diagram).
 schema_docs(
     name = "diagram",
     config = ":tbls.yml",
-    migrations = ["//viewer/src/main/resources:migrations"],
+    migrations = ["//viewer:migrations"],
 )
 
 # The pending migrations keep the schema the released code uses: expand, then contract, a release apart.
 expand_contract_test(
     name = "expand_contract",
-    migrations = ["//viewer/src/main/resources:migrations"],
+    migrations = ["//viewer:migrations"],
 )

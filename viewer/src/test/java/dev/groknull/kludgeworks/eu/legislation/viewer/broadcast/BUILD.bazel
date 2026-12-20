@@ -13,7 +13,7 @@ java_junit5_test(
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/broadcast:infra",
+        "//viewer",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
         "@maven//:org_springframework_modulith_spring_modulith_events_api",
@@ -33,14 +33,14 @@ java_junit5_test(
     ],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.broadcast.BroadcastTests",
     runtime_deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer",
+        "//viewer",
         "@maven//:ch_qos_logback_logback_classic",  # the log lines, in the test's log
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/broadcast",
+        "//viewer:base",
         "//viewer/src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer:testing",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_awaitility_awaitility",

@@ -17,6 +17,7 @@ import java.sql.DriverManager;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.jooq.SQLDialect;
@@ -60,9 +61,7 @@ class ViewerJarTests {
   @Test
   void startsAsOneJar() throws Exception {
     var runfiles = Runfiles.preload().withSourceRepository(AutoBazelRepository_ViewerJarTests.NAME);
-    var jar =
-        runfiles.rlocation(
-            "kludgeworks_viewer/viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/viewer-app.jar");
+    var jar = runfiles.rlocation(Objects.requireNonNull(System.getProperty("viewer.jar")));
     var migrations =
         Path.of(runfiles.rlocation("kludgeworks_viewer/viewer/src/main/resources/db/migration"));
     var java = ProcessHandle.current().info().command().orElseThrow();

@@ -9,14 +9,14 @@ java_test_suite(
     srcs = glob(["*Test.java"]),
     runner = "junit5",
     runtime_deps = [
-        "//viewer/src/main/resources",
+        "//viewer:resources",
         "@maven//:org_apache_tomcat_embed_tomcat_embed_core",  # the servlet API, which the app compiles against only
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        "//viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/site",
+        "//viewer:base",
         "//viewer/src/test/kotlin/dev/groknull/kludgeworks/eu/legislation/viewer/site:compose_html_fixture",
         "@maven//:com_ibm_icu_icu4j",
         "@maven//:org_assertj_assertj_core",
