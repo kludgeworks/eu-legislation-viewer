@@ -23,7 +23,7 @@ cd "$root"
 version=${usage_version:?}
 artifact="dist/kludgeworks-viewer-$version.jar"
 
-bazel build --embed_label="$version" //viewer:jar
+bazel build --embed_label="$version" --stamp //viewer:jar
 # cquery prints the path from the execution root, so the path of the jar cannot drift
 jar=$(bazel info execution_root)/$(bazel cquery --output=files //viewer:jar)
 mkdir -p dist

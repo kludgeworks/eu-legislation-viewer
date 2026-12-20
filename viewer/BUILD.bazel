@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
 
 load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
 load("@npm//:defs.bzl", "npm_link_all_packages")
 load("@npm//viewer:typescript/package_json.bzl", typescript_bin = "bin")
 load("@npm//viewer:vitest/package_json.bzl", vitest_bin = "bin")
-load("//tools/build:defs.bzl", "build_info", "compose_html_library", "jooq_tables", "sparql_terms_test", "spring_boot_jar")
+load("//tools/build:defs.bzl", "compose_html_library", "jooq_tables", "sparql_terms_test", "spring_boot_jar")
 load("//tools/bzl/rules:db.bzl", "expand_contract_test", "schema_docs", "schema_lint_test")
 
 # The only BUILD file of the viewer. Its globs read the Maven layout of src/main and src/test.
@@ -250,11 +251,17 @@ genrule(
     tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
 )
 
-# The release from --embed_label. The keys of the caches, the entity tags and /actuator/info use it.
-build_info(
+# Boot's build info. With --stamp, it has the release from --embed_label as build.version.
+expand_template(
     name = "build_info",
     out = "src/main/resources/META-INF/build-info.properties",
-    artifact = "kludgeworks-viewer",
+    stamp_substitutions = {"{{VERSION}}": "build.version={{BUILD_EMBED_LABEL}}"},
+    substitutions = {"{{VERSION}}": ""},
+    template = [
+        "build.artifact=kludgeworks-viewer",
+        "build.name=kludgeworks-viewer",
+        "{{VERSION}}",
+    ],
 )
 
 java_library(
