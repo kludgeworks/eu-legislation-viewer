@@ -300,8 +300,8 @@ http_archive(
     ],
 )
 
-# tbls (github.com/k1LoW/tbls, MIT): lints and documents the schema the migrations make
-# (//viewer/src/test/db), one release binary a platform, from rules_multitool's lockfile
+# tbls (github.com/k1LoW/tbls, MIT) lints and documents the schema that the migrations make
+# (//viewer:db_schema, //viewer:db_diagram). Each platform gets one binary from the lockfile.
 bazel_dep(name = "rules_multitool", version = "1.11.1")
 
 multitool = use_extension("@rules_multitool//multitool:extension.bzl", "multitool")

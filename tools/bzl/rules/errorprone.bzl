@@ -18,8 +18,8 @@ load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 
 _JAVA_TOOLCHAIN = "@bazel_tools//tools/jdk:toolchain_type"
 
-# rules_java has no public API for these: the scope of a package configuration, and the
-# JavaBuilder jar, which holds the Error Prone of the build
+# rules_java has no public API for the scope of a package configuration, or for the JavaBuilder jar
+# that holds the Error Prone of the build.
 def _strict(toolchain, label):
     for config in toolchain._package_configuration:
         if config.matches(config.package_specs, label):
@@ -31,7 +31,7 @@ def _errorprone_impl(target, ctx):
         return []
     toolchain = ctx.toolchains[_JAVA_TOOLCHAIN].java
 
-    # generated sources too (OutlinesVersion.java): the build compiles and checks them
+    # Also the generated sources, for example OutlinesVersion.java, because the build checks them.
     srcs = [f for f in getattr(ctx.rule.files, "srcs", []) if f.extension == "java"]
     info = target[JavaInfo]
     if not srcs or not info.compilation_info or not _strict(toolchain, target.label):
@@ -40,7 +40,7 @@ def _errorprone_impl(target, ctx):
     processing = info.annotation_processing
     error_prone = toolchain._javabuilder.tool.executable
 
-    # the javacopts as the Javac action gets them: toolchain, --javacopt, package configuration
+    # The javacopts in the order of the Javac action: toolchain, --javacopt, package configuration.
     javacopts = [t for opt in reversed(compilation.javac_options.to_list()) for t in ctx.tokenize(opt)]
     processorpath = depset([error_prone], transitive = [processing.processor_classpath] if processing else [])
     processors = processing.processor_classnames if processing else []
@@ -67,7 +67,7 @@ def _errorprone_impl(target, ctx):
             progress_message = "Error Prone's fixes for %{label}" if patch else "Error Prone on %{label}",
         )
 
-    # the findings action does not depend on `fix`: a new `fix` reruns only the patch action
+    # The findings action does not use `fix`, thus a new `fix` runs only the patch action again.
     diagnostics = ctx.actions.declare_file(target.label.name + ".errorprone.tsv")
     run(diagnostics)
     groups = {"errorprone_diagnostics": depset([diagnostics])}
@@ -76,14 +76,16 @@ def _errorprone_impl(target, ctx):
         fix_diagnostics = ctx.actions.declare_file(target.label.name + ".errorprone-fix.tsv")
         run(fix_diagnostics, patch)
 
-        # the patch action's findings: those of the checks in `fix`, also of a check the build has off
+        # The group also has the findings of the checks in `fix`, also of the checks that the build
+        # has off.
         groups["errorprone_patch"] = depset([patch, fix_diagnostics])
     return [OutputGroupInfo(**groups)]
 
 errorprone = aspect(
     implementation = _errorprone_impl,
     attrs = {
-        # the checks whose fixes go into the patch, comma-separated; Refaster for Picnic's rules
+        # The checks whose fixes go into the patch, with commas between them. The name Refaster
+        # selects the rules of Picnic.
         "fix": attr.string(default = ""),
         "_action": attr.label(
             default = "//tools/build/src/main/java/dev/groknull/kludgeworks/build/errorprone:action",

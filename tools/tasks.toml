@@ -62,7 +62,7 @@ run = "hk fix --all"
 
 ["fix:errorprone"]
 description = "Apply the fixes of Error Prone's checks and of Refaster's rules, or list the open findings"
-# raw_args: mise passes every argument, --help too, to the tool, which owns the help
+# With raw_args, mise gives all arguments to the tool, also --help. The tool has its own help.
 raw_args = true
 run = "bazel run //tools/build/src/main/java/dev/groknull/kludgeworks/build/errorprone:fix --"
 

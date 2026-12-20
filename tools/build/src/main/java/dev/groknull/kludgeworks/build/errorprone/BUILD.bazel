@@ -10,9 +10,8 @@ java_binary(
     runtime_deps = [":errorprone"],
 )
 
-# bazel run :fix -- [--check NAME]... [--refaster] [--list] [--format text|sarif] [--output FILE]
-# [PATH]...: apply the fixes of Error Prone's checks in the workspace, then list what is open. The
-# default checks are those that the strict package configuration makes errors.
+# bazel run :fix -- --help shows the options. By default, the tool applies the fixes of the checks
+# that the strict package configuration makes errors, then lists the open findings.
 java_binary(
     name = "fix",
     jvm_flags = ["-Derrorprone.checks=" + ",".join(ERROR_PRONE_CHECKS)],
@@ -20,8 +19,8 @@ java_binary(
     runtime_deps = [":errorprone"],
 )
 
-# Error Prone needs javac's internals, as JavaBuilder's jvm_opts open them; the action reads a
-# diagnostic's lint category. The java_binaries get the flags from here.
+# Error Prone and the lint category of a diagnostic need the internals of javac, as in JavaBuilder.
+# The java_binary targets get these flags from this library.
 java_library(
     name = "errorprone",
     srcs = [

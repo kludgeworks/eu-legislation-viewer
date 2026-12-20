@@ -214,8 +214,8 @@ define_kt_toolchain(
     jvm_target = "25",
 )
 
-# A Kotlin target that depends on this gets the Compose compiler plugin and the Compose HTML libraries.
-# The plugin does not go to the dependents of that target, thus each views target must depend on this.
+# A Kotlin target that depends on this target gets the Compose compiler plugin and libraries. The
+# plugin does not go to the dependents of that target, thus each views target must depend on this.
 kt_jvm_library(
     name = "compose_html",
     exported_compiler_plugins = ["@spring_compose_html//:compose_compiler"],
@@ -228,8 +228,8 @@ kt_jvm_library(
 )
 
 # Our packages, stricter than Error Prone's defaults as Bazel runs them, its errors alone: Picnic's
-# checks above, Error Prone's Javadoc checks, ERROR_PRONE_CHECKS (errorprone_checks.bzl), and three more of Error
-# Prone's own, are errors too.
+# checks above, Error Prone's Javadoc checks, ERROR_PRONE_CHECKS (errorprone_checks.bzl), and three
+# more of Error Prone's own, are errors too.
 # RequireExplicitNullMarking: no class slips past NullAway unmarked;
 # ReturnMissingNullable (off in rules_java's defaults): a return of null says @Nullable;
 # SameNameButDifferent: one simple name means one type in a file.
