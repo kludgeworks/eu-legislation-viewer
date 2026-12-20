@@ -70,7 +70,14 @@ run = "hk fix --all"
 
 ["fix:errorprone"]
 description = "Apply the fixes of Error Prone's checks and of Refaster's rules, or list the open findings"
-run = "bazel run //tools/build/src/main/java/dev/groknull/kludgeworks/build/errorprone:fix --"
+usage = 'include file="{{config_root}}/tools/tasks/fix/errorprone.usage.kdl"'
+# mise passes the arguments as $usage_* variables, so the run gives them back to the tool as flags
+run = '''
+eval "set -- ${usage_path:-}"
+bazel run //tools/build/src/main/java/dev/groknull/kludgeworks/build/errorprone:fix -- \
+  ${usage_check:+$(printf -- "--check %s " $usage_check)} ${usage_refaster:+--refaster} \
+  ${usage_list:+--list} --format "$usage_format" ${usage_output:+--output "$usage_output"} "$@"
+'''
 
 # With a usage spec, mise passes the files as $usage_file, each shell-quoted: set -- unquotes them,
 # a file name's spaces, brackets and quotes kept

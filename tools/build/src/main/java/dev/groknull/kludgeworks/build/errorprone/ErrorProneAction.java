@@ -100,10 +100,14 @@ public final class ErrorProneAction {
    * javac's options: Error Prone's go into -Xplugin. -Werror goes, because javac fails on any
    * warning and Error Prone writes no patch when javac fails; {@link #werror} applies the rule of
    * JavaBuilder in its place. The generated sources go under _javac, which -XepExcludedPaths leaves
-   * out, as in JavaBuilder.
+   * out, as in JavaBuilder. The findings action disables Error Prone's warnings, so that it reports
+   * only the checks that the build turns on; a check named at WARN or ERROR still reports.
    */
   private List<String> options(Path work, Path patchDir) throws IOException {
     List<String> plugin = new ArrayList<>(List.of("ErrorProne"));
+    if (patchChecks.isEmpty()) {
+      plugin.add("-XepDisableAllWarnings");
+    }
     List<String> options = new ArrayList<>();
     for (String opt : javacopts) {
       if (opt.startsWith("-Xep")) {

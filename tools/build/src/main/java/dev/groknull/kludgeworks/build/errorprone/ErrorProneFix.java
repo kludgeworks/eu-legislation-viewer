@@ -29,8 +29,8 @@ import tools.jackson.databind.node.ObjectNode;
  * <p>It builds the output groups of the errorprone aspect (--config=errorprone). For each check in
  * turn, it applies the patches in passes until a pass writes none: a fix can open a finding. The
  * default checks are ERROR_PRONE_CHECKS, as the system property {@code errorprone.checks}. The exit
- * status is 0 when no finding is open, 1 when one is, 2 for another failure (a compile error, or
- * Bazel failed) and 130 when stopped with Ctrl-C.
+ * status is 0 when no finding is open, 1 when one is, 2 for another failure (a compile error, an
+ * error of a check that is not selected, or Bazel failed) and 130 when stopped with Ctrl-C.
  */
 public record ErrorProneFix(Path root, List<String> paths) {
   private static final String REFASTER = "Refaster";
@@ -42,32 +42,54 @@ public record ErrorProneFix(Path root, List<String> paths) {
   private static final int PASSES = 5;
   private static final JsonMapper JSON = JsonMapper.builder().build();
 
+  /** ERROR_PRONE_CHECKS: with Refaster, checks that the build runs, so its findings have them. */
+  private static final List<String> DEFAULT_CHECKS =
+      COMMA.splitAsStream(System.getProperty("errorprone.checks", "")).toList();
+
   /** One finding: the check (for Refaster, the rule's name), file, line, column and message. */
   record Finding(String check, String file, long line, long column, String message) {}
 
-  public static void main(String[] args) throws IOException, InterruptedException {
-    List<String> argv = List.of(args);
+  public static void main(String[] args) {
+    try {
+      fix(List.of(args));
+    } catch (IOException | InterruptedException | RuntimeException e) {
+      throw fail(e.toString());
+    }
+  }
+
+  private static void fix(List<String> argv) throws IOException, InterruptedException {
+    String workspace = System.getenv("BUILD_WORKSPACE_DIRECTORY");
+    if (workspace == null) {
+      throw fail("run with bazel run");
+    }
     Set<String> checks = new LinkedHashSet<>();
     List<String> paths = new ArrayList<>();
     boolean list = false;
     String format = "text";
     @Nullable String output = null;
     for (int i = 0; i < argv.size(); i++) {
-      switch (argv.get(i)) {
+      String arg = argv.get(i);
+      switch (arg) {
         case "--check" -> checks.add(value(argv, ++i));
         case "--refaster" -> checks.add(REFASTER);
         case "--list" -> list = true;
         case "--format" -> format = value(argv, ++i);
         case "--output" -> output = value(argv, ++i);
-        default -> paths.add(argv.get(i).replaceFirst("^\\./", "").replaceFirst("/$", ""));
+        default -> {
+          if (arg.startsWith("--")) {
+            throw fail("unknown argument " + arg);
+          }
+          String path =
+              arg.startsWith(workspace + "/") ? arg.substring(workspace.length() + 1) : arg;
+          paths.add(path.replaceFirst("^\\./", "").replaceFirst("/$", ""));
+        }
       }
     }
-    if (checks.isEmpty()) {
-      checks.addAll(COMMA.splitAsStream(System.getProperty("errorprone.checks", "")).toList());
+    if (!Set.of("text", "sarif").contains(format)) {
+      throw fail("--format is text or sarif");
     }
-    String workspace = System.getenv("BUILD_WORKSPACE_DIRECTORY");
-    if (workspace == null || !Set.of("text", "sarif").contains(format)) {
-      throw fail("run with bazel run, and --format text or sarif");
+    if (checks.isEmpty()) {
+      checks.addAll(DEFAULT_CHECKS);
     }
     ErrorProneFix fix = new ErrorProneFix(Path.of(workspace), paths);
     List<String> targets = fix.targets();
@@ -137,7 +159,10 @@ public record ErrorProneFix(Path root, List<String> paths) {
       int applied = 1;
       for (int pass = 1; pass <= PASSES && applied > 0; pass++) {
         applied = 0;
-        for (Path patch : build(targets, check)) {
+        for (Path patch : build(targets, check, false)) {
+          if (!patch.toString().endsWith(".patch")) {
+            continue;
+          }
           List<String> files = patched(patch);
           if (files.stream().anyMatch(this::inScope) && gitApply(patch) == 0) {
             applied++;
@@ -177,7 +202,11 @@ public record ErrorProneFix(Path root, List<String> paths) {
     return status;
   }
 
-  /** The open findings of the checks; a compile error is a failure. */
+  /**
+   * The open findings of the checks. A check that the build does not run reports in the run with
+   * fix: there the patch action runs it. A compile error, an error of a check that is not selected,
+   * or a failed action with no finding of a selected check is a failure.
+   */
   private List<Finding> open(Set<String> checks, List<String> targets)
       throws IOException, InterruptedException {
     Set<Finding> found =
@@ -187,22 +216,33 @@ public record ErrorProneFix(Path root, List<String> paths) {
                 .thenComparingLong(Finding::column)
                 .thenComparing(Finding::check));
     List<String> errors = new ArrayList<>();
-    for (Path tsv : build(targets, "")) {
+    List<String> others = new ArrayList<>();
+    boolean all = checks.stream().allMatch(c -> REFASTER.equals(c) || DEFAULT_CHECKS.contains(c));
+    for (Path tsv : build(targets, all ? "" : String.join(",", checks), true)) {
+      boolean build = !tsv.toString().endsWith("-fix.tsv");
+      boolean failed = false;
+      boolean selected = false;
       for (String line : Files.readAllLines(tsv, StandardCharsets.UTF_8)) {
         String[] f = TAB.split(line, 6);
-        boolean finding = "ERROR".equals(f[0]) || "WARNING".equals(f[0]);
-        if (!finding || (!f[2].isEmpty() && !inScope(f[2]))) {
+        failed |= build && "RESULT".equals(f[0]) && "failed".equals(f[1]);
+        boolean error = "ERROR".equals(f[0]);
+        if (!error && !"WARNING".equals(f[0])) {
           continue;
         }
         String message = CHECK.matcher(unescape(f[5])).replaceFirst("");
-        if ("javac".equals(f[1])) {
-          if ("ERROR".equals(f[0])) {
-            errors.add(f[2] + ":" + f[3] + ": " + message);
-          }
-          continue;
-        }
         boolean refaster = REFASTER_FINDING.equals(f[1]);
-        if (!checks.contains(refaster ? REFASTER : f[1])) {
+        boolean chosen = checks.contains(refaster ? REFASTER : f[1]);
+        if (build && error) {
+          String where = f[2] + ":" + f[3] + ": ";
+          if ("javac".equals(f[1])) {
+            errors.add(where + message);
+          } else if (chosen) {
+            selected = true;
+          } else {
+            others.add(where + f[1] + ": " + message.lines().findFirst().orElse(""));
+          }
+        }
+        if (!chosen || (!f[2].isEmpty() && !inScope(f[2]))) {
           continue;
         }
         // Refaster's message starts with the rule's name: "CharSequenceRules.CharSequenceIsEmpty: "
@@ -210,16 +250,26 @@ public record ErrorProneFix(Path root, List<String> paths) {
         message = rule.length > 1 ? rule[1] : "";
         found.add(new Finding(rule[0], f[2], Long.parseLong(f[3]), Long.parseLong(f[4]), message));
       }
+      if (failed && !selected && errors.isEmpty() && others.isEmpty()) {
+        others.add(tsv + ": javac failed with no finding of a selected check");
+      }
     }
     if (!errors.isEmpty()) {
       errors.forEach(System.err::println);
       throw fail("the code does not compile");
     }
+    if (!others.isEmpty()) {
+      others.forEach(System.err::println);
+      throw fail("the build fails for checks that are not selected");
+    }
     return List.copyOf(found);
   }
 
-  /** Builds the aspect's findings, or with a check its patches; the non-empty outputs. */
-  private List<Path> build(List<String> targets, String check)
+  /**
+   * Builds the aspect's findings, or with checks their patches and the patch actions' findings
+   * (-fix.tsv), with both if findings. The non-empty outputs.
+   */
+  private List<Path> build(List<String> targets, String check, boolean findings)
       throws IOException, InterruptedException {
     Path events = temp(".json");
     Path log = temp(".log");
@@ -227,7 +277,10 @@ public record ErrorProneFix(Path root, List<String> paths) {
         new ArrayList<>(List.of("bazel", "build", "--keep_going", "--config=errorprone"));
     cmd.add("--build_event_json_file=" + events);
     if (!check.isEmpty()) {
-      cmd.addAll(List.of("--output_groups=errorprone_patch", "--aspects_parameters=fix=" + check));
+      cmd.addAll(
+          List.of(
+              "--output_groups=" + (findings ? "+" : "") + "errorprone_patch",
+              "--aspects_parameters=fix=" + check));
     }
     cmd.addAll(targets);
     int status = run(cmd, log);
@@ -241,7 +294,8 @@ public record ErrorProneFix(Path root, List<String> paths) {
           .map(JSON::readTree)
           .flatMap(event -> event.path("namedSetOfFiles").path("files").valueStream())
           .map(file -> file.path("uri").asString())
-          .filter(uri -> uri.startsWith("file:") && uri.matches(".*\\.errorprone\\.(tsv|patch)"))
+          .filter(
+              uri -> uri.startsWith("file:") && uri.matches(".*\\.errorprone(-fix)?\\.(tsv|patch)"))
           .map(uri -> Path.of(URI.create(uri)))
           .filter(file -> file.toFile().length() > 0)
           .forEach(outputs::add);
