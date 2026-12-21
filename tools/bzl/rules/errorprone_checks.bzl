@@ -15,8 +15,10 @@ These checks do not run:
   and of the parameters of Cucumber steps.
 
 REFASTER_NAME_PATTERN selects the Refaster rules of Picnic that the strict package configuration
-makes errors. It does not select these rules:
-- The Immutable*, Multimap and Preconditions rules, StreamRules.StreamsStream,
+makes errors. Starlark makes it from the list _REFASTER_OFF of the rules that it does not select,
+because the flag Refaster:NamePattern takes one regex only. A name in the list is a collection
+of rules (ImmutableListRules) or one rule (StreamRules.StreamsStream). The pattern omits these rules:
+- The Immutable*Rules, MultimapRules and PreconditionsRules collections, StreamRules.StreamsStream,
   StringRules.StringsIsNullOrEmpty, ComparatorRules.ComparatorsMax and ComparatorsMin: they add
   Guava.
 - AssertJThrowingCallableRules: they remove the typed exception of assertThatExceptionOfType.
@@ -41,12 +43,33 @@ ERROR_PRONE_CHECKS = [
 ]
 
 _REFASTER_OFF = [
-    "(?:Immutable[A-Za-z]*|Multimap|Preconditions|AssertJThrowingCallable|AssertJInteger|AssertJLong|JUnitToAssertJ)Rules[^A-Za-z]",
-    "StreamRules[^A-Za-z]StreamsStream",
-    "StringRules[^A-Za-z]StringsIsNullOrEmpty",
-    "ComparatorRules[^A-Za-z]Comparators(?:Max|Min)",
-    "StringRules[^A-Za-z]StringValueOfWithObject",
-    "OptionalRules[^A-Za-z]RefasterEmitCommentBeforeOptionalOfFilter",
+    "AssertJIntegerRules",
+    "AssertJLongRules",
+    "AssertJThrowingCallableRules",
+    "ImmutableEnumSetRules",
+    "ImmutableListMultimapRules",
+    "ImmutableListRules",
+    "ImmutableMapRules",
+    "ImmutableMultisetRules",
+    "ImmutableSetMultimapRules",
+    "ImmutableSetRules",
+    "ImmutableSortedMapRules",
+    "ImmutableSortedMultisetRules",
+    "ImmutableSortedSetRules",
+    "ImmutableTableRules",
+    "JUnitToAssertJRules",
+    "MultimapRules",
+    "PreconditionsRules",
+    "ComparatorRules.ComparatorsMax",
+    "ComparatorRules.ComparatorsMin",
+    "OptionalRules.RefasterEmitCommentBeforeOptionalOfFilter",
+    "StreamRules.StreamsStream",
+    "StringRules.StringValueOfWithObject",
+    "StringRules.StringsIsNullOrEmpty",
 ]
 
-REFASTER_NAME_PATTERN = "(?!%s).*" % "|".join(_REFASTER_OFF)
+# The name of a rule is Collection$Rule. A collection name ends in Rules, so a letter does not follow it.
+def _regex(name):
+    return name.replace(".", "[^A-Za-z]") if "." in name else name + "[^A-Za-z]"
+
+REFASTER_NAME_PATTERN = "(?!%s).*" % "|".join([_regex(name) for name in _REFASTER_OFF])
