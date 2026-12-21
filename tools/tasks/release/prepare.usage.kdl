@@ -9,7 +9,7 @@ long_about """
 
     From a clean checkout, it:
 
-    1. checks the migrations (release:db-migrations, a dependency)
+    1. checks the migrations (lint:db-migrations, a dependency)
     2. names the pending migrations with the version, keeping their numbers: NEXT_007__catalogue_x.sql becomes V2026_11_0_007__catalogue_x.sql
     3. pins the deployment's image to the version
     4. stages both, and writes the tag, the version and the staged tree to --output

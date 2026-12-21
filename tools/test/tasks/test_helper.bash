@@ -71,7 +71,7 @@ args_of() {
 
 load_check() {
 	# shellcheck source=/dev/null # the task itself, checked on its own
-	REPO_ROOT="$repo" source "$project/tools/tasks/release/db-migrations.bash"
+	REPO_ROOT="$repo" source "$project/tools/tasks/lint/db-migrations.bash"
 }
 
 load_release() {
@@ -94,7 +94,7 @@ load_discard() {
 	source "$project/tools/tasks/release/discard.bash"
 }
 
-load_rulesets_apply() {
+load_github_apply_rulesets() {
 	# shellcheck source=/dev/null # the task itself, checked on its own
-	REPO_ROOT="$repo" source "$project/tools/tasks/rulesets/apply.bash"
+	REPO_ROOT="$repo" source "$project/tools/tasks/github/apply-rulesets.bash"
 }

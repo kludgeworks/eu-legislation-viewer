@@ -63,7 +63,7 @@ jooq_sources = rule(
             doc = "Target Java package for the generated jOOQ classes.",
         ),
         "_tool": attr.label(
-            default = "//tools/build/src/main/java/dev/groknull/kludgeworks/build:jooq_codegen",
+            default = "//tools/build:jooq_codegen",
             executable = True,
             cfg = "exec",
         ),

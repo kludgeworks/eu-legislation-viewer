@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 name: Rulesets
 
-# Makes the repository's rulesets on GitHub those of .github/rulesets (mise run rulesets:apply). A
+# Makes the repository's rulesets on GitHub those of .github/rulesets (mise run github:apply-rulesets). A
 # ruleset changes as every file does: in a pull request, where hk checks it against GitHub's schema
 # of a ruleset. This applies it once it is on main. Started by hand (the Actions tab) on main, it
 # applies them all again: the first time, and after a change made in the repository's settings.
@@ -11,7 +11,7 @@ on:
     paths:
       - '.github/rulesets/**'
       - '.github/workflows/rulesets.yml'
-      - 'tools/tasks/rulesets/**'
+      - 'tools/tasks/github/apply-rulesets.*'
   workflow_dispatch:
 
 permissions: {}
@@ -61,4 +61,4 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
-        run: mise run rulesets:apply
+        run: mise run github:apply-rulesets

@@ -22,25 +22,25 @@ run = "bazel run //viewer:dev"
 
 ["test:xspec"]
 description = "Run the XSpec suites"
-run = "bazel test //libs/formex-converter/src/test/xspec/..."
+run = "bazel test //libs/formex-converter:xspec"
 
-[expected]
+["gen:converter-expected"]
 description = "Rewrite the converter's expected output from the fixtures, after a deliberate change"
-run = "bazel run //libs/formex-converter/src/test/java/dev/groknull/kludgeworks/formex/converter:update_expected"
+run = "bazel run //libs/formex-converter:update_expected"
 
-[modules]
+["gen:module-docs"]
 description = "Write the modules' documentation (Spring Modulith's Documenter) into viewer/spring-modulith-docs"
 run = "bazel run //viewer:modules"
 
-["db:diagram"]
+["gen:db-diagram"]
 description = "Write the database's documentation and diagrams (tbls, Mermaid) into docs/database, from the migrations"
 run = "bazel run //viewer:db_diagram"
 
-[pin]
+["deps:pin-maven"]
 description = "Pin the Maven dependencies after changing them in MODULE.bazel"
 run = "REPIN=1 bazel run @maven//:pin && REPIN=1 bazel run @pmd_maven//:pin"
 
-["vale:grammars"]
+["deps:vale-grammars"]
 description = "Install the grammars with which Vale finds code comments and the prose of the API documentation in Kotlin"
 run = "vale sync"
 sources = [".config/vale.ini"]
@@ -53,12 +53,18 @@ outputs = [
 
 [check]
 description = "Run every hk check on every file"
-depends = ["vale:grammars"]
+depends = ["deps:vale-grammars"]
 run = "hk check --all"
 
 [fix]
 description = "Run every hk fixer on every file"
 run = "hk fix --all"
+
+["fix:errorprone"]
+description = "Apply the fixes of Error Prone's checks and of Refaster's rules, or list the open findings"
+# With raw_args, mise gives all arguments to the tool, also --help. The tool has its own help.
+raw_args = true
+run = "bazel run //tools/build:errorprone_fix --"
 
 # With a usage spec, mise passes the files as $usage_file, each shell-quoted: set -- unquotes them,
 # a file name's spaces, brackets and quotes kept
@@ -77,7 +83,7 @@ if taplo get -o json -f mise.toml tasks >/dev/null 2>&1; then
 fi
 '''
 
-[api-snippets]
+["gen:api-snippets"]
 description = "Rewrite the API documentation's examples (api/snippets) from the modules' documenting tests, after a deliberate change"
 run = '''
 bazel test --test_tag_filters=api-snippets --nocache_test_results //viewer/... || true

@@ -25,7 +25,7 @@ artifact() {
 	artifact usage_version=2026.11.0
 
 	[ "$status" -eq 0 ]
-	[ "$(head -n 1 "$BATS_TEST_TMPDIR/bazel.calls")" = "build --embed_label=2026.11.0 //viewer:jar" ]
+	[ "$(head -n 1 "$BATS_TEST_TMPDIR/bazel.calls")" = "build --embed_label=2026.11.0 --stamp //viewer:jar" ]
 }
 
 @test "writes the JAR and its checksum to dist" {

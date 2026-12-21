@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: MIT
 #MISE description="Check the Flyway migrations' names, and that released ones are unchanged"
 #MISE quiet=true
-#MISE sources=["viewer/src/main/resources/db/migration/**/*", "tools/tasks/release/db-migrations.bash", ".git/packed-refs", ".git/refs/tags/**"]
+#MISE sources=["viewer/src/main/resources/db/migration/**/*", "tools/tasks/lint/db-migrations.bash", ".git/packed-refs", ".git/refs/tags/**"]
 #MISE outputs={auto=true}
-#USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/release/db-migrations.usage.kdl"
+#USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/lint/db-migrations.usage.kdl"
 # Bash 3.2+ only: that includes the Bash shipped with supported macOS versions.
 set -euo pipefail
 
-ui_prefix=release:db-migrations
+ui_prefix=lint:db-migrations
 # shellcheck source=tools/lib/ui.bash
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/ui.bash"
 
@@ -232,7 +232,7 @@ main() {
 		apply "$planned"
 	else
 		die "$(
-			echo "Misnamed: mise run release:db-migrations --fix renames them"
+			echo "Misnamed: mise run lint:db-migrations --fix renames them"
 			while IFS="$tab" read -r from to; do
 				echo "  $from -> ${to##*/}"
 			done <<<"$planned"

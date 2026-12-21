@@ -7,9 +7,9 @@
 # ///
 """Two questions about the business rules that a pattern cannot answer, for TypeSafe Jev.
 
-    mise run rules:examples                     # the feature files that differ from HEAD
-    mise run rules:examples -- --all            # all the feature files
-    mise run rules:examples -- viewer/src/test/rules/catalogue/places.feature
+    mise run lint:rule-examples                     # the feature files that differ from HEAD
+    mise run lint:rule-examples -- --all            # all the feature files
+    mise run lint:rule-examples -- viewer/src/test/rules/catalogue/places.feature
 
 The task prints its findings. It exits with status 1 if at least one sentence has no example that
 shows it. A step with more than one check is only printed: a score is a probability, and some of
@@ -177,14 +177,14 @@ def main() -> None:
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
     if not os.environ.get("TYPESAFE_API_KEY"):
-        print("rules:examples: TYPESAFE_API_KEY is not set, so this task asks nothing")
+        print("lint:rule-examples: TYPESAFE_API_KEY is not set, so this task asks nothing")
         return
     os.chdir(os.environ.get("MISE_CONFIG_ROOT", "."))
     files = sorted(Path(RULES).rglob("*.feature")) if args.all else args.files or changed()
     with ThreadPoolExecutor(8) as pool:
         found = [item for items in pool.map(lambda f: list(findings(f)), files) for item in items]
     print("\n".join(line for _, line in found))
-    print(f"rules:examples: {len(found)} findings in {len(files)} feature files")
+    print(f"lint:rule-examples: {len(found)} findings in {len(files)} feature files")
     if any(kind is Kind.NO_EXAMPLE for kind, _ in found):
         sys.exit(1)
 

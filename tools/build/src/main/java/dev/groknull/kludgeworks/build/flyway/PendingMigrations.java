@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>It replaces Flyway's resolvers ({@link #configure}), so that a file is found once, under the
  * name it runs as. Flyway's check of migration names knows no NEXT_, so that is off: the names are
- * the lint's (release:db-migrations).
+ * the lint's (lint:db-migrations).
  */
 public final class PendingMigrations implements MigrationResolver {
   /** The version a pending migration runs as: after any release's, 9999 being no year of ours. */

@@ -14,7 +14,7 @@ setup() {
 }
 
 check() {
-	run env REPO_ROOT="$repo" "$project/tools/tasks/release/db-migrations.bash" "$@"
+	run env REPO_ROOT="$repo" "$project/tools/tasks/lint/db-migrations.bash" "$@"
 }
 
 # the migrations' paths below db/migration, sorted

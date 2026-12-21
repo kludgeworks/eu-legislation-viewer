@@ -4,5 +4,5 @@
 test_suite(
     name = "corpus",
     tags = ["manual"],  # not part of //...
-    tests = ["//libs/formex-converter/src/test/java/dev/groknull/kludgeworks/formex/converter:corpus"],
+    tests = ["//libs/formex-converter:corpus"],
 )

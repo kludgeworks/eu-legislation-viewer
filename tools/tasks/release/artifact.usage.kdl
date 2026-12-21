@@ -5,7 +5,7 @@
 long_about """
     Build the CalVer-stamped viewer JAR and its SHA-256 checksum.
 
-    It writes dist/kludgeworks-viewer-<version>.jar, Spring Boot's executable JAR with the version embedded (bazel build --embed_label), and its checksum beside it, dist/kludgeworks-viewer-<version>.jar.sha256. A rebuild replaces both.
+    It writes dist/kludgeworks-viewer-<version>.jar, Spring Boot's executable JAR with the version embedded (bazel build --embed_label --stamp), and its checksum beside it, dist/kludgeworks-viewer-<version>.jar.sha256. A rebuild replaces both.
 
     The Release workflow attests the JAR, and builds the image from it (release:image).
     """

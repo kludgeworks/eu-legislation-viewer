@@ -5,7 +5,8 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "ja
 load("@npm//:defs.bzl", "npm_link_all_packages")
 load("@npm//viewer:typescript/package_json.bzl", typescript_bin = "bin")
 load("@npm//viewer:vitest/package_json.bzl", vitest_bin = "bin")
-load("//tools/build:defs.bzl", "build_info", "compose_html_library", "jooq_tables", "sparql_terms_test", "spring_boot_jar")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load("//tools/build:defs.bzl", "jooq_tables", "sparql_terms_test", "spring_boot_jar")
 load("//tools/bzl/rules:db.bzl", "expand_contract_test", "schema_docs", "schema_lint_test")
 
 # The only BUILD file of the viewer. Its globs read the Maven layout of src/main and src/test.
@@ -88,12 +89,14 @@ java_library(
     ],
 )
 
-compose_html_library(
+kt_jvm_library(
     name = "views",
     srcs = glob(["src/main/kotlin/**/*.kt"]),
     deps = [
         ":base",
+        "//tools/build:compose_html",
         "@maven//:org_commonmark_commonmark",
+        "@maven//:org_jetbrains_compose_html_eap_html_svg_eap_jvm",
     ],
 )
 
@@ -216,8 +219,8 @@ genrule(
         JAVA + "content/Tagging.java",
     ],
     outs = [JAVA + "comparison/model/DifferVersion.java"],
-    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
-    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+    cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
+    tools = ["//tools/build:source_digest"],
 )
 
 # A change to the outline rules changes OutlinesVersion. Then the viewer outlines the kept texts
@@ -233,8 +236,8 @@ genrule(
         JAVA + "content/model/RunningText.java",
     ],
     outs = [JAVA + "content/model/OutlinesVersion.java"],
-    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
-    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+    cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
+    tools = ["//tools/build:source_digest"],
 )
 
 # A change to the renderer or its limits changes RecipeVersion. Then the viewer renders the cached
@@ -246,15 +249,21 @@ genrule(
         JAVA + "image/model/ImageLimits.java",
     ],
     outs = [JAVA + "image/model/RecipeVersion.java"],
-    cmd = "$(execpath //tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.image.model RecipeVersion $(SRCS)",
-    tools = ["//tools/build/src/main/java/dev/groknull/kludgeworks/build:source_digest"],
+    cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.image.model RecipeVersion $(SRCS)",
+    tools = ["//tools/build:source_digest"],
 )
 
-# The release from --embed_label. The keys of the caches, the entity tags and /actuator/info use it.
-build_info(
+# Boot's build info, with build.version from --embed_label when the build has --stamp. This is a
+# genrule because expand_template writes an empty build.version when --stamp has no label, and
+# site.Release then sees a release.
+genrule(
     name = "build_info",
-    out = "src/main/resources/META-INF/build-info.properties",
-    artifact = "kludgeworks-viewer",
+    outs = ["src/main/resources/META-INF/build-info.properties"],
+    cmd = "printf 'build.artifact=kludgeworks-viewer\\nbuild.name=kludgeworks-viewer\\n' >$@" + select({
+        "@bazel_lib//lib:stamp_detect": "; sed -n 's/^BUILD_EMBED_LABEL \\(..*\\)/build.version=\\1/p' bazel-out/stable-status.txt >>$@",
+        "//conditions:default": "",
+    }),
+    stamp = -1,
 )
 
 java_library(
@@ -311,8 +320,8 @@ TEST_DEPS = [
     ":view-fixtures",
     ":viewer",
     ":views",
-    "//tools/build/src/main/java/dev/groknull/kludgeworks/build/flyway",
-    "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+    "//tools/build:flyway",
+    "//tools/build:rules",
     "@maven//:com_ibm_icu_icu4j",
     "@maven//:com_networknt_json_schema_validator",
     "@maven//:com_tngtech_archunit_archunit",
@@ -407,12 +416,15 @@ java_library(
     deps = TEST_DEPS,
 )
 
-compose_html_library(
+kt_jvm_library(
     name = "view-fixtures",
     testonly = True,
     srcs = glob(["src/test/kotlin/**/*.kt"]),
     associates = [":views"],
-    deps = [":base"],
+    deps = [
+        ":base",
+        "//tools/build:compose_html",
+    ],
 )
 
 # Cellar's answers, recorded byte for byte (see SOURCE). They are on the classpath at /acts/ and
@@ -433,7 +445,7 @@ filegroup(
     srcs = glob(["src/test/resources/formex/**"]),
 )
 
-# Bazel keeps four cores for each of these tests. Tests that run together slow each other down.
+# Bazel keeps four cores for each of these tests. Tests that run together make each other slow.
 DOCKER = [
     "cpu:4",
     "requires-docker",
@@ -563,7 +575,7 @@ java_junit5_test(
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
-        "//tools/build/src/main/java/dev/groknull/kludgeworks/build/rules",
+        "//tools/build:rules",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
@@ -655,7 +667,7 @@ schema_lint_test(
     migrations = [":migrations"],
 )
 
-# mise run db:diagram writes the documentation of the schema into docs/database.
+# mise run gen:db-diagram writes the documentation of the schema into docs/database.
 schema_docs(
     name = "db_diagram",
     config = "src/test/db/tbls.yml",

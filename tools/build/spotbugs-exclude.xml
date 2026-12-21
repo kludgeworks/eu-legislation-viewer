@@ -172,6 +172,19 @@
   </Match>
 
   <!--
+    ErrorProneAction runs Error Prone inside javac and reads the lint category of a diagnostic from
+    javac. ErrorProneFix runs bazel by design and reads the fixed columns of the TSV findings.
+  -->
+  <Match>
+    <Class name="dev.groknull.kludgeworks.build.errorprone.ErrorProneAction" />
+    <Bug code="IICU" />
+  </Match>
+  <Match>
+    <Class name="dev.groknull.kludgeworks.build.errorprone.ErrorProneFix" />
+    <Bug code="SECCI,CLI" />
+  </Match>
+
+  <!--
     Build tools (tools/build):
     These run at build time inside Bazel with arguments from the build system, not untrusted HTTP requests.
     SECPTI (Path Traversal) and SECRD (regex ReDOS) do not apply to local build scripts.

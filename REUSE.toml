@@ -59,7 +59,7 @@ precedence = "override"
 SPDX-FileCopyrightText = "European Union, https://eur-lex.europa.eu"
 SPDX-License-Identifier = "LicenseRef-EUR-Lex-reuse"
 
-# The converter's output for the fixtures (mise run expected): the same EU documents, as legal text
+# The converter's output for the fixtures (mise run gen:converter-expected): the same EU documents, as legal text
 [[annotations]]
 path = "libs/formex-converter/src/test/resources/expected/**/*.xml"
 precedence = "override"

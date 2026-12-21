@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: MIT
 #MISE description="Make the repository's rulesets on GitHub those of .github/rulesets"
 #MISE quiet=true
-#USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/rulesets/apply.usage.kdl"
+#USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/github/apply-rulesets.usage.kdl"
 # Bash 3.2+ only: that includes the Bash shipped with supported macOS versions.
 set -euo pipefail
 
-ui_prefix=rulesets:apply
+ui_prefix=github:apply-rulesets
 # shellcheck source=tools/lib/ui.bash
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/ui.bash"
 

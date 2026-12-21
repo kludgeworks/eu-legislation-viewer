@@ -55,13 +55,13 @@ bats_test(
 )
 
 bats_test(
-    name = "release_db_migrations",
+    name = "lint_db_migrations",
     size = "small",
-    srcs = ["release_db_migrations.bats"],
+    srcs = ["lint_db_migrations.bats"],
     data = [
         "test_helper.bash",
         "//tools/lib:ui.bash",
-        "//tools/tasks:release/db-migrations.bash",
+        "//tools/tasks:lint/db-migrations.bash",
     ],
 )
 
@@ -111,13 +111,13 @@ bats_test(
 )
 
 bats_test(
-    name = "rulesets_apply",
+    name = "github_apply_rulesets",
     size = "small",
-    srcs = ["rulesets_apply.bats"],
+    srcs = ["github_apply_rulesets.bats"],
     data = [
         "test_helper.bash",
         "//tools/lib:ui.bash",
-        "//tools/tasks:rulesets/apply.bash",
+        "//tools/tasks:github/apply-rulesets.bash",
     ],
 )
 
