@@ -66,7 +66,7 @@
     "org.slf4j:slf4j-simple": -1186176407,
     "org.springframework.boot:spring-boot": 1220394855,
     "org.springframework.boot:spring-boot-autoconfigure": -919298511,
-    "org.springframework.boot:spring-boot-dependencies": 127214403,
+    "org.springframework.boot:spring-boot-dependencies": 127244194,
     "org.springframework.boot:spring-boot-loader-tools": -1112015177,
     "org.springframework.boot:spring-boot-restdocs": -791231435,
     "org.springframework.boot:spring-boot-starter-actuator": -1082017891,
@@ -113,8 +113,8 @@
     "androidx.collection:collection-jvm": -1164452936,
     "androidx.compose.runtime:runtime-annotation-jvm": 1374922280,
     "androidx.compose.runtime:runtime-desktop": -439674928,
-    "ch.qos.logback:logback-classic": -809680434,
-    "ch.qos.logback:logback-core": 1665217231,
+    "ch.qos.logback:logback-classic": 1013459924,
+    "ch.qos.logback:logback-core": -1047365552,
     "com.ethlo.time:itu": 1234603439,
     "com.fasterxml.jackson.core:jackson-annotations": 1145483352,
     "com.fasterxml:classmate": 426257404,
@@ -137,7 +137,7 @@
     "com.ibm.icu:icu4j": 1185608975,
     "com.jayway.jsonpath:json-path": 1854456359,
     "com.mebigfatguy.sb-contrib:sb-contrib": 203577479,
-    "com.networknt:json-schema-validator": -769249380,
+    "com.networknt:json-schema-validator": -434822075,
     "com.palantir.javapoet:javapoet": -2014275507,
     "com.samskivert:jmustache": 1730384904,
     "com.squareup.okhttp3:okhttp-jvm": 1240107287,
@@ -175,24 +175,24 @@
     "io.cucumber:testng-xml-formatter": 637728436,
     "io.cucumber:usage-formatter": 1950002596,
     "io.github.java-diff-utils:java-diff-utils": 668781851,
-    "io.lettuce:lettuce-core": 2041218359,
+    "io.lettuce:lettuce-core": -865717502,
     "io.micrometer:context-propagation": 1223423881,
-    "io.micrometer:micrometer-commons": 813817897,
-    "io.micrometer:micrometer-core": 14448946,
-    "io.micrometer:micrometer-jakarta9": -800990433,
-    "io.micrometer:micrometer-observation": 1957251392,
-    "io.micrometer:micrometer-registry-otlp": -1886367747,
-    "io.micrometer:micrometer-tracing": -1319507349,
-    "io.micrometer:micrometer-tracing-bridge-otel": 263815673,
-    "io.netty:netty-buffer": 194929880,
-    "io.netty:netty-codec-base": -1471828612,
-    "io.netty:netty-codec-dns": -2113080008,
-    "io.netty:netty-common": -1525903729,
-    "io.netty:netty-handler": -529744463,
-    "io.netty:netty-resolver": -1600241075,
-    "io.netty:netty-resolver-dns": 1953966491,
-    "io.netty:netty-transport": 1348722655,
-    "io.netty:netty-transport-native-unix-common": 1696334627,
+    "io.micrometer:micrometer-commons": -887901385,
+    "io.micrometer:micrometer-core": -2132201746,
+    "io.micrometer:micrometer-jakarta9": 1216806089,
+    "io.micrometer:micrometer-observation": 2095065541,
+    "io.micrometer:micrometer-registry-otlp": -584529798,
+    "io.micrometer:micrometer-tracing": 1394096747,
+    "io.micrometer:micrometer-tracing-bridge-otel": -2037247489,
+    "io.netty:netty-buffer": -1868358197,
+    "io.netty:netty-codec-base": 804624218,
+    "io.netty:netty-codec-dns": 409031494,
+    "io.netty:netty-common": 1852929018,
+    "io.netty:netty-handler": 750638837,
+    "io.netty:netty-resolver": 503329336,
+    "io.netty:netty-resolver-dns": -820067840,
+    "io.netty:netty-transport": 1640345368,
+    "io.netty:netty-transport-native-unix-common": 556766221,
     "io.opentelemetry.semconv:opentelemetry-semconv": 1561932101,
     "io.opentelemetry:opentelemetry-api": 35575868,
     "io.opentelemetry:opentelemetry-common": -628658218,
@@ -207,7 +207,7 @@
     "io.opentelemetry:opentelemetry-sdk-logs": 1570554130,
     "io.opentelemetry:opentelemetry-sdk-metrics": -1446973510,
     "io.opentelemetry:opentelemetry-sdk-trace": -19974944,
-    "io.projectreactor:reactor-core": -1625679890,
+    "io.projectreactor:reactor-core": -428555974,
     "io.r2dbc:r2dbc-spi": -97897091,
     "io.soabase.record-builder:record-builder-core": -1459491078,
     "io.soabase.record-builder:record-builder-processor": -407928797,
@@ -225,8 +225,8 @@
     "net.minidev:accessors-smart": 1361271851,
     "net.minidev:json-smart": -948840863,
     "net.sf.saxon:Saxon-HE": -1112923966,
-    "net.ttddyy.observation:datasource-micrometer": 301743499,
-    "net.ttddyy.observation:datasource-micrometer-spring-boot": 172709091,
+    "net.ttddyy.observation:datasource-micrometer": -649663184,
+    "net.ttddyy.observation:datasource-micrometer-spring-boot": -1235489890,
     "net.ttddyy:datasource-proxy": -1978871167,
     "org.apache.bcel:bcel": -1563530983,
     "org.apache.commons:commons-compress": -1180081951,
@@ -235,9 +235,9 @@
     "org.apache.logging.log4j:log4j-api": -1175312709,
     "org.apache.logging.log4j:log4j-core": -771291131,
     "org.apache.logging.log4j:log4j-to-slf4j": -244717076,
-    "org.apache.tomcat.embed:tomcat-embed-core": 1546169801,
-    "org.apache.tomcat.embed:tomcat-embed-el": 1034701215,
-    "org.apache.tomcat.embed:tomcat-embed-websocket": 1696312867,
+    "org.apache.tomcat.embed:tomcat-embed-core": -544375654,
+    "org.apache.tomcat.embed:tomcat-embed-el": 84717887,
+    "org.apache.tomcat.embed:tomcat-embed-websocket": -342925406,
     "org.apiguardian:apiguardian-api": 1279798469,
     "org.assertj:assertj-core": -1056735155,
     "org.awaitility:awaitility": 146142818,
@@ -245,8 +245,8 @@
     "org.checkerframework:dataflow-nullaway": 1153433772,
     "org.commonmark:commonmark": 1262776093,
     "org.dom4j:dom4j": -355280329,
-    "org.flywaydb:flyway-core": -1104832433,
-    "org.flywaydb:flyway-database-postgresql": 1190473795,
+    "org.flywaydb:flyway-core": 1584112905,
+    "org.flywaydb:flyway-database-postgresql": 730650967,
     "org.hamcrest:hamcrest": 1282317766,
     "org.hdrhistogram:HdrHistogram": 310945399,
     "org.hibernate.validator:hibernate-validator": 1428941957,
@@ -262,15 +262,15 @@
     "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm": -1823686724,
     "org.jetbrains:annotations": -1663747638,
     "org.jmolecules.integrations:jmolecules-archunit": -567267366,
-    "org.jmolecules.integrations:jmolecules-jackson3": -1136631110,
-    "org.jmolecules.integrations:jmolecules-spring": 1509860631,
+    "org.jmolecules.integrations:jmolecules-jackson3": 1152876896,
+    "org.jmolecules.integrations:jmolecules-spring": -1219665059,
     "org.jmolecules:jmolecules-ddd": -1721722958,
     "org.jmolecules:jmolecules-events": 546696926,
     "org.jmolecules:jmolecules-onion-architecture": -1476837830,
     "org.jmolecules:jstereotype": -1462380880,
-    "org.jooq:jooq": -333846444,
-    "org.jooq:jooq-codegen": 1432934238,
-    "org.jooq:jooq-meta": 568192852,
+    "org.jooq:jooq": -498280800,
+    "org.jooq:jooq-codegen": -473712568,
+    "org.jooq:jooq-meta": -1808299065,
     "org.jsoup:jsoup": -873373117,
     "org.jspecify:jspecify": -109882726,
     "org.junit.jupiter:junit-jupiter-api": 1070908820,
@@ -293,7 +293,7 @@
     "org.ow2.asm:asm-tree": 1778556475,
     "org.ow2.asm:asm-util": -64441686,
     "org.picocontainer:picocontainer": -592587358,
-    "org.postgresql:postgresql": 551358737,
+    "org.postgresql:postgresql": 823236399,
     "org.reactivestreams:reactive-streams": 1281941191,
     "org.rnorth.duct-tape:duct-tape": -897675144,
     "org.slf4j:jcl-over-slf4j": 654857378,
@@ -302,93 +302,93 @@
     "org.slf4j:slf4j-jdk14": -278434875,
     "org.slf4j:slf4j-simple": -506243416,
     "org.snakeyaml:snakeyaml-engine": -1273354013,
-    "org.springframework.boot:spring-boot": 1603644649,
-    "org.springframework.boot:spring-boot-actuator": 408721085,
-    "org.springframework.boot:spring-boot-actuator-autoconfigure": 1406126905,
-    "org.springframework.boot:spring-boot-autoconfigure": -17857312,
-    "org.springframework.boot:spring-boot-data-commons": 1966675897,
-    "org.springframework.boot:spring-boot-data-redis": 363173135,
-    "org.springframework.boot:spring-boot-flyway": -1528543620,
-    "org.springframework.boot:spring-boot-hateoas": 101084969,
-    "org.springframework.boot:spring-boot-health": -1716306069,
-    "org.springframework.boot:spring-boot-http-client": 225956979,
-    "org.springframework.boot:spring-boot-http-converter": -605034646,
-    "org.springframework.boot:spring-boot-jackson": 1557224214,
-    "org.springframework.boot:spring-boot-jdbc": 28537910,
-    "org.springframework.boot:spring-boot-jooq": -722154960,
-    "org.springframework.boot:spring-boot-loader-tools": 717154818,
-    "org.springframework.boot:spring-boot-micrometer-metrics": 2074706921,
-    "org.springframework.boot:spring-boot-micrometer-observation": -418742719,
-    "org.springframework.boot:spring-boot-micrometer-tracing": -1828637014,
-    "org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry": -65318087,
-    "org.springframework.boot:spring-boot-netty": 278420765,
-    "org.springframework.boot:spring-boot-opentelemetry": 1599660910,
-    "org.springframework.boot:spring-boot-persistence": 1062394410,
-    "org.springframework.boot:spring-boot-restclient": 1291620717,
-    "org.springframework.boot:spring-boot-restdocs": 1921351899,
-    "org.springframework.boot:spring-boot-servlet": 175172948,
-    "org.springframework.boot:spring-boot-sql": -1831304459,
-    "org.springframework.boot:spring-boot-starter": -1117132795,
-    "org.springframework.boot:spring-boot-starter-actuator": 1727364264,
-    "org.springframework.boot:spring-boot-starter-data-redis": -1505021971,
-    "org.springframework.boot:spring-boot-starter-flyway": 623956967,
-    "org.springframework.boot:spring-boot-starter-hateoas": 300929944,
-    "org.springframework.boot:spring-boot-starter-jackson": 566039723,
-    "org.springframework.boot:spring-boot-starter-jdbc": -1887527565,
-    "org.springframework.boot:spring-boot-starter-jooq": 1832548364,
-    "org.springframework.boot:spring-boot-starter-logging": -1743384851,
-    "org.springframework.boot:spring-boot-starter-micrometer-metrics": -1820539616,
-    "org.springframework.boot:spring-boot-starter-opentelemetry": -1924002970,
-    "org.springframework.boot:spring-boot-starter-restclient": 1804142599,
-    "org.springframework.boot:spring-boot-starter-tomcat": 1671108901,
-    "org.springframework.boot:spring-boot-starter-tomcat-runtime": 950744179,
-    "org.springframework.boot:spring-boot-starter-validation": 1631158788,
-    "org.springframework.boot:spring-boot-starter-webmvc": 1941948610,
-    "org.springframework.boot:spring-boot-test": -718772875,
-    "org.springframework.boot:spring-boot-test-autoconfigure": -709795486,
-    "org.springframework.boot:spring-boot-testcontainers": -964398131,
-    "org.springframework.boot:spring-boot-tomcat": -521385655,
-    "org.springframework.boot:spring-boot-transaction": 771219460,
-    "org.springframework.boot:spring-boot-validation": 204606369,
-    "org.springframework.boot:spring-boot-web-server": -2064602331,
-    "org.springframework.boot:spring-boot-webmvc": -1391988553,
-    "org.springframework.boot:spring-boot-webmvc-test": -1807720504,
-    "org.springframework.data:spring-data-commons": -355882899,
-    "org.springframework.data:spring-data-keyvalue": 575611503,
-    "org.springframework.data:spring-data-redis": -229940580,
-    "org.springframework.hateoas:spring-hateoas": -1563449500,
-    "org.springframework.modulith:spring-modulith-actuator": 1617407968,
+    "org.springframework.boot:spring-boot": 1096804515,
+    "org.springframework.boot:spring-boot-actuator": -1886821737,
+    "org.springframework.boot:spring-boot-actuator-autoconfigure": 1845166178,
+    "org.springframework.boot:spring-boot-autoconfigure": -1084830177,
+    "org.springframework.boot:spring-boot-data-commons": -844540091,
+    "org.springframework.boot:spring-boot-data-redis": 156492713,
+    "org.springframework.boot:spring-boot-flyway": 1792905146,
+    "org.springframework.boot:spring-boot-hateoas": 131535941,
+    "org.springframework.boot:spring-boot-health": 449155437,
+    "org.springframework.boot:spring-boot-http-client": 251432795,
+    "org.springframework.boot:spring-boot-http-converter": 1008141279,
+    "org.springframework.boot:spring-boot-jackson": -880336222,
+    "org.springframework.boot:spring-boot-jdbc": -1152553157,
+    "org.springframework.boot:spring-boot-jooq": -1158012845,
+    "org.springframework.boot:spring-boot-loader-tools": 586167972,
+    "org.springframework.boot:spring-boot-micrometer-metrics": 671986963,
+    "org.springframework.boot:spring-boot-micrometer-observation": 405704166,
+    "org.springframework.boot:spring-boot-micrometer-tracing": 1732714278,
+    "org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry": -1387182639,
+    "org.springframework.boot:spring-boot-netty": 893387485,
+    "org.springframework.boot:spring-boot-opentelemetry": 1756174723,
+    "org.springframework.boot:spring-boot-persistence": 1891870711,
+    "org.springframework.boot:spring-boot-restclient": -2127402041,
+    "org.springframework.boot:spring-boot-restdocs": 1038430119,
+    "org.springframework.boot:spring-boot-servlet": -1694180488,
+    "org.springframework.boot:spring-boot-sql": -608115929,
+    "org.springframework.boot:spring-boot-starter": -867901019,
+    "org.springframework.boot:spring-boot-starter-actuator": 562244477,
+    "org.springframework.boot:spring-boot-starter-data-redis": 1811176007,
+    "org.springframework.boot:spring-boot-starter-flyway": -501573221,
+    "org.springframework.boot:spring-boot-starter-hateoas": -1648632353,
+    "org.springframework.boot:spring-boot-starter-jackson": 80070869,
+    "org.springframework.boot:spring-boot-starter-jdbc": -271344918,
+    "org.springframework.boot:spring-boot-starter-jooq": -387244130,
+    "org.springframework.boot:spring-boot-starter-logging": 930753299,
+    "org.springframework.boot:spring-boot-starter-micrometer-metrics": 1433675148,
+    "org.springframework.boot:spring-boot-starter-opentelemetry": -2066022967,
+    "org.springframework.boot:spring-boot-starter-restclient": 1795398909,
+    "org.springframework.boot:spring-boot-starter-tomcat": -1096157066,
+    "org.springframework.boot:spring-boot-starter-tomcat-runtime": 1177702006,
+    "org.springframework.boot:spring-boot-starter-validation": -1604192981,
+    "org.springframework.boot:spring-boot-starter-webmvc": 1549706667,
+    "org.springframework.boot:spring-boot-test": -842640928,
+    "org.springframework.boot:spring-boot-test-autoconfigure": 858508068,
+    "org.springframework.boot:spring-boot-testcontainers": 617414453,
+    "org.springframework.boot:spring-boot-tomcat": -47647657,
+    "org.springframework.boot:spring-boot-transaction": -2140783993,
+    "org.springframework.boot:spring-boot-validation": -65304937,
+    "org.springframework.boot:spring-boot-web-server": -1517262203,
+    "org.springframework.boot:spring-boot-webmvc": -803630349,
+    "org.springframework.boot:spring-boot-webmvc-test": 326980410,
+    "org.springframework.data:spring-data-commons": 2419285,
+    "org.springframework.data:spring-data-keyvalue": -571537960,
+    "org.springframework.data:spring-data-redis": 321849437,
+    "org.springframework.hateoas:spring-hateoas": 129651092,
+    "org.springframework.modulith:spring-modulith-actuator": -1335980171,
     "org.springframework.modulith:spring-modulith-api": 2111112395,
-    "org.springframework.modulith:spring-modulith-apt": -1046996282,
-    "org.springframework.modulith:spring-modulith-core": -774508541,
-    "org.springframework.modulith:spring-modulith-docs": 1270214750,
-    "org.springframework.modulith:spring-modulith-events-api": -1330936117,
-    "org.springframework.modulith:spring-modulith-events-core": 1746279169,
-    "org.springframework.modulith:spring-modulith-events-jackson": -303174271,
-    "org.springframework.modulith:spring-modulith-events-jdbc": 1053309395,
+    "org.springframework.modulith:spring-modulith-apt": -1816651150,
+    "org.springframework.modulith:spring-modulith-core": 790933065,
+    "org.springframework.modulith:spring-modulith-docs": 184761710,
+    "org.springframework.modulith:spring-modulith-events-api": 436501444,
+    "org.springframework.modulith:spring-modulith-events-core": 1301258241,
+    "org.springframework.modulith:spring-modulith-events-jackson": -1677616788,
+    "org.springframework.modulith:spring-modulith-events-jdbc": -731328698,
     "org.springframework.modulith:spring-modulith-moments": -1854200611,
-    "org.springframework.modulith:spring-modulith-observability-api": -1478699813,
-    "org.springframework.modulith:spring-modulith-observability-core": -1569001008,
-    "org.springframework.modulith:spring-modulith-runtime": 816058159,
-    "org.springframework.modulith:spring-modulith-starter-core": -737603017,
-    "org.springframework.modulith:spring-modulith-starter-insight": -2146504395,
-    "org.springframework.modulith:spring-modulith-starter-jdbc": -634888319,
-    "org.springframework.plugin:spring-plugin-core": -1072863309,
-    "org.springframework.restdocs:spring-restdocs-core": 1513807242,
-    "org.springframework.restdocs:spring-restdocs-mockmvc": -1118669627,
-    "org.springframework:spring-aop": 1877751208,
-    "org.springframework:spring-beans": -1676299335,
-    "org.springframework:spring-context": 574378887,
-    "org.springframework:spring-context-support": -1279547205,
-    "org.springframework:spring-core": 1632252657,
-    "org.springframework:spring-expression": -1230335494,
-    "org.springframework:spring-jdbc": 1393427187,
-    "org.springframework:spring-messaging": 1630233980,
-    "org.springframework:spring-oxm": 1196118009,
-    "org.springframework:spring-test": 206088117,
-    "org.springframework:spring-tx": -2061980822,
-    "org.springframework:spring-web": -26152055,
-    "org.springframework:spring-webmvc": -1413350320,
+    "org.springframework.modulith:spring-modulith-observability-api": -1911019962,
+    "org.springframework.modulith:spring-modulith-observability-core": -672336080,
+    "org.springframework.modulith:spring-modulith-runtime": -1575952175,
+    "org.springframework.modulith:spring-modulith-starter-core": -1595887848,
+    "org.springframework.modulith:spring-modulith-starter-insight": -85555118,
+    "org.springframework.modulith:spring-modulith-starter-jdbc": 1819880280,
+    "org.springframework.plugin:spring-plugin-core": 925467375,
+    "org.springframework.restdocs:spring-restdocs-core": 1747360116,
+    "org.springframework.restdocs:spring-restdocs-mockmvc": -1075361729,
+    "org.springframework:spring-aop": 1642643675,
+    "org.springframework:spring-beans": -88894284,
+    "org.springframework:spring-context": 554633179,
+    "org.springframework:spring-context-support": -1658547931,
+    "org.springframework:spring-core": -819114572,
+    "org.springframework:spring-expression": 749954348,
+    "org.springframework:spring-jdbc": -285132210,
+    "org.springframework:spring-messaging": -1672555323,
+    "org.springframework:spring-oxm": -1581372071,
+    "org.springframework:spring-test": 1234408310,
+    "org.springframework:spring-tx": -1140017667,
+    "org.springframework:spring-web": 1736621269,
+    "org.springframework:spring-webmvc": -1756104835,
     "org.testcontainers:testcontainers": 1293298947,
     "org.testcontainers:testcontainers-database-commons": 78700792,
     "org.testcontainers:testcontainers-grafana": 673974402,
@@ -407,9 +407,9 @@
     "tech.picnic.error-prone-support:error-prone-utils": -1035496961,
     "tech.picnic.error-prone-support:refaster-runner": -149014221,
     "tech.picnic.error-prone-support:refaster-support": -1353830760,
-    "tools.jackson.core:jackson-core": -2112091795,
-    "tools.jackson.core:jackson-databind": -521137759,
-    "tools.jackson.dataformat:jackson-dataformat-yaml": -1268612553
+    "tools.jackson.core:jackson-core": -1756314029,
+    "tools.jackson.core:jackson-databind": 231845378,
+    "tools.jackson.dataformat:jackson-dataformat-yaml": 1006511016
   },
   "conflict_resolution": {
     "com.github.ben-manes.caffeine:caffeine": "com.github.ben-manes.caffeine:caffeine:3.3.1",
@@ -437,9 +437,9 @@
     "org.jmolecules:jmolecules-ddd": "org.jmolecules:jmolecules-ddd:2.1.0",
     "org.jmolecules:jmolecules-events": "org.jmolecules:jmolecules-events:2.1.0",
     "org.jmolecules:jmolecules-onion-architecture": "org.jmolecules:jmolecules-onion-architecture:2.1.0",
-    "org.jooq:jooq": "org.jooq:jooq:3.21.9",
-    "org.jooq:jooq-codegen": "org.jooq:jooq-codegen:3.21.9",
-    "org.jooq:jooq-meta": "org.jooq:jooq-meta:3.21.9",
+    "org.jooq:jooq": "org.jooq:jooq:3.21.10",
+    "org.jooq:jooq-codegen": "org.jooq:jooq-codegen:3.21.10",
+    "org.jooq:jooq-meta": "org.jooq:jooq-meta:3.21.10",
     "org.jspecify:jspecify": "org.jspecify:jspecify:1.0.1",
     "org.junit.jupiter:junit-jupiter-api": "org.junit.jupiter:junit-jupiter-api:6.1.3",
     "org.junit.jupiter:junit-jupiter-engine": "org.junit.jupiter:junit-jupiter-engine:6.1.3",
@@ -448,24 +448,24 @@
     "org.junit.platform:junit-platform-reporting": "org.junit.platform:junit-platform-reporting:6.1.3",
     "org.junit.platform:junit-platform-suite": "org.junit.platform:junit-platform-suite:6.1.3",
     "org.mockito:mockito-core": "org.mockito:mockito-core:5.24.0",
-    "org.postgresql:postgresql": "org.postgresql:postgresql:42.7.14",
+    "org.postgresql:postgresql": "org.postgresql:postgresql:42.7.15",
     "org.slf4j:slf4j-simple": "org.slf4j:slf4j-simple:2.0.20",
-    "org.springframework.boot:spring-boot": "org.springframework.boot:spring-boot:4.2.0",
-    "org.springframework.boot:spring-boot-autoconfigure": "org.springframework.boot:spring-boot-autoconfigure:4.2.0",
-    "org.springframework.boot:spring-boot-restdocs": "org.springframework.boot:spring-boot-restdocs:4.2.0",
-    "org.springframework.boot:spring-boot-starter-actuator": "org.springframework.boot:spring-boot-starter-actuator:4.2.0",
-    "org.springframework.boot:spring-boot-starter-data-redis": "org.springframework.boot:spring-boot-starter-data-redis:4.2.0",
-    "org.springframework.boot:spring-boot-starter-flyway": "org.springframework.boot:spring-boot-starter-flyway:4.2.0",
-    "org.springframework.boot:spring-boot-starter-hateoas": "org.springframework.boot:spring-boot-starter-hateoas:4.2.0",
-    "org.springframework.boot:spring-boot-starter-jooq": "org.springframework.boot:spring-boot-starter-jooq:4.2.0",
-    "org.springframework.boot:spring-boot-starter-opentelemetry": "org.springframework.boot:spring-boot-starter-opentelemetry:4.2.0",
-    "org.springframework.boot:spring-boot-starter-restclient": "org.springframework.boot:spring-boot-starter-restclient:4.2.0",
-    "org.springframework.boot:spring-boot-starter-validation": "org.springframework.boot:spring-boot-starter-validation:4.2.0",
-    "org.springframework.boot:spring-boot-starter-webmvc": "org.springframework.boot:spring-boot-starter-webmvc:4.2.0",
-    "org.springframework.boot:spring-boot-test": "org.springframework.boot:spring-boot-test:4.2.0",
-    "org.springframework.boot:spring-boot-test-autoconfigure": "org.springframework.boot:spring-boot-test-autoconfigure:4.2.0",
-    "org.springframework.boot:spring-boot-testcontainers": "org.springframework.boot:spring-boot-testcontainers:4.2.0",
-    "org.springframework.boot:spring-boot-webmvc-test": "org.springframework.boot:spring-boot-webmvc-test:4.2.0",
+    "org.springframework.boot:spring-boot": "org.springframework.boot:spring-boot:4.2.1",
+    "org.springframework.boot:spring-boot-autoconfigure": "org.springframework.boot:spring-boot-autoconfigure:4.2.1",
+    "org.springframework.boot:spring-boot-restdocs": "org.springframework.boot:spring-boot-restdocs:4.2.1",
+    "org.springframework.boot:spring-boot-starter-actuator": "org.springframework.boot:spring-boot-starter-actuator:4.2.1",
+    "org.springframework.boot:spring-boot-starter-data-redis": "org.springframework.boot:spring-boot-starter-data-redis:4.2.1",
+    "org.springframework.boot:spring-boot-starter-flyway": "org.springframework.boot:spring-boot-starter-flyway:4.2.1",
+    "org.springframework.boot:spring-boot-starter-hateoas": "org.springframework.boot:spring-boot-starter-hateoas:4.2.1",
+    "org.springframework.boot:spring-boot-starter-jooq": "org.springframework.boot:spring-boot-starter-jooq:4.2.1",
+    "org.springframework.boot:spring-boot-starter-opentelemetry": "org.springframework.boot:spring-boot-starter-opentelemetry:4.2.1",
+    "org.springframework.boot:spring-boot-starter-restclient": "org.springframework.boot:spring-boot-starter-restclient:4.2.1",
+    "org.springframework.boot:spring-boot-starter-validation": "org.springframework.boot:spring-boot-starter-validation:4.2.1",
+    "org.springframework.boot:spring-boot-starter-webmvc": "org.springframework.boot:spring-boot-starter-webmvc:4.2.1",
+    "org.springframework.boot:spring-boot-test": "org.springframework.boot:spring-boot-test:4.2.1",
+    "org.springframework.boot:spring-boot-test-autoconfigure": "org.springframework.boot:spring-boot-test-autoconfigure:4.2.1",
+    "org.springframework.boot:spring-boot-testcontainers": "org.springframework.boot:spring-boot-testcontainers:4.2.1",
+    "org.springframework.boot:spring-boot-webmvc-test": "org.springframework.boot:spring-boot-webmvc-test:4.2.1",
     "org.springframework.hateoas:spring-hateoas": "org.springframework.hateoas:spring-hateoas:3.2.0",
     "org.springframework.modulith:spring-modulith-api": "org.springframework.modulith:spring-modulith-api:2.2.0",
     "org.springframework.modulith:spring-modulith-core": "org.springframework.modulith:spring-modulith-core:2.2.0",
@@ -473,17 +473,17 @@
     "org.springframework.modulith:spring-modulith-starter-insight": "org.springframework.modulith:spring-modulith-starter-insight:2.2.0",
     "org.springframework.modulith:spring-modulith-starter-jdbc": "org.springframework.modulith:spring-modulith-starter-jdbc:2.2.0",
     "org.springframework.restdocs:spring-restdocs-mockmvc": "org.springframework.restdocs:spring-restdocs-mockmvc:4.1.0",
-    "org.springframework:spring-context": "org.springframework:spring-context:7.1.0",
-    "org.springframework:spring-context-support": "org.springframework:spring-context-support:7.1.0",
-    "org.springframework:spring-core": "org.springframework:spring-core:7.1.0",
-    "org.springframework:spring-test": "org.springframework:spring-test:7.1.0",
-    "org.springframework:spring-web": "org.springframework:spring-web:7.1.0",
-    "org.springframework:spring-webmvc": "org.springframework:spring-webmvc:7.1.0",
+    "org.springframework:spring-context": "org.springframework:spring-context:7.1.1",
+    "org.springframework:spring-context-support": "org.springframework:spring-context-support:7.1.1",
+    "org.springframework:spring-core": "org.springframework:spring-core:7.1.1",
+    "org.springframework:spring-test": "org.springframework:spring-test:7.1.1",
+    "org.springframework:spring-web": "org.springframework:spring-web:7.1.1",
+    "org.springframework:spring-webmvc": "org.springframework:spring-webmvc:7.1.1",
     "org.testcontainers:testcontainers": "org.testcontainers:testcontainers:2.0.5",
     "org.testcontainers:testcontainers-grafana": "org.testcontainers:testcontainers-grafana:2.0.5",
     "org.testcontainers:testcontainers-postgresql": "org.testcontainers:testcontainers-postgresql:2.0.5",
     "org.webjars:webjars-locator-lite": "org.webjars:webjars-locator-lite:1.1.5",
-    "tools.jackson.core:jackson-databind": "tools.jackson.core:jackson-databind:3.1.8"
+    "tools.jackson.core:jackson-databind": "tools.jackson.core:jackson-databind:3.1.9"
   },
   "artifacts": {
     "androidx.annotation:annotation-jvm": {
@@ -512,15 +512,15 @@
     },
     "ch.qos.logback:logback-classic": {
       "shasums": {
-        "jar": "5230217ccba7a9d31dda1dd878e5606037a7972282c7d3f8eac1efa80e9463d9"
+        "jar": "3fb623a3dd20bcc00790616165a0d53b40b3a7407d78e56d985ad3a7bd1d2ef0"
       },
-      "version": "1.6.6"
+      "version": "1.6.8"
     },
     "ch.qos.logback:logback-core": {
       "shasums": {
-        "jar": "5458415d5d58a97ab670632f9b2bdac2d6f7e0e11455b45dd4e64e90d12670ab"
+        "jar": "dc59a732c3fcb60b9a5df01c459a705fccf7dbe3b4858267265ffc72706685fa"
       },
-      "version": "1.6.6"
+      "version": "1.6.8"
     },
     "com.ethlo.time:itu": {
       "shasums": {
@@ -896,99 +896,99 @@
     },
     "io.micrometer:micrometer-commons": {
       "shasums": {
-        "jar": "5cdeac0b935d3d669f5f10c7e5eca4150dc20c4f31681efb9052d2a384b2f8b0"
+        "jar": "d01cbe477254327d478c7b830240a25500d63a409893dd1c6b080c012b1160c5"
       },
-      "version": "1.18.0"
+      "version": "1.18.1"
     },
     "io.micrometer:micrometer-core": {
       "shasums": {
-        "jar": "5683cfb4ac9627165805b8dd9f327688a22fd0529f1af5db222954de2c953c86"
+        "jar": "f77bf4d7ca59d67df6a39ec7538c21b3e9971925ade81aadbf5cba94ff263abf"
       },
-      "version": "1.18.0"
+      "version": "1.18.1"
     },
     "io.micrometer:micrometer-jakarta9": {
       "shasums": {
-        "jar": "0c217927ec74d1d9f3b32ede7005d4c174a9f04c01d2a51aca616db45cb3a25f"
+        "jar": "de02fbcb986476de53e5a827a646117308db2fc25597cd10a9bc786e1546236a"
       },
-      "version": "1.18.0"
+      "version": "1.18.1"
     },
     "io.micrometer:micrometer-observation": {
       "shasums": {
-        "jar": "b79fc1c35c67623ec4c40c5a6b50409c2c8085bc8d3b82267be09b96b9ccec77"
+        "jar": "cbb7900c87820e8d86908b88b2e9132cd3ab72c4d5fa64454c226912683563d5"
       },
-      "version": "1.18.0"
+      "version": "1.18.1"
     },
     "io.micrometer:micrometer-registry-otlp": {
       "shasums": {
-        "jar": "542b864d60e9c6799733233aebb0f84139ebe28d2768c6c659e09a15c60f4a3a"
+        "jar": "c203aa17f1a1995ea4acdd7e7499fc76b045b9f523b71a50545e8b865f82c66d"
       },
-      "version": "1.18.0"
+      "version": "1.18.1"
     },
     "io.micrometer:micrometer-tracing": {
       "shasums": {
-        "jar": "28fae9797dabe370d32588a0428d06bd3dcee3898d28fde4cd6de678c482ee4b"
+        "jar": "98bd7b9978740508535d5a9fc6d9c2e281d179be5b64ea75f158cf0f0a1ab4ad"
       },
-      "version": "1.8.0"
+      "version": "1.8.1"
     },
     "io.micrometer:micrometer-tracing-bridge-otel": {
       "shasums": {
-        "jar": "17fa745bce6ab1504c7b4daaf351990ca56edec834e68abea45e5367b1dad014"
+        "jar": "d740e80b0a81ad7827777602dde594013b2c742f877844b7411e63f9fa7df0e9"
       },
-      "version": "1.8.0"
+      "version": "1.8.1"
     },
     "io.netty:netty-buffer": {
       "shasums": {
-        "jar": "794136fc6be78e44a286c2b1420a182e135c6d06eb8c397030c1551ee50acccd"
+        "jar": "b87a94d774976f7e72bc4b4487343b5cdef992ff92364407e5559466414e2777"
       },
-      "version": "4.2.20.Final"
+      "version": "4.2.22.Final"
     },
     "io.netty:netty-codec-base": {
       "shasums": {
-        "jar": "5a66da26b86d7eecedd9e0d8fe0e22ef1733bbf873e476cb9b860afbed22210c"
+        "jar": "4104e942e8994741a591f2fc7b31dbbc93e005bd6cce04b66ef710f2a78221dd"
       },
-      "version": "4.2.20.Final"
+      "version": "4.2.22.Final"
     },
     "io.netty:netty-codec-dns": {
       "shasums": {
-        "jar": "8296127e74eb871eea6e17520ad5d12aec37700252a61165057b28df6e5f9499"
+        "jar": "892acbaa3b338a981a8897fe109417e382c53b6a682de65a478af181b6e5019e"
       },
-      "version": "4.2.20.Final"
+      "version": "4.2.22.Final"
     },
     "io.netty:netty-common": {
       "shasums": {
-        "jar": "5807fef7eb619bc0a5d1c0e6c83199ea9bca8503203a3eb73cfdccec2d215743"
+        "jar": "89899df1c280adbc22199d1c3434275a76de449ca168dd4bb6c7d4c81305bf93"
       },
-      "version": "4.2.20.Final"
+      "version": "4.2.22.Final"
     },
     "io.netty:netty-handler": {
       "shasums": {
-        "jar": "211dbbba074298046b37f841ad9ca89ed91968f6b9e97400c99ab4e6177b1f96"
+        "jar": "e5c6bafaecba61ed79ef372d2d2b4e4a9615a7e0119f30b6d08338ca506f4b7a"
       },
-      "version": "4.2.20.Final"
+      "version": "4.2.22.Final"
     },
     "io.netty:netty-resolver": {
       "shasums": {
-        "jar": "cb7a6027e4f366fb28dcea7e1f7088ca16bd23c2cc38e8ddfdac77a77bd144dc"
+        "jar": "669ac9e6f4ffbad845f43fdf91a9a0bfde7ae25b38c937de689d6f15b0f089c6"
       },
-      "version": "4.2.20.Final"
+      "version": "4.2.22.Final"
     },
     "io.netty:netty-resolver-dns": {
       "shasums": {
-        "jar": "9a1dc5abc7f146bf0ff0938dceb384f7c972dc052cd9cd2f367cb30a0718fa71"
+        "jar": "74fdc42d0da477346d378211835cffdc226207c8218824261b6913665fddd4db"
       },
-      "version": "4.2.20.Final"
+      "version": "4.2.22.Final"
     },
     "io.netty:netty-transport": {
       "shasums": {
-        "jar": "ff4f1f8158c714c1b485ef10cf2456fbd3c1b2930256b70287aeb7dc3ad94783"
+        "jar": "984bbce43cc44c5af00d74b67352d8876900460d7b9c1dde3e95325d0e57af44"
       },
-      "version": "4.2.20.Final"
+      "version": "4.2.22.Final"
     },
     "io.netty:netty-transport-native-unix-common": {
       "shasums": {
-        "jar": "6f600d5cbd3ce39e50680de66b00d7e6a9652dac7d08a5b022101d717cb7fb52"
+        "jar": "f64e09f8641adaad8bddf9276b359e6574cb51d7f87221fa0f999cae879932bf"
       },
-      "version": "4.2.20.Final"
+      "version": "4.2.22.Final"
     },
     "io.opentelemetry.semconv:opentelemetry-semconv": {
       "shasums": {
@@ -1076,9 +1076,9 @@
     },
     "io.projectreactor:reactor-core": {
       "shasums": {
-        "jar": "545d1f6da7e326568bbf71b56954785c4a88c4256206bb6f3294b79a7577c792"
+        "jar": "0321679ee47c4929f755f37edf02643a6670c1e8057382a42e7b27957f1e19df"
       },
-      "version": "3.9.0"
+      "version": "3.9.1"
     },
     "io.r2dbc:r2dbc-spi": {
       "shasums": {
@@ -1244,21 +1244,21 @@
     },
     "org.apache.tomcat.embed:tomcat-embed-core": {
       "shasums": {
-        "jar": "b71785ff101c0df501064b3e3b8c4a02e4f9cc3047a7fa686c41fc4edc2f0cb4"
+        "jar": "0743278a16033d44e83f70dd26f5a7cfad2d8d7f6068c76cfc3201c89a1323a9"
       },
-      "version": "11.0.27"
+      "version": "11.0.30"
     },
     "org.apache.tomcat.embed:tomcat-embed-el": {
       "shasums": {
-        "jar": "206d6c6b1b6ce67b1c9af9ed0f6f43b4dbbc26164dd47bb49b9aad1583191f33"
+        "jar": "86efcb8abd3a2aba0abafc8cf970fe83a4cbaa74ea81d80e5a55b32a38046396"
       },
-      "version": "11.0.27"
+      "version": "11.0.30"
     },
     "org.apache.tomcat.embed:tomcat-embed-websocket": {
       "shasums": {
-        "jar": "cbcd7ed6d7428fa71af6572d541a3ef74ceff42dfc523273950fe586062dc60f"
+        "jar": "0c3ec8f4da2fb0235c9d95b2043f08e6966233cb1bc93264fe58a685e37ef0e9"
       },
-      "version": "11.0.27"
+      "version": "11.0.30"
     },
     "org.apiguardian:apiguardian-api": {
       "shasums": {
@@ -1442,21 +1442,21 @@
     },
     "org.jooq:jooq": {
       "shasums": {
-        "jar": "e6cde9651d6795c8a6d3b10043c1edb1f3c2211fa28b15e6d537f078b1584583"
+        "jar": "e02139e3f7538b969fccc0173650462b16bf60d909732a42b6f45f48f31a90cd"
       },
-      "version": "3.21.9"
+      "version": "3.21.10"
     },
     "org.jooq:jooq-codegen": {
       "shasums": {
-        "jar": "363273aa2cb7fcc320170330dad8e84627c8b4edbffb26e17e6a1628b8f9abd3"
+        "jar": "92689cb41113f56b5f872568776e5f270039f22bcb9d5af769a81cab5296520a"
       },
-      "version": "3.21.9"
+      "version": "3.21.10"
     },
     "org.jooq:jooq-meta": {
       "shasums": {
-        "jar": "dc29003b1fade93315294546d589373b9c5a90110e2ba3f8440c59cd3643adf0"
+        "jar": "a943adbcdb558a54a2cbed1882761db04a26e64ab0a55ede6cf7ee7c705bf830"
       },
-      "version": "3.21.9"
+      "version": "3.21.10"
     },
     "org.jsoup:jsoup": {
       "shasums": {
@@ -1592,9 +1592,9 @@
     },
     "org.postgresql:postgresql": {
       "shasums": {
-        "jar": "73914527305a40cce504b0d3d90b23caf565136912d607ae8ae7c5895512332c"
+        "jar": "9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881"
       },
-      "version": "42.7.14"
+      "version": "42.7.15"
     },
     "org.reactivestreams:reactive-streams": {
       "shasums": {
@@ -1646,87 +1646,87 @@
     },
     "org.springframework.boot:spring-boot": {
       "shasums": {
-        "jar": "8c74737b2d6cc9fd3f7c8d0f7677fdef8e7b18ba484de571f867720e09f30661"
+        "jar": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-actuator": {
       "shasums": {
-        "jar": "a9eeb9ebcf029ced657842f065e785b8c01b733c84b0a4dfa918788581b3de7f"
+        "jar": "db7c150a2e039234d2b016ede18dfd656686d99174e26fef0d0a17d68ebb6a0d"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-actuator-autoconfigure": {
       "shasums": {
-        "jar": "4fde0484540303a57cdd7219b1d5472297e37a04475b2dc91f8dc66e3ca34efa"
+        "jar": "5be4ba22c26f26547da79e68c79e0153e96082cedb42e99a6af129caed89f9a9"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-autoconfigure": {
       "shasums": {
-        "jar": "08457337540344ea3878ed3d20d9a576f8392b4850b3147ca42e13d10f59d488"
+        "jar": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-data-commons": {
       "shasums": {
-        "jar": "8ddaab24bf7c099238bb8aa23d77fdd4fc7c4b8e48e066422ed0ba38760b0801"
+        "jar": "376b687311861d142fc2d318044c9d2c4bfb7e9f746e642fe0f4b46e317c9641"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-data-redis": {
       "shasums": {
-        "jar": "daafbdd11d49813a69562d6b54fdc6658820c8edd7662240dd0d4340f2facfec"
+        "jar": "d1ce527be6191f9269a68f4612901636d82995f3c9bef25a9a141a5dbe319eb6"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-flyway": {
       "shasums": {
-        "jar": "5eae33dd8791a51388f682392b0a82c9c55acd9008c1354d00342416eb7c6f98"
+        "jar": "dd1997207b5d538b67df1610ca5f601133a6eadbfbe1cac451acfe6490552a41"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-hateoas": {
       "shasums": {
-        "jar": "5600c6fac4951638507e7c32e13bb4f6d41b7844e09ea3e06197fb69b2b7f0ee"
+        "jar": "33fe2b41037deb4b6019356948a7319f8bd369d204487ac6af04e13b9ef0edf5"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-health": {
       "shasums": {
-        "jar": "17987b271ec037f47e71c6e53da706668d3917bae49658d65434bd00f571022a"
+        "jar": "1b560a00490f5a43b4d5178114fdf39296e8ab006dbb9e57c5f3bcb77ac2b817"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-http-client": {
       "shasums": {
-        "jar": "64b99b66af9877de2a0212d584ae0a2886102ddb507d95f828062bb7bbf9cb89"
+        "jar": "ba1796e8f41159509de78639bbace3e754310bb472b0775fd407d852f8de9f78"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-http-converter": {
       "shasums": {
-        "jar": "f2bdcbeb09bd53321e9d334c8d599af8f0bdfb65caa85b51c1480398d119123f"
+        "jar": "52e88a70cfd06fffc129e1efc3280dfe1586dbdcffcb81a9755b2fb5f4c98e31"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-jackson": {
       "shasums": {
-        "jar": "5a4a0b02353f299e92b100779b9ae40faa4b1a7a1b8ee7a6d0831536b72d4b5b"
+        "jar": "514380571a85f316c83d810e1c77e6edc738dae2fc6a97099d0a474c948f704c"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-jdbc": {
       "shasums": {
-        "jar": "9d73a58cffbed2507cbbba2d8fdd92cbdbe22a6a790375d4610f201d1cc1ea8a"
+        "jar": "0976b7dbe40b8173caa6700a79b7bb6d9886a5a4ef166179c50b590d0fd7dfc3"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-jooq": {
       "shasums": {
-        "jar": "c2ff1d4e21f790dfbc58d82866232603f337825e96b39526a213d38e1dc7ec29"
+        "jar": "448d504153e62ed357e482b6ef12f74e09946f5261fd1c96769c0afbefc0a757"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-loader-tools": {
       "shasums": {
@@ -1736,237 +1736,237 @@
     },
     "org.springframework.boot:spring-boot-micrometer-metrics": {
       "shasums": {
-        "jar": "9056301b649b4a6e8d54437c7fb275ef2dadeedd5cb71f97668246583ed8ec50"
+        "jar": "50ce4612a45260c862231f3cdcebe2c98e60d9675ad925c430fb5de15b21906b"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-micrometer-observation": {
       "shasums": {
-        "jar": "62b4ed9fbb69fa7cbaec27d7226861066f7e413b1d6237f722134ca69e35b06f"
+        "jar": "fab69de9246029d9d4ada4c3e717c345023dd0a3bbbdba59ba49311cf776bd31"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-micrometer-tracing": {
       "shasums": {
-        "jar": "3829527fb8e5a6ee5a3caf9abd172074e97d45d943de38cbe82821e27c3bb163"
+        "jar": "0ab53de84235e829a96de29c25030d52bb70a32692ed559c55220bcdc21b8e24"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry": {
       "shasums": {
-        "jar": "b8009456f112d1588473a19c62f1a6d5bf65805ac686f7c9f7c100fd3325c81b"
+        "jar": "4ef54b8f666e20904aa91b874bddd44606a737e8ef50c4856ddf50ab83d30160"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-netty": {
       "shasums": {
-        "jar": "5b59b073841c180d27673b2b0abda31181f4c5023abc3817664f1a6c4d28d42d"
+        "jar": "c7fdf8ee9ba0b731d0fd0aabb2a4bb68849006f592c7379792ca401df83e7c63"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-opentelemetry": {
       "shasums": {
-        "jar": "156883b3c82130a40dac5424199370bc7402a9118290a205a3d4de9b6c7ad1ab"
+        "jar": "4cb4fb03931f4f19ed50366c2335205870d5408c66b4710d1dc6d148d2a1fb29"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-persistence": {
       "shasums": {
-        "jar": "6c4d44cd77181f9126250f0b497aea09f1a5eead90c84c579bb2cc31682ced0c"
+        "jar": "f3299bc9cc76763c422aeea0619a4a9dada0f5d515c3ec977f368a7738a41c6b"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-restclient": {
       "shasums": {
-        "jar": "61e821e19a7bcb6b1526209ad18291e8f18f9498c29379f2e908f4d9730b3422"
+        "jar": "e923238d1e8475bd6cfde8cdaeff332a2954f7d2f7148fb258215baa445259d9"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-restdocs": {
       "shasums": {
-        "jar": "6619a6517ca7cc909c4330c901ee754bdd4f5566c4dba4535c9b60438e5c9625"
+        "jar": "10df9edfb449d16acabe1e2a6bb1a007632b7d21aad85124ec48fa7014965ebf"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-servlet": {
       "shasums": {
-        "jar": "2a9bda03dcc1e6ba278b0481a7c68cf51db4db2923339c00504cfa85892ff921"
+        "jar": "521d9f36c4feb1c7ef3cfdb672a78f413e7847b5d92ac0c2bb5aed647944e1c6"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-sql": {
       "shasums": {
-        "jar": "45ae99889c793f90858a01b2a7cc1309fa9f4e3148fa77f3c305cdf4aa7800be"
+        "jar": "2b312ff03d726f5983ebc650dd6411f0fa06b21fea8c4b468238e366931f6f55"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter": {
       "shasums": {
-        "jar": "12d4d94b182555a6efe91bf69f1e5d8d1c94ea36e224e0a4c7339a987c3d0549"
+        "jar": "c747a43ea326190c5a09cbfd8fa29a225a68d07413c75dddbeac8b7e769241e5"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-actuator": {
       "shasums": {
-        "jar": "59eb96eac28b5a012f8cb9170b3e3e4ea6ceeba2468cbea192ede8917580955e"
+        "jar": "d9033d1859b82db4683e5c32bfe9a77bc0186abf6ccb9628b1f2ffa8fd11dcfb"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-data-redis": {
       "shasums": {
-        "jar": "53a2cb78f9daf575521d98f5bd161517e3dd402bf79f6754304f951ccbe3fcc5"
+        "jar": "aa9fd77f3dfb8ee5ec19f306f2d3e25296fba22d4d86e5e0594da727b28a2523"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-flyway": {
       "shasums": {
-        "jar": "3b304119eeffe811e28955743bef812811d645f8e128fabffbad17fa13712071"
+        "jar": "ad9025019c2ecb8ea36635efc9e585852a015ff2a4dacdacf7faea193e1d4e22"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-hateoas": {
       "shasums": {
-        "jar": "e3e271de83e35c11f1993e4d2daf5e0e8458743cb59cc8200a91c705eaf9641c"
+        "jar": "b49a4e19a756e695d74a37c154f2e9c883cb68dd28c48610039dee4202018e2d"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-jackson": {
       "shasums": {
-        "jar": "78faa8d3f7bbc9ea7188afaa7b5a9dded210f73f7a4ff3bdf3c286a25a6c52b2"
+        "jar": "fef900b8428a85bc18bedeb516b395cb36aeb8bcdb78c6d03a1ec430ff6c8c83"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-jdbc": {
       "shasums": {
-        "jar": "a18c5c500064fa374cbd8df8bcb4555d6aa6432bb25873272e55eaefcf96ce5b"
+        "jar": "911d6dcc51dc47cf5f23e7ef3fedeffc3cbf7ee5c8300e0beaa45b3a34f46e7b"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-jooq": {
       "shasums": {
-        "jar": "fe50d9cd5e773b828f7b01a3c7148750af93e439982a36e725c471a7277f888b"
+        "jar": "0f7b403b615c1377601a509d422f48c0bd0f462256a483f0779bec8e8e232ec4"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-logging": {
       "shasums": {
-        "jar": "c0202b51c553043be6c0b9398ad4ece630180fec7b14bdff836a50e3b8c60779"
+        "jar": "210c635f5f931659b528c112ccbd14a28324a48e96913945cd81a41e54edc2b1"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-micrometer-metrics": {
       "shasums": {
-        "jar": "14e0d66735dbfc695f495b6f3060e2a6359d09dcfc7a6fbdea671b1deb4b49d0"
+        "jar": "d994d83c02d10365e0d6708f9876b591edc492b22016f7dd3a828f0ad1975787"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-opentelemetry": {
       "shasums": {
-        "jar": "2e54bd7c8c0c5354d3d08f9811d2cb1f63bf19b54cc345c8b1c665b42482b09c"
+        "jar": "4edcda3af644c2304fd1f1bf9730b900d0c91ce5333537560e2804ac51768543"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-restclient": {
       "shasums": {
-        "jar": "848c692438f3e907887130e3b67b48aea95c746fe0a0f8d3fce2b7b3a2f469af"
+        "jar": "2d69175b2f1b85e5c7902cde1d46c0ab1f215bd8201c5735c02ecdd9a9355f5c"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-tomcat": {
       "shasums": {
-        "jar": "26a39b43ece94508f67cf2551fa588f142e52a636698b5e22ed2dcb3a3f33153"
+        "jar": "4294c1d64547b6e0c1d79196ad8464ed3ace23669bbab6b8621b187ad6d1b544"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-tomcat-runtime": {
       "shasums": {
-        "jar": "d90fa8b91ddb0a88845383daf4bd3597c5be1c82fca10e4cb8633444baf5bd4f"
+        "jar": "a0c1ec6802d0b076fdab987ec33d3fc1ca681b64dbbc243b88806223f02d22b9"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-validation": {
       "shasums": {
-        "jar": "3b8b9d5e19a62e59e9f852fc4a300d5acded7f67e9ba67dd159c27eab53d6d6c"
+        "jar": "e4470ca0a51e7799ce54a5905536a9619393ccd9fc370af6dcbafdcc45e840dc"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-starter-webmvc": {
       "shasums": {
-        "jar": "0f67d533d1475c6e190eb342aec918eded8543620fe799ff608bbb34fbd7b0f3"
+        "jar": "aa7bc07fac837ee905b0b528fe18c9b49e73c0699250ae2591d4660184699280"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-test": {
       "shasums": {
-        "jar": "052136ac95da493e5f320cceb9158cb76ca862cdfbc795d2f215be820ec2543b"
+        "jar": "b49f517b37b33beba72d90e35a1f53f972e25fd57dda47469d908479553e4beb"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-test-autoconfigure": {
       "shasums": {
-        "jar": "41648749f2a6cf5d9156b3ce236180828946be808eb5d83cc5a559c6eb62a855"
+        "jar": "4c42329e3659018afebf240c19a66ed35ad0ced53565c2ac573a1fa150ffa355"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-testcontainers": {
       "shasums": {
-        "jar": "38077f31128b63de491b1e34d2b8f2e6bc214c550187980f57d9862bcaf89598"
+        "jar": "826c1e1cdd5275d337eb5255e0a573ad558d4f8a4e90636b999ae1a67f13f32b"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-tomcat": {
       "shasums": {
-        "jar": "ed43f79debac1dab730c1a7488d3ef65adf251a2f98fc8c78494222d1966eb1b"
+        "jar": "554efe0c0fc5d873785f15a4bc9cce5c4e7efd19bee5a9254deb5103b5645f7d"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-transaction": {
       "shasums": {
-        "jar": "090ae4fa524edef287fece42cfe3bd79dadbbe61c5d6c96692f0c7fe89e208d1"
+        "jar": "c6bcf50777381dfb21320f630af7417ad90ceba679986fb96e38ce298ebd0b5e"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-validation": {
       "shasums": {
-        "jar": "21906e9ec2a6dd2178beeaefc0443122612b808bd2291d5298830c51c7e68bd4"
+        "jar": "7d103f7b60bca44971c66fc3d969ff4ca29f134f565630594059f66705348ff6"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-web-server": {
       "shasums": {
-        "jar": "38f2cfe620bc71a7bccc830427cb49d1e668503702f84c7aa29a3bc21bf3b1bf"
+        "jar": "bf5d0e1b3bd2a76b3d5e94aa7b83dba2c3902f8fc94f16b41212961c4753f6cb"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-webmvc": {
       "shasums": {
-        "jar": "77b45cde534b64eac289f5b6916ea9a840d2ca1872d22cd41ea683eabab39fce"
+        "jar": "84a9021d0aeecd3b1bdf6851f20aee6d9c0a3e81755f204974808109b216ad99"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-webmvc-test": {
       "shasums": {
-        "jar": "360c483edc3e08a848b40b577f8e292cf38be0939d0d8de0cd502593c38ad453"
+        "jar": "77b47ea53aee8081dc2bf4709fed5f34fb13a1a12231d0dcbe9d05a785dbe1cf"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.data:spring-data-commons": {
       "shasums": {
-        "jar": "18e269370542d133f084269d4f28f9395703e02f4fcc19276418172982d3ce19"
+        "jar": "5eb47c17a7e2e313c198562cacff2e2d0e4077df602caf3cc4ee5ddbaa8ad924"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.data:spring-data-keyvalue": {
       "shasums": {
-        "jar": "390b0b5063690e70762d0d3ca2dd1eec092b2f90eb23783e5d735340bcfab14f"
+        "jar": "8d93403ca41f765f7d747d85e5ac51c611fe9bcd54c8ce1356548d3dc67db760"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.data:spring-data-redis": {
       "shasums": {
-        "jar": "ef0abd000f1121086960d524237c534638b71e7e897a508c2a515f34a44dd326"
+        "jar": "105bfe764206761092c5892d324a737cf21fc9540f71b78943aabe1e829a446c"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.hateoas:spring-hateoas": {
       "shasums": {
@@ -2090,81 +2090,81 @@
     },
     "org.springframework:spring-aop": {
       "shasums": {
-        "jar": "30832db7b40fe67a264b8a07734c731826d39c5cf7f3094371031ef2cd57932d"
+        "jar": "5df8b5560545306fa31afeab4439491772faee6774e22f815f823e1482161df4"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-beans": {
       "shasums": {
-        "jar": "1bca5ec9840bd3d1d3b528170161c2eb263cb2614fdf07be433a023d826d4e8a"
+        "jar": "62abcf01b50bfbec2833e4a20feb81ba7a0115716b20f6e1b3e5bbbdafd3481b"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-context": {
       "shasums": {
-        "jar": "f55ed294901b43de40a74742dd3c900241540bbcd729c561c3679f76735ddc33"
+        "jar": "94981c5460f843a749400816b367f2d6f8d73a3f46b84c594ac5b8fe280a8d41"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-context-support": {
       "shasums": {
-        "jar": "e43a8d9c978adecb48be00f4ef334208cd852671fc5629eb46a3ce582d34ebb8"
+        "jar": "62a09bb8e3a4aecd2803ffd1f7a2f89c54fae8b930b01387b686cc2984931c8e"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-core": {
       "shasums": {
-        "jar": "f4781a7ef0eba4aa520a35d877bef72db7aa64cc7c9fe692d3bb4d1898aa778a"
+        "jar": "a3509bf54dddca757288445a9866f60eead836685884344bc3be8419a3764b62"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-expression": {
       "shasums": {
-        "jar": "8f17a06baf7087911469dbcccc723ba4744cf4e5a0af0dc55af5dcb713a9d20e"
+        "jar": "b52dd08738d00c169f8dafe74aab192f68815dce47c59b7a3e95e692e7fd97b9"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-jdbc": {
       "shasums": {
-        "jar": "9d2929524c910394e4a1f66c16dd447f9a601eba2a534e5d0b94314e5568305d"
+        "jar": "079b3325743d3049d4a03af81eb68db0994d08489246f0845614c09790507858"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-messaging": {
       "shasums": {
-        "jar": "1501d7568c6dbc57580f6b916aced8a5d86eabc6afba2133d83980c48cca5b67"
+        "jar": "e4b85286888465c29f0b0f177fe0845a31c68d8455c2e295dfdbc71a9dd2ddf0"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-oxm": {
       "shasums": {
-        "jar": "0f260634ab4aa9fc451f4ef9ceef6c7e93fd1671930002724a5c103f14e5a0d9"
+        "jar": "5baac4f5ce6deb643dd3852dc5e0d77402d9f1786c6781ea78bdacdcf798e578"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-test": {
       "shasums": {
-        "jar": "052d1526801edee13a6a04d48ab4d6d3cb08facea39f5772675f12496d6ad1a2"
+        "jar": "082d749d9707cc391851e9c05bda3e2a457a01980299928cb7cce86a4cb751e3"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-tx": {
       "shasums": {
-        "jar": "3a0ad69661225aa20f0d824b23da86a281e6ae42d26ff79c304db3c4c211cf13"
+        "jar": "a921da9f3c51d6a75b6e5ef63bac2666346f366e0f6c7df9fbb37bd83156d246"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-web": {
       "shasums": {
-        "jar": "ef4359e641b60aeeb5d3d2cdb0de7d0bad1f37a5f2e47c51b908539475d5f833"
+        "jar": "9435f94c2060143380c8a83537fb65ca3e93212d8d60197d4c84cb56b1e0ce95"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.springframework:spring-webmvc": {
       "shasums": {
-        "jar": "0bff1971b95adae9a26d8f292a717912a4f9a3e0b077349f9aae7b23449255ee"
+        "jar": "d9f40e13f6481472ba3af66f723c6b8d7aadbae36a60ceb6976668394b527cb6"
       },
-      "version": "7.1.0"
+      "version": "7.1.1"
     },
     "org.testcontainers:testcontainers": {
       "shasums": {
@@ -2271,21 +2271,21 @@
     },
     "tools.jackson.core:jackson-core": {
       "shasums": {
-        "jar": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+        "jar": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6"
       },
-      "version": "3.1.8"
+      "version": "3.1.9"
     },
     "tools.jackson.core:jackson-databind": {
       "shasums": {
-        "jar": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+        "jar": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229"
       },
-      "version": "3.1.8"
+      "version": "3.1.9"
     },
     "tools.jackson.dataformat:jackson-dataformat-yaml": {
       "shasums": {
-        "jar": "d9af45708a554b36a79eff6ca3f6740bffb5a1e9e64294dd91aff329996917a4"
+        "jar": "53d479fb118880d1adc2c115bcb8443fa519ed1e39997434bbf142045f2687db"
       },
-      "version": "3.1.8"
+      "version": "3.1.9"
     }
   },
   "dependencies": {
