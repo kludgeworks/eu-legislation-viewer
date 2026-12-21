@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.build.errorprone;
 
 import com.sun.tools.javac.api.ClientCodeWrapper.DiagnosticSourceUnwrapper;
+import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
@@ -25,10 +26,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One action of the errorprone aspect: javac with Error Prone as a javac plugin, over one target's
- * sources, with the target's classpath, processors and options. It writes the diagnostics, one per
- * line, and with --patch the patch that Error Prone writes for the checks in --patch-checks, with
- * paths from the execution root. A finding is data, not a failure: the action fails only when it
- * cannot run javac.
+ * sources, with the target's classpath, processors and options. It writes the diagnostics as one
+ * SARIF run, and with --patch the patch that Error Prone writes for the checks in --patch-checks,
+ * with paths from the execution root. A finding is data, not a failure: the action fails only when
+ * it cannot run javac.
  *
  * <p>Arguments, one per line in a parameter file (the only argument, @FILE): --diagnostics FILE,
  * --patch FILE, --patch-checks A,B, then --cp, --pp, --processor, --javacopt and --src, each as
@@ -76,6 +77,13 @@ public final class ErrorProneAction {
       throw new IllegalArgumentException("--diagnostics is required");
     }
     Path work = Files.createTempDirectory("errorprone");
+    // The resource is the finally block: a failure to delete is suppressed in the first failure.
+    try (Closeable _ = () -> delete(work)) {
+      compile(work, diagnosticsFile);
+    }
+  }
+
+  private void compile(Path work, Path diagnosticsFile) throws IOException {
     Path patchDir = Files.createDirectories(work.resolve("patch"));
     JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
     DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
@@ -87,13 +95,13 @@ public final class ErrorProneAction {
       var units = files.getJavaFileObjectsFromPaths(sources);
       ok = javac.getTask(javacOut, files, diagnostics, options, null, units).call();
     }
-    String lines = diagnostics(diagnostics.getDiagnostics(), javacOut.toString(), ok);
-    Files.writeString(diagnosticsFile, lines, StandardCharsets.UTF_8);
+    Sarif.Run run = sarif(diagnostics.getDiagnostics(), javacOut.toString(), ok);
+    Files.writeString(
+        diagnosticsFile, Sarif.write(Sarif.log(List.of(run))), StandardCharsets.UTF_8);
     Path patchFile = patchOut;
     if (patchFile != null) {
       Files.writeString(patchFile, patch(patchDir), StandardCharsets.UTF_8);
     }
-    delete(work);
   }
 
   /**
@@ -156,31 +164,45 @@ public final class ErrorProneAction {
         && unwrapped.d.getLintCategory() != null;
   }
 
-  /** One line for each diagnostic: kind, check, file, line, column and message, then RESULT. */
-  private String diagnostics(
-      List<Diagnostic<? extends JavaFileObject>> all, String out, boolean ok) {
-    StringBuilder lines = new StringBuilder(256 * (all.size() + 2));
+  /**
+   * One result for each diagnostic, with the check as its rule ("javac" for javac's own). The
+   * invocation is not successful when javac or JavaBuilder's -Werror fails; javac's other output is
+   * a notification.
+   */
+  private Sarif.Run sarif(List<Diagnostic<? extends JavaFileObject>> all, String out, boolean ok) {
+    List<Sarif.Result> results = new ArrayList<>(all.size());
     boolean failed = !ok;
     for (Diagnostic<? extends JavaFileObject> d : all) {
       boolean error = werror(d);
       failed |= error;
       String message = d.getMessage(Locale.ROOT);
       Matcher m = CHECK.matcher(message);
-      String check = m.find() ? m.group(1) : "javac";
+      boolean named = m.find();
+      String check = named ? m.group(1) : "javac";
       JavaFileObject source = d.getSource();
-      String file = source == null ? "" : relative(Path.of(source.toUri()));
-      String kind = (error ? Diagnostic.Kind.ERROR : d.getKind()).toString();
-      String at = d.getLineNumber() + "\t" + d.getColumnNumber();
-      lines.append(String.join("\t", kind, check, file, at, escape(message))).append('\n');
+      List<Sarif.Location> at =
+          source == null
+              ? List.of()
+              : List.of(
+                  Sarif.location(
+                      relative(Path.of(source.toUri())), d.getLineNumber(), d.getColumnNumber()));
+      String level = level(error ? Diagnostic.Kind.ERROR : d.getKind());
+      String text = named ? message.substring(m.end()) : message;
+      results.add(new Sarif.Result(check, level, new Sarif.Message(text), at));
     }
-    if (!out.isBlank()) {
-      lines.append("NOTE\tjavac\t\t0\t0\t").append(escape(out.strip())).append('\n');
-    }
-    return lines
-        .append("RESULT\t")
-        .append(failed ? "failed" : "ok")
-        .append("\t\t0\t0\t\n")
-        .toString();
+    List<Sarif.Notification> notes =
+        out.isBlank()
+            ? List.of()
+            : List.of(new Sarif.Notification("note", new Sarif.Message(out.strip())));
+    return Sarif.run(null, new Sarif.Invocation(!failed, notes), results);
+  }
+
+  private static String level(Diagnostic.Kind kind) {
+    return switch (kind) {
+      case ERROR -> "error";
+      case WARNING, MANDATORY_WARNING -> "warning";
+      case NOTE, OTHER -> "note";
+    };
   }
 
   /**
@@ -199,10 +221,6 @@ public final class ErrorProneAction {
       text.append(header ? line.substring(0, 4) + path : line).append('\n');
     }
     return text.toString();
-  }
-
-  private static String escape(String text) {
-    return text.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t");
   }
 
   private static String relative(Path file) {

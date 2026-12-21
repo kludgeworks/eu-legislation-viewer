@@ -16,10 +16,9 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Applies the fixes of Error Prone's checks and of Refaster's rules in the workspace, then lists
@@ -36,10 +35,8 @@ public record ErrorProneFix(Path root, List<String> paths) {
   private static final String REFASTER = "Refaster";
   private static final String REFASTER_FINDING = "Refaster Rule";
   private static final String JAVA_RULES = "java_(library|binary|test) rule";
-  private static final Pattern TAB = Pattern.compile("\t");
   private static final Pattern COMMA = Pattern.compile(",");
-  private static final Pattern ESCAPE = Pattern.compile("\\\\([\\\\nt])");
-  private static final Pattern CHECK = Pattern.compile("^\\[[^]]+\\] ");
+  private static final Pattern OUTPUT = Pattern.compile(".*\\.errorprone(-fix)?\\.(sarif|patch)");
   private static final int PASSES = 5;
   private static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -49,13 +46,12 @@ public record ErrorProneFix(Path root, List<String> paths) {
 
   private static final String HELP =
       """
-      Usage: mise run fix:errorprone [--check NAME]... [--refaster] [--list]
-                                     [--format text|sarif] [--output FILE] [PATH]...
+      Usage: bazel run //tools/build:errorprone_fix -- [--check NAME]... [--refaster] [--list]
+                 [--format text|sarif] [--output FILE] [PATH]...
 
       Apply the fixes that Error Prone suggests, in the working tree, then list the findings that
       are still open. It never commits.
 
-      It runs bazel run //tools/build:errorprone_fix.
       The errorprone aspect (tools/bzl/rules/errorprone.bzl) runs Error Prone apart from the
       compile: its findings, and for each check its patch, are cached outputs of the build. The
       tool applies each check's patch until a pass writes none, then google-java-format formats
@@ -81,11 +77,12 @@ public record ErrorProneFix(Path root, List<String> paths) {
 
       Examples:
         See the open Refaster findings:
-          mise run fix:errorprone --list --refaster
+          bazel run //tools/build:errorprone_fix -- --list --refaster
         Fix one check in one place:
-          mise run fix:errorprone --check MissingBraces viewer/src/main/java
+          bazel run //tools/build:errorprone_fix -- --check MissingBraces viewer/src/main/java
         Write the findings as SARIF:
-          mise run fix:errorprone --list --refaster --format sarif --output errorprone.sarif
+          bazel run //tools/build:errorprone_fix -- --list --refaster --format sarif \\
+            --output errorprone.sarif
       """;
 
   /** One finding: the check (for Refaster, the rule's name), file, line, column and message. */
@@ -161,7 +158,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
     ErrorProneFix fix = new ErrorProneFix(Path.of(workspace), paths);
     List<String> targets = fix.targets();
     if (!list) {
-      fix.apply(checks, targets);
+      fix.fixAndFormat(checks, targets);
     }
     List<Finding> open = fix.open(checks, targets);
     String report = "sarif".equals(format) ? sarif(open) : text(open);
@@ -231,10 +228,26 @@ public record ErrorProneFix(Path root, List<String> paths) {
     return targets;
   }
 
-  /** Applies the fixes one check at a time: two fixes on one line make Error Prone write none. */
-  private void apply(Set<String> checks, List<String> targets)
+  /** Applies the fixes, then formats the changed files, also when a pass fails. */
+  private void fixAndFormat(Set<String> checks, List<String> targets)
       throws IOException, InterruptedException {
     Set<String> changed = new TreeSet<>();
+    try {
+      apply(checks, targets, changed);
+    } catch (IOException | RuntimeException e) {
+      try {
+        format(changed);
+      } catch (IOException | RuntimeException f) {
+        e.addSuppressed(f);
+      }
+      throw e;
+    }
+    format(changed);
+  }
+
+  /** Applies the fixes one check at a time: two fixes on one line make Error Prone write none. */
+  private void apply(Set<String> checks, List<String> targets, Set<String> changed)
+      throws IOException, InterruptedException {
     for (String check : checks) {
       int applied = 1;
       for (int pass = 1; pass <= PASSES && applied > 0; pass++) {
@@ -257,16 +270,20 @@ public record ErrorProneFix(Path root, List<String> paths) {
             Locale.ROOT, "fix: %s still wrote fixes in pass %d: run again%n", check, PASSES);
       }
     }
-    if (!changed.isEmpty()) {
-      List<String> format =
-          new ArrayList<>(List.of("mise", "exec", "--", "google-java-format", "-i"));
-      format.addAll(changed);
-      if (run(format, null) != 0) {
-        throw fail("google-java-format failed");
-      }
-      System.err.println("fix: changed files");
-      changed.forEach(System.err::println);
+  }
+
+  private void format(Set<String> changed) throws IOException, InterruptedException {
+    if (changed.isEmpty()) {
+      return;
     }
+    List<String> format =
+        new ArrayList<>(List.of("mise", "exec", "--", "google-java-format", "-i"));
+    format.addAll(changed);
+    if (run(format, null) != 0) {
+      throw fail("google-java-format failed");
+    }
+    System.err.println("fix: changed files");
+    changed.forEach(System.err::println);
   }
 
   private int gitApply(Path patch) throws IOException, InterruptedException {
@@ -298,40 +315,47 @@ public record ErrorProneFix(Path root, List<String> paths) {
     List<String> errors = new ArrayList<>();
     List<String> others = new ArrayList<>();
     boolean all = checks.stream().allMatch(c -> REFASTER.equals(c) || DEFAULT_CHECKS.contains(c));
-    for (Path tsv : build(targets, all ? "" : String.join(",", checks), true)) {
-      boolean build = !tsv.toString().endsWith("-fix.tsv");
+    for (Path sarif : build(targets, all ? "" : String.join(",", checks), true)) {
+      boolean build = !sarif.toString().endsWith("-fix.sarif");
       boolean failed = false;
       boolean selected = false;
-      for (String line : Files.readAllLines(tsv, StandardCharsets.UTF_8)) {
-        String[] f = TAB.split(line, 6);
-        failed |= build && "RESULT".equals(f[0]) && "failed".equals(f[1]);
-        boolean error = "ERROR".equals(f[0]);
-        if (!error && !"WARNING".equals(f[0])) {
-          continue;
-        }
-        String message = CHECK.matcher(unescape(f[5])).replaceFirst("");
-        boolean refaster = REFASTER_FINDING.equals(f[1]);
-        boolean chosen = checks.contains(refaster ? REFASTER : f[1]);
-        if (build && error) {
-          String where = f[2] + ":" + f[3] + ": ";
-          if ("javac".equals(f[1])) {
-            errors.add(where + message);
-          } else if (chosen) {
-            selected = true;
-          } else {
-            others.add(where + f[1] + ": " + message.lines().findFirst().orElse(""));
+      for (Sarif.Run run : Sarif.read(Files.readString(sarif)).runs()) {
+        List<Sarif.Invocation> invocations = run.invocations();
+        failed |=
+            build
+                && invocations != null
+                && invocations.stream().anyMatch(i -> !i.executionSuccessful());
+        for (Sarif.Result result : run.results()) {
+          boolean error = "error".equals(result.level());
+          if (!error && !"warning".equals(result.level())) {
+            continue;
           }
+          String check = result.ruleId();
+          String message = result.message().text();
+          Where at = Where.of(result);
+          boolean refaster = REFASTER_FINDING.equals(check);
+          boolean chosen = checks.contains(refaster ? REFASTER : check);
+          if (build && error) {
+            String where = at.file() + ":" + at.line() + ": ";
+            if ("javac".equals(check)) {
+              errors.add(where + message);
+            } else if (chosen) {
+              selected = true;
+            } else {
+              others.add(where + check + ": " + message.lines().findFirst().orElse(""));
+            }
+          }
+          if (!chosen || (!at.file().isEmpty() && !inScope(at.file()))) {
+            continue;
+          }
+          // Refaster's message starts with the rule: "CharSequenceRules.CharSequenceIsEmpty: "
+          String[] rule = refaster ? message.split(": ", 2) : new String[] {check, message};
+          message = rule.length > 1 ? rule[1] : "";
+          found.add(new Finding(rule[0], at.file(), at.line(), at.column(), message));
         }
-        if (!chosen || (!f[2].isEmpty() && !inScope(f[2]))) {
-          continue;
-        }
-        // Refaster's message starts with the rule's name: "CharSequenceRules.CharSequenceIsEmpty: "
-        String[] rule = refaster ? message.split(": ", 2) : new String[] {f[1], message};
-        message = rule.length > 1 ? rule[1] : "";
-        found.add(new Finding(rule[0], f[2], Long.parseLong(f[3]), Long.parseLong(f[4]), message));
       }
       if (failed && !selected && errors.isEmpty() && others.isEmpty()) {
-        others.add(tsv + ": javac failed with no finding of a selected check");
+        others.add(sarif + ": javac failed with no finding of a selected check");
       }
     }
     if (!errors.isEmpty()) {
@@ -345,9 +369,25 @@ public record ErrorProneFix(Path root, List<String> paths) {
     return List.copyOf(found);
   }
 
+  /** Where a result is: "" and 0 for what the result does not have. */
+  private record Where(String file, long line, long column) {
+    static Where of(Sarif.Result result) {
+      if (result.locations().isEmpty()) {
+        return new Where("", 0, 0);
+      }
+      Sarif.PhysicalLocation location = result.locations().getFirst().physicalLocation();
+      Sarif.Region region = location.region();
+      Long column = region == null ? null : region.startColumn();
+      return new Where(
+          location.artifactLocation().uri(),
+          region == null ? 0 : region.startLine(),
+          column == null ? 0 : column);
+    }
+  }
+
   /**
    * Builds the aspect's findings, or with checks their patches and the patch actions' findings
-   * (-fix.tsv), with both if findings. The non-empty outputs.
+   * (-fix.sarif), with both if findings. The non-empty outputs.
    */
   private List<Path> build(List<String> targets, String check, boolean findings)
       throws IOException, InterruptedException {
@@ -368,17 +408,24 @@ public record ErrorProneFix(Path root, List<String> paths) {
       System.err.print(Files.readString(log));
       throw fail("bazel build failed, status " + status);
     }
-    Set<Path> outputs = new LinkedHashSet<>();
     try (var lines = Files.lines(events)) {
-      lines
-          .map(JSON::readTree)
-          .flatMap(event -> event.path("namedSetOfFiles").path("files").valueStream())
-          .map(file -> file.path("uri").asString())
-          .filter(uri -> uri.matches(".*\\.errorprone(-fix)?\\.(tsv|patch)"))
-          .map(ErrorProneFix::local)
-          .filter(file -> file.toFile().length() > 0)
-          .forEach(outputs::add);
+      return outputs(lines);
     }
+  }
+
+  /**
+   * The non-empty outputs of the aspect in the lines of a build event file. The name of a file
+   * selects it, because the URI of a remote output does not have the name.
+   */
+  static List<Path> outputs(Stream<String> events) {
+    Set<Path> outputs = new LinkedHashSet<>();
+    events
+        .map(JSON::readTree)
+        .flatMap(event -> event.path("namedSetOfFiles").path("files").valueStream())
+        .filter(file -> OUTPUT.matcher(file.path("name").asString()).matches())
+        .map(file -> local(file.path("uri").asString()))
+        .filter(file -> file.toFile().length() > 0)
+        .forEach(outputs::add);
     return List.copyOf(outputs);
   }
 
@@ -428,18 +475,6 @@ public record ErrorProneFix(Path root, List<String> paths) {
         || paths.stream().anyMatch(p -> file.equals(p) || file.startsWith(p + "/"));
   }
 
-  /** The reverse of ErrorProneAction's escape, in one pass: a backslash escapes the next char. */
-  static String unescape(String text) {
-    return ESCAPE
-        .matcher(text)
-        .replaceAll(m ->
-            switch (m.group(1)) {
-              case "n" -> "\n";
-              case "t" -> "\t";
-              default -> "\\\\";
-            });
-  }
-
   /** file:line, check and message, then the counts by check (by rule collection for Refaster). */
   private static String text(List<Finding> findings) {
     StringBuilder out = new StringBuilder();
@@ -460,27 +495,17 @@ public record ErrorProneFix(Path root, List<String> paths) {
 
   /** SARIF 2.1.0: one result for each finding, one rule for each check. */
   private static String sarif(List<Finding> findings) {
-    ObjectNode doc = JSON.createObjectNode();
-    doc.put("$schema", "https://json.schemastore.org/sarif-2.1.0.json").put("version", "2.1.0");
-    ObjectNode run = doc.putArray("runs").addObject();
-    ObjectNode driver = run.putObject("tool").putObject("driver").put("name", "Error Prone");
-    ArrayNode rules = driver.putArray("rules");
-    findings.stream()
-        .map(Finding::check)
-        .distinct()
-        .sorted()
-        .forEach(c -> rules.addObject().put("id", c));
-    ArrayNode results = run.putArray("results");
-    for (Finding f : findings) {
-      ObjectNode result = results.addObject().put("ruleId", f.check()).put("level", "warning");
-      result.putObject("message").put("text", f.message());
-      ObjectNode location = result.putArray("locations").addObject().putObject("physicalLocation");
-      location.putObject("artifactLocation").put("uri", f.file());
-      ObjectNode region = location.putObject("region").put("startLine", f.line());
-      if (f.column() > 0) {
-        region.put("startColumn", f.column());
-      }
-    }
-    return JSON.writerWithDefaultPrettyPrinter().writeValueAsString(doc) + "\n";
+    List<Sarif.Rule> rules =
+        findings.stream().map(Finding::check).distinct().sorted().map(Sarif.Rule::new).toList();
+    List<Sarif.Result> results =
+        findings.stream()
+            .map(f ->
+                new Sarif.Result(
+                    f.check(),
+                    "warning",
+                    new Sarif.Message(f.message()),
+                    List.of(Sarif.location(f.file(), f.line(), f.column()))))
+            .toList();
+    return Sarif.write(Sarif.log(List.of(Sarif.run(rules, null, results))));
   }
 }

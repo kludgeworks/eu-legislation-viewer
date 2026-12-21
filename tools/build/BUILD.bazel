@@ -558,6 +558,7 @@ java_library(
     ],
     visibility = ["//visibility:private"],
     deps = [
+        "@maven//:com_fasterxml_jackson_core_jackson_annotations",
         "@maven//:org_jspecify_jspecify",
         "@maven//:tools_jackson_core_jackson_databind",
     ],

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Error Prone as an aspect: its findings and its fixes as outputs, apart from the compile.
 
-bazel build --config=errorprone //...  (the findings: <name>.errorprone.tsv)
+bazel build --config=errorprone //...  (the findings: <name>.errorprone.sarif)
 bazel build --config=errorprone --output_groups=+errorprone_patch \
   --aspects_parameters=fix=MissingBraces //libs/...  (the fixes: <name>.errorprone.patch)
 
@@ -11,7 +11,7 @@ Error Prone as a javac plugin, over the target's sources, with its classpath, it
 of the deps, so the target's own compile need not succeed. The findings action has the options of
 the build. The patch action runs only the checks in `fix`, because Error Prone's patch mode runs
 only those. Its patch has paths from the workspace root (git apply -p0), and its findings
-(<name>.errorprone-fix.tsv) are in the same output group.
+(<name>.errorprone-fix.sarif) are in the same output group.
 """
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
@@ -68,12 +68,12 @@ def _errorprone_impl(target, ctx):
         )
 
     # The findings action does not use `fix`, thus a new `fix` runs only the patch action again.
-    diagnostics = ctx.actions.declare_file(target.label.name + ".errorprone.tsv")
+    diagnostics = ctx.actions.declare_file(target.label.name + ".errorprone.sarif")
     run(diagnostics)
     groups = {"errorprone_diagnostics": depset([diagnostics])}
     if ctx.attr.fix:
         patch = ctx.actions.declare_file(target.label.name + ".errorprone.patch")
-        fix_diagnostics = ctx.actions.declare_file(target.label.name + ".errorprone-fix.tsv")
+        fix_diagnostics = ctx.actions.declare_file(target.label.name + ".errorprone-fix.sarif")
         run(fix_diagnostics, patch)
 
         # The group also has the findings of the checks in `fix`, also of the checks that the build
