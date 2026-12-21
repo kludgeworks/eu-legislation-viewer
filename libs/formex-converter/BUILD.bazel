@@ -142,7 +142,7 @@ java_test_suite(
     deps = TEST_DEPS + [":test-support"],
 )
 
-# Writes the expected outputs again from the fixtures (mise run expected).
+# Writes the expected outputs again from the fixtures (mise run gen:converter-expected).
 java_binary(
     name = "update_expected",
     testonly = True,

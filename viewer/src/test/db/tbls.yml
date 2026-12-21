@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # tbls: the database's lint (//viewer:db_schema), and its documentation and diagrams in
-# docs/database (mise run db:diagram). The database is the one SchemaDatabase builds from the
+# docs/database (mise run gen:db-diagram). The database is the one SchemaDatabase builds from the
 # migrations, at DATABASE_URL
 dsn: ${DATABASE_URL}
 docPath: docs/database

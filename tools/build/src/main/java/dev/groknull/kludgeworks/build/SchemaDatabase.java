@@ -13,7 +13,7 @@ import org.flywaydb.core.Flyway;
 
 /**
  * Runs a command on a database with the app's schema, for tools that read a schema from a live
- * database, such as tbls ({@code mise run db:diagram}).
+ * database, such as tbls ({@code mise run gen:db-diagram}).
  *
  * <p>The database is Postgres itself ({@link Postgres}), as for jOOQ's code generation ({@code
  * JooqCodegen}). The modules' migrations run as Spring Modulith runs them ({@link

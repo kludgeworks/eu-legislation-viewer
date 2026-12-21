@@ -51,7 +51,7 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>The page's examples are golden files: the resources {@code api/snippets/<name>/example.json},
  * which {@code ApiDocs} reads. After each test, every fragment it wrote must be the same as the
  * golden one. Under Bazel, REST Docs writes into the test's undeclared outputs, and {@code mise run
- * api-snippets} copies them over the golden ones after a deliberate change.
+ * gen:api-snippets} copies them over the golden ones after a deliberate change.
  *
  * <p>The examples are at the viewer's public address, and their answers have no header that changes
  * from run to run.
@@ -119,7 +119,7 @@ public final class ApiSnippets implements BeforeEachCallback, AfterEachCallback 
     assertThat(differences)
         .as(
             "The API's examples differ from the page's, api/snippets. After a deliberate change:"
-                + " mise run api-snippets")
+                + " mise run gen:api-snippets")
         .isEmpty();
   }
 

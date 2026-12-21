@@ -16,19 +16,19 @@
 
 # local tool configuration and output (dist/: release:artifact's JAR; formex-corpus/: corpus:fetch's
 # mirror of Cellar; text-compare/: text:compare's references and reports; ui-snapshots/:
-# ui:snapshots's pages; viewer/spring-modulith-docs/: mise run modules)
+# gen:ui-snapshots's pages; viewer/spring-modulith-docs/: mise run gen:module-docs)
 /dist/
 formex-corpus/
 text-compare/
 ui-snapshots/
 viewer/spring-modulith-docs/
-# the database's documentation and diagrams, written by mise run db:diagram
+# the database's documentation and diagrams, written by mise run gen:db-diagram
 docs/database/
 mise.local.toml
 .playwright-mcp/
 .DS_Store
 
-# Vale's grammars, which vale sync installs (mise run vale:grammars)
+# Vale's grammars, which vale sync installs (mise run deps:vale-grammars)
 /tools/vale/styles/config/grammars/
 
 # pnpm's packages, if someone runs pnpm install outside Bazel

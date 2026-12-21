@@ -194,7 +194,7 @@ maven.install(
         # waiting on work done in the background (the ingest workers)
         "org.awaitility:awaitility",
         "org.springframework.modulith:spring-modulith-core",
-        # the modules' documentation, from the model that the boundary tests use (mise run modules)
+        # the modules' documentation, from the model that the boundary tests use (mise run gen:module-docs)
         "org.springframework.modulith:spring-modulith-docs",
         # the app's containers, for the tests and for running the app locally (TestViewerApplication):
         # Postgres, and Grafana's OpenTelemetry stack (LGTM) to see the traces locally
@@ -217,7 +217,7 @@ maven.install(
         "io.cucumber:cucumber-bom:8.1.0",
     ],
     known_contributing_modules = ["protobuf"],
-    # the resolved versions and their SHA-256s: after a change to the artifacts, run mise run pin
+    # the resolved versions and their SHA-256s: after a change to the artifacts, run mise run deps:pin-maven
     lock_file = "//tools/build:maven_install.json",
     repositories = [
         "https://repo1.maven.org/maven2",

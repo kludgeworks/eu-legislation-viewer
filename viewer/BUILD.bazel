@@ -667,7 +667,7 @@ schema_lint_test(
     migrations = [":migrations"],
 )
 
-# mise run db:diagram writes the documentation of the schema into docs/database.
+# mise run gen:db-diagram writes the documentation of the schema into docs/database.
 schema_docs(
     name = "db_diagram",
     config = "src/test/db/tbls.yml",

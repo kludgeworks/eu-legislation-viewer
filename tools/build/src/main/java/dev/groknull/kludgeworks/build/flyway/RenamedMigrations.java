@@ -25,8 +25,8 @@ import org.jooq.impl.DSL;
  * that file renamed: the one not run yet with the same description and contents (checksum). The new
  * pending migration then runs. So a database the app ran on in development stays valid when the
  * release gives its pending migrations their final names, or the lint numbers them again
- * (release:db-migrations --fix); a pending migration changed since it ran still fails, as Flyway
- * would have it.
+ * (lint:db-migrations --fix); a pending migration changed since it ran still fails, as Flyway would
+ * have it.
  */
 public final class RenamedMigrations implements Callback {
   private static final Log LOG = LogFactory.getLog(RenamedMigrations.class);

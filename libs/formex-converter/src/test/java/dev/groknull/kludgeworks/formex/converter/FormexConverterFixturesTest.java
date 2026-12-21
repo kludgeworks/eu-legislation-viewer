@@ -84,7 +84,9 @@ class FormexConverterFixturesTest {
   @Test
   void matchesTheExpectedOutput() throws IOException, SaxonApiException {
     var expected = ExpectedOutput.of(fixture);
-    assertThat(expected).as("%s: no expected output; run mise run expected", fixture).exists();
+    assertThat(expected)
+        .as("%s: no expected output; run mise run gen:converter-expected", fixture)
+        .exists();
     XmlAssert.assertThat(ExpectedOutput.serialize(SAXON, legalText))
         .and(Files.readString(expected))
         .ignoreWhitespace()

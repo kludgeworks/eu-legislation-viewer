@@ -14,7 +14,7 @@ import net.sf.saxon.s9api.SaxonApiException;
  * Writes the converter's expected output for every fixture in scope into
  * libs/formex-converter/src/test/resources/expected, and removes the files of fixtures that are
  * gone. Run it after a deliberate change to the converter, then review the diff: {@code mise run
- * expected}.
+ * gen:converter-expected}.
  */
 public final class UpdateExpected {
 
@@ -23,7 +23,7 @@ public final class UpdateExpected {
   public static void main(String[] args) throws IOException, SaxonApiException, Stylesheet.Failure {
     var workspace = System.getenv("BUILD_WORKSPACE_DIRECTORY");
     if (workspace == null) {
-      throw new IllegalStateException("run with bazel run (mise run expected)");
+      throw new IllegalStateException("run with bazel run (mise run gen:converter-expected)");
     }
     var out =
         Path.of(workspace, "libs", "formex-converter", "src", "test", "resources", "expected");
