@@ -38,6 +38,6 @@ build --javacopt=-XepOpt:NullAway:ExcludedFieldAnnotations=org.junit.jupiter.par
 build --javacopt=-XepOpt:NullAway:CustomInitializerAnnotations=org.junit.jupiter.params.BeforeParameterizedClassInvocation
 
 # bazel build --config=errorprone //... runs Error Prone apart from the compile and builds no jars.
-# It writes <target>.errorprone.tsv for each Java target of the strict configuration.
+# It writes <target>.errorprone.sarif for each Java target of the strict configuration.
 build:errorprone --aspects=//tools/bzl/rules:errorprone.bzl%errorprone
 build:errorprone --output_groups=errorprone_diagnostics
