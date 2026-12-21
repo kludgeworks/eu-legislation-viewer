@@ -126,7 +126,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
       throw fail("run with bazel run");
     }
     Set<String> checks = new LinkedHashSet<>();
-    List<String> paths = new ArrayList<>();
+    List<String> args = new ArrayList<>();
     boolean list = false;
     String format = "text";
     @Nullable String output = null;
@@ -142,10 +142,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
           if (arg.startsWith("--")) {
             throw fail("unknown argument " + arg);
           }
-          String path = relative(Path.of(workspace), arg);
-          if (!path.isEmpty()) {
-            paths.add(path);
-          }
+          args.add(arg);
         }
       }
     }
@@ -155,7 +152,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
     if (checks.isEmpty()) {
       checks.addAll(DEFAULT_CHECKS);
     }
-    ErrorProneFix fix = new ErrorProneFix(Path.of(workspace), paths);
+    ErrorProneFix fix = new ErrorProneFix(Path.of(workspace), scope(Path.of(workspace), args));
     List<String> targets = fix.targets();
     if (!list) {
       fix.fixAndFormat(checks, targets);
@@ -184,6 +181,24 @@ public record ErrorProneFix(Path root, List<String> paths) {
       throw fail("not in the workspace: " + arg);
     }
     return root.relativize(path).toString();
+  }
+
+  /** The paths in scope: none (the whole workspace) when one argument is the root itself. */
+  static List<String> scope(Path root, List<String> args) {
+    List<String> paths = new ArrayList<>(args.size());
+    for (String arg : args) {
+      String path = relative(root, arg);
+      if (path.isEmpty()) {
+        return List.of();
+      }
+      paths.add(path);
+    }
+    return paths;
+  }
+
+  /** The findings among the outputs: the patches of the same group are not JSON. */
+  static List<Path> sarifs(List<Path> outputs) {
+    return outputs.stream().filter(f -> f.toString().endsWith(".sarif")).toList();
   }
 
   /** A failure that is not a finding: the exit status is 2. */
@@ -315,7 +330,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
     List<String> errors = new ArrayList<>();
     List<String> others = new ArrayList<>();
     boolean all = checks.stream().allMatch(c -> REFASTER.equals(c) || DEFAULT_CHECKS.contains(c));
-    for (Path sarif : build(targets, all ? "" : String.join(",", checks), true)) {
+    for (Path sarif : sarifs(build(targets, all ? "" : String.join(",", checks), true))) {
       boolean build = !sarif.toString().endsWith("-fix.sarif");
       boolean failed = false;
       boolean selected = false;

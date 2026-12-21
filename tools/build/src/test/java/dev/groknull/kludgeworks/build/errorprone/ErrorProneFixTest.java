@@ -24,6 +24,21 @@ class ErrorProneFixTest {
   }
 
   @Test
+  void aPathToTheRootWidensTheScopeToTheWholeWorkspace() {
+    assertThat(ErrorProneFix.scope(ROOT, List.of("viewer", "."))).isEmpty();
+    assertThat(ErrorProneFix.scope(ROOT, List.of(".", "viewer"))).isEmpty();
+    assertThat(ErrorProneFix.scope(ROOT, List.of("viewer", "./libs/")))
+        .containsExactly("viewer", "libs");
+  }
+
+  @Test
+  void onlySarifOutputsAreFindings() {
+    Path sarif = Path.of("a.errorprone-fix.sarif");
+    Path patch = Path.of("a.errorprone.patch");
+    assertThat(ErrorProneFix.sarifs(List.of(patch, sarif))).containsExactly(sarif);
+  }
+
+  @Test
   void aPathOutsideTheWorkspaceFails() {
     assertThatThrownBy(() -> ErrorProneFix.relative(ROOT, "../other"))
         .isInstanceOf(ErrorProneFix.Exit.class)
