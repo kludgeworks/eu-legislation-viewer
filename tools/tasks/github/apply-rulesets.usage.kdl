@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// apply.bash's arguments and help (mise run rulesets:apply --help). mise rewraps the help to
+// apply.bash's arguments and help (mise run github:apply-rulesets --help). mise rewraps the help to
 // the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
 
 long_about """
@@ -20,4 +20,4 @@ after_long_help "GH_TOKEN must be a token that may administer the repository: th
 flag "--repo <repo>" env="GH_REPO" required=#true help="The GitHub repository: kludgeworks/eu-legislation-viewer"
 flag "--dir <dir>" default=".github/rulesets" help="The directory of the rulesets"
 
-example "mise run rulesets:apply --repo kludgeworks/eu-legislation-viewer" header="Apply the rulesets" help="As the Rulesets workflow does"
+example "mise run github:apply-rulesets --repo kludgeworks/eu-legislation-viewer" header="Apply the rulesets" help="As the Rulesets workflow does"

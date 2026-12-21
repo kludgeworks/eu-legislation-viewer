@@ -69,7 +69,7 @@ jobs:
           HK_SKIP_STEPS: flyway_migrations
         run: mise run check
       - if: steps.prepare.outputs.tag != ''
-        run: tools/tasks/release/db-migrations.bash --final
+        run: tools/tasks/lint/db-migrations.bash --final
       - if: steps.prepare.outputs.tag != ''
         run: bazel test //...
 

@@ -7,8 +7,8 @@
 # ///
 """The viewer's pages, rendered from real data, saved as static HTML for a design review.
 
-    mise run ui:snapshots                       # the viewer at http://127.0.0.1:8081
-    mise run ui:snapshots -- --base http://127.0.0.1:8080
+    mise run gen:ui-snapshots                       # the viewer at http://127.0.0.1:8081
+    mise run gen:ui-snapshots -- --base http://127.0.0.1:8080
 
 Each page (PAGES) is opened in a headless Chromium at a desktop width, in the light theme and in the
 dark one (the theme cookie), and left to load what htmx loads into it (its changes, its acts). Then

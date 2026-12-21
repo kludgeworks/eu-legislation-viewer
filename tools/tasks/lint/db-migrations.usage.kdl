@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// db-migrations.bash's arguments and help (mise run release:db-migrations --help). mise rewraps
+// db-migrations.bash's arguments and help (mise run lint:db-migrations --help). mise rewraps
 // the help to the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
 
 long_about """
@@ -32,7 +32,7 @@ long_about """
     - a released migration changed, renamed or deleted
     """
 
-after_long_help "mise skips the check while neither the migrations nor the tags have changed (its sources). The release and CI run the script itself, tools/tasks/release/db-migrations.bash --final, so theirs is never skipped."
+after_long_help "mise skips the check while neither the migrations nor the tags have changed (its sources). The release and CI run the script itself, tools/tasks/lint/db-migrations.bash --final, so theirs is never skipped."
 
 arg "[file]..." help="The files to check, and their modules: none, every migration" required=#false
 
@@ -43,7 +43,7 @@ flag "--final" help="Require every migration to have its released name: the rele
     long_help "Require every migration to have its released name, each version once: the release's check, after it renames the pending ones, and its commit's (hk's release profile). Every migration, so no files; not with --fix."
 }
 
-example "mise run release:db-migrations" header="Check the migrations" help="Every one"
-example "mise run release:db-migrations viewer/src/main/resources/db/migration/catalogue/NEXT_001__catalogue.sql" header="Check a file's module" help="What hk's check runs, on the files a commit changes"
-example "mise run release:db-migrations --fix" header="Name the pending migrations" help="Renames those whose right names are clear"
-example "tools/tasks/release/db-migrations.bash --final" header="The release's check" help="Every migration has its released name; the script itself, never skipped"
+example "mise run lint:db-migrations" header="Check the migrations" help="Every one"
+example "mise run lint:db-migrations viewer/src/main/resources/db/migration/catalogue/NEXT_001__catalogue.sql" header="Check a file's module" help="What hk's check runs, on the files a commit changes"
+example "mise run lint:db-migrations --fix" header="Name the pending migrations" help="Renames those whose right names are clear"
+example "tools/tasks/lint/db-migrations.bash --final" header="The release's check" help="Every migration has its released name; the script itself, never skipped"

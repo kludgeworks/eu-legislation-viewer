@@ -8,7 +8,7 @@ setup() {
 	make_repo
 	write ".github/rulesets/main-history.json" '{"name": "main: history", "enforcement": "active"}'
 	write ".github/rulesets/release-tags.json" '{"name": "release tags", "enforcement": "active"}'
-	load_rulesets_apply
+	load_github_apply_rulesets
 	usage_repo=kludgeworks/viewer usage_dir=.github/rulesets
 	github
 }
@@ -136,7 +136,7 @@ large_rulesets() {
 	cp "$repo/.github/rulesets/01.json" "$repo/.github/rulesets/99-duplicate.json"
 
 	run env REPO_ROOT="$repo" usage_repo=kludgeworks/viewer usage_dir=.github/rulesets \
-		"$project/tools/tasks/rulesets/apply.bash"
+		"$project/tools/tasks/github/apply-rulesets.bash"
 
 	[ "$status" -ne 0 ]
 	[[ "$output" = *"two rulesets have one name"* ]] || false
@@ -152,7 +152,7 @@ large_rulesets() {
 	done
 
 	rulesets="$existing_list" run env REPO_ROOT="$repo" usage_repo=kludgeworks/viewer usage_dir=.github/rulesets \
-		"$project/tools/tasks/rulesets/apply.bash"
+		"$project/tools/tasks/github/apply-rulesets.bash"
 
 	[ "$status" -eq 0 ]
 	[[ "$output" = *"Applied rulesets=12"* ]] || false

@@ -90,8 +90,8 @@ local linters = new Mapping<String, Step> {
   ["shfmt"] = (Builtins.shfmt) { exclude = generated }
   ["flyway_migrations"] = new Step {
     glob = migrations
-    check = "mise run release:db-migrations {{files}}"
-    fix = "tools/tasks/release/db-migrations.bash --fix {{files}}"
+    check = "mise run lint:db-migrations {{files}}"
+    fix = "tools/tasks/lint/db-migrations.bash --fix {{files}}"
     // the fix renames a file, and the new name is none of the files that hk gave it
     stage = migrations
   }
@@ -136,7 +136,7 @@ local linters = new Mapping<String, Step> {
   ["pinact"] = Builtins.pinact
   ["pinact_update"] = Builtins.pinact_update
   // Vale needs the grammars to check Kotlin prose in a new worktree.
-  ["vale_grammars"] = new Step { check = "mise run vale:grammars" }
+  ["vale_grammars"] = new Step { check = "mise run deps:vale-grammars" }
   // vale alone does not fail on a warning: here each alert fails
   ["vale"] = new Step {
     depends = "vale_grammars"

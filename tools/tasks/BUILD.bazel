@@ -3,17 +3,17 @@
 # The task scripts, for their tests (tools/test/tasks)
 exports_files(
     [
+        "github/apply-rulesets.bash",
+        "lint/db-migrations.bash",
         "lint/deps.bash",
         "lint/signed.bash",
         "release.bash",
         "release/artifact.bash",
-        "release/db-migrations.bash",
         "release/discard.bash",
         "release/image.bash",
         "release/notes.bash",
         "release/prepare.bash",
         "release/publish.bash",
-        "rulesets/apply.bash",
     ],
     visibility = ["//tools/test/tasks:__pkg__"],
 )

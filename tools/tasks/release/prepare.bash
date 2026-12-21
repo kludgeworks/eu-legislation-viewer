@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 #MISE description="Prepare the next CalVer release in the working tree: name its migrations, pin its image"
 #MISE quiet=true
-#MISE depends=["release:db-migrations"]
+#MISE depends=["lint:db-migrations"]
 #USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/release/prepare.usage.kdl"
 # Bash 3.2+ only: that includes the Bash shipped with supported macOS versions.
 set -euo pipefail
