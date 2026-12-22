@@ -2,6 +2,8 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -15,13 +17,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
+import org.springframework.core.annotation.Order;
 
 /**
  * The feature "How the occurrences of two texts pair": one function for each of its rules about
- * occurrences. The rules that pair siblings are the rule point {@link SiblingRule}. A rule reads
- * facts and gives one new fact: the pairs that it makes, or the occurrences that pair with a kept
- * deletion. It does not call another rule: {@link Pairing} applies the rules about occurrences in
- * order, and {@link Edits} the rule about tables. {@link Pieces} applies the rule about blocks.
+ * occurrences. The rules that pair siblings are the rule point {@link SiblingRule}, which {@link
+ * PairsOfTwoTexts} asks. A rule reads facts and gives one new fact: the pairs that it makes, or the
+ * occurrences that pair with a kept deletion. It does not call another rule: {@link Pairing}
+ * applies the rules about occurrences in order, and {@link Edits} the rule about tables. {@link
+ * Pieces} applies the rule about blocks.
  */
 final class HowTwoTextsPair {
   private static final Set<String> TITLES = Set.of("num", "heading", "subheading");
@@ -125,32 +129,21 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * The rule point of how siblings pair: the occurrences in two occurrences that pair. Each rule is
-   * a step of {@link #SIBLINGS}. It gets the pairs of the steps before it, and gives only the pairs
-   * that it adds.
+   * The rule point of how siblings pair: the occurrences in two occurrences that pair. Each rule
+   * gets the pairs of the rules before it, and gives only the pairs that it adds ({@link
+   * PairsOfTwoTexts}). The order is important: an earlier sibling that pairs with a renumbered
+   * occurrence does not also pair by its place.
    */
-  interface SiblingRule {
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, form = RuleForm.IN_TURN)
+  interface SiblingRule extends Rule<SiblingRule.Facts, List<Pair>> {
 
-    /** Returns the pairs that this rule adds among {@code siblings} to the pairs {@code sofar}. */
-    List<Pair> pair(Siblings siblings, List<Pair> sofar);
-  }
-
-  /**
-   * The sibling rules, in the order that they apply. The order is important: an earlier sibling
-   * that pairs with a renumbered occurrence does not also pair by its place.
-   */
-  static final List<SiblingRule> SIBLINGS =
-      List.of(new RenumberedOccurrence(), new SiblingsPairByPlace());
-
-  /**
-   * Returns the pairs among {@code siblings} that the rules of {@link #SIBLINGS} make, in order.
-   */
-  static List<Pair> pairs(Siblings siblings) {
-    var pairs = new ArrayList<Pair>();
-    for (var rule : SIBLINGS) {
-      pairs.addAll(rule.pair(siblings, List.copyOf(pairs)));
-    }
-    return pairs;
+    /**
+     * What a sibling rule reads.
+     *
+     * @param siblings the occurrences to pair
+     * @param sofar the pairs that the rules before it made
+     */
+    record Facts(Siblings siblings, List<Pair> sofar) {}
   }
 
   /**
@@ -159,10 +152,12 @@ final class HowTwoTextsPair {
    * without its num and its headings. Renumbering keeps the order of the occurrences, so these
    * pairs are in order, with the greatest likeness in all.
    */
+  @Order(10)
+  @Kludgement(name = "renumbered-occurrence")
   static final class RenumberedOccurrence implements SiblingRule {
     @Override
-    @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "renumbered-occurrence")
-    public List<Pair> pair(Siblings siblings, List<Pair> sofar) {
+    public List<Pair> answer(Facts facts) {
+      var siblings = facts.siblings();
       var renumbered = siblings.newlyRenumbered();
       var candidates = new ArrayList<Integer>();
       for (var j = 0; j < renumbered.length; j++) {
@@ -217,12 +212,14 @@ final class HowTwoTextsPair {
    *       it stands pairs with what it was.
    * </ul>
    */
+  @Order(20)
+  @Kludgement(name = "siblings-pair-by-place")
   static final class SiblingsPairByPlace implements SiblingRule {
     @Override
-    @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "siblings-pair-by-place")
-    public List<Pair> pair(Siblings siblings, List<Pair> sofar) {
+    public List<Pair> answer(Facts facts) {
+      var siblings = facts.siblings();
       var taken = new HashSet<String>();
-      for (var pair : sofar) {
+      for (var pair : facts.sofar()) {
         taken.add(pair.was().eId());
       }
       var position = siblings.positions();

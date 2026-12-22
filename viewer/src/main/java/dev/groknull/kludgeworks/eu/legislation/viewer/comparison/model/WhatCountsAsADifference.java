@@ -7,6 +7,8 @@ import com.github.difflib.patch.AbstractDelta;
 import com.github.difflib.text.DiffRowGenerator;
 import com.github.difflib.text.deltamerge.InlineDeltaMergeInfo;
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -23,14 +25,15 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
+import org.springframework.core.annotation.Order;
 
 /**
  * The feature "What counts as a difference, and how its edits show": one function for each of its
  * rules about what the comparison reads. The rules that read a block or a token are the rule point
- * {@link ReadingRule}. A rule reads facts and gives one new fact. It does not call another rule.
- * {@link Wording} applies the rules about what the comparison reads. {@link Differ}, {@link
- * Comparer}, {@link Pieces}, {@link Edits} and {@link Ordering} apply the rules about what a
- * difference is and how it shows.
+ * {@link ReadingRule}, which {@link WordsOfAText} asks. A rule reads facts and gives one new fact.
+ * It does not call another rule. {@link Wording} applies the other rules about what the comparison
+ * reads. {@link Differ}, {@link Comparer}, {@link Pieces}, {@link Edits} and {@link Ordering} apply
+ * the rules about what a difference is and how it shows.
  */
 final class WhatCountsAsADifference {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
@@ -83,30 +86,12 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The rule point of how the comparison reads a block or a token. Each rule is a step of {@link
-   * #READING}: it reads what the step before it gives.
+   * The rule point of how the comparison reads a block or a token. Each rule reads what the rule
+   * before it gives ({@link WordsOfAText}). The order is important for a block: an ellipsis is a
+   * form blank only while the spaces around it are there.
    */
-  interface ReadingRule {
-
-    /** Returns what {@code read} says, as this rule reads it. */
-    String read(Read read);
-  }
-
-  /**
-   * The reading rules, in the order that they apply. The order is important for a block: an
-   * ellipsis is a form blank only while the spaces around it are there.
-   */
-  static final List<ReadingRule> READING =
-      List.of(new FormOfApostrophesAndQuotes(), new SpacesAreNoChange());
-
-  /** Returns what {@code read} says after each rule of {@link #READING}, in order. */
-  static String read(Read read) {
-    var reading = read;
-    for (var rule : READING) {
-      reading = reading.with(rule.read(reading));
-    }
-    return reading.text();
-  }
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, form = RuleForm.IN_TURN)
+  interface ReadingRule extends Rule<Read, String> {}
 
   record WordsOfBlock(String kind, String words) {}
 
@@ -360,21 +345,6 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * Spaces are no change. A run of spaces, non-breaking spaces too, is one space as a token. The
-   * spaces of a block do not count: "DOB: 30 March 1977" and "DOB:30 March 1977" are the same.
-   */
-  static final class SpacesAreNoChange implements ReadingRule {
-    @Override
-    @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "spaces-are-no-change")
-    public String read(Read read) {
-      return switch (read) {
-        case Read.Block block -> SPACE.matcher(block.text()).replaceAll("");
-        case Read.Token token -> SPACE.matcher(token.text()).matches() ? " " : token.text();
-      };
-    }
-  }
-
-  /**
    * The form of an apostrophe, a quotation mark or a form blank is no change. The Publications
    * Office chooses it when it sets a text.
    *
@@ -388,18 +358,33 @@ final class WhatCountsAsADifference {
    *       a closing one is the same, and they would then pair one with the other.
    * </ul>
    */
+  @Order(10)
+  @Kludgement(name = "form-of-apostrophes-and-quotes")
   static final class FormOfApostrophesAndQuotes implements ReadingRule {
     @Override
-    @Kludgement(
-        group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-        name = "form-of-apostrophes-and-quotes")
-    public String read(Read read) {
+    public String answer(Read read) {
       return switch (read) {
         case Read.Block block -> BLANK.matcher(Wording.plain(block.text())).replaceAll("");
         case Read.Token token ->
             token.text().codePoints().anyMatch(Character::isLetterOrDigit)
                 ? Wording.plain(token.text())
                 : token.text();
+      };
+    }
+  }
+
+  /**
+   * Spaces are no change. A run of spaces, non-breaking spaces too, is one space as a token. The
+   * spaces of a block do not count: "DOB: 30 March 1977" and "DOB:30 March 1977" are the same.
+   */
+  @Order(20)
+  @Kludgement(name = "spaces-are-no-change")
+  static final class SpacesAreNoChange implements ReadingRule {
+    @Override
+    public String answer(Read read) {
+      return switch (read) {
+        case Read.Block block -> SPACE.matcher(block.text()).replaceAll("");
+        case Read.Token token -> SPACE.matcher(token.text()).matches() ? " " : token.text();
       };
     }
   }
