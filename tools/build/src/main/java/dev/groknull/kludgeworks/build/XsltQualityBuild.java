@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.Map;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Processor;
@@ -49,38 +50,44 @@ public final class XsltQualityBuild {
   static void build(Processor saxon, Path out, Path sources, Path rejected)
       throws SaxonApiException, IOException {
     // the schema and its modules, precompiled, in a working copy: the transpiler needs them as
-    // files
-    var work = Files.createTempDirectory("xslt-quality");
-    copy(sources.resolve("src/main/sch"), work.resolve("sch"));
-    var precompile =
-        compile(saxon, sources.resolve("src/build/xslt-quality-precompile-schematron.xsl"));
-    try (var modules = Files.list(sources.resolve("src/main/sch/modules"))) {
-      for (var module : modules.toList()) {
-        transform(
-            saxon, precompile, module, work.resolve("sch/modules").resolve(module.getFileName()));
+    // files. It goes beside the output, so inside the build action's own scratch folder (the
+    // genrule's mktemp -d), not the JVM's temp folder outside the action, and is removed at the
+    // end.
+    var work = Files.createTempDirectory(out.toAbsolutePath().getParent(), "work");
+    try {
+      copy(sources.resolve("src/main/sch"), work.resolve("sch"));
+      var precompile =
+          compile(saxon, sources.resolve("src/build/xslt-quality-precompile-schematron.xsl"));
+      try (var modules = Files.list(sources.resolve("src/main/sch/modules"))) {
+        for (var module : modules.toList()) {
+          transform(
+              saxon, precompile, module, work.resolve("sch/modules").resolve(module.getFileName()));
+        }
       }
+
+      copy(sources.resolve("src/main/xsl"), out.resolve("xsl"));
+      Files.createDirectories(out.resolve("sch"));
+      Schematron.transpile(
+          saxon,
+          work.resolve("sch/xslt-quality.sch").toUri().toString(),
+          saxon.newSerializer(out.resolve("sch/validator.xsl").toFile()));
+
+      var defaults = work.resolve("defaults.xml");
+      transform(
+          saxon,
+          compile(saxon, sources.resolve("src/build/xslt-quality-generate-default-conf.xsl")),
+          sources.resolve("src/main/sch/xslt-quality.sch"),
+          defaults);
+      Files.createDirectories(out.resolve("conf"));
+      var switchOff =
+          saxon.newXsltCompiler().compile(new StreamSource(new StringReader(SWITCH_OFF))).load30();
+      switchOff.setStylesheetParameters(Map.of(new QName("ids"), ids(saxon, rejected)));
+      switchOff.transform(
+          new StreamSource(defaults.toFile()),
+          saxon.newSerializer(out.resolve("conf/xslt-quality.conf.xml").toFile()));
+    } finally {
+      delete(work);
     }
-
-    copy(sources.resolve("src/main/xsl"), out.resolve("xsl"));
-    Files.createDirectories(out.resolve("sch"));
-    Schematron.transpile(
-        saxon,
-        work.resolve("sch/xslt-quality.sch").toUri().toString(),
-        saxon.newSerializer(out.resolve("sch/validator.xsl").toFile()));
-
-    var defaults = work.resolve("defaults.xml");
-    transform(
-        saxon,
-        compile(saxon, sources.resolve("src/build/xslt-quality-generate-default-conf.xsl")),
-        sources.resolve("src/main/sch/xslt-quality.sch"),
-        defaults);
-    Files.createDirectories(out.resolve("conf"));
-    var switchOff =
-        saxon.newXsltCompiler().compile(new StreamSource(new StringReader(SWITCH_OFF))).load30();
-    switchOff.setStylesheetParameters(Map.of(new QName("ids"), ids(saxon, rejected)));
-    switchOff.transform(
-        new StreamSource(defaults.toFile()),
-        saxon.newSerializer(out.resolve("conf/xslt-quality.conf.xml").toFile()));
   }
 
   /** The ids of the rules the file lists: rejected/rule/@id, each with its reason as text. */
@@ -117,6 +124,15 @@ public final class XsltQualityBuild {
             throw new IOException("cannot make the copy writable: " + target);
           }
         }
+      }
+    }
+  }
+
+  /** Deletes a folder and everything in it. */
+  private static void delete(Path folder) throws IOException {
+    try (var files = Files.walk(folder)) {
+      for (var file : files.sorted(Comparator.reverseOrder()).toList()) {
+        Files.delete(file);
       }
     }
   }
