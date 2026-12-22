@@ -17,7 +17,7 @@ reason = "Semgrep CLI dependency: MCP session accumulation not reachable in CLI 
 id = "GHSA-rwrf-2pqf-9j8j"
 reason = "Semgrep CLI dependency: MCP ref fetching not reachable in CLI static analysis"
 
-# Fixed in mcp 1.30.0. Semgrep, up to 1.188.0, pins mcp==1.29.0: remove this when a Semgrep
+# Fixed in mcp 1.30.0. Semgrep, up to 1.190.0, pins mcp==1.29.0: remove this when a Semgrep
 # release moves up.
 [[IgnoredVulns]]
 id = "GHSA-qx49-fqc8-xw99"
@@ -27,11 +27,16 @@ reason = "Semgrep CLI dependency: MCP OAuth client credentials not reachable in 
 id = "GHSA-w4fh-qvv9-3v23"
 reason = "Semgrep CLI dependency: MCP server auth not reachable in CLI static analysis"
 
-# Fixed in wcmatch 11.2. Semgrep, up to 1.186.0, asks for wcmatch~=8.3: remove this when a Semgrep
+# Fixed in wcmatch 11.2. Semgrep, up to 1.190.0, asks for wcmatch~=8.3: remove this when a Semgrep
 # release moves up.
 [[IgnoredVulns]]
 id = "GHSA-53pm-wgxf-c6qf"
 reason = "Semgrep CLI dependency: multi-star glob ReDoS needs an attacker's file name, and CLI static analysis matches only the names of this repository's own files"
+
+# Fixed in wcmatch 13.0.0. Semgrep, up to 1.190.0, asks for wcmatch~=8.3: remove this when a Semgrep release moves up.
+[[IgnoredVulns]]
+id = "GHSA-5fhc-4v76-7q52"
+reason = "Semgrep CLI dependency: the GLOBSTAR ReDoS needs attacker-controlled paths, and the CLI matches only the names of this repository's own files"
 
 # --- Guava (transitive build/compiler dependency) ---
 [[IgnoredVulns]]
