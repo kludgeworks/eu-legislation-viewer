@@ -202,6 +202,7 @@ copy_license() {
 			return
 		fi
 	fi
+	key_copied=true
 	(umask 077 && cp "$key" "$state/config/idea.key")
 	chmod 600 "$state/config/idea.key"
 }
@@ -214,7 +215,7 @@ refuse_open_checkout() {
 		key=${key//\$USER_HOME\$/$HOME}
 		key=${key%/MODULE.bazel}
 		key=${key%/.bazelproject}
-		if [[ ${key%/} == "$root" ]]; then
+		if [[ -d $key && $key -ef $root ]]; then
 			fail 2 "the IDE has this checkout open; run lint:idea in a worktree" root "$root"
 		fi
 	done < <(perl -0ne 'while (/<entry key="([^"]*)">\s*<value>\s*<RecentProjectMetaInfo[^>]*opened="true"/g) { print "$1\n" }' "$recent")
@@ -246,28 +247,34 @@ step_failed() {
 	fail 3 "$@"
 }
 
-# Fails when a build of this run's sync has a non-zero exit code. The log holds all runs, so only
-# the part after $bazel_log_start counts. The buildfiles query exits 3 also when it is healthy.
+# Fails when a build of this run's sync has a non-zero exit code, or when no build completed. The
+# log holds all runs, so only the part after $bazel_log_start counts. The buildfiles query exits 3
+# also when it is healthy.
 check_bazel_log() {
-	local log=$state/log/bazel-logs/bazel.log failed
-	[[ -f $log ]] || return 0
-	failed=$(tail -c "+$((bazel_log_start + 1))" "$log" | sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' | awk '
+	local log=$state/log/bazel-logs/bazel.log results failed
+	[[ -f $log ]] || fail 3 "the sync ran no Bazel build" log "$log"
+	results=$(tail -c "+$((bazel_log_start + 1))" "$log" | sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' | awk '
 		/\/bazel [a-z_-]+ / { for (i = 1; i <= NF; i++) if ($i ~ /\/bazel$/) { command = $(i + 1); break } }
-		/^exit code: [0-9]+/ && $3 != 0 && (command == "build" || command == "test") { print command " exit " $3 }')
+		/^exit code: [0-9]+/ && (command == "build" || command == "test") { print command " exit " $3 }')
+	failed=$(grep -v ' exit 0$' <<<"$results" || true)
 	if [[ -n $failed ]]; then
 		tail -c "+$((bazel_log_start + 1))" "$log" | sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' | grep -E '^(ERROR|exit code)' | tail -20 >&2
 		fail 3 "the Bazel sync failed, see $log" builds "$(echo "$failed" | wc -l | tr -d ' ')"
 	fi
+	grep -qx 'build exit 0' <<<"$results" || fail 3 "the sync ran no Bazel build" log "$log"
 }
 
-# The tracked files in the scope of the run that match the pattern $1.
+# The tracked files in the scope of the run that match the pattern $1. With --changes, only the
+# changed files that exist.
 scope_files() {
-	local where=${dir:-.}
+	local where=${dir:-.} file
 	if $changes; then
 		{
-			git -C "$root" diff --name-only HEAD -- "$where/$1"
+			git -C "$root" diff --name-only --diff-filter=d HEAD -- "$where/$1"
 			git -C "$root" ls-files --others --exclude-standard -- "$where/$1"
-		} | sort -u
+		} | sort -u | while IFS= read -r file; do
+			if [[ -f $root/$file ]]; then echo "$file"; fi
+		done
 	else
 		git -C "$root" ls-files -- "$where/$1"
 	fi
@@ -289,11 +296,17 @@ check_languages() {
 	done
 }
 
+# The EXIT trap. It keeps the exit status of the run.
 cleanup() {
-	rm -f "$state/config/idea.key"
+	local status=$?
+	if $key_copied; then rm -f "$state/config/idea.key"; fi
+	if [[ -n ${lock_before+set} && $(shasum "$root/MODULE.bazel.lock" 2>/dev/null || true) != "$lock_before" ]]; then
+		warn "the sync changed MODULE.bazel.lock; commit it as Bazel wrote it"
+	fi
 	if [[ -n ${work:-} ]]; then
 		if $keep; then info "the raw report is kept" path "$work/out"; else rm -rf "$work"; fi
 	fi
+	exit "$status"
 }
 
 main() {
@@ -306,15 +319,21 @@ main() {
 	(cd "$root" && PATH=$mise_path mise which bazel >/dev/null 2>&1) || fail 2 "mise has no bazel for this checkout"
 	ide_config="$HOME/Library/Application Support/JetBrains/$(ide_value .dataDirectoryName)"
 	refuse_open_checkout
+	if [[ -n $license_file && $license_file -ef $state/config/idea.key ]]; then
+		fail 2 "the licence file is the copy that the run deletes; give the original key" path "$license_file"
+	fi
 
+	key_copied=false
 	work=$(mktemp -d)
 	run_log=$work/output.log
 	trap cleanup EXIT
 	deadline=$(($(date +%s) + timeout))
 	prepare_state
+	# A copy that an interrupted run left must not give the IDE an old key.
+	rm -f "$state/config/idea.key"
 	install_plugins
 	copy_license
-	local lock_before args
+	local args
 	lock_before=$(shasum "$root/MODULE.bazel.lock" 2>/dev/null || true)
 	bazel_log_start=0
 	if [[ -f $state/log/bazel-logs/bazel.log ]]; then bazel_log_start=$(wc -c <"$state/log/bazel-logs/bazel.log"); fi
@@ -330,9 +349,6 @@ main() {
 	check_bazel_log
 	[[ -d $work/out ]] || step_failed "the inspection wrote no report"
 	check_languages
-	if [[ $(shasum "$root/MODULE.bazel.lock" 2>/dev/null || true) != "$lock_before" ]]; then
-		warn "the sync changed MODULE.bazel.lock; commit it as Bazel wrote it"
-	fi
 
 	merge_reports "$work/out" >"$work/problems.json"
 	if $json; then jq . "$work/problems.json"; else format_problems "$work/problems.json"; fi
