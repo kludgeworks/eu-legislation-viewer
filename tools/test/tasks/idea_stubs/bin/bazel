@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
-# A fake bazel for the tests of lint:idea: it records its arguments and does nothing.
-printf '%s\n' "$@" >>"${IDEA_STUB_RECORD:-${BATS_TEST_TMPDIR:-${TMPDIR:-/tmp}}}/bazel.args"

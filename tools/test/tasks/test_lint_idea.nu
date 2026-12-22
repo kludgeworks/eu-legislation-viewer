@@ -186,3 +186,26 @@ Failed to load project\nOnly one instance of IDEA can run\n"
     assert equal (failure-message $log) "Only one instance"
     assert equal (failure-message "all good") null
 }
+
+@test
+def "a message has the plain form of the task scripts" []: nothing -> nothing {
+    assert equal (message-line "the run failed" {exit_code: 3 path: "a b"}) "lint:idea: the run failed exit_code=3 path=a b"
+    assert equal (message-line "inspecting" {}) "lint:idea: inspecting"
+}
+
+def read-pid [file: path]: nothing -> int {
+    try { open --raw $file | str trim | into int } catch {|e| error make {msg: $"cannot read ($file): ($e.msg)"} }
+}
+
+@test
+def "the run lock is taken when free, refused while its process lives and taken over when it is gone" []: record -> nothing {
+    let folder = $in.folder
+    let pid_file = $folder | path join run.lock pid
+    assert (take-run-lock $folder $nu.pid)
+    assert equal (read-pid $pid_file) $nu.pid
+    assert not (take-run-lock $folder 99999998)
+    try { rm $pid_file } catch {|e| error make {msg: $"cannot remove ($pid_file): ($e.msg)"} }
+    "99999999\n" | write-file $folder run.lock/pid
+    assert (take-run-lock $folder 99999998)
+    assert equal (read-pid $pid_file) 99999998
+}

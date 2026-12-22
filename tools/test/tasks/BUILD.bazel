@@ -144,19 +144,6 @@ bats_test(
     ],
 )
 
-bats_test(
-    name = "lint_idea",
-    size = "medium",
-    srcs = ["lint_idea.bats"],
-    data = [
-        "test_helper.bash",
-        "//tools/lib:ui.bash",
-        "//tools/tasks:lint/idea.bash",
-    ] + glob(
-        ["idea_stubs/**"],
-    ),
-)
-
 # The nutest suite of the lint:idea functions. The test runs nu itself: the suite needs its real
 # path, because nutest takes a symlink for a folder.
 sh_test(

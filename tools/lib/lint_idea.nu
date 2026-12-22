@@ -211,3 +211,31 @@ export def analysed [log: string, extension: string]: nothing -> int {
 export def failure-message [log: string]: nothing -> oneof<string, nothing> {
     $failure_messages | where {|message| $log | str contains $message } | get --optional 0
 }
+
+# A message in the plain form of the task scripts: "lint:idea: <message> key=value"
+export def message-line [message: string, pairs: record]: nothing -> string {
+    [$"lint:idea: ($message)"] | append ($pairs | items {|key, value| $"($key)=($value)" }) | str join " "
+}
+
+# Takes the run lock of a state folder for a process. It is false when a live process holds the
+# lock; the lock of a process that is gone is taken over.
+export def take-run-lock [state: path, pid: int]: nothing -> bool {
+    let lock = $state | path join run.lock
+    let file = $lock | path join pid
+    if (^mkdir $lock | complete).exit_code != 0 {
+        let holder = try {
+            open --raw $file | str trim | into int
+        } catch {
+            null
+        }
+        if $holder != null and $holder != $pid and (^ps -p $holder | complete).exit_code == 0 {
+            return false
+        }
+    }
+    try {
+        $"($pid)\n" | save --force $file
+    } catch {|error|
+        error make {msg: $"cannot write the run lock ($file): ($error.msg)"}
+    }
+    true
+}

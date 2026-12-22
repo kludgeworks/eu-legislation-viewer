@@ -1,8 +1,0 @@
-{"problems": [
-  {"file": "file://$PROJECT_DIR$/viewer/src/main/java/b/Second.java", "line": 30,
-    "problem_class": {"id": "DataFlowIssue", "severity": "WARNING"},
-    "description": "Method invocation <code>equals</code> will produce <code>NullPointerException</code> #loc"},
-  {"file": "file://$PROJECT_DIR$/viewer/src/main/java/a/First.java", "line": 12,
-    "problem_class": {"id": "DataFlowIssue", "severity": "ERROR"},
-    "description": "Condition <code>x &lt; 0</code> is always &quot;false&quot;"}
-]}
