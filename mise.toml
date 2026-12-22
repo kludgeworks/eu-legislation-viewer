@@ -67,6 +67,10 @@ osv-scanner = "2.7.1"
 "pipx:sqlfluff" = "4.6.0"                 # SQL lint and format, Postgres dialect (.sqlfluff), for the unreleased migrations
 "pipx:jev-cli" = "0.8.0"                  # typed questions about a text, from TypeSafe Jev (TYPESAFE_API_KEY)
 vale = "3.30.0"                           # the business rules' words, in ASD-STE100 English (.config/vale.ini)
+# the task scripts in Nushell; 0.116.1 is the parser that nufmt and nu-lint are built on
+nushell = "0.116.1"
+"github:nushell/nufmt" = "0.1.6"
+"forgejo:wvhulle/nu-lint" = "1.9.2"
 
 [hooks]
 postinstall = "hk install --mise"

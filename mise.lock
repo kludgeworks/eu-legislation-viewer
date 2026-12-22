@@ -129,6 +129,42 @@ checksum_source = "mise-versions"
 url = "https://github.com/bazel-contrib/buildtools/releases/download/v10.2.0/buildifier-windows-amd64.exe"
 url_api = "https://api.github.com/repos/bazel-contrib/buildtools/releases/assets/684766823"
 
+[[tools."forgejo:wvhulle/nu-lint"]]
+version = "1.9.2"
+backend = "forgejo:wvhulle/nu-lint"
+specifiers = ["1.9.2"]
+unsupported_platforms = ["windows-x64"]
+
+[tools."forgejo:wvhulle/nu-lint"."platforms.linux-arm64"]
+checksum = "sha256:3ffdc27b7e54929cb7652432c8817072ccf4515daa7d3c34d13ccb758b29d239"
+url = "https://codeberg.org/wvhulle/nu-lint/releases/download/v1.9.2/nu-lint-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://codeberg.org/attachments/27b18977-5207-40c8-9998-84181e9e2051"
+
+[tools."forgejo:wvhulle/nu-lint"."platforms.linux-arm64-musl"]
+checksum = "sha256:3ffdc27b7e54929cb7652432c8817072ccf4515daa7d3c34d13ccb758b29d239"
+url = "https://codeberg.org/wvhulle/nu-lint/releases/download/v1.9.2/nu-lint-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://codeberg.org/attachments/27b18977-5207-40c8-9998-84181e9e2051"
+
+[tools."forgejo:wvhulle/nu-lint"."platforms.linux-x64"]
+checksum = "sha256:7aafc926141dec9a3a7019b856d09506d1c7874e4b077466548acd0e9b386e9a"
+url = "https://codeberg.org/wvhulle/nu-lint/releases/download/v1.9.2/nu-lint-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://codeberg.org/attachments/86c5413f-d601-43fd-a102-db0013772404"
+
+[tools."forgejo:wvhulle/nu-lint"."platforms.linux-x64-musl"]
+checksum = "sha256:7aafc926141dec9a3a7019b856d09506d1c7874e4b077466548acd0e9b386e9a"
+url = "https://codeberg.org/wvhulle/nu-lint/releases/download/v1.9.2/nu-lint-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://codeberg.org/attachments/86c5413f-d601-43fd-a102-db0013772404"
+
+[tools."forgejo:wvhulle/nu-lint"."platforms.macos-arm64"]
+checksum = "sha256:c6df83396a9257d3bbabd6a334e41b94696bd65d830b1db77be583b12e90a04c"
+url = "https://codeberg.org/wvhulle/nu-lint/releases/download/v1.9.2/nu-lint-aarch64-apple-darwin.tar.gz"
+url_api = "https://codeberg.org/attachments/14a908e2-4cbd-441c-ac45-bbef8792264b"
+
+[tools."forgejo:wvhulle/nu-lint"."platforms.macos-x64"]
+checksum = "sha256:7a7421a8de10954b2803212ab250977e87fc418d10254df991012cc4a6500cac"
+url = "https://codeberg.org/wvhulle/nu-lint/releases/download/v1.9.2/nu-lint-x86_64-apple-darwin.tar.gz"
+url_api = "https://codeberg.org/attachments/26d35423-946f-49ec-a3e7-264752fa5f64"
+
 [[tools."github:bazelbuild/bazelisk"]]
 version = "1.31.0"
 backend = "github:bazelbuild/bazelisk"
@@ -264,6 +300,52 @@ checksum = "sha256:fe4f4a54daa4a750ffa7d1b0da471d077ac24f09d04d7c1f307e7b7950969
 checksum_source = "mise-versions"
 url = "https://github.com/google/addlicense/releases/download/v1.2.0/addlicense_v1.2.0_Windows_x86_64.zip"
 url_api = "https://api.github.com/repos/google/addlicense/releases/assets/282300418"
+
+[[tools."github:nushell/nufmt"]]
+version = "0.1.6"
+backend = "github:nushell/nufmt"
+specifiers = ["0.1.6"]
+
+[tools."github:nushell/nufmt"."platforms.linux-arm64"]
+checksum = "sha256:58d5ea818351001a2423d465c7fedb2624bd6ed15b655f86c832f0cd7c3bcd81"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nufmt/releases/download/v0.1.6/nufmt-aarch64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/nushell/nufmt/releases/assets/662848923"
+
+[tools."github:nushell/nufmt"."platforms.linux-arm64-musl"]
+checksum = "sha256:58d5ea818351001a2423d465c7fedb2624bd6ed15b655f86c832f0cd7c3bcd81"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nufmt/releases/download/v0.1.6/nufmt-aarch64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/nushell/nufmt/releases/assets/662848923"
+
+[tools."github:nushell/nufmt"."platforms.linux-x64"]
+checksum = "sha256:c572171305370f766917aa03795032d52202cd11ebc82e0a3324bbe23892f64e"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nufmt/releases/download/v0.1.6/nufmt-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/nushell/nufmt/releases/assets/662848998"
+
+[tools."github:nushell/nufmt"."platforms.linux-x64-musl"]
+checksum = "sha256:fbb1de8f9140f3cc704c4c44b5e42362ad5d6ed2202f0a4afeb1fe78d4520f65"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nufmt/releases/download/v0.1.6/nufmt-x86_64-unknown-linux-musl.tar.xz"
+url_api = "https://api.github.com/repos/nushell/nufmt/releases/assets/662849007"
+
+[tools."github:nushell/nufmt"."platforms.macos-arm64"]
+checksum = "sha256:56995c98e5e3d681f5e3f507c8918a2e27d68230a2cde452741e43897e9085cf"
+url = "https://github.com/nushell/nufmt/releases/download/v0.1.6/nufmt-aarch64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/nushell/nufmt/releases/assets/662848882"
+
+[tools."github:nushell/nufmt"."platforms.macos-x64"]
+checksum = "sha256:0aaaee4223e878144f09cc6ac882c78e098ae0b044fce0b208fd9e4f637f156c"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nufmt/releases/download/v0.1.6/nufmt-x86_64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/nushell/nufmt/releases/assets/662848936"
+
+[tools."github:nushell/nufmt"."platforms.windows-x64"]
+checksum = "sha256:731fefb41099dbdab4401c998b153ecce5b863c67b2b4b2dd87751ce8de4f77f"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nufmt/releases/download/v0.1.6/nufmt-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/nushell/nufmt/releases/assets/662848977"
 
 [[tools."github:suzuki-shunsuke/pinact"]]
 version = "5.0.2"
@@ -881,6 +963,52 @@ url = "https://nodejs.org/dist/v24.22.1/node-v24.22.1-darwin-x64.tar.gz"
 checksum = "sha256:d2046d28c2c3dcd211ac5145c0bf30e2047ef9dfb306693c8c6e2eccd8b95fa5"
 url = "https://nodejs.org/dist/v24.22.1/node-v24.22.1-win-x64.zip"
 
+[[tools.nushell]]
+version = "0.116.1"
+backend = "aqua:nushell/nushell"
+specifiers = ["0.116.1"]
+
+[tools.nushell."platforms.linux-arm64"]
+checksum = "sha256:e7bbb1639253fb83e2391600b957ba3e918f04a2c81850e9f30a68cb1ef20ef8"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.116.1/nu-0.116.1-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/610027667"
+
+[tools.nushell."platforms.linux-arm64-musl"]
+checksum = "sha256:e7bbb1639253fb83e2391600b957ba3e918f04a2c81850e9f30a68cb1ef20ef8"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.116.1/nu-0.116.1-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/610027667"
+
+[tools.nushell."platforms.linux-x64"]
+checksum = "sha256:d6d8ace4be491ed8abba4026e73b60c0470b4671d7039307e7d772282ef863da"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.116.1/nu-0.116.1-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/610020338"
+
+[tools.nushell."platforms.linux-x64-musl"]
+checksum = "sha256:13ef75df08df30f8d7b031df538e82a52c6e74ce839b1a9091c3a3f1969c3742"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.116.1/nu-0.116.1-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/610034802"
+
+[tools.nushell."platforms.macos-arm64"]
+checksum = "sha256:302fb3dfc5d44e7fe0d5b8227be8e75b4c3956ca8d4804234e5c68fbdd3e4917"
+url = "https://github.com/nushell/nushell/releases/download/0.116.1/nu-0.116.1-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/610028991"
+
+[tools.nushell."platforms.macos-x64"]
+checksum = "sha256:44306f0766f2be0e763d0c7a6a6774537589a335797a199d8e5b473d766ec6bd"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.116.1/nu-0.116.1-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/610039812"
+
+[tools.nushell."platforms.windows-x64"]
+checksum = "sha256:6658c9e61fe42c88326c1caa99e8dc9ad99bec6c0bc353e6ecb7c5d3f79feed7"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.116.1/nu-0.116.1-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/610069956"
+
 [[tools.osv-scanner]]
 version = "2.7.1"
 backend = "aqua:google/osv-scanner"
@@ -1050,6 +1178,7 @@ uv = { path = ".mise/locks/pipx-sqlfluff/4.6.0", digest = "sha256:3b37027b4d85d2
 version = "0.33.1"
 backend = "aqua:apple/pkl"
 specifiers = ["0.33.1"]
+unsupported_platforms = ["macos-x64"]
 
 [tools.pkl."platforms.linux-arm64"]
 checksum = "sha256:4a752096dab13d7432e1f0a4f1219833df95e1e36ce0b8d424b0edb2cd5436f9"
