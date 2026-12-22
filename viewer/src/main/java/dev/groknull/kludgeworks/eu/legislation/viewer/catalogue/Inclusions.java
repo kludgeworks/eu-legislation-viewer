@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -22,28 +21,19 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * it: at an occurrence, at a deleted occurrence that it keeps, at its title, or elsewhere.
  *
  * @param timeline the versions, in one language
- * @param tagged the acts that the text of each version tags first, by version. Cellar lists none of
- *     them for that version.
+ * @param included the acts that each version includes, by version: Cellar's list, in its order,
+ *     then the acts that its text tags first
  */
 @ValueObject
-public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> tagged) {
+public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> included) {
 
   public Inclusions {
-    tagged = Map.copyOf(tagged);
+    included = Map.copyOf(included);
   }
 
-  /**
-   * Returns the acts that {@code version} includes: Cellar's list, in its order, then the acts that
-   * its text tags first.
-   */
+  /** Returns the acts that {@code version} includes. Without an answer, Cellar's list. */
   public List<ActIdentifier> of(Version version) {
-    var first = tagged.get(version);
-    if (first == null) {
-      return version.integrates();
-    }
-    var acts = new ArrayList<>(version.integrates());
-    acts.addAll(first);
-    return List.copyOf(acts);
+    return included.getOrDefault(version, version.integrates());
   }
 
   /** Returns what the versions of {@code timeline} include by Cellar's lists only. */
@@ -68,7 +58,6 @@ public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> ta
 
   /** Returns whether {@code version} includes {@code act}. */
   public boolean includes(Version version, ActIdentifier act) {
-    return version.integrates().contains(act)
-        || tagged.getOrDefault(version, List.of()).contains(act);
+    return of(version).contains(act);
   }
 }

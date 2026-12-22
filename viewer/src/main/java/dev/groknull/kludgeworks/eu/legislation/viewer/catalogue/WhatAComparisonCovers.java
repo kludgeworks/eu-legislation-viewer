@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -91,8 +92,8 @@ public final class WhatAComparisonCovers {
    * first: no earlier version includes them, by Cellar's list or by the tags of an earlier text
    * that the viewer builds. If the viewer does not build a text, only Cellar's list counts for it.
    * The text tags an act at an occurrence, at a deleted occurrence that it keeps, at its title, or
-   * elsewhere in the text ({@link TextTags#named}). The answer is the acts that the text of each
-   * version tags first, by version. Cellar lists none of them for that version.
+   * elsewhere in the text ({@link TextTags#named}). The answer is the acts that each version
+   * includes, by version: Cellar's list, in its order, then the acts that its text tags first.
    *
    * <p>For example, the version of 767/2008 of 29 December 2017 tags 17 occurrences with 2017/2226,
    * but Cellar lists 2017/2226 only from the version of 11 June 2019.
@@ -112,24 +113,23 @@ public final class WhatAComparisonCovers {
     @Override
     public Map<Version, List<ActIdentifier>> answer(TheActsAVersionIncludes.Facts facts) {
       var included = new HashSet<ActIdentifier>();
-      var tagged = new HashMap<Version, List<ActIdentifier>>();
+      var each = new HashMap<Version, List<ActIdentifier>>();
       for (var version : facts.versions()) {
         included.addAll(version.integrates());
+        var acts = new ArrayList<>(version.integrates());
         var text = facts.texts().get(version);
-        if (text == null) {
-          continue;
-        }
-        var first =
-            text.named().stream()
-                .filter(each -> !included.contains(each))
-                .sorted(Comparator.comparing(ActIdentifier::celex))
-                .toList();
-        if (!first.isEmpty()) {
-          tagged.put(version, first);
+        if (text != null) {
+          var first =
+              text.named().stream()
+                  .filter(act -> !included.contains(act))
+                  .sorted(Comparator.comparing(ActIdentifier::celex))
+                  .toList();
+          acts.addAll(first);
           included.addAll(first);
         }
+        each.put(version, List.copyOf(acts));
       }
-      return tagged;
+      return each;
     }
   }
 

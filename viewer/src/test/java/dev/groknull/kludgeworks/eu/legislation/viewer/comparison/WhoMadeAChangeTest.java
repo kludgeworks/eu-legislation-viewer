@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -113,11 +114,11 @@ class WhoMadeAChangeTest {
                 act.timeline(),
                 Map.of(
                     versions.get(1),
-                    List.of(deleter),
+                    withTagged(versions.get(1), deleter),
                     versions.get(2),
-                    List.of(inserter),
+                    withTagged(versions.get(2), inserter),
                     versions.get(3),
-                    List.of(replacer))),
+                    withTagged(versions.get(3), replacer))),
             versions.getFirst(),
             versions.getLast());
 
@@ -198,5 +199,10 @@ class WhoMadeAChangeTest {
         Difference.Tags.none(),
         null,
         List.of());
+  }
+
+  /** Returns Cellar's list for {@code version}, then {@code tagged}. */
+  private static List<ActIdentifier> withTagged(Version version, ActIdentifier tagged) {
+    return Stream.concat(version.integrates().stream(), Stream.of(tagged)).toList();
   }
 }

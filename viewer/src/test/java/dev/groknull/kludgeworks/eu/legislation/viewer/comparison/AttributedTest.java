@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -76,7 +77,9 @@ class AttributedTest {
     var included =
         Attributed.of(
             AVSEC,
-            new Inclusions(AVSEC.timeline(), Map.of(to, List.of(tagged))),
+            new Inclusions(
+                AVSEC.timeline(),
+                Map.of(to, Stream.concat(to.integrates().stream(), Stream.of(tagged)).toList())),
             from,
             to,
             c,
