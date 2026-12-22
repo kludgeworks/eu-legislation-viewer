@@ -15,9 +15,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules of the state on a day: the state of an act, or of one of its changes
- * ({@link DatesOfAnAct#state}), and how an amending act stands ({@link
- * TheStateOnADay#howAnAmendingActStands}, {@link TheStateOnADay.Stands#state}). The changes are
- * those to the English text. They read the act of the scenario ({@link TheAct}).
+ * ({@link DatesOfAnAct#state}), and how an amending act stands ({@link DatesOfAnAct#amending},
+ * {@link TheStateOnADay.Stands#state}). The changes are those to the English text. They read the
+ * act of the scenario ({@link TheAct}).
  */
 public class StateSteps {
   private final TheAct the;
@@ -99,7 +99,7 @@ public class StateSteps {
 
   @When("the reader asks for the state of {act} on {day}")
   public void stands(ActIdentifier act, LocalDate day) {
-    standing = ActOverTime.amending(the.act(), act, Language.ENG).stands().on(day);
+    standing = dates.amending(the.act(), act, Language.ENG).stands().on(day);
   }
 
   @Then(

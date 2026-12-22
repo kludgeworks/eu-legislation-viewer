@@ -179,17 +179,12 @@ public record ActOverTime(
     return TheHistoryOfAnAct.firstTextOfAnAmendingAct(List.copyOf(versions), including);
   }
 
-  /** Works out {@code amending}, an act that amends {@code act}, for each day. */
+  /**
+   * Returns {@code amending}, an act that amends {@code act}, for each day ({@link
+   * DatesOfAnAct#amending}).
+   */
   public static Amending amending(Act act, ActIdentifier amending, Language language) {
-    var dated = DatedAct.of(act, amending);
-    var changes = changesOf(act, amending, language, null);
-    var states = changes.stream().map(change -> dated.state(ActDates.days(change))).toList();
-    return new Amending(
-        amending,
-        History.Reference.of(act, amending, language),
-        TheStateOnADay.howAnAmendingActStands(states, dated.state(Set.of())),
-        dated.applying(Set.of()).orElse(null),
-        changes);
+    return CatalogueRuleBook.seam(DatesOfAnAct.class).amending(act, amending, language);
   }
 
   /**

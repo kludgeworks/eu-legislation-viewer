@@ -3,13 +3,16 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods.Period;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.StateRule;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
@@ -27,18 +30,21 @@ public class DatesOfAnAct {
   private final ADayTheActCanApplyFrom canApplyFrom;
   private final PluginRegistry<DateFromTheAct, DateFromTheAct.Facts> dateFromTheAct;
   private final PluginRegistry<StateRule, StateFacts> states;
+  private final PluginRegistry<HowAnAmendingActStands, HowAnAmendingActStands.Facts> stands;
 
   DatesOfAnAct(
       DateForAPart dateForAPart,
       List<WholeActAppliesFrom> wholeAct,
       ADayTheActCanApplyFrom canApplyFrom,
       List<DateFromTheAct> dateFromTheAct,
-      List<StateRule> states) {
+      List<StateRule> states,
+      List<HowAnAmendingActStands> stands) {
     this.dateForAPart = dateForAPart;
     this.wholeAct = PluginRegistry.of(wholeAct);
     this.canApplyFrom = canApplyFrom;
     this.dateFromTheAct = PluginRegistry.of(dateFromTheAct);
     this.states = PluginRegistry.of(states);
+    this.stands = PluginRegistry.of(stands);
   }
 
   /** Returns what the dates of {@code id} tell. {@code of} has the dates: it is the act itself. */
@@ -103,6 +109,49 @@ public class DatesOfAnAct {
     return state(act, itself).on(day) instanceof LegalState.AppliesProvisionally provisional
         ? Optional.of(provisional)
         : Optional.empty();
+  }
+
+  /**
+   * Returns {@code amending}, an act that amends {@code act}, for each day: when it applies, its
+   * changes to the text in {@code language}, and how it stands. It asks the state of each change.
+   * An act for which Cellar lists no changed place counts as one change, with the states of the
+   * whole act. On the day before the first start, and on each day that a state starts, it counts
+   * the states of the changes and asks the point {@link HowAnAmendingActStands}.
+   */
+  public ActOverTime.Amending amending(Act act, ActIdentifier amending, Language language) {
+    var dated = of(act, amending);
+    var changes = ActOverTime.changesOf(act, amending, language, null);
+    var whole = state(dated, Set.of());
+    var timelines =
+        changes.isEmpty()
+            ? List.of(whole)
+            : changes.stream().map(change -> state(dated, ActDates.days(change))).toList();
+    var starts = new TreeSet<LocalDate>();
+    timelines.forEach(each -> starts.addAll(each.starts()));
+    var first = starts.isEmpty() ? LocalDate.EPOCH : starts.first().minusDays(1);
+    var standing = Periods.always(stands(timelines, first));
+    starts.forEach(start -> standing.from(start, stands(timelines, start)));
+    return new ActOverTime.Amending(
+        amending,
+        History.Reference.of(act, amending, language),
+        standing.build(),
+        applying(dated, Set.of()).orElse(null),
+        changes);
+  }
+
+  /** Counts the states of the changes on {@code day}, and asks how the amending act stands. */
+  private Stands stands(List<Periods<LegalState>> timelines, LocalDate day) {
+    var ofChanges = timelines.stream().map(each -> each.on(day).state()).toList();
+    var applies = count(ofChanges, State.APPLIES) + count(ofChanges, State.APPLIES_PROVISIONALLY);
+    var notApplying = count(ofChanges, State.NOT_APPLYING);
+    var notKnown = count(ofChanges, State.NOT_KNOWN);
+    var facts = new HowAnAmendingActStands.Facts(ofChanges, applies, notApplying, notKnown);
+    return new Stands(
+        stands.getRequiredPluginFor(facts).answer(facts), applies, notApplying, notKnown);
+  }
+
+  private static int count(List<State> states, State state) {
+    return (int) states.stream().filter(each -> each == state).count();
   }
 
   /**

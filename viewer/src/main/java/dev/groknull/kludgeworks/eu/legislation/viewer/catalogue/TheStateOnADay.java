@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -511,56 +510,5 @@ public final class TheStateOnADay {
 
   private static Period<LegalState> period(Span span, LegalState state) {
     return new Period<>(span.from(), span.until(), state);
-  }
-
-  /**
-   * An amending act stands as its changes stand. It applies in part if a change applies and a
-   * change does not apply yet. A change that applies provisionally applies. The act applies
-   * provisionally if each change that applies applies provisionally. An act for which Cellar lists
-   * no changed place counts as one change.
-   *
-   * @param changes the states of each change of the amending act
-   * @param whole the states of the amending act as a whole, as its dates tell them
-   * @return how the act stands, with the days on which it stands so
-   */
-  @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, name = "the-state-of-an-amending-act")
-  public static Periods<Stands> howAnAmendingActStands(
-      List<Periods<LegalState>> changes, Periods<LegalState> whole) {
-    var timelines = changes.isEmpty() ? List.of(whole) : changes;
-    var starts = new TreeSet<LocalDate>();
-    timelines.forEach(each -> starts.addAll(each.starts()));
-    var first = starts.isEmpty() ? LocalDate.EPOCH : starts.first().minusDays(1);
-    var stands = Periods.always(stands(timelines, first));
-    starts.forEach(start -> stands.from(start, stands(timelines, start)));
-    return stands.build();
-  }
-
-  private static Stands stands(List<Periods<LegalState>> timelines, LocalDate day) {
-    var states = timelines.stream().map(each -> each.on(day).state()).toList();
-    var applies = count(states, State.APPLIES) + count(states, State.APPLIES_PROVISIONALLY);
-    var notApplying = count(states, State.NOT_APPLYING);
-    var notKnown = count(states, State.NOT_KNOWN);
-    return new Stands(
-        whole(states, applies, notApplying, notKnown), applies, notApplying, notKnown);
-  }
-
-  private static State whole(List<State> states, int applies, int notApplying, int notKnown) {
-    if (states.contains(State.NOT_IN_FORCE)) {
-      return State.NOT_IN_FORCE;
-    }
-    if (applies > 0 && notApplying > 0) {
-      return State.IN_PART;
-    }
-    if (notKnown > 0) {
-      return State.NOT_KNOWN;
-    }
-    if (applies == 0) {
-      return State.NOT_APPLYING;
-    }
-    return states.contains(State.APPLIES) ? State.APPLIES : State.APPLIES_PROVISIONALLY;
-  }
-
-  private static int count(List<State> states, State state) {
-    return (int) states.stream().filter(v -> v == state).count();
   }
 }
