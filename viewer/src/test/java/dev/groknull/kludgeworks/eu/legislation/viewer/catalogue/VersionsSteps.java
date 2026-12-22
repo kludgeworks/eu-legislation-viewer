@@ -14,22 +14,24 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules of the versions of an act: its timeline in a language, as {@link
- * Act#timeline} gives it, version by version from the first, or none; and today, by a clock that
- * shows a time in UTC.
+ * TheVersions#in(Act, Language)} gives it, version by version from the first, or none; and today,
+ * by a clock that shows a time in UTC.
  */
 public class VersionsSteps {
   private final TheAct the;
+  private final TheVersions theVersions;
   private List<Version> versions = List.of();
   private int at;
   private @Nullable LocalDate today;
 
-  public VersionsSteps(TheAct the) {
+  public VersionsSteps(TheAct the, TheVersions theVersions) {
     this.the = the;
+    this.theVersions = theVersions;
   }
 
   @Then("in {language}, the first version is the original text of {day}")
   public void first(Language language, LocalDate day) {
-    versions = the.act().timeline(language).orElseThrow().versions();
+    versions = theVersions.in(the.act(), language).orElseThrow().versions();
     at = 0;
     assertThat(versions).as("the versions").isNotEmpty();
     assertThat(versions.getFirst().kind()).as("the first version").isEqualTo(Version.Kind.ORIGINAL);
@@ -38,7 +40,7 @@ public class VersionsSteps {
 
   @Then("in {language}, the act has no version")
   public void none(Language language) {
-    assertThat(the.act().timeline(language)).as("the versions in %s", language).isEmpty();
+    assertThat(theVersions.in(the.act(), language)).as("the versions in %s", language).isEmpty();
   }
 
   @Then("the next version is the consolidation of {day}")
@@ -53,7 +55,7 @@ public class VersionsSteps {
   @When("the clock shows {word} UTC on {day}")
   public void clock(String time, LocalDate day) {
     var instant = day.atTime(LocalTime.parse(time)).toInstant(ZoneOffset.UTC);
-    today = TheVersionsOfAnAct.today(instant);
+    today = theVersions.today(instant);
   }
 
   @Then("today is {day}")

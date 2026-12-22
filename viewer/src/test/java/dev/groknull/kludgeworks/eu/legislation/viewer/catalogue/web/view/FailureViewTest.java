@@ -34,6 +34,9 @@ class FailureViewTest {
   static final String SELF = PAGES + "2021-12-31/eng";
   static final Version VERSION = version("02015R1998-20211231");
   static final String TRACE = "4bf92f3577b34da6a3ce929d0e0e4736";
+  static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
+  static final InTheLanguage ENGLISH = ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY);
+  static final InTheLanguage IRISH = ReadFixtures.inTheLanguage(AVSEC, Language.GLE, TODAY);
 
   @Test
   void saysThatAnAgreementAppliesProvisionallyFromItsFirstTextNotThatItCameIntoForce() {
@@ -79,7 +82,12 @@ class FailureViewTest {
   void offersToTryAgainWhenThePublicationsOfficeDidntAnswer() {
     var failure =
         FailureView.reading(
-            AVSEC, VERSION, new Text.Failed(Failure.UNAVAILABLE, TRACE), Language.ENG, SELF);
+            AVSEC,
+            VERSION,
+            new Text.Failed(Failure.UNAVAILABLE, TRACE),
+            Language.ENG,
+            SELF,
+            ENGLISH);
 
     assertThat(said(failure.heading())).isEqualTo("The Publications Office did not answer");
     assertThat(failure.fault()).isTrue();
@@ -100,10 +108,15 @@ class FailureViewTest {
   void offersNoTryAgainWhereItCantHelpButAReferenceWhereAReportCan() {
     var unsupported =
         FailureView.reading(
-            AVSEC, VERSION, new Text.Failed(Failure.UNSUPPORTED, TRACE), Language.ENG, SELF);
+            AVSEC,
+            VERSION,
+            new Text.Failed(Failure.UNSUPPORTED, TRACE),
+            Language.ENG,
+            SELF,
+            ENGLISH);
     var error =
         FailureView.reading(
-            AVSEC, VERSION, new Text.Failed(Failure.ERROR, TRACE), Language.ENG, SELF);
+            AVSEC, VERSION, new Text.Failed(Failure.ERROR, TRACE), Language.ENG, SELF, ENGLISH);
 
     assertThat(unsupported.retry()).isNull();
     assertThat(unsupported.reference()).isEqualTo("02015R1998-20211231 · eng · " + TRACE);
@@ -119,7 +132,8 @@ class FailureViewTest {
             VERSION,
             new Text.Failed(Failure.NO_FORMEX, TRACE),
             Language.GLE,
-            PAGES + "2021-12-31/gle");
+            PAGES + "2021-12-31/gle",
+            IRISH);
 
     assertThat(said(failure.heading())).isEqualTo("Not available in Irish");
     assertThat(failure.fault()).isFalse();
@@ -134,10 +148,10 @@ class FailureViewTest {
   void quotesTheFailedAttemptsTraceIdSoAReportFindsItsLogLines() {
     var traced =
         FailureView.reading(
-            AVSEC, VERSION, new Text.Failed(Failure.ERROR, TRACE), Language.ENG, SELF);
+            AVSEC, VERSION, new Text.Failed(Failure.ERROR, TRACE), Language.ENG, SELF, ENGLISH);
     var untraced =
         FailureView.reading(
-            AVSEC, VERSION, new Text.Failed(Failure.ERROR, null), Language.ENG, SELF);
+            AVSEC, VERSION, new Text.Failed(Failure.ERROR, null), Language.ENG, SELF, ENGLISH);
 
     assertThat(traced.reference()).isEqualTo("02015R1998-20211231 · eng · " + TRACE);
     assertThat(untraced.reference()).isEqualTo("02015R1998-20211231 · eng");
@@ -145,7 +159,8 @@ class FailureViewTest {
 
   @Test
   void saysAVersionTheLanguageHasNoTextOfIsNotAvailableInItByName() {
-    var failure = FailureView.missing(AVSEC, VERSION, Language.GLE, PAGES + "2021-12-31/gle");
+    var failure =
+        FailureView.missing(AVSEC, VERSION, Language.GLE, PAGES + "2021-12-31/gle", IRISH);
 
     assertThat(said(failure.heading())).isEqualTo("Not available in Irish");
     assertThat(failure.fault()).isFalse();
@@ -171,7 +186,8 @@ class FailureViewTest {
             VERSION,
             new Text.Failed(Failure.UNAVAILABLE, TRACE),
             Language.ENG,
-            PAGES + "eng/compare?from=2021-07-01&to=2021-12-31");
+            PAGES + "eng/compare?from=2021-07-01&to=2021-12-31",
+            ENGLISH);
 
     assertThat(failure.actions().getFirst())
         .extracting(action -> said(action.label()), Action::href, Action::button)

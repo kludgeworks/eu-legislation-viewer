@@ -56,6 +56,7 @@ public class TheHistory {
   private final DatesOfAnAct dates;
   private final PlacesOfAText places;
   private final TheLawOfAnAct law;
+  private final TheVersions versions;
 
   TheHistory(
       TheAmendingActsOfAnAct amendingActs,
@@ -71,7 +72,8 @@ public class TheHistory {
       List<TheHistoryOfAProvision> provisionHistory,
       DatesOfAnAct dates,
       PlacesOfAText places,
-      TheLawOfAnAct law) {
+      TheLawOfAnAct law,
+      TheVersions versions) {
     this.amendingActs = amendingActs;
     this.order = order;
     this.changes = changes;
@@ -86,6 +88,7 @@ public class TheHistory {
     this.dates = dates;
     this.places = places;
     this.law = law;
+    this.versions = versions;
   }
 
   /**
@@ -129,7 +132,7 @@ public class TheHistory {
         .answer(
             new TheAmendingActsOfAnAct.Facts(
                 act.id(),
-                act.versions(language),
+                versions.versions(act, language),
                 act.timeline().versions(),
                 act.amendments(),
                 language))
@@ -143,7 +146,7 @@ public class TheHistory {
    */
   public List<ActIdentifier> corrigendaOf(Act act, ActIdentifier corrected, Language language) {
     var named = new LinkedHashSet<ActIdentifier>();
-    var inTheLanguage = act.versions(language);
+    var inTheLanguage = this.versions.versions(act, language);
     var versions = inTheLanguage.isEmpty() ? act.timeline().versions() : inTheLanguage;
     versions.forEach(each -> named.addAll(each.integrates()));
     act.amendments().forEach(each -> named.add(each.act()));
@@ -534,7 +537,7 @@ public class TheHistory {
       LocalDate today,
       Map<Version, TextTags> built) {
     var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
-    var included = act.timeline(language).map(timeline -> Inclusions.of(timeline, built));
+    var included = versions.in(act, language).map(timeline -> Inclusions.of(timeline, built));
     var shown = included.flatMap(each -> firstTextOf(amending, each, each.timeline().versions()));
     var texts = shown.flatMap(pair -> twoTexts(pair, built)).orElse(null);
     var dated = dates.of(act, amending);

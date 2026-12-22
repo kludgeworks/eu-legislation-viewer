@@ -33,14 +33,13 @@ public record TagsView(List<Tag> tags) {
 
   /**
    * Returns the tags of the text of {@code reading}, a version of the act of {@code overTime}, in
-   * its language.
+   * its language. {@code inTheLanguage} are the versions of the act in that language.
    */
-  public static TagsView of(ActOverTime overTime, Version reading) {
+  public static TagsView of(ActOverTime overTime, Version reading, InTheLanguage inTheLanguage) {
     var act = overTime.act();
-    var language = overTime.language();
     var versions =
-        act.timeline()
-            .in(language)
+        inTheLanguage
+            .versions()
             .map(Timeline::versions)
             .filter(those -> those.contains(reading))
             .orElseGet(() -> act.timeline().versions());

@@ -23,6 +23,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.CellarException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
@@ -49,6 +50,7 @@ import org.junit.jupiter.api.Test;
  */
 class CellarActsTest {
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final String CDM = "http://publications.europa.eu/ontology/cdm#";
 
   static final ActIdentifier AVSEC = new ActIdentifier("32015R1998");
@@ -115,10 +117,10 @@ class CellarActsTest {
   void theOriginalTextAppliesFromTheEntryIntoForceUntilTheFirstConsolidation() {
     var timeline = act(AVSEC).timeline();
 
-    assertThat(timeline.applicableOn(LocalDate.of(2015, 11, 14))).isEmpty();
-    assertThat(timeline.applicableOn(LocalDate.of(2016, 2, 1)).orElseThrow().kind())
+    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2015, 11, 14))).isEmpty();
+    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2016, 2, 1)).orElseThrow().kind())
         .isEqualTo(Version.Kind.ORIGINAL);
-    assertThat(timeline.applicableOn(LocalDate.of(2026, 1, 15)).orElseThrow().celex())
+    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2026, 1, 15)).orElseThrow().celex())
         .isEqualTo("02015R1998-20260101");
   }
 
@@ -182,8 +184,8 @@ class CellarActsTest {
     assertThat(act.timeline().versions()).hasSize(17);
     assertThat(act.timeline().versions().getFirst().date()).isEqualTo(LocalDate.of(2010, 3, 25));
     assertThat(
-            act.timeline()
-                .applicableOn(LocalDate.of(2020, 1, 1), Language.ENG)
+            VERSIONS
+                .applicableOn(act.timeline(), LocalDate.of(2020, 1, 1), Language.ENG)
                 .orElseThrow()
                 .celex())
         .isEqualTo("02010R0185-20160201");
@@ -1388,12 +1390,12 @@ class CellarActsTest {
 
     assertThat(timeline.versions()).hasSize(2);
 
-    var english = timeline.in(Language.ENG).orElseThrow();
+    var english = VERSIONS.in(timeline, Language.ENG).orElseThrow();
     assertThat(english.versions()).hasSize(1);
     assertThat(english.first().celex()).isEqualTo("32015R1998");
     assertThat(english.first().kind()).isEqualTo(Version.Kind.ORIGINAL);
 
-    var german = timeline.in(Language.DEU).orElseThrow();
+    var german = VERSIONS.in(timeline, Language.DEU).orElseThrow();
     assertThat(german.versions()).hasSize(1);
     assertThat(german.first().celex()).isEqualTo("02015R1998-20151115");
     assertThat(german.first().kind()).isEqualTo(Version.Kind.CONSOLIDATED);

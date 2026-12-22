@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -48,7 +49,8 @@ class ProvisionViewTest {
             new ProvisionId.Occurrence(occurrence),
             texts,
             TODAY),
-        TODAY);
+        TODAY,
+        ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY));
   }
 
   /**
@@ -58,11 +60,15 @@ class ProvisionViewTest {
   private static ProvisionView history(
       String celex, LocalDate day, ProvisionId provision, TextTags text) {
     var act = RecordedActs.act(new ActIdentifier(celex));
-    var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
+    var reading =
+        RuleBooks.catalogue(TheVersions.class)
+            .applicableOn(act.timeline(), day, Language.ENG)
+            .orElseThrow();
     return ProvisionView.of(
         HISTORY.provisionOn(
             HISTORY.of(act, Language.ENG), reading, provision, Map.of(reading, text), day),
-        TODAY);
+        TODAY,
+        ReadFixtures.inTheLanguage(act, Language.ENG, TODAY));
   }
 
   @Test
@@ -139,7 +145,8 @@ class ProvisionViewTest {
                         Map.of(),
                         Set.of())),
                 day),
-            TODAY);
+            TODAY,
+            ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY));
 
     var oldest =
         view.lines().stream()
@@ -200,7 +207,8 @@ class ProvisionViewTest {
                 new ProvisionId.Occurrence(ARTICLE),
                 texts,
                 READING.date()),
-            TODAY);
+            TODAY,
+            ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY));
 
     assertThat(view.lines())
         .singleElement()

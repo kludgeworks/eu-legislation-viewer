@@ -13,6 +13,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.AmendingHistoryModel;
@@ -48,6 +49,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 class HistoryParityTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
 
   /**
    * The components that the answer does not give as they are, each with the reason.
@@ -279,7 +281,7 @@ class HistoryParityTest {
   private static ProvisionOnADay provision(
       String celex, LocalDate day, ProvisionId provision, TextTags text) {
     var act = RecordedActs.act(new ActIdentifier(celex));
-    var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
+    var reading = VERSIONS.applicableOn(act.timeline(), day, Language.ENG).orElseThrow();
     return HISTORY.provisionOn(
         HISTORY.of(act, Language.ENG), reading, provision, Map.of(reading, text), day);
   }

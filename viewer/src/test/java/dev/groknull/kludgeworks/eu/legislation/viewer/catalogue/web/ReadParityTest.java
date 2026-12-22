@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.DivergenceModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.LawModel;
@@ -36,6 +37,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 class ReadParityTest {
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
 
   /** A real act on a real day, with what the Read page reads for it in English. */
   record OnADay(Act act, LawOnADay law) {
@@ -112,7 +114,7 @@ class ReadParityTest {
         new TheLaw(
             on.act(),
             law.day(),
-            on.act().timeline().allApplicableOn(law.day()),
+            VERSIONS.allApplicableOn(on.act().timeline(), law.day()),
             null,
             deferred == null ? null : new TheLaw.Deferred(deferred, List.of(Language.ENG)),
             law.divergences().stream()

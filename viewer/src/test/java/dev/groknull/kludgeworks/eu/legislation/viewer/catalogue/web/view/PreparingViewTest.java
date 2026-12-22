@@ -3,12 +3,14 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -35,7 +37,8 @@ class PreparingViewTest {
 
   @Test
   void listsTheVersionsBeingConvertedAndThoseToBeTriedAgain() {
-    var versions = AVSEC.timeline().in(Language.ENG).orElseThrow().versions();
+    var versions =
+        RuleBooks.catalogue(TheVersions.class).in(AVSEC, Language.ENG).orElseThrow().versions();
     var texts = new LinkedHashMap<Version, Text>();
     versions.forEach(version -> texts.put(version, new Text.Ready(new TextId(1))));
     texts.put(versions.getFirst(), new Text.Converting(1));
@@ -56,7 +59,8 @@ class PreparingViewTest {
 
   @Test
   void saysTheActWaitsItsTurnOnlyWhileNothingOfItWasTried() {
-    var versions = AVSEC.timeline().in(Language.ENG).orElseThrow().versions();
+    var versions =
+        RuleBooks.catalogue(TheVersions.class).in(AVSEC, Language.ENG).orElseThrow().versions();
     var texts = new LinkedHashMap<Version, Text>();
     versions.forEach(version -> texts.put(version, new Text.Waiting(0)));
 

@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Reading;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Readings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
@@ -47,15 +48,23 @@ public class ReadService implements Readings {
   private final Histories histories;
   private final Content content;
   private final Today today;
+  private final TheVersions versions;
 
   public ReadService(
-      Lookups lookups, Texts texts, Laws laws, Histories histories, Content content, Today today) {
+      Lookups lookups,
+      Texts texts,
+      Laws laws,
+      Histories histories,
+      Content content,
+      Today today,
+      TheVersions versions) {
     this.lookups = lookups;
     this.texts = texts;
     this.laws = laws;
     this.histories = histories;
     this.content = content;
     this.today = today;
+    this.versions = versions;
   }
 
   @Override
@@ -70,7 +79,7 @@ public class ReadService implements Readings {
       return Optional.empty();
     }
     var version = applies.orElseThrow();
-    if (act.timeline().in(language).isEmpty()) {
+    if (versions.in(act, language).isEmpty()) {
       return Optional.of(
           new Reading.NotInTheLanguage(
               overTime, version, laws.of(act, language, Map.of()).on(day), today.today()));
@@ -135,7 +144,7 @@ public class ReadService implements Readings {
     if (version.kind() == Version.Kind.ORIGINAL || !version.integrates().isEmpty()) {
       return List.of();
     }
-    var before = act.timeline().in(language).flatMap(t -> t.predecessor(version));
+    var before = versions.in(act, language).flatMap(t -> t.predecessor(version));
     if (before.isEmpty()
         || !(preparation.texts().get(version) instanceof Text.Ready text)
         || !(preparation.texts().get(before.orElseThrow()) instanceof Text.Ready earlier)) {

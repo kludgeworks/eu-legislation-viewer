@@ -117,6 +117,7 @@ public record ReadingCard(
    * @param named the acts that the text of the version names and the text of the version before
    *     does not. They are used for a version for which the Publications Office lists no acts.
    * @param law the text and the law on {@code asked}. It tells where the text is not the law.
+   * @param versions the versions of the act in the language
    */
   public static ReadingCard of(
       ActOverTime overTime,
@@ -124,7 +125,8 @@ public record ReadingCard(
       LocalDate asked,
       LocalDate today,
       List<ActIdentifier> named,
-      LawOnADay law) {
+      LawOnADay law,
+      InTheLanguage versions) {
     var act = overTime.act();
     var language = overTime.language();
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
@@ -132,8 +134,8 @@ public record ReadingCard(
     return new ReadingCard(
         title(act, asked),
         asked,
-        VersionMessages.which(act, version, asked, today, language),
-        VersionMessages.made(act, version, named, law.madeBy(), language),
+        VersionMessages.which(act, version, asked, today, versions),
+        VersionMessages.made(act, version, named, law.madeBy(), language, versions),
         makers.isEmpty() ? null : act.citations(makers, language),
         status(overTime, law, today),
         version.celex(),

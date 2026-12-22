@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ReadComponents;
@@ -57,18 +58,37 @@ final class ReadFixtures {
                 version,
                 new Text.Failed(Failure.UNAVAILABLE, "4bf92f35"),
                 Language.ENG,
-                SELF)),
+                SELF,
+                inTheLanguage(AVSEC, Language.ENG, TODAY))),
         panel(
             "A text that has a fault of the viewer, with a reference",
             FailureView.reading(
-                AVSEC, version, new Text.Failed(Failure.ERROR, "4bf92f35"), Language.ENG, SELF)),
+                AVSEC,
+                version,
+                new Text.Failed(Failure.ERROR, "4bf92f35"),
+                Language.ENG,
+                SELF,
+                inTheLanguage(AVSEC, Language.ENG, TODAY))),
         panel(
             "A text that is not in the language",
-            FailureView.missing(AVSEC, version, Language.GLE, SELF)),
+            FailureView.missing(
+                AVSEC, version, Language.GLE, SELF, inTheLanguage(AVSEC, Language.GLE, TODAY))),
         panel(
             "A day before the first text of the act",
             FailureView.before(
                 AVSEC, LocalDate.of(2015, 1, 1), LocalDate.of(2026, 12, 4), Language.ENG)));
+  }
+
+  /**
+   * Returns the versions of {@code act} in {@code language}, and the one that applies on {@code
+   * today}, as a controller asks {@link TheVersions} for them.
+   */
+  static InTheLanguage inTheLanguage(Act act, Language language, LocalDate today) {
+    var versions = RuleBooks.catalogue(TheVersions.class);
+    var timeline = versions.in(act, language);
+    return new InTheLanguage(
+        timeline.orElse(null),
+        timeline.flatMap(each -> versions.applicableOn(each, today)).orElse(null));
   }
 
   private static Version starting(LocalDate day) {
@@ -85,7 +105,8 @@ final class ReadFixtures {
             asked,
             TODAY,
             List.of(),
-            LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), asked)));
+            LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), asked),
+            inTheLanguage(AVSEC, Language.ENG, TODAY)));
   }
 
   private static Fixture card(String name, ReadingCard reading) {

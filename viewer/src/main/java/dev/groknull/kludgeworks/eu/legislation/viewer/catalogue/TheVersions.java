@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.TheTextOfADayIsAVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersionsOfAnAct.NoOtherLanguageReplacesIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersionsOfAnAct.TodayIsTheDayInBrussels;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhatAComparisonCovers.AComparisonIsOfTwoVersions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhatAComparisonCovers.OneVersionADayInEachLanguage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.jmolecules.ddd.annotation.Service;
+import org.jspecify.annotations.Nullable;
+import org.springframework.plugin.core.PluginRegistry;
+
+/**
+ * Asks the rules of the versions of an act: its original text, the version of a day, the versions
+ * in a language, the two versions of a comparison and today. It finds the facts that the rules read
+ * and gives each answer to the facts of the next rule. It decides nothing about the law.
+ */
+@Service
+public class TheVersions {
+
+  private final PluginRegistry<TheOriginalTextOfAnAct, TheOriginalTextOfAnAct.Facts> original;
+  private final TheTextOfADayIsAVersion ofADay;
+  private final OneVersionADayInEachLanguage oneADay;
+  private final NoOtherLanguageReplacesIt inALanguage;
+  private final AComparisonIsOfTwoVersions twoVersions;
+  private final TodayIsTheDayInBrussels today;
+
+  TheVersions(
+      List<TheOriginalTextOfAnAct> original,
+      TheTextOfADayIsAVersion ofADay,
+      OneVersionADayInEachLanguage oneADay,
+      NoOtherLanguageReplacesIt inALanguage,
+      AComparisonIsOfTwoVersions twoVersions,
+      TodayIsTheDayInBrussels today) {
+    this.original = PluginRegistry.of(original);
+    this.ofADay = ofADay;
+    this.oneADay = oneADay;
+    this.inALanguage = inALanguage;
+    this.twoVersions = twoVersions;
+    this.today = today;
+  }
+
+  /**
+   * Returns the original text of an act as a version, or empty if the act has none.
+   *
+   * @param id the act
+   * @param entryIntoForce the entry into force of the act
+   * @param provisionallyFrom the first day from which the whole act applies provisionally, or null
+   *     if it does not
+   * @param dateOfDocument the date of the document. Null if Cellar does not give it.
+   * @param consolidations the consolidated versions of the act, in the order of their dates
+   * @param texts the Formex of the act as published, by language
+   */
+  public Optional<Version> originalText(
+      ActIdentifier id,
+      LocalDate entryIntoForce,
+      @Nullable LocalDate provisionallyFrom,
+      @Nullable LocalDate dateOfDocument,
+      List<Version> consolidations,
+      Map<Language, Version.Formex> texts) {
+    var facts =
+        new TheOriginalTextOfAnAct.Facts(
+            id, entryIntoForce, provisionallyFrom, dateOfDocument, consolidations, texts);
+    return original.getRequiredPluginFor(facts).answer(facts);
+  }
+
+  /**
+   * Returns the versions of {@code timeline} that apply on {@code day}, in any language. That is
+   * one version, or the original text and a consolidation that share the day, in different
+   * languages. Returns none before the first version applies.
+   */
+  public List<Version> allApplicableOn(Timeline timeline, LocalDate day) {
+    return ofADay.answer(new TheTextOfADayIsAVersion.Facts(timeline.byDate(), day));
+  }
+
+  /**
+   * Returns the version of {@code timeline} that applies on {@code day}, or empty before the first
+   * applies.
+   *
+   * @throws IllegalStateException if the timeline mixes versions of different languages on a shared
+   *     day; use {@link #applicableOn(Timeline, LocalDate, Language)} or {@link #in}
+   */
+  public Optional<Version> applicableOn(Timeline timeline, LocalDate day) {
+    timeline.requireOneVersionADay();
+    return allApplicableOn(timeline, day).stream().findFirst();
+  }
+
+  /**
+   * Returns the version of {@code timeline} that applies on {@code day} for a reader in {@code
+   * language}, or empty before the first version applies. The version applies on {@code day} across
+   * the act, but may lack {@code language}.
+   */
+  public Optional<Version> applicableOn(Timeline timeline, LocalDate day, Language language) {
+    return Optional.of(allApplicableOn(timeline, day))
+        .filter(ofTheDay -> !ofTheDay.isEmpty())
+        .map(
+            ofTheDay -> oneADay.answer(new OneVersionADayInEachLanguage.Facts(ofTheDay, language)));
+  }
+
+  /**
+   * Returns the languages that the versions of {@code timeline} that apply on {@code day} have.
+   * Returns none before the first version applies.
+   */
+  public Set<Language> languagesOn(Timeline timeline, LocalDate day) {
+    var languages = EnumSet.noneOf(Language.class);
+    allApplicableOn(timeline, day).forEach(each -> languages.addAll(each.languages()));
+    return languages;
+  }
+
+  /**
+   * Returns the version of {@code timeline} that starts on {@code day} in {@code language}, or
+   * empty if no version does. The version starts on {@code day} across the act, but may lack {@code
+   * language}.
+   */
+  public Optional<Version> startingOn(Timeline timeline, LocalDate day, Language language) {
+    return Optional.ofNullable(timeline.byDate().get(day))
+        .filter(ofTheDay -> !ofTheDay.isEmpty())
+        .map(
+            ofTheDay -> oneADay.answer(new OneVersionADayInEachLanguage.Facts(ofTheDay, language)));
+  }
+
+  /**
+   * Returns the versions of {@code timeline} in {@code language}, as a timeline of their own, or
+   * empty if no version is in the language. A reader of that language moves through this timeline:
+   * a version without the language is passed over.
+   */
+  public Optional<Timeline> in(Timeline timeline, Language language) {
+    var inLanguage =
+        inALanguage.answer(new NoOtherLanguageReplacesIt.Facts(timeline.versions(), language));
+    return inLanguage.isEmpty() ? Optional.empty() : Optional.of(new Timeline(inLanguage));
+  }
+
+  /** Returns the timeline of {@code act} in {@code language} ({@link #in(Timeline, Language)}). */
+  public Optional<Timeline> in(Act act, Language language) {
+    return in(act.timeline(), language);
+  }
+
+  /** Returns the versions of {@code act} in {@code language}, the oldest first, or none. */
+  public List<Version> versions(Act act, Language language) {
+    return in(act, language).map(Timeline::versions).orElseGet(List::of);
+  }
+
+  /**
+   * Returns the versions of {@code timeline} that start on {@code from} and on {@code to}: the two
+   * versions of a comparison at its canonical address. Returns empty if a day is not the first day
+   * of a version, or if {@code from} is after {@code to}.
+   */
+  public Optional<TwoVersions> versionsStartingOn(Timeline timeline, LocalDate from, LocalDate to) {
+    return twoVersions.answer(
+        new AComparisonIsOfTwoVersions.Facts(
+            from,
+            to,
+            timeline.startingOn(from).orElse(null),
+            timeline.startingOn(to).orElse(null)));
+  }
+
+  /** Returns today, from the instant {@code now} of the clock. */
+  public LocalDate today(Instant now) {
+    return today.answer(now);
+  }
+}

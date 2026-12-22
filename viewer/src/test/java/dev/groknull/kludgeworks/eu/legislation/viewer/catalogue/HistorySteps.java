@@ -29,15 +29,17 @@ import org.jspecify.annotations.Nullable;
 public class HistorySteps {
   private final TheAct the;
   private final PlacesOfAText places;
+  private final TheVersions versions;
   private ProvisionHistory history =
       new ProvisionHistory(new ProvisionId.Title(), List.of(), List.of(), List.of(), List.of());
   private @Nullable LocalDate historyDay;
   private @Nullable LocalDate from;
   private @Nullable LocalDate to;
 
-  public HistorySteps(TheAct the, PlacesOfAText places) {
+  public HistorySteps(TheAct the, PlacesOfAText places, TheVersions versions) {
     this.the = the;
     this.places = places;
+    this.versions = versions;
   }
 
   @Then("the amending acts of the act in {language} are, oldest first:")
@@ -58,7 +60,7 @@ public class HistorySteps {
 
   @Then("no version of the act is in {language}")
   public void noVersionIn(Language language) {
-    assertThat(the.act().versions(language)).isEmpty();
+    assertThat(versions.versions(the.act(), language)).isEmpty();
   }
 
   @Then("Cellar annotates no amendment of {act}")

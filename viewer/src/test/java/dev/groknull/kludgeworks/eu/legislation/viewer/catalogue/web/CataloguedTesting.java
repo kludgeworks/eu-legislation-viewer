@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import org.springframework.beans.factory.ObjectProvider;
@@ -43,6 +44,12 @@ public class CataloguedTesting {
   @Bean
   TheLawOfAnAct theLawOfAnAct() {
     return RuleBooks.catalogue(TheLawOfAnAct.class);
+  }
+
+  /** The versions of an act, from the rule book of the catalogue: the test slice has no rules. */
+  @Bean
+  TheVersions theVersions() {
+    return RuleBooks.catalogue(TheVersions.class);
   }
 
   /** The lookups, from the mocked acts. A test of a page that shows no act mocks none. */

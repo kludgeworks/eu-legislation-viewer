@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -28,13 +29,21 @@ public class CompareService implements ComparedLaws {
   private final Laws laws;
   private final Histories histories;
   private final Today today;
+  private final TheVersions versions;
 
-  public CompareService(Lookups lookups, Texts texts, Laws laws, Histories histories, Today today) {
+  public CompareService(
+      Lookups lookups,
+      Texts texts,
+      Laws laws,
+      Histories histories,
+      Today today,
+      TheVersions versions) {
     this.lookups = lookups;
     this.texts = texts;
     this.laws = laws;
     this.histories = histories;
     this.today = today;
+    this.versions = versions;
   }
 
   @Override
@@ -42,7 +51,7 @@ public class CompareService implements ComparedLaws {
       Eli eli, Language language, LocalDate from, LocalDate to, @Nullable String occurrence) {
     var act = CataloguedActs.act(lookups, eli);
     var overTime = histories.overTime(act, language);
-    var inLanguage = act.timeline().in(language);
+    var inLanguage = versions.in(act, language);
     if (inLanguage.isEmpty()) {
       return Optional.empty();
     }
@@ -78,8 +87,8 @@ public class CompareService implements ComparedLaws {
   @Override
   public Optional<TwoDays> retry(Eli eli, Language language, LocalDate from, LocalDate to) {
     var act = CataloguedActs.act(lookups, eli);
-    return act.timeline()
-        .in(language)
+    return versions
+        .in(act, language)
         .map(timeline -> {
           texts.retry(act, language);
           return new TwoDays(from, to);

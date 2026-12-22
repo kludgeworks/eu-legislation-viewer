@@ -104,9 +104,14 @@ public sealed interface ReadPage {
    *
    * @param arrived whether the reader comes from the preparing page
    * @param results the last search of the reader, for a link back to it, or null
+   * @param versions the versions of the act in the language
    */
   static ReadPage of(
-      Reading reading, LocalDate day, boolean arrived, Frame.@Nullable Results results) {
+      Reading reading,
+      LocalDate day,
+      boolean arrived,
+      Frame.@Nullable Results results,
+      InTheLanguage versions) {
     var overTime = reading.overTime();
     var act = overTime.act();
     var language = overTime.language();
@@ -130,8 +135,15 @@ public sealed interface ReadPage {
               title,
               masthead,
               ReadingCard.of(
-                  overTime, missing.version(), day, missing.today(), List.of(), missing.law()),
-              new TextRegion.Failed(FailureView.missing(act, missing.version(), language, self)),
+                  overTime,
+                  missing.version(),
+                  day,
+                  missing.today(),
+                  List.of(),
+                  missing.law(),
+                  versions),
+              new TextRegion.Failed(
+                  FailureView.missing(act, missing.version(), language, self, versions)),
               null,
               null,
               self,
@@ -147,8 +159,14 @@ public sealed interface ReadPage {
             title,
             masthead,
             ReadingCard.of(
-                overTime, ready.version(), day, ready.today(), ready.named(), ready.law()),
-            text(ready, self, results),
+                overTime,
+                ready.version(),
+                day,
+                ready.today(),
+                ready.named(),
+                ready.law(),
+                versions),
+            text(ready, self, results, versions),
             arriving.orElse(null),
             arriving.map(_ -> Links.prepare(eli, language)).orElse(null),
             self,
@@ -171,7 +189,10 @@ public sealed interface ReadPage {
    * </ul>
    */
   private static TextRegion text(
-      Reading.Prepared ready, String self, Frame.@Nullable Results results) {
+      Reading.Prepared ready,
+      String self,
+      Frame.@Nullable Results results,
+      InTheLanguage versions) {
     var overTime = ready.overTime();
     var act = overTime.act();
     var language = overTime.language();
@@ -179,7 +200,7 @@ public sealed interface ReadPage {
     var preparation = ready.preparation();
     var text = preparation.texts().get(version);
     if (text == null) {
-      return new TextRegion.Failed(FailureView.missing(act, version, language, self));
+      return new TextRegion.Failed(FailureView.missing(act, version, language, self, versions));
     }
     if (preparation.ready() == 0) {
       return new TextRegion.Failed(FailureView.act(act, preparation, self, results));
@@ -190,7 +211,7 @@ public sealed interface ReadPage {
               "/content/" + built.text(),
               "text-" + built.text(),
               Objects.requireNonNull(ready.outline()),
-              TagsView.of(overTime, version),
+              TagsView.of(overTime, version, versions),
               DivergenceNotesView.of(act, ready.law(), ready.text(), language, ready.today()),
               self + "/provision",
               ready.provisions().stream().map(ProvisionId::path).toList(),
@@ -198,7 +219,8 @@ public sealed interface ReadPage {
               version.eurLex(language).toString());
       case Text.Waiting _, Text.Converting _ -> new TextRegion.Arriving();
       case Text.Failed failed ->
-          new TextRegion.Failed(FailureView.reading(act, version, failed, language, self));
+          new TextRegion.Failed(
+              FailureView.reading(act, version, failed, language, self, versions));
     };
   }
 }

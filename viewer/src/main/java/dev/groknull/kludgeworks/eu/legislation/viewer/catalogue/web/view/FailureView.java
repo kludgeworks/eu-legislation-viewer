@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -60,10 +59,16 @@ public record FailureView(
 
   /**
    * Returns the panel for the page of {@code version}, at {@code self}. The text of the version in
-   * {@code language} could not be made, as {@code failed} tells.
+   * {@code language} could not be made, as {@code failed} tells. {@code versions} are the versions
+   * of the act in the language.
    */
   public static FailureView reading(
-      Act act, Version version, Text.Failed failed, Language language, String self) {
+      Act act,
+      Version version,
+      Text.Failed failed,
+      Language language,
+      String self,
+      InTheLanguage versions) {
     return of(
         act,
         version,
@@ -71,7 +76,8 @@ public record FailureView(
         trace(version, failed, language),
         language,
         self,
-        List.of());
+        List.of(),
+        versions);
   }
 
   /**
@@ -80,8 +86,9 @@ public record FailureView(
    * Formex. For example, it says "Not available in Irish" and gives the languages that the version
    * is in.
    */
-  public static FailureView missing(Act act, Version version, Language language, String self) {
-    return of(act, version, Failure.NO_FORMEX, null, language, self, List.of());
+  public static FailureView missing(
+      Act act, Version version, Language language, String self, InTheLanguage versions) {
+    return of(act, version, Failure.NO_FORMEX, null, language, self, List.of(), versions);
   }
 
   /**
@@ -97,9 +104,10 @@ public record FailureView(
       Version failed,
       Text.Failed text,
       Language language,
-      String self) {
+      String self,
+      InTheLanguage versions) {
     var eli = eli(act);
-    var timeline = timeline(act, language);
+    var timeline = versions.versions();
     var earlier =
         failed.equals(from) ? timeline.flatMap(t -> t.predecessor(from)) : Optional.of(from);
     var later = failed.equals(to) ? timeline.flatMap(t -> t.successor(to)) : Optional.of(to);
@@ -110,7 +118,15 @@ public record FailureView(
               Message.of("failure.action.compareEitherSide"),
               Links.compare(eli, earlier.orElseThrow(), later.orElseThrow(), language)));
     }
-    return of(act, failed, text.failure(), trace(failed, text, language), language, self, instead);
+    return of(
+        act,
+        failed,
+        text.failure(),
+        trace(failed, text, language),
+        language,
+        self,
+        instead,
+        versions);
   }
 
   /**
@@ -263,7 +279,8 @@ public record FailureView(
       @Nullable String trace,
       Language language,
       String self,
-      List<Action> first) {
+      List<Action> first,
+      InTheLanguage versions) {
     var eli = eli(act);
     var celex = version.celex();
     var actions = new ArrayList<>(first);
@@ -290,7 +307,7 @@ public record FailureView(
                 Links.read(eli, version, other)));
       }
     }
-    var timeline = timeline(act, language);
+    var timeline = versions.versions();
     // Find the versions before and after by date. The version may not be in the timeline of the
     // language.
     timeline
@@ -365,10 +382,6 @@ public record FailureView(
 
   private static Eli eli(Act act) {
     return Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
-  }
-
-  private static Optional<Timeline> timeline(Act act, Language language) {
-    return act.timeline().in(language);
   }
 
   /**

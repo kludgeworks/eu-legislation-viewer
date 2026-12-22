@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
@@ -26,7 +27,10 @@ class LawServiceTest {
   private final FakeTexts texts = new FakeTexts();
   private final LawService service =
       new LawService(
-          texts, RuleBooks.catalogue(DatesOfAnAct.class), RuleBooks.catalogue(TheLawOfAnAct.class));
+          texts,
+          RuleBooks.catalogue(DatesOfAnAct.class),
+          RuleBooks.catalogue(TheLawOfAnAct.class),
+          RuleBooks.catalogue(TheVersions.class));
 
   @Test
   void answersEmptyWhenNoVersionApplies() {

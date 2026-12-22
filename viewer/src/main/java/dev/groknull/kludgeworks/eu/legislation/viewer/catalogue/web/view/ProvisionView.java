@@ -50,8 +50,10 @@ public record ProvisionView(
    * Returns the history of {@code provision} in words.
    *
    * @param today the date today, which gives the tense
+   * @param versions the versions of the act in the language
    */
-  public static ProvisionView of(ProvisionOnADay provision, LocalDate today) {
+  public static ProvisionView of(
+      ProvisionOnADay provision, LocalDate today, InTheLanguage versions) {
     var name = provision.name();
     var lines = lines(provision, today, each -> true);
     var acts = provision.amendingActs();
@@ -66,7 +68,7 @@ public record ProvisionView(
         lines.isEmpty() ? Message.of("provision.unknown") : null,
         acts.size() < 2 || !(provision.provision() instanceof ProvisionId.Occurrence(var eId))
             ? null
-            : compare(provision, eId));
+            : compare(provision, eId, versions));
   }
 
   /**
@@ -192,7 +194,8 @@ public record ProvisionView(
    *
    * @param occurrence the eId of the provision in the text
    */
-  private static @Nullable String compare(ProvisionOnADay provision, String occurrence) {
+  private static @Nullable String compare(
+      ProvisionOnADay provision, String occurrence, InTheLanguage versions) {
     var reading = provision.reading();
     var act = provision.overTime().act();
     var language = provision.overTime().language();
@@ -201,7 +204,7 @@ public record ProvisionView(
     if (integrating.isEmpty()) {
       return null;
     }
-    var from = act.timeline(language).flatMap(each -> each.predecessor(integrating.getFirst()));
+    var from = versions.versions().flatMap(each -> each.predecessor(integrating.getFirst()));
     var last = integrating.getLast();
     var to = last.date().isAfter(reading.date()) ? last : reading;
     return from.filter(each -> each.date().isBefore(to.date()))

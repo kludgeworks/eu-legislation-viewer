@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationChanged;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -53,6 +54,7 @@ class ApiPreparationController {
   private final Acts acts;
   private final Catalogued catalogued;
   private final Texts texts;
+  private final TheVersions versions;
   private final PreparationModelAssembler assembler;
 
   ApiPreparationController(
@@ -60,8 +62,10 @@ class ApiPreparationController {
       Catalogued catalogued,
       Texts texts,
       PreparationModelAssembler assembler,
-      OpenStreams open) {
+      OpenStreams open,
+      TheVersions versions) {
     this.acts = acts;
+    this.versions = versions;
     this.catalogued = catalogued;
     this.texts = texts;
     this.assembler = assembler;
@@ -139,8 +143,8 @@ class ApiPreparationController {
   }
 
   /** Returns the language of the path, or throws not found if no version of the act is in it. */
-  private static Language in(Act act, Language language) {
-    if (act.timeline().in(language).isEmpty()) {
+  private Language in(Act act, Language language) {
+    if (versions.in(act, language).isEmpty()) {
       throw Requests.notFound();
     }
     return language;

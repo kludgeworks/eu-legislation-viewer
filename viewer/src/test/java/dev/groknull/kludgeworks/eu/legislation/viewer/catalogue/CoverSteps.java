@@ -15,36 +15,38 @@ import java.util.Objects;
  */
 public class CoverSteps {
   private final TheAct the;
+  private final TheVersions versions;
 
-  public CoverSteps(TheAct the) {
+  public CoverSteps(TheAct the, TheVersions versions) {
     this.the = the;
+    this.versions = versions;
   }
 
   private Timeline english() {
-    return the.act().timeline().in(Language.ENG).orElseThrow();
+    return versions.in(the.act(), Language.ENG).orElseThrow();
   }
 
   @Then("a comparison is of the versions of {day} and of {day}")
   public void canonical(LocalDate from, LocalDate to) {
-    var versions = english().versionsStartingOn(from, to).orElseThrow();
-    assertThat(List.of(versions.from().date(), versions.to().date())).containsExactly(from, to);
+    var two = versions.versionsStartingOn(english(), from, to).orElseThrow();
+    assertThat(List.of(two.from().date(), two.to().date())).containsExactly(from, to);
   }
 
   @Then("no comparison is at {day} and {day}")
   public void notCanonical(LocalDate from, LocalDate to) {
-    assertThat(english().versionsStartingOn(from, to)).isEmpty();
+    assertThat(versions.versionsStartingOn(english(), from, to)).isEmpty();
   }
 
   @Then("in {language}, the version of {day} is the original text")
   public void original(Language language, LocalDate day) {
-    var version = the.act().timeline().applicableOn(day, language).orElseThrow();
+    var version = versions.applicableOn(the.act().timeline(), day, language).orElseThrow();
     assertThat(version.kind()).isEqualTo(Version.Kind.ORIGINAL);
     assertThat(version.languages()).contains(language);
   }
 
   @Then("in {language}, the version of {day} is the consolidation")
   public void consolidation(Language language, LocalDate day) {
-    var version = the.act().timeline().applicableOn(day, language).orElseThrow();
+    var version = versions.applicableOn(the.act().timeline(), day, language).orElseThrow();
     assertThat(version.kind()).isEqualTo(Version.Kind.CONSOLIDATED);
     assertThat(version.languages()).contains(language);
   }

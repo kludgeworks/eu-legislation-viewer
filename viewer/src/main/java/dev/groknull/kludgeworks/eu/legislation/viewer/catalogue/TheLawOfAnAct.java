@@ -45,6 +45,7 @@ public class TheLawOfAnAct {
   private final ChangesThatDoNotApplyYet notApplyingYet;
   private final DatesOfAnAct dates;
   private final PlacesOfAText places;
+  private final TheVersions versions;
 
   TheLawOfAnAct(
       DeferredApplicationOfTheAct deferred,
@@ -57,7 +58,8 @@ public class TheLawOfAnAct {
       TheTextForADay shown,
       ChangesThatDoNotApplyYet notApplyingYet,
       DatesOfAnAct dates,
-      PlacesOfAText places) {
+      PlacesOfAText places,
+      TheVersions versions) {
     this.deferred = deferred;
     this.versionDate = PluginRegistry.of(versionDate);
     this.placeDate = placeDate;
@@ -69,6 +71,7 @@ public class TheLawOfAnAct {
     this.notApplyingYet = notApplyingYet;
     this.dates = dates;
     this.places = places;
+    this.versions = versions;
   }
 
   /**
@@ -82,7 +85,7 @@ public class TheLawOfAnAct {
    *     which version first includes each provision.
    */
   public LawOverTime of(Act act, Language language, Map<Version, TextTags> texts) {
-    var versions = versions(act, language);
+    var versions = this.versions.versions(act, language);
     var itself =
         deferred.answer(
             new DeferredApplicationOfTheAct.Facts(
@@ -110,7 +113,7 @@ public class TheLawOfAnAct {
   public LawOnADay on(LawOverTime law, LocalDate day) {
     var act = law.act();
     var language = law.language();
-    var version = act.timeline().applicableOn(day, language);
+    var version = versions.applicableOn(act.timeline(), day, language);
     var deferredOnTheDay = law.deferred();
     var notTheLawOnTheDay =
         notTheLaw.answer(
@@ -131,7 +134,10 @@ public class TheLawOfAnAct {
         shown
             .answer(
                 new TheTextForADay.Facts(
-                    act.timeline(language).flatMap(each -> each.applicableOn(day)).orElse(null),
+                    versions
+                        .in(act, language)
+                        .flatMap(each -> versions.applicableOn(each, day))
+                        .orElse(null),
                     notTheLawOnTheDay.divergences()))
             .orElse(null),
         notTheLawOnTheDay,
@@ -177,7 +183,8 @@ public class TheLawOfAnAct {
    */
   public Optional<VersionDate> versionDateOf(
       Act act, Language language, Map<Version, TextTags> texts, Amendment change) {
-    return versionDate(new BuiltTexts(act, language, versions(act, language), texts), change);
+    return versionDate(
+        new BuiltTexts(act, language, versions.versions(act, language), texts), change);
   }
 
   /** Returns the divergences that {@code amending} makes. */
@@ -255,10 +262,6 @@ public class TheLawOfAnAct {
             placed,
             each -> texts.includes(each, change.act()));
     return versionDate.getRequiredPluginFor(facts).answer(facts);
-  }
-
-  private static List<Version> versions(Act act, Language language) {
-    return act.timeline(language).map(Timeline::versions).orElseGet(List::of);
   }
 
   /** The texts of one act in one language. It keeps the occurrences of each text ready. */

@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.ShortDay;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -100,6 +101,9 @@ public sealed interface ComparePage {
    * @param view the code of the view of the comparison module, as the reader gave it, or null
    * @param arrived whether the reader comes from the preparing page
    * @param frame the frame of the page: its address, and the last search of the reader
+   * @param versions the versions of the act in the language
+   * @param textFrom the languages that the versions of the earlier day have
+   * @param textTo the languages that the versions of the later day have
    */
   static ComparePage of(
       ComparedLaw compared,
@@ -108,13 +112,17 @@ public sealed interface ComparePage {
       @Nullable String occurrence,
       @Nullable String view,
       boolean arrived,
-      Frame frame) {
+      Frame frame,
+      InTheLanguage versions,
+      Set<Language> textFrom,
+      Set<Language> textTo) {
     var days = compared.days();
     return switch (compared) {
       case ComparedLaw.BeforeTheAct before ->
           new Prepared(
               title(before.overTime().act().id().cited(), days.from(), days.to()),
-              MastheadView.comparing(before.overTime(), days.from(), days.to(), occurrence),
+              MastheadView.comparing(
+                  before.overTime(), days.from(), days.to(), occurrence, textFrom, textTo),
               CompareView.before(before.overTime(), days.from(), days.to()),
               new Changes.Failed(
                   FailureView.comparingBefore(
@@ -129,7 +137,8 @@ public sealed interface ComparePage {
       case ComparedLaw.Preparing preparing ->
           new Preparing(
               title(preparing.overTime().act().id().cited(), days.from(), days.to()),
-              MastheadView.comparing(preparing.overTime(), days.from(), days.to(), occurrence)
+              MastheadView.comparing(
+                      preparing.overTime(), days.from(), days.to(), occurrence, textFrom, textTo)
                   .whilePreparing(),
               PreparingView.comparing(
                   preparing.overTime().act(),
@@ -141,9 +150,10 @@ public sealed interface ComparePage {
       case ComparedLaw.Prepared ready ->
           new Prepared(
               title(ready.overTime().act().id().cited(), days.from(), days.to()),
-              MastheadView.comparing(ready.overTime(), days.from(), days.to(), occurrence),
+              MastheadView.comparing(
+                  ready.overTime(), days.from(), days.to(), occurrence, textFrom, textTo),
               CompareView.of(ready.compared(), days.from(), days.to(), occurrence, ready.today()),
-              changes(ready, eli, language, occurrence, view, frame),
+              changes(ready, eli, language, occurrence, view, frame, versions),
               ArrivingView.of(ready.preparation()).orElse(null),
               arrived,
               view);
@@ -170,7 +180,8 @@ public sealed interface ComparePage {
       Language language,
       @Nullable String occurrence,
       @Nullable String view,
-      Frame frame) {
+      Frame frame,
+      InTheLanguage versions) {
     var act = ready.overTime().act();
     var preparation = ready.preparation();
     var from = ready.earlier();
@@ -189,11 +200,11 @@ public sealed interface ComparePage {
     var later = Objects.requireNonNull(preparation.texts().get(to));
     if (earlier instanceof Text.Failed failed) {
       return new Changes.Failed(
-          FailureView.comparing(act, from, to, from, failed, language, frame.here()));
+          FailureView.comparing(act, from, to, from, failed, language, frame.here(), versions));
     }
     if (later instanceof Text.Failed failed && earlier instanceof Text.Ready) {
       return new Changes.Failed(
-          FailureView.comparing(act, from, to, to, failed, language, frame.here()));
+          FailureView.comparing(act, from, to, to, failed, language, frame.here(), versions));
     }
     if (!(earlier instanceof Text.Ready) || !(later instanceof Text.Ready)) {
       return new Changes.Arriving();

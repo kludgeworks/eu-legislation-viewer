@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
@@ -84,9 +85,17 @@ public record MastheadView(
    * for {@code act}, in {@code language}. The language switch keeps the two days, and the provision
    * {@code occurrence} if the page is limited to one. It greys each language that the act has no
    * text in on a day. Read reads the law on {@code toDay}.
+   *
+   * @param textFrom the languages that the versions of {@code fromDay} have
+   * @param textTo the languages that the versions of {@code toDay} have
    */
   public static MastheadView comparing(
-      ActOverTime overTime, LocalDate fromDay, LocalDate toDay, @Nullable String occurrence) {
+      ActOverTime overTime,
+      LocalDate fromDay,
+      LocalDate toDay,
+      @Nullable String occurrence,
+      Set<Language> textFrom,
+      Set<Language> textTo) {
     var act = overTime.act();
     var language = overTime.language();
     var eli = eli(act);
@@ -97,18 +106,16 @@ public record MastheadView(
           return occurrence == null ? page.href() : page.href(occurrence);
         },
         each -> {
-          var inFrom =
-              act.timeline().applicableOn(fromDay, each).filter(v -> v.languages().contains(each));
-          var inTo =
-              act.timeline().applicableOn(toDay, each).filter(v -> v.languages().contains(each));
-          if (inFrom.isPresent() && inTo.isPresent()) {
+          var inFrom = textFrom.contains(each);
+          var inTo = textTo.contains(each);
+          if (inFrom && inTo) {
             return null;
           }
           var name = Locale.forLanguageTag(each.iso());
           return Message.of(
-                  inFrom.isPresent()
+                  inFrom
                       ? "mast.language.noTextTo"
-                      : inTo.isPresent() ? "mast.language.noTextFrom" : "mast.language.noText")
+                      : inTo ? "mast.language.noTextFrom" : "mast.language.noText")
               .with("language", name);
         },
         Links.history(eli, toDay, language),

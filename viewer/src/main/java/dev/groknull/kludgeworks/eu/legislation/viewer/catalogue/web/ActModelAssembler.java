@@ -5,6 +5,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ApiLinks;
 import org.springframework.hateoas.EntityModel;
@@ -19,9 +20,11 @@ import org.springframework.stereotype.Component;
 @Component
 class ActModelAssembler implements RepresentationModelAssembler<Act, EntityModel<Act>> {
   private final Today today;
+  private final TheVersions versions;
 
-  ActModelAssembler(Today today) {
+  ActModelAssembler(Today today, TheVersions versions) {
     this.today = today;
+    this.versions = versions;
   }
 
   @Override
@@ -29,7 +32,8 @@ class ActModelAssembler implements RepresentationModelAssembler<Act, EntityModel
     var celex = act.id();
     var self = linkTo(methodOn(ApiActController.class).act(celex)).withSelfRel();
     var model = EntityModel.of(act).add(self).add(ApiActResources.versionHistory(celex));
-    ApiActResources.latest(act, today.today()).ifPresent(model::add);
+    ApiActResources.latest(act, versions.allApplicableOn(act.timeline(), today.today()))
+        .ifPresent(model::add);
     return model
         .add(ApiLinks.template(self, "/on/{day}", Relation.ON.rel()))
         .add(ApiLinks.template(self, "/history/texts/{language}", Relation.HISTORY.rel()))

@@ -118,7 +118,7 @@ class TheHistoryOfAnActTest {
             List.of(),
             Map.of());
 
-    assertThat(act.versions(Language.GLE)).isEmpty();
+    assertThat(RuleBooks.catalogue(TheVersions.class).versions(act, Language.GLE)).isEmpty();
     assertThat(HISTORY.corrigendaOf(act, BASE, Language.GLE)).containsExactly(CORRIGENDUM);
   }
 

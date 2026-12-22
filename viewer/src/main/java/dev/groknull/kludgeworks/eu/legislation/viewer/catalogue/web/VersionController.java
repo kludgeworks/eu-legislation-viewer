@@ -1,16 +1,20 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.FirstPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Readings;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.InTheLanguage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Links;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ProvisionView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ReadPage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import jakarta.validation.Valid;
@@ -65,10 +69,12 @@ class VersionController {
 
   private final Readings readings;
   private final Today today;
+  private final TheVersions versions;
 
-  VersionController(Readings readings, Today today) {
+  VersionController(Readings readings, Today today, TheVersions versions) {
     this.readings = readings;
     this.today = today;
+    this.versions = versions;
   }
 
   /**
@@ -100,7 +106,12 @@ class VersionController {
     var reading =
         readings.of(act.eli(), act.language(), day.date()).orElseThrow(Requests::notFound);
     var page =
-        ReadPage.of(reading, day.date(), Boolean.TRUE.equals(day.prepared()), frame.results());
+        ReadPage.of(
+            reading,
+            day.date(),
+            Boolean.TRUE.equals(day.prepared()),
+            frame.results(),
+            inTheLanguage(reading.overTime().act(), act.language()));
     return ResponseEntity.ok().contentType(Requests.HTML).body(ReadViews.read(frame, page));
   }
 
@@ -126,7 +137,12 @@ class VersionController {
     return readings
         .provision(act.eli(), act.language(), asked.date(), ProvisionId.ofPath(path.substring(1)))
         .map(provision ->
-            ReadViews.provision(frame.words(), ProvisionView.of(provision, today.today())))
+            ReadViews.provision(
+                frame.words(),
+                ProvisionView.of(
+                    provision,
+                    today.today(),
+                    inTheLanguage(provision.overTime().act(), act.language()))))
         .orElseThrow(Requests::notFound);
   }
 
@@ -178,5 +194,13 @@ class VersionController {
   @ExceptionHandler(NoSuchAct.class)
   ResponseEntity<ComposeHtml> missing(NoSuchAct missing, Frame frame) {
     return ActLookupPages.missing(missing, frame);
+  }
+
+  /** Returns the versions of {@code act} in {@code language}, and the one that applies today. */
+  private InTheLanguage inTheLanguage(Act act, Language language) {
+    var timeline = versions.in(act, language);
+    return new InTheLanguage(
+        timeline.orElse(null),
+        timeline.flatMap(each -> versions.applicableOn(each, today.today())).orElse(null));
   }
 }

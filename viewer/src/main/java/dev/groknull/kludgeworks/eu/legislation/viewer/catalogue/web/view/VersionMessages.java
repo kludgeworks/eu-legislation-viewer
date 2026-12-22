@@ -48,7 +48,8 @@ final class VersionMessages {
       Version version,
       List<ActIdentifier> named,
       List<ActIdentifier> changing,
-      Language language) {
+      Language language,
+      InTheLanguage versions) {
     if (version.kind() == Version.Kind.ORIGINAL) {
       return act.publication(act.id())
           .map(Publication::journal)
@@ -60,8 +61,7 @@ final class VersionMessages {
       return Message.of("text.made.by").with("acts", names(named, act::cited));
     }
     if (changing.isEmpty() && !version.integrates().isEmpty()) {
-      var before =
-          having(act, version, language).flatMap(timeline -> timeline.predecessor(version));
+      var before = having(versions, version).flatMap(timeline -> timeline.predecessor(version));
       if (before.isPresent()) {
         return Message.of("text.made.same")
             .with("language", Locale.forLanguageTag(language.iso()))
@@ -125,12 +125,12 @@ final class VersionMessages {
   }
 
   /**
-   * Returns the timeline of the act in {@code language}, if {@code version} is in it. A version can
-   * have no text in the language: then the timeline of the language does not tell what is before it
-   * or after it.
+   * Returns the timeline of the act in the language, {@code versions}, if {@code version} is in it.
+   * A version can have no text in the language: then the timeline of the language does not tell
+   * what is before it or after it.
    */
-  private static Optional<Timeline> having(Act act, Version version, Language language) {
-    return act.timeline().in(language).filter(timeline -> timeline.versions().contains(version));
+  private static Optional<Timeline> having(InTheLanguage versions, Version version) {
+    return versions.versions().filter(timeline -> timeline.versions().contains(version));
   }
 
   private static String names(List<ActIdentifier> acts, Function<ActIdentifier, String> cite) {
@@ -144,13 +144,13 @@ final class VersionMessages {
    * day.
    */
   static List<Message> which(
-      Act act, Version version, LocalDate day, LocalDate today, Language language) {
+      Act act, Version version, LocalDate day, LocalDate today, InTheLanguage versions) {
     var parts = new ArrayList<Message>();
     parts.add(
         day.equals(version.date())
             ? Message.of("text.starts")
             : Message.of("text.from").with(DAY, version.date()));
-    parts.addAll(until(act, version, today, language));
+    parts.addAll(until(act, version, today, versions));
     return parts;
   }
 
@@ -160,18 +160,18 @@ final class VersionMessages {
    * published, which was in force before it applied, the parts are those of {@link #period}. It is
    * empty if there is nothing to say.
    */
-  static List<Message> until(Act act, Version version, LocalDate today, Language language) {
+  static List<Message> until(Act act, Version version, LocalDate today, InTheLanguage versions) {
     if (act.dates().appliesLater(version).isPresent()) {
-      return period(act, version, today, language, Position.LATER);
+      return period(act, version, today, versions, Position.LATER);
     }
     var parts = new ArrayList<Message>();
-    having(act, version, language)
+    having(versions, version)
         .flatMap(timeline -> timeline.successor(version))
         .ifPresent(after -> {
           var last = after.date().minusDays(1);
           parts.add(Message.of("text.until").with(TENSE, Tense.of(last, today)).with(DAY, last));
         });
-    label(act, version, today, language).ifPresent(parts::add);
+    label(versions, version, today).ifPresent(parts::add);
     return parts;
   }
 
@@ -189,9 +189,9 @@ final class VersionMessages {
    * </ul>
    */
   static List<Message> period(
-      Act act, Version version, LocalDate today, Language language, Position position) {
+      Act act, Version version, LocalDate today, InTheLanguage versions, Position position) {
     var parts = new ArrayList<Message>();
-    var next = having(act, version, language).flatMap(timeline -> timeline.successor(version));
+    var next = having(versions, version).flatMap(timeline -> timeline.successor(version));
     var applies = act.dates().appliesLater(version);
     if (applies.isPresent()) {
       // The act as published was in force before it applied.
@@ -213,7 +213,7 @@ final class VersionMessages {
                   })
               .orElseGet(() -> Message.of("text.period.from").with(FROM, version.date())));
     }
-    label(act, version, today, language).ifPresent(parts::add);
+    label(versions, version, today).ifPresent(parts::add);
     return parts;
   }
 
@@ -262,10 +262,9 @@ final class VersionMessages {
    * Returns the label of the version: "current text" for the version that applies today, "next
    * text" for the version after the current one, if its date is after today. Empty for any other.
    */
-  private static Optional<Message> label(
-      Act act, Version version, LocalDate today, Language language) {
-    var timeline = act.timeline().in(language);
-    var current = timeline.flatMap(t -> t.applicableOn(today));
+  private static Optional<Message> label(InTheLanguage versions, Version version, LocalDate today) {
+    var timeline = versions.versions();
+    var current = Optional.ofNullable(versions.today());
     if (current.equals(Optional.of(version))) {
       return Optional.of(Message.of("text.label.current"));
     }

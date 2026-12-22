@@ -23,17 +23,21 @@ import org.jspecify.annotations.Nullable;
 public class DivergenceSteps {
   private final TheAct the;
   private final TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy;
+  private final TheVersions versions;
   private @Nullable Divergence divergence;
 
   public DivergenceSteps(
-      TheAct the, TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy) {
+      TheAct the,
+      TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy,
+      TheVersions versions) {
     this.the = the;
     this.madeBy = madeBy;
+    this.versions = versions;
   }
 
   @Then("on {day}, the reader gets the version of {day}")
   public void version(LocalDate day, LocalDate version) {
-    assertThat(the.act().timeline().applicableOn(day, Language.ENG).map(Version::date))
+    assertThat(versions.applicableOn(the.act().timeline(), day, Language.ENG).map(Version::date))
         .as("the version on %s", day)
         .hasValue(version);
   }
@@ -48,7 +52,7 @@ public class DivergenceSteps {
 
   @Then("on {day}, the reader gets no version")
   public void noVersion(LocalDate day) {
-    assertThat(the.act().timeline().applicableOn(day, Language.ENG))
+    assertThat(versions.applicableOn(the.act().timeline(), day, Language.ENG))
         .as("the version on %s", day)
         .isEmpty();
   }

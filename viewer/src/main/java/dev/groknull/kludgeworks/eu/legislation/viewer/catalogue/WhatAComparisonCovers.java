@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -17,48 +18,72 @@ import java.util.SequencedSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "What a comparison covers": one function for each of its rules, in the order of the
- * feature. A rule reads facts and gives one new fact. It does not call another rule: {@link
- * Timeline} and {@link Inclusions} apply the rules.
+ * The feature "What a comparison covers": its rules, in the order of the feature. A rule reads
+ * facts and gives one new fact. It does not call another rule: {@link TheVersions} and {@link
+ * Inclusions} apply the rules.
  */
 public final class WhatAComparisonCovers {
 
   private WhatAComparisonCovers() {}
 
   /**
-   * A comparison is between the first days of two versions, the earlier first.
-   *
-   * @param from the earlier day
-   * @param to the later day
-   * @param startsOnFrom the version that starts on {@code from}, or null if none does
-   * @param startsOnTo the version that starts on {@code to}, or null if none does
-   * @return the two versions. Empty if a day is not the first day of a version, or if {@code from}
-   *     is after {@code to}.
+   * A comparison is between the first days of two versions, the earlier first. The answer is the
+   * two versions, or empty if a day is not the first day of a version, or if From is after To.
    */
   @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "a-comparison-is-of-two-versions")
-  public static Optional<TwoVersions> aComparisonIsOfTwoVersions(
-      LocalDate from, LocalDate to, @Nullable Version startsOnFrom, @Nullable Version startsOnTo) {
-    return from.isAfter(to) || startsOnFrom == null || startsOnTo == null
-        ? Optional.empty()
-        : Optional.of(new TwoVersions(startsOnFrom, startsOnTo));
+  static final class AComparisonIsOfTwoVersions
+      implements Rule<AComparisonIsOfTwoVersions.Facts, Optional<TwoVersions>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param from the earlier day
+     * @param to the later day
+     * @param startsOnFrom the version that starts on {@code from}, or null if none does
+     * @param startsOnTo the version that starts on {@code to}, or null if none does
+     */
+    record Facts(
+        LocalDate from,
+        LocalDate to,
+        @Nullable Version startsOnFrom,
+        @Nullable Version startsOnTo) {}
+
+    @Override
+    public Optional<TwoVersions> answer(AComparisonIsOfTwoVersions.Facts facts) {
+      var from = facts.startsOnFrom();
+      var to = facts.startsOnTo();
+      return facts.from().isAfter(facts.to()) || from == null || to == null
+          ? Optional.empty()
+          : Optional.of(new TwoVersions(from, to));
+    }
   }
 
   /**
    * In one language, at most one version starts on a day. The original text and a consolidation can
    * start on the same day in different languages. The version of a day is the one in the reader's
    * language. If none is in that language, it is the first of them.
-   *
-   * @param ofTheDay the versions that start on one day. There is one at least.
-   * @param language the language of the reader
    */
   @Kludgement(
       group = RuleGroup.WHAT_A_COMPARISON_COVERS,
       name = "one-version-a-day-in-each-language")
-  public static Version oneVersionADayInEachLanguage(List<Version> ofTheDay, Language language) {
-    return ofTheDay.stream()
-        .filter(version -> version.languages().contains(language))
-        .findFirst()
-        .orElseGet(ofTheDay::getFirst);
+  static final class OneVersionADayInEachLanguage
+      implements Rule<OneVersionADayInEachLanguage.Facts, Version> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param ofTheDay the versions that start on one day. There is one at least.
+     * @param language the language of the reader
+     */
+    record Facts(List<Version> ofTheDay, Language language) {}
+
+    @Override
+    public Version answer(OneVersionADayInEachLanguage.Facts facts) {
+      return facts.ofTheDay().stream()
+          .filter(version -> version.languages().contains(facts.language()))
+          .findFirst()
+          .orElseGet(facts.ofTheDay()::getFirst);
+    }
   }
 
   /**

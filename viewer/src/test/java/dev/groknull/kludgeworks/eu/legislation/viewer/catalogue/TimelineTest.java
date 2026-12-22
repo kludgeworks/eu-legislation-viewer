@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -14,6 +15,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class TimelineTest {
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   static final ActIdentifier ACT = new ActIdentifier("32015R1998");
   static final Version ORIGINAL =
       Version.original(LocalDate.of(2015, 11, 15), ACT, EnumSet.allOf(Language.class), Map.of());
@@ -23,29 +25,30 @@ class TimelineTest {
 
   @Test
   void aVersionAppliesFromItsDateUntilTheNextOnes() {
-    assertThat(TIMELINE.applicableOn(LocalDate.of(2015, 11, 15))).hasValue(ORIGINAL);
-    assertThat(TIMELINE.applicableOn(LocalDate.of(2016, 2, 28))).hasValue(ORIGINAL);
-    assertThat(TIMELINE.applicableOn(LocalDate.of(2016, 2, 29))).hasValue(FIRST);
-    assertThat(TIMELINE.applicableOn(LocalDate.of(2026, 9, 30))).hasValue(FIRST);
+    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2015, 11, 15))).hasValue(ORIGINAL);
+    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2016, 2, 28))).hasValue(ORIGINAL);
+    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2016, 2, 29))).hasValue(FIRST);
+    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2026, 9, 30))).hasValue(FIRST);
   }
 
   @Test
   void tellsEveryVersionThatAppliesOnADayAndTheDayTheyApplyUntil() {
-    assertThat(TIMELINE.allApplicableOn(LocalDate.of(2015, 11, 14))).isEmpty();
-    assertThat(TIMELINE.allApplicableOn(LocalDate.of(2016, 2, 28))).containsExactly(ORIGINAL);
+    assertThat(VERSIONS.allApplicableOn(TIMELINE, LocalDate.of(2015, 11, 14))).isEmpty();
+    assertThat(VERSIONS.allApplicableOn(TIMELINE, LocalDate.of(2016, 2, 28)))
+        .containsExactly(ORIGINAL);
     assertThat(TIMELINE.nextStartAfter(LocalDate.of(2016, 2, 28))).hasValue(FIRST.date());
     assertThat(TIMELINE.nextStartAfter(LocalDate.of(2026, 10, 1))).isEmpty();
   }
 
   @Test
   void anInterimVersionAppliesOnceItsDateHasPassed() {
-    assertThat(TIMELINE.applicableOn(LocalDate.of(2026, 10, 1))).hasValue(INTERIM);
+    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2026, 10, 1))).hasValue(INTERIM);
   }
 
   @Test
   void noVersionAppliesBeforeTheFirstAndTheLatestAppliesFromItsDateOn() {
-    assertThat(TIMELINE.applicableOn(LocalDate.of(2015, 11, 14))).isEmpty();
-    assertThat(TIMELINE.applicableOn(LocalDate.of(2099, 1, 1))).hasValue(INTERIM);
+    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2015, 11, 14))).isEmpty();
+    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2099, 1, 1))).hasValue(INTERIM);
     assertThat(TIMELINE.first()).isEqualTo(ORIGINAL);
     assertThat(TIMELINE.latest()).isEqualTo(INTERIM);
     assertThat(INTERIM.isFuture(LocalDate.of(2026, 9, 30))).isTrue();
@@ -112,13 +115,13 @@ class TimelineTest {
 
     assertThat(timeline.versions()).containsExactly(sameDayOriginal, sameDayConsolidated);
 
-    var english = timeline.in(Language.ENG).orElseThrow();
+    var english = VERSIONS.in(timeline, Language.ENG).orElseThrow();
     assertThat(english.versions()).containsExactly(sameDayOriginal);
 
-    var german = timeline.in(Language.DEU).orElseThrow();
+    var german = VERSIONS.in(timeline, Language.DEU).orElseThrow();
     assertThat(german.versions()).containsExactly(sameDayConsolidated);
 
-    assertThat(timeline.in(Language.ITA)).isEmpty();
+    assertThat(VERSIONS.in(timeline, Language.ITA)).isEmpty();
   }
 
   @Test
@@ -145,7 +148,8 @@ class TimelineTest {
     var timeline = new Timeline(List.of(sameDayUnfetched, sameDayOriginal));
 
     assertThat(timeline.versions()).containsExactly(sameDayOriginal, sameDayUnfetched);
-    assertThat(timeline.in(Language.ENG).orElseThrow().versions()).containsExactly(sameDayOriginal);
+    assertThat(VERSIONS.in(timeline, Language.ENG).orElseThrow().versions())
+        .containsExactly(sameDayOriginal);
   }
 
   @Test
@@ -163,15 +167,20 @@ class TimelineTest {
 
     var timeline = new Timeline(List.of(sameDayConsolidated, sameDayOriginal));
 
-    assertThatIllegalStateException().isThrownBy(() -> timeline.applicableOn(FIRST.date()));
+    assertThatIllegalStateException()
+        .isThrownBy(() -> VERSIONS.applicableOn(timeline, FIRST.date()));
     assertThatIllegalStateException().isThrownBy(() -> timeline.startingOn(FIRST.date()));
     assertThatIllegalStateException().isThrownBy(() -> timeline.predecessor(sameDayConsolidated));
     assertThatIllegalStateException().isThrownBy(() -> timeline.successor(sameDayOriginal));
 
-    assertThat(timeline.applicableOn(FIRST.date(), Language.ENG)).hasValue(sameDayOriginal);
-    assertThat(timeline.startingOn(FIRST.date(), Language.DEU)).hasValue(sameDayConsolidated);
-    assertThat(timeline.applicableOn(FIRST.date(), Language.FRA)).hasValue(sameDayOriginal);
-    assertThat(timeline.in(Language.ENG).orElseThrow().applicableOn(FIRST.date()))
+    assertThat(VERSIONS.applicableOn(timeline, FIRST.date(), Language.ENG))
+        .hasValue(sameDayOriginal);
+    assertThat(VERSIONS.startingOn(timeline, FIRST.date(), Language.DEU))
+        .hasValue(sameDayConsolidated);
+    assertThat(VERSIONS.applicableOn(timeline, FIRST.date(), Language.FRA))
+        .hasValue(sameDayOriginal);
+    assertThat(
+            VERSIONS.applicableOn(VERSIONS.in(timeline, Language.ENG).orElseThrow(), FIRST.date()))
         .hasValue(sameDayOriginal);
   }
 
@@ -188,7 +197,7 @@ class TimelineTest {
             Map.of());
     var timeline = new Timeline(List.of(ORIGINAL, withoutIrish, INTERIM));
 
-    assertThat(timeline.applicableOn(LocalDate.of(2020, 6, 1), Language.GLE))
+    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2020, 6, 1), Language.GLE))
         .hasValue(withoutIrish);
   }
 
@@ -218,12 +227,12 @@ class TimelineTest {
             Map.of());
     var timeline = new Timeline(List.of(ORIGINAL, withoutIrish, INTERIM));
 
-    var irish = timeline.in(Language.GLE).orElseThrow();
+    var irish = VERSIONS.in(timeline, Language.GLE).orElseThrow();
 
     assertThat(irish.versions()).containsExactly(ORIGINAL, INTERIM);
     assertThat(irish.successor(ORIGINAL)).hasValue(INTERIM);
-    assertThat(timeline.in(Language.ENG)).hasValue(timeline);
-    assertThat(new Timeline(List.of(withoutIrish)).in(Language.GLE)).isEmpty();
+    assertThat(VERSIONS.in(timeline, Language.ENG)).hasValue(timeline);
+    assertThat(VERSIONS.in(new Timeline(List.of(withoutIrish)), Language.GLE)).isEmpty();
   }
 
   private static Version consolidated(String date, boolean interim) {
