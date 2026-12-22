@@ -101,6 +101,11 @@ class ApiSlashCelexComparisonControllerIT {
     TheHistory theHistory() {
       return HISTORY;
     }
+
+    @Bean
+    TheLawOfAnAct theLawOfAnAct() {
+      return LAW;
+    }
   }
 
   @LocalServerPort int port;

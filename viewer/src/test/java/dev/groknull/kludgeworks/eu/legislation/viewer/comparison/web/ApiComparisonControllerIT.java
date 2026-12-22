@@ -97,6 +97,11 @@ class ApiComparisonControllerIT {
     TheHistory theHistory() {
       return HISTORY;
     }
+
+    @Bean
+    TheLawOfAnAct theLawOfAnAct() {
+      return LAW;
+    }
   }
 
   private static final String ACT = "http://localhost/api/acts/32015R1998";

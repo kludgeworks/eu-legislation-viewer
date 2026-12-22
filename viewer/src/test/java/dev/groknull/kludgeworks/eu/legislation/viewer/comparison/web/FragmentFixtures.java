@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -117,6 +118,12 @@ final class FragmentFixtures {
     @Bean
     TheHistory theHistory() {
       return RuleBooks.catalogue(TheHistory.class);
+    }
+
+    /** The text and the law of an act, from the rule book of the catalogue. */
+    @Bean
+    TheLawOfAnAct theLawOfAnAct() {
+      return RuleBooks.catalogue(TheLawOfAnAct.class);
     }
 
     @Bean
