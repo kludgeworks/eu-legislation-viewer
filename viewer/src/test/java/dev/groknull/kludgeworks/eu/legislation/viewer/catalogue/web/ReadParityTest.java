@@ -45,7 +45,7 @@ class ReadParityTest {
   record OnADay(Act act, LawOnADay law) {
     @Override
     public String toString() {
-      return act.id().cited() + " on " + law.day();
+      return CITATIONS.cited(act.id()) + " on " + law.day();
     }
   }
 
@@ -81,7 +81,7 @@ class ReadParityTest {
               new DivergenceModel(
                   ApiActResources.code(divergence.kind().name()),
                   divergence.act().celex(),
-                  on.act().cited(divergence.act()),
+                  CITATIONS.cited(on.act(), divergence.act()),
                   divergence.applicationDate().orElse(null),
                   divergence.applies().clause().text(),
                   included == null ? null : ApiActResources.key(included),

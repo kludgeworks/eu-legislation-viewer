@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -124,6 +125,12 @@ final class FragmentFixtures {
     @Bean
     TheLawOfAnAct theLawOfAnAct() {
       return RuleBooks.catalogue(TheLawOfAnAct.class);
+    }
+
+    /** The citations of acts, from the rule book of the catalogue. */
+    @Bean
+    Citations citations() {
+      return RuleBooks.catalogue(Citations.class);
     }
 
     @Bean

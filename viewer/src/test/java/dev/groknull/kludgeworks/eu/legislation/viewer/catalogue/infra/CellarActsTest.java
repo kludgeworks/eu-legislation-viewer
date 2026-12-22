@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Source;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
@@ -51,6 +52,7 @@ import org.junit.jupiter.api.Test;
 class CellarActsTest {
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
   private static final String CDM = "http://publications.europa.eu/ontology/cdm#";
 
   static final ActIdentifier AVSEC = new ActIdentifier("32015R1998");
@@ -362,7 +364,7 @@ class CellarActsTest {
 
     assertThat(sis.dates().own())
         .anySatisfy(date -> assertThat(date.clause().setBy()).containsExactly(decision));
-    assertThat(sis.citation(decision, Language.ENG))
+    assertThat(sis.citation(decision, each -> CITATIONS.cited(sis, each), Language.ENG))
         .startsWith("2023/201: Commission Implementing Decision (EU) 2023/201 of 30")
         .contains("setting the date on which operations of the Schengen Information System")
         .endsWith(" · OJ L 27, 31.1.2023");

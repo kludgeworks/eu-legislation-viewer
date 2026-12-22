@@ -2,6 +2,8 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
@@ -32,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,10 +79,17 @@ class ComparisonViewsController {
   private final Content content;
   private final Today today;
   private final Fragments fragments;
+  private final Citations citations;
 
   ComparisonViewsController(
-      ComparedTexts compared, Content content, LegalImages images, Release release, Today today) {
+      ComparedTexts compared,
+      Content content,
+      LegalImages images,
+      Release release,
+      Today today,
+      Citations citations) {
     this.compared = compared;
+    this.citations = citations;
     this.content = content;
     this.today = today;
     this.fragments = new Fragments(compared, release, images);
@@ -129,6 +139,8 @@ class ComparisonViewsController {
     var later = ends.to();
     var attributed = compared.attributed(ends, page.later()).orElseThrow(Requests::notFound);
     var today = this.today.today();
+    var act = ends.act();
+    Function<ActIdentifier, String> cite = each -> citations.cited(act, each);
     var differences = DifferencesView.of(attributed.comparison());
     var sidenotes = new HashMap<Integer, SidenoteView>();
     var shown = new ArrayList<DifferencesView.Shown>();
@@ -137,7 +149,7 @@ class ComparisonViewsController {
         sidenotes.put(
             each.number(),
             SidenoteView.of(
-                ends.act(), attributed.of(each.difference()), null, today, ends.language()));
+                act, attributed.of(each.difference()), null, today, ends.language(), cite));
         shown.add(each);
       }
     }
@@ -146,7 +158,7 @@ class ComparisonViewsController {
         OutlineView.of(
             attributed.outline(), shown.stream().map(DifferencesView.Shown::difference).toList());
     var views = ControlsView.views(page, view);
-    var legend = ControlsView.legend(differences, sidenotes);
+    var legend = ControlsView.legend(differences, sidenotes, citations::cited);
     var common = new ComparedView(differences, outline, sidenotes, pieces, page, views, legend);
     var html =
         switch (view) {
@@ -181,7 +193,7 @@ class ComparisonViewsController {
                     occurrences.put(each.eId(), each.occurrence());
                     histories.put(
                         each.eId(),
-                        SidenoteView.history(ends.act(), each.lastChange(), ends.language()));
+                        SidenoteView.history(act, each.lastChange(), ends.language(), cite));
                   });
             }
             yield ComparisonViews.synopsis(
@@ -235,6 +247,7 @@ class ComparisonViewsController {
   String same(ActAddress address, @Valid @ModelAttribute SameRequest asked, Frame frame) {
     var ends = fragments.ends(address, asked.from(), asked.to(), null);
     var started = System.nanoTime();
+    Function<ActIdentifier, String> cite = each -> citations.cited(ends.act(), each);
     var fold =
         compared.unchanged(ends, asked.first(), asked.last()).orElseThrow(Requests::notFound);
     var rows =
@@ -243,7 +256,7 @@ class ComparisonViewsController {
                 new NeighbourView(
                     NeighbourFinder.sibling(each.occurrence()),
                     each.occurrence(),
-                    SidenoteView.history(ends.act(), each.lastChange(), ends.language())))
+                    SidenoteView.history(ends.act(), each.lastChange(), ends.language(), cite)))
             .toList();
     LOG.info(
         "Same occurrences of {} from {} to {} in {}: {} of {}, in {} ms",

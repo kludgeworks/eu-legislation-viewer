@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
@@ -65,6 +66,7 @@ class CompareParityTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
 
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
   private static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
   private static final Amended NONE =
       HISTORY.amended(
@@ -219,7 +221,8 @@ class CompareParityTest {
         assertThat(given.notApplying()).isNull();
       } else {
         assertThat(given.notApplying()).isNotNull();
-        assertThat(given.notApplying().act()).isEqualTo(ActModel.of(AVSEC, notApplying.act()));
+        assertThat(given.notApplying().act())
+            .isEqualTo(ActModel.of(AVSEC, notApplying.act(), CITATIONS));
         assertThat(given.notApplying().day()).isEqualTo(notApplying.day());
       }
     }
@@ -271,7 +274,8 @@ class CompareParityTest {
                   Outline.empty(),
                   NONE,
                   each),
-              between);
+              between,
+              CITATIONS);
 
       assertThat(given.fromDay()).isEqualTo(from.date());
       assertThat(given.toDay()).isEqualTo(to.date().plusDays(1));
@@ -322,7 +326,7 @@ class CompareParityTest {
                                     List.of(new Tag(act.celex(), Modification.REPLACED, null)),
                                     List.of())))))));
     var attributed = Attributed.of(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of());
-    var given = DifferenceSummary.of(AVSEC, attributed, NONE);
+    var given = DifferenceSummary.of(AVSEC, attributed, NONE, CITATIONS);
 
     assertThat(given.cells()).hasSameSizeAs(attributed.cells());
     var cell = given.cells().getFirst();
@@ -331,11 +335,11 @@ class CompareParityTest {
     assertThat(cell.cellId()).isEqualTo(expected.cellId());
     assertThat(cell.column()).isEqualTo("Ethephon");
     assertThat(cell.change()).isEqualTo("value");
-    assertThat(cell.madeBy().acts()).containsExactly(ActModel.of(AVSEC, act));
+    assertThat(cell.madeBy().acts()).containsExactly(ActModel.of(AVSEC, act, CITATIONS));
   }
 
   private static DifferenceSummary model(Made made) {
-    return DifferenceSummary.of(AVSEC, made.attributed(), NONE);
+    return DifferenceSummary.of(AVSEC, made.attributed(), NONE, CITATIONS);
   }
 
   /** Returns the acts as the API names them, with what the page says of each. */
@@ -344,7 +348,7 @@ class CompareParityTest {
         .map(each ->
             new ActModel(
                 each.celex(),
-                AVSEC.cited(each),
+                CITATIONS.cited(AVSEC, each),
                 AVSEC
                     .publication(each)
                     .map(Publication::journal)

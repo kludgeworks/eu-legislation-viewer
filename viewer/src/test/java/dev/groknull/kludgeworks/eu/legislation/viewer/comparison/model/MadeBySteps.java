@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -43,6 +44,7 @@ import org.jspecify.annotations.Nullable;
 public class MadeBySteps {
   private final Comparing comparing;
   private final OneActSteps oneActSteps;
+  private final Citations citations;
 
   private @Nullable Difference difference;
   private @Nullable Set<LocalDate> built;
@@ -53,9 +55,10 @@ public class MadeBySteps {
   private @Nullable Attributed attributed;
   private List<Difference.Tag> rowTags = List.of();
 
-  public MadeBySteps(Comparing comparing, OneActSteps oneActSteps) {
+  public MadeBySteps(Comparing comparing, OneActSteps oneActSteps, Citations citations) {
     this.comparing = comparing;
     this.oneActSteps = oneActSteps;
+    this.citations = citations;
   }
 
   @Then("one of {acts} made {int} difference, and the data does not identify the act")
@@ -222,9 +225,9 @@ public class MadeBySteps {
     assertThat(version.date()).isEqualTo(day);
     assertThat(
             Inclusions.listed(comparing.act().timeline()).of(version).stream()
-                .map(ActIdentifier::cited)
+                .map(citations::cited)
                 .toList())
-        .containsExactlyElementsOf(acts.stream().map(ActIdentifier::cited).toList());
+        .containsExactlyElementsOf(acts.stream().map(citations::cited).toList());
   }
 
   @Then("the sidenote gives the word {modification} for the change")
@@ -344,7 +347,7 @@ public class MadeBySteps {
         attribution.steps().stream()
             .filter(each -> each.acts().contains(act))
             .findFirst()
-            .orElseThrow(() -> new AssertionError(act.cited() + " is not named"));
+            .orElseThrow(() -> new AssertionError(citations.cited(act) + " is not named"));
     assertThat(step.forPart()).contains(act);
     var applicability =
         Applicability.of(

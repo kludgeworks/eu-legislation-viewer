@@ -43,6 +43,7 @@ public class DatesOfAnAct {
   private final PluginRegistry<FirstAndLastDay, FirstAndLastDay.Facts> firstAndLast;
   private final DayOfProvisionalApplication provisional;
   private final ProvisionalInPart provisionalInPart;
+  private final Citations citations;
 
   DatesOfAnAct(
       DateForAPart dateForAPart,
@@ -56,7 +57,8 @@ public class DatesOfAnAct {
       EarliestEntryIntoForce entryIntoForce,
       List<FirstAndLastDay> firstAndLast,
       DayOfProvisionalApplication provisional,
-      ProvisionalInPart provisionalInPart) {
+      ProvisionalInPart provisionalInPart,
+      Citations citations) {
     this.dateForAPart = dateForAPart;
     this.wholeAct = PluginRegistry.of(wholeAct);
     this.canApplyFrom = canApplyFrom;
@@ -69,6 +71,7 @@ public class DatesOfAnAct {
     this.firstAndLast = PluginRegistry.of(firstAndLast);
     this.provisional = provisional;
     this.provisionalInPart = provisionalInPart;
+    this.citations = citations;
   }
 
   /** Returns what the dates of {@code id} tell. {@code of} has the dates: it is the act itself. */
@@ -192,7 +195,7 @@ public class DatesOfAnAct {
     starts.forEach(start -> standing.from(start, stands(timelines, start)));
     return new ActOverTime.Amending(
         amending,
-        History.Reference.of(act, amending, language),
+        citations.reference(act, amending, language),
         standing.build(),
         applying(dated, Set.of()).orElse(null),
         changes);

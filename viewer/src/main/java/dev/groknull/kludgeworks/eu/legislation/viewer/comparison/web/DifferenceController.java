@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
@@ -72,14 +73,17 @@ class DifferenceController {
   private final Comparisons comparisons;
   private final Content content;
   private final Fragments fragments;
+  private final Citations citations;
 
   DifferenceController(
       ComparedTexts compared,
       Comparisons comparisons,
       Content content,
       LegalImages images,
-      Release release) {
+      Release release,
+      Citations citations) {
     this.compared = compared;
+    this.citations = citations;
     this.comparisons = comparisons;
     this.content = content;
     this.fragments = new Fragments(compared, release, images);
@@ -235,7 +239,8 @@ class DifferenceController {
     }
     var found = compared.at(ends, eIds).orElseThrow(Requests::notFound);
     var taggedBy = found.taggedBy();
-    var lead = taggedBy == null ? null : Message.of("place.tagged").with("act", taggedBy.cited());
+    var lead =
+        taggedBy == null ? null : Message.of("place.tagged").with("act", citations.cited(taggedBy));
     var shown = found.differences().stream().map(DifferencesView.Shown::alone).toList();
     var images = fragments.images(pair);
     var rendered =

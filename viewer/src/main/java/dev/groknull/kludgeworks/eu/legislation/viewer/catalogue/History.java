@@ -76,14 +76,7 @@ public record History(
       String cited,
       @Nullable Title title,
       Publication.@Nullable Journal journal,
-      URI eurLex) {
-
-    /** Forwards to {@link Citations#reference}. */
-    @Deprecated
-    public static Reference of(Act base, ActIdentifier each, Language language) {
-      return Citations.seam().reference(base, each, language);
-    }
-  }
+      URI eurLex) {}
 
   /**
    * The title of an act.

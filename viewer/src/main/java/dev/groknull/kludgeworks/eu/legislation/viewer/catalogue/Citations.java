@@ -33,11 +33,6 @@ public class Citations {
     this.goesToOneAct = goesToOneAct;
   }
 
-  /** Gives this service to the value objects that forward to it. */
-  static Citations seam() {
-    return CatalogueRuleBook.seam(Citations.class);
-  }
-
   /**
    * Returns how the Official Journal writes the number of {@code act} ({@link TheNumberAsWritten}).
    *

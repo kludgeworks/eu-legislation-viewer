@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
@@ -37,11 +38,16 @@ import org.jspecify.annotations.Nullable;
  * February 2021.
  */
 public class Comparing {
+  private final Citations citations;
   private @Nullable Act act;
   private @Nullable Version from;
   private @Nullable Version to;
   private @Nullable Element earlier;
   private @Nullable Element later;
+
+  public Comparing(Citations citations) {
+    this.citations = citations;
+  }
 
   @Given("the comparison of the texts of {act} of {day} and of {day}")
   public void comparison(ActIdentifier compared, LocalDate earlierDay, LocalDate laterDay) {
@@ -121,9 +127,10 @@ public class Comparing {
     return found.eIds().getFirst();
   }
 
-  private static Version version(Act act, LocalDate day) {
+  private Version version(Act act, LocalDate day) {
     return act.timeline()
         .startingOn(day, Language.ENG)
-        .orElseThrow(() -> new AssertionError(act.cited(act.id()) + " has no text of " + day));
+        .orElseThrow(
+            () -> new AssertionError(citations.cited(act, act.id()) + " has no text of " + day));
   }
 }

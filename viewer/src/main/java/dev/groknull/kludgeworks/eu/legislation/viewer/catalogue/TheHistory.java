@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAc
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOccurrencesOfAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOrderOfTheAmendingActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOtherActsOfItsVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
@@ -57,6 +59,7 @@ public class TheHistory {
   private final PlacesOfAText places;
   private final TheLawOfAnAct law;
   private final TheVersions versions;
+  private final Citations citations;
 
   TheHistory(
       TheAmendingActsOfAnAct amendingActs,
@@ -73,7 +76,8 @@ public class TheHistory {
       DatesOfAnAct dates,
       PlacesOfAText places,
       TheLawOfAnAct law,
-      TheVersions versions) {
+      TheVersions versions,
+      Citations citations) {
     this.amendingActs = amendingActs;
     this.order = order;
     this.changes = changes;
@@ -89,6 +93,7 @@ public class TheHistory {
     this.places = places;
     this.law = law;
     this.versions = versions;
+    this.citations = citations;
   }
 
   /**
@@ -115,10 +120,21 @@ public class TheHistory {
             .map(each ->
                 new History.Corrigendum(
                     each,
-                    History.Reference.of(act, each, language),
+                    citations.reference(act, each, language),
                     changesOf(act, each, language, null)))
             .toList();
-    return new ActOverTime(act, language, state, amending, corrected, daysOfChange(amending));
+    var references = new LinkedHashMap<ActIdentifier, History.Reference>();
+    references.put(act.id(), citations.reference(act, act.id(), language));
+    state.periods().stream()
+        .map(Periods.Period::value)
+        .flatMap(value ->
+            value instanceof LegalState.NoLongerInForce ended
+                ? ended.repealedBy().stream()
+                : Stream.empty())
+        .forEach(each ->
+            references.computeIfAbsent(each, key -> citations.reference(act, key, language)));
+    return new ActOverTime(
+        act, language, state, references, amending, corrected, daysOfChange(amending));
   }
 
   /** Returns the order of the amending acts of {@code act}: the oldest is first. */
@@ -563,7 +579,7 @@ public class TheHistory {
             .map(each ->
                 new History.Corrigendum(
                     each,
-                    History.Reference.of(act, each, language),
+                    citations.reference(act, each, language),
                     changesOf(act, each, language, null)))
             .toList(),
         of(act, language));

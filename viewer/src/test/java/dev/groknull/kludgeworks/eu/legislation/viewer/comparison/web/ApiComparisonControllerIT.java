@@ -14,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -101,6 +102,11 @@ class ApiComparisonControllerIT {
     @Bean
     TheLawOfAnAct theLawOfAnAct() {
       return LAW;
+    }
+
+    @Bean
+    Citations citations() {
+      return RuleBooks.catalogue(Citations.class);
     }
   }
 
@@ -497,7 +503,9 @@ class ApiComparisonControllerIT {
             Kind.INSERTED,
             new Attributed.Made(Attribution.NONE, List.of(), null, null));
 
-    var model = ApiComparisonController.CellAttributionModel.of(Mockito.mock(Act.class), row);
+    var model =
+        ApiComparisonController.CellAttributionModel.of(
+            Mockito.mock(Act.class), row, RuleBooks.catalogue(Citations.class));
 
     assertThat(model.madeBy().modification()).isEqualTo("inserted");
   }

@@ -151,12 +151,6 @@ public interface Searches {
       amends = List.copyOf(amends);
     }
 
-    /** Forwards to {@link Citations#number(ActIdentifier, String)}. */
-    @Deprecated
-    public Optional<String> number() {
-      return Citations.seam().number(id, title);
-    }
-
     /** Returns whether the act is an amending act: it amends one act or more. */
     public boolean amending() {
       return !amends.isEmpty();

@@ -3,10 +3,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
@@ -34,6 +36,7 @@ import org.junit.jupiter.api.Test;
  */
 class AttributedTest {
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
   static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
 
   @Test
@@ -440,7 +443,7 @@ class AttributedTest {
         of("02015R1998-20160229", "02015R1998-20261001", deleted, amendmentsAt("AN PO 12.3.1"));
 
     assertThat(attributed.made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactlyInAnyOrder("2021/255", "2022/421");
   }
 
@@ -463,7 +466,7 @@ class AttributedTest {
 
     assertThat(attributed.made().attribution().acts()).isEmpty();
     assertThat(attributed.made().attribution().candidates())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/103", "2019/1583", "2020/910");
   }
 
@@ -655,7 +658,7 @@ class AttributedTest {
     assertThat(ethephon.cellId()).isEqualTo("t0-r3-c1");
     assertThat(ethephon.column()).isEqualTo("Ethephon");
     assertThat(ethephon.made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/413", "2019/1583");
 
     var picloram = attributed.cells().get(2);
@@ -665,7 +668,7 @@ class AttributedTest {
     // between the two texts, so the candidates of no-act-named apply.
     assertThat(picloram.made().attribution().acts()).isEmpty();
     assertThat(picloram.made().attribution().candidates())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/103", "2019/1583", "2020/910");
   }
 
@@ -694,7 +697,7 @@ class AttributedTest {
 
     var line = attributed.cells().getFirst().made().attribution();
     assertThat(line.steps()).isEmpty();
-    assertThat(line.candidates()).extracting(ActIdentifier::cited).containsExactly("2026/449");
+    assertThat(line.candidates()).extracting(CITATIONS::cited).containsExactly("2026/449");
   }
 
   @Test
@@ -737,10 +740,10 @@ class AttributedTest {
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1", "t0-r1-c0", "t0-r1-c1");
     assertThat(attributed.cells().get(1).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/1583");
     assertThat(attributed.cells().get(2).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2020/910");
   }
 
@@ -785,7 +788,7 @@ class AttributedTest {
             .findFirst()
             .orElseThrow();
     assertThat(line.made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2021/255");
     var step = line.made().attribution().steps().getFirst();
     assertThat(step.version()).isEqualTo(s1);
@@ -826,7 +829,7 @@ class AttributedTest {
             List.of(step1, step2));
 
     assertThat(attributed.cells().getFirst().made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2021/255");
   }
 
@@ -864,7 +867,7 @@ class AttributedTest {
         .containsExactly("t0-r1");
     var step = attributed.cells().getFirst().made().attribution().steps().getFirst();
     assertThat(step.version()).isEqualTo(s1);
-    assertThat(step.acts()).extracting(ActIdentifier::cited).containsExactly("2021/255");
+    assertThat(step.acts()).extracting(CITATIONS::cited).containsExactly("2021/255");
     assertThat(step.modification()).isEqualTo(Modification.INSERTED);
   }
 
@@ -898,7 +901,7 @@ class AttributedTest {
           .containsExactly("t0-r1");
       var step = attributed.cells().getFirst().made().attribution().steps().getFirst();
       assertThat(step.version()).isEqualTo(insertedIn);
-      assertThat(step.acts()).extracting(ActIdentifier::cited).containsExactly("2021/255");
+      assertThat(step.acts()).extracting(CITATIONS::cited).containsExactly("2021/255");
     }
   }
 
@@ -931,7 +934,7 @@ class AttributedTest {
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1", "t0-r1-c0");
     assertThat(attributed.cells().get(1).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2020/910");
   }
 
@@ -1005,7 +1008,7 @@ class AttributedTest {
             List.of());
 
     assertThat(attributed.cells().getFirst().made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2021/255");
   }
 
@@ -1062,10 +1065,10 @@ class AttributedTest {
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1", "t0-r1-c0", "t0-r1-c1");
     assertThat(attributed.cells().get(1).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/1583", "2023/566");
     assertThat(attributed.cells().get(2).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2020/910", "2023/566");
   }
 
@@ -1136,7 +1139,9 @@ class AttributedTest {
         .map(step ->
             step.modification().word()
                 + " "
-                + step.acts().stream().map(AVSEC::cited).collect(Collectors.joining(" and ")))
+                + step.acts().stream()
+                    .map(each -> CITATIONS.cited(AVSEC, each))
+                    .collect(Collectors.joining(" and ")))
         .toList();
   }
 

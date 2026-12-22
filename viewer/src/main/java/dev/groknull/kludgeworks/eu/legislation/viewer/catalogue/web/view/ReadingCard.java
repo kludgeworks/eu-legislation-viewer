@@ -143,7 +143,7 @@ public record ReadingCard(
         asked,
         VersionMessages.which(version, asked, today, versions, dates),
         VersionMessages.made(act, version, named, law.madeBy(), language, versions, cite),
-        makers.isEmpty() ? null : act.citations(makers, language),
+        makers.isEmpty() ? null : act.citations(makers, cite, language),
         status(overTime, law, today, cite, plain),
         version.celex(),
         version.eurLex(language).toString(),

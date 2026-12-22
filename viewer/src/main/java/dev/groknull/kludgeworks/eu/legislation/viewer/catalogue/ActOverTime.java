@@ -6,7 +6,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.S
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
@@ -22,6 +25,8 @@ import org.jspecify.annotations.Nullable;
  * @param act the act
  * @param language the language of the text whose changes count
  * @param state the states of the act itself, with the days of each
+ * @param references how the act and each act that repeals it are cited and where they were
+ *     published
  * @param amendingActs each amending act of the act, oldest first
  * @param corrigenda the corrigenda of the act that correct the text in the language
  * @param daysOfChange the days on which an amending act changes the act, each with its amending
@@ -31,11 +36,13 @@ public record ActOverTime(
     Act act,
     Language language,
     Periods<LegalState> state,
+    Map<ActIdentifier, History.Reference> references,
     List<Amending> amendingActs,
     List<History.Corrigendum> corrigenda,
     SortedMap<LocalDate, List<ActIdentifier>> daysOfChange) {
 
   public ActOverTime {
+    references = Collections.unmodifiableMap(new LinkedHashMap<>(references));
     amendingActs = List.copyOf(amendingActs);
     corrigenda = List.copyOf(corrigenda);
     daysOfChange = Collections.unmodifiableSortedMap(new TreeMap<>(daysOfChange));
@@ -105,16 +112,14 @@ public record ActOverTime(
     var on = state.on(day);
     return new History(
         act,
-        History.Reference.of(act, act.id(), language),
+        Objects.requireNonNull(references.get(act.id())),
         language,
         day,
         null,
         today,
         on,
         on instanceof LegalState.NoLongerInForce ended
-            ? ended.repealedBy().stream()
-                .map(each -> History.Reference.of(act, each, language))
-                .toList()
+            ? ended.repealedBy().stream().map(references::get).toList()
             : List.of(),
         act.dates().datesOf(act.id()),
         act.dates().unknownDays(),

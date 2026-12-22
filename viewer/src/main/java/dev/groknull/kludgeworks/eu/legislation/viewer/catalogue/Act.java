@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
@@ -84,28 +85,18 @@ public record Act(
     return Optional.ofNullable(publications.get(act));
   }
 
-  /** Forwards to {@link Citations#number(Act, ActIdentifier)}. */
-  @Deprecated
-  public Optional<String> number(ActIdentifier each) {
-    return Citations.seam().number(this, each);
-  }
-
-  /** Forwards to {@link Citations#cited(Act, ActIdentifier)}. */
-  @Deprecated
-  public String cited(ActIdentifier each) {
-    return Citations.seam().cited(this, each);
-  }
-
   /**
    * Returns how {@code each} is cited with its publication: its number, its title and its Official
    * Journal reference. {@code each} is this act or an act that its versions integrate. For example,
    * "2026/449: Commission Implementing Regulation (EU) 2026/449 of 27 February 2026 amending … · OJ
    * L, 2026/449, 2.3.2026". If the act has no title in {@code language}, the title is in English.
-   * If Cellar says nothing of its publication, returns only how it is cited, {@link
-   * Citations#cited(Act, ActIdentifier)}.
+   * If Cellar says nothing of its publication, returns only how it is cited.
+   *
+   * @param cite how this act cites each act ({@link Citations#cited(Act, ActIdentifier)})
    */
-  public String citation(ActIdentifier each, Language language) {
-    var name = cited(each);
+  public String citation(
+      ActIdentifier each, Function<ActIdentifier, String> cite, Language language) {
+    var name = cite.apply(each);
     return publication(each)
         .map(publication -> {
           var title = publication.title(language).or(() -> publication.title(Language.ENG));
@@ -118,8 +109,11 @@ public record Act(
   }
 
   /** Returns the {@link #citation} of each of {@code acts}, one line for each act. */
-  public String citations(List<ActIdentifier> acts, Language language) {
-    return acts.stream().map(each -> citation(each, language)).collect(Collectors.joining("\n"));
+  public String citations(
+      List<ActIdentifier> acts, Function<ActIdentifier, String> cite, Language language) {
+    return acts.stream()
+        .map(each -> citation(each, cite, language))
+        .collect(Collectors.joining("\n"));
   }
 
   /**

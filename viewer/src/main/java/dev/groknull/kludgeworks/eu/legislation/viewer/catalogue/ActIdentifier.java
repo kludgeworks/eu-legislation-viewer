@@ -105,18 +105,6 @@ public record ActIdentifier(String celex) {
     return !matched.matches() || Integer.parseInt(matched.group(1)) >= YEAR_FIRST;
   }
 
-  /** Forwards to {@link Citations#number(ActIdentifier, String)} with no title. */
-  @Deprecated
-  public Optional<String> number() {
-    return Citations.seam().number(this, "");
-  }
-
-  /** Forwards to {@link Citations#cited(ActIdentifier)}. */
-  @Deprecated
-  public String cited() {
-    return Citations.seam().cited(this);
-  }
-
   /**
    * Returns the act that this corrigendum corrects, or empty if this is not a corrigendum. For
    * example, 32019R0103R(01) corrects 32019R0103.

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
@@ -44,6 +45,7 @@ public class OneActSteps {
 
   private final Comparing comparing;
   private final TheVersions versions;
+  private final Citations citations;
 
   private @Nullable Act history;
   private boolean samples;
@@ -106,9 +108,10 @@ public class OneActSteps {
   private List<Attributed> unnamed = List.of();
   private List<Difference> changes = List.of();
 
-  public OneActSteps(Comparing comparing, TheVersions versions) {
+  public OneActSteps(Comparing comparing, TheVersions versions, Citations citations) {
     this.comparing = comparing;
     this.versions = versions;
+    this.citations = citations;
   }
 
   @When("the reader asks which acts made the differences that the data names no act for")
@@ -199,7 +202,7 @@ public class OneActSteps {
                 .filter(version -> !version.date().isAfter(comparing.to().date()))
                 .toList())
         .map(start -> AmendmentTexts.of(start, List.of(), (from, to) -> false))
-        .orElseThrow(() -> new AssertionError("No text includes " + act.cited()));
+        .orElseThrow(() -> new AssertionError("No text includes " + citations.cited(act)));
   }
 
   /** Returns each difference between the texts of {@code from} and {@code to}, with who made it. */

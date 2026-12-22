@@ -3,10 +3,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
@@ -27,6 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import org.jsoup.Jsoup;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -38,6 +41,8 @@ import org.junit.jupiter.api.Test;
  */
 class SidenoteViewTest {
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
+  private static final Function<ActIdentifier, String> CITE = each -> CITATIONS.cited(AVSEC, each);
   static final LocalDate TODAY = LocalDate.of(2026, 11, 23);
 
   static final ActIdentifier A2017_815 = new ActIdentifier("32017R0815");
@@ -217,7 +222,8 @@ class SidenoteViewTest {
                     List.of()),
                 null,
                 TODAY,
-                Language.ENG)
+                Language.ENG,
+                each -> CITATIONS.cited(sis, each))
             .dates()
             .getFirst();
 
@@ -286,7 +292,8 @@ class SidenoteViewTest {
                 difference(Kind.CHANGED), Attributed.Made.by(Attribution.NONE), List.of()),
             null,
             TODAY,
-            Language.ENG);
+            Language.ENG,
+            CITE);
 
     // The line is never empty. It says that no act is named.
     assertThat(text(sidenote.made())).isEqualTo("The data does not say which act amended this.");
@@ -304,7 +311,8 @@ class SidenoteViewTest {
                 List.of()),
             null,
             TODAY,
-            Language.ENG);
+            Language.ENG,
+            CITE);
 
     assertThat(text(sidenote.made()))
         .isEqualTo(
@@ -326,7 +334,7 @@ class SidenoteViewTest {
                 null),
             List.of());
 
-    var sidenote = SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG);
+    var sidenote = SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG, CITE);
 
     assertThat(text(sidenote.made()))
         .isEqualTo(
@@ -347,7 +355,7 @@ class SidenoteViewTest {
                 null),
             List.of());
 
-    assertThat(text(SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG).made()))
+    assertThat(text(SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG, CITE).made()))
         .isEqualTo("Amended in the text of 22 March 2026");
   }
 
@@ -366,20 +374,22 @@ class SidenoteViewTest {
             attributed.notApplyingYet(A2026_449, LocalDate.of(2026, 12, 1)),
             null,
             TODAY,
-            Language.ENG);
+            Language.ENG,
+            CITE);
     var earlier =
         SidenoteView.of(
             AVSEC,
             attributed.notApplyingYet(A2026_449, LocalDate.of(2026, 10, 1)),
             null,
             TODAY,
-            Language.ENG);
+            Language.ENG,
+            CITE);
 
     assertThat(text(later.prospective()))
         .isEqualTo("2026/449 does not apply yet on 1 December 2026");
     assertThat(text(earlier.prospective()))
         .isEqualTo("2026/449 did not apply yet on 1 October 2026");
-    assertThat(SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG).prospective())
+    assertThat(SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE).prospective())
         .isNull();
   }
 
@@ -442,7 +452,7 @@ class SidenoteViewTest {
             new Attributed.Made(Attribution.inSteps(List.of(step1, step2)), List.of(), null, null),
             List.of(colCell, singleValue, multiRowA, multiRowB, wholeRow));
 
-    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE);
 
     // Table-only difference omits redundant occurrence-wide made line.
     assertThat(sidenote.made()).isNull();
@@ -506,7 +516,7 @@ class SidenoteViewTest {
             new Attributed.Made(Attribution.inSteps(List.of(proseStep)), List.of(), null, null),
             List.of(cell));
 
-    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE);
 
     assertThat(text(sidenote.made())).isEqualTo("Amended by 2026/449");
     assertThat(sidenote.cells()).hasSize(1);
@@ -529,7 +539,7 @@ class SidenoteViewTest {
                 List.of(cell))
             .notApplyingYet(A2026_449, LocalDate.of(2026, 12, 1));
 
-    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE);
 
     assertThat(sidenote.warns()).isTrue();
     assertThat(sidenote.prospective()).isNull();
@@ -553,7 +563,7 @@ class SidenoteViewTest {
                 List.of(cell))
             .notApplyingYet(A2026_449, LocalDate.of(2026, 12, 1));
 
-    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE);
 
     assertThat(sidenote.warns()).isTrue();
     assertThat(text(sidenote.prospective()))
@@ -569,7 +579,7 @@ class SidenoteViewTest {
             new Attributed.Made(Attribution.NONE, List.of(), null, null),
             List.of(row));
 
-    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+    var sidenote = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE);
 
     assertThat(text(sidenote.cells().getFirst().made()))
         .contains("inserted")
@@ -682,7 +692,8 @@ class SidenoteViewTest {
             Arrays.asList(places)),
         null,
         TODAY,
-        Language.ENG);
+        Language.ENG,
+        CITE);
   }
 
   /** A changed cell or row of a table, with who made it and from when it applies. */
@@ -716,7 +727,8 @@ class SidenoteViewTest {
         new Attributed(difference(Kind.CHANGED), Attributed.Made.by(attribution), List.of()),
         only,
         TODAY,
-        Language.ENG);
+        Language.ENG,
+        CITE);
   }
 
   /** Returns the sidenote of a changed difference that the act of {@code step} made. */
@@ -729,7 +741,8 @@ class SidenoteViewTest {
             List.of()),
         null,
         TODAY,
-        Language.ENG);
+        Language.ENG,
+        CITE);
   }
 
   private static Attribution.Step step(Modification modification, ActIdentifier... acts) {
