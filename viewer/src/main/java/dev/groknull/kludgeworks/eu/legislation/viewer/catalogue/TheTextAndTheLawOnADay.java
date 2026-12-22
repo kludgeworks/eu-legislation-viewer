@@ -22,8 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "The text and the law on a day": one function for each of its rules, in the order of
- * the feature. The rules of one place are classes, in the list of that place ({@link
- * #PLACE_DIVERGENCE}). A rule reads facts and gives one new fact. It does not call another rule:
+ * the feature. The rules of how the text differs from the law at a place are classes in {@link
+ * #PLACE_DIVERGENCE}. A rule reads facts and gives one new fact. It does not call another rule:
  * {@link LawOverTime} applies the rules.
  *
  * <p>For each place that an amending act changes, the rules compare two dates. The place date is

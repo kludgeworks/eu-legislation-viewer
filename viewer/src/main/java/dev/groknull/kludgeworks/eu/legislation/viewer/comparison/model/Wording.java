@@ -117,8 +117,8 @@ public final class Wording {
   }
 
   /**
-   * Returns what {@code tokens} say, as the comparison compares them: each token as the rules
-   * spaces-are-no-change and form-of-apostrophes-and-quotes read a token.
+   * Returns what {@code tokens} say, as the comparison compares them: each token as the rules of
+   * {@link WhatCountsAsADifference#READING} read a token.
    */
   static List<String> said(List<String> tokens) {
     return tokens.stream()

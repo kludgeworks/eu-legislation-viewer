@@ -100,7 +100,8 @@ token. The points are:
   `Rule` only if that name is also the name of a type in scope.
 - A rule is never a lambda or a method reference. `RulesCheckTest` then sees each rule.
 - A list beside the interface holds the rules. The position of a rule in the list is the order in
-  which it applies. A test shows why the order is important.
+  which it applies. For compose, a test shows why the order is important. For select and
+  partition, the rules do not overlap, so the order is not important.
 - The code that uses the point has no mark. It uses the list in one of three ways:
   - **Compose.** Each rule reads what the rule before it gives.
   - **Select.** The first rule that gives a result decides.

@@ -163,7 +163,7 @@ public record DatedAct(
             part,
             provisional == null ? null : provisional.date(),
             provisionalInPart);
-    var facts = new StateFacts(days, applying, inFull, provisional, repealedBy, oneMoreDay);
+    var facts = new StateFacts(days, applying, inFull, provisional, repealedBy);
     var periods = new ArrayList<Periods.Period<LegalState>>();
     TheStateOnADay.STATES.forEach(rule -> rule.of(facts).ifPresent(periods::add));
     periods.sort(

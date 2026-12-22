@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.util.List;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,17 +17,19 @@ import org.jspecify.annotations.Nullable;
  * @param provisional the date from which the act, or the change, applies provisionally, with the
  *     clause that sets it. Null if it does not. Its day is {@link TheStateOnADay.Days#provisional}.
  * @param repealedBy the acts that repealed the act on its own. Empty for one change.
- * @param oneMoreDay a clause sets one more day that Cellar does not give
  */
 record StateFacts(
     TheStateOnADay.Days days,
     @Nullable Applying applying,
     @Nullable ActDate inFull,
     @Nullable ActDate provisional,
-    List<ActIdentifier> repealedBy,
-    boolean oneMoreDay) {
+    List<ActIdentifier> repealedBy) {
 
   StateFacts {
+    if (!Objects.equals(provisional == null ? null : provisional.date(), days.provisional())) {
+      throw new IllegalArgumentException(
+          "The provisional date " + provisional + " is not on the day " + days.provisional());
+    }
     repealedBy = List.copyOf(repealedBy);
   }
 }

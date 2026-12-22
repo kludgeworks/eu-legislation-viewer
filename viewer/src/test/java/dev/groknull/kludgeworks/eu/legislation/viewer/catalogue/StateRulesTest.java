@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods.Period;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Days;
@@ -37,7 +38,23 @@ class StateRulesTest {
     assertThat(new DoesNotApplyYet().of(facts(days, null))).isEmpty();
   }
 
+  @Test
+  void theProvisionalDateIsOnTheProvisionalDay() {
+    var days = new Days(ENTRY_INTO_FORCE, null, APPLIES, APPLIES, null, APPLIES, null);
+    var provisional =
+        new ActDate(
+            ENTRY_INTO_FORCE,
+            ActDate.Kind.APPLICATION,
+            false,
+            true,
+            new ActDate.Clause(null, null, List.of(), List.of(), List.of(), ""),
+            ActDate.Source.CELLAR);
+
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> new StateFacts(days, FROM, null, provisional, List.of()));
+  }
+
   private static StateFacts facts(Days days, @Nullable Applying applying) {
-    return new StateFacts(days, applying, null, null, List.of(), false);
+    return new StateFacts(days, applying, null, null, List.of());
   }
 }

@@ -306,14 +306,14 @@ public final class TheStateOnADay {
     @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-provisionally")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
-      var provisional = facts.provisional();
-      return provisional == null
+      return days.provisional() == null
           ? Optional.empty()
           : Span.of(days.provisional(), Span.earlier(days.entryIntoForce(), days.until()))
               .map(span ->
                   period(
                       span,
-                      new LegalState.AppliesProvisionally(provisional, days.entryIntoForce())));
+                      new LegalState.AppliesProvisionally(
+                          Objects.requireNonNull(facts.provisional()), days.entryIntoForce())));
     }
   }
 
@@ -457,7 +457,9 @@ public final class TheStateOnADay {
         case Applying.SetBy _ -> LegalState.Why.A_CLAUSE_SETS_THE_DAY;
         case Applying.InForce _ -> LegalState.Why.IN_FORCE_ONLY;
         case Applying.FromMoreThanOneDay _ ->
-            facts.oneMoreDay() ? LegalState.Why.ONE_MORE_DAY : LegalState.Why.BETWEEN_THE_PARTS;
+            facts.days().last() == null
+                ? LegalState.Why.ONE_MORE_DAY
+                : LegalState.Why.BETWEEN_THE_PARTS;
         case Applying.From one ->
             throw new IllegalStateException("The data tells the state of " + one);
       };
