@@ -24,8 +24,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The comparison that a scenario is about: an act as Cellar's recorded answers make it, and two of
  * its versions, or two sample texts of an act that the recorded answers do not hold. The steps of
- * several rules share it: Cucumber (with PicoContainer) makes one for each scenario and gives it to
- * each step class that asks for it in its constructor.
+ * several rules share it: Cucumber makes one for each scenario and gives it to each step class that
+ * asks for it in its constructor.
  *
  * <p>The texts of the versions are the converter's sample texts, where it has them: 2015/1998 has
  * its original text and the texts of 29 February 2016, 7 June 2017, 16 February and 2 July 2020, 15

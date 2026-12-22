@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+/**
+ * Gives a plain test or a fixture the domain services of a module, from the rule books of that
+ * module. Each module has one context, which starts the first time that a test asks for it.
+ */
+public final class RuleBooks {
+  private RuleBooks() {}
+
+  /** Returns the bean of type {@code service} from the rule book of the catalogue. */
+  public static <S> S catalogue(Class<S> service) {
+    return Catalogue.CONTEXT.getBean(service);
+  }
+
+  /** Returns the bean of type {@code service} from the rule book of the comparison. */
+  public static <S> S comparison(Class<S> service) {
+    return Comparison.CONTEXT.getBean(service);
+  }
+
+  private static final class Catalogue {
+    static final AnnotationConfigApplicationContext CONTEXT =
+        new AnnotationConfigApplicationContext(CatalogueRuleBook.class);
+  }
+
+  private static final class Comparison {
+    static final AnnotationConfigApplicationContext CONTEXT =
+        new AnnotationConfigApplicationContext(ComparisonRuleBook.class);
+  }
+}

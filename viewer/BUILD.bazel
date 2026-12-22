@@ -330,6 +330,7 @@ TEST_DEPS = [
     "@maven//:dev_matrixlab_webp4j_webp4j_core",
     "@maven//:io_cucumber_cucumber_java",
     "@maven//:io_cucumber_cucumber_junit_platform_engine",
+    "@maven//:io_cucumber_cucumber_spring",
     "@maven//:io_micrometer_micrometer_core",
     "@maven//:io_micrometer_micrometer_observation",
     "@maven//:io_micrometer_micrometer_tracing",
@@ -387,7 +388,6 @@ TEST_RUNTIME_DEPS = [
     ":rules",
     ":test-resources",
     "@maven//:ch_qos_logback_logback_classic",
-    "@maven//:io_cucumber_cucumber_picocontainer",
     "@maven//:org_apache_tomcat_embed_tomcat_embed_core",  # The app compiles against the servlet API only.
     "@maven//:org_jmolecules_integrations_jmolecules_archunit",
     "@maven//:org_junit_jupiter_junit_jupiter_engine",
