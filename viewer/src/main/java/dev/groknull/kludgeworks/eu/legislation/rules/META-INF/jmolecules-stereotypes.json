@@ -5,6 +5,12 @@
       "assignments": ["@dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule"],
       "groups": ["kludgeworks.rules"],
       "priority": 0
+    },
+    "kludgeworks.RulePoint": {
+      "displayName": "Rule point",
+      "assignments": ["@dev.groknull.kludgeworks.eu.legislation.rules.RulePoint"],
+      "groups": ["kludgeworks.rules"],
+      "priority": 0
     }
   },
   "groups": {

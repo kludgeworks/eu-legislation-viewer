@@ -81,3 +81,22 @@ does not state the rule again.
 
 `RulesCheckTest` checks the marks, the names and the calls between rule methods. The build fails if
 a rule method calls a different rule method, directly or through other code.
+
+## Rule points
+
+A rule point is a place in the code where more than one rule applies to the same fact. For
+example, `WhatCountsAsADifference.ReadingRule` is the point where the rules read a block or a
+token.
+
+- The point is an interface with the mark `@RulePoint`. It has one method.
+- Each rule of the point is a named class that implements the interface. Its one method has the
+  mark `@BusinessRule`.
+- A rule is never a lambda or a method reference. `RulesCheckTest` then sees each rule.
+- A list beside the interface holds the rules. The position of a rule in the list is the order in
+  which it applies. A test shows why the order is important.
+- The code that uses the point has no mark. It uses the list in one of three ways:
+  - **Compose.** Each rule reads what the rule before it gives.
+  - **Select.** The first rule that gives a result decides.
+  - **Partition.** Each rule takes the facts that it applies to.
+- The rules of a point do not call one another. The code that uses the point gives the result of a
+  rule to the next rule.
