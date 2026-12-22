@@ -1,25 +1,170 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.Service;
 import org.springframework.plugin.core.PluginRegistry;
 
 /**
- * Asks the rules about a citation that the reader typed: which year each of its numbers can be
- * ({@link AYearOfTwoDigits}), and which acts it names ({@link ACitationGoesToOneAct}).
+ * Asks the rules about the citation of an act: how the Official Journal writes its number ({@link
+ * TheNumberAsWritten}), and how it is cited. Asks also the rules about a citation that the reader
+ * typed: which year each of its numbers can be ({@link AYearOfTwoDigits}), and which acts it names
+ * ({@link ACitationGoesToOneAct}).
  */
 @Service
 public class Citations {
 
+  private final PluginRegistry<TheNumberAsWritten, TheNumberAsWritten.Facts> written;
   private final PluginRegistry<AYearOfTwoDigits, String> years;
   private final ACitationGoesToOneAct goesToOneAct;
 
-  Citations(List<AYearOfTwoDigits> years, ACitationGoesToOneAct goesToOneAct) {
+  Citations(
+      List<TheNumberAsWritten> written,
+      List<AYearOfTwoDigits> years,
+      ACitationGoesToOneAct goesToOneAct) {
+    this.written = PluginRegistry.of(written);
     this.years = PluginRegistry.of(years);
     this.goesToOneAct = goesToOneAct;
+  }
+
+  /**
+   * TEMPORARY until unit CS2C: gives this service to the value objects that forward to it. Unit
+   * CS2C deletes it.
+   */
+  static Citations seam() {
+    return CatalogueRuleBook.seam(Citations.class);
+  }
+
+  /**
+   * Returns how the Official Journal writes the number of {@code act} ({@link TheNumberAsWritten}).
+   *
+   * @param act the act
+   * @param title its English title, as the Official Journal gives it. Empty if there is none.
+   * @return its number as written. Empty for an act that is not a regulation, a directive or a
+   *     decision of sector 3, for example 32002F0584.
+   */
+  public Optional<WrittenNumber> written(ActIdentifier act, String title) {
+    return act.numbered()
+        .filter(numbered -> "RLD".indexOf(numbered.type()) >= 0)
+        .map(numbered -> {
+          var facts = new TheNumberAsWritten.Facts(numbered, title);
+          return written.getRequiredPluginFor(facts).answer(facts);
+        });
+  }
+
+  /**
+   * Returns the number of {@code act} to show, without "No": its number as written ({@link
+   * #written}), else the year of four digits and the number of its CELEX number. For example,
+   * 2531/98 for Regulation (EC) No 2531/98, and 2002/584 for 32002F0584. Empty for an act whose
+   * CELEX number gives no number, such as a corrigendum.
+   *
+   * @param act the act
+   * @param title its English title, as the Official Journal gives it. Empty if there is none.
+   */
+  public Optional<String> number(ActIdentifier act, String title) {
+    return written(act, title)
+        .map(WrittenNumber::number)
+        .or(() ->
+            act.numbered()
+                .map(each -> String.format(Locale.ROOT, "%04d/%d", each.year(), each.number())));
+  }
+
+  /**
+   * Returns the {@link #number(ActIdentifier, String) number} of {@code each}, {@code act} or an
+   * act that its versions integrate. The title is the English title of the publication of {@code
+   * each}, else the English title of {@code act} if {@code each} is {@code act}.
+   */
+  public Optional<String> number(Act act, ActIdentifier each) {
+    var title =
+        act.publication(each)
+            .flatMap(publication -> publication.title(Language.ENG))
+            .or(() -> each.equals(act.id()) ? act.title(Language.ENG) : Optional.empty())
+            .orElse("");
+    return number(each, title);
+  }
+
+  /**
+   * Returns how the Official Journal cites {@code act}:
+   *
+   * <ul>
+   *   <li>A numbered act is cited by its number, without its title. For example, 2017/815.
+   *   <li>A corrigendum is cited by its number and the act. For example, "Corrigendum 1 to
+   *       2019/103".
+   *   <li>Anything else is cited by its CELEX.
+   * </ul>
+   */
+  public String cited(ActIdentifier act) {
+    return act.corrected()
+        .map(corrected ->
+            "Corrigendum " + act.corrigendumNumber().orElseThrow() + " to " + cited(corrected))
+        .orElseGet(() -> number(act, "").orElseGet(act::celex));
+  }
+
+  /**
+   * Returns how {@code each}, {@code act} or an act that its versions integrate, is cited, as
+   * {@link #cited(ActIdentifier)}. Since 2015 EU acts share one numbering, so the number alone is
+   * clear. An older act also needs its kind, in short form, which its English title gives. For
+   * example, "Reg. (EC) 272/2009" for Regulation (EC) No 272/2009, or "Dir. 2010/18/EU". Cellar's
+   * titles may have a no-break space after "No". If the catalogue has no such title, it is the
+   * number alone.
+   */
+  public String cited(Act act, ActIdentifier each) {
+    var plain = each.corrigendum() ? cited(each) : number(act, each).orElseGet(() -> cited(each));
+    if (each.corrigendum() || each.numberedAlone()) {
+      return plain;
+    }
+    var title = act.publication(each).flatMap(publication -> publication.title(Language.ENG));
+    if (title.isEmpty()) {
+      return plain;
+    }
+    var regulation =
+        Pattern.compile(
+                "Regulation\\s+\\(([^)]+)\\)\\s+No\\s+" + Pattern.quote(plain) + "\\b",
+                Pattern.UNICODE_CHARACTER_CLASS)
+            .matcher(title.orElseThrow());
+    if (regulation.find()) {
+      return "Reg. (" + regulation.group(1) + ") " + plain;
+    }
+    var other =
+        Pattern.compile(
+                "(Directive|Decision)\\s+(?:No\\s+)?"
+                    + Pattern.quote(plain)
+                    + "/([A-Za-z]+(?:,\\s?[A-Za-z]+)?)",
+                Pattern.UNICODE_CHARACTER_CLASS)
+            .matcher(title.orElseThrow());
+    if (other.find()) {
+      return (other.group(1).equals("Directive") ? "Dir. " : "Dec. ")
+          + plain
+          + "/"
+          + other.group(2);
+    }
+    return plain;
+  }
+
+  /**
+   * Returns how {@code each} is cited and where it was published. {@code each} is {@code base}, an
+   * act that amends it, or an act that its versions integrate. The title is in {@code language} if
+   * Cellar has it in that language. If not, it is in English.
+   */
+  public History.Reference reference(Act base, ActIdentifier each, Language language) {
+    var publication = base.publication(each);
+    var titled =
+        publication.flatMap(found -> found.title(language)).isPresent() ? language : Language.ENG;
+    return new History.Reference(
+        each,
+        cited(base, each),
+        publication
+            .flatMap(found -> found.title(titled))
+            .map(text -> new History.Title(text, titled))
+            .orElse(null),
+        publication.map(Publication::journal).orElse(null),
+        base.eurLex(each, language));
   }
 
   /**

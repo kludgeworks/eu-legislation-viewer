@@ -94,8 +94,8 @@ public record Citation(
    * @param type its resource type, for example REG_IMPL. Null if the catalogue has none.
    * @param title its English title, as the Official Journal gives it. Empty if the catalogue has
    *     none.
-   * @param written its number as the Official Journal writes it ({@link
-   *     Search#theNumberAsWritten}). Null for an act whose number the rule does not give.
+   * @param written its number as the Official Journal writes it ({@link TheNumberAsWritten}). Null
+   *     for an act whose number the rule does not give.
    */
   @ValueObject
   public record Candidate(

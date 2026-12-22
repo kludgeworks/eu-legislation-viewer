@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
@@ -15,7 +14,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Search;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.NamedActService;
 import java.io.UnsupportedEncodingException;
@@ -27,9 +25,7 @@ import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -45,7 +41,7 @@ import org.springframework.web.client.ResourceAccessException;
  * OneActCellar}: 2015/1998, and 2026/449, which amends it.
  */
 @WebMvcTest(HomeController.class)
-@Import({ControllerTesting.class, NamedActService.class, HomeControllerIT.Rules.class})
+@Import({ControllerTesting.class, NamedActService.class})
 class HomeControllerIT {
   private static final String READ = "/eli/reg_impl/2015/1998/eng";
 
@@ -53,15 +49,6 @@ class HomeControllerIT {
   @Autowired Citations citations;
   @MockitoBean Acts acts;
   @MockitoBean Searches search;
-
-  /** The rules of a citation, from the rule book of the catalogue: the test slice has no rules. */
-  @TestConfiguration(proxyBeanMethods = false)
-  static class Rules {
-    @Bean
-    Citations citations() {
-      return RuleBooks.catalogue(Citations.class);
-    }
-  }
 
   @BeforeEach
   void cellar() {
@@ -124,12 +111,12 @@ class HomeControllerIT {
                 delegated,
                 new ResourceType("REG_DEL"),
                 delegatedTitle,
-                Search.theNumberAsWritten(delegated, delegatedTitle).orElseThrow()),
+                citations.written(delegated, delegatedTitle).orElseThrow()),
             new Citation.Candidate(
                 old,
                 new ResourceType("REG"),
                 oldTitle,
-                Search.theNumberAsWritten(old, oldTitle).orElseThrow()));
+                citations.written(old, oldTitle).orElseThrow()));
     var ordered = citations.named(Citation.read("2015/98").orElseThrow(), candidates);
     when(search.identified("2015/98")).thenReturn(ordered.stream().findFirst());
     var noOrdered = citations.named(Citation.read("No 2015/98").orElseThrow(), candidates);

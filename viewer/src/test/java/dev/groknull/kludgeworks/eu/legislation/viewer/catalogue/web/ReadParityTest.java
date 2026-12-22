@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
@@ -38,6 +39,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class ReadParityTest {
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
 
   /** A real act on a real day, with what the Read page reads for it in English. */
   record OnADay(Act act, LawOnADay law) {
@@ -120,7 +122,8 @@ class ReadParityTest {
             law.divergences().stream()
                 .map(each -> new TheLaw.Diverged(each, List.of(Language.ENG)))
                 .toList(),
-            law.provisional()));
+            law.provisional()),
+        CITATIONS);
   }
 
   private static OnADay onADay(String celex, LocalDate day) {

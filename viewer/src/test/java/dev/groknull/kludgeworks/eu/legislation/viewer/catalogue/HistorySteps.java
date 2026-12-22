@@ -30,13 +30,15 @@ public class HistorySteps {
   private final TheAct the;
   private final PlacesOfAText places;
   private final TheVersions versions;
+  private final Citations citations;
   private ProvisionHistory history =
       new ProvisionHistory(new ProvisionId.Title(), List.of(), List.of(), List.of(), List.of());
   private @Nullable LocalDate historyDay;
   private @Nullable LocalDate from;
   private @Nullable LocalDate to;
 
-  public HistorySteps(TheAct the, PlacesOfAText places, TheVersions versions) {
+  public HistorySteps(TheAct the, PlacesOfAText places, TheVersions versions, Citations citations) {
+    this.citations = citations;
     this.the = the;
     this.places = places;
     this.versions = versions;
@@ -198,7 +200,7 @@ public class HistorySteps {
         the.changes(act, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
-    assertThat(changes).as("%s at %s", act.cited(), place.words()).hasSize(1);
+    assertThat(changes).as("%s at %s", citations.cited(act), place.words()).hasSize(1);
     var change = changes.getFirst();
     var found = the.history().occurrencesOf(change, first, earlier);
     var expected =
@@ -284,7 +286,8 @@ public class HistorySteps {
         history.deletions().stream()
             .filter(each -> each.act().equals(act))
             .findFirst()
-            .orElseThrow(() -> new AssertionError(act.cited() + " deleted no provision here"));
+            .orElseThrow(
+                () -> new AssertionError(citations.cited(act) + " deleted no provision here"));
     assertThat(deletion.around())
         .anyMatch(each -> each.place().words().equals(place.words()) && from.equals(each.from()));
     var onTheDay =
@@ -483,7 +486,7 @@ public class HistorySteps {
         the.changes(act, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
-    assertThat(at).as("%s at %s", act.cited(), place.words()).isNotEmpty();
+    assertThat(at).as("%s at %s", citations.cited(act), place.words()).isNotEmpty();
     assertThat(at).allSatisfy(each -> assertThat(each.from()).isEqualTo(day));
     assertThat(counting()).doesNotContainAnyElementsOf(at);
   }
@@ -499,7 +502,9 @@ public class HistorySteps {
     var earlier = text(from()).eIds();
     for (var place : List.of(first, second)) {
       var found = placed(act, place);
-      assertThat(found).as("where %s at %s is found", act.cited(), place.words()).isNotEmpty();
+      assertThat(found)
+          .as("where %s at %s is found", citations.cited(act), place.words())
+          .isNotEmpty();
       assertThat(earlier).as(place.words()).containsAll(found);
     }
   }

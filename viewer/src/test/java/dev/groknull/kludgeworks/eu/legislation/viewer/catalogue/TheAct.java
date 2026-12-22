@@ -24,10 +24,17 @@ public class TheAct {
   private final TheHistory history;
   private final TheLawOfAnAct law;
   private final PlacesOfAText places;
+  private final Citations citations;
   private @Nullable Act act;
   private Map<Version, TextTags> texts = Map.of();
 
-  public TheAct(DatesOfAnAct dates, TheHistory history, TheLawOfAnAct law, PlacesOfAText places) {
+  public TheAct(
+      DatesOfAnAct dates,
+      TheHistory history,
+      TheLawOfAnAct law,
+      PlacesOfAText places,
+      Citations citations) {
+    this.citations = citations;
     this.dates = dates;
     this.history = history;
     this.law = law;
@@ -113,7 +120,7 @@ public class TheAct {
         changes(amending, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
-    assertThat(found).as("%s at %s", amending.cited(), place.words()).hasSize(1);
+    assertThat(found).as("%s at %s", citations.cited(amending), place.words()).hasSize(1);
     return found.getFirst();
   }
 

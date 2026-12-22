@@ -23,9 +23,11 @@ import org.jspecify.annotations.Nullable;
 public class StateSteps {
   private final TheAct the;
   private final DatesOfAnAct dates;
+  private final Citations citations;
   private @Nullable Stands standing;
 
-  public StateSteps(TheAct the, DatesOfAnAct dates) {
+  public StateSteps(TheAct the, DatesOfAnAct dates, Citations citations) {
+    this.citations = citations;
     this.the = the;
     this.dates = dates;
   }
@@ -37,7 +39,7 @@ public class StateSteps {
             (own ? dates.state(the.dated(act), the.act()) : dates.state(the.dated(act), Set.of()))
                 .on(day)
                 .state())
-        .as("%s on %s", act.cited(), day)
+        .as("%s on %s", citations.cited(act), day)
         .isEqualTo(state);
   }
 
@@ -51,14 +53,14 @@ public class StateSteps {
   public void stateOfChange(LocalDate day, ActIdentifier act, Place place, State state) {
     var days = ActDates.days(the.change(act, place));
     assertThat(dates.state(the.dated(act), days).on(day).state())
-        .as("%s at %s on %s", act.cited(), place.words(), day)
+        .as("%s at %s on %s", citations.cited(act), place.words(), day)
         .isEqualTo(state);
   }
 
   @Then("on {day}, a change of {act} for which Cellar gives no day {state}")
   public void stateOfChangeWithNoDay(LocalDate day, ActIdentifier act, State state) {
     assertThat(dates.state(the.dated(act), Set.of()).on(day).state())
-        .as("a change of %s on %s", act.cited(), day)
+        .as("a change of %s on %s", citations.cited(act), day)
         .isEqualTo(state);
   }
 
@@ -85,12 +87,12 @@ public class StateSteps {
 
   @Then("a clause of {act} sets one more day that Cellar does not give")
   public void oneMoreDay(ActIdentifier act) {
-    assertThat(dates.oneMoreDay(the.dated(act))).as(act.cited()).isTrue();
+    assertThat(dates.oneMoreDay(the.dated(act))).as(citations.cited(act)).isTrue();
   }
 
   @Then("no clause of {act} sets one more day that Cellar does not give")
   public void noMoreDay(ActIdentifier act) {
-    assertThat(dates.oneMoreDay(the.dated(act))).as(act.cited()).isFalse();
+    assertThat(dates.oneMoreDay(the.dated(act))).as(citations.cited(act)).isFalse();
   }
 
   @Then("Cellar gives the entry into force of {act} on {days}")
@@ -101,7 +103,9 @@ public class StateSteps {
 
   @Then("the entry into force of {act} is a placeholder")
   public void entryIntoForcePlaceholder(ActIdentifier act) {
-    assertThat(datesOfEntryIntoForce(act)).as(act.cited()).anyMatch(date -> date.date() == null);
+    assertThat(datesOfEntryIntoForce(act))
+        .as(citations.cited(act))
+        .anyMatch(date -> date.date() == null);
   }
 
   private Stream<ActDate> datesOfEntryIntoForce(ActIdentifier act) {
@@ -111,7 +115,7 @@ public class StateSteps {
 
   @Then("Cellar lists no changed place for {act}")
   public void noChangedPlace(ActIdentifier act) {
-    assertThat(the.changes(act, Language.ENG)).as(act.cited()).isEmpty();
+    assertThat(the.changes(act, Language.ENG)).as(citations.cited(act)).isEmpty();
   }
 
   @When("the reader asks for the state of {act} on {day}")

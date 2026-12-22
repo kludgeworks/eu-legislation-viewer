@@ -32,7 +32,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Search;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.Routines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.tables.CatalogueSearchAmendment;
@@ -165,7 +164,7 @@ class PostgresSearch implements Searches {
    * Returns the acts that {@code citation} names ({@link Citations#named}). The candidates are the
    * acts whose year and number are its two numbers, in either order, where a number can be a year
    * ({@link Citations#yearsAndNumbers}). Each has its number as written ({@link
-   * Search#theNumberAsWritten}).
+   * Citations#written}).
    */
   private List<ActIdentifier> named(Citation citation) {
     var work = CATALOGUE_SEARCH_WORK;
@@ -190,7 +189,7 @@ class PostgresSearch implements Searches {
                   row.value1(),
                   row.value2() == null ? null : ResourceType.ofUri(row.value2()),
                   title,
-                  Search.theNumberAsWritten(row.value1(), title).orElse(null));
+                  citations.written(row.value1(), title).orElse(null));
             });
     var named = citations.named(citation, candidates);
     LOG.debug("Citation {}: {} candidates, names {}", citation.numbers(), candidates.size(), named);

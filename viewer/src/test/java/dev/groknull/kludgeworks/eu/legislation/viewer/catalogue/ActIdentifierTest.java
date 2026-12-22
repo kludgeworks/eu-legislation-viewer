@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
  * are composed".
  */
 class ActIdentifierTest {
+  private final Citations citations = RuleBooks.catalogue(Citations.class);
 
   @Test
   void takesAnyActsCelexNumber() {
@@ -24,20 +26,20 @@ class ActIdentifierTest {
 
   @Test
   void numbersAnActAsTheOfficialJournalCitesIt() {
-    assertThat(new ActIdentifier("32015R1998").number()).hasValue("2015/1998");
-    assertThat(new ActIdentifier("32019R0103").number()).hasValue("2019/103");
-    assertThat(new ActIdentifier("32010R0185").number()).hasValue("185/2010");
-    assertThat(new ActIdentifier("32008L0050").number()).hasValue("2008/50");
-    assertThat(new ActIdentifier("32015R1998R(01)").number()).isEmpty();
-    assertThat(new ActIdentifier("12003T/ACT").number()).isEmpty();
+    assertThat(citations.number(new ActIdentifier("32015R1998"), "")).hasValue("2015/1998");
+    assertThat(citations.number(new ActIdentifier("32019R0103"), "")).hasValue("2019/103");
+    assertThat(citations.number(new ActIdentifier("32010R0185"), "")).hasValue("185/2010");
+    assertThat(citations.number(new ActIdentifier("32008L0050"), "")).hasValue("2008/50");
+    assertThat(citations.number(new ActIdentifier("32015R1998R(01)"), "")).isEmpty();
+    assertThat(citations.number(new ActIdentifier("12003T/ACT"), "")).isEmpty();
   }
 
   @Test
   void numbersAndCitesOtherNumberedActsWithTheYearFirst() {
     var frameworkDecision = new ActIdentifier("32002F0584");
-    assertThat(frameworkDecision.number()).hasValue("2002/584");
-    assertThat(frameworkDecision.cited()).isEqualTo("2002/584");
-    assertThat(Search.theNumberAsWritten(frameworkDecision, "")).isEmpty();
+    assertThat(citations.number(frameworkDecision, "")).hasValue("2002/584");
+    assertThat(citations.cited(frameworkDecision)).isEqualTo("2002/584");
+    assertThat(citations.written(frameworkDecision, "")).isEmpty();
   }
 
   @Test
@@ -62,10 +64,11 @@ class ActIdentifierTest {
 
   @Test
   void isCitedByItsNumberAndACorrigendumByTheActsToo() {
-    assertThat(new ActIdentifier("32017R0815").cited()).isEqualTo("2017/815");
-    assertThat(new ActIdentifier("31998R2531").cited()).isEqualTo("2531/98");
-    assertThat(new ActIdentifier("32019R0103R(01)").cited()).isEqualTo("Corrigendum 1 to 2019/103");
-    assertThat(new ActIdentifier("12003T/ACT").cited()).isEqualTo("12003T/ACT");
+    assertThat(citations.cited(new ActIdentifier("32017R0815"))).isEqualTo("2017/815");
+    assertThat(citations.cited(new ActIdentifier("31998R2531"))).isEqualTo("2531/98");
+    assertThat(citations.cited(new ActIdentifier("32019R0103R(01)")))
+        .isEqualTo("Corrigendum 1 to 2019/103");
+    assertThat(citations.cited(new ActIdentifier("12003T/ACT"))).isEqualTo("12003T/ACT");
     assertThat(new ActIdentifier("32019R0103R(01)").corrigendum()).isTrue();
     assertThat(new ActIdentifier("32019R0103").corrigendum()).isFalse();
   }

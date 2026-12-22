@@ -152,12 +152,12 @@ public interface Searches {
     }
 
     /**
-     * Returns the number of the act as the Official Journal writes it, without "No". For example,
-     * 2531/98 for Regulation (EC) No 2531/98 ({@link Search#theNumberAsWritten}). Empty for an act
-     * whose number the rule does not give.
+     * TEMPORARY until unit CS2C: forwards to {@link Citations#number(ActIdentifier, String)}. Unit
+     * CS2C deletes it.
      */
+    @Deprecated
     public Optional<String> number() {
-      return Search.theNumberAsWritten(id, title).map(WrittenNumber::number);
+      return Citations.seam().number(id, title);
     }
 
     /** Returns whether the act is an amending act: it amends one act or more. */

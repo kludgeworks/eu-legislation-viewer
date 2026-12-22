@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
@@ -86,58 +85,21 @@ public record Act(
   }
 
   /**
-   * Returns the number of {@code each}, this act or an act that its versions integrate, as the
-   * Official Journal writes it, without "No" ({@link Search#theNumberAsWritten}). For example,
-   * 2531/98 for Regulation (EC) No 2531/98. The rule reads the English title of the act, if the
-   * catalogue has it. Empty for an act whose number the rule does not give, such as a corrigendum.
+   * TEMPORARY until unit CS2C: forwards to {@link Citations#number(Act, ActIdentifier)}. Unit CS2C
+   * deletes it.
    */
+  @Deprecated
   public Optional<String> number(ActIdentifier each) {
-    var title =
-        publication(each)
-            .flatMap(publication -> publication.title(Language.ENG))
-            .or(() -> each.equals(id) ? title(Language.ENG) : Optional.empty())
-            .orElse("");
-    return Search.theNumberAsWritten(each, title).map(WrittenNumber::number);
+    return Citations.seam().number(this, each);
   }
 
   /**
-   * Returns how {@code each}, this act or an act that its versions integrate, is cited, as {@link
-   * ActIdentifier#cited}. Since 2015 EU acts share one numbering, so the number alone is clear. An
-   * older act also needs its kind, in short form, which its English title gives. For example, "Reg.
-   * (EC) 272/2009" for Regulation (EC) No 272/2009, or "Dir. 2010/18/EU". Cellar's titles may have
-   * a no-break space after "No". If the catalogue has no such title, it is the number alone.
+   * TEMPORARY until unit CS2C: forwards to {@link Citations#cited(Act, ActIdentifier)}. Unit CS2C
+   * deletes it.
    */
+  @Deprecated
   public String cited(ActIdentifier each) {
-    var plain = each.corrigendum() ? each.cited() : number(each).orElseGet(each::cited);
-    if (each.corrigendum() || each.numberedAlone()) {
-      return plain;
-    }
-    var title = publication(each).flatMap(publication -> publication.title(Language.ENG));
-    if (title.isEmpty()) {
-      return plain;
-    }
-    var regulation =
-        Pattern.compile(
-                "Regulation\\s+\\(([^)]+)\\)\\s+No\\s+" + Pattern.quote(plain) + "\\b",
-                Pattern.UNICODE_CHARACTER_CLASS)
-            .matcher(title.orElseThrow());
-    if (regulation.find()) {
-      return "Reg. (" + regulation.group(1) + ") " + plain;
-    }
-    var other =
-        Pattern.compile(
-                "(Directive|Decision)\\s+(?:No\\s+)?"
-                    + Pattern.quote(plain)
-                    + "/([A-Za-z]+(?:,\\s?[A-Za-z]+)?)",
-                Pattern.UNICODE_CHARACTER_CLASS)
-            .matcher(title.orElseThrow());
-    if (other.find()) {
-      return (other.group(1).equals("Directive") ? "Dir. " : "Dec. ")
-          + plain
-          + "/"
-          + other.group(2);
-    }
-    return plain;
+    return Citations.seam().cited(this, each);
   }
 
   /**
@@ -146,7 +108,7 @@ public record Act(
    * "2026/449: Commission Implementing Regulation (EU) 2026/449 of 27 February 2026 amending … · OJ
    * L, 2026/449, 2.3.2026". If the act has no title in {@code language}, the title is in English.
    * If Cellar says nothing of its publication, returns only how it is cited, {@link
-   * ActIdentifier#cited}.
+   * Citations#cited(Act, ActIdentifier)}.
    */
   public String citation(ActIdentifier each, Language language) {
     var name = cited(each);

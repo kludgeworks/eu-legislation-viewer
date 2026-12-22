@@ -78,24 +78,10 @@ public record History(
       Publication.@Nullable Journal journal,
       URI eurLex) {
 
-    /**
-     * Returns how {@code each} is cited and where it was published. {@code each} is {@code base},
-     * an act that amends it, or an act that its versions integrate. The title is in {@code
-     * language} if Cellar has it in that language. If not, it is in English.
-     */
+    /** TEMPORARY until unit CS2C: forwards to {@link Citations#reference}. Unit CS2C deletes it. */
+    @Deprecated
     public static Reference of(Act base, ActIdentifier each, Language language) {
-      var publication = base.publication(each);
-      var titled =
-          publication.flatMap(found -> found.title(language)).isPresent() ? language : Language.ENG;
-      return new Reference(
-          each,
-          base.cited(each),
-          publication
-              .flatMap(found -> found.title(titled))
-              .map(text -> new Title(text, titled))
-              .orElse(null),
-          publication.map(Publication::journal).orElse(null),
-          base.eurLex(each, language));
+      return Citations.seam().reference(base, each, language);
     }
   }
 

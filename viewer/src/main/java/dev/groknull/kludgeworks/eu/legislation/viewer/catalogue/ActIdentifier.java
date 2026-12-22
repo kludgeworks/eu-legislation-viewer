@@ -3,8 +3,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
-import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -64,7 +64,7 @@ public record ActIdentifier(String celex) {
    * Returns the year, the type and the number that the CELEX number of a numbered act of secondary
    * law gives, in sector 3. For example, 1998, R and 2531 for {@code 31998R2531}. Returns empty for
    * any other CELEX number, such as a corrigendum or a document of the C series. How the Official
-   * Journal writes the number is {@link Search#theNumberAsWritten}.
+   * Journal writes the number is {@link TheNumberAsWritten}.
    */
   public Optional<Numbered> numbered() {
     var matched = NUMBERED.matcher(celex);
@@ -105,35 +105,22 @@ public record ActIdentifier(String celex) {
     return !matched.matches() || Integer.parseInt(matched.group(1)) >= YEAR_FIRST;
   }
 
-  /** Returns the written number when the search rule gives one, else the CELEX year and number. */
+  /**
+   * TEMPORARY until unit CS2C: forwards to {@link Citations#number(ActIdentifier, String)} with no
+   * title. Unit CS2C deletes it.
+   */
+  @Deprecated
   public Optional<String> number() {
-    return Search.theNumberAsWritten(this, "")
-        .map(WrittenNumber::number)
-        .or(() ->
-            numbered()
-                .map(each -> String.format(Locale.ROOT, "%04d/%d", each.year(), each.number())));
+    return Citations.seam().number(this, "");
   }
 
   /**
-   * Returns how the Official Journal cites the act:
-   *
-   * <ul>
-   *   <li>A numbered act is cited by its number ({@link #number}), without its title. For example,
-   *       2017/815.
-   *   <li>A corrigendum is cited by its number and the act. For example, "Corrigendum 1 to
-   *       2019/103".
-   *   <li>Anything else is cited by its CELEX.
-   * </ul>
+   * TEMPORARY until unit CS2C: forwards to {@link Citations#cited(ActIdentifier)}. Unit CS2C
+   * deletes it.
    */
+  @Deprecated
   public String cited() {
-    var corrigendum = CORRIGENDUM.matcher(celex);
-    if (corrigendum.matches()) {
-      return "Corrigendum "
-          + Integer.parseInt(corrigendum.group(2))
-          + " to "
-          + new ActIdentifier(corrigendum.group(1)).cited();
-    }
-    return number().orElse(celex);
+    return Citations.seam().cited(this);
   }
 
   /**
@@ -145,6 +132,17 @@ public record ActIdentifier(String celex) {
     return corrigendum.matches()
         ? Optional.of(new ActIdentifier(corrigendum.group(1)))
         : Optional.empty();
+  }
+
+  /**
+   * Returns the number of this corrigendum, or empty if this is not a corrigendum. For example, 1
+   * for 32019R0103R(01).
+   */
+  public OptionalInt corrigendumNumber() {
+    var corrigendum = CORRIGENDUM.matcher(celex);
+    return corrigendum.matches()
+        ? OptionalInt.of(Integer.parseInt(corrigendum.group(2)))
+        : OptionalInt.empty();
   }
 
   /**

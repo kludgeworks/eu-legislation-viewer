@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests how an act cites the acts that amend it. */
 class ActTest {
+  private final Citations citations = RuleBooks.catalogue(Citations.class);
   private static final ActIdentifier SECURITY = new ActIdentifier("32008R0300");
   private static final ActIdentifier SUPPLEMENT = new ActIdentifier("32009R0272");
   private static final ActIdentifier DIRECTIVE = new ActIdentifier("32010L0018");
@@ -58,14 +60,14 @@ class ActTest {
 
   @Test
   void citesAnOlderActWithItsKindFromItsTitle() {
-    assertThat(ACT.cited(SUPPLEMENT)).isEqualTo("Reg. (EC) 272/2009");
-    assertThat(ACT.cited(DIRECTIVE)).isEqualTo("Dir. 2010/18/EU");
-    assertThat(ACT.cited(EURATOM)).isEqualTo("Reg. (Euratom) 1/93");
+    assertThat(citations.cited(ACT, SUPPLEMENT)).isEqualTo("Reg. (EC) 272/2009");
+    assertThat(citations.cited(ACT, DIRECTIVE)).isEqualTo("Dir. 2010/18/EU");
+    assertThat(citations.cited(ACT, EURATOM)).isEqualTo("Reg. (Euratom) 1/93");
   }
 
   @Test
   void citesAnActFrom2015AndAnActWithoutATitleByItsNumberAlone() {
-    assertThat(ACT.cited(RECENT)).isEqualTo("2015/1998");
-    assertThat(ACT.cited(UNTITLED)).isEqualTo("185/2010");
+    assertThat(citations.cited(ACT, RECENT)).isEqualTo("2015/1998");
+    assertThat(citations.cited(ACT, UNTITLED)).isEqualTo("185/2010");
   }
 }
