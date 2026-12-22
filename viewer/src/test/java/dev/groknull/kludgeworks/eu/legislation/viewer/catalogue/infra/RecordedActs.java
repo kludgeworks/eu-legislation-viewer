@@ -25,7 +25,8 @@ public final class RecordedActs {
 
   /** The act {@code id}, from its recorded answers to the queries of {@link CellarActs}. */
   public static Act act(ActIdentifier id) {
-    return CellarActs.act(
+    return CellarReading.assembler()
+        .act(
             id,
             answer("act-" + id.celex() + ".json"),
             answer("versions-" + id.celex() + ".json"),
