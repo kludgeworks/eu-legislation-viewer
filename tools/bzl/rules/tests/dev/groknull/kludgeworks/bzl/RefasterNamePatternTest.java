@@ -8,6 +8,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import org.junit.jupiter.api.Test;
 
@@ -47,7 +48,7 @@ class RefasterNamePatternTest {
     var jar = Path.of(rules.getProtectionDomain().getCodeSource().getLocation().toURI());
     try (var zip = new ZipFile(jar.toFile())) {
       return zip.stream()
-          .map(entry -> entry.getName())
+          .map(ZipEntry::getName)
           .filter(name -> name.endsWith(".refaster"))
           .map(name ->
               name.substring(name.lastIndexOf('/') + 1, name.length() - ".refaster".length()))

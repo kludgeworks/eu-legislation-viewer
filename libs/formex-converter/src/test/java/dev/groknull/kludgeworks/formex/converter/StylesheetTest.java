@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 import java.util.Optional;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Processor;
@@ -28,7 +29,7 @@ class StylesheetTest {
   @Test
   void stampsTheConvertersVersion() throws IOException, Stylesheet.Failure {
     String version;
-    try (var in = Stylesheet.class.getResourceAsStream("version.txt")) {
+    try (var in = Objects.requireNonNull(Stylesheet.class.getResourceAsStream("version.txt"))) {
       version = new String(in.readAllBytes(), StandardCharsets.UTF_8).strip();
     }
     var legalText =

@@ -20,6 +20,7 @@ public final class UpdateExpected {
 
   private UpdateExpected() {}
 
+  @SuppressWarnings("ClassEscapesDefinedScope")
   public static void main(String[] args) throws IOException, SaxonApiException, Stylesheet.Failure {
     var workspace = System.getenv("BUILD_WORKSPACE_DIRECTORY");
     if (workspace == null) {

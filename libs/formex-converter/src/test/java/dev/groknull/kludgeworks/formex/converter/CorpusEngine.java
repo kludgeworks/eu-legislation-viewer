@@ -58,7 +58,7 @@ public final class CorpusEngine extends HierarchicalTestEngine<CorpusEngine.Cont
     return new Context();
   }
 
-  static final class Context implements EngineExecutionContext {}
+  public static final class Context implements EngineExecutionContext {}
 
   /** One manifestation, checked by CorpusTests.check. */
   private static final class ManifestationTest extends AbstractTestDescriptor

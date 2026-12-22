@@ -58,6 +58,7 @@ final class Stylesheet {
    *
    * @throws Failure if the stylesheet refuses or fails
    */
+  @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
   XdmNode transform(Source formex, Optional<String> celex) throws Failure {
     var transformer = stylesheet.load30();
     var result = new XdmDestination();
