@@ -142,3 +142,16 @@ bats_test(
         "//tools/tasks:lint/signed.bash",
     ],
 )
+
+bats_test(
+    name = "lint_idea",
+    size = "small",
+    srcs = ["lint_idea.bats"],
+    data = [
+        "test_helper.bash",
+        "//tools/lib:ui.bash",
+        "//tools/tasks:lint/idea.bash",
+    ] + glob(
+        ["idea_stubs/**"],
+    ),
+)
