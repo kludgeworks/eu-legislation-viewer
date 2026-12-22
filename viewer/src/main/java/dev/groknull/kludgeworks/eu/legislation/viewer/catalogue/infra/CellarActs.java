@@ -349,7 +349,7 @@ class CellarActs implements ActSource {
       throw new IllegalArgumentException("neither an entry into force nor a date of document");
     }
     var provisionallyFrom =
-        WhenAnActApplies.dateForAPart(dates.getOrDefault(id, List.of())).stream()
+        WhenAnActApplies.forTheWholeAct(dates.getOrDefault(id, List.of())).stream()
             .filter(ActDate::provisional)
             .map(ActDate::date)
             .filter(Objects::nonNull)

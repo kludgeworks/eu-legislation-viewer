@@ -20,8 +20,13 @@ import org.jspecify.annotations.Nullable;
  * until a step builds them. The steps of the rules share it.
  */
 public class TheAct {
+  private final DatesOfAnAct dates;
   private @Nullable Act act;
   private Map<Version, TextTags> texts = Map.of();
+
+  public TheAct(DatesOfAnAct dates) {
+    this.dates = dates;
+  }
 
   @Given("the act {act} as Cellar has it")
   public void cellar(ActIdentifier id) {
@@ -51,7 +56,7 @@ public class TheAct {
 
   /** What the dates of {@code id} tell: the act of the scenario, or an act that amends it. */
   public DatedAct dated(ActIdentifier id) {
-    return DatedAct.of(act(), id);
+    return dates.of(act(), id);
   }
 
   /** What the rules tell of the act of the scenario, for each day. */

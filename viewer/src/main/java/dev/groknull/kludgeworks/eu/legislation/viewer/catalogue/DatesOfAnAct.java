@@ -15,16 +15,60 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
 
 /**
- * Asks the rule points about the dates of one act: its state on each day. It finds the facts that
- * the rules read and gives them to the points. It decides nothing about the law.
+ * Asks the rule points about the dates of one act: from when it applies, and its state on each day.
+ * It finds the facts that the rules read and gives them to the points. It decides nothing about the
+ * law.
  */
 @Service
 public class DatesOfAnAct {
 
+  private final DateForAPart dateForAPart;
+  private final PluginRegistry<WholeActAppliesFrom, WholeActAppliesFrom.Facts> wholeAct;
+  private final ADayTheActCanApplyFrom canApplyFrom;
+  private final PluginRegistry<DateFromTheAct, DateFromTheAct.Facts> dateFromTheAct;
   private final PluginRegistry<StateRule, StateFacts> states;
 
-  DatesOfAnAct(List<StateRule> states) {
+  DatesOfAnAct(
+      DateForAPart dateForAPart,
+      List<WholeActAppliesFrom> wholeAct,
+      ADayTheActCanApplyFrom canApplyFrom,
+      List<DateFromTheAct> dateFromTheAct,
+      List<StateRule> states) {
+    this.dateForAPart = dateForAPart;
+    this.wholeAct = PluginRegistry.of(wholeAct);
+    this.canApplyFrom = canApplyFrom;
+    this.dateFromTheAct = PluginRegistry.of(dateFromTheAct);
     this.states = PluginRegistry.of(states);
+  }
+
+  /** Returns what the dates of {@code id} tell. {@code of} has the dates: it is the act itself. */
+  public DatedAct of(Act of, ActIdentifier id) {
+    return of(of.dates(), id);
+  }
+
+  /**
+   * Returns what the dates of {@code id} tell. {@code all} are the dates that an act has. It asks
+   * the rules in order: the dates for the whole act, from which day the whole act applies, and the
+   * days that a provision can apply from.
+   */
+  public DatedAct of(ActDates all, ActIdentifier id) {
+    var dates = all.datesOf(id);
+    var forTheWholeAct = dateForAPart.answer(dates);
+    var wholeFacts = new WholeActAppliesFrom.Facts(forTheWholeAct, id.directive());
+    var appliesFrom = wholeAct.getRequiredPluginFor(wholeFacts).answer(wholeFacts);
+    var days = canApplyFrom.answer(new ADayTheActCanApplyFrom.Facts(dates, appliesFrom));
+    return new DatedAct(id, dates, forTheWholeAct, appliesFrom, days);
+  }
+
+  /**
+   * Returns when the act applies at a place for which Cellar gives {@code placeDays}. They are
+   * empty for the act as a whole. The answer is empty if Cellar has no dates of the act, and the
+   * place does not have one day.
+   */
+  public Optional<Applying> applying(DatedAct act, Set<LocalDate> placeDays) {
+    var facts =
+        new DateFromTheAct.Facts(act.dates(), act.appliesFrom(), act.canApplyFrom(), placeDays);
+    return dateFromTheAct.getPluginFor(facts).map(rule -> rule.answer(facts));
   }
 
   /**
@@ -32,7 +76,7 @@ public class DatesOfAnAct {
    * for which Cellar gives {@code placeDays}.
    */
   public Periods<LegalState> state(DatedAct act, Set<LocalDate> placeDays) {
-    return states(act, act.applying(placeDays).orElse(null), null, null, List.of(), false);
+    return states(act, applying(act, placeDays).orElse(null), null, null, List.of(), false);
   }
 
   /**
@@ -42,7 +86,7 @@ public class DatesOfAnAct {
   public Periods<LegalState> state(DatedAct act, Act itself) {
     return states(
         act,
-        act.applying(Set.of()).orElse(null),
+        applying(act, Set.of()).orElse(null),
         act.appliesFrom().from().orElse(null),
         itself.endOfValidity(),
         itself.repealedBy(),

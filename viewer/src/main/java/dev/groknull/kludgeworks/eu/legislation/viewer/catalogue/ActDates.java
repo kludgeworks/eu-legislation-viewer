@@ -104,9 +104,9 @@ public record ActDates(
   }
 
   /**
-   * Returns the day from which the whole of the act applies, {@link
-   * WhenAnActApplies#wholeActAppliesFrom}, if that is after {@code day}. For example, 2024/1689
-   * applies in part from 2 February 2025, and in full from 2 August 2026.
+   * Returns the day from which the whole of the act applies, {@link WholeActAppliesFrom}, if that
+   * is after {@code day}. For example, 2024/1689 applies in part from 2 February 2025, and in full
+   * from 2 August 2026.
    */
   public Optional<LocalDate> inFullAfter(LocalDate day) {
     return DatedAct.of(this, id)

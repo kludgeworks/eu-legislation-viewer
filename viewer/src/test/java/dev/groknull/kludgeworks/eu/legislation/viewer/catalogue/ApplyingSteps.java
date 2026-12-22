@@ -15,13 +15,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules of when an act applies: how the dates are read from Cellar, the day from
- * which a whole act applies ({@link WhenAnActApplies#wholeActAppliesFrom}), the days from which a
- * provision can apply ({@link WhenAnActApplies#aDayTheActCanApplyFrom}), and the dates that a later
- * act amended ({@link ActDate.Clause#amendedBy}) or set ({@link ActDate.Clause#setBy}). They read
- * the dates of the act of the scenario ({@link TheAct}).
+ * which a whole act applies ({@link WholeActAppliesFrom}), the days from which a provision can
+ * apply ({@link ADayTheActCanApplyFrom}), and the dates that a later act amended ({@link
+ * ActDate.Clause#amendedBy}) or set ({@link ActDate.Clause#setBy}). They read the dates of the act
+ * of the scenario ({@link TheAct}).
  */
 public class ApplyingSteps {
   private final TheAct the;
+  private final DatesOfAnAct dates;
   private @Nullable ActIdentifier changed;
   private Set<LocalDate> placeDays = Set.of();
   private @Nullable ActDate rawDate;
@@ -30,8 +31,9 @@ public class ApplyingSteps {
   private @Nullable LocalDate amendmentsDay;
   private List<LocalDate> checkedDays = List.of();
 
-  public ApplyingSteps(TheAct the) {
+  public ApplyingSteps(TheAct the, DatesOfAnAct dates) {
     this.the = the;
+    this.dates = dates;
   }
 
   @Then("{act} applies from {day}")
@@ -318,7 +320,7 @@ public class ApplyingSteps {
    * Cellar gives for the change at its place.
    */
   private Applying applying(ActIdentifier act, Set<LocalDate> days) {
-    var applying = the.dated(act).applying(days);
+    var applying = dates.applying(the.dated(act), days);
     assertThat(applying).as("when a change of %s applies", act.cited()).isPresent();
     return applying.orElseThrow();
   }

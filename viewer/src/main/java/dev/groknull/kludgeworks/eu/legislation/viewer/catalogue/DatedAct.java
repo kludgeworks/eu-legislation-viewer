@@ -12,9 +12,9 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the dates of one act tell: an act itself, or an act that amends it. {@link #of} applies the
- * rules of the feature "When an act applies" in order, one time. Each rule gives one of the facts
- * here.
+ * What the dates of one act tell: an act itself, or an act that amends it. {@link
+ * DatesOfAnAct#of(ActDates, ActIdentifier)} asks the rules of the feature "When an act applies" in
+ * order, one time. Each rule gives one of the facts here.
  *
  * @param id the act
  * @param dates the dates of the act, as Cellar has them
@@ -35,27 +35,21 @@ public record DatedAct(
     canApplyFrom = Set.copyOf(canApplyFrom);
   }
 
-  /** Returns what the dates of {@code id} tell. {@code of} has the dates: it is the act itself. */
+  /** Returns what the dates of {@code id} tell ({@link DatesOfAnAct#of(Act, ActIdentifier)}). */
   public static DatedAct of(Act of, ActIdentifier id) {
-    return of(of.dates(), id);
-  }
-
-  /** Returns what the dates of {@code id} tell. {@code all} are the dates that an act has. */
-  public static DatedAct of(ActDates all, ActIdentifier id) {
-    var dates = all.datesOf(id);
-    var forTheWholeAct = WhenAnActApplies.dateForAPart(dates);
-    var appliesFrom = WhenAnActApplies.wholeActAppliesFrom(forTheWholeAct, id.directive());
-    var canApplyFrom = WhenAnActApplies.aDayTheActCanApplyFrom(dates, appliesFrom);
-    return new DatedAct(id, dates, forTheWholeAct, appliesFrom, canApplyFrom);
+    return CatalogueRuleBook.seam(DatesOfAnAct.class).of(of, id);
   }
 
   /**
-   * Returns when the act applies at a place for which Cellar gives {@code placeDays}. They are
-   * empty for the act as a whole. The answer is empty if Cellar has no dates of the act, and the
-   * place does not have one day.
+   * Returns what the dates of {@code id} tell ({@link DatesOfAnAct#of(ActDates, ActIdentifier)}).
    */
+  public static DatedAct of(ActDates all, ActIdentifier id) {
+    return CatalogueRuleBook.seam(DatesOfAnAct.class).of(all, id);
+  }
+
+  /** Returns when the act applies at a place ({@link DatesOfAnAct#applying}). */
   public Optional<Applying> applying(Set<LocalDate> placeDays) {
-    return WhenAnActApplies.dateFromTheAct(dates, appliesFrom, canApplyFrom, placeDays);
+    return CatalogueRuleBook.seam(DatesOfAnAct.class).applying(this, placeDays);
   }
 
   /**
