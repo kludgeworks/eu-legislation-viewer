@@ -6,7 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAProvision;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
@@ -21,9 +21,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The acts are the amending acts that the text of the To day includes and the text of the From
  * day does not, {@link Act#integratedBetween} and {@link TheHistory#amendingActsOf}. For one
- * provision, they are those of them that changed the provision, {@link
- * TheHistoryOfAnAct#historyOfAProvision}. The line leaves out the corrigenda, and the acts that
- * change only the text in other languages.
+ * provision, they are those of them that changed the provision, {@link TheHistoryOfAProvision}. The
+ * line leaves out the corrigenda, and the acts that change only the text in other languages.
  *
  * <p>For one provision, the page also lists the steps between the two days, oldest first: one line
  * for each change, as the history of the provision on Read has it ({@link ProvisionView}).

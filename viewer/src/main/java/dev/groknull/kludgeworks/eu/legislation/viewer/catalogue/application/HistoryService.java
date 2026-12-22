@@ -32,7 +32,7 @@ import org.springframework.stereotype.Service;
 /**
  * Gives the history of an act. It gets what the rules need and that a request does not have: the
  * act, today, and the texts that are built. It decides nothing about the law: {@link TheHistory}
- * and {@link History} apply the rules.
+ * applies the rules.
  */
 @Service
 public class HistoryService implements Histories {
@@ -81,7 +81,8 @@ public class HistoryService implements Histories {
     var days = Days.asked(on, from, to, today);
     var history = theHistory.of(act, language).on(days.day(), today);
     return Optional.ofNullable(days.first())
-        .map(first -> history.between(first, laws.of(act, language, built(act, language))))
+        .map(first ->
+            theHistory.between(history, first, laws.of(act, language, built(act, language))))
         .orElse(history);
   }
 
@@ -107,7 +108,8 @@ public class HistoryService implements Histories {
             Optional.ofNullable(texts.get(reading))
                 .filter(text -> text.has(provision))
                 .map(text ->
-                    ProvisionOnADay.of(overTime(act, language), reading, provision, texts, day)));
+                    theHistory.provisionOn(
+                        overTime(act, language), reading, provision, texts, day)));
   }
 
   @Override
@@ -119,7 +121,7 @@ public class HistoryService implements Histories {
   @Override
   public List<ProvisionId> provisionsWithAHistory(
       ActOverTime overTime, Version reading, Map<Version, TextTags> texts) {
-    return ProvisionOnADay.withAHistory(overTime.act(), overTime.language(), reading, texts);
+    return theHistory.withAHistory(overTime.act(), overTime.language(), reading, texts);
   }
 
   @Override
@@ -130,7 +132,7 @@ public class HistoryService implements Histories {
       @Nullable String occurrence,
       LocalDate toDay,
       Map<Version, TextTags> texts) {
-    return ComparedDays.of(overTime, from, to, occurrence, toDay, texts);
+    return theHistory.comparedDays(overTime, from, to, occurrence, toDay, texts);
   }
 
   @Override
@@ -151,7 +153,7 @@ public class HistoryService implements Histories {
     return Optional.of(amending)
         .filter(theHistory.amendingActsOf(act, language)::contains)
         .map(each ->
-            AmendingHistory.of(
+            theHistory.amendingHistory(
                 act, each, language, requireNonNullElse(on, today), today, built(act, language)));
   }
 

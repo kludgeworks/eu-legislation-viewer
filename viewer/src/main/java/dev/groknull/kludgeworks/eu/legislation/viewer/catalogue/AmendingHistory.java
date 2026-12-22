@@ -5,18 +5,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.L
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
  * One amending act in the history of an act, on a day, as the rules give it: how it stands, when it
- * applies, and each of its changes with its state. {@link Histories#amending} gives it. The page of
- * the amending act puts it into words, and applies no rule.
+ * applies, and each of its changes with its state. {@link TheHistory#amendingHistory} gives it. The
+ * page of the amending act puts it into words, and applies no rule.
  *
  * @param amending the act that amends the act
  * @param day the day
@@ -108,99 +103,4 @@ public record AmendingHistory(
    *     from} is null.
    */
   public record Part(@Nullable LocalDate from, int changes, @Nullable LegalState state) {}
-
-  /**
-   * Returns {@code amending} in the history of {@code act} on {@code day}.
-   *
-   * @param built the tags of the texts of the act in {@code language} that are built
-   */
-  public static AmendingHistory of(
-      Act act,
-      ActIdentifier amending,
-      Language language,
-      LocalDate day,
-      LocalDate today,
-      Map<Version, TextTags> built) {
-    var history = CatalogueRuleBook.seam(TheHistory.class);
-    var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
-    var included = act.timeline(language).map(timeline -> Inclusions.of(timeline, built));
-    var shown =
-        included.flatMap(each -> history.firstTextOf(amending, each, each.timeline().versions()));
-    var texts = shown.flatMap(pair -> texts(pair, built)).orElse(null);
-    var dated = DatedAct.of(act, amending);
-    var changes =
-        history.changesOf(act, amending, language, latest).stream()
-            .map(change -> change(act, dated, change, day, texts))
-            .toList();
-    return new AmendingHistory(
-        amending,
-        day,
-        today,
-        latest,
-        texts,
-        CatalogueRuleBook.seam(DatesOfAnAct.class)
-            .amending(act, amending, language)
-            .stands()
-            .on(day),
-        dated.applying(Set.of()).orElse(null),
-        changes,
-        parts(dated, changes, day),
-        TheHistoryOfAnAct.otherActsOfItsVersion(
-            amending,
-            shown.flatMap(pair -> included.map(each -> each.of(pair.first()))).orElseGet(List::of)),
-        history.corrigendaOf(act, amending, language).stream()
-            .map(each ->
-                new History.Corrigendum(
-                    each,
-                    History.Reference.of(act, each, language),
-                    history.changesOf(act, each, language, null)))
-            .toList(),
-        history.of(act, language));
-  }
-
-  private static Change change(
-      Act act, DatedAct dated, Amendment change, LocalDate day, @Nullable TwoTexts texts) {
-    var days = ActDates.days(change);
-    return new Change(
-        change,
-        act.dates().changeAppliesFrom(dated.id(), days).orElse(null),
-        dated.state(days).on(day),
-        texts == null
-            ? List.of()
-            : TheHistoryOfAnAct.occurrencesOfAChange(
-                place(change, texts.after()), place(change, texts.before())));
-  }
-
-  /** Returns the place of {@code change} in {@code text} ({@link PlacesOfAText#place}), or null. */
-  private static Location.@Nullable Found place(Amendment change, TextTags text) {
-    return CatalogueRuleBook.seam(PlacesOfAText.class)
-        .place(change, TextOccurrences.of(text.eIds()), text)
-        .orElse(null);
-  }
-
-  private static List<Part> parts(DatedAct dated, List<Change> changes, LocalDate day) {
-    var counts =
-        new TreeMap<Optional<LocalDate>, Integer>(
-            Comparator.comparing((Optional<LocalDate> each) -> each.orElse(LocalDate.MAX)));
-    changes.forEach(
-        change -> counts.merge(Optional.ofNullable(change.appliesFrom()), 1, Integer::sum));
-    return counts.entrySet().stream()
-        .map(each ->
-            new Part(
-                each.getKey().orElse(null),
-                each.getValue(),
-                each.getKey().map(from -> dated.state(Set.of(from)).on(day)).orElse(null)))
-        .toList();
-  }
-
-  private static Optional<TwoTexts> texts(
-      ActOverTime.AmendmentStart pair, Map<Version, TextTags> built) {
-    var earlier = pair.earlier();
-    return earlier == null
-        ? Optional.empty()
-        : Optional.ofNullable(built.get(earlier))
-            .flatMap(before ->
-                Optional.ofNullable(built.get(pair.first()))
-                    .map(after -> new TwoTexts(earlier, pair.first(), before, after)));
-  }
 }

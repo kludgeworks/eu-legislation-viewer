@@ -110,7 +110,7 @@ public class TheAct {
     var law = LawOverTime.of(act(), Language.ENG, texts);
     var earlier = law.on(from).shown();
     var later = law.on(to).shown();
-    return TheHistoryOfAnAct.amendingActsBetweenTwoDays(
+    return history.amendingActsBetween(
         earlier == null || later == null ? null : act().integratedBetween(earlier, later),
         amendingActs(Language.ENG),
         provision);

@@ -92,7 +92,7 @@ final class CompareFixtures {
       @Nullable String occurrence,
       LocalDate toDay,
       Map<Version, TextTags> tags) {
-    return ComparedDays.of(HISTORY.of(AVSEC, Language.ENG), from, to, occurrence, toDay, tags);
+    return HISTORY.comparedDays(HISTORY.of(AVSEC, Language.ENG), from, to, occurrence, toDay, tags);
   }
 
   private static Fixture period(

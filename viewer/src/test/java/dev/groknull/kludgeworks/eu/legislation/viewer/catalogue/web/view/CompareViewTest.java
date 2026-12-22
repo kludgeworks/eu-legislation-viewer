@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -48,7 +47,7 @@ class CompareViewTest {
   void showsTheTwoDaysAsTheReaderGaveThemAndTheAmendingActsBetweenThem() {
     var view =
         CompareView.of(
-            ComparedDays.of(HISTORY.of(AVSEC, Language.ENG), FROM, TO, null, TO_DAY, Map.of()),
+            HISTORY.comparedDays(HISTORY.of(AVSEC, Language.ENG), FROM, TO, null, TO_DAY, Map.of()),
             FROM_DAY,
             TO_DAY,
             null,
@@ -73,7 +72,8 @@ class CompareViewTest {
   void saysThatNoAmendingActChangedTheActWhereTheTwoDaysHaveOneText() {
     var view =
         CompareView.of(
-            ComparedDays.of(HISTORY.of(AVSEC, Language.ENG), FROM, FROM, null, TO_DAY, Map.of()),
+            HISTORY.comparedDays(
+                HISTORY.of(AVSEC, Language.ENG), FROM, FROM, null, TO_DAY, Map.of()),
             FROM_DAY,
             TO_DAY,
             null,
@@ -87,7 +87,7 @@ class CompareViewTest {
   void listsTheStepsOfOneProvisionOldestFirstAndLinksToTheWholeAct() {
     var view =
         CompareView.of(
-            ComparedDays.of(
+            HISTORY.comparedDays(
                 HISTORY.of(AVSEC, Language.ENG),
                 FROM,
                 LATEST,

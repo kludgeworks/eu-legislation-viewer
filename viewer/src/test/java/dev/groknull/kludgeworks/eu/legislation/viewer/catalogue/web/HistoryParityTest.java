@@ -133,7 +133,7 @@ class HistoryParityTest {
         .flatMap(history ->
             HISTORY.amendingActsOf(history.act(), Language.ENG).stream()
                 .map(amending ->
-                    AmendingHistory.of(
+                    HISTORY.amendingHistory(
                         history.act(),
                         amending,
                         Language.ENG,
@@ -280,7 +280,7 @@ class HistoryParityTest {
       String celex, LocalDate day, ProvisionId provision, TextTags text) {
     var act = RecordedActs.act(new ActIdentifier(celex));
     var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
-    return ProvisionOnADay.of(
+    return HISTORY.provisionOn(
         HISTORY.of(act, Language.ENG), reading, provision, Map.of(reading, text), day);
   }
 

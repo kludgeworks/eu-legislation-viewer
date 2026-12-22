@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -43,7 +42,7 @@ class ProvisionViewTest {
 
   private static ProvisionView history(String occurrence, Map<Version, TextTags> texts) {
     return ProvisionView.of(
-        ProvisionOnADay.of(
+        HISTORY.provisionOn(
             HISTORY.of(AVSEC, Language.ENG),
             READING,
             new ProvisionId.Occurrence(occurrence),
@@ -61,7 +60,7 @@ class ProvisionViewTest {
     var act = RecordedActs.act(new ActIdentifier(celex));
     var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
     return ProvisionView.of(
-        ProvisionOnADay.of(
+        HISTORY.provisionOn(
             HISTORY.of(act, Language.ENG), reading, provision, Map.of(reading, text), day),
         TODAY);
   }
@@ -124,7 +123,7 @@ class ProvisionViewTest {
     var day = LocalDate.of(2017, 5, 1);
     var view =
         ProvisionView.of(
-            ProvisionOnADay.of(
+            HISTORY.provisionOn(
                 HISTORY.of(AVSEC, Language.ENG),
                 READING,
                 new ProvisionId.Occurrence(POINT),
@@ -195,7 +194,7 @@ class ProvisionViewTest {
                 Set.of()));
     var view =
         ProvisionView.of(
-            ProvisionOnADay.of(
+            HISTORY.provisionOn(
                 HISTORY.of(AVSEC, Language.ENG),
                 READING,
                 new ProvisionId.Occurrence(ARTICLE),
@@ -236,7 +235,7 @@ class ProvisionViewTest {
   @Test
   void theOccurrencesWithAHistoryToShowAreTheChangedOccurrences() {
     var occurrences =
-        ProvisionOnADay.withAHistory(
+        HISTORY.withAHistory(
             AVSEC,
             Language.ENG,
             READING,
