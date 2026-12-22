@@ -27,8 +27,7 @@ public class DivergenceSteps {
   private final Citations citations;
   private @Nullable Divergence divergence;
 
-  @SuppressWarnings("ClassEscapesDefinedScope")
-  public DivergenceSteps(
+  DivergenceSteps(
       TheAct the,
       TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy,
       TheVersions versions,

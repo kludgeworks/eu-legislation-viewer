@@ -41,6 +41,7 @@ path = [
   "viewer/src/test/resources/restdocs/**/*.snippet",
   ".github/rulesets/*.json",
   "**/META-INF/jmolecules-stereotypes.json",
+  "viewer/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The Project Contributors"
