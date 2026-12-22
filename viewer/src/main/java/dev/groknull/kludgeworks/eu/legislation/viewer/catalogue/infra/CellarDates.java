@@ -2,7 +2,9 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ADateCheckedAgainstTheText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Anchor;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Clause;
@@ -11,6 +13,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Provisio
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ADayTheMemberStatesApplyADirective;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ALaterActAmendedOrSetTheDate;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.EnactedDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -32,6 +38,9 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.plugin.core.PluginRegistry;
+import org.springframework.stereotype.Component;
+import org.springframework.util.function.SingletonSupplier;
 
 /**
  * Reads the dates of acts from the answer to {@code dates.rq}. These are Cellar's typed dates of
@@ -53,6 +62,7 @@ import org.slf4j.LoggerFactory;
  * into the types of the domain, and the rules of how it reads them are marked here: the domain does
  * not know Cellar's codes.
  */
+@Component
 final class CellarDates {
   private static final Logger LOG = LoggerFactory.getLogger(CellarDates.class);
 
@@ -61,11 +71,6 @@ final class CellarDates {
    * {EV|http://…/fd_335/EV}}.
    */
   private static final Pattern CODE = Pattern.compile("\\{([^|}]*)\\|[^}]*}");
-
-  private static final Pattern PLUS_DAYS = Pattern.compile("\\+(\\d+)");
-  private static final Pattern PLAIN_DAYS = Pattern.compile("\\d{1,3}");
-  private static final Pattern DIGITS = Pattern.compile("\\d+");
-  private static final Pattern ROMAN = Pattern.compile("[IVXLC]+");
 
   /**
    * The first year of a real date. Cellar writes a date that it does not know as 1001-01-01 or
@@ -85,12 +90,6 @@ final class CellarDates {
           .toFormatter(Locale.ROOT)
           .withResolverStyle(ResolverStyle.STRICT);
 
-  /** The code after a type of date, for a date for a part of the act: {@code MA/PART}. */
-  private static final String PART = "PART";
-
-  /** The code after a type of date, for a date of provisional application: {@code MA/PROV}. */
-  private static final String PROVISIONAL = "PROV";
-
   /** The end of the name of Cellar's property for a date of transposition of a directive. */
   private static final String TRANSPOSITION = "directive_date_transposition";
 
@@ -103,7 +102,31 @@ final class CellarDates {
           "APPLICATION", WhenAnActApplies.Transposition.APPLY,
           "ADOPTION", WhenAnActApplies.Transposition.ADOPT);
 
-  private CellarDates() {}
+  private final TheTypeOfADate typeOfADate;
+  private final APlaceholderIsNoDay placeholderIsNoDay;
+  private final WhatSetsADate whatSetsADate;
+  private final ALaterActAmendedOrSetTheDate laterAct;
+  private final ADayTheMemberStatesApplyADirective dayOfTheDirective;
+  private final PluginRegistry<ADateCheckedAgainstTheText, ADateCheckedAgainstTheText.Facts>
+      checkedAgainstTheText;
+  private final ACorrectedDateMovesItsAmendments correctedDate;
+
+  CellarDates(
+      TheTypeOfADate typeOfADate,
+      APlaceholderIsNoDay placeholderIsNoDay,
+      WhatSetsADate whatSetsADate,
+      ALaterActAmendedOrSetTheDate laterAct,
+      ADayTheMemberStatesApplyADirective dayOfTheDirective,
+      List<ADateCheckedAgainstTheText> checkedAgainstTheText,
+      ACorrectedDateMovesItsAmendments correctedDate) {
+    this.typeOfADate = typeOfADate;
+    this.placeholderIsNoDay = placeholderIsNoDay;
+    this.whatSetsADate = whatSetsADate;
+    this.laterAct = laterAct;
+    this.dayOfTheDirective = dayOfTheDirective;
+    this.checkedAgainstTheText = PluginRegistry.of(checkedAgainstTheText);
+    this.correctedDate = correctedDate;
+  }
 
   /**
    * Returns the dates of each act in the answer, by act, in date order.
@@ -113,10 +136,10 @@ final class CellarDates {
    *       warning for them.
    *   <li>It logs a warning for the dates that have a day that it cannot read ({@link #isADay}).
    *   <li>Of the dates of transposition, it keeps the dates of the directive ({@link
-   *       WhenAnActApplies#isADateOfTheDirective}).
+   *       ADayTheMemberStatesApplyADirective}).
    * </ul>
    */
-  static Map<ActIdentifier, List<ActDate>> byAct(ActIdentifier base, SparqlResult answer) {
+  Map<ActIdentifier, List<ActDate>> byAct(ActIdentifier base, SparqlResult answer) {
     var dates = new LinkedHashMap<ActIdentifier, List<ActDate>>();
     var unknown = new TreeSet<String>();
     var notDays = new TreeSet<String>();
@@ -162,7 +185,7 @@ final class CellarDates {
    * from which 2018/1862 applies. Only the comment on the date names them, so {@code
    * publications.rq} does not find them, and {@code publications-of.rq} gets their publications.
    */
-  static Set<ActIdentifier> settingActs(SparqlResult answer) {
+  Set<ActIdentifier> settingActs(SparqlResult answer) {
     var acts = new TreeSet<ActIdentifier>(Comparator.comparing(ActIdentifier::celex));
     for (var row : answer.rows()) {
       var text = CODE.matcher(row.find("comment").orElse("")).replaceAll("$1").strip();
@@ -190,7 +213,7 @@ final class CellarDates {
    * in the Official Journal, if known, consulting {@code enactedLookup} once per act only on a
    * mismatch and classifying each contradicted date from the act's parsed articles.
    */
-  static CheckedDates checkAgainstPublication(
+  CheckedDates checkAgainstPublication(
       Map<ActIdentifier, List<ActDate>> dates,
       Map<ActIdentifier, Publication> publications,
       EnactedDateLookup enactedLookup) {
@@ -203,7 +226,7 @@ final class CellarDates {
     return new CheckedDates(checked, corrections);
   }
 
-  private static void checkAct(
+  private void checkAct(
       ActIdentifier act,
       List<ActDate> actDates,
       Map<ActIdentifier, Publication> publications,
@@ -229,7 +252,8 @@ final class CellarDates {
     checked.put(act, list);
     var actCorrections = new LinkedHashMap<LocalDate, Optional<LocalDate>>();
     targetsByRaw.forEach((rawDay, resolvedDays) -> {
-      var target = WhenAnActApplies.dayOfTheAmendments(rawDay, resolvedDays);
+      var target =
+          correctedDate.answer(new ACorrectedDateMovesItsAmendments.Facts(rawDay, resolvedDays));
       if (resolvedDays.size() > 1) {
         LOG.info(
             "{}: raw date {} resolved to several days ({}); leaving matching amendments alone",
@@ -246,20 +270,27 @@ final class CellarDates {
     }
   }
 
-  private static ActDate resolveDate(
+  private ActDate resolveDate(
       ActIdentifier act,
       ActDate actDate,
       @Nullable LocalDate published,
       EnactedDateLookup enactedLookup) {
-    if (!WhenAnActApplies.contradictsPublication(actDate, published)) {
-      return actDate;
+    var facts =
+        new ADateCheckedAgainstTheText.Facts(
+            actDate,
+            published,
+            SingletonSupplier.<EnactedDate>of(() ->
+                EnactedDates.classifyArticles(
+                    enactedLookup.read(act),
+                    actDate.kind(),
+                    actDate.clause().provisions(),
+                    actDate.forPart())));
+    var rule = checkedAgainstTheText.getRequiredPluginFor(facts);
+    var resolved = rule.answer(facts);
+    if (rule instanceof ADateCheckedAgainstTheText.TheDateStays) {
+      return resolved;
     }
     int days = actDate.clause().days() == null ? 0 : actDate.clause().days();
-    var articles = enactedLookup.read(act);
-    var enacted =
-        EnactedDates.classifyArticles(
-            articles, actDate.kind(), actDate.clause().provisions(), actDate.forPart());
-    var resolved = WhenAnActApplies.resolveAgainstEnactedText(actDate, published, enacted);
     if (resolved.source() == ActDate.Source.NOT_CONFIRMED) {
       LOG.info(
           "{}: Cellar's date {} does not match publication date {} + {} day(s) ({}), and"
@@ -294,14 +325,14 @@ final class CellarDates {
   }
 
   /**
-   * Reads one date. It applies the rules in order: the type of the date ({@link #typeOfADate}), the
-   * day ({@link #day}) and the clause ({@link #clause}). For a type that it does not know, it
-   * returns none. {@code amending} are the acts that amend the act of the date.
+   * Reads one date. It applies the rules in order: the type of the date ({@link TheTypeOfADate}),
+   * the day ({@link APlaceholderIsNoDay}) and the clause ({@link #clause}). For a type that it does
+   * not know, it returns none. {@code amending} are the acts that amend the act of the date.
    */
-  static Optional<ActDate> date(
-      String value, String type, String comment, Set<ActIdentifier> amending) {
+  Optional<ActDate> date(String value, String type, String comment, Set<ActIdentifier> amending) {
     var text = CODE.matcher(comment).replaceAll("$1").strip();
-    return typeOfADate(type, text)
+    return typeOfADate
+        .answer(new TheTypeOfADate.Facts(type, text))
         .map(read ->
             new ActDate(
                 day(value),
@@ -327,65 +358,90 @@ final class CellarDates {
    * act applies provisionally from it (the authority table {@code fd_335}: "Partial application",
    * "Provisional application"). The comment can start with the second code: for example, the type
    * {@code MA/PART} and the comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type,
-   * it returns none.
-   *
-   * @param type Cellar's code for the type
-   * @param text Cellar's comment on the date, with the codes as text
+   * it gives none.
    */
   @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date")
-  static Optional<DateType> typeOfADate(String type, String text) {
-    var split = type.split("/", 2);
-    var kind =
-        switch (split[0]) {
-          case "EV" -> Kind.ENTRY_INTO_FORCE;
-          case "MA" -> Kind.APPLICATION;
-          case "PE" -> Kind.TAKING_EFFECT;
-          default -> null;
-        };
-    var suffix = split.length > 1 ? split[1] : "";
-    if (kind == null || !(suffix.isEmpty() || suffix.equals(PART) || suffix.equals(PROVISIONAL))) {
-      return Optional.empty();
-    }
-    var forPart = suffix.equals(PART) || startsWithCode(text, split[0], PART);
-    var provisional = suffix.equals(PROVISIONAL) || startsWithCode(text, split[0], PROVISIONAL);
-    return Optional.of(new DateType(kind, forPart, provisional));
-  }
+  static final class TheTypeOfADate implements Rule<TheTypeOfADate.Facts, Optional<DateType>> {
 
-  /**
-   * Whether Cellar's comment {@code text} starts with {@code code} after the type {@code type}: for
-   * example, {@code MA/PROV} or {@code /PROV}.
-   */
-  private static boolean startsWithCode(String text, String type, String code) {
-    return text.startsWith(type + "/" + code) || text.startsWith("/" + code);
+    /** The code after a type of date, for a date for a part of the act: {@code MA/PART}. */
+    private static final String PART = "PART";
+
+    /** The code after a type of date, for a date of provisional application: {@code MA/PROV}. */
+    private static final String PROVISIONAL = "PROV";
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param type Cellar's code for the type
+     * @param text Cellar's comment on the date, with the codes as text
+     */
+    record Facts(String type, String text) {}
+
+    @Override
+    public Optional<DateType> answer(Facts facts) {
+      var split = facts.type().split("/", 2);
+      var kind =
+          switch (split[0]) {
+            case "EV" -> Kind.ENTRY_INTO_FORCE;
+            case "MA" -> Kind.APPLICATION;
+            case "PE" -> Kind.TAKING_EFFECT;
+            default -> null;
+          };
+      var suffix = split.length > 1 ? split[1] : "";
+      if (kind == null
+          || !(suffix.isEmpty() || suffix.equals(PART) || suffix.equals(PROVISIONAL))) {
+        return Optional.empty();
+      }
+      var forPart = suffix.equals(PART) || startsWithCode(facts.text(), split[0], PART);
+      var provisional =
+          suffix.equals(PROVISIONAL) || startsWithCode(facts.text(), split[0], PROVISIONAL);
+      return Optional.of(new DateType(kind, forPart, provisional));
+    }
+
+    /**
+     * Whether Cellar's comment {@code text} starts with {@code code} after the type {@code type}:
+     * for example, {@code MA/PROV} or {@code /PROV}.
+     */
+    private static boolean startsWithCode(String text, String type, String code) {
+      return text.startsWith(type + "/" + code) || text.startsWith("/" + code);
+    }
   }
 
   /**
    * Reads one date of transposition. The first code of its comment tells what the Member States do
    * by the day: {@code APPLICATION}, they apply their measures from it, and {@code ADOPTION}, they
    * adopt them by it. Without one of these codes, Cellar does not tell. It returns the date if it
-   * is a date of the directive ({@link WhenAnActApplies#isADateOfTheDirective}), else none. The
-   * date is for the whole directive. {@code amending} are the acts that amend the directive ({@link
+   * is a date of the directive ({@link ADayTheMemberStatesApplyADirective}), else none. The date is
+   * for the whole directive. {@code amending} are the acts that amend the directive ({@link
    * #clause}).
    */
-  static Optional<ActDate> transposition(
-      String value, String comment, Set<ActIdentifier> amending) {
+  Optional<ActDate> transposition(String value, String comment, Set<ActIdentifier> amending) {
     var text = CODE.matcher(comment).replaceAll("$1").strip();
     var step =
         TRANSPOSITION_CODES.getOrDefault(
             text.split("\\s+", 2)[0], WhenAnActApplies.Transposition.NOT_TOLD);
-    if (!WhenAnActApplies.isADateOfTheDirective(step)) {
+    if (!dayOfTheDirective.answer(step)) {
       return Optional.empty();
     }
     return Optional.of(new ActDate(day(value), Kind.TRANSPOSITION, false, clause(text, amending)));
   }
 
+  /** Reads the day, or no day ({@link APlaceholderIsNoDay}). */
+  @Nullable LocalDate day(String value) {
+    return placeholderIsNoDay.answer(value).orElse(null);
+  }
+
   /**
-   * Reads the day, in one of the two forms in which Cellar writes it ({@link #DAY}). It returns
-   * none for a placeholder, and for a value that is not a day ({@link #isADay}).
+   * Reads the day, in one of the two forms in which Cellar writes it ({@link #DAY}). It gives none
+   * for a placeholder, and for a value that is not a day ({@link #isADay}).
    */
   @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-placeholder-is-no-day")
-  static @Nullable LocalDate day(String value) {
-    return read(value).filter(day -> day.getYear() >= FIRST_YEAR).orElse(null);
+  static final class APlaceholderIsNoDay implements Rule<String, Optional<LocalDate>> {
+
+    @Override
+    public Optional<LocalDate> answer(String value) {
+      return read(value).filter(day -> day.getYear() >= FIRST_YEAR);
+    }
   }
 
   /**
@@ -407,13 +463,13 @@ final class CellarDates {
   }
 
   /**
-   * Reads the clause in Cellar's comment ({@link #whatSetsADate}), and tells apart the later acts
-   * that it names ({@link WhenAnActApplies#aLaterActAmendedOrSetTheDate}). {@code amending} are the
-   * acts that amend the act of the date.
+   * Reads the clause in Cellar's comment ({@link WhatSetsADate}), and tells apart the later acts
+   * that it names ({@link ALaterActAmendedOrSetTheDate}). {@code amending} are the acts that amend
+   * the act of the date.
    */
-  private static Clause clause(String text, Set<ActIdentifier> amending) {
-    var read = whatSetsADate(text);
-    var later = WhenAnActApplies.aLaterActAmendedOrSetTheDate(read.named(), amending);
+  private Clause clause(String text, Set<ActIdentifier> amending) {
+    var read = whatSetsADate.answer(text);
+    var later = laterAct.answer(new ALaterActAmendedOrSetTheDate.Facts(read.named(), amending));
     return new Clause(
         read.from(), read.days(), read.provisions(), later.amendedBy(), later.setBy(), text);
   }
@@ -452,71 +508,89 @@ final class CellarDates {
    * adds a provision. It skips {@code V} and {@code VOIR}, which mean "see", and a repeat of the
    * type.
    *
-   * @param text Cellar's comment on the date, with the codes as text
+   * <p>The facts are Cellar's comment on the date, with the codes as text.
    */
   @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "what-sets-a-date")
-  static ReadClause whatSetsADate(String text) {
-    Anchor from = null;
-    Integer days = null;
-    var provisions = new ArrayList<Provision>();
-    var named = new ArrayList<ActIdentifier>();
-    Provision.Type last = null;
-    var tokens = text.isEmpty() ? new String[0] : text.split("\\s+");
-    for (var i = 0; i < tokens.length; i++) {
-      var token = tokens[i];
-      var next = i + 1 < tokens.length ? tokens[i + 1] : null;
-      switch (token) {
-        case "DATPUB", "DATNOT", "DATDOC" -> {
-          from =
-              switch (token) {
-                case "DATPUB" -> Anchor.PUBLICATION;
-                case "DATNOT" -> Anchor.NOTIFICATION;
-                default -> Anchor.DOCUMENT;
-              };
-          // The days are one token "+20", two tokens "+" and "20", or digits only up to 3 digits.
-          if (next != null) {
-            if (next.equals("+")
-                && i + 2 < tokens.length
-                && DIGITS.matcher(tokens[i + 2]).matches()) {
-              days = Integer.valueOf(tokens[i + 2]);
-              i += 2;
-            } else {
-              var plus = PLUS_DAYS.matcher(next);
-              if (plus.matches()) {
-                days = Integer.valueOf(plus.group(1));
-                i++;
-              } else if (PLAIN_DAYS.matcher(next).matches()) {
-                days = Integer.valueOf(next);
-                i++;
+  static final class WhatSetsADate implements Rule<String, ReadClause> {
+    private static final Pattern PLUS_DAYS = Pattern.compile("\\+(\\d+)");
+    private static final Pattern PLAIN_DAYS = Pattern.compile("\\d{1,3}");
+    private static final Pattern DIGITS = Pattern.compile("\\d+");
+    private static final Pattern ROMAN = Pattern.compile("[IVXLC]+");
+
+    @Override
+    public ReadClause answer(String text) {
+      Anchor from = null;
+      Integer days = null;
+      var provisions = new ArrayList<Provision>();
+      var named = new ArrayList<ActIdentifier>();
+      Provision.Type last = null;
+      var tokens = text.isEmpty() ? new String[0] : text.split("\\s+");
+      for (var i = 0; i < tokens.length; i++) {
+        var token = tokens[i];
+        var next = i + 1 < tokens.length ? tokens[i + 1] : null;
+        switch (token) {
+          case "DATPUB", "DATNOT", "DATDOC" -> {
+            from =
+                switch (token) {
+                  case "DATPUB" -> Anchor.PUBLICATION;
+                  case "DATNOT" -> Anchor.NOTIFICATION;
+                  default -> Anchor.DOCUMENT;
+                };
+            // The days are one token "+20", two tokens "+" and "20", or digits only up to 3 digits.
+            if (next != null) {
+              if (next.equals("+")
+                  && i + 2 < tokens.length
+                  && DIGITS.matcher(tokens[i + 2]).matches()) {
+                days = Integer.valueOf(tokens[i + 2]);
+                i += 2;
+              } else {
+                var plus = PLUS_DAYS.matcher(next);
+                if (plus.matches()) {
+                  days = Integer.valueOf(plus.group(1));
+                  i++;
+                } else if (PLAIN_DAYS.matcher(next).matches()) {
+                  days = Integer.valueOf(next);
+                  i++;
+                }
               }
             }
           }
-        }
-        case "ART", "ANN" -> {
-          last = token.equals("ART") ? Provision.Type.ARTICLE : Provision.Type.ANNEX;
-          if (next != null && isNumber(last, next)) {
-            provisions.add(new Provision(last, next));
-            i++;
-          } else {
-            provisions.add(new Provision(last, null));
+          case "ART", "ANN" -> {
+            last = token.equals("ART") ? Provision.Type.ARTICLE : Provision.Type.ANNEX;
+            if (next != null && isNumber(last, next)) {
+              provisions.add(new Provision(last, next));
+              i++;
+            } else {
+              provisions.add(new Provision(last, null));
+            }
           }
-        }
-        case "ET" -> {
-          if (next != null && ActIdentifier.isCelex(next) && next.matches("\\d{5}[A-Z].*")) {
-            named.add(new ActIdentifier(next));
-            i++;
-          } else if (next != null && last != null && isNumber(last, next)) {
-            provisions.add(new Provision(last, next));
-            i++;
+          case "ET" -> {
+            if (next != null && ActIdentifier.isCelex(next) && next.matches("\\d{5}[A-Z].*")) {
+              named.add(new ActIdentifier(next));
+              i++;
+            } else if (next != null && last != null && isNumber(last, next)) {
+              provisions.add(new Provision(last, next));
+              i++;
+            }
           }
-        }
-        default -> {
-          // Skip V and VOIR ("see"), a repeat of the type such as MA/PART or PE, and unknown
-          // codes. The clause keeps them in its text.
+          default -> {
+            // Skip V and VOIR ("see"), a repeat of the type such as MA/PART or PE, and unknown
+            // codes. The clause keeps them in its text.
+          }
         }
       }
+      return new ReadClause(from, days, provisions, named);
     }
-    return new ReadClause(from, days, provisions, named);
+
+    /**
+     * Returns whether a token is the number of a provision of {@code type}, for example 2 or
+     * 2.2(f). The number of an annex is also a Roman numeral, for example III. {@code V} alone is
+     * not a number. It means "see".
+     */
+    private static boolean isNumber(Provision.Type type, String token) {
+      return Character.isDigit(token.charAt(0))
+          || (type == Provision.Type.ANNEX && !token.equals("V") && ROMAN.matcher(token).matches());
+    }
   }
 
   /**
@@ -531,16 +605,6 @@ final class CellarDates {
       }
     }
     return acts;
-  }
-
-  /**
-   * Returns whether a token is the number of a provision of {@code type}, for example 2 or 2.2(f).
-   * The number of an annex is also a Roman numeral, for example III. {@code V} alone is not a
-   * number. It means "see".
-   */
-  private static boolean isNumber(Provision.Type type, String token) {
-    return Character.isDigit(token.charAt(0))
-        || (type == Provision.Type.ANNEX && !token.equals("V") && ROMAN.matcher(token).matches());
   }
 
   /**

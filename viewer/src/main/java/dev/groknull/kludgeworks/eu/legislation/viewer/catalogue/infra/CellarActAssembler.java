@@ -69,9 +69,14 @@ class CellarActAssembler {
 
   private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
+  private final CellarDates cellarDates;
+  private final CellarAmendments cellarAmendments;
   private final DateForAPart dateForAPart;
 
-  CellarActAssembler(DateForAPart dateForAPart) {
+  CellarActAssembler(
+      CellarDates cellarDates, CellarAmendments cellarAmendments, DateForAPart dateForAPart) {
+    this.cellarDates = cellarDates;
+    this.cellarAmendments = cellarAmendments;
     this.dateForAPart = dateForAPart;
   }
 
@@ -161,8 +166,8 @@ class CellarActAssembler {
               titles(titles),
               consolidations,
               formexByVersion(languages),
-              CellarDates.byAct(id, dates),
-              CellarAmendments.of(id, amendments),
+              cellarDates.byAct(id, dates),
+              cellarAmendments.of(id, amendments),
               publications(publications, setting),
               enacted));
     } catch (IllegalArgumentException | DateTimeException e) {
@@ -196,7 +201,7 @@ class CellarActAssembler {
       List<Amendment> rawAmendments,
       Map<ActIdentifier, Publication> publications,
       CellarDates.EnactedDateLookup enacted) {
-    var checked = CellarDates.checkAgainstPublication(rawDates, publications, enacted);
+    var checked = cellarDates.checkAgainstPublication(rawDates, publications, enacted);
     var dates = checked.dates();
     var amendments = reconcileAmendments(rawAmendments, checked.corrections());
     var row = work.rows().getFirst();

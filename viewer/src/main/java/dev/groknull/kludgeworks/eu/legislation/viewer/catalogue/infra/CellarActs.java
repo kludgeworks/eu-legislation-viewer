@@ -51,12 +51,17 @@ class CellarActs implements ActSource {
   private final Sparql sparql;
   private final CellarDates.EnactedDateLookup enactedDates;
   private final CellarActAssembler assembler;
+  private final CellarDates cellarDates;
 
   CellarActs(
-      Sparql sparql, CellarDates.EnactedDateLookup enactedDates, CellarActAssembler assembler) {
+      Sparql sparql,
+      CellarDates.EnactedDateLookup enactedDates,
+      CellarActAssembler assembler,
+      CellarDates cellarDates) {
     this.sparql = sparql;
     this.enactedDates = enactedDates;
     this.assembler = assembler;
+    this.cellarDates = cellarDates;
   }
 
   @Override
@@ -129,7 +134,7 @@ class CellarActs implements ActSource {
    * nothing if no act sets a day.
    */
   private CompletableFuture<SparqlResult> publicationsOfSettingActs(SparqlResult dates) {
-    var acts = CellarDates.settingActs(dates).stream().map(ActIdentifier::celex).toList();
+    var acts = cellarDates.settingActs(dates).stream().map(ActIdentifier::celex).toList();
     return acts.isEmpty()
         ? CompletableFuture.completedFuture(CellarActAssembler.NONE)
         : sparql.answer(
