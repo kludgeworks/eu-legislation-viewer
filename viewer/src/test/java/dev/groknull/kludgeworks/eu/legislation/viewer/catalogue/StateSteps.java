@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -83,13 +84,29 @@ public class StateSteps {
   }
 
   @Then("a clause of {act} sets one more day that Cellar does not give")
-  public void openDay(ActIdentifier act) {
-    assertThat(the.act().dates().datesOf(act))
-        .as(act.cited())
-        .anySatisfy(date -> {
-          assertThat(date.kind()).isNotEqualTo(ActDate.Kind.ENTRY_INTO_FORCE);
-          assertThat(date.date()).isNull();
-        });
+  public void oneMoreDay(ActIdentifier act) {
+    assertThat(dates.oneMoreDay(the.dated(act))).as(act.cited()).isTrue();
+  }
+
+  @Then("no clause of {act} sets one more day that Cellar does not give")
+  public void noMoreDay(ActIdentifier act) {
+    assertThat(dates.oneMoreDay(the.dated(act))).as(act.cited()).isFalse();
+  }
+
+  @Then("Cellar gives the entry into force of {act} on {days}")
+  public void entriesIntoForce(ActIdentifier act, List<LocalDate> days) {
+    assertThat(datesOfEntryIntoForce(act).map(ActDate::date))
+        .containsExactlyInAnyOrderElementsOf(days);
+  }
+
+  @Then("the entry into force of {act} is a placeholder")
+  public void entryIntoForcePlaceholder(ActIdentifier act) {
+    assertThat(datesOfEntryIntoForce(act)).as(act.cited()).anyMatch(date -> date.date() == null);
+  }
+
+  private Stream<ActDate> datesOfEntryIntoForce(ActIdentifier act) {
+    return the.act().dates().datesOf(act).stream()
+        .filter(date -> date.kind() == ActDate.Kind.ENTRY_INTO_FORCE);
   }
 
   @Then("Cellar lists no changed place for {act}")

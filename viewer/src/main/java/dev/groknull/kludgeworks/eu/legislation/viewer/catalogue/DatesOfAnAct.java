@@ -2,6 +2,12 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods.Period;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.DayOfProvisionalApplication;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.EarliestEntryIntoForce;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.FirstAndLastDay;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.OneMoreDay;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.OnlyAnActOnItsOwnEnds;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.ProvisionalInPart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.StateRule;
@@ -31,6 +37,12 @@ public class DatesOfAnAct {
   private final PluginRegistry<DateFromTheAct, DateFromTheAct.Facts> dateFromTheAct;
   private final PluginRegistry<StateRule, StateFacts> states;
   private final PluginRegistry<HowAnAmendingActStands, HowAnAmendingActStands.Facts> stands;
+  private final OnlyAnActOnItsOwnEnds onItsOwn;
+  private final OneMoreDay oneMoreDay;
+  private final EarliestEntryIntoForce entryIntoForce;
+  private final PluginRegistry<FirstAndLastDay, FirstAndLastDay.Facts> firstAndLast;
+  private final DayOfProvisionalApplication provisional;
+  private final ProvisionalInPart provisionalInPart;
 
   DatesOfAnAct(
       DateForAPart dateForAPart,
@@ -38,13 +50,25 @@ public class DatesOfAnAct {
       ADayTheActCanApplyFrom canApplyFrom,
       List<DateFromTheAct> dateFromTheAct,
       List<StateRule> states,
-      List<HowAnAmendingActStands> stands) {
+      List<HowAnAmendingActStands> stands,
+      OnlyAnActOnItsOwnEnds onItsOwn,
+      OneMoreDay oneMoreDay,
+      EarliestEntryIntoForce entryIntoForce,
+      List<FirstAndLastDay> firstAndLast,
+      DayOfProvisionalApplication provisional,
+      ProvisionalInPart provisionalInPart) {
     this.dateForAPart = dateForAPart;
     this.wholeAct = PluginRegistry.of(wholeAct);
     this.canApplyFrom = canApplyFrom;
     this.dateFromTheAct = PluginRegistry.of(dateFromTheAct);
     this.states = PluginRegistry.of(states);
     this.stands = PluginRegistry.of(stands);
+    this.onItsOwn = onItsOwn;
+    this.oneMoreDay = oneMoreDay;
+    this.entryIntoForce = entryIntoForce;
+    this.firstAndLast = PluginRegistry.of(firstAndLast);
+    this.provisional = provisional;
+    this.provisionalInPart = provisionalInPart;
   }
 
   /** Returns what the dates of {@code id} tell. {@code of} has the dates: it is the act itself. */
@@ -82,7 +106,7 @@ public class DatesOfAnAct {
    * for which Cellar gives {@code placeDays}.
    */
   public Periods<LegalState> state(DatedAct act, Set<LocalDate> placeDays) {
-    return states(act, applying(act, placeDays).orElse(null), null, null, List.of(), false);
+    return states(act, applying(act, placeDays).orElse(null), null);
   }
 
   /**
@@ -90,13 +114,7 @@ public class DatesOfAnAct {
    * no longer in force.
    */
   public Periods<LegalState> state(DatedAct act, Act itself) {
-    return states(
-        act,
-        applying(act, Set.of()).orElse(null),
-        act.appliesFrom().from().orElse(null),
-        itself.endOfValidity(),
-        itself.repealedBy(),
-        true);
+    return states(act, applying(act, Set.of()).orElse(null), itself);
   }
 
   /**
@@ -155,18 +173,47 @@ public class DatesOfAnAct {
   }
 
   /**
-   * Asks each rule of the state on a day that gives a period, and puts the periods in sequence.
+   * Returns whether a clause of the act sets one more day that Cellar does not give ({@link
+   * OneMoreDay}).
+   */
+  public boolean oneMoreDay(DatedAct act) {
+    return oneMoreDay.answer(act.dates());
+  }
+
+  /**
+   * Asks the rules of the days of the act in sequence, and gives each answer to the next rule. Then
+   * it asks each rule of the state on a day that gives a period, and puts the periods in sequence.
    *
+   * @param itself the act on its own, or null for one change
    * @throws IllegalStateException if the rules do not give one state for each day
    */
   private Periods<LegalState> states(
-      DatedAct act,
-      @Nullable Applying applying,
-      @Nullable ActDate inFull,
-      @Nullable LocalDate endOfValidity,
-      List<ActIdentifier> repealedBy,
-      boolean itself) {
-    var facts = act.stateFacts(applying, inFull, endOfValidity, repealedBy, itself);
+      DatedAct act, @Nullable Applying applying, @Nullable Act itself) {
+    var own = onItsOwn.answer(new OnlyAnActOnItsOwnEnds.Facts(itself, act.appliesFrom()));
+    var more = oneMoreDay(act);
+    var entry = entryIntoForce.answer(act.dates()).orElse(null);
+    var daysFacts = new FirstAndLastDay.Facts(act.dates(), applying, own.inFull(), more);
+    var can = firstAndLast.getRequiredPluginFor(daysFacts).answer(daysFacts);
+    var provisionalFrom =
+        provisional
+            .answer(
+                new DayOfProvisionalApplication.Facts(
+                    act.dates(), act.forTheWholeAct(), applying, own.itself()))
+            .orElse(null);
+    var inPart =
+        provisionalInPart
+            .answer(new ProvisionalInPart.Facts(act.dates(), applying, own.itself()))
+            .orElse(null);
+    var days =
+        new TheStateOnADay.Days(
+            entry,
+            own.endOfValidity(),
+            can.first(),
+            can.last(),
+            can.part(),
+            provisionalFrom == null ? null : provisionalFrom.date(),
+            inPart);
+    var facts = new StateFacts(days, applying, own.inFull(), provisionalFrom, own.repealedBy());
     var periods =
         states.getPluginsFor(facts).stream()
             .map(rule -> rule.answer(facts))

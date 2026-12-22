@@ -276,3 +276,150 @@ Feature: The state on a day
       When the reader asks for the state of 2015/1366 on 1 September 2015
       Then 1 of its changes apply, 0 do not apply yet and 0 have a state that is not known
       And as a whole it applies
+
+  # The decisions of the viewer
+
+  Rule: only-an-act-on-its-own-ends · Only an act on its own has an end and a day for the whole act
+    Only an act on its own has an end of validity, the acts that repealed it, and a day for the
+    whole act. One change that an amending act makes has none of them.
+
+    Example: A change after the end of validity of the act
+      Given the act 185/2010 as Cellar has it
+      Then on 15 November 2015, 185/2010 is no longer in force
+      And on 15 November 2015, a change of 2015/187 for which Cellar gives no day applies
+
+    Example: A change of an amending act that has a day for the whole act
+      Given the act 2018/1862 as Cellar has it
+      Then 2022/1190 has a date for a part on 1 August 2022
+      And 2022/1190 applies from 15 October 2026
+      And on 1 August 2022, a change of 2022/1190 for which Cellar gives no day has a state that is not known
+
+  # Cellar has a placeholder for a day that a clause sets by an event, or leaves to a later act.
+  Rule: one-more-day · A date with no day is one more day
+    A date of the act that has no day is one more day from which a part of the act can apply.
+    Cellar does not give that day. An entry into force with no day is not such a day.
+
+    Example: A date of application with no day
+      Given the act 767/2008 as Cellar has it
+      Then the date of application of 2021/1134 is a placeholder
+      And a clause of 2021/1134 sets one more day that Cellar does not give
+
+    Example: An entry into force with no day
+      Given the act 22026A00184 as Cellar has it
+      Then the entry into force of 22026A00184 is a placeholder
+      But no clause of 22026A00184 sets one more day that Cellar does not give
+
+  Rule: the-earliest-entry-into-force · The entry into force is the earliest that has a day
+    The entry into force of an act is the earliest of its dates of entry into force that has a
+    day. If none of them has a day, Cellar does not give the entry into force.
+
+    Example: An act with two dates of entry into force
+      Given the act 767/2008 as Cellar has it
+      Then Cellar gives the entry into force of 610/2013 on 19 July 2013 and 18 October 2013
+      And on 18 July 2013, a change of 610/2013 for which Cellar gives no day is not yet in force
+      And on 19 July 2013, a change of 610/2013 for which Cellar gives no day has a state that is not known
+
+    Example: An entry into force with no day
+      Given the act 22026A00184 as Cellar has it
+      Then the entry into force of 22026A00184 is a placeholder
+      And on 1 June 2026, 22026A00184 applies provisionally
+
+  Rule: the-first-and-the-last-day · The first and the last day from which it can apply
+    An act on its own can have a day for the whole act. Then that day is the first and the last day
+    from which it can apply. A part applies from its first date for a part before that day. In other
+    cases, the first case that applies gives the days:
+    1. It applies from one day. That day is the first and the last day, also if a clause sets one
+       more day that Cellar does not give.
+    2. It applies from more than one day. The first of them is the first day. The last of them is
+       the last day, if no clause sets one more day that Cellar does not give.
+    3. It has no first and no last day.
+
+    Example: An act on its own with a day for the whole act
+      Given the act 2018/1862 as Cellar has it
+      Then 2018/1862 applies from 7 March 2023
+      And 2018/1862 has a date for a part on 27 December 2018
+      And on 27 December 2018, 2018/1862 applies in part
+      And on 7 March 2023, 2018/1862 applies
+
+    Example: An act on its own with no day for the whole act
+      Given the act 767/2008 as Cellar has it
+      Then the date of application of 767/2008 is a placeholder
+      And on 1 January 2012, 767/2008 has a state that is not known
+
+    Example: Case 1: one day, and a clause sets one more day
+      Given the act 767/2008 as Cellar has it
+      Then a clause of 2021/1134 sets one more day that Cellar does not give
+      And Cellar gives 2 August 2021 for the change of 2021/1134 at article 45
+      And on 2 August 2021, the change of 2021/1134 at article 45 applies
+
+    Example: Case 2: more than one day
+      Given the act Directive 2013/36 as Cellar has it
+      Then on 1 January 2020, the change of Directive 2019/878 at article 10 is in force and does not apply yet
+      And on 1 January 2022, the change of Directive 2019/878 at article 10 applies
+
+    Example: Case 2: more than one day, and a clause sets one more day
+      Given the act 767/2008 as Cellar has it
+      Then 2021/1134 applies from more than one day: 2 August 2021, 3 August 2022 and 3 August 2023
+      And a clause of 2021/1134 sets one more day that Cellar does not give
+      And on 1 January 2024, the change of 2021/1134 at article 29 has a state that is not known
+
+    Example: Case 3: a directive that is only in force from its entry into force
+      Given the act Directive 1976/207 as Cellar has it
+      Then on 1 January 2003, a change of Directive 2002/73 for which Cellar gives no day has a state that is not known
+
+    Example: Case 3: an act that Cellar has no dates of
+      Given the act 881/2004 as Cellar has it
+      Then Cellar has no dates of 1335/2008
+      And on 1 January 2009, a change of 1335/2008 for which Cellar gives no day has a state that is not known
+
+  Rule: the-day-of-provisional-application · The day from which it applies provisionally
+    An act on its own applies provisionally from the first of its dates of provisional application
+    for the whole act. A date of provisional application for a part does not give that day.
+
+    A change applies provisionally from the day that Cellar gives for it, if a date of provisional
+    application of the act is on that day. That date can be for the whole act or for a part.
+
+    Example: An act on its own with a date of provisional application for the whole act
+      Given the act 22026A00184 as Cellar has it
+      Then 22026A00184 applies provisionally from 1 May 2026
+      And on 1 May 2026, 22026A00184 applies provisionally
+
+    Example: An act on its own with a date of provisional application for a part only
+      Given the act 22002A1230(01) as Cellar has it
+      Then a part of 22002A1230(01) applies provisionally from 1 February 2003
+      And on 1 March 2003, 22002A1230(01) is not yet in force
+
+    Example: A change, from a date for the whole act
+      Given the act 22002A1230(01) as Cellar has it
+      Then 22005A0210(01) applies provisionally from 16 December 2004
+      And Cellar gives 16 December 2004 for the change of 22005A0210(01) at annex III article 17 paragraph 4
+      And on 16 December 2004, the change of 22005A0210(01) at annex III article 17 paragraph 4 applies provisionally
+
+    Example: A change, from a date for a part
+      Given the act 21999A1204(02) as Cellar has it
+      Then a part of 22015A0508(01) applies provisionally from 1 July 2013
+      And Cellar gives 1 July 2013 for the change of 22015A0508(01) at protocol 1 annex IV
+      And on 1 July 2013, the change of 22015A0508(01) at protocol 1 annex IV applies provisionally
+
+    Example: A change on a day that is not a date of provisional application
+      Given the act 22002A1230(01) as Cellar has it
+      Then Cellar gives 1 November 2005 for the change of 22005A0210(01) at annex VII part A
+      And on 1 June 2004, the change of 22005A0210(01) at annex VII part A is not yet in force
+
+  Rule: provisional-in-part · The data does not tell if a change applies provisionally
+    Cellar can give no one day for a change of an act that has a date of provisional application.
+    Then the data does not tell if the change applies provisionally. The first date of provisional
+    application of the act is the first day from which the act applies provisionally.
+
+    Example: A change with no day, of an act with dates of provisional application
+      Given the act 22014A0611(01) as Cellar has it
+      Then 22014A0611(01) applies provisionally from 12 April 2014
+      And a part of 22014A0611(01) applies provisionally from 1 August 2014
+      And on 11 April 2014, a change of 22014A0611(01) for which Cellar gives no day is not yet in force
+      And on 12 April 2014, a change of 22014A0611(01) for which Cellar gives no day has a state that is not known
+
+    Example: A change with one day, of an act with dates of provisional application
+      Given the act 22002A1230(01) as Cellar has it
+      Then 22005A0210(01) applies provisionally from 1 May 2004
+      And Cellar gives 1 November 2005 for the change of 22005A0210(01) at annex VII part A
+      And on 1 June 2004, the change of 22005A0210(01) at annex VII part A is not yet in force
