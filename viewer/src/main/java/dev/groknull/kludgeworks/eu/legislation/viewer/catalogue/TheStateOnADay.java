@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
-import dev.groknull.kludgeworks.eu.legislation.rules.RulePoint;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods.Period;
 import java.time.LocalDate;
 import java.util.List;
@@ -241,7 +240,6 @@ public final class TheStateOnADay {
   /**
    * A rule of the state on a day: it gives the days of one state. It is a step of {@link #STATES}.
    */
-  @RulePoint
   interface StateRule {
 
     /**
@@ -278,7 +276,7 @@ public final class TheStateOnADay {
    */
   static final class NotYetInForce implements StateRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-yet-in-force")
+    @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-yet-in-force")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
       var start =
@@ -303,7 +301,7 @@ public final class TheStateOnADay {
    */
   static final class AppliesProvisionallyRule implements StateRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-provisionally")
+    @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-provisionally")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
       return days.provisional() == null
@@ -324,7 +322,7 @@ public final class TheStateOnADay {
    */
   static final class NoLongerInForceRule implements StateRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "no-longer-in-force")
+    @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, name = "no-longer-in-force")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
       var end = days.endOfValidity();
@@ -345,7 +343,7 @@ public final class TheStateOnADay {
    */
   static final class AppliesRule implements StateRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies")
+    @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
       return days.inForce()
@@ -363,7 +361,7 @@ public final class TheStateOnADay {
    */
   static final class DoesNotApplyYet implements StateRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "does-not-apply-yet")
+    @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, name = "does-not-apply-yet")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
       return days.inForce()
@@ -385,7 +383,7 @@ public final class TheStateOnADay {
    */
   static final class AppliesInPart implements StateRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-in-part")
+    @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-in-part")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
       return days.inForce()
@@ -424,7 +422,7 @@ public final class TheStateOnADay {
    */
   static final class NotKnownRule implements StateRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-known")
+    @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-known")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
       var inForce =
@@ -480,7 +478,7 @@ public final class TheStateOnADay {
    * @param whole the states of the amending act as a whole, as its dates tell them
    * @return how the act stands, with the days on which it stands so
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "the-state-of-an-amending-act")
+  @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, name = "the-state-of-an-amending-act")
   public static Periods<Stands> howAnAmendingActStands(
       List<Periods<LegalState>> changes, Periods<LegalState> whole) {
     var timelines = changes.isEmpty() ? List.of(whole) : changes;

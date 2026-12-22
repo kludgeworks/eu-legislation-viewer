@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
@@ -33,7 +33,7 @@ public final class Neighbours {
    * @return the tag of the act that last changed the neighbour, or empty if it is as in the
    *     original act
    */
-  @BusinessRule(group = RuleGroup.NEIGHBOURS, name = "last-change-of-a-neighbour")
+  @Kludgement(group = RuleGroup.NEIGHBOURS, name = "last-change-of-a-neighbour")
   public static Optional<Tag> lastChangeOfANeighbour(
       List<Tag> tags, Map<ActIdentifier, LocalDate> firstIncluded) {
     @Nullable Tag last = null;

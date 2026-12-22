@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import java.util.Comparator;
 import java.util.List;
@@ -52,7 +52,7 @@ public final class Search {
    * @return its number as written. Empty for an act that is not a regulation, a directive or a
    *     decision of sector 3.
    */
-  @BusinessRule(group = RuleGroup.SEARCH, name = "the-number-as-written")
+  @Kludgement(group = RuleGroup.SEARCH, name = "the-number-as-written")
   public static Optional<WrittenNumber> theNumberAsWritten(ActIdentifier act, String title) {
     return act.numbered()
         .filter(numbered -> "RLD".indexOf(numbered.type()) >= 0)
@@ -84,7 +84,7 @@ public final class Search {
    * @param candidates the acts whose year and number are the two numbers of the citation
    * @return the acts that the citation names. The search goes to the first act if there is one.
    */
-  @BusinessRule(group = RuleGroup.SEARCH, name = "a-citation-goes-to-one-act")
+  @Kludgement(group = RuleGroup.SEARCH, name = "a-citation-goes-to-one-act")
   public static List<ActIdentifier> aCitationGoesToOneAct(
       Citation citation, List<Citation.Candidate> candidates) {
     return candidates.stream()
@@ -123,7 +123,7 @@ public final class Search {
    * @param typed the number, as the reader typed it
    * @return the year that the number can be. Empty if it can be no year.
    */
-  @BusinessRule(group = RuleGroup.SEARCH, name = "a-year-of-two-digits")
+  @Kludgement(group = RuleGroup.SEARCH, name = "a-year-of-two-digits")
   public static OptionalInt aYearOfTwoDigits(String typed) {
     return switch (typed.length()) {
       case 4 -> OptionalInt.of(Integer.parseInt(typed));

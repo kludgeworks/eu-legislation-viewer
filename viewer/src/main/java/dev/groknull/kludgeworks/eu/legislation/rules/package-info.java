@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 /**
  * The business rules, as the code marks them. A rule is a Gherkin feature in {@code
- * viewer/src/test/rules}, and the method that applies it has {@link BusinessRule}. An interface
- * with {@link RulePoint} holds the rules that apply at one place, in order.
+ * viewer/src/test/rules}, and the method that applies it has {@link Kludgement}. A {@link Rule}
+ * gives an answer from its facts.
  */
 @NullMarked
 package dev.groknull.kludgeworks.eu.legislation.rules;

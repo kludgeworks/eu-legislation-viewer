@@ -26,7 +26,7 @@ import java.lang.annotation.Target;
  *       domain gets only its own types.
  * </ul>
  *
- * <p>It is a jMolecules stereotype, {@code kludgeworks.BusinessRule}, which {@code
+ * <p>It is a jMolecules stereotype, {@code kludgeworks.Kludgement}, which {@code
  * META-INF/jmolecules-stereotypes.json} of this library declares. jMolecules' tooling, for example
  * its support in the IDE, reads the file and shows the methods that have the mark.
  *
@@ -37,7 +37,7 @@ import java.lang.annotation.Target;
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
-public @interface BusinessRule {
+public @interface Kludgement {
   /** The feature that has the rule. */
   RuleGroup group();
 

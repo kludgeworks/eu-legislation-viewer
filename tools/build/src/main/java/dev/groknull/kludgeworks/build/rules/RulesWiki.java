@@ -54,7 +54,7 @@ import org.jspecify.annotations.Nullable;
  * the issue's number, such as {@code @ISS-270}, the page links to the issue: Notion opens a page by
  * its prefixed unique id at {@code https://www.notion.so/ISS-270}.
  *
- * <p>Under each rule, a page names the methods that apply it ({@code @BusinessRule}, saved beside
+ * <p>Under each rule, a page names the methods that apply it ({@code @Kludgement}, saved beside
  * each run in {@value RulesApplied#FILE}), each linked to its source on GitHub at the commit, or on
  * main. A rule whose examples are all known bugs has no such method yet.
  *

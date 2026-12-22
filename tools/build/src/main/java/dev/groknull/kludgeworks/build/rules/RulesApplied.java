@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Ties the business rules to the methods that apply them. A method of the viewer that applies a
- * rule has {@code @BusinessRule(group = ..., name = ...)}. The group is the rule's feature, and the
+ * rule has {@code @Kludgement(group = ..., name = ...)}. The group is the rule's feature, and the
  * name starts the rule's title ({@code Rule: tags-else-cellar · ...}).
  *
  * <p>This class finds those marks on the classpath, checks them against the rules of the features
@@ -46,7 +46,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class RulesApplied {
   /** The mark on a method that applies a rule. */
-  static final String MARK = "dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule";
+  static final String MARK = "dev.groknull.kludgeworks.eu.legislation.rules.Kludgement";
 
   /** The JSON file, next to a run's messages, that gives the methods that apply each rule. */
   public static final String FILE = "rules-applied.json";
@@ -115,6 +115,10 @@ public final class RulesApplied {
       try {
         var type = Class.forName(name, false, loader);
         for (var method : type.getDeclaredMethods()) {
+          // A bridge method of a generic rule point has a copy of the mark. It is not a rule.
+          if (method.isBridge()) {
+            continue;
+          }
           mark(method, name, applied);
         }
       } catch (ClassNotFoundException | LinkageError e) {
@@ -147,7 +151,7 @@ public final class RulesApplied {
               text.id()
                   + " ("
                   + text.feature()
-                  + ") has no method that applies it: put @BusinessRule(group = RuleGroup."
+                  + ") has no method that applies it: put @Kludgement(group = RuleGroup."
                   + text.group()
                   + ", name = \""
                   + text.id()
@@ -168,7 +172,7 @@ public final class RulesApplied {
     for (var each : marked.entrySet()) {
       if (!rules.containsKey(each.getKey())) {
         errors.add(
-            "@BusinessRule names "
+            "@Kludgement names "
                 + each.getKey()
                 + " on "
                 + String.join(", ", each.getValue().stream().map(Applied::method).toList())

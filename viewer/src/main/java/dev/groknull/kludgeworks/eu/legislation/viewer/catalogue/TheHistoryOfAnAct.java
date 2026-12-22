@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -47,7 +47,7 @@ public final class TheHistoryOfAnAct {
    * @param language the language of the text
    * @return the amending acts, in no order
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-amending-acts-of-an-act")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-amending-acts-of-an-act")
   public static List<ActIdentifier> amendingActs(
       ActIdentifier act,
       List<Version> inTheLanguage,
@@ -71,7 +71,7 @@ public final class TheHistoryOfAnAct {
    *
    * @return the order of the amending acts of {@code act}: the oldest is first
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-order-of-the-amending-acts")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-order-of-the-amending-acts")
   public static Comparator<ActIdentifier> orderOfTheAmendingActs(Act act) {
     return Comparator.comparing(
             (ActIdentifier each) -> published(act, each).orElse(null),
@@ -100,7 +100,7 @@ public final class TheHistoryOfAnAct {
    * @param holders the occurrence of that text that holds the place of each change, where the text
    *     does not have the place ({@link Places#aPlaceTheTextDoesNotHave})
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-changes-of-an-amending-act")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-changes-of-an-amending-act")
   public static List<Amendment> changesOfAnAmendingAct(
       List<Amendment> amendments,
       ActIdentifier amending,
@@ -139,7 +139,7 @@ public final class TheHistoryOfAnAct {
    * @param publications how each act that Cellar names was published, with its titles
    * @param language the language of the text
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-corrigenda-of-an-act")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-corrigenda-of-an-act")
   public static List<ActIdentifier> corrigendaOfAnAct(
       ActIdentifier corrected,
       Collection<ActIdentifier> named,
@@ -164,7 +164,7 @@ public final class TheHistoryOfAnAct {
    * @param versions the versions of the act in the language, in date order
    * @param including the versions that include the amending act
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-first-text-of-an-amending-act")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-first-text-of-an-amending-act")
   public static Optional<ActOverTime.AmendmentStart> firstTextOfAnAmendingAct(
       List<Version> versions, Set<Version> including) {
     for (int i = 0; i < versions.size(); i++) {
@@ -186,7 +186,7 @@ public final class TheHistoryOfAnAct {
    *     Act#place}). Null if that text does not have it.
    * @param inTheTextBefore the same for the text before the first text
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-occurrences-of-a-change")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-occurrences-of-a-change")
   public static List<String> occurrencesOfAChange(
       @Nullable Found inTheFirstText, @Nullable Found inTheTextBefore) {
     var found = inTheFirstText != null ? inTheFirstText : inTheTextBefore;
@@ -199,7 +199,7 @@ public final class TheHistoryOfAnAct {
    *
    * @param first the acts that the first text of the amending act includes
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-other-acts-of-its-version")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-other-acts-of-its-version")
   public static List<ActIdentifier> otherActsOfItsVersion(
       ActIdentifier amending, List<ActIdentifier> first) {
     return first.stream().filter(each -> !each.corrigendum() && !each.equals(amending)).toList();
@@ -220,7 +220,7 @@ public final class TheHistoryOfAnAct {
    * @param included the acts that the text includes
    * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-a-provision")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-a-provision")
   public static ProvisionHistory historyOfAProvision(
       ActIdentifier act,
       Language language,
@@ -270,9 +270,7 @@ public final class TheHistoryOfAnAct {
    * @param included the acts that the text includes
    * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-a-deleted-provision")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-a-deleted-provision")
   public static ProvisionHistory historyOfADeletedProvision(
       ActIdentifier act,
       Language language,
@@ -336,7 +334,7 @@ public final class TheHistoryOfAnAct {
    * @param included the acts that the text includes
    * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-the-title")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-the-title")
   public static ProvisionHistory historyOfTheTitle(
       ActIdentifier act,
       Language language,
@@ -396,9 +394,7 @@ public final class TheHistoryOfAnAct {
    * @return the amending acts between the days, oldest first. Empty if one of the days is before
    *     the first version of the act.
    */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-amending-acts-between-two-days")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-amending-acts-between-two-days")
   public static Optional<List<ActIdentifier>> amendingActsBetweenTwoDays(
       @Nullable Collection<ActIdentifier> included,
       List<ActIdentifier> amendingActs,
@@ -421,7 +417,7 @@ public final class TheHistoryOfAnAct {
    *
    * @param amendingActs the amending acts of the act, oldest first, with when each applies
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-days-of-change")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-days-of-change")
   public static SortedMap<LocalDate, List<ActIdentifier>> daysOfChange(
       List<ActOverTime.Amending> amendingActs) {
     var days = new TreeMap<LocalDate, List<ActIdentifier>>();
@@ -510,7 +506,7 @@ public final class TheHistoryOfAnAct {
    * @return the eIds of the occurrences that the amendment is at, or empty if it does not count. An
    *     amendment that counts and that neither text has is at no occurrence.
    */
-  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "cellars-amendments-that-count")
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "cellars-amendments-that-count")
   public static Optional<List<String>> cellarsAmendmentsThatCount(
       Amendment amendment,
       boolean madeBetweenTheTexts,

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
-import dev.groknull.kludgeworks.eu.legislation.rules.RulePoint;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.WholeAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -104,7 +103,7 @@ public final class TheTextAndTheLawOnADay {
    * @return the versions of the day: one version, or the original text and a consolidation that
    *     start on the same day in different languages. Empty before the first version.
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "the-text-of-a-day-is-a-version")
   public static List<Version> theTextOfADayIsAVersion(
@@ -133,7 +132,7 @@ public final class TheTextAndTheLawOnADay {
    *     version before the answer has no built text, or if no version tags the place while some
    *     version includes the act.
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "the-version-date-of-a-change")
   static Optional<VersionDate> versionDateOfAChange(
@@ -202,7 +201,7 @@ public final class TheTextAndTheLawOnADay {
    * @return the date of the act that falls on the place date, if the place date counts. A date of
    *     application is taken before an entry into force on the same day.
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "a-place-date-the-act-can-apply-from")
   public static Optional<ActDate> aPlaceDateTheActCanApplyFrom(
@@ -224,7 +223,7 @@ public final class TheTextAndTheLawOnADay {
    * @param versionDate the version whose first day is the version date, or null if no version
    *     includes the act
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "the-text-agrees-with-the-law")
   public static boolean theTextAgreesWithTheLaw(
@@ -239,7 +238,6 @@ public final class TheTextAndTheLawOnADay {
    * A rule of how the text differs from the law at a place. It is a step of {@link
    * #PLACE_DIVERGENCE}.
    */
-  @RulePoint
   interface PlaceDivergenceRule {
 
     /**
@@ -283,7 +281,7 @@ public final class TheTextAndTheLawOnADay {
    */
   static final class PendingAmendment implements PlaceDivergenceRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "pending-amendment")
+    @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "pending-amendment")
     public Optional<Differs> at(@Nullable ActDate placeDate, @Nullable Version versionDate) {
       if (placeDate == null) {
         return Optional.empty();
@@ -304,7 +302,7 @@ public final class TheTextAndTheLawOnADay {
    */
   static final class ProspectiveAmendment implements PlaceDivergenceRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "prospective-amendment")
+    @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "prospective-amendment")
     public Optional<Differs> at(@Nullable ActDate placeDate, @Nullable Version versionDate) {
       if (placeDate == null || versionDate == null) {
         return Optional.empty();
@@ -329,7 +327,7 @@ public final class TheTextAndTheLawOnADay {
    * @return the period. Empty if the act has no version, if it applies in full from the first day
    *     of the period, or if Cellar does not give the day from which it applies in full.
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "deferred-application-of-the-act")
   public static Optional<Deferred> deferredApplicationOfTheAct(
@@ -357,9 +355,7 @@ public final class TheTextAndTheLawOnADay {
    * @param firstIncluding the first version that includes the act, or null if none does
    * @param everyTextBuilt whether the viewer built the text of each version
    */
-  @BusinessRule(
-      group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "an-act-compared-as-a-whole")
+  @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "an-act-compared-as-a-whole")
   public static Optional<Differs> anActComparedAsAWhole(
       boolean aProvisionGivesAnAnswer,
       WholeAct appliesFrom,
@@ -393,7 +389,7 @@ public final class TheTextAndTheLawOnADay {
    * @param everyTextBuilt whether the viewer built the text of each version
    * @param dates the dates of the act
    */
-  @BusinessRule(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "undated-pending-amendment")
+  @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "undated-pending-amendment")
   public static Optional<Differs> undatedPendingAmendment(
       boolean aProvisionGivesAnAnswer,
       WholeAct appliesFrom,
@@ -422,7 +418,7 @@ public final class TheTextAndTheLawOnADay {
    *
    * @return the acts, in the order of the Publications Office
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "the-acts-that-made-a-text-in-the-language")
   public static List<ActIdentifier> theActsThatMadeATextInTheLanguage(
@@ -444,7 +440,7 @@ public final class TheTextAndTheLawOnADay {
    * @param divergences each divergence of the act
    * @param day the day
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "where-the-text-of-a-day-is-not-the-law")
   public static NotTheLaw whereTheTextOfADayIsNotTheLaw(

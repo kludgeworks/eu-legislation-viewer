@@ -6,9 +6,8 @@ import com.github.difflib.algorithm.myers.MyersDiffWithLinearSpace;
 import com.github.difflib.patch.AbstractDelta;
 import com.github.difflib.text.DiffRowGenerator;
 import com.github.difflib.text.deltamerge.InlineDeltaMergeInfo;
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
-import dev.groknull.kludgeworks.eu.legislation.rules.RulePoint;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
@@ -87,7 +86,6 @@ final class WhatCountsAsADifference {
    * The rule point of how the comparison reads a block or a token. Each rule is a step of {@link
    * #READING}: it reads what the step before it gives.
    */
-  @RulePoint
   interface ReadingRule {
 
     /** Returns what {@code read} says, as this rule reads it. */
@@ -140,7 +138,7 @@ final class WhatCountsAsADifference {
    * @param opening the first paragraph of a provision of both texts, if any
    * @return the kind of the difference that the occurrence is, or empty if it is none
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
       name = "one-difference-for-each-occurrence")
   static Optional<Kind> oneDifferenceForEachOccurrence(
@@ -209,7 +207,7 @@ final class WhatCountsAsADifference {
    * @param occurrence an occurrence, compared
    * @return whether the occurrence shows whole, as one difference with the occurrences in it
    */
-  @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "same-acts-one-difference")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "same-acts-one-difference")
   static boolean sameActsOneDifference(ComparedOccurrence occurrence) {
     var difference = occurrence.difference();
     return difference != null
@@ -247,7 +245,7 @@ final class WhatCountsAsADifference {
    * @param laterHasOne whether the later text has one
    * @return the text without a preamble, if only the other text has one
    */
-  @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "preamble-of-one-text")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "preamble-of-one-text")
   static Optional<Side> preambleOfOneText(boolean earlierHasOne, boolean laterHasOne) {
     if (earlierHasOne == laterHasOne) {
       return Optional.empty();
@@ -275,7 +273,7 @@ final class WhatCountsAsADifference {
    * @param inTheLaterText whether the later text has the text
    * @return what the edits of the text show
    */
-  @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "what-the-edits-show")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "what-the-edits-show")
   static Shown whatTheEditsShow(boolean inTheEarlierText, boolean inTheLaterText) {
     if (!inTheEarlierText) {
       return Shown.ALL_INSERTED;
@@ -298,7 +296,7 @@ final class WhatCountsAsADifference {
    * @param after the tokens of the later block, as the comparison reads them
    * @return the runs of tokens that differ, in order
    */
-  @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "replaced-phrase")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "replaced-phrase")
   static List<AbstractDelta<String>> replacedPhrase(List<String> before, List<String> after) {
     return DiffRowGenerator.WHITESPACE_EQUALITIES_MERGER.apply(
         new InlineDeltaMergeInfo(
@@ -319,9 +317,7 @@ final class WhatCountsAsADifference {
    * @return the position of the later one that it stands before. The count of the later ones if it
    *     stands last.
    */
-  @BusinessRule(
-      group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-      name = "deleted-text-is-where-it-was")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "deleted-text-is-where-it-was")
   static int deletedTextStandsWhereItWas(List<Integer> laterOf, int at) {
     var place = 0;
     for (var i = 0; i < at; i++) {
@@ -342,7 +338,7 @@ final class WhatCountsAsADifference {
    * @param is the same for the later occurrence
    * @return whether the footnotes of the occurrence differ
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
       name = "footnotes-belong-to-their-occurrence")
   static boolean footnotesBelongToTheirOccurrence(List<String> was, List<String> is) {
@@ -356,7 +352,7 @@ final class WhatCountsAsADifference {
    * @param num what the num of an occurrence says
    * @return the num as the comparison reads it
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
       name = "full-stop-after-a-number-is-no-change")
   static String fullStopAfterANumberIsNoChange(String num) {
@@ -369,7 +365,7 @@ final class WhatCountsAsADifference {
    */
   static final class SpacesAreNoChange implements ReadingRule {
     @Override
-    @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "spaces-are-no-change")
+    @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "spaces-are-no-change")
     public String read(Read read) {
       return switch (read) {
         case Read.Block block -> SPACE.matcher(block.text()).replaceAll("");
@@ -394,7 +390,7 @@ final class WhatCountsAsADifference {
    */
   static final class FormOfApostrophesAndQuotes implements ReadingRule {
     @Override
-    @BusinessRule(
+    @Kludgement(
         group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
         name = "form-of-apostrophes-and-quotes")
     public String read(Read read) {
@@ -415,7 +411,7 @@ final class WhatCountsAsADifference {
    * @param element an element of a text
    * @return whether the element is a kept deletion, which the comparison does not read
    */
-  @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "kept-deletion-is-not-words")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "kept-deletion-is-not-words")
   static boolean keptDeletionIsNotWords(Element element) {
     return KEPT_DELETIONS.contains(element.name());
   }
@@ -427,7 +423,7 @@ final class WhatCountsAsADifference {
    * @param token a token of a block
    * @return whether the token is a word
    */
-  @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "what-a-word-is")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "what-a-word-is")
   static boolean whatAWordIs(String token) {
     return LETTER_OR_DIGIT.matcher(token).find();
   }
@@ -440,7 +436,7 @@ final class WhatCountsAsADifference {
    * @param wordsOfItsCaptionAndDescription how many words its caption and its description have
    * @return how many words the figure has
    */
-  @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "words-of-a-figure")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "words-of-a-figure")
   static int wordsOfAFigure(boolean hasImage, int wordsOfItsCaptionAndDescription) {
     return (hasImage ? 1 : 0) + wordsOfItsCaptionAndDescription;
   }
@@ -459,7 +455,7 @@ final class WhatCountsAsADifference {
    * @param math the formula
    * @return the one token that the formula is: the text of its MathML elements, joined
    */
-  @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "formula-is-one-piece")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "formula-is-one-piece")
   static String formulaIsOnePiece(Element math) {
     var out = new StringBuilder();
     text(math, out);
@@ -478,7 +474,7 @@ final class WhatCountsAsADifference {
    * @param image the image
    * @return the one token that the image is: {@code [image <src>]}
    */
-  @BusinessRule(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "image-is-one-piece")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "image-is-one-piece")
   static String imageIsOnePiece(Element image) {
     return "[image " + image.attribute("src") + "]";
   }
@@ -503,9 +499,7 @@ final class WhatCountsAsADifference {
    * @return {@link FigureComparison#BEFORE_AND_AFTER} or {@link FigureComparison#BY_PIECES} when
    *     both elements are figures, or {@link FigureComparison#NOT_FIGURES} otherwise
    */
-  @BusinessRule(
-      group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-      name = "image-shows-before-and-after")
+  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "image-shows-before-and-after")
   static FigureComparison imageShowsBeforeAndAfter(Element was, Element is) {
     if (!was.name().equals("figure") || !is.name().equals("figure")) {
       return FigureComparison.NOT_FIGURES;
@@ -524,7 +518,7 @@ final class WhatCountsAsADifference {
    * @return whether both elements have the same name, neither is a figure, and at least one holds a
    *     figure at any depth
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
       name = "block-with-a-figure-compares-by-its-pieces")
   static boolean blockWithAFigureComparesByItsPieces(Element was, Element is) {

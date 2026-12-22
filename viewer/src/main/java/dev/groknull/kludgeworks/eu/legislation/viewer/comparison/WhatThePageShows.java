@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -37,7 +37,7 @@ public final class WhatThePageShows {
    * @param holdsDifferences whether an occurrence in it is a difference
    * @return how the view places the occurrence
    */
-  @BusinessRule(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "each-occurrence-one-time")
+  @Kludgement(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "each-occurrence-one-time")
   public static Placed eachOccurrenceOneTime(boolean isADifference, boolean holdsDifferences) {
     if (isADifference) {
       return Placed.DIFFERENCE;
@@ -70,7 +70,7 @@ public final class WhatThePageShows {
    *     with no known act.
    * @return the act that made every difference, or empty
    */
-  @BusinessRule(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "act-that-made-each-difference")
+  @Kludgement(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "act-that-made-each-difference")
   public static Optional<ActIdentifier> actThatMadeEveryDifference(
       List<List<ActIdentifier>> madeBy) {
     var acts = new LinkedHashSet<ActIdentifier>();
@@ -91,7 +91,7 @@ public final class WhatThePageShows {
    *
    * @param shown the differences that the page shows
    */
-  @BusinessRule(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "legend-names-the-edits-shown")
+  @Kludgement(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "legend-names-the-edits-shown")
   public static Legend legendNamesTheEditsShown(List<Shown> shown) {
     var inserted = false;
     var deleted = false;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -107,7 +107,7 @@ public final class WhenAnActApplies {
    * @param day what the Member States do by the day
    * @return whether the day is a date of the directive
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.WHEN_AN_ACT_APPLIES,
       name = "a-day-the-member-states-apply-a-directive")
   public static boolean isADateOfTheDirective(Transposition day) {
@@ -125,9 +125,7 @@ public final class WhenAnActApplies {
    *     cellarDay}
    * @return the day from which the amendments apply
    */
-  @BusinessRule(
-      group = RuleGroup.WHEN_AN_ACT_APPLIES,
-      name = "a-corrected-date-moves-its-amendments")
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-corrected-date-moves-its-amendments")
   public static LocalDate dayOfTheAmendments(LocalDate cellarDay, Set<LocalDate> checkedDays) {
     return checkedDays.size() == 1 ? checkedDays.iterator().next() : cellarDay;
   }
@@ -141,7 +139,7 @@ public final class WhenAnActApplies {
    * @param named the later acts that Cellar's comment on the date names, in its order
    * @param amending the acts that amend the act of the date
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-later-act-amended-or-set-the-date")
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-later-act-amended-or-set-the-date")
   public static LaterActs aLaterActAmendedOrSetTheDate(
       List<ActIdentifier> named, Set<ActIdentifier> amending) {
     return new LaterActs(
@@ -157,7 +155,7 @@ public final class WhenAnActApplies {
    * @param dates the dates of the act
    * @return the dates that are for the whole act
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "date-for-a-part")
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "date-for-a-part")
   public static List<ActDate> dateForAPart(List<ActDate> dates) {
     return dates.stream().filter(date -> !date.forPart()).toList();
   }
@@ -186,7 +184,7 @@ public final class WhenAnActApplies {
    * @param forTheWholeAct the dates of the act that are for the whole act
    * @param directive whether the act is a directive
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "whole-act-applies-from")
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "whole-act-applies-from")
   public static WholeAct wholeActAppliesFrom(List<ActDate> forTheWholeAct, boolean directive) {
     for (var kinds : KINDS) {
       if (directive && kinds.contains(ActDate.Kind.ENTRY_INTO_FORCE)) {
@@ -220,7 +218,7 @@ public final class WhenAnActApplies {
    * @param whole from which day the whole act applies
    * @return the days that a provision of the act can apply from
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-day-the-act-can-apply-from")
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-day-the-act-can-apply-from")
   public static Set<LocalDate> aDayTheActCanApplyFrom(List<ActDate> dates, WholeAct whole) {
     var wholeDay = whole.from().map(ActDate::date);
     var provisional = dates.stream().anyMatch(ActDate::provisional);
@@ -263,7 +261,7 @@ public final class WhenAnActApplies {
    * @return when the act applies at the place. Empty if Cellar has no dates of the act, and the
    *     place does not have one day.
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "date-from-the-act")
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "date-from-the-act")
   public static Optional<Applying> dateFromTheAct(
       List<ActDate> dates, WholeAct whole, Set<LocalDate> canApplyFrom, Set<LocalDate> placeDays) {
     if (dates.isEmpty()) {
@@ -372,7 +370,7 @@ public final class WhenAnActApplies {
    * ActDate.Source#CELLAR}, naming another date or offset uses {@link ActDate.Source#TEXT}, and
    * anything unclassified keeps Cellar's date as {@link ActDate.Source#NOT_CONFIRMED}.
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-date-checked-against-the-text")
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-date-checked-against-the-text")
   public static ActDate resolveAgainstEnactedText(
       ActDate date, @Nullable LocalDate published, @Nullable EnactedDate enacted) {
     if (!contradictsPublication(date, published)) {

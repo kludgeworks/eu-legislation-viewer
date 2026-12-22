@@ -12,6 +12,7 @@ import java.lang.classfile.Opcode;
 import java.lang.classfile.instruction.InvokeDynamicInstruction;
 import java.lang.classfile.instruction.InvokeInstruction;
 import java.lang.constant.DirectMethodHandleDesc;
+import java.lang.reflect.AccessFlag;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -241,10 +242,13 @@ public final class RuleCalls {
         var each =
             new Method(name, method.methodName().stringValue(), method.methodType().stringValue());
         declared.put(each.signature(), each);
-        method
-            .findAttribute(Attributes.runtimeVisibleAnnotations())
-            .flatMap(attribute -> mark(attribute.annotations(), name, each.name()))
-            .ifPresent(found -> marked.put(each, found));
+        // A bridge method of a generic rule point has a copy of the mark. It is not a rule.
+        if (!method.flags().has(AccessFlag.BRIDGE)) {
+          method
+              .findAttribute(Attributes.runtimeVisibleAnnotations())
+              .flatMap(attribute -> mark(attribute.annotations(), name, each.name()))
+              .ifPresent(found -> marked.put(each, found));
+        }
         var calls = new ArrayList<Site>();
         method.code().ifPresent(code -> code.forEach(element -> site(element, calls)));
         sites.put(each, calls);

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
-import dev.groknull.kludgeworks.eu.legislation.rules.RulePoint;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
@@ -112,7 +111,7 @@ final class HowTwoTextsPair {
    * @param after the occurrences of the later text
    * @return the eIds of the occurrences of the earlier text that pair with a kept deletion
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "kept-deletion-pairs-first")
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "kept-deletion-pairs-first")
   static Set<String> keptDeletionPairsFirst(Occurrences before, Occurrences after) {
     var found = new HashSet<String>();
     for (var eId : after.tags().deletedOccurrences().keySet()) {
@@ -130,7 +129,6 @@ final class HowTwoTextsPair {
    * a step of {@link #SIBLINGS}. It gets the pairs of the steps before it, and gives only the pairs
    * that it adds.
    */
-  @RulePoint
   interface SiblingRule {
 
     /** Returns the pairs that this rule adds among {@code siblings} to the pairs {@code sofar}. */
@@ -163,7 +161,7 @@ final class HowTwoTextsPair {
    */
   static final class RenumberedOccurrence implements SiblingRule {
     @Override
-    @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "renumbered-occurrence")
+    @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "renumbered-occurrence")
     public List<Pair> pair(Siblings siblings, List<Pair> sofar) {
       var renumbered = siblings.newlyRenumbered();
       var candidates = new ArrayList<Integer>();
@@ -221,7 +219,7 @@ final class HowTwoTextsPair {
    */
   static final class SiblingsPairByPlace implements SiblingRule {
     @Override
-    @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "siblings-pair-by-place")
+    @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "siblings-pair-by-place")
     public List<Pair> pair(Siblings siblings, List<Pair> sofar) {
       var taken = new HashSet<String>();
       for (var pair : sofar) {
@@ -337,7 +335,7 @@ final class HowTwoTextsPair {
    *
    * @param moved the occurrences that can be one occurrence, moved
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence")
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence")
   static List<Pair> movedOccurrence(Moved moved) {
     return switch (moved) {
       case Moved.IntoOrOutOf(var earlier, var later) -> {
@@ -411,7 +409,7 @@ final class HowTwoTextsPair {
    * @return for each block of {@code to}, the position in {@code from} of the block that it pairs
    *     with, or -1 if it pairs with none
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "blocks-pair-with-what-they-were")
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "blocks-pair-with-what-they-were")
   static int[] blocksPairWithWhatTheyWere(List<ReadBlock> from, List<ReadBlock> to) {
     var sourceOf = new int[to.size()];
     Arrays.fill(sourceOf, -1);
@@ -448,7 +446,7 @@ final class HowTwoTextsPair {
    * @param to the element of the later text that it pairs with
    * @return whether the comparison reads the two piece by piece
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "table-row-by-row")
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "table-row-by-row")
   static boolean tableRowByRow(Element from, Element to) {
     return from.name().equals(to.name()) && PIECES.contains(to.name());
   }

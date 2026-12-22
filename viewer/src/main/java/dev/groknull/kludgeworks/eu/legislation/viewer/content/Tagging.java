@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -113,7 +113,7 @@ public record Tagging(
    *
    * @param text the element of a text, {@code legalText}
    */
-  @BusinessRule(group = RuleGroup.THE_TAGS_OF_A_TEXT, name = "tags-of-an-occurrence")
+  @Kludgement(group = RuleGroup.THE_TAGS_OF_A_TEXT, name = "tags-of-an-occurrence")
   public static Tagging of(Element text) {
     var reading = new Reading();
     reading.read(text, null, null, false, false);

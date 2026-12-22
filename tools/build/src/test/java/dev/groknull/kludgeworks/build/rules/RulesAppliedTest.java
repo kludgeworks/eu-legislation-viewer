@@ -53,9 +53,9 @@ class RulesAppliedTest {
     assertThat(RulesApplied.check(documents, scan))
         .containsExactly(
             "a-corrigendum-corrects (Who made a change) has no method that applies it: put"
-                + " @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name ="
+                + " @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name ="
                 + " \"a-corrigendum-corrects\") on the method that does",
-            "@BusinessRule names WHO_MADE_A_CHANGE/no-such-rule on Attribution.Step.of, but no"
+            "@Kludgement names WHO_MADE_A_CHANGE/no-such-rule on Attribution.Step.of, but no"
                 + " feature has that rule");
   }
 

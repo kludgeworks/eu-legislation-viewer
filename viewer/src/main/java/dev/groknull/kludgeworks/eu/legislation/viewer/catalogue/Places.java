@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import java.util.List;
@@ -53,7 +53,7 @@ public final class Places {
    * @param labels the English words of each code of the location, by the URI of its concept, as
    *     Cellar gives them. For example, "point" for {@code …/fd_370/PTA}.
    */
-  @BusinessRule(group = RuleGroup.PLACES, name = "a-page-names-a-place-as-eur-lex-does")
+  @Kludgement(group = RuleGroup.PLACES, name = "a-page-names-a-place-as-eur-lex-does")
   public static Place aPageNamesAPlaceAsEurLexDoes(String location, Map<String, String> labels) {
     var words =
         CODE.matcher(location)
@@ -87,7 +87,7 @@ public final class Places {
    *     asked only for an eId of {@code deletedByItsAct}.
    * @return the occurrences that the place is, or empty if it finds none
    */
-  @BusinessRule(group = RuleGroup.PLACES, name = "a-place-is-the-occurrences-it-names")
+  @Kludgement(group = RuleGroup.PLACES, name = "a-place-is-the-occurrences-it-names")
   public static Optional<Found> aPlaceIsTheOccurrencesItNames(
       Location location,
       Amendment.Role role,
@@ -119,7 +119,7 @@ public final class Places {
    * @param location the place, as Cellar codes it
    * @param text the occurrences of the text
    */
-  @BusinessRule(group = RuleGroup.PLACES, name = "a-place-the-text-does-not-have")
+  @Kludgement(group = RuleGroup.PLACES, name = "a-place-the-text-does-not-have")
   public static Optional<Found> aPlaceTheTextDoesNotHave(Location location, TextOccurrences text) {
     if (!(walk(location, text) instanceof Walk.Missing missing)) {
       return Optional.empty();
