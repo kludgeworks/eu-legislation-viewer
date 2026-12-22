@@ -6,7 +6,7 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The facts that the rules of the state on a day read ({@link TheStateOnADay#STATES}): the days
+ * The facts that the rules of the state on a day read ({@link TheStateOnADay.StateRule}): the days
  * that they compare a day with, and the facts that a state has.
  *
  * @param days the days that the rules compare a day with

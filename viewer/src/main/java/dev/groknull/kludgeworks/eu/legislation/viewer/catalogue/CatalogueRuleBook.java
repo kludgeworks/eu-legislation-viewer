@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import org.jmolecules.ddd.annotation.Service;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ComponentScan.Filter;
 import org.springframework.context.annotation.Configuration;
@@ -21,4 +22,19 @@ import org.springframework.context.annotation.FilterType;
       @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = Rule.class),
       @Filter(type = FilterType.ANNOTATION, classes = Service.class)
     })
-public class CatalogueRuleBook {}
+public class CatalogueRuleBook {
+
+  /**
+   * Returns the domain service {@code service} to static code that does not get it by injection
+   * yet. One context of this rule book, made the first time, gives it. TEMPORARY: unit CZ of the
+   * plan rule-points deletes it.
+   */
+  static <S> S seam(Class<S> service) {
+    return Seam.CONTEXT.getBean(service);
+  }
+
+  private static final class Seam {
+    static final AnnotationConfigApplicationContext CONTEXT =
+        new AnnotationConfigApplicationContext(CatalogueRuleBook.class);
+  }
+}

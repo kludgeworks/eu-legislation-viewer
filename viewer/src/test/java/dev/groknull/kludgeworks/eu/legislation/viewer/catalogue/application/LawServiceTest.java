@@ -3,7 +3,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
@@ -21,7 +23,7 @@ import org.junit.jupiter.api.Test;
 class LawServiceTest {
 
   private final FakeTexts texts = new FakeTexts();
-  private final LawService service = new LawService(texts);
+  private final LawService service = new LawService(texts, RuleBooks.catalogue(DatesOfAnAct.class));
 
   @Test
   void answersEmptyWhenNoVersionApplies() {

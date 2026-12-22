@@ -2,6 +2,8 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.WholeAct;
@@ -18,12 +20,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
+import org.springframework.core.annotation.Order;
 
 /**
  * The feature "The text and the law on a day": one function for each of its rules, in the order of
- * the feature. The rules of how the text differs from the law at a place are classes in {@link
- * #PLACE_DIVERGENCE}. A rule reads facts and gives one new fact. It does not call another rule:
- * {@link LawOverTime} applies the rules.
+ * the feature. The rules of how the text differs from the law at a place are classes of the rule
+ * point {@link PlaceDivergenceRule}. A rule reads facts and gives one new fact. It does not call
+ * another rule: {@link LawOverTime} and {@link TheLawOfAnAct} apply the rules.
  *
  * <p>For each place that an amending act changes, the rules compare two dates. The place date is
  * the day that Cellar gives for the place. The version date is the first day of the first version
@@ -235,42 +238,22 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * A rule of how the text differs from the law at a place. It is a step of {@link
-   * #PLACE_DIVERGENCE}.
+   * The rule point "how the text differs from the law at a place". The first rule that applies
+   * gives the answer. Not more than one rule applies to a place, and at some places no rule
+   * applies.
    */
-  interface PlaceDivergenceRule {
+  @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, form = RuleForm.FIRST_OR_NONE)
+  interface PlaceDivergenceRule extends Rule<PlaceDivergenceRule.Facts, Differs> {
 
     /**
-     * Returns how the text differs from the law at a place, if this rule applies.
+     * The facts that the rules of the point read.
      *
      * @param placeDate the place date, if it counts ({@link #aPlaceDateTheActCanApplyFrom}), else
      *     null
      * @param versionDate the version whose first day is the version date, or null if no version
      *     includes the act
      */
-    Optional<Differs> at(@Nullable ActDate placeDate, @Nullable Version versionDate);
-  }
-
-  /**
-   * The rules of how the text differs from the law at a place, in the order that they apply. The
-   * first rule that applies gives the answer. Not more than one rule applies to a place.
-   */
-  static final List<PlaceDivergenceRule> PLACE_DIVERGENCE =
-      List.of(new PendingAmendment(), new ProspectiveAmendment());
-
-  /**
-   * Returns how the text differs from the law at a place: the answer of the first rule of {@link
-   * #PLACE_DIVERGENCE} that applies. Empty if no rule applies.
-   */
-  static Optional<Differs> placeDivergence(
-      @Nullable ActDate placeDate, @Nullable Version versionDate) {
-    for (var rule : PLACE_DIVERGENCE) {
-      var differs = rule.at(placeDate, versionDate);
-      if (differs.isPresent()) {
-        return differs;
-      }
-    }
-    return Optional.empty();
+    record Facts(@Nullable ActDate placeDate, @Nullable Version versionDate) {}
   }
 
   /**
@@ -279,20 +262,27 @@ public final class TheTextAndTheLawOnADay {
    * includes is pending from its place date. This is also true for a provision that the act adds,
    * and that the version before the version date does not have.
    */
+  @Kludgement(name = "pending-amendment")
+  @Order(10)
   static final class PendingAmendment implements PlaceDivergenceRule {
     @Override
-    @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "pending-amendment")
-    public Optional<Differs> at(@Nullable ActDate placeDate, @Nullable Version versionDate) {
-      if (placeDate == null) {
-        return Optional.empty();
-      }
-      var from = day(placeDate);
-      if (versionDate == null) {
-        return Optional.of(new Differs(Kind.PENDING, placeDate, null, from, null));
-      }
-      return from.isBefore(versionDate.date())
-          ? Optional.of(new Differs(Kind.PENDING, placeDate, versionDate, from, versionDate.date()))
-          : Optional.empty();
+    public boolean supports(Facts facts) {
+      var placeDate = facts.placeDate();
+      var versionDate = facts.versionDate();
+      return placeDate != null
+          && (versionDate == null || day(placeDate).isBefore(versionDate.date()));
+    }
+
+    @Override
+    public Differs answer(Facts facts) {
+      var placeDate = Objects.requireNonNull(facts.placeDate());
+      var versionDate = facts.versionDate();
+      return new Differs(
+          Kind.PENDING,
+          placeDate,
+          versionDate,
+          day(placeDate),
+          versionDate == null ? null : versionDate.date());
     }
   }
 
@@ -300,18 +290,22 @@ public final class TheTextAndTheLawOnADay {
    * A place date after the version date makes a prospective amendment. The text and the law differ
    * from the version date to the day before the place date.
    */
+  @Kludgement(name = "prospective-amendment")
+  @Order(20)
   static final class ProspectiveAmendment implements PlaceDivergenceRule {
     @Override
-    @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "prospective-amendment")
-    public Optional<Differs> at(@Nullable ActDate placeDate, @Nullable Version versionDate) {
-      if (placeDate == null || versionDate == null) {
-        return Optional.empty();
-      }
-      var applies = day(placeDate);
-      return applies.isAfter(versionDate.date())
-          ? Optional.of(
-              new Differs(Kind.PROSPECTIVE, placeDate, versionDate, versionDate.date(), applies))
-          : Optional.empty();
+    public boolean supports(Facts facts) {
+      var placeDate = facts.placeDate();
+      var versionDate = facts.versionDate();
+      return placeDate != null && versionDate != null && day(placeDate).isAfter(versionDate.date());
+    }
+
+    @Override
+    public Differs answer(Facts facts) {
+      var placeDate = Objects.requireNonNull(facts.placeDate());
+      var versionDate = Objects.requireNonNull(facts.versionDate());
+      return new Differs(
+          Kind.PROSPECTIVE, placeDate, versionDate, versionDate.date(), day(placeDate));
     }
   }
 
