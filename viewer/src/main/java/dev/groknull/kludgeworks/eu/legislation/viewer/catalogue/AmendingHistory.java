@@ -168,9 +168,11 @@ public record AmendingHistory(
                 place(change, texts.after()), place(change, texts.before())));
   }
 
-  /** Returns the place of {@code change} in {@code text} ({@link Act#place}), or null. */
+  /** Returns the place of {@code change} in {@code text} ({@link PlacesOfAText#place}), or null. */
   private static Location.@Nullable Found place(Amendment change, TextTags text) {
-    return Act.place(change, TextOccurrences.of(text.eIds()), text).orElse(null);
+    return CatalogueRuleBook.seam(PlacesOfAText.class)
+        .place(change, TextOccurrences.of(text.eIds()), text)
+        .orElse(null);
   }
 
   private static List<Part> parts(DatedAct dated, List<Change> changes, LocalDate day) {

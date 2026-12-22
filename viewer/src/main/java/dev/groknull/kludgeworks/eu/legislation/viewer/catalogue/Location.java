@@ -19,8 +19,8 @@ import org.jspecify.annotations.Nullable;
  *   <li>{@code AN I SCT I PTA (i)}.
  * </ul>
  *
- * <p>{@link #in} finds the location among the occurrences of a text, {@link TextOccurrences}.
- * {@link Place} names it in words, as EUR-Lex does.
+ * <p>{@link PlacesOfAText} finds the location among the occurrences of a text, {@link
+ * TextOccurrences}. {@link Place} names it in words, as EUR-Lex does.
  *
  * <p>A code finer than our occurrences, such as a sentence or an indent of a table, leaves the
  * location at the occurrence that it is in.
@@ -75,42 +75,24 @@ public record Location(String code) {
   }
 
   /**
-   * Returns the occurrences of a text that it is, among {@code eIds} in document order. Returns
-   * empty where a code finds no occurrence or several occurrences. A range of points, for example
-   * {@code PO 11.3.2-11.3.5}, is each occurrence from the first to the last.
+   * Returns the occurrences of a text that it is, among {@code eIds} in document order ({@link
+   * PlacesOfAText#in}).
    */
   public Optional<Found> in(List<String> eIds) {
     return in(TextOccurrences.of(eIds));
   }
 
-  /**
-   * Returns the occurrences of a text that it is, as {@link #in(List)} does ({@link
-   * Places#aPlaceIsTheOccurrencesItNames}). Use this to find many locations in one text: {@code
-   * occurrences} are made one time. It does not know the change or the kept deletions of the text:
-   * where the text keeps a deleted provision and has a live provision with the same number, use
-   * {@link Act#place}.
-   */
+  /** Returns the occurrences of a text that it is ({@link PlacesOfAText#in}). */
   public Optional<Found> in(TextOccurrences occurrences) {
-    return Places.aPlaceIsTheOccurrencesItNames(
-        this, Amendment.Role.OTHER, occurrences, Set.of(), eId -> false);
+    return CatalogueRuleBook.seam(PlacesOfAText.class).in(this, occurrences);
   }
 
   /**
-   * Returns the occurrences of a text that it is, as {@link #in} does. If the text does not have
-   * it, it returns the nearest occurrence that holds it, as within. For example, a point 4.1.3.4
-   * that an act inserts is in point 4.1.3 of a text from before the act. Returns empty if the text
-   * has no occurrence that holds it, or if a code finds several occurrences.
-   */
-  public Optional<Found> around(List<String> eIds) {
-    return around(TextOccurrences.of(eIds));
-  }
-
-  /**
-   * Returns the occurrences of a text that it is or that hold it, as {@link #around(List)} does
-   * ({@link Places#aPlaceTheTextDoesNotHave}).
+   * Returns the occurrences of a text that it is, or the nearest occurrence that holds it ({@link
+   * PlacesOfAText#around}).
    */
   public Optional<Found> around(TextOccurrences occurrences) {
-    return in(occurrences).or(() -> Places.aPlaceTheTextDoesNotHave(this, occurrences));
+    return CatalogueRuleBook.seam(PlacesOfAText.class).around(this, occurrences);
   }
 
   /**

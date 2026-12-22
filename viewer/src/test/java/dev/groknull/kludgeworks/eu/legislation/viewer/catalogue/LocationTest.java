@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +15,8 @@ import org.junit.jupiter.api.Test;
  * from the texts of their consolidations.
  */
 class LocationTest {
+  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
+
   static final List<String> EMIR =
       List.of(
           "tis_I",
@@ -102,10 +105,10 @@ class LocationTest {
   @Test
   void findsTheOccurrenceThatHoldsALetteredPointOrThePlaceItselfOrNone() {
     // The rule "a-place-the-text-does-not-have" (catalogue/places.feature) has the real examples.
-    assertThat(new Location("AN I SCT I PTA (j)").around(EMIR))
+    assertThat(around("AN I SCT I PTA (j)", EMIR))
         .hasValue(new Found(List.of("anx_I/level_1/pnt_I"), true));
-    assertThat(new Location("AR 89 PA 1 ALN 1").around(EMIR)).hasValue(exact("art_89/par_1/sub_1"));
-    assertThat(new Location("DU 1").around(EMIR)).isEmpty();
+    assertThat(around("AR 89 PA 1 ALN 1", EMIR)).hasValue(exact("art_89/par_1/sub_1"));
+    assertThat(around("DU 1", EMIR)).isEmpty();
   }
 
   @Test
@@ -119,11 +122,9 @@ class LocationTest {
 
   @Test
   void findsAPlaceAmongTheOccurrencesOfAText() {
-    assertThat(new Location("AN PO 8.1.2.3 PTA (c)").in(AVSEC))
-        .hasValue(exact("anx/pnt_8.1.2.3/pnt_c"));
-    assertThat(new Location("AR 1 PA 4 PO (c) PT (v)").in(EMIR))
-        .hasValue(exact("art_1/par_4/pnt_c/pnt_v"));
-    assertThat(new Location("AR 89 PA 5a").in(EMIR)).hasValue(exact("art_89/par_5a"));
+    assertThat(in("AN PO 8.1.2.3 PTA (c)", AVSEC)).hasValue(exact("anx/pnt_8.1.2.3/pnt_c"));
+    assertThat(in("AR 1 PA 4 PO (c) PT (v)", EMIR)).hasValue(exact("art_1/par_4/pnt_c/pnt_v"));
+    assertThat(in("AR 89 PA 5a", EMIR)).hasValue(exact("art_89/par_5a"));
   }
 
   /** The eIds are from 2018/1862, 692/2008 and 923/2012. */
@@ -199,14 +200,17 @@ class LocationTest {
   @Test
   void putsAParagraphOfAnArticleThatTheTextDoesNotHaveAtTheArticleWithItsNumberAlone() {
     // The rule "a-place-the-text-does-not-have" (catalogue/places.feature) has the real examples.
-    assertThat(new Location("AR 89a PA 2").around(EMIR))
-        .hasValue(new Found(List.of("art_89"), true));
+    assertThat(around("AR 89a PA 2", EMIR)).hasValue(new Found(List.of("art_89"), true));
     // No Article 90 is in the text, so Article 90a has no place.
-    assertThat(new Location("AR 90a").around(EMIR)).isEmpty();
+    assertThat(around("AR 90a", EMIR)).isEmpty();
   }
 
   private static Optional<Found> in(String code, List<String> eIds) {
-    return new Location(code).in(eIds);
+    return PLACES.in(new Location(code), TextOccurrences.of(eIds));
+  }
+
+  private static Optional<Found> around(String code, List<String> eIds) {
+    return PLACES.around(new Location(code), TextOccurrences.of(eIds));
   }
 
   private static Found exact(String eId) {

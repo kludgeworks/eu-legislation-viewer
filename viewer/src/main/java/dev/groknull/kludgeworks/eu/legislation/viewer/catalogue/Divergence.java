@@ -74,17 +74,18 @@ public record Divergence(
    * <ul>
    *   <li>A place that the text has is each of its occurrences.
    *   <li>A place that the text does not have is in the occurrence that holds it, {@link
-   *       Location#around}. For example, a point that a pending amendment inserts is in the point
-   *       above it.
+   *       PlacesOfAText#holder}. For example, a point that a pending amendment inserts is in the
+   *       point above it.
    *   <li>A place for which the text has no occurrence is left out.
    * </ul>
    */
   public List<Occurrence> in(List<String> eIds) {
     var found = new LinkedHashMap<String, Occurrence>();
     var text = TextOccurrences.of(eIds);
+    var where = CatalogueRuleBook.seam(PlacesOfAText.class);
     for (var place : places) {
-      var exact = place.location().in(text);
-      var occurrences = exact.or(() -> place.location().around(text));
+      var exact = where.in(place.location(), text);
+      var occurrences = exact.or(() -> where.holder(place.location(), text));
       for (var eId : occurrences.map(Location.Found::eIds).orElseGet(List::of)) {
         found.merge(eId, new Occurrence(eId, exact.isEmpty(), List.of(place)), Occurrence::with);
       }

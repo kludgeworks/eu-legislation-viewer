@@ -14,7 +14,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * </ul>
  *
  * <p>Its {@link Location} finds it among the occurrences of a text. The rule {@link
- * Places#aPageNamesAPlaceAsEurLexDoes} gives the name.
+ * Places.APageNamesAPlaceAsEurLexDoes} gives the name.
  *
  * @param words the name of the place
  */

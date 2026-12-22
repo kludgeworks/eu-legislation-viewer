@@ -15,17 +15,19 @@ import java.util.function.Function;
 
 /**
  * The steps of the rules of places: which occurrences of a text the place of a change is ({@link
- * Act#place}), or the occurrence that holds it ({@link Location#around}). A change is named by its
- * act and its place as the pages name it, and also by what it did there. Each change of the act at
- * that place must give the same answer. An expected occurrence is named as a page names it too, and
- * found in the text. A change can also be named by its act and its place in Cellar's codes, to say
- * how a page names it.
+ * PlacesOfAText#place}), or the occurrence that holds it ({@link PlacesOfAText#around}). A change
+ * is named by its act and its place as the pages name it, and also by what it did there. Each
+ * change of the act at that place must give the same answer. An expected occurrence is named as a
+ * page names it too, and found in the text. A change can also be named by its act and its place in
+ * Cellar's codes, to say how a page names it.
  */
 public class PlaceSteps {
   private final TheAct the;
+  private final PlacesOfAText places;
 
-  public PlaceSteps(TheAct the) {
+  public PlaceSteps(TheAct the, PlacesOfAText places) {
     this.the = the;
+    this.places = places;
   }
 
   @Then("in the text of {day}, the change of {act} at {place} is {place}")
@@ -95,10 +97,10 @@ public class PlaceSteps {
   @Then("in the text of {day}, {place} holds the change of {act} at {place}")
   public void heldBy(LocalDate day, Place holder, ActIdentifier act, Place place) {
     var text = text(day);
-    assertThat(each(act, place, location -> location.in(text)))
+    assertThat(each(act, place, location -> places.in(location, text)))
         .as("%s at %s is not in the text of %s", act.cited(), place.words(), day)
         .containsOnly(Optional.empty());
-    assertThat(each(act, place, location -> location.around(text)))
+    assertThat(each(act, place, location -> places.around(location, text)))
         .as("%s at %s in the text of %s", act.cited(), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId(text, holder)), true)));
   }
@@ -106,7 +108,7 @@ public class PlaceSteps {
   @Then("in the text of {day}, no occurrence holds the change of {act} at {place}")
   public void heldByNone(LocalDate day, ActIdentifier act, Place place) {
     var text = text(day);
-    assertThat(each(act, place, location -> location.around(text)))
+    assertThat(each(act, place, location -> places.around(location, text)))
         .as("%s at %s in the text of %s", act.cited(), place.words(), day)
         .containsOnly(Optional.empty());
   }
@@ -125,7 +127,7 @@ public class PlaceSteps {
 
   /**
    * Returns the place of each change of {@code act} at {@code place} in the text of {@code day}, by
-   * the rules of places, with the tags of the text ({@link Act#place}).
+   * the rules of places, with the tags of the text ({@link PlacesOfAText#place}).
    */
   private List<Optional<Found>> placesOf(LocalDate day, ActIdentifier act, Place place) {
     var tags = tags(day);
@@ -135,7 +137,7 @@ public class PlaceSteps {
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
     assertThat(changes).as("the changes of %s at %s", act.cited(), place.words()).isNotEmpty();
-    return changes.stream().map(each -> Act.place(each, text, tags)).toList();
+    return changes.stream().map(each -> places.place(each, text, tags)).toList();
   }
 
   /**
@@ -151,7 +153,7 @@ public class PlaceSteps {
             .filter(each -> each.place().words().equals(place.words()) && each.role() == role)
             .toList();
     assertThat(changes).as("the %s of %s at %s", role, act.cited(), place.words()).isNotEmpty();
-    return changes.stream().map(each -> Act.place(each, text, tags)).toList();
+    return changes.stream().map(each -> places.place(each, text, tags)).toList();
   }
 
   /** Returns what {@code find} answers for each change of {@code act} at {@code place}. */
@@ -166,8 +168,8 @@ public class PlaceSteps {
   }
 
   /** Returns the eId of the occurrence that {@code place} names in {@code text}. */
-  private static String eId(TextOccurrences text, Place place) {
-    var found = PlaceWords.location(place).in(text);
+  private String eId(TextOccurrences text, Place place) {
+    var found = places.in(PlaceWords.location(place), text);
     assertThat(found).as("%s in the text", place.words()).isPresent();
     assertThat(found.orElseThrow().eIds()).as("%s in the text", place.words()).hasSize(1);
     return found.orElseThrow().eIds().getFirst();

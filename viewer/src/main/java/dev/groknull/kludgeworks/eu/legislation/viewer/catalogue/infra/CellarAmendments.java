@@ -5,7 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Places;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Places.APageNamesAPlaceAsEurLexDoes;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.ArrayList;
@@ -25,12 +25,12 @@ import org.springframework.stereotype.Component;
 
 /**
  * Reads the amendments of an act from the answer to {@code amendments.rq}. For each amended
- * location it reads its place in words, as EUR-Lex names it ({@link
- * Places#aPageNamesAPlaceAsEurLexDoes}), the role, the days and the languages that the amendment is
- * limited to. The role is a code from the authority table {@code fd_375}. It keeps a role it does
- * not know as {@code OTHER} and logs a warning. Cellar writes a day in two forms ({@link
- * CellarDates.APlaceholderIsNoDay}). A placeholder for a day becomes no day. A value that is not a
- * day becomes no day, and it logs a warning.
+ * location it reads its place in words, as EUR-Lex names it ({@link APageNamesAPlaceAsEurLexDoes}),
+ * the role, the days and the languages that the amendment is limited to. The role is a code from
+ * the authority table {@code fd_375}. It keeps a role it does not know as {@code OTHER} and logs a
+ * warning. Cellar writes a day in two forms ({@link CellarDates.APlaceholderIsNoDay}). A
+ * placeholder for a day becomes no day. A value that is not a day becomes no day, and it logs a
+ * warning.
  */
 @Component
 final class CellarAmendments {
@@ -43,9 +43,12 @@ final class CellarAmendments {
   private static final Pattern CODE = Pattern.compile("\\{([^|}]*)\\|[^}]*}");
 
   private final CellarDates.APlaceholderIsNoDay placeholderIsNoDay;
+  private final APageNamesAPlaceAsEurLexDoes names;
 
-  CellarAmendments(CellarDates.APlaceholderIsNoDay placeholderIsNoDay) {
+  CellarAmendments(
+      CellarDates.APlaceholderIsNoDay placeholderIsNoDay, APageNamesAPlaceAsEurLexDoes names) {
     this.placeholderIsNoDay = placeholderIsNoDay;
+    this.names = names;
   }
 
   /**
@@ -74,8 +77,9 @@ final class CellarAmendments {
           new Amendment(
               new ActIdentifier(subject),
               Location.parse(row.get("location")),
-              Places.aPageNamesAPlaceAsEurLexDoes(
-                  row.get("location"), labels(row.find("labels").orElse(""))),
+              names.answer(
+                  new APageNamesAPlaceAsEurLexDoes.Facts(
+                      row.get("location"), labels(row.find("labels").orElse("")))),
               role.orElse(Role.OTHER),
               row.find("from").flatMap(placeholderIsNoDay::answer).orElse(null),
               row.find("until").flatMap(placeholderIsNoDay::answer).orElse(null),

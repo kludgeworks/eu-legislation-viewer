@@ -139,8 +139,8 @@ public record ActOverTime(
   /**
    * Returns the changes of {@code amending} in {@code language} ({@link
    * TheHistoryOfAnAct#changesOfAnAmendingAct}), from what {@code act} holds. It gives the rule the
-   * place of each change of {@code amending} in {@code latest} ({@link Act#place}), and the
-   * occurrence that holds the place ({@link Places#aPlaceTheTextDoesNotHave}).
+   * place of each change of {@code amending} in {@code latest} ({@link PlacesOfAText#place}), and
+   * the occurrence that holds the place ({@link PlacesOfAText#holder}).
    *
    * @param latest the tags of the latest text that is built ({@link
    *     TheHistoryOfAnAct#latestBuiltText}). Null if no text is built.
@@ -151,14 +151,17 @@ public record ActOverTime(
       return TheHistoryOfAnAct.changesOfAnAmendingAct(
           act.amendments(), amending, language, List.of(), Map.of(), Map.of());
     }
+    var where = CatalogueRuleBook.seam(PlacesOfAText.class);
     var occurrences = TextOccurrences.of(latest.eIds());
     var places = new HashMap<Amendment, Location.Found>();
     var holders = new HashMap<Amendment, Location.Found>();
     for (var amendment : act.amendments()) {
       if (amendment.act().equals(amending)) {
-        Act.place(amendment, occurrences, latest)
+        where
+            .place(amendment, occurrences, latest)
             .ifPresent(found -> places.putIfAbsent(amendment, found));
-        Places.aPlaceTheTextDoesNotHave(amendment.location(), occurrences)
+        where
+            .holder(amendment.location(), occurrences)
             .ifPresent(found -> holders.putIfAbsent(amendment, found));
       }
     }

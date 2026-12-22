@@ -98,7 +98,7 @@ public final class TheHistoryOfAnAct {
    *     built.
    * @param places the place in that text of each change that it has ({@link Act#place})
    * @param holders the occurrence of that text that holds the place of each change, where the text
-   *     does not have the place ({@link Places#aPlaceTheTextDoesNotHave})
+   *     does not have the place ({@link PlacesOfAText#holder})
    */
   @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-changes-of-an-amending-act")
   public static List<Amendment> changesOfAnAmendingAct(

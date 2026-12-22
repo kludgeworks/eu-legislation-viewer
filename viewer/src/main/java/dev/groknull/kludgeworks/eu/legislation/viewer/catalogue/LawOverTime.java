@@ -123,6 +123,8 @@ public record LawOverTime(
   private static final class Finder {
     private static final TheLawOfAnAct LAW = CatalogueRuleBook.seam(TheLawOfAnAct.class);
 
+    private static final PlacesOfAText PLACES = CatalogueRuleBook.seam(PlacesOfAText.class);
+
     private final Act act;
     private final Language language;
     private final List<Version> versions;
@@ -180,12 +182,13 @@ public record LawOverTime(
 
     /**
      * Returns the version date of {@code change} ({@link VersionDate}). The place of the change in
-     * the text of each version that is built is found first ({@link Act#place}).
+     * the text of each version that is built is found first ({@link PlacesOfAText#place}).
      */
     Optional<VersionDate> versionDate(Amendment change) {
       var places = new HashMap<Version, Location.Found>();
       texts.forEach((version, text) ->
-          Act.place(change, occurrencesOf(version, text), text)
+          PLACES
+              .place(change, occurrencesOf(version, text), text)
               .ifPresent(found -> places.put(version, found)));
       return TheTextAndTheLawOnADay.versionDateOfAChange(
           change.act(), change, versions, texts, places, each -> includes(each, change.act()));
@@ -221,7 +224,7 @@ public record LawOverTime(
      * not have it.
      */
     private static int position(Amendment place, List<String> eIds, TextOccurrences occurrences) {
-      var found = place.location().in(occurrences);
+      var found = PLACES.in(place.location(), occurrences);
       return found.isPresent()
           ? eIds.indexOf(found.orElseThrow().eIds().getFirst())
           : Integer.MAX_VALUE;
