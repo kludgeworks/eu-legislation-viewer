@@ -263,6 +263,17 @@ TEXT
 	[ "$status" -eq 1 ]
 }
 
+@test "the default --fail-on is weak: a weak warning exits 1 and an information exits 0" {
+	report "$BATS_TEST_TMPDIR/weak" Weak 'file://$PROJECT_DIR$/viewer/src/main/java/a/First.java' 5 "WEAK WARNING"
+	use_reports "$BATS_TEST_TMPDIR/weak"
+	lint_idea
+	[ "$status" -eq 1 ]
+	report "$BATS_TEST_TMPDIR/info" Info 'file://$PROJECT_DIR$/viewer/src/main/java/a/First.java' 5 INFORMATION
+	use_reports "$BATS_TEST_TMPDIR/info"
+	lint_idea
+	[ "$status" -eq 0 ]
+}
+
 @test "a bad option or a bad --fail-on value exits 2" {
 	lint_idea --nonsense
 	[ "$status" -eq 2 ]
