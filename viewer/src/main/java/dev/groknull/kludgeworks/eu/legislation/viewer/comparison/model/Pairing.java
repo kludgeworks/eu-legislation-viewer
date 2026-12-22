@@ -224,9 +224,7 @@ final class Pairing {
             in(after, is).stream().filter(occurrence -> was(occurrence) == null).toList(),
             was == null ? null : was.eId(),
             is == null ? null : is.eId());
-    var renumbered = HowTwoTextsPair.renumberedOccurrence(siblings);
-    var pairs = new ArrayList<>(renumbered);
-    pairs.addAll(HowTwoTextsPair.placeAmongSiblings(siblings, renumbered));
+    var pairs = HowTwoTextsPair.pairs(siblings);
     var earlier = pairs.stream().map(pair -> pair.was().eId()).collect(Collectors.toSet());
     var later = pairs.stream().map(pair -> pair.is().eId()).collect(Collectors.toSet());
     var here = new ArrayList<Among>();
