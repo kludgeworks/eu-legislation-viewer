@@ -67,7 +67,7 @@
     "org.springframework.boot:spring-boot": 1220394855,
     "org.springframework.boot:spring-boot-autoconfigure": -919298511,
     "org.springframework.boot:spring-boot-dependencies": 127244194,
-    "org.springframework.boot:spring-boot-loader-tools": -1112015177,
+    "org.springframework.boot:spring-boot-loader-tools": 1375497656,
     "org.springframework.boot:spring-boot-restdocs": -791231435,
     "org.springframework.boot:spring-boot-starter-actuator": -1082017891,
     "org.springframework.boot:spring-boot-starter-data-redis": -194155460,
@@ -316,7 +316,7 @@
     "org.springframework.boot:spring-boot-jackson": -880336222,
     "org.springframework.boot:spring-boot-jdbc": -1152553157,
     "org.springframework.boot:spring-boot-jooq": -1158012845,
-    "org.springframework.boot:spring-boot-loader-tools": 586167972,
+    "org.springframework.boot:spring-boot-loader-tools": -1388975595,
     "org.springframework.boot:spring-boot-micrometer-metrics": 671986963,
     "org.springframework.boot:spring-boot-micrometer-observation": 405704166,
     "org.springframework.boot:spring-boot-micrometer-tracing": 1732714278,
@@ -1730,9 +1730,9 @@
     },
     "org.springframework.boot:spring-boot-loader-tools": {
       "shasums": {
-        "jar": "9f8051384d4cf71609872718542e0b8467358c033190f94db4a45b2f208be94d"
+        "jar": "4162c9061c94a1ff3cda7d12ed7cf966c3bed171e5eb4e60bd604602d5fb8c03"
       },
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     "org.springframework.boot:spring-boot-micrometer-metrics": {
       "shasums": {
