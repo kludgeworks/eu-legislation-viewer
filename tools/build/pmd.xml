@@ -65,6 +65,8 @@
     <exclude name="AvoidBranchingStatementAsLastInLoop" />
     <!-- Spring-managed @Bean resources (e.g. SimpleAsyncTaskExecutor) lifecycle is handled by Spring ApplicationContext -->
     <exclude name="CloseResource" />
+    <!-- A class that only holds the rule classes and types of one question has a private constructor and no static member. -->
+    <exclude name="MissingStaticMethodInNonInstantiatableClass" />
   </rule>
 
   <!-- Best Practices rules -->
