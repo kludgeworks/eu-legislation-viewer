@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -37,12 +38,15 @@ class AttributionService implements Attributions {
   private final Content content;
   private final Texts texts;
   private final Laws laws;
+  private final TheHistory history;
 
-  AttributionService(Comparisons comparisons, Content content, Texts texts, Laws laws) {
+  AttributionService(
+      Comparisons comparisons, Content content, Texts texts, Laws laws, TheHistory history) {
     this.comparisons = comparisons;
     this.content = content;
     this.texts = texts;
     this.laws = laws;
+    this.history = history;
   }
 
   @Override
@@ -64,7 +68,7 @@ class AttributionService implements Attributions {
     var before = earlierOutlined.outline();
     var outline = laterOutlined.outline();
     var laterTags = TextTags.of(laterOutlined);
-    var amended = act.amended(from, to, TextTags.of(earlierOutlined), laterTags, language);
+    var amended = history.amended(act, from, to, TextTags.of(earlierOutlined), laterTags, language);
     var anyTables =
         comparison.orElseThrow().differences().stream().anyMatch(d -> !d.tables().isEmpty());
     var tableSteps =

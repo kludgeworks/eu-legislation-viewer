@@ -21,11 +21,13 @@ import org.jspecify.annotations.Nullable;
  */
 public class TheAct {
   private final DatesOfAnAct dates;
+  private final TheHistory history;
   private @Nullable Act act;
   private Map<Version, TextTags> texts = Map.of();
 
-  public TheAct(DatesOfAnAct dates) {
+  public TheAct(DatesOfAnAct dates, TheHistory history) {
     this.dates = dates;
+    this.history = history;
   }
 
   @Given("the act {act} as Cellar has it")
@@ -59,9 +61,14 @@ public class TheAct {
     return dates.of(act(), id);
   }
 
+  /** The domain service that asks the rules of the history of an act. */
+  public TheHistory history() {
+    return history;
+  }
+
   /** What the rules tell of the act of the scenario, for each day. */
   public ActOverTime overTime(Language language) {
-    return ActOverTime.of(act(), language);
+    return history.of(act(), language);
   }
 
   /** The amending acts of the act of the scenario, oldest first. */
@@ -76,7 +83,7 @@ public class TheAct {
 
   /** The changes of {@code amending}, in the order of the data. */
   public List<Amendment> changes(ActIdentifier amending, Language language) {
-    return ActOverTime.changesOf(act(), amending, language, null);
+    return history.changesOf(act(), amending, language, null);
   }
 
   /** The one change of {@code amending} to the English text at {@code place}. */
@@ -91,7 +98,7 @@ public class TheAct {
 
   /** The changes of {@code amending} to the English text, in the order of the text. */
   public List<Amendment> changesInTextOrder(ActIdentifier amending) {
-    return ActOverTime.changesOf(act(), amending, Language.ENG, latest().orElse(null));
+    return history.changesOf(act(), amending, Language.ENG, latest().orElse(null));
   }
 
   /**

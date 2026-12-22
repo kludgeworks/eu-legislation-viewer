@@ -10,9 +10,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
@@ -23,6 +23,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -54,7 +55,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.http.HttpHeaders;
@@ -81,9 +84,21 @@ import tools.jackson.databind.json.JsonMapper;
   ComparisonModelAssembler.class,
   ComparisonPreparingModelAssembler.class,
   DifferenceModelAssembler.class,
-  ComparedTextService.class
+  ComparedTextService.class,
+  ApiComparisonControllerIT.HistoryRules.class
 })
 class ApiComparisonControllerIT {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
+  /** The history of an act, from the rule book of the catalogue: the test slice has no rules. */
+  @TestConfiguration(proxyBeanMethods = false)
+  static class HistoryRules {
+    @Bean
+    TheHistory theHistory() {
+      return HISTORY;
+    }
+  }
+
   private static final String ACT = "http://localhost/api/acts/32015R1998";
   private static final String COMPARISON =
       "/api/acts/32015R1998/comparisons/2021-03-15..2021-12-31";
@@ -118,7 +133,7 @@ class ApiComparisonControllerIT {
         .thenAnswer(asked ->
             LawOverTime.of(asked.getArgument(0), asked.getArgument(1), asked.getArgument(2)));
     when(histories.overTime(any(Act.class), any()))
-        .thenAnswer(asked -> ActOverTime.of(asked.getArgument(0), asked.getArgument(1)));
+        .thenAnswer(asked -> HISTORY.of(asked.getArgument(0), asked.getArgument(1)));
     when(histories.compared(any(), any(), any(), any(), any(), any()))
         .thenAnswer(asked ->
             ComparedDays.of(
@@ -156,7 +171,8 @@ class ApiComparisonControllerIT {
                   LATER,
                   Outline.empty(),
                   Outline.empty(),
-                  act.amended(
+                  HISTORY.amended(
+                      act,
                       from,
                       to,
                       TextTags.of(Outline.empty(), Tagging.none()),
@@ -431,7 +447,8 @@ class ApiComparisonControllerIT {
                       LATER,
                       Outline.empty(),
                       Outline.empty(),
-                      act.amended(
+                      HISTORY.amended(
+                          act,
                           from,
                           to,
                           TextTags.of(Outline.empty(), Tagging.none()),
@@ -548,7 +565,8 @@ class ApiComparisonControllerIT {
                       LATER,
                       Outline.empty(),
                       Outline.empty(),
-                      act.amended(
+                      HISTORY.amended(
+                          act,
                           from,
                           to,
                           TextTags.of(Outline.empty(), Tagging.none()),

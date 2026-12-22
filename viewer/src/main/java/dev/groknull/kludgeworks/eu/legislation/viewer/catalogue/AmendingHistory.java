@@ -121,15 +121,15 @@ public record AmendingHistory(
       LocalDate day,
       LocalDate today,
       Map<Version, TextTags> built) {
+    var history = CatalogueRuleBook.seam(TheHistory.class);
     var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
     var included = act.timeline(language).map(timeline -> Inclusions.of(timeline, built));
     var shown =
-        included.flatMap(
-            each -> ActOverTime.firstTextOf(amending, each, each.timeline().versions()));
+        included.flatMap(each -> history.firstTextOf(amending, each, each.timeline().versions()));
     var texts = shown.flatMap(pair -> texts(pair, built)).orElse(null);
     var dated = DatedAct.of(act, amending);
     var changes =
-        ActOverTime.changesOf(act, amending, language, latest).stream()
+        history.changesOf(act, amending, language, latest).stream()
             .map(change -> change(act, dated, change, day, texts))
             .toList();
     return new AmendingHistory(
@@ -138,21 +138,24 @@ public record AmendingHistory(
         today,
         latest,
         texts,
-        ActOverTime.amending(act, amending, language).stands().on(day),
+        CatalogueRuleBook.seam(DatesOfAnAct.class)
+            .amending(act, amending, language)
+            .stands()
+            .on(day),
         dated.applying(Set.of()).orElse(null),
         changes,
         parts(dated, changes, day),
         TheHistoryOfAnAct.otherActsOfItsVersion(
             amending,
             shown.flatMap(pair -> included.map(each -> each.of(pair.first()))).orElseGet(List::of)),
-        ActOverTime.corrigendaOf(act, amending, language).stream()
+        history.corrigendaOf(act, amending, language).stream()
             .map(each ->
                 new History.Corrigendum(
                     each,
                     History.Reference.of(act, each, language),
-                    ActOverTime.changesOf(act, each, language, null)))
+                    history.changesOf(act, each, language, null)))
             .toList(),
-        ActOverTime.of(act, language));
+        history.of(act, language));
   }
 
   private static Change change(

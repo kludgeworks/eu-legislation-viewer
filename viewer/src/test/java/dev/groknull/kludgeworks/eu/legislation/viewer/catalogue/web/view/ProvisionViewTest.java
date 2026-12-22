@@ -4,12 +4,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -29,6 +30,8 @@ import org.junit.jupiter.api.Test;
  * of the Annex.
  */
 class ProvisionViewTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final LocalDate TODAY = LocalDate.of(2026, 11, 17);
   static final String POINT = "anx/pnt_4.1.3.1";
@@ -41,7 +44,7 @@ class ProvisionViewTest {
   private static ProvisionView history(String occurrence, Map<Version, TextTags> texts) {
     return ProvisionView.of(
         ProvisionOnADay.of(
-            ActOverTime.of(AVSEC, Language.ENG),
+            HISTORY.of(AVSEC, Language.ENG),
             READING,
             new ProvisionId.Occurrence(occurrence),
             texts,
@@ -59,7 +62,7 @@ class ProvisionViewTest {
     var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
     return ProvisionView.of(
         ProvisionOnADay.of(
-            ActOverTime.of(act, Language.ENG), reading, provision, Map.of(reading, text), day),
+            HISTORY.of(act, Language.ENG), reading, provision, Map.of(reading, text), day),
         TODAY);
   }
 
@@ -122,7 +125,7 @@ class ProvisionViewTest {
     var view =
         ProvisionView.of(
             ProvisionOnADay.of(
-                ActOverTime.of(AVSEC, Language.ENG),
+                HISTORY.of(AVSEC, Language.ENG),
                 READING,
                 new ProvisionId.Occurrence(POINT),
                 Map.of(
@@ -193,7 +196,7 @@ class ProvisionViewTest {
     var view =
         ProvisionView.of(
             ProvisionOnADay.of(
-                ActOverTime.of(AVSEC, Language.ENG),
+                HISTORY.of(AVSEC, Language.ENG),
                 READING,
                 new ProvisionId.Occurrence(ARTICLE),
                 texts,

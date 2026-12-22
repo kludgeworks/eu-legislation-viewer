@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.CompareComponents;
@@ -22,6 +23,8 @@ import org.jspecify.annotations.Nullable;
  * Cellar ({@link RecordedActs}). Today is 17 November 2026 for each of them.
  */
 final class CompareFixtures {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 17);
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final String POINT = "anx/pnt_4.1.3.1";
@@ -33,7 +36,7 @@ final class CompareFixtures {
     var first = starting(LocalDate.of(2016, 2, 29));
     var second = starting(LocalDate.of(2017, 6, 7));
     var latest = starting(LocalDate.of(2026, 10, 1));
-    var overTime = ActOverTime.of(AVSEC, Language.ENG);
+    var overTime = HISTORY.of(AVSEC, Language.ENG);
     return List.of(
         period(
             "Two days with one amending act between them",
@@ -89,7 +92,7 @@ final class CompareFixtures {
       @Nullable String occurrence,
       LocalDate toDay,
       Map<Version, TextTags> tags) {
-    return ComparedDays.of(ActOverTime.of(AVSEC, Language.ENG), from, to, occurrence, toDay, tags);
+    return ComparedDays.of(HISTORY.of(AVSEC, Language.ENG), from, to, occurrence, toDay, tags);
   }
 
   private static Fixture period(

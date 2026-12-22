@@ -3,12 +3,15 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
@@ -35,6 +38,9 @@ import org.jspecify.annotations.Nullable;
  * steps reach the domain only.
  */
 public class OneActSteps {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
+
   private final Comparing comparing;
 
   private @Nullable Act history;
@@ -79,7 +85,8 @@ public class OneActSteps {
     var act = Objects.requireNonNull(history);
     var included = included(act);
     var versions = included.timeline().versions();
-    return ActOverTime.firstTextOf(selected, included, versions)
+    return HISTORY
+        .firstTextOf(selected, included, versions)
         .map(start ->
             AmendmentTexts.of(
                 start,
@@ -130,8 +137,8 @@ public class OneActSteps {
     var attributed = attributed(Objects.requireNonNull(found.earlier()), found.later());
     var later = Occurrences.of(Comparing.text(found.later()));
     var at =
-        PlaceWords.location(place)
-            .in(List.copyOf(later.byEId().keySet()))
+        PLACES
+            .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(later.byEId().keySet())))
             .orElseThrow(() -> new AssertionError("The text has no " + place.words()));
     assertThat(at.eIds()).as(place.words()).hasSize(1);
     var differences = attributed.stream().map(Attributed::difference).toList();
@@ -163,8 +170,8 @@ public class OneActSteps {
   private String eId(Place place) {
     var later = Occurrences.of(comparing.later());
     var found =
-        PlaceWords.location(place)
-            .in(List.copyOf(later.byEId().keySet()))
+        PLACES
+            .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(later.byEId().keySet())))
             .orElseThrow(() -> new AssertionError("The later text has no " + place.words()));
     assertThat(found.eIds()).as(place.words()).hasSize(1);
     return found.eIds().getFirst();
@@ -181,7 +188,8 @@ public class OneActSteps {
   /** Returns the texts of the changes of {@code act} in the comparison. */
   private AmendmentTexts inclusion(ActIdentifier act) {
     var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
-    return ActOverTime.firstTextOf(
+    return HISTORY
+        .firstTextOf(
             act,
             Inclusions.listed(timeline),
             timeline.versions().stream()
@@ -202,7 +210,8 @@ public class OneActSteps {
     var earlier = Comparing.text(from);
     var later = Comparing.text(to);
     var amended =
-        act.amended(from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
+        HISTORY.amended(
+            act, from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
     return Differ.differences(earlier, later).differences().stream()
         .map(difference ->
             new Attributed(

@@ -6,22 +6,18 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.S
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
  * What the rules tell of an act, for each day: the states of the act itself, its amending acts with
  * how each stands, and its corrigenda. It does not depend on the day that a reader asks for, so it
- * is worked out one time for an act and a language ({@link #of}). The history on a day is read from
- * it ({@link #on}).
+ * is worked out one time for an act and a language ({@link TheHistory#of}). The history on a day is
+ * read from it ({@link #on}).
  *
  * @param act the act
  * @param language the language of the text whose changes count
@@ -79,115 +75,25 @@ public record ActOverTime(
   }
 
   /**
-   * Works out what the rules tell of {@code act}, by its changes to the text in {@code language}.
-   * It applies the rules in order, each one time for each act and each change:
+   * Returns the changes of {@code amending} in {@code language} ({@link TheHistory#changesOf}).
    *
-   * <ol>
-   *   <li>What the dates of the act, and of each amending act, tell ({@link DatedAct}).
-   *   <li>The states of the act itself.
-   *   <li>The amending acts, in order, each with its changes.
-   *   <li>The states of each change, and from them how its amending act stands.
-   *   <li>The corrigenda.
-   *   <li>The days of change.
-   * </ol>
-   */
-  public static ActOverTime of(Act act, Language language) {
-    var state = DatedAct.of(act, act.id()).state(act);
-    var amendingActs =
-        amendingActsOf(act, language).stream().map(each -> amending(act, each, language)).toList();
-    var corrigenda =
-        corrigendaOf(act, act.id(), language).stream()
-            .map(each ->
-                new History.Corrigendum(
-                    each,
-                    History.Reference.of(act, each, language),
-                    changesOf(act, each, language, null)))
-            .toList();
-    return new ActOverTime(
-        act,
-        language,
-        state,
-        amendingActs,
-        corrigenda,
-        TheHistoryOfAnAct.daysOfChange(amendingActs));
-  }
-
-  /** Returns the amending acts of {@code act}, in their order: the oldest is first. */
-  public static List<ActIdentifier> amendingActsOf(Act act, Language language) {
-    return TheHistoryOfAnAct.amendingActs(
-            act.id(), act.versions(language), act.timeline().versions(), act.amendments(), language)
-        .stream()
-        .sorted(TheHistoryOfAnAct.orderOfTheAmendingActs(act))
-        .toList();
-  }
-
-  /**
-   * Returns the corrigenda of {@code corrected} in {@code language} ({@link
-   * TheHistoryOfAnAct#corrigendaOfAnAct}), from what {@code act} holds.
-   */
-  public static List<ActIdentifier> corrigendaOf(
-      Act act, ActIdentifier corrected, Language language) {
-    var named = new LinkedHashSet<ActIdentifier>();
-    var inTheLanguage = act.versions(language);
-    var versions = inTheLanguage.isEmpty() ? act.timeline().versions() : inTheLanguage;
-    versions.forEach(each -> named.addAll(each.integrates()));
-    act.amendments().forEach(each -> named.add(each.act()));
-    return TheHistoryOfAnAct.corrigendaOfAnAct(
-        corrected, named, act.amendments(), act.publications(), language);
-  }
-
-  /**
-   * Returns the changes of {@code amending} in {@code language} ({@link
-   * TheHistoryOfAnAct#changesOfAnAmendingAct}), from what {@code act} holds. It gives the rule the
-   * place of each change of {@code amending} in {@code latest} ({@link PlacesOfAText#place}), and
-   * the occurrence that holds the place ({@link PlacesOfAText#holder}).
-   *
-   * @param latest the tags of the latest text that is built ({@link
-   *     TheHistoryOfAnAct#latestBuiltText}). Null if no text is built.
+   * @param latest the tags of the latest text that is built. Null if no text is built.
    */
   public static List<Amendment> changesOf(
       Act act, ActIdentifier amending, Language language, @Nullable TextTags latest) {
-    if (latest == null) {
-      return TheHistoryOfAnAct.changesOfAnAmendingAct(
-          act.amendments(), amending, language, List.of(), Map.of(), Map.of());
-    }
-    var where = CatalogueRuleBook.seam(PlacesOfAText.class);
-    var occurrences = TextOccurrences.of(latest.eIds());
-    var places = new HashMap<Amendment, Location.Found>();
-    var holders = new HashMap<Amendment, Location.Found>();
-    for (var amendment : act.amendments()) {
-      if (amendment.act().equals(amending)) {
-        where
-            .place(amendment, occurrences, latest)
-            .ifPresent(found -> places.putIfAbsent(amendment, found));
-        where
-            .holder(amendment.location(), occurrences)
-            .ifPresent(found -> holders.putIfAbsent(amendment, found));
-      }
-    }
-    return TheHistoryOfAnAct.changesOfAnAmendingAct(
-        act.amendments(), amending, language, latest.eIds(), places, holders);
+    return CatalogueRuleBook.seam(TheHistory.class).changesOf(act, amending, language, latest);
   }
 
   /** The first text that includes an amending act, and its earlier text: the text before it. */
   public record AmendmentStart(@Nullable Version earlier, Version first) {}
 
-  /** Gathers which versions include the act and asks the rule for its first and earlier texts. */
+  /**
+   * Returns the first text that includes {@code selected}, and its earlier text ({@link
+   * TheHistory#firstTextOf}).
+   */
   public static Optional<AmendmentStart> firstTextOf(
       ActIdentifier selected, Inclusions included, List<Version> versions) {
-    var including =
-        versions.stream()
-            .filter(version -> included.includes(version, selected))
-            .collect(Collectors.toUnmodifiableSet());
-    return TheHistoryOfAnAct.firstTextOfAnAmendingAct(List.copyOf(versions), including);
-  }
-
-  /**
-   * Returns {@code amending}, an act that amends {@code act}, for each day ({@link
-   * DatesOfAnAct#amending}).
-   */
-  public static Amending amending(Act act, ActIdentifier amending, Language language) {
-    return CatalogueRuleBook.seam(DatesOfAnAct.class).amending(act, amending, language);
+    return CatalogueRuleBook.seam(TheHistory.class).firstTextOf(selected, included, versions);
   }
 
   /**

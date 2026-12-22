@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -18,6 +19,8 @@ import org.junit.jupiter.api.Test;
  * up. Its amending acts have the kinds of dates that real acts have.
  */
 class TheHistoryOfAnActTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
   private static final ActIdentifier BASE = new ActIdentifier("32018R1862");
 
   /** Enters into force and applies in part on one day. Applies in full from a later day. */
@@ -116,7 +119,7 @@ class TheHistoryOfAnActTest {
             Map.of());
 
     assertThat(act.versions(Language.GLE)).isEmpty();
-    assertThat(ActOverTime.corrigendaOf(act, BASE, Language.GLE)).containsExactly(CORRIGENDUM);
+    assertThat(HISTORY.corrigendaOf(act, BASE, Language.GLE)).containsExactly(CORRIGENDUM);
   }
 
   private static Version version(String day, ActIdentifier... integrates) {
@@ -144,16 +147,14 @@ class TheHistoryOfAnActTest {
   @Test
   void actsWithoutADayOfPublicationAreInTheSequenceOfTheirCelexNumbers() {
     // The edge of the-order-of-the-amending-acts: Cellar gives no day of publication.
-    assertThat(ActOverTime.amendingActsOf(ACT, Language.ENG))
+    assertThat(HISTORY.amendingActsOf(ACT, Language.ENG))
         .containsExactly(SIMPLE, UNDATED, EVENT, PHASED);
   }
 
   @Test
   void anActWithoutDatesChangesTheActOnNoDay() {
     // The edge of the-days-of-change: Cellar has no dates of the act.
-    assertThat(
-            TheHistoryOfAnAct.daysOfChange(ActOverTime.of(ACT, Language.ENG).amendingActs())
-                .values())
+    assertThat(HISTORY.daysOfChange(HISTORY.of(ACT, Language.ENG).amendingActs()).values())
         .noneMatch(acts -> acts.contains(UNDATED));
   }
 
@@ -161,8 +162,9 @@ class TheHistoryOfAnActTest {
   void theOccurrencesOfAChangeThatTheLaterTextDoesNotHaveAreThoseOfTheTextBefore() {
     // No real text has these cases: the edges of the-occurrences-of-a-change.
     var location = new Location("AR 20 PA 1");
-    var earlier = location.in(List.of("art_20", "art_20/par_1")).orElse(null);
-    var later = location.in(List.of("art_3")).orElse(null);
+    var earlier =
+        PLACES.in(location, TextOccurrences.of(List.of("art_20", "art_20/par_1"))).orElse(null);
+    var later = PLACES.in(location, TextOccurrences.of(List.of("art_3"))).orElse(null);
     assertThat(TheHistoryOfAnAct.occurrencesOfAChange(later, earlier))
         .containsExactly("art_20/par_1");
     assertThat(TheHistoryOfAnAct.occurrencesOfAChange(later, later)).isEmpty();

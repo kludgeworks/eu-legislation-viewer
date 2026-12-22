@@ -4,14 +4,15 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static java.util.function.Predicate.not;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.AmendingHistoryModel;
@@ -46,6 +47,7 @@ import tools.jackson.databind.json.JsonMapper;
  * boolean}: such a value is in each answer by chance.
  */
 class HistoryParityTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
 
   /**
    * The components that the answer does not give as they are, each with the reason.
@@ -129,7 +131,7 @@ class HistoryParityTest {
   static Stream<AmendingHistory> amendingHistories() {
     return histories()
         .flatMap(history ->
-            ActOverTime.amendingActsOf(history.act(), Language.ENG).stream()
+            HISTORY.amendingActsOf(history.act(), Language.ENG).stream()
                 .map(amending ->
                     AmendingHistory.of(
                         history.act(),
@@ -279,12 +281,12 @@ class HistoryParityTest {
     var act = RecordedActs.act(new ActIdentifier(celex));
     var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
     return ProvisionOnADay.of(
-        ActOverTime.of(act, Language.ENG), reading, provision, Map.of(reading, text), day);
+        HISTORY.of(act, Language.ENG), reading, provision, Map.of(reading, text), day);
   }
 
   private static History history(String celex, LocalDate day) {
     var act = RecordedActs.act(new ActIdentifier(celex));
-    return ActOverTime.of(act, Language.ENG).on(day, day);
+    return HISTORY.of(act, Language.ENG).on(day, day);
   }
 
   /**

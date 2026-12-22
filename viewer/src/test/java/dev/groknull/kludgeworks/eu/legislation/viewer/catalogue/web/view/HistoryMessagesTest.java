@@ -3,11 +3,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
@@ -24,6 +25,8 @@ import org.junit.jupiter.api.Test;
  * validity.
  */
 class HistoryMessagesTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   private static final Act REPEALED = RecordedActs.act(new ActIdentifier("32010R0185"));
   private static final Words WORDS = Words.in(Locale.UK);
 
@@ -117,7 +120,7 @@ class HistoryMessagesTest {
   }
 
   private static String own(LocalDate day, Tense tense) {
-    var history = ActOverTime.of(REPEALED, Language.ENG).on(day, day);
+    var history = HISTORY.of(REPEALED, Language.ENG).on(day, day);
     return HistoryMessages.own(history, Objects.requireNonNull(history.state()), tense).stream()
         .map(WORDS::text)
         .collect(Collectors.joining(" "));

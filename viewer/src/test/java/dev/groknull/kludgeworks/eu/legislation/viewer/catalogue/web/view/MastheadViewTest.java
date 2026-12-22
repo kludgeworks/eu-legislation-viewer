@@ -3,11 +3,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -29,6 +30,8 @@ import org.junit.jupiter.api.Test;
  * languages.
  */
 class MastheadViewTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final Version VERSION =
       AVSEC.timeline().startingOn(LocalDate.of(2021, 12, 31)).orElseThrow();
@@ -36,7 +39,7 @@ class MastheadViewTest {
 
   @Test
   void titlesTheActInThePagesLanguageAndLinksItsIdsToEurLex() {
-    var head = MastheadView.reading(ActOverTime.of(AVSEC, Language.FRA), VERSION, ASKED);
+    var head = MastheadView.reading(HISTORY.of(AVSEC, Language.FRA), VERSION, ASKED);
     assertThat(head.title()).startsWith("Règlement d'exécution (UE) 2015/1998 de la Commission");
     assertThat(head.titleLanguage()).isEqualTo("fr");
     assertThat(head.eli()).isEqualTo("eli/reg_impl/2015/1998/oj");
@@ -47,24 +50,24 @@ class MastheadViewTest {
 
   @Test
   void splitsAnEnglishTitleAfterItsDate() {
-    var head = MastheadView.reading(ActOverTime.of(AVSEC, Language.ENG), VERSION, ASKED);
+    var head = MastheadView.reading(HISTORY.of(AVSEC, Language.ENG), VERSION, ASKED);
     assertThat(head.title())
         .isEqualTo("Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015");
     assertThat(head.subject()).startsWith("laying down detailed measures");
-    assertThat(MastheadView.reading(ActOverTime.of(AVSEC, Language.FRA), VERSION, ASKED).subject())
+    assertThat(MastheadView.reading(HISTORY.of(AVSEC, Language.FRA), VERSION, ASKED).subject())
         .isNull();
   }
 
   @Test
   void titlesItInEnglishWhereCellarHasNoTitleInTheLanguage() {
-    var head = MastheadView.reading(ActOverTime.of(AVSEC, Language.GLE), VERSION, ASKED);
+    var head = MastheadView.reading(HISTORY.of(AVSEC, Language.GLE), VERSION, ASKED);
     assertThat(head.title()).startsWith("Commission Implementing Regulation (EU) 2015/1998");
     assertThat(head.titleLanguage()).isEqualTo("en");
   }
 
   @Test
   void listsAllTheLanguagesInTheEusOrderGreyingThoseTheVersionIsntIn() {
-    var head = MastheadView.reading(ActOverTime.of(AVSEC, Language.FRA), VERSION, ASKED);
+    var head = MastheadView.reading(HISTORY.of(AVSEC, Language.FRA), VERSION, ASKED);
     assertThat(head.language()).isEqualTo("français");
     assertThat(head.languages())
         .hasSize(24)
@@ -93,7 +96,7 @@ class MastheadViewTest {
     var from = AVSEC.timeline().versions().getFirst();
     var head =
         MastheadView.comparing(
-            ActOverTime.of(AVSEC, Language.ENG), from.date(), VERSION.date().plusDays(3), null);
+            HISTORY.of(AVSEC, Language.ENG), from.date(), VERSION.date().plusDays(3), null);
     assertThat(head.languages())
         .filteredOn(choice -> choice.missing() != null)
         .extracting(Choice::name, choice -> said(choice.missing()))
@@ -111,7 +114,7 @@ class MastheadViewTest {
     // It keeps the provision that the page is limited to.
     assertThat(
             MastheadView.comparing(
-                    ActOverTime.of(AVSEC, Language.ENG),
+                    HISTORY.of(AVSEC, Language.ENG),
                     from.date(),
                     VERSION.date().plusDays(3),
                     "anx/pnt_1")
@@ -125,9 +128,9 @@ class MastheadViewTest {
 
   @Test
   void labelsTheHistoryWithTheNumberOfAmendingActs() {
-    var head = MastheadView.reading(ActOverTime.of(AVSEC, Language.ENG), VERSION, ASKED);
+    var head = MastheadView.reading(HISTORY.of(AVSEC, Language.ENG), VERSION, ASKED);
     assertThat(said(head.historyLabel()))
-        .isEqualTo("Amending acts (%s)", ActOverTime.amendingActsOf(AVSEC, Language.ENG).size());
+        .isEqualTo("Amending acts (%s)", HISTORY.amendingActsOf(AVSEC, Language.ENG).size());
     assertThat(head.historyEmpty()).isFalse();
   }
 
@@ -148,7 +151,7 @@ class MastheadViewTest {
             List.of(),
             Map.of());
     var head =
-        MastheadView.reading(ActOverTime.of(alone, Language.ENG), alone.timeline().first(), ASKED);
+        MastheadView.reading(HISTORY.of(alone, Language.ENG), alone.timeline().first(), ASKED);
     assertThat(said(head.historyLabel())).isEqualTo("Amending acts (0)");
     assertThat(head.historyEmpty()).isTrue();
   }
@@ -181,7 +184,7 @@ class MastheadViewTest {
             new ActDates(AVSEC.id(), AVSEC.dates().own(), Map.of()),
             List.of(),
             Map.of(corrigendum, new Publication(null, Map.of(Language.ENG, "Corrigendum"), null)));
-    var head = MastheadView.reading(ActOverTime.of(corrected, Language.ENG), first, ASKED);
+    var head = MastheadView.reading(HISTORY.of(corrected, Language.ENG), first, ASKED);
     assertThat(said(head.historyLabel())).isEqualTo("Amending acts (0) · Corrigenda (1)");
     assertThat(head.historyEmpty()).isFalse();
   }

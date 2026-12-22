@@ -13,6 +13,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
@@ -53,6 +54,7 @@ public class ComparedTextService implements ComparedTexts {
   private final Content content;
   private final Laws laws;
   private final Histories histories;
+  private final TheHistory history;
 
   public ComparedTextService(
       Acts acts,
@@ -61,7 +63,8 @@ public class ComparedTextService implements ComparedTexts {
       Attributions attributions,
       Content content,
       Laws laws,
-      Histories histories) {
+      Histories histories,
+      TheHistory history) {
     this.acts = acts;
     this.texts = texts;
     this.comparisons = comparisons;
@@ -69,6 +72,7 @@ public class ComparedTextService implements ComparedTexts {
     this.content = content;
     this.laws = laws;
     this.histories = histories;
+    this.history = history;
   }
 
   @Override
@@ -198,13 +202,13 @@ public class ComparedTextService implements ComparedTexts {
       return Optional.empty();
     }
     return Optional.of(
-        ends.act()
-            .amended(
-                built.earlier(),
-                built.later(),
-                tags(built.before()),
-                tags(built.after()),
-                ends.language()));
+        history.amended(
+            ends.act(),
+            built.earlier(),
+            built.later(),
+            tags(built.before()),
+            tags(built.after()),
+            ends.language()));
   }
 
   @Override

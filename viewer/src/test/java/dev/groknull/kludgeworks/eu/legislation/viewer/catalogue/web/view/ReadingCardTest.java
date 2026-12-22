@@ -3,10 +3,11 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -26,6 +27,8 @@ import org.junit.jupiter.api.Test;
  * 2015/1998. Today is 5 November 2026. The versions are Cellar's, recorded.
  */
 class ReadingCardTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final LocalDate TODAY = LocalDate.of(2026, 11, 5);
 
@@ -44,7 +47,7 @@ class ReadingCardTest {
     assertThat(
             made(
                 ReadingCard.of(
-                    ActOverTime.of(AVSEC, Language.DEU),
+                    HISTORY.of(AVSEC, Language.DEU),
                     version("2021-12-31"),
                     LocalDate.parse("2021-12-31"),
                     TODAY,
@@ -90,7 +93,7 @@ class ReadingCardTest {
     var april = version("2022-04-12");
     var english =
         ReadingCard.of(
-            ActOverTime.of(AVSEC, Language.ENG),
+            HISTORY.of(AVSEC, Language.ENG),
             april,
             april.date(),
             TODAY,
@@ -98,7 +101,7 @@ class ReadingCardTest {
             LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(april.date()));
     var german =
         ReadingCard.of(
-            ActOverTime.of(AVSEC, Language.DEU),
+            HISTORY.of(AVSEC, Language.DEU),
             april,
             april.date(),
             TODAY,
@@ -138,7 +141,7 @@ class ReadingCardTest {
     var unlisted = actWithUnlisted.timeline().versions().getLast();
     var named =
         ReadingCard.of(
-            ActOverTime.of(actWithUnlisted, Language.ENG),
+            HISTORY.of(actWithUnlisted, Language.ENG),
             unlisted,
             LocalDate.parse("2018-02-06"),
             TODAY,
@@ -201,8 +204,7 @@ class ReadingCardTest {
 
   @Test
   void showsTheDayAndADashBeforeTheFirstVersion() {
-    var before =
-        ReadingCard.before(ActOverTime.of(AVSEC, Language.ENG), LocalDate.parse("2015-01-01"));
+    var before = ReadingCard.before(HISTORY.of(AVSEC, Language.ENG), LocalDate.parse("2015-01-01"));
     assertThat(title(before)).isEqualTo("2015/1998 · the law on 1 Jan 2015");
     assertThat(before.day()).isEqualTo(LocalDate.parse("2015-01-01"));
     assertThat(before.version()).isEmpty();
@@ -219,7 +221,7 @@ class ReadingCardTest {
 
     var card =
         ReadingCard.of(
-            ActOverTime.of(mercosur, Language.ENG),
+            HISTORY.of(mercosur, Language.ENG),
             first,
             asked,
             asked,
@@ -239,7 +241,7 @@ class ReadingCardTest {
   /** The card of the version of {@code version}, asked for on {@code asked}, in English. */
   private static ReadingCard card(String version, String asked, LocalDate today) {
     return ReadingCard.of(
-        ActOverTime.of(AVSEC, Language.ENG),
+        HISTORY.of(AVSEC, Language.ENG),
         version(version),
         LocalDate.parse(asked),
         today,
