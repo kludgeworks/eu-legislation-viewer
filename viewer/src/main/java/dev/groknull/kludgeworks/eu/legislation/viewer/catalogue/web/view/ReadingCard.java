@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
@@ -119,6 +120,8 @@ public record ReadingCard(
    * @param law the text and the law on {@code asked}. It tells where the text is not the law.
    * @param versions the versions of the act in the language
    * @param dates what the dates of the act tell the page
+   * @param cite how the page cites an act that the act names
+   * @param plain how the page cites an act by its number alone
    */
   public static ReadingCard of(
       ActOverTime overTime,
@@ -128,34 +131,47 @@ public record ReadingCard(
       List<ActIdentifier> named,
       LawOnADay law,
       InTheLanguage versions,
-      WhatTheDatesTell dates) {
+      WhatTheDatesTell dates,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var act = overTime.act();
     var language = overTime.language();
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
     var makers = VersionMessages.makers(act, version, named, law.madeBy());
     return new ReadingCard(
-        title(act, asked),
+        title(plain.apply(act.id()), asked),
         asked,
         VersionMessages.which(version, asked, today, versions, dates),
-        VersionMessages.made(act, version, named, law.madeBy(), language, versions),
+        VersionMessages.made(act, version, named, law.madeBy(), language, versions, cite),
         makers.isEmpty() ? null : act.citations(makers, language),
-        status(overTime, law, today),
+        status(overTime, law, today, cite, plain),
         version.celex(),
         version.eurLex(language).toString(),
         DayView.of(
-            overTime, asked, null, Links.act(eli, language), Links.compare(eli, language), null));
+            overTime,
+            asked,
+            null,
+            Links.act(eli, language),
+            Links.compare(eli, language),
+            null,
+            cite));
   }
 
   /**
    * Returns the Reading card of the law on {@code asked}, a day before the first version of the
-   * act. There is no version: the card shows the day and a dash.
+   * act. There is no version: the card shows the day and a dash. {@code cite} gives how the page
+   * cites an act that the act names, and {@code plain} how it cites an act by its number alone.
    */
-  public static ReadingCard before(ActOverTime overTime, LocalDate asked) {
+  public static ReadingCard before(
+      ActOverTime overTime,
+      LocalDate asked,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var act = overTime.act();
     var language = overTime.language();
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
     return new ReadingCard(
-        title(act, asked),
+        title(plain.apply(act.id()), asked),
         asked,
         List.of(),
         null,
@@ -164,27 +180,39 @@ public record ReadingCard(
         null,
         null,
         DayView.of(
-            overTime, asked, null, Links.act(eli, language), Links.compare(eli, language), null));
+            overTime,
+            asked,
+            null,
+            Links.act(eli, language),
+            Links.compare(eli, language),
+            null,
+            cite));
   }
 
-  /** Returns the title of the page. For example, "2015/1998 · the law on 14 Feb 2022". */
-  public static Message title(Act act, LocalDate asked) {
-    return Message.of("read.title")
-        .with("cited", act.id().cited())
-        .with("day", new ShortDay(asked));
+  /**
+   * Returns the title of the page, with {@code cited}, how the page cites the act. For example,
+   * "2015/1998 · the law on 14 Feb 2022".
+   */
+  public static Message title(String cited, LocalDate asked) {
+    return Message.of("read.title").with("cited", cited).with("day", new ShortDay(asked));
   }
 
-  private static Status status(ActOverTime overTime, LawOnADay law, LocalDate today) {
+  private static Status status(
+      ActOverTime overTime,
+      LawOnADay law,
+      LocalDate today,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var act = overTime.act();
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
     var asked = law.day();
     var all = new ArrayList<Line>();
     Optional.ofNullable(law.provisional())
-        .ifPresent(provisional -> all.add(provisional(act, provisional, asked, today)));
+        .ifPresent(provisional -> all.add(provisional(act, provisional, asked, today, cite)));
     Optional.ofNullable(law.deferredApplication())
-        .ifPresent(deferred -> all.add(deferred(act, deferred, asked, today)));
+        .ifPresent(deferred -> all.add(deferred(act, deferred, asked, today, cite)));
     law.divergences().stream()
-        .map(each -> line(overTime, each, eli, asked, today))
+        .map(each -> line(overTime, each, eli, asked, today, cite, plain))
         .forEach(all::add);
     var shown = Math.min(all.size(), SHOWN);
     return new Status(all.subList(0, shown), all.subList(shown, all.size()));
@@ -195,10 +223,15 @@ public record ReadingCard(
    * applied in part. It applies in full from 7 March 2023 · Article 79(5) of 2018/1862."
    */
   private static Line deferred(
-      Act act, DeferredApplication deferred, LocalDate asked, LocalDate today) {
-    var from = dated(deferred.day(), act, deferred.inFull(), act.id());
+      Act act,
+      DeferredApplication deferred,
+      LocalDate asked,
+      LocalDate today,
+      Function<ActIdentifier, String> cite) {
+    var cited = cite.apply(act.id());
+    var from = dated(deferred.day(), deferred.inFull(), cited);
     return new Line(
-        act.cited(act.id()),
+        cited,
         null,
         List.of(
             state(deferred.partial() ? State.IN_PART : State.NOT_APPLYING, asked, today),
@@ -214,7 +247,12 @@ public record ReadingCard(
    * day."
    */
   private static Line provisional(
-      Act act, LegalState.AppliesProvisionally provisional, LocalDate asked, LocalDate today) {
+      Act act,
+      LegalState.AppliesProvisionally provisional,
+      LocalDate asked,
+      LocalDate today,
+      Function<ActIdentifier, String> cite) {
+    var cited = cite.apply(act.id());
     var tense = Tense.of(asked, today);
     var sentences = new ArrayList<Message>();
     sentences.add(state(State.APPLIES_PROVISIONALLY, asked, today));
@@ -227,19 +265,24 @@ public record ReadingCard(
     sentences.add(
         Message.of("status.provisional.from")
             .with(TENSE, tense)
-            .with(FROM, dated(provisional.day(), act, provisional.from(), act.id())));
+            .with(FROM, dated(provisional.day(), provisional.from(), cited)));
     var setBy = provisional.from().clause().setBy();
     if (!setBy.isEmpty()) {
       sentences.add(
-          Message.of("act.state.provisionalSetBy")
-              .with("acts", setBy.stream().map(act::cited).toList()));
+          Message.of("act.state.provisionalSetBy").with("acts", setBy.stream().map(cite).toList()));
     }
-    return new Line(act.cited(act.id()), null, sentences);
+    return new Line(cited, null, sentences);
   }
 
   private static Line line(
-      ActOverTime overTime, Divergence divergence, Eli eli, LocalDate asked, LocalDate today) {
-    var act = overTime.act();
+      ActOverTime overTime,
+      Divergence divergence,
+      Eli eli,
+      LocalDate asked,
+      LocalDate today,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
+    var cited = cite.apply(divergence.act());
     var from = divergence.appliesFrom();
     var count =
         (int) divergence.places().stream().map(place -> place.place().words()).distinct().count();
@@ -250,7 +293,7 @@ public record ReadingCard(
                   state(State.NOT_APPLYING, asked, today),
                   Message.of("status.applies.from")
                       .with(TENSE, applies(from, today))
-                      .with(FROM, dated(from, act, divergence.applies(), divergence.act())),
+                      .with(FROM, dated(from, divergence.applies(), cited)),
                   "status.count.note",
                   count);
           case PENDING -> {
@@ -258,7 +301,7 @@ public record ReadingCard(
             yield sentences(
                 Message.of("status.pending.from")
                     .with(TENSE, applies(from, today))
-                    .with(FROM, dated(from, act, divergence.applies(), divergence.act())),
+                    .with(FROM, dated(from, divergence.applies(), cited)),
                 included == null
                     ? Message.of("status.pending.notShown")
                     : Message.of("status.pending.shown").with("day", included.date()),
@@ -269,7 +312,8 @@ public record ReadingCard(
             var clause =
                 overTime
                     .applying(divergence.act())
-                    .map(applying -> HistoryMessages.clause(applying.dates(), divergence.act()))
+                    .map(applying ->
+                        HistoryMessages.clause(applying.dates(), plain.apply(divergence.act())))
                     .orElse(null);
             yield sentences(
                 state(State.NOT_KNOWN, asked, today),
@@ -281,7 +325,7 @@ public record ReadingCard(
           }
         };
     return new Line(
-        act.cited(divergence.act()),
+        cited,
         Links.amending(
             eli, divergence.act(), asked.equals(today) ? null : asked, overTime.language()),
         words);
@@ -323,17 +367,15 @@ public record ReadingCard(
   }
 
   /**
-   * Returns {@code day} with the first provision that sets {@code date} of the act {@code of}, if
-   * the data names one. For example, "7 March 2023 · Article 79(5) of 2018/1862".
+   * Returns {@code day} with the first provision that sets {@code date} of the act that {@code of}
+   * cites, if the data names one. For example, "7 March 2023 · Article 79(5) of 2018/1862".
    */
-  private static Message dated(LocalDate day, Act act, ActDate date, ActIdentifier of) {
+  private static Message dated(LocalDate day, ActDate date, String of) {
     var clause =
         date.clause().provisions().stream()
             .findFirst()
             .map(provision ->
-                Message.of("clause")
-                    .with("provisions", provision.cited())
-                    .with("act", act.cited(of)))
+                Message.of("clause").with("provisions", provision.cited()).with("act", of))
             .orElse(null);
     return Dated.day(day, List.of(date), clause);
   }

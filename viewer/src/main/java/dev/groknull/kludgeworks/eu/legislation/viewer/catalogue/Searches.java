@@ -151,10 +151,7 @@ public interface Searches {
       amends = List.copyOf(amends);
     }
 
-    /**
-     * TEMPORARY until unit CS2C: forwards to {@link Citations#number(ActIdentifier, String)}. Unit
-     * CS2C deletes it.
-     */
+    /** Forwards to {@link Citations#number(ActIdentifier, String)}. */
     @Deprecated
     public Optional<String> number() {
       return Citations.seam().number(id, title);

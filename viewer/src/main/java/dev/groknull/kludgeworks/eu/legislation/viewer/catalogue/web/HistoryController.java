@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
@@ -47,9 +48,11 @@ class HistoryController {
   private static final String HISTORY = "/eli/{type}/{year}/{number}/{language}/history";
 
   private final Histories histories;
+  private final Citations citations;
 
-  HistoryController(Histories histories) {
+  HistoryController(Histories histories, Citations citations) {
     this.histories = histories;
+    this.citations = citations;
   }
 
   /**
@@ -67,7 +70,8 @@ class HistoryController {
             HistoryViews.history(
                 frame,
                 MastheadView.history(history.overTime(), history.day()),
-                HistoryPage.of(history)));
+                HistoryPage.of(
+                    history, each -> citations.cited(history.act(), each), citations::cited)));
   }
 
   /**
@@ -89,7 +93,14 @@ class HistoryController {
             HistoryViews.amending(
                 frame,
                 MastheadView.history(amending.overTime(), amending.day()),
-                AmendingPage.of(amending, asked.applies())));
+                AmendingPage.of(
+                    amending,
+                    asked.applies(),
+                    citations
+                        .reference(amending.act(), amending.amending(), amending.language())
+                        .title(),
+                    each -> citations.cited(amending.act(), each),
+                    citations::cited)));
   }
 
   /**

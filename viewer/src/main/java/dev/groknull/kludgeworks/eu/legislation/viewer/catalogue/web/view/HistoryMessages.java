@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
@@ -37,8 +36,10 @@ final class HistoryMessages {
   /**
    * Returns the state of the act itself, as one message for each sentence. For example, "2018/1862
    * applied in part." and "It applies in full from 7 March 2023 · Article 79 of 2018/1862."
+   *
+   * @param cited how the page cites the act by its number alone, for the clauses of its dates
    */
-  static List<Message> own(History history, LegalState state, Tense tense) {
+  static List<Message> own(History history, LegalState state, Tense tense, String cited) {
     var sentences = new ArrayList<Message>();
     switch (state) {
       case LegalState.NoLongerInForce ended -> {
@@ -61,17 +62,18 @@ final class HistoryMessages {
         if (before.provisionallyFrom() != null) {
           sentences.add(
               Message.of("act.state.provisionalFrom")
-                  .with(FROM, dated(history, before.provisionallyFrom())));
+                  .with(FROM, dated(history, cited, before.provisionallyFrom())));
         }
       }
       case LegalState.Applies applies -> {
         sentences.add(stated("act.state.applies", history, tense));
-        from(history, applies.applying()).ifPresent(sentences::add);
+        from(history, cited, applies.applying()).ifPresent(sentences::add);
       }
       case LegalState.AppliesProvisionally provisional -> {
         sentences.add(stated("act.state.appliesProvisionally", history, tense));
         sentences.add(
-            Message.of("act.state.provisionalFrom").with(FROM, dated(history, provisional.day())));
+            Message.of("act.state.provisionalFrom")
+                .with(FROM, dated(history, cited, provisional.day())));
         sentences.add(
             provisional.entryIntoForce() == null
                 ? Message.of("act.state.provisionalNotInForce").with(TENSE, tense)
@@ -81,17 +83,18 @@ final class HistoryMessages {
       }
       case LegalState.NotApplying not -> {
         sentences.add(stated("act.state.notApplying", history, tense));
-        from(history, not.applying()).ifPresent(sentences::add);
+        from(history, cited, not.applying()).ifPresent(sentences::add);
       }
       case LegalState.InPart part -> {
         sentences.add(stated("act.state.inPart", history, tense));
-        sentences.add(Message.of("act.state.inFull").with(FROM, dated(history, part.inFullFrom())));
+        sentences.add(
+            Message.of("act.state.inFull").with(FROM, dated(history, cited, part.inFullFrom())));
       }
       case LegalState.NotKnown unknown -> {
         sentences.add(stated("act.state.notKnown", history, tense));
         sentences.add(Message.of("act.state.noDay"));
         if (unknown.applying() instanceof Applying.FromMoreThanOneDay parts) {
-          from(history, parts).ifPresent(sentences::add);
+          from(history, cited, parts).ifPresent(sentences::add);
           if (!history.unknownDays().isEmpty()) {
             sentences.add(
                 Message.of("act.state.otherParts")
@@ -113,27 +116,29 @@ final class HistoryMessages {
   }
 
   /** Returns the sentence that says from when the act applies, or empty. */
-  private static Optional<Message> from(History history, Applying applying) {
+  private static Optional<Message> from(History history, String cited, Applying applying) {
     return switch (applying) {
       case Applying.From one ->
-          Optional.of(Message.of("act.state.from").with(FROM, dated(history, one.day())));
+          Optional.of(Message.of("act.state.from").with(FROM, dated(history, cited, one.day())));
       case Applying.FromMoreThanOneDay parts ->
-          Optional.of(Message.of("act.state.firstPart").with(FROM, dated(history, parts.first())));
+          Optional.of(
+              Message.of("act.state.firstPart").with(FROM, dated(history, cited, parts.first())));
       case Applying.SetBy _, Applying.InForce _ -> Optional.empty();
     };
   }
 
   /** Returns {@code day} with the clause of the act that sets its dates on that day, if any. */
-  private static Message dated(History history, LocalDate day) {
+  private static Message dated(History history, String cited, LocalDate day) {
     var on = history.dates().stream().filter(date -> day.equals(date.date())).toList();
-    return Dated.day(day, on, clause(on, history.reference().act()));
+    return Dated.day(day, on, clause(on, cited));
   }
 
   /**
    * Returns the provisions that set {@code dates}, cited with their act. {@code dates} are dates of
-   * {@code act}. For example, "Article 2 of 2023/566". Returns null if the data names no provision.
+   * the act that {@code act} cites. For example, "Article 2 of 2023/566". Returns null if the data
+   * names no provision.
    */
-  static @Nullable Message clause(List<ActDate> dates, ActIdentifier act) {
+  static @Nullable Message clause(List<ActDate> dates, String act) {
     var provisions = new LinkedHashSet<ActDate.Provision>();
     dates.forEach(date -> provisions.addAll(date.clause().provisions()));
     return provisions.isEmpty()
@@ -142,15 +147,15 @@ final class HistoryMessages {
             .with(
                 "provisions",
                 provisions.stream().map(ActDate.Provision::cited).collect(Collectors.joining(", ")))
-            .with("act", act.cited());
+            .with("act", act);
   }
 
   /**
-   * Returns the dates of an amending act with the clause that sets them. {@code applying} is when
-   * it applies, or null if the data has no dates of it. For example, "From 1 June 2017 · Article 2
-   * of 2017/815".
+   * Returns the dates of an amending act with the clause that sets them. {@code act} cites the act
+   * by its number alone. {@code applying} is when it applies, or null if the data has no dates of
+   * it. For example, "From 1 June 2017 · Article 2 of 2017/815".
    */
-  static Message dates(ActIdentifier act, @Nullable Applying applying) {
+  static Message dates(String act, @Nullable Applying applying) {
     if (applying == null) {
       return Message.of("act.dates.none");
     }

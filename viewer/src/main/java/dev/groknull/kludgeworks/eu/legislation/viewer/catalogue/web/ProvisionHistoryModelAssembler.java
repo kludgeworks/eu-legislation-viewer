@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.ProvisionHistoryModel;
 import java.net.URLEncoder;
@@ -19,6 +20,11 @@ import org.springframework.stereotype.Component;
 @Component
 class ProvisionHistoryModelAssembler
     implements RepresentationModelAssembler<ProvisionOnADay, EntityModel<ProvisionHistoryModel>> {
+  private final Citations citations;
+
+  ProvisionHistoryModelAssembler(Citations citations) {
+    this.citations = citations;
+  }
 
   /**
    * Returns the representation of the history of a provision of a text on a day: the acts that
@@ -36,7 +42,7 @@ class ProvisionHistoryModelAssembler
             .map(segment -> URLEncoder.encode(segment, StandardCharsets.UTF_8))
             .collect(Collectors.joining("/"));
     return EntityModel.of(
-        ProvisionHistoryModel.of(history),
+        ProvisionHistoryModel.of(history, citations),
         Link.of(up.getHref() + "/provisions/" + path).withSelfRel(),
         up);
   }

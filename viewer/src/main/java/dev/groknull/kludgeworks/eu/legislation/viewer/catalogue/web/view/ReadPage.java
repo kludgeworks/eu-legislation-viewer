@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Reading;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -10,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -106,6 +108,8 @@ public sealed interface ReadPage {
    * @param results the last search of the reader, for a link back to it, or null
    * @param versions the versions of the act in the language
    * @param dates what the dates of the act tell the page
+   * @param cite how the page cites an act that the act names
+   * @param plain how the page cites an act by its number alone
    */
   static ReadPage of(
       Reading reading,
@@ -113,21 +117,25 @@ public sealed interface ReadPage {
       boolean arrived,
       Frame.@Nullable Results results,
       InTheLanguage versions,
-      WhatTheDatesTell dates) {
+      WhatTheDatesTell dates,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var overTime = reading.overTime();
     var act = overTime.act();
     var language = overTime.language();
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
     var self = Links.read(eli, day, language);
-    var title = ReadingCard.title(act, day);
+    var cited = plain.apply(act.id());
+    var title = ReadingCard.title(cited, day);
     var masthead = MastheadView.reading(overTime, reading.version(), day);
     return switch (reading) {
       case Reading.BeforeTheAct before ->
           new Prepared(
               title,
               masthead,
-              ReadingCard.before(overTime, day),
-              new TextRegion.Failed(FailureView.before(act, day, before.today(), language, dates)),
+              ReadingCard.before(overTime, day, cite, plain),
+              new TextRegion.Failed(
+                  FailureView.before(act, day, before.today(), language, dates, cited)),
               null,
               null,
               self,
@@ -144,9 +152,11 @@ public sealed interface ReadPage {
                   List.of(),
                   missing.law(),
                   versions,
-                  dates),
+                  dates,
+                  cite,
+                  plain),
               new TextRegion.Failed(
-                  FailureView.missing(act, missing.version(), language, self, versions)),
+                  FailureView.missing(act, missing.version(), language, self, versions, plain)),
               null,
               null,
               self,
@@ -155,7 +165,8 @@ public sealed interface ReadPage {
           new Preparing(
               title,
               masthead.whilePreparing(),
-              PreparingView.reading(act, preparing.preparation(), day, self, preparing.now()));
+              PreparingView.reading(
+                  act, preparing.preparation(), day, self, preparing.now(), plain));
       case Reading.Prepared ready -> {
         var arriving = ArrivingView.of(ready.preparation());
         yield new Prepared(
@@ -169,8 +180,10 @@ public sealed interface ReadPage {
                 ready.named(),
                 ready.law(),
                 versions,
-                dates),
-            text(ready, self, results, versions),
+                dates,
+                cite,
+                plain),
+            text(ready, self, results, versions, cite, plain),
             arriving.orElse(null),
             arriving.map(_ -> Links.prepare(eli, language)).orElse(null),
             self,
@@ -196,7 +209,9 @@ public sealed interface ReadPage {
       Reading.Prepared ready,
       String self,
       Frame.@Nullable Results results,
-      InTheLanguage versions) {
+      InTheLanguage versions,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var overTime = ready.overTime();
     var act = overTime.act();
     var language = overTime.language();
@@ -204,7 +219,8 @@ public sealed interface ReadPage {
     var preparation = ready.preparation();
     var text = preparation.texts().get(version);
     if (text == null) {
-      return new TextRegion.Failed(FailureView.missing(act, version, language, self, versions));
+      return new TextRegion.Failed(
+          FailureView.missing(act, version, language, self, versions, plain));
     }
     if (preparation.ready() == 0) {
       return new TextRegion.Failed(FailureView.act(act, preparation, self, results));
@@ -215,8 +231,8 @@ public sealed interface ReadPage {
               "/content/" + built.text(),
               "text-" + built.text(),
               Objects.requireNonNull(ready.outline()),
-              TagsView.of(overTime, version, versions),
-              DivergenceNotesView.of(act, ready.law(), ready.text(), language, ready.today()),
+              TagsView.of(overTime, version, versions, plain),
+              DivergenceNotesView.of(act, ready.law(), ready.text(), language, ready.today(), cite),
               self + "/provision",
               ready.provisions().stream().map(ProvisionId::path).toList(),
               self,
@@ -224,7 +240,7 @@ public sealed interface ReadPage {
       case Text.Waiting _, Text.Converting _ -> new TextRegion.Arriving();
       case Text.Failed failed ->
           new TextRegion.Failed(
-              FailureView.reading(act, version, failed, language, self, versions));
+              FailureView.reading(act, version, failed, language, self, versions, plain));
     };
   }
 }

@@ -50,7 +50,9 @@ class ProvisionViewTest {
             texts,
             TODAY),
         TODAY,
-        ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY));
+        ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY),
+        Citing.cite(AVSEC),
+        Citing.plain());
   }
 
   /**
@@ -68,7 +70,9 @@ class ProvisionViewTest {
         HISTORY.provisionOn(
             HISTORY.of(act, Language.ENG), reading, provision, Map.of(reading, text), day),
         TODAY,
-        ReadFixtures.inTheLanguage(act, Language.ENG, TODAY));
+        ReadFixtures.inTheLanguage(act, Language.ENG, TODAY),
+        Citing.cite(act),
+        Citing.plain());
   }
 
   @Test
@@ -146,7 +150,9 @@ class ProvisionViewTest {
                         Set.of())),
                 day),
             TODAY,
-            ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY));
+            ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY),
+            Citing.cite(AVSEC),
+            Citing.plain());
 
     var oldest =
         view.lines().stream()
@@ -208,7 +214,9 @@ class ProvisionViewTest {
                 texts,
                 READING.date()),
             TODAY,
-            ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY));
+            ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY),
+            Citing.cite(AVSEC),
+            Citing.plain());
 
     assertThat(view.lines())
         .singleElement()

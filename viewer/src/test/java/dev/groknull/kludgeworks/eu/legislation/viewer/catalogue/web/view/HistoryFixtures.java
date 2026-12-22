@@ -100,7 +100,9 @@ final class HistoryFixtures {
 
   private static HistoryPage.OnADay onADay(String celex, LocalDate day) {
     var act = RecordedActs.act(new ActIdentifier(celex));
-    var page = HistoryPage.of(HISTORY.of(act, Language.ENG).on(day, TODAY));
+    var page =
+        HistoryPage.of(
+            HISTORY.of(act, Language.ENG).on(day, TODAY), Citing.cite(act), Citing.plain());
     if (page instanceof HistoryPage.OnADay onADay) {
       return onADay;
     }

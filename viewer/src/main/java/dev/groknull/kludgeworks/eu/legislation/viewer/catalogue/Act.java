@@ -84,19 +84,13 @@ public record Act(
     return Optional.ofNullable(publications.get(act));
   }
 
-  /**
-   * TEMPORARY until unit CS2C: forwards to {@link Citations#number(Act, ActIdentifier)}. Unit CS2C
-   * deletes it.
-   */
+  /** Forwards to {@link Citations#number(Act, ActIdentifier)}. */
   @Deprecated
   public Optional<String> number(ActIdentifier each) {
     return Citations.seam().number(this, each);
   }
 
-  /**
-   * TEMPORARY until unit CS2C: forwards to {@link Citations#cited(Act, ActIdentifier)}. Unit CS2C
-   * deletes it.
-   */
+  /** Forwards to {@link Citations#cited(Act, ActIdentifier)}. */
   @Deprecated
   public String cited(ActIdentifier each) {
     return Citations.seam().cited(this, each);

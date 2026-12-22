@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
@@ -69,11 +70,13 @@ class HomeController {
   private final NamedActs named;
   private final Searches search;
   private final OpenStreams open;
+  private final Citations citations;
 
-  HomeController(NamedActs named, Searches search, OpenStreams open) {
+  HomeController(NamedActs named, Searches search, OpenStreams open, Citations citations) {
     this.named = named;
     this.search = search;
     this.open = open;
+    this.citations = citations;
   }
 
   /**
@@ -129,7 +132,11 @@ class HomeController {
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE, remembered.toString())
         .contentType(Requests.HTML)
-        .body(HomeViews.home(frame, HomePage.found(words, kind, page, PAGE, found)));
+        .body(
+            HomeViews.home(
+                frame,
+                HomePage.found(
+                    words, kind, page, PAGE, found, each -> citations.number(each, ""))));
   }
 
   /**

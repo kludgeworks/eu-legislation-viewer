@@ -103,7 +103,13 @@ class ChangeMessagesTest {
   /** Returns the statement of a change of {@code amending} whose state the data does not give. */
   private static @Nullable String unknown(ActIdentifier amending, @Nullable Applying whole) {
     var statement =
-        ChangeMessages.statement(ACT, amending, null, State.NOT_KNOWN, whole, Tense.PRESENT);
+        ChangeMessages.statement(
+            ACT,
+            new Cited(amending, Citing.plain().apply(amending)),
+            null,
+            State.NOT_KNOWN,
+            whole,
+            Tense.PRESENT);
     return statement == null ? null : Words.in(Locale.UK).text(statement);
   }
 }

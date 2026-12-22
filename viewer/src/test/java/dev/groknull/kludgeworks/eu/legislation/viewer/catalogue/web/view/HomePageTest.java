@@ -35,7 +35,8 @@ class HomePageTest {
             Searches.Kind.ALL,
             1,
             20,
-            new Searches.Found(List.of(match), false));
+            new Searches.Found(List.of(match), false),
+            Citing.number());
 
     assertThat(page).isInstanceOf(HomePage.Results.class);
     var row = ((HomePage.Results) page).rows().getFirst();
@@ -74,7 +75,12 @@ class HomePageTest {
     var page =
         (HomePage.Results)
             HomePage.found(
-                "title", Searches.Kind.ALL, 1, 20, new Searches.Found(List.of(match), false));
+                "title",
+                Searches.Kind.ALL,
+                1,
+                20,
+                new Searches.Found(List.of(match), false),
+                Citing.number());
     return WORDS.text(page.rows().getFirst().kind());
   }
 }

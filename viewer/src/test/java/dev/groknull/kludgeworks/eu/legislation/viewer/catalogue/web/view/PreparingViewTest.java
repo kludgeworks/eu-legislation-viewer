@@ -138,7 +138,9 @@ class PreparingViewTest {
         new Preparation(
             dated.id(), Language.ENG, Instant.EPOCH, null, new LinkedHashMap<>(), List.of(), 0);
 
-    var view = PreparingView.reading(dated, prep, LocalDate.of(2020, 7, 2), "/self", Instant.EPOCH);
+    var view =
+        PreparingView.reading(
+            dated, prep, LocalDate.of(2020, 7, 2), "/self", Instant.EPOCH, Citing.plain());
 
     assertThat(view.known().stream().flatMap(fact -> fact.details().stream()))
         .map(PreparingViewTest::said)
@@ -179,7 +181,9 @@ class PreparingViewTest {
         new Preparation(
             dated.id(), Language.ENG, Instant.EPOCH, null, new LinkedHashMap<>(), List.of(), 0);
 
-    var view = PreparingView.reading(dated, prep, LocalDate.of(2026, 6, 1), "/self", Instant.EPOCH);
+    var view =
+        PreparingView.reading(
+            dated, prep, LocalDate.of(2026, 6, 1), "/self", Instant.EPOCH, Citing.plain());
 
     assertThat(view.known().stream().flatMap(fact -> fact.details().stream()))
         .map(PreparingViewTest::said)

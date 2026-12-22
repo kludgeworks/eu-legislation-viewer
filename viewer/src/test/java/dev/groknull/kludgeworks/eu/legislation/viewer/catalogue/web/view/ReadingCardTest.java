@@ -55,8 +55,9 @@ class ReadingCardTest {
                     List.of(),
                     LAW.on(LAW.of(AVSEC, Language.DEU, Map.of()), LocalDate.parse("2021-12-31")),
                     ReadFixtures.inTheLanguage(AVSEC, Language.DEU, TODAY),
-                    ReadFixtures.dates(
-                        AVSEC, version("2021-12-31"), LocalDate.parse("2021-12-31")))))
+                    ReadFixtures.dates(AVSEC, version("2021-12-31"), LocalDate.parse("2021-12-31")),
+                    Citing.cite(AVSEC),
+                    Citing.plain())))
         .isEqualTo("made by 2019/103, 2019/1583, 2020/910 · also 1 corrigendum");
     assertThat(card.published())
         .startsWith(
@@ -103,7 +104,9 @@ class ReadingCardTest {
             List.of(),
             LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), april.date()),
             ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY),
-            ReadFixtures.dates(AVSEC, april, april.date()));
+            ReadFixtures.dates(AVSEC, april, april.date()),
+            Citing.cite(AVSEC),
+            Citing.plain());
     var german =
         ReadingCard.of(
             HISTORY.of(AVSEC, Language.DEU),
@@ -113,7 +116,9 @@ class ReadingCardTest {
             List.of(),
             LAW.on(LAW.of(AVSEC, Language.DEU, Map.of()), april.date()),
             ReadFixtures.inTheLanguage(AVSEC, Language.DEU, TODAY),
-            ReadFixtures.dates(AVSEC, april, april.date()));
+            ReadFixtures.dates(AVSEC, april, april.date()),
+            Citing.cite(AVSEC),
+            Citing.plain());
 
     assertThat(made(english)).isEqualTo("Same wording in English as the text of 4 April 2022");
     assertThat(made(german)).isEqualTo("made by 2022/463");
@@ -155,7 +160,9 @@ class ReadingCardTest {
             List.of(new ActIdentifier("32017R0815")),
             LAW.on(LAW.of(actWithUnlisted, Language.ENG, Map.of()), LocalDate.parse("2018-02-06")),
             ReadFixtures.inTheLanguage(actWithUnlisted, Language.ENG, TODAY),
-            ReadFixtures.dates(actWithUnlisted, unlisted, LocalDate.parse("2018-02-06")));
+            ReadFixtures.dates(actWithUnlisted, unlisted, LocalDate.parse("2018-02-06")),
+            Citing.cite(actWithUnlisted),
+            Citing.plain());
     assertThat(made(named)).isEqualTo("made by 2017/815");
     assertThat(named.published()).startsWith("2017/815: Commission Implementing Regulation");
   }
@@ -212,7 +219,12 @@ class ReadingCardTest {
 
   @Test
   void showsTheDayAndADashBeforeTheFirstVersion() {
-    var before = ReadingCard.before(HISTORY.of(AVSEC, Language.ENG), LocalDate.parse("2015-01-01"));
+    var before =
+        ReadingCard.before(
+            HISTORY.of(AVSEC, Language.ENG),
+            LocalDate.parse("2015-01-01"),
+            Citing.cite(AVSEC),
+            Citing.plain());
     assertThat(title(before)).isEqualTo("2015/1998 · the law on 1 Jan 2015");
     assertThat(before.day()).isEqualTo(LocalDate.parse("2015-01-01"));
     assertThat(before.version()).isEmpty();
@@ -236,7 +248,9 @@ class ReadingCardTest {
             List.of(),
             LAW.on(LAW.of(mercosur, Language.ENG, Map.of()), asked),
             ReadFixtures.inTheLanguage(mercosur, Language.ENG, asked),
-            ReadFixtures.dates(mercosur, first, asked));
+            ReadFixtures.dates(mercosur, first, asked),
+            Citing.cite(mercosur),
+            Citing.plain());
 
     assertThat(lines(card))
         .containsExactly(
@@ -258,7 +272,9 @@ class ReadingCardTest {
         List.of(),
         LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), LocalDate.parse(asked)),
         ReadFixtures.inTheLanguage(AVSEC, Language.ENG, today),
-        ReadFixtures.dates(AVSEC, version(version), LocalDate.parse(asked)));
+        ReadFixtures.dates(AVSEC, version(version), LocalDate.parse(asked)),
+        Citing.cite(AVSEC),
+        Citing.plain());
   }
 
   /** A status line, in English. */

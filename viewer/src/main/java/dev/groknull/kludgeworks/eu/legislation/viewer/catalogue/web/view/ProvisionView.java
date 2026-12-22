@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
@@ -51,11 +52,17 @@ public record ProvisionView(
    *
    * @param today the date today, which gives the tense
    * @param versions the versions of the act in the language
+   * @param cite how the page cites an act that the act names
+   * @param plain how the page cites an act by its number alone
    */
   public static ProvisionView of(
-      ProvisionOnADay provision, LocalDate today, InTheLanguage versions) {
+      ProvisionOnADay provision,
+      LocalDate today,
+      InTheLanguage versions,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var name = provision.name();
-    var lines = lines(provision, today, each -> true);
+    var lines = lines(provision, today, each -> true, cite, plain);
     var acts = provision.amendingActs();
     return new ProvisionView(
         provision.provision() instanceof ProvisionId.Title
@@ -76,13 +83,22 @@ public record ProvisionView(
    * state of each change on its day. The Compare page of one provision lists them as the steps
    * between its two days.
    */
-  static List<Line> steps(ProvisionOnADay provision, LocalDate today, List<ActIdentifier> acts) {
-    return lines(provision, today, acts::contains).reversed();
+  static List<Line> steps(
+      ProvisionOnADay provision,
+      LocalDate today,
+      List<ActIdentifier> acts,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
+    return lines(provision, today, acts::contains, cite, plain).reversed();
   }
 
   /** Returns one line for each change of {@code provision} by an act that {@code kept} accepts. */
   private static List<Line> lines(
-      ProvisionOnADay provision, LocalDate today, Predicate<ActIdentifier> kept) {
+      ProvisionOnADay provision,
+      LocalDate today,
+      Predicate<ActIdentifier> kept,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var act = provision.overTime().act();
     var language = provision.overTime().language();
     var day = provision.day();
@@ -103,13 +119,13 @@ public record ProvisionView(
       var linesOfAct = lines.computeIfAbsent(change.act(), _ -> new ArrayList<>());
       linesOfAct.add(
           new Line(
-              act.cited(change.act()),
+              cite.apply(change.act()),
               page,
               ChangeMessages.did(
                   change.role(), place.isEmpty() || place.equals(name) ? null : place),
               ChangeMessages.statement(
                   act,
-                  change.act(),
+                  new Cited(change.act(), plain.apply(change.act())),
                   each.onTheDay().appliesFrom(),
                   each.onTheDay().state().state(),
                   each.onTheDay().whole(),
@@ -128,12 +144,12 @@ public record ProvisionView(
       var linesOfAct = lines.computeIfAbsent(each.act(), _ -> new ArrayList<>());
       linesOfAct.add(
           new Line(
-              act.cited(each.act()),
+              cite.apply(each.act()),
               href(eli, each.act(), on, language, amending),
               ChangeMessages.did(Amendment.Role.DELETION, null),
               ChangeMessages.statement(
                   act,
-                  each.act(),
+                  new Cited(each.act(), plain.apply(each.act())),
                   each.onTheDay().appliesFrom(),
                   each.onTheDay().state().state(),
                   each.onTheDay().whole(),
@@ -149,14 +165,14 @@ public record ProvisionView(
       var linesOfAct = lines.computeIfAbsent(each.act(), _ -> new ArrayList<>());
       linesOfAct.add(
           new Line(
-              act.cited(each.act()),
+              cite.apply(each.act()),
               href(eli, each.act(), on, language, amending),
               Message.of(corrigendum ? "change.corrected" : "change.changed"),
               corrigendum
                   ? null
                   : ChangeMessages.statement(
                       act,
-                      each.act(),
+                      new Cited(each.act(), plain.apply(each.act())),
                       each.onTheDay().appliesFrom(),
                       each.onTheDay().state().state(),
                       each.onTheDay().whole(),

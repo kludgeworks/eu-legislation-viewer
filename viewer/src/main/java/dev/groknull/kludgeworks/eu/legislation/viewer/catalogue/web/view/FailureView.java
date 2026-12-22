@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import org.jetbrains.annotations.PropertyKey;
 import org.jspecify.annotations.Nullable;
 
@@ -59,7 +61,7 @@ public record FailureView(
   /**
    * Returns the panel for the page of {@code version}, at {@code self}. The text of the version in
    * {@code language} could not be made, as {@code failed} tells. {@code versions} are the versions
-   * of the act in the language.
+   * of the act in the language. {@code plain} gives how the page cites an act by its number alone.
    */
   public static FailureView reading(
       Act act,
@@ -67,7 +69,8 @@ public record FailureView(
       Text.Failed failed,
       Language language,
       String self,
-      InTheLanguage versions) {
+      InTheLanguage versions,
+      Function<ActIdentifier, String> plain) {
     return of(
         act,
         version,
@@ -76,25 +79,32 @@ public record FailureView(
         language,
         self,
         List.of(),
-        versions);
+        versions,
+        plain);
   }
 
   /**
    * Returns the panel for the page of {@code version}, at {@code self}, when the Publications
    * Office lists no text of it in {@code language}. The panel is the same as for a text that has no
    * Formex. For example, it says "Not available in Irish" and gives the languages that the version
-   * is in.
+   * is in. {@code plain} gives how the page cites an act by its number alone.
    */
   public static FailureView missing(
-      Act act, Version version, Language language, String self, InTheLanguage versions) {
-    return of(act, version, Failure.NO_FORMEX, null, language, self, List.of(), versions);
+      Act act,
+      Version version,
+      Language language,
+      String self,
+      InTheLanguage versions,
+      Function<ActIdentifier, String> plain) {
+    return of(act, version, Failure.NO_FORMEX, null, language, self, List.of(), versions, plain);
   }
 
   /**
    * Returns the panel for the comparison of {@code from} with {@code to}, at {@code self}, when the
    * text of {@code failed} could not be made. {@code failed} is one of the two ends. The panel is
    * the same as for the page of {@code failed}. Its first action is the comparison of the versions
-   * on each side of {@code failed}, if both exist.
+   * on each side of {@code failed}, if both exist. {@code plain} gives how the page cites an act by
+   * its number alone.
    */
   public static FailureView comparing(
       Act act,
@@ -104,7 +114,8 @@ public record FailureView(
       Text.Failed text,
       Language language,
       String self,
-      InTheLanguage versions) {
+      InTheLanguage versions,
+      Function<ActIdentifier, String> plain) {
     var eli = eli(act);
     var timeline = versions.versions();
     var earlier =
@@ -125,7 +136,8 @@ public record FailureView(
         language,
         self,
         instead,
-        versions);
+        versions,
+        plain);
   }
 
   /**
@@ -134,10 +146,16 @@ public record FailureView(
    * wasn't in force yet if it was adopted by then, and when it was adopted and came into force. Its
    * actions are the act as it first came into force, and the act in the Official Journal. The tense
    * of each day obeys {@code today}. {@code dates} tell whether the act was adopted by then, and
-   * whether it applies provisionally from its first version.
+   * whether it applies provisionally from its first version. {@code cited} is how the page cites
+   * the act.
    */
   public static FailureView before(
-      Act act, LocalDate asked, LocalDate today, Language language, WhatTheDatesTell dates) {
+      Act act,
+      LocalDate asked,
+      LocalDate today,
+      Language language,
+      WhatTheDatesTell dates,
+      String cited) {
     var first = act.timeline().versions().getFirst().date();
     return before(
         act,
@@ -145,6 +163,7 @@ public record FailureView(
         today,
         language,
         dates,
+        cited,
         Action.button(
             dates.provisional() != null
                 ? Message.of("failure.action.readFrom").with(DAY, first)
@@ -158,10 +177,10 @@ public record FailureView(
       LocalDate today,
       Language language,
       WhatTheDatesTell dates,
+      String cited,
       Action instead) {
     var first = act.timeline().versions().getFirst().date();
     var adopted = act.dateOfDocument();
-    var cited = act.id().cited();
     return new FailureView(
         false,
         Message.of(dates.adopted() ? "failure.before.notInForce" : "failure.before.notExisting")
@@ -187,8 +206,8 @@ public record FailureView(
   /**
    * Returns the panel in place of the changes, when From, {@code asked}, is a day before the first
    * version of {@code act}. It says what {@link #before(Act, LocalDate, LocalDate, Language,
-   * WhatTheDatesTell)} says. Its first button compares from the day the act came into force with
-   * the law on {@code to}.
+   * WhatTheDatesTell, String)} says. Its first button compares from the day the act came into force
+   * with the law on {@code to}.
    */
   public static FailureView comparingBefore(
       Act act,
@@ -196,7 +215,8 @@ public record FailureView(
       LocalDate to,
       LocalDate today,
       Language language,
-      WhatTheDatesTell dates) {
+      WhatTheDatesTell dates,
+      String cited) {
     var first = act.timeline().versions().getFirst().date();
     return before(
         act,
@@ -204,6 +224,7 @@ public record FailureView(
         today,
         language,
         dates,
+        cited,
         Action.button(
             Message.of("failure.action.compareFrom").with(DAY, first),
             Links.compare(eli(act), first, to, language)));
@@ -289,7 +310,8 @@ public record FailureView(
       Language language,
       String self,
       List<Action> first,
-      InTheLanguage versions) {
+      InTheLanguage versions,
+      Function<ActIdentifier, String> plain) {
     var eli = eli(act);
     var celex = version.celex();
     var actions = new ArrayList<>(first);
@@ -300,7 +322,7 @@ public record FailureView(
             Message.of("failure.fact.text.detail")
                 .with("celex", celex)
                 .with(DAY, version.date())
-                .with("made", VersionMessages.made(version))));
+                .with("made", VersionMessages.made(version, plain))));
     if (failure == Failure.NO_FORMEX) {
       var others = version.languages().stream().filter(each -> each != language).toList();
       if (!others.isEmpty()) {

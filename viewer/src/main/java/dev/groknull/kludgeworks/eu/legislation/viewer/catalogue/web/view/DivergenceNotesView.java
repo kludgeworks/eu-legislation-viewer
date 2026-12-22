@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -54,9 +56,15 @@ public record DivergenceNotesView(List<DivergenceNote> divergenceNotes) {
    *
    * @param text the tags of the text. Without them, there are no divergence notes.
    * @param today the date today, which gives the tense
+   * @param cite how the page cites an act that {@code act} names
    */
   public static DivergenceNotesView of(
-      Act act, LawOnADay law, @Nullable TextTags text, Language language, LocalDate today) {
+      Act act,
+      LawOnADay law,
+      @Nullable TextTags text,
+      Language language,
+      LocalDate today,
+      Function<ActIdentifier, String> cite) {
     if (text == null) {
       return none();
     }
@@ -66,7 +74,7 @@ public record DivergenceNotesView(List<DivergenceNote> divergenceNotes) {
     var kept = asked.equals(today) ? null : asked;
     var found = new ArrayList<DivergenceNote>();
     for (var divergence : law.divergences()) {
-      var cited = act.cited(divergence.act());
+      var cited = cite.apply(divergence.act());
       var href = Links.amending(eli, divergence.act(), kept, language);
       var prospective = divergence.kind() == Divergence.Kind.PROSPECTIVE;
       for (var occurrence : divergence.in(text.eIds())) {

@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.FirstPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
@@ -72,12 +73,19 @@ class VersionController {
   private final Today today;
   private final TheVersions versions;
   private final DatesOfAnAct dates;
+  private final Citations citations;
 
-  VersionController(Readings readings, Today today, TheVersions versions, DatesOfAnAct dates) {
+  VersionController(
+      Readings readings,
+      Today today,
+      TheVersions versions,
+      DatesOfAnAct dates,
+      Citations citations) {
     this.readings = readings;
     this.today = today;
     this.versions = versions;
     this.dates = dates;
+    this.citations = citations;
   }
 
   /**
@@ -116,7 +124,9 @@ class VersionController {
             Boolean.TRUE.equals(day.prepared()),
             frame.results(),
             inTheLanguage(of, act.language()),
-            PageDates.of(dates, of, reading.version(), day.date()));
+            PageDates.of(dates, of, reading.version(), day.date()),
+            each -> citations.cited(of, each),
+            citations::cited);
     return ResponseEntity.ok().contentType(Requests.HTML).body(ReadViews.read(frame, page));
   }
 
@@ -141,13 +151,17 @@ class VersionController {
       Frame frame) {
     return readings
         .provision(act.eli(), act.language(), asked.date(), ProvisionId.ofPath(path.substring(1)))
-        .map(provision ->
-            ReadViews.provision(
-                frame.words(),
-                ProvisionView.of(
-                    provision,
-                    today.today(),
-                    inTheLanguage(provision.overTime().act(), act.language()))))
+        .map(provision -> {
+          var of = provision.overTime().act();
+          return ReadViews.provision(
+              frame.words(),
+              ProvisionView.of(
+                  provision,
+                  today.today(),
+                  inTheLanguage(of, act.language()),
+                  each -> citations.cited(of, each),
+                  citations::cited));
+        })
         .orElseThrow(Requests::notFound);
   }
 

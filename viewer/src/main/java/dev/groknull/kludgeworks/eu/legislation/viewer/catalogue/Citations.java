@@ -33,10 +33,7 @@ public class Citations {
     this.goesToOneAct = goesToOneAct;
   }
 
-  /**
-   * TEMPORARY until unit CS2C: gives this service to the value objects that forward to it. Unit
-   * CS2C deletes it.
-   */
+  /** Gives this service to the value objects that forward to it. */
   static Citations seam() {
     return CatalogueRuleBook.seam(Citations.class);
   }

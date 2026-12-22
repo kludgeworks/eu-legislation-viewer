@@ -42,6 +42,8 @@ final class VersionMessages {
    *   <li>If the Publications Office lists acts, but none of them changes the text in {@code
    *       language}, it says that the wording is the same as the text before.
    * </ul>
+   *
+   * @param cite how the page cites an act that {@code act} names
    */
   static Message made(
       Act act,
@@ -49,7 +51,8 @@ final class VersionMessages {
       List<ActIdentifier> named,
       List<ActIdentifier> changing,
       Language language,
-      InTheLanguage versions) {
+      InTheLanguage versions,
+      Function<ActIdentifier, String> cite) {
     if (version.kind() == Version.Kind.ORIGINAL) {
       return act.publication(act.id())
           .map(Publication::journal)
@@ -58,7 +61,7 @@ final class VersionMessages {
           .orElseGet(() -> Message.of("text.made.published"));
     }
     if (version.integrates().isEmpty() && !named.isEmpty()) {
-      return Message.of("text.made.by").with("acts", names(named, act::cited));
+      return Message.of("text.made.by").with("acts", names(named, cite));
     }
     if (changing.isEmpty() && !version.integrates().isEmpty()) {
       var before = having(versions, version).flatMap(timeline -> timeline.predecessor(version));
@@ -73,20 +76,21 @@ final class VersionMessages {
     if (acts.isEmpty()) {
       return corrigenda == 0
           ? Message.of("text.made.none")
-          : Message.of("text.made.by").with("acts", names(changing, act::cited));
+          : Message.of("text.made.by").with("acts", names(changing, cite));
     }
     return corrigenda == 0
-        ? Message.of("text.made.by").with("acts", names(acts, act::cited))
+        ? Message.of("text.made.by").with("acts", names(acts, cite))
         : Message.of("text.made.by.corrigenda")
-            .with("acts", names(acts, act::cited))
+            .with("acts", names(acts, cite))
             .with("count", corrigenda);
   }
 
   /**
    * Returns what made a version, where the page has no language to choose by: "the act as
-   * published", or the acts that the version integrates, with the corrigenda counted.
+   * published", or the acts that the version integrates, with the corrigenda counted. {@code plain}
+   * gives how the page cites an act by its number alone.
    */
-  static Message made(Version version) {
+  static Message made(Version version, Function<ActIdentifier, String> plain) {
     if (version.kind() == Version.Kind.ORIGINAL) {
       return Message.of("text.made.published");
     }
@@ -96,12 +100,12 @@ final class VersionMessages {
     if (acts.isEmpty()) {
       return corrigenda == 0
           ? Message.of("text.made.none")
-          : Message.of("text.made.by").with("acts", names(integrates, ActIdentifier::cited));
+          : Message.of("text.made.by").with("acts", names(integrates, plain));
     }
     return corrigenda == 0
-        ? Message.of("text.made.by").with("acts", names(acts, ActIdentifier::cited))
+        ? Message.of("text.made.by").with("acts", names(acts, plain))
         : Message.of("text.made.by.corrigenda")
-            .with("acts", names(acts, ActIdentifier::cited))
+            .with("acts", names(acts, plain))
             .with("count", corrigenda);
   }
 

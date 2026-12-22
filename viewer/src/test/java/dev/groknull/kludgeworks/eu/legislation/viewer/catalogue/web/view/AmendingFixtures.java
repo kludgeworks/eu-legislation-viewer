@@ -69,15 +69,14 @@ final class AmendingFixtures {
   }
 
   private static AmendingPage page(String act, String amending, LocalDate day) {
+    var of = RecordedActs.act(new ActIdentifier(act));
+    var id = new ActIdentifier(amending);
     return AmendingPage.of(
-        HISTORY.amendingHistory(
-            RecordedActs.act(new ActIdentifier(act)),
-            new ActIdentifier(amending),
-            Language.ENG,
-            day,
-            TODAY,
-            Map.of()),
-        null);
+        HISTORY.amendingHistory(of, id, Language.ENG, day, TODAY, Map.of()),
+        null,
+        Citing.title(of, id, Language.ENG),
+        Citing.cite(of),
+        Citing.plain());
   }
 
   private static Fixture status(String name, AmendingPage page) {

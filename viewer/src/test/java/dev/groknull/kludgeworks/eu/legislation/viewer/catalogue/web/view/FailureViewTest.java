@@ -48,7 +48,8 @@ class FailureViewTest {
             LocalDate.of(2026, 4, 1),
             LocalDate.of(2026, 12, 4),
             Language.ENG,
-            ReadFixtures.dates(mercosur, null, LocalDate.of(2026, 4, 1)));
+            ReadFixtures.dates(mercosur, null, LocalDate.of(2026, 4, 1)),
+            Citing.plain().apply(mercosur.id()));
 
     assertThat(said(before.heading()))
         .isEqualTo("22026A00184 was not yet in force on 1 April 2026");
@@ -72,7 +73,8 @@ class FailureViewTest {
             LocalDate.of(2020, 12, 31),
             LocalDate.of(2026, 12, 4),
             Language.ENG,
-            ReadFixtures.dates(tca, null, LocalDate.of(2020, 12, 31)));
+            ReadFixtures.dates(tca, null, LocalDate.of(2020, 12, 31)),
+            Citing.plain().apply(tca.id()));
 
     assertThat(said(before.heading()))
         .isEqualTo("22021A0430(01) was not yet in force on 31 December 2020");
@@ -95,7 +97,8 @@ class FailureViewTest {
             new Text.Failed(Failure.UNAVAILABLE, TRACE),
             Language.ENG,
             SELF,
-            ENGLISH);
+            ENGLISH,
+            Citing.plain());
 
     assertThat(said(failure.heading())).isEqualTo("The Publications Office did not answer");
     assertThat(failure.fault()).isTrue();
@@ -121,10 +124,17 @@ class FailureViewTest {
             new Text.Failed(Failure.UNSUPPORTED, TRACE),
             Language.ENG,
             SELF,
-            ENGLISH);
+            ENGLISH,
+            Citing.plain());
     var error =
         FailureView.reading(
-            AVSEC, VERSION, new Text.Failed(Failure.ERROR, TRACE), Language.ENG, SELF, ENGLISH);
+            AVSEC,
+            VERSION,
+            new Text.Failed(Failure.ERROR, TRACE),
+            Language.ENG,
+            SELF,
+            ENGLISH,
+            Citing.plain());
 
     assertThat(unsupported.retry()).isNull();
     assertThat(unsupported.reference()).isEqualTo("02015R1998-20211231 · eng · " + TRACE);
@@ -141,7 +151,8 @@ class FailureViewTest {
             new Text.Failed(Failure.NO_FORMEX, TRACE),
             Language.GLE,
             PAGES + "2021-12-31/gle",
-            IRISH);
+            IRISH,
+            Citing.plain());
 
     assertThat(said(failure.heading())).isEqualTo("Not available in Irish");
     assertThat(failure.fault()).isFalse();
@@ -156,10 +167,22 @@ class FailureViewTest {
   void quotesTheFailedAttemptsTraceIdSoAReportFindsItsLogLines() {
     var traced =
         FailureView.reading(
-            AVSEC, VERSION, new Text.Failed(Failure.ERROR, TRACE), Language.ENG, SELF, ENGLISH);
+            AVSEC,
+            VERSION,
+            new Text.Failed(Failure.ERROR, TRACE),
+            Language.ENG,
+            SELF,
+            ENGLISH,
+            Citing.plain());
     var untraced =
         FailureView.reading(
-            AVSEC, VERSION, new Text.Failed(Failure.ERROR, null), Language.ENG, SELF, ENGLISH);
+            AVSEC,
+            VERSION,
+            new Text.Failed(Failure.ERROR, null),
+            Language.ENG,
+            SELF,
+            ENGLISH,
+            Citing.plain());
 
     assertThat(traced.reference()).isEqualTo("02015R1998-20211231 · eng · " + TRACE);
     assertThat(untraced.reference()).isEqualTo("02015R1998-20211231 · eng");
@@ -168,7 +191,8 @@ class FailureViewTest {
   @Test
   void saysAVersionTheLanguageHasNoTextOfIsNotAvailableInItByName() {
     var failure =
-        FailureView.missing(AVSEC, VERSION, Language.GLE, PAGES + "2021-12-31/gle", IRISH);
+        FailureView.missing(
+            AVSEC, VERSION, Language.GLE, PAGES + "2021-12-31/gle", IRISH, Citing.plain());
 
     assertThat(said(failure.heading())).isEqualTo("Not available in Irish");
     assertThat(failure.fault()).isFalse();
@@ -195,7 +219,8 @@ class FailureViewTest {
             new Text.Failed(Failure.UNAVAILABLE, TRACE),
             Language.ENG,
             PAGES + "eng/compare?from=2021-07-01&to=2021-12-31",
-            ENGLISH);
+            ENGLISH,
+            Citing.plain());
 
     assertThat(failure.actions().getFirst())
         .extracting(action -> said(action.label()), Action::href, Action::button)

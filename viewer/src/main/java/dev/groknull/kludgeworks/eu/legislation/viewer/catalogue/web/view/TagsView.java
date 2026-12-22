@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -32,9 +33,14 @@ public record TagsView(List<Tag> tags) {
 
   /**
    * Returns the tags of the text of {@code reading}, a version of the act of {@code overTime}, in
-   * its language. {@code inTheLanguage} are the versions of the act in that language.
+   * its language. {@code inTheLanguage} are the versions of the act in that language. {@code plain}
+   * gives how the page cites an act by its number alone.
    */
-  public static TagsView of(ActOverTime overTime, Version reading, InTheLanguage inTheLanguage) {
+  public static TagsView of(
+      ActOverTime overTime,
+      Version reading,
+      InTheLanguage inTheLanguage,
+      Function<ActIdentifier, String> plain) {
     var act = overTime.act();
     var versions =
         inTheLanguage
@@ -49,7 +55,10 @@ public record TagsView(List<Tag> tags) {
       }
     }
     return new TagsView(
-        seen.stream().map(each -> new Tag(each.celex(), applies(overTime, each))).toList());
+        seen.stream()
+            .map(each ->
+                new Tag(each.celex(), applies(overTime, new Cited(each, plain.apply(each)))))
+            .toList());
   }
 
   /**
@@ -59,11 +68,11 @@ public record TagsView(List<Tag> tags) {
    * act's date, not the occurrence's: an act that applies from more than one day says when the
    * first part starts. Returns null if Cellar has no day for it and no clause that sets one.
    */
-  static @Nullable Message applies(ActOverTime overTime, ActIdentifier amending) {
+  static @Nullable Message applies(ActOverTime overTime, Cited amending) {
     return overTime
-        .applying(amending)
+        .applying(amending.id())
         .map(applying -> {
-          var clause = HistoryMessages.clause(applying.dates(), amending);
+          var clause = HistoryMessages.clause(applying.dates(), amending.citation());
           return switch (applying) {
             case Applying.From from ->
                 cited(Message.of("tag.applies.from").with(DAY, from.day()), clause);

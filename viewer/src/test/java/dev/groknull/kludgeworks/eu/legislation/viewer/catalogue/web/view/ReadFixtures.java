@@ -54,7 +54,11 @@ final class ReadFixtures {
             LocalDate.of(2017, 6, 3)),
         card(
             "A day before the first text of the act",
-            ReadingCard.before(HISTORY.of(AVSEC, Language.ENG), LocalDate.of(2015, 1, 1))),
+            ReadingCard.before(
+                HISTORY.of(AVSEC, Language.ENG),
+                LocalDate.of(2015, 1, 1),
+                Citing.cite(AVSEC),
+                Citing.plain())),
         panel(
             "A text that the Publications Office did not send",
             FailureView.reading(
@@ -63,7 +67,8 @@ final class ReadFixtures {
                 new Text.Failed(Failure.UNAVAILABLE, "4bf92f35"),
                 Language.ENG,
                 SELF,
-                inTheLanguage(AVSEC, Language.ENG, TODAY))),
+                inTheLanguage(AVSEC, Language.ENG, TODAY),
+                Citing.plain())),
         panel(
             "A text that has a fault of the viewer, with a reference",
             FailureView.reading(
@@ -72,11 +77,17 @@ final class ReadFixtures {
                 new Text.Failed(Failure.ERROR, "4bf92f35"),
                 Language.ENG,
                 SELF,
-                inTheLanguage(AVSEC, Language.ENG, TODAY))),
+                inTheLanguage(AVSEC, Language.ENG, TODAY),
+                Citing.plain())),
         panel(
             "A text that is not in the language",
             FailureView.missing(
-                AVSEC, version, Language.GLE, SELF, inTheLanguage(AVSEC, Language.GLE, TODAY))),
+                AVSEC,
+                version,
+                Language.GLE,
+                SELF,
+                inTheLanguage(AVSEC, Language.GLE, TODAY),
+                Citing.plain())),
         panel(
             "A day before the first text of the act",
             FailureView.before(
@@ -84,7 +95,8 @@ final class ReadFixtures {
                 LocalDate.of(2015, 1, 1),
                 LocalDate.of(2026, 12, 4),
                 Language.ENG,
-                dates(AVSEC, null, LocalDate.of(2015, 1, 1)))));
+                dates(AVSEC, null, LocalDate.of(2015, 1, 1)),
+                Citing.plain().apply(AVSEC.id()))));
   }
 
   /**
@@ -123,7 +135,9 @@ final class ReadFixtures {
             List.of(),
             LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), asked),
             inTheLanguage(AVSEC, Language.ENG, TODAY),
-            dates(AVSEC, starting(version), asked)));
+            dates(AVSEC, starting(version), asked),
+            Citing.cite(AVSEC),
+            Citing.plain()));
   }
 
   private static Fixture card(String name, ReadingCard reading) {

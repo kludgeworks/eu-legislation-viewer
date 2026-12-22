@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.ACT;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.code;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.DateModel;
@@ -73,10 +72,10 @@ class ApiAmendmentsController {
       @Nullable LocalDate until,
       List<String> languages) {
 
-    static AmendmentModel of(Act amended, Amendment amendment) {
+    static AmendmentModel of(Amendment amendment, String cited) {
       return new AmendmentModel(
           amendment.act().celex(),
-          amended.cited(amendment.act()),
+          cited,
           amendment.location().code(),
           code(amendment.role().name()),
           amendment.from(),

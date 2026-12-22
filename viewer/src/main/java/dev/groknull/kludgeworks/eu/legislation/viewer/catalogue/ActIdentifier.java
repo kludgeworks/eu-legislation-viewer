@@ -105,19 +105,13 @@ public record ActIdentifier(String celex) {
     return !matched.matches() || Integer.parseInt(matched.group(1)) >= YEAR_FIRST;
   }
 
-  /**
-   * TEMPORARY until unit CS2C: forwards to {@link Citations#number(ActIdentifier, String)} with no
-   * title. Unit CS2C deletes it.
-   */
+  /** Forwards to {@link Citations#number(ActIdentifier, String)} with no title. */
   @Deprecated
   public Optional<String> number() {
     return Citations.seam().number(this, "");
   }
 
-  /**
-   * TEMPORARY until unit CS2C: forwards to {@link Citations#cited(ActIdentifier)}. Unit CS2C
-   * deletes it.
-   */
+  /** Forwards to {@link Citations#cited(ActIdentifier)}. */
   @Deprecated
   public String cited() {
     return Citations.seam().cited(this);

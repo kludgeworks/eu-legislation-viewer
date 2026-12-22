@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
@@ -11,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -56,13 +58,17 @@ public record CompareView(
    * on {@code today}, from {@code compared}: what the comparison covers.
    *
    * @param occurrence the eId of the provision that the page is limited to, or null
+   * @param cite how the page cites an act that the act names
+   * @param plain how the page cites an act by its number alone
    */
   public static CompareView of(
       ComparedDays compared,
       LocalDate fromDay,
       LocalDate toDay,
       @Nullable String occurrence,
-      LocalDate today) {
+      LocalDate today,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var overTime = compared.overTime();
     var act = overTime.act();
     var language = overTime.language();
@@ -78,10 +84,10 @@ public record CompareView(
                 "acts",
                 changed.stream()
                     .map(each ->
-                        Link.naming(Links.amending(eli, each, kept, language), act.cited(each)))
+                        Link.naming(Links.amending(eli, each, kept, language), cite.apply(each)))
                     .toList());
     return new CompareView(
-        heading(act, occurrence, name),
+        heading(plain.apply(act.id()), occurrence, name),
         days(fromDay, toDay),
         DayView.of(
             overTime,
@@ -89,25 +95,35 @@ public record CompareView(
             fromDay,
             Links.history(eli, null, language),
             Links.compare(eli, language),
-            occurrence),
+            occurrence,
+            cite),
         occurrence == null
-            ? said.with("subject", act.id().cited())
+            ? said.with("subject", plain.apply(act.id()))
             : name == null
                 ? said.with("subject", Message.of("compare.subject.thisProvision"))
                 : said.with("subject", name),
         occurrence == null ? null : Links.compare(eli, fromDay, toDay, language),
-        provision == null ? List.of() : ProvisionView.steps(provision, today, changed));
+        provision == null
+            ? List.of()
+            : ProvisionView.steps(provision, today, changed, cite, plain));
   }
 
   /**
    * Returns the head of a comparison whose From, {@code fromDay}, is a day before the first text of
-   * {@code act}. It has the days and no acts: a panel in place of the differences says why.
+   * {@code act}. It has the days and no acts: a panel in place of the differences says why. {@code
+   * cite} gives how the page cites an act that the act names, and {@code plain} how it cites an act
+   * by its number alone.
    */
-  public static CompareView before(ActOverTime overTime, LocalDate fromDay, LocalDate toDay) {
+  public static CompareView before(
+      ActOverTime overTime,
+      LocalDate fromDay,
+      LocalDate toDay,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var act = overTime.act();
     var language = overTime.language();
     return new CompareView(
-        heading(act, null, null),
+        heading(plain.apply(act.id()), null, null),
         days(fromDay, toDay),
         DayView.of(
             overTime,
@@ -115,14 +131,14 @@ public record CompareView(
             fromDay,
             Links.history(eli(act), null, language),
             Links.compare(eli(act), language),
-            null),
+            null,
+            cite),
         null,
         null,
         List.of());
   }
 
-  private static Message heading(Act act, @Nullable String occurrence, @Nullable String name) {
-    var cited = act.id().cited();
+  private static Message heading(String cited, @Nullable String occurrence, @Nullable String name) {
     if (occurrence == null) {
       return Message.of("compare.heading").with(ACT, cited);
     }

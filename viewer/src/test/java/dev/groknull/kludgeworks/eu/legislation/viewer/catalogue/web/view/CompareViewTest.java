@@ -51,7 +51,9 @@ class CompareViewTest {
             FROM_DAY,
             TO_DAY,
             null,
-            TODAY);
+            TODAY,
+            Citing.cite(AVSEC),
+            Citing.plain());
 
     assertThat(text(view.heading())).isEqualTo("2015/1998 on two days");
     assertThat(text(view.days())).isEqualTo("From 15 March 2016 to 3 June 2017.");
@@ -77,7 +79,9 @@ class CompareViewTest {
             FROM_DAY,
             TO_DAY,
             null,
-            TODAY);
+            TODAY,
+            Citing.cite(AVSEC),
+            Citing.plain());
 
     assertThat(text(view.said()))
         .isEqualTo("No amending act changed 2015/1998 between these days.");
@@ -107,7 +111,9 @@ class CompareViewTest {
             FROM_DAY,
             TODAY,
             POINT,
-            TODAY);
+            TODAY,
+            Citing.cite(AVSEC),
+            Citing.plain());
 
     assertThat(text(view.heading()))
         .endsWith(" of 2015/1998 on two days")
@@ -129,7 +135,12 @@ class CompareViewTest {
   @Test
   void aDayBeforeTheFirstTextHasTheDaysAndNoActs() {
     var view =
-        CompareView.before(HISTORY.of(AVSEC, Language.ENG), LocalDate.of(2000, 1, 1), TO_DAY);
+        CompareView.before(
+            HISTORY.of(AVSEC, Language.ENG),
+            LocalDate.of(2000, 1, 1),
+            TO_DAY,
+            Citing.cite(AVSEC),
+            Citing.plain());
 
     assertThat(text(view.days())).isEqualTo("From 1 January 2000 to 3 June 2017.");
     assertThat(view.said()).isNull();

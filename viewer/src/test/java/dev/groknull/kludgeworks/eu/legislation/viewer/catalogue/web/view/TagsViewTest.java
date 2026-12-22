@@ -30,7 +30,8 @@ class TagsViewTest {
         TagsView.of(
                 HISTORY.of(AVSEC, Language.ENG),
                 reading,
-                ReadFixtures.inTheLanguage(AVSEC, Language.ENG, LocalDate.of(2026, 6, 1)))
+                ReadFixtures.inTheLanguage(AVSEC, Language.ENG, LocalDate.of(2026, 6, 1)),
+                Citing.plain())
             .tags();
 
     assertThat(tags).extracting(Tag::act).doesNotHaveDuplicates().contains("32026R0449");
@@ -53,7 +54,8 @@ class TagsViewTest {
             TagsView.of(
                     HISTORY.of(AVSEC, Language.ENG),
                     reading,
-                    ReadFixtures.inTheLanguage(AVSEC, Language.ENG, LocalDate.of(2026, 6, 1)))
+                    ReadFixtures.inTheLanguage(AVSEC, Language.ENG, LocalDate.of(2026, 6, 1)),
+                    Citing.plain())
                 .tags())
         .hasSameSizeAs(AVSEC.timeline().versions().get(1).integrates());
   }

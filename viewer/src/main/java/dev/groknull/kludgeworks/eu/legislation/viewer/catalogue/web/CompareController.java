@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedLaws;
@@ -64,12 +65,19 @@ class CompareController {
   private final TheVersions versions;
   private final Today today;
   private final DatesOfAnAct dates;
+  private final Citations citations;
 
-  CompareController(ComparedLaws compared, TheVersions versions, Today today, DatesOfAnAct dates) {
+  CompareController(
+      ComparedLaws compared,
+      TheVersions versions,
+      Today today,
+      DatesOfAnAct dates,
+      Citations citations) {
     this.compared = compared;
     this.versions = versions;
     this.today = today;
     this.dates = dates;
+    this.citations = citations;
   }
 
   /**
@@ -116,7 +124,9 @@ class CompareController {
                             .orElse(null)),
                     versions.languagesOn(timeline, days.from()),
                     versions.languagesOn(timeline, days.to()),
-                    PageDates.of(dates, of, null, days.from()))));
+                    PageDates.of(dates, of, null, days.from()),
+                    each -> citations.cited(of, each),
+                    citations::cited)));
   }
 
   /**

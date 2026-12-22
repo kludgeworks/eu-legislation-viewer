@@ -79,7 +79,12 @@ final class CompareFixtures {
             POINT),
         period(
             "A first day before the first text of the act",
-            CompareView.before(overTime, LocalDate.of(2015, 1, 1), LocalDate.of(2017, 6, 3))));
+            CompareView.before(
+                overTime,
+                LocalDate.of(2015, 1, 1),
+                LocalDate.of(2017, 6, 3),
+                Citing.cite(AVSEC),
+                Citing.plain())));
   }
 
   private static Version starting(LocalDate day) {
@@ -101,7 +106,10 @@ final class CompareFixtures {
       LocalDate fromDay,
       LocalDate toDay,
       @Nullable String occurrence) {
-    return period(name, CompareView.of(compared, fromDay, toDay, occurrence, TODAY));
+    return period(
+        name,
+        CompareView.of(
+            compared, fromDay, toDay, occurrence, TODAY, Citing.cite(AVSEC), Citing.plain()));
   }
 
   private static Fixture period(String name, CompareView compare) {

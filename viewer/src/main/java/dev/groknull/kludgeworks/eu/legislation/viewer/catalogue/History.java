@@ -78,7 +78,7 @@ public record History(
       Publication.@Nullable Journal journal,
       URI eurLex) {
 
-    /** TEMPORARY until unit CS2C: forwards to {@link Citations#reference}. Unit CS2C deletes it. */
+    /** Forwards to {@link Citations#reference}. */
     @Deprecated
     public static Reference of(Act base, ActIdentifier each, Language language) {
       return Citations.seam().reference(base, each, language);

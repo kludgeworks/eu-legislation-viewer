@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -65,12 +66,17 @@ public record DayView(
         .collect(Collectors.joining(";"));
   }
 
-  private static SortedMap<LocalDate, List<Message>> changes(ActOverTime overTime) {
+  private static SortedMap<LocalDate, List<Message>> changes(
+      ActOverTime overTime, Function<ActIdentifier, String> cite) {
     var changes = new TreeMap<LocalDate, List<Message>>();
     overTime
         .daysOfChange()
         .forEach((day, acts) ->
-            changes.put(day, acts.stream().map(amending -> does(overTime, amending)).toList()));
+            changes.put(
+                day,
+                acts.stream()
+                    .map(amending -> does(overTime, amending, cite.apply(amending)))
+                    .toList()));
     return changes;
   }
 
@@ -79,6 +85,7 @@ public record DayView(
    *
    * @param day the day of the page, or its second day
    * @param first the first day of a page with two days, or null
+   * @param cite how the page cites an act that the act names
    */
   static DayView of(
       ActOverTime overTime,
@@ -86,19 +93,19 @@ public record DayView(
       @Nullable LocalDate first,
       String single,
       @Nullable String range,
-      @Nullable String occurrence) {
+      @Nullable String occurrence,
+      Function<ActIdentifier, String> cite) {
     return new DayView(
         day.toString(),
         first == null ? null : first.toString(),
         single,
         range,
         occurrence,
-        changes(overTime));
+        changes(overTime, cite));
   }
 
   /** Returns what {@code amending} does on one of its days of change. */
-  private static Message does(ActOverTime overTime, ActIdentifier amending) {
-    var cited = overTime.act().cited(amending);
+  private static Message does(ActOverTime overTime, ActIdentifier amending, String cited) {
     var key =
         overTime
             .applying(amending)

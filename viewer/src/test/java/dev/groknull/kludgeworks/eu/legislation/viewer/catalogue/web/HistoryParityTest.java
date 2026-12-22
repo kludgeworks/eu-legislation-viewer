@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
@@ -50,6 +51,7 @@ import tools.jackson.databind.json.JsonMapper;
 class HistoryParityTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
 
   /**
    * The components that the answer does not give as they are, each with the reason.
@@ -160,7 +162,8 @@ class HistoryParityTest {
   @ParameterizedTest
   @MethodSource("amendingHistories")
   void theApiGivesEachFactOfAnAmendingActInTheHistory(AmendingHistory history) {
-    var given = values(JsonMapper.shared().valueToTree(AmendingHistoryModel.of(history)));
+    var given =
+        values(JsonMapper.shared().valueToTree(AmendingHistoryModel.of(history, CITATIONS)));
     var facts = new TreeSet<String>();
     facts(history, facts);
 
@@ -172,7 +175,7 @@ class HistoryParityTest {
   @MethodSource("amendingHistories")
   void givesTheDaysOfTheTwoTextsThatShowTheWording(AmendingHistory history) {
     var texts = history.texts();
-    var wording = AmendingHistoryModel.of(history).wording();
+    var wording = AmendingHistoryModel.of(history, CITATIONS).wording();
 
     if (texts == null) {
       assertThat(wording).isNull();
@@ -255,7 +258,8 @@ class HistoryParityTest {
   @ParameterizedTest
   @MethodSource("provisionHistories")
   void theApiGivesEachFactOfTheHistoryOfAProvision(ProvisionOnADay history) {
-    var given = values(JsonMapper.shared().valueToTree(ProvisionHistoryModel.of(history)));
+    var given =
+        values(JsonMapper.shared().valueToTree(ProvisionHistoryModel.of(history, CITATIONS)));
     var facts = new TreeSet<String>();
     facts(history, facts);
 
@@ -266,7 +270,7 @@ class HistoryParityTest {
   @ParameterizedTest
   @MethodSource("provisionHistories")
   void givesThePathAndTheDaysOfTheHistoryOfAProvision(ProvisionOnADay history) {
-    var model = ProvisionHistoryModel.of(history);
+    var model = ProvisionHistoryModel.of(history, CITATIONS);
 
     assertThat(model.provision()).isEqualTo(history.provision().path());
     assertThat(model.text()).isEqualTo(history.reading().date());

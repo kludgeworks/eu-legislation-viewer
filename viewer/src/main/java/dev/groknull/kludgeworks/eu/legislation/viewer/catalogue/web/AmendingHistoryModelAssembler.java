@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.AmendingHistoryModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.IanaLinkRelations;
@@ -14,6 +15,11 @@ import org.springframework.stereotype.Component;
 @Component
 class AmendingHistoryModelAssembler
     implements RepresentationModelAssembler<AmendingHistory, EntityModel<AmendingHistoryModel>> {
+  private final Citations citations;
+
+  AmendingHistoryModelAssembler(Citations citations) {
+    this.citations = citations;
+  }
 
   /**
    * Returns the representation of an amending act in the history of an act on a day: how it stands
@@ -25,7 +31,7 @@ class AmendingHistoryModelAssembler
     var address = new ApiActAddress(history.act().id(), history.language());
     var day = history.day();
     return EntityModel.of(
-        AmendingHistoryModel.of(history),
+        AmendingHistoryModel.of(history, citations),
         AddressLinks.linkTo(
                 methodOn(ApiHistoryController.class).amending(address, day, history.amending()))
             .withSelfRel(),

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -190,11 +192,17 @@ public sealed interface HomePage {
   /**
    * Returns the home page with the results of the search for {@code typed}, of {@code kind}. It
    * shows page {@code page} of the results, with {@code size} results on each page. Pages start at
-   * 1. {@code found} is what the search found.
+   * 1. {@code found} is what the search found. {@code number} gives the number of an act to show,
+   * without "No", or empty if the act has none.
    */
   static HomePage found(
-      String typed, Searches.Kind kind, int page, int size, Searches.Found found) {
-    var rows = found.acts().stream().map(HomePage::row).toList();
+      String typed,
+      Searches.Kind kind,
+      int page,
+      int size,
+      Searches.Found found,
+      Function<ActIdentifier, Optional<String>> number) {
+    var rows = found.acts().stream().map(match -> row(match, number)).toList();
     var first = (page - 1) * size + 1;
     return new Results(
         Message.of("home.title.results").with("typed", typed),
@@ -221,7 +229,7 @@ public sealed interface HomePage {
             : null);
   }
 
-  private static Row row(Searches.Match match) {
+  private static Row row(Searches.Match match, Function<ActIdentifier, Optional<String>> number) {
     var title = Subject.DATED.matcher(match.title());
     var head = title.matches() ? title.group(1) : match.title();
     var rest = title.matches() ? title.group(2) : null;
@@ -235,7 +243,7 @@ public sealed interface HomePage {
         goes.add(
             new Go(
                 Message.of("search.go.changed")
-                    .with("act", amended.id().number().orElseGet(amended.id()::celex)),
+                    .with("act", number.apply(amended.id()).orElseGet(amended.id()::celex)),
                 Links.amending(eli, match.id(), null, Language.ENG)));
       }
     }
