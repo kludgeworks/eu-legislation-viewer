@@ -1,0 +1,8 @@
+{"problems": [
+  {"file": "file://$PROJECT_DIR$/viewer/src/main/java/a/First.java", "line": 3,
+    "problem_class": {"id": "unused", "severity": "WEAK WARNING"},
+    "description": "Field 'x' is never used"},
+  {"file": "file://$PROJECT_DIR$/tools/build/BUILD.bazel",
+    "problem_class": {"id": "unused", "severity": "TYPO"},
+    "description": "Typo: In word 'Bazle'"}
+]}
