@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import dev.groknull.kludgeworks.eu.legislation.rules.RulePoint;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods.Period;
 import java.time.LocalDate;
 import java.util.List;
@@ -240,6 +241,7 @@ public final class TheStateOnADay {
   /**
    * A rule of the state on a day: it gives the days of one state. It is a step of {@link #STATES}.
    */
+  @RulePoint
   interface StateRule {
 
     /**
@@ -257,12 +259,12 @@ public final class TheStateOnADay {
    */
   static final List<StateRule> STATES =
       List.of(
-          new NotYetInForceRule(),
+          new NotYetInForce(),
           new AppliesProvisionallyRule(),
           new NoLongerInForceRule(),
           new AppliesRule(),
-          new DoesNotApplyYetRule(),
-          new AppliesInPartRule(),
+          new DoesNotApplyYet(),
+          new AppliesInPart(),
           new NotKnownRule());
 
   /**
@@ -274,7 +276,7 @@ public final class TheStateOnADay {
    * applies provisionally. The period is empty if Cellar gives neither the entry into force nor a
    * day of provisional application.
    */
-  static final class NotYetInForceRule implements StateRule {
+  static final class NotYetInForce implements StateRule {
     @Override
     @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-yet-in-force", revision = 2)
     public Optional<Period<LegalState>> of(StateFacts facts) {
@@ -359,7 +361,7 @@ public final class TheStateOnADay {
    * its own, no date for a part is on or before the day. For example, 2016/679 from 24 May 2016 to
    * 24 May 2018. The period is empty if the data gives no day from which it can apply.
    */
-  static final class DoesNotApplyYetRule implements StateRule {
+  static final class DoesNotApplyYet implements StateRule {
     @Override
     @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "does-not-apply-yet")
     public Optional<Period<LegalState>> of(StateFacts facts) {
@@ -381,7 +383,7 @@ public final class TheStateOnADay {
    * the whole act, a date for a part does not give this state. For example, 2018/1862 from 27
    * December 2018 to 6 March 2023. The period is empty if no part applies before the whole act.
    */
-  static final class AppliesInPartRule implements StateRule {
+  static final class AppliesInPart implements StateRule {
     @Override
     @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-in-part")
     public Optional<Period<LegalState>> of(StateFacts facts) {

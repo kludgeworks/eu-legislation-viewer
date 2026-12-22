@@ -86,11 +86,18 @@ a rule method calls a different rule method, directly or through other code.
 
 A rule point is a place in the code where more than one rule applies to the same fact. For
 example, `WhatCountsAsADifference.ReadingRule` is the point where the rules read a block or a
-token.
+token. The points are:
+
+- `ReadingRule` of `WhatCountsAsADifference` (compose).
+- `SiblingRule` of `HowTwoTextsPair` (compose).
+- `PlaceDivergenceRule` of `TheTextAndTheLawOnADay` (select).
+- `StateRule` of `TheStateOnADay` (partition).
 
 - The point is an interface with the mark `@RulePoint`. It has one method.
 - Each rule of the point is a named class that implements the interface. Its one method has the
   mark `@BusinessRule`.
+- The name of a rule class is its `@BusinessRule` name in PascalCase. The class has the suffix
+  `Rule` only if that name is also the name of a type in scope.
 - A rule is never a lambda or a method reference. `RulesCheckTest` then sees each rule.
 - A list beside the interface holds the rules. The position of a rule in the list is the order in
   which it applies. A test shows why the order is important.

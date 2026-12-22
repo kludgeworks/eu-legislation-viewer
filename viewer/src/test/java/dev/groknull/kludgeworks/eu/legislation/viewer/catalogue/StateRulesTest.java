@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods.Period;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Days;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.DoesNotApplyYetRule;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.DoesNotApplyYet;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import java.time.LocalDate;
 import java.util.List;
@@ -26,7 +26,7 @@ class StateRulesTest {
   void anActInForceDoesNotApplyBeforeTheDayFromWhichItApplies() {
     var days = new Days(ENTRY_INTO_FORCE, null, APPLIES, APPLIES, null, null, null);
 
-    assertThat(new DoesNotApplyYetRule().of(facts(days, FROM)))
+    assertThat(new DoesNotApplyYet().of(facts(days, FROM)))
         .hasValue(new Period<>(ENTRY_INTO_FORCE, APPLIES, new LegalState.NotApplying(FROM)));
   }
 
@@ -34,7 +34,7 @@ class StateRulesTest {
   void anActWithNoDayFromWhichItCanApplyHasNoSuchPeriod() {
     var days = new Days(ENTRY_INTO_FORCE, null, null, null, null, null, null);
 
-    assertThat(new DoesNotApplyYetRule().of(facts(days, null))).isEmpty();
+    assertThat(new DoesNotApplyYet().of(facts(days, null))).isEmpty();
   }
 
   private static StateFacts facts(Days days, @Nullable Applying applying) {

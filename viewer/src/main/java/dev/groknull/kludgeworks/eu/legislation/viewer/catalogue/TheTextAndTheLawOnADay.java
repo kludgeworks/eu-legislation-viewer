@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import dev.groknull.kludgeworks.eu.legislation.rules.RulePoint;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.WholeAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -240,6 +241,7 @@ public final class TheTextAndTheLawOnADay {
    * A rule of how the text differs from the law at a place. It is a step of {@link
    * #PLACE_DIVERGENCE}.
    */
+  @RulePoint
   interface PlaceDivergenceRule {
 
     /**
