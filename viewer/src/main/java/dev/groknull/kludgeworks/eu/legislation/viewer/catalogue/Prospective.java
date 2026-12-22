@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.time.LocalDate;
 import java.util.Map;
-import java.util.Optional;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -23,13 +22,5 @@ public record Prospective(LocalDate day, Map<String, ActIdentifier> byOccurrence
 
   public Prospective {
     byOccurrence = Map.copyOf(byOccurrence);
-  }
-
-  /**
-   * Returns the act of a change at the occurrence {@code eId} that does not apply on the day yet
-   * ({@link TheLawOfAnAct#changeThatDoesNotApplyYet}). Empty if each change there applies.
-   */
-  public Optional<ActIdentifier> at(String eId) {
-    return CatalogueRuleBook.seam(TheLawOfAnAct.class).changeThatDoesNotApplyYet(this, eId);
   }
 }

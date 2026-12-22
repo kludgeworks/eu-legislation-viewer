@@ -459,7 +459,7 @@ public class TheHistory {
       Act act, ActIdentifier amending, Set<LocalDate> days, LocalDate day) {
     var dated = dates.of(act, amending);
     return new ProvisionOnADay.OnTheDay(
-        act.dates().changeAppliesFrom(amending, days).orElse(null),
+        dates.changeAppliesFrom(act.dates(), amending, days).orElse(null),
         dates.state(dated, days).on(day),
         dates.applying(dated, Set.of()).orElse(null));
   }
@@ -609,7 +609,7 @@ public class TheHistory {
     var days = ActDates.days(change);
     return new AmendingHistory.Change(
         change,
-        act.dates().changeAppliesFrom(dated.id(), days).orElse(null),
+        dates.changeAppliesFrom(act.dates(), dated.id(), days).orElse(null),
         dates.state(dated, days).on(day),
         texts == null ? List.of() : occurrencesOf(change, texts.after(), texts.before()));
   }

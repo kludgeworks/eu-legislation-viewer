@@ -218,12 +218,12 @@ class ActDatesTest {
 
   @Test
   void aChangeAppliesFromTheDayThatCellarGivesForItsPlace() {
-    assertThat(ACT.dates().changeAppliesFrom(PARTS, Set.of(IN_FULL))).hasValue(IN_FULL);
+    assertThat(DATES.changeAppliesFrom(ACT.dates(), PARTS, Set.of(IN_FULL))).hasValue(IN_FULL);
   }
 
   @Test
   void aChangeWithoutADayOfAnActFromMoreThanOneDayHasNoKnownStateBetweenTheParts() {
-    assertThat(ACT.dates().changeAppliesFrom(PARTS, Set.of())).isEmpty();
+    assertThat(DATES.changeAppliesFrom(ACT.dates(), PARTS, Set.of())).isEmpty();
     assertThat(DATES.state(DATES.of(ACT, PARTS), Set.of()).on(IN_PART).state())
         .isEqualTo(State.NOT_KNOWN);
     assertThat(DATES.state(DATES.of(ACT, PARTS), Set.of()).on(IN_FULL).state())

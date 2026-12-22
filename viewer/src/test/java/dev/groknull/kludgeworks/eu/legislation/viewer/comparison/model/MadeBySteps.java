@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
@@ -49,6 +50,7 @@ public class MadeBySteps {
   private final Citations citations;
   private final TheHistory history;
   private final TheVersions versions;
+  private final DatesOfAnAct dates;
 
   private @Nullable Difference difference;
   private @Nullable Set<LocalDate> built;
@@ -64,12 +66,14 @@ public class MadeBySteps {
       OneActSteps oneActSteps,
       Citations citations,
       TheHistory history,
-      TheVersions versions) {
+      TheVersions versions,
+      DatesOfAnAct dates) {
     this.comparing = comparing;
     this.oneActSteps = oneActSteps;
     this.citations = citations;
     this.history = history;
     this.versions = versions;
+    this.dates = dates;
   }
 
   @Then("one of {acts} made {int} difference, and the data does not identify the act")
@@ -366,7 +370,8 @@ public class MadeBySteps {
                 comparing.to(),
                 act,
                 amendments,
-                true)
+                true,
+                dates)
             .orElseThrow();
     assertThat(applicability)
         .isInstanceOfSatisfying(
@@ -390,7 +395,8 @@ public class MadeBySteps {
             amendments,
             removals,
             tableSteps(),
-            versions);
+            versions,
+            dates);
   }
 
   @Then("the line of the occurrence shows these steps")

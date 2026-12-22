@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
@@ -59,6 +60,7 @@ public class ComparedTextService implements ComparedTexts {
   private final TheHistory history;
   private final TheLawOfAnAct law;
   private final TheVersions theVersions;
+  private final DatesOfAnAct dates;
 
   public ComparedTextService(
       Acts acts,
@@ -70,7 +72,8 @@ public class ComparedTextService implements ComparedTexts {
       Histories histories,
       TheHistory history,
       TheLawOfAnAct law,
-      TheVersions theVersions) {
+      TheVersions theVersions,
+      DatesOfAnAct dates) {
     this.acts = acts;
     this.texts = texts;
     this.comparisons = comparisons;
@@ -81,6 +84,7 @@ public class ComparedTextService implements ComparedTexts {
     this.history = history;
     this.law = law;
     this.theVersions = theVersions;
+    this.dates = dates;
   }
 
   @Override
@@ -246,7 +250,7 @@ public class ComparedTextService implements ComparedTexts {
         });
   }
 
-  private static List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {
+  private List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {
     var found = NeighbourFinder.of(text, Set.copyOf(eIds));
     var unchanged = new ArrayList<Unchanged>();
     for (var eId : eIds) {
@@ -256,7 +260,7 @@ public class ComparedTextService implements ComparedTexts {
             new Unchanged(
                 eId,
                 neighbour.occurrence(),
-                LastChange.of(ends.act(), ends.included(), ends.to(), neighbour.tags())));
+                LastChange.of(ends.act(), ends.included(), ends.to(), neighbour.tags(), dates)));
       }
     }
     return unchanged;

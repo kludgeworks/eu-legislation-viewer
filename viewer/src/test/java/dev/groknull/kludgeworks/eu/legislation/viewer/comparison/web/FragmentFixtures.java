@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -128,6 +129,12 @@ final class FragmentFixtures {
       return RuleBooks.catalogue(TheVersions.class);
     }
 
+    /** The dates of an act, from the rule book of the catalogue. */
+    @Bean
+    DatesOfAnAct datesOfAnAct() {
+      return RuleBooks.catalogue(DatesOfAnAct.class);
+    }
+
     /** The text and the law of an act, from the rule book of the catalogue. */
     @Bean
     TheLawOfAnAct theLawOfAnAct() {
@@ -209,7 +216,8 @@ final class FragmentFixtures {
                     difference,
                     List.of(),
                     List.of(),
-                    RuleBooks.catalogue(TheVersions.class)))));
+                    RuleBooks.catalogue(TheVersions.class),
+                    RuleBooks.catalogue(DatesOfAnAct.class)))));
   }
 
   /** Links to an act, as the catalogue gives them. */

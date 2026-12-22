@@ -9,10 +9,12 @@ import static org.mockito.Mockito.when;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -69,7 +71,9 @@ class AttributionServiceTest {
           mock(),
           mock(),
           RuleBooks.catalogue(TheHistory.class),
-          RuleBooks.catalogue(TheVersions.class));
+          RuleBooks.catalogue(TheVersions.class),
+          RuleBooks.catalogue(DatesOfAnAct.class),
+          RuleBooks.catalogue(TheLawOfAnAct.class));
 
   @Test
   void namesTheActsOfEachDifferenceAndTheTextWhereAnUnnamedChangeFirstAppears() {

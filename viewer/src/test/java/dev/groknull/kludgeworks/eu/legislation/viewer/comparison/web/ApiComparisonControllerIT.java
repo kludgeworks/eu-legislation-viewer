@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -91,6 +92,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ApiComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   /** The history of an act, from the rule book of the catalogue: the test slice has no rules. */
@@ -104,6 +106,11 @@ class ApiComparisonControllerIT {
     @Bean
     TheLawOfAnAct theLawOfAnAct() {
       return LAW;
+    }
+
+    @Bean
+    DatesOfAnAct datesOfAnAct() {
+      return DATES;
     }
 
     @Bean
@@ -205,7 +212,8 @@ class ApiComparisonControllerIT {
                           difference,
                           List.of(),
                           List.of(),
-                          VERSIONS))));
+                          VERSIONS,
+                          DATES))));
         });
   }
 
@@ -489,7 +497,8 @@ class ApiComparisonControllerIT {
                                   each,
                                   List.of(),
                                   List.of(),
-                                  VERSIONS))
+                                  VERSIONS,
+                                  DATES))
                           .toList()));
             })
         .when(attributions)
@@ -615,7 +624,8 @@ class ApiComparisonControllerIT {
                               tableDiff,
                               List.of(),
                               List.of(),
-                              VERSIONS))));
+                              VERSIONS,
+                              DATES))));
             })
         .when(attributions)
         .of(any(), any(), any(), any(), any());

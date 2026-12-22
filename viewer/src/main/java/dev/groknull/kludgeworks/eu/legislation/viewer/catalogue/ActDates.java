@@ -53,23 +53,6 @@ public record ActDates(
         .min(Comparator.naturalOrder());
   }
 
-  /**
-   * Returns the day from which a change of {@code amending} applies, if the data gives one day for
-   * it: {@link DatedAct#applying} gives a day, and not parts. {@code placeDays} are the days that
-   * Cellar gives for the place of the change. Returns empty if the data does not tell the part of
-   * the change.
-   */
-  public Optional<LocalDate> changeAppliesFrom(ActIdentifier amending, Set<LocalDate> placeDays) {
-    return DatedAct.of(this, amending)
-        .applying(placeDays)
-        .flatMap(applying ->
-            switch (applying) {
-              case Applying.From from -> Optional.of(from.day());
-              case Applying.FromMoreThanOneDay _, Applying.SetBy _, Applying.InForce _ ->
-                  Optional.empty();
-            });
-  }
-
   /** Returns the days that Cellar gives for the place of {@code change}: one day, or none. */
   public static Set<LocalDate> days(Amendment change) {
     return change.from() == null ? Set.of() : Set.of(change.from());

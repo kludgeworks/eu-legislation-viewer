@@ -76,7 +76,7 @@ public class StateSteps {
 
   @Then("{act} applies from more than one day: {days}")
   public void parts(ActIdentifier act, List<LocalDate> days) {
-    assertThat(the.dated(act).applying(Set.of()))
+    assertThat(dates.applying(the.dated(act), Set.of()))
         .get()
         .isInstanceOfSatisfying(
             Applying.FromMoreThanOneDay.class,

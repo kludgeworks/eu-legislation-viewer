@@ -105,6 +105,23 @@ public class DatesOfAnAct {
   }
 
   /**
+   * Returns the day from which a change of {@code amending} applies, if the data gives one day for
+   * it: {@link #applying} gives a day, and not parts. {@code all} are the dates that the amended
+   * act has, and {@code placeDays} are the days that Cellar gives for the place of the change.
+   * Returns empty if the data does not tell the part of the change.
+   */
+  public Optional<LocalDate> changeAppliesFrom(
+      ActDates all, ActIdentifier amending, Set<LocalDate> placeDays) {
+    return applying(of(all, amending), placeDays)
+        .flatMap(applying ->
+            switch (applying) {
+              case Applying.From from -> Optional.of(from.day());
+              case Applying.FromMoreThanOneDay _, Applying.SetBy _, Applying.InForce _ ->
+                  Optional.empty();
+            });
+  }
+
+  /**
    * Returns the states of the act as its dates tell them, or of one change that it makes at a place
    * for which Cellar gives {@code placeDays}.
    */

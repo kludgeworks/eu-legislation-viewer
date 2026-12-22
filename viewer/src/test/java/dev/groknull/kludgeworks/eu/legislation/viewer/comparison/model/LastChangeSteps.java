@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
@@ -25,10 +26,12 @@ import org.jspecify.annotations.Nullable;
  */
 public class LastChangeSteps {
   private final Comparing comparing;
+  private final DatesOfAnAct dates;
   private @Nullable LastChange last;
 
-  public LastChangeSteps(Comparing comparing) {
+  public LastChangeSteps(Comparing comparing, DatesOfAnAct dates) {
     this.comparing = comparing;
+    this.dates = dates;
   }
 
   @When("the reader asks what last changed the neighbour {place}")
@@ -42,7 +45,8 @@ public class LastChangeSteps {
             comparing.act(),
             Inclusions.listed(comparing.act().timeline()),
             comparing.to(),
-            neighbour.tags());
+            neighbour.tags(),
+            dates);
   }
 
   @Then("{act} last changed it: {modification}, dated from {day}")

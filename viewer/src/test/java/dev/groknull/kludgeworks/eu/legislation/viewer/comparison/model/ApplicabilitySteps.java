@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
@@ -29,11 +30,13 @@ import java.util.Set;
  */
 public class ApplicabilitySteps {
   private final Comparing comparing;
+  private final DatesOfAnAct dates;
   private final List<Amendment> amendments = new ArrayList<>();
   private Optional<Applicability> applicability = Optional.empty();
 
-  public ApplicabilitySteps(Comparing comparing) {
+  public ApplicabilitySteps(Comparing comparing, DatesOfAnAct dates) {
     this.comparing = comparing;
+    this.dates = dates;
   }
 
   @Given("Cellar dates the change of {act} at the occurrence from {day}")
@@ -59,7 +62,8 @@ public class ApplicabilitySteps {
             comparing.to(),
             amending,
             amendments,
-            false);
+            false,
+            dates);
   }
 
   @Then("it applies from {day}, its entry into force")

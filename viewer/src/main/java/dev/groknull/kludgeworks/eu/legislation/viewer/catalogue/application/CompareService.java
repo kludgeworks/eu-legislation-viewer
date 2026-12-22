@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
@@ -30,6 +31,7 @@ public class CompareService implements ComparedLaws {
   private final Histories histories;
   private final Today today;
   private final TheVersions versions;
+  private final TheLawOfAnAct theLaw;
 
   public CompareService(
       Lookups lookups,
@@ -37,13 +39,15 @@ public class CompareService implements ComparedLaws {
       Laws laws,
       Histories histories,
       Today today,
-      TheVersions versions) {
+      TheVersions versions,
+      TheLawOfAnAct theLaw) {
     this.lookups = lookups;
     this.texts = texts;
     this.laws = laws;
     this.histories = histories;
     this.today = today;
     this.versions = versions;
+    this.theLaw = theLaw;
   }
 
   @Override
@@ -68,8 +72,8 @@ public class CompareService implements ComparedLaws {
     }
     var tags = texts.tags(preparation);
     var law = laws.of(act, language, tags);
-    var earlier = law.on(days.from()).shown();
-    var later = law.on(days.to()).shown();
+    var earlier = theLaw.on(law, days.from()).shown();
+    var later = theLaw.on(law, days.to()).shown();
     if (earlier == null || later == null) {
       return Optional.empty();
     }

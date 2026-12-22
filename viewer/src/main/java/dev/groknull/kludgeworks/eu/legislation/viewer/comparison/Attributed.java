@@ -4,8 +4,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
@@ -140,6 +140,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
    * @param removals Cellar's amendments that take the occurrence out of the text ({@link
    *     Attribution#removalsOf})
    * @param versions the rules of the versions of the act
+   * @param dates the rules of the dates of an act
    */
   public static Attributed of(
       Act act,
@@ -149,8 +150,10 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       Difference difference,
       List<Amendment> amendments,
       List<Amendment> removals,
-      TheVersions versions) {
-    return of(act, included, from, to, difference, amendments, removals, List.of(), versions);
+      TheVersions versions,
+      DatesOfAnAct dates) {
+    return of(
+        act, included, from, to, difference, amendments, removals, List.of(), versions, dates);
   }
 
   /**
@@ -167,13 +170,14 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       List<Amendment> amendments,
       List<Amendment> removals,
       List<StepTables> tableSteps,
-      TheVersions versions) {
+      TheVersions versions,
+      DatesOfAnAct dates) {
     var cells =
         difference.tables().isEmpty()
             ? List.<CellAttribution>of()
             : resolveCells(
                 new CellFacts(
-                    act, included, from, to, difference, amendments, tableSteps, versions));
+                    act, included, from, to, difference, amendments, tableSteps, versions, dates));
 
     if (difference.tables().isEmpty() || difference.proseEdited()) {
       var attribution =
@@ -187,14 +191,14 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
               amendments,
               removals,
               versions);
-      var applies = appliesFor(act, included, from, to, attribution, amendments);
+      var applies = appliesFor(dates, act, included, from, to, attribution, amendments);
       return new Attributed(
           difference, new Attributed.Made(attribution, applies, null, null), cells);
     }
 
     var aggregated = aggregateCellAttribution(cells, included, difference.kind());
     if (!aggregated.steps().isEmpty() || !aggregated.candidates().isEmpty()) {
-      var applies = appliesFor(act, included, from, to, aggregated, List.of());
+      var applies = appliesFor(dates, act, included, from, to, aggregated, List.of());
       return new Attributed(
           difference, new Attributed.Made(aggregated, applies, null, null), cells);
     }
@@ -232,6 +236,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
   }
 
   private static List<Applicability> appliesFor(
+      DatesOfAnAct dates,
       Act act,
       Inclusions included,
       Version from,
@@ -241,12 +246,13 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
     var applies = new ArrayList<Applicability>();
     if (attribution.steps().isEmpty()) {
       for (var each : attribution.candidates()) {
-        Applicability.of(act, each, Set.of()).ifPresent(applies::add);
+        Applicability.of(act, each, Set.of(), dates).ifPresent(applies::add);
       }
     } else {
       for (var step : attribution.steps()) {
         for (var each : step.acts()) {
-          Applicability.of(act, included, from, to, each, amendments, step.forPart().contains(each))
+          Applicability.of(
+                  act, included, from, to, each, amendments, step.forPart().contains(each), dates)
               .ifPresent(applies::add);
         }
       }
@@ -266,7 +272,8 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       Difference difference,
       List<Amendment> amendments,
       List<StepTables> tableSteps,
-      TheVersions versions) {}
+      TheVersions versions,
+      DatesOfAnAct dates) {}
 
   private static List<CellAttribution> resolveCells(CellFacts facts) {
     var difference = facts.difference();
@@ -474,7 +481,14 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
     var result = WhoMadeAChange.tagsNameTheActsOfACell(ofEachStep, byCellar);
     var attribution = result.attribution();
     var applies =
-        appliesFor(facts.act(), facts.included(), facts.from(), facts.to(), attribution, List.of());
+        appliesFor(
+            facts.dates(),
+            facts.act(),
+            facts.included(),
+            facts.from(),
+            facts.to(),
+            attribution,
+            List.of());
     Appeared appeared =
         result.appeared() == null
             ? null
@@ -559,19 +573,6 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
             new Appeared(version, included.of(version)),
             made.notApplying()),
         cells);
-  }
-
-  /**
-   * Returns this difference with the change at its occurrence that does not apply on the day of
-   * {@code prospective} yet, if there is one ({@link Prospective#at}): a change that the later text
-   * includes before its act applies. It names the act and the day. Returns this difference if each
-   * change there applies.
-   */
-  public Attributed notApplying(Prospective prospective) {
-    return prospective
-        .at(difference.eId())
-        .map(act -> notApplyingYet(act, prospective.day()))
-        .orElse(this);
   }
 
   /**

@@ -17,7 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
@@ -51,6 +51,7 @@ import org.junit.jupiter.api.Test;
  * in {@code viewer/src/test/resources/acts}.
  */
 class CellarActsTest {
+  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
@@ -296,7 +297,7 @@ class CellarActsTest {
     assertThat(dates).hasSize(19).doesNotContainKey(AVSEC);
     assertThat(act.timeline().versions())
         .noneMatch(each -> each.integrates().contains(inNoVersion));
-    assertThat(DatedAct.of(act, inNoVersion).appliesFrom().from().map(ActDate::date))
+    assertThat(DATES.of(act, inNoVersion).appliesFrom().from().map(ActDate::date))
         .hasValue(LocalDate.of(2026, 11, 12));
     assertThat(dates.getOrDefault(new ActIdentifier("32018R0055"), List.of()))
         .extracting(ActDate::date, ActDate::kind)
@@ -407,29 +408,27 @@ class CellarActsTest {
   void theTextDiffersFromTheLawOnlyOnTheDaysOfADivergence() {
     var act = act(AVSEC);
 
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 5, 31)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 5, 31)).divergences())
         .isEmpty();
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 1)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 6, 1)).divergences())
         .extracting(each -> each.act().celex())
         .containsExactly("32017R0815");
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 6)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 6, 6)).divergences())
         .hasSize(1);
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 7)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 6, 7)).divergences())
         .isEmpty();
     // Before 2015/1998 applies, its application is deferred: a state of the act, not a divergence.
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2016, 1, 31)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31)).divergences())
         .isEmpty();
     assertThat(
             Optional.ofNullable(
-                LAW.of(act, Language.ENG, Map.of())
-                    .on(LocalDate.of(2016, 1, 31))
+                LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31))
                     .deferredApplication()))
         .hasValueSatisfying(
             deferred -> assertThat(deferred.day()).isEqualTo(LocalDate.of(2016, 2, 1)));
     assertThat(
             Optional.ofNullable(
-                LAW.of(act, Language.ENG, Map.of())
-                    .on(LocalDate.of(2016, 2, 1))
+                LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 2, 1))
                     .deferredApplication()))
         .isEmpty();
   }

@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
@@ -66,6 +67,7 @@ import org.junit.jupiter.api.Test;
 class CompareParityTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
 
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
@@ -330,7 +332,7 @@ class CompareParityTest {
                                     List.of(new Tag(act.celex(), Modification.REPLACED, null)),
                                     List.of())))))));
     var attributed =
-        Attributed.of(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of(), VERSIONS);
+        Attributed.of(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of(), VERSIONS, DATES);
     var given = DifferenceSummary.of(AVSEC, attributed, NONE, CITATIONS);
 
     assertThat(given.cells()).hasSameSizeAs(attributed.cells());
@@ -389,7 +391,8 @@ class CompareParityTest {
                 changed("art_" + made.size(), new Tag(act.celex(), Modification.REPLACED, null)),
                 List.of(),
                 List.of(),
-                VERSIONS);
+                VERSIONS,
+                DATES);
         made.add(
             new Made(
                 from,
@@ -406,7 +409,8 @@ class CompareParityTest {
               changed("art_" + made.size()),
               List.of(),
               List.of(),
-              VERSIONS);
+              VERSIONS,
+              DATES);
       made.add(
           new Made(
               from,

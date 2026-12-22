@@ -139,8 +139,8 @@ public class TheAct {
   public Optional<List<ActIdentifier>> between(
       LocalDate from, LocalDate to, @Nullable ProvisionHistory provision) {
     var overTime = lawOverTime();
-    var earlier = overTime.on(from).shown();
-    var later = overTime.on(to).shown();
+    var earlier = law.on(overTime, from).shown();
+    var later = law.on(overTime, to).shown();
     return history.amendingActsBetween(
         earlier == null || later == null ? null : act().integratedBetween(earlier, later),
         amendingActs(Language.ENG),

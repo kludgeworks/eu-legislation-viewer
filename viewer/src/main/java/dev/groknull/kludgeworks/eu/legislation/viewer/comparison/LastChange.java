@@ -5,6 +5,7 @@ import static java.util.Comparator.naturalOrder;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
@@ -50,7 +51,8 @@ public sealed interface LastChange {
    * {@code act} up to {@code to} ({@link Neighbours#lastChangeOfANeighbour}), with from when that
    * change applies.
    */
-  static LastChange of(Act act, Inclusions included, Version to, List<Tag> tags) {
+  static LastChange of(
+      Act act, Inclusions included, Version to, List<Tag> tags, DatesOfAnAct dates) {
     var firstIncluded = new HashMap<ActIdentifier, LocalDate>();
     for (var tag : tags) {
       var each = new ActIdentifier(tag.act());
@@ -65,8 +67,9 @@ public sealed interface LastChange {
         .<LastChange>map(last -> {
           var each = new ActIdentifier(last.act());
           return new ByAct(
-              each, last.modification(), Applicability.of(act, each, Set.of()).orElse(null));
+              each, last.modification(), Applicability.of(act, each, Set.of(), dates).orElse(null));
         })
-        .orElseGet(() -> new Original(Applicability.of(act, act.id(), Set.of()).orElse(null)));
+        .orElseGet(
+            () -> new Original(Applicability.of(act, act.id(), Set.of(), dates).orElse(null)));
   }
 }

@@ -20,6 +20,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Readings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -55,6 +56,7 @@ public class ReadService implements Readings {
   private final Today today;
   private final TheVersions versions;
   private final PlacesOfAText places;
+  private final TheLawOfAnAct theLaw;
 
   public ReadService(
       Lookups lookups,
@@ -64,7 +66,8 @@ public class ReadService implements Readings {
       Content content,
       Today today,
       TheVersions versions,
-      PlacesOfAText places) {
+      PlacesOfAText places,
+      TheLawOfAnAct theLaw) {
     this.lookups = lookups;
     this.texts = texts;
     this.laws = laws;
@@ -73,6 +76,7 @@ public class ReadService implements Readings {
     this.today = today;
     this.versions = versions;
     this.places = places;
+    this.theLaw = theLaw;
   }
 
   @Override
@@ -90,14 +94,14 @@ public class ReadService implements Readings {
     if (versions.in(act, language).isEmpty()) {
       return Optional.of(
           new Reading.NotInTheLanguage(
-              overTime, version, laws.of(act, language, Map.of()).on(day), today.today()));
+              overTime, version, theLaw.on(laws.of(act, language, Map.of()), day), today.today()));
     }
     var preparation = texts.prepare(act, language);
     if (preparation.preparing()) {
       return Optional.of(new Reading.Preparing(overTime, version, preparation, today.now()));
     }
     var tags = texts.tags(preparation);
-    var law = laws.of(act, language, tags).on(day);
+    var law = theLaw.on(laws.of(act, language, tags), day);
     var text = tags.get(version);
     return Optional.of(
         new Reading.Prepared(

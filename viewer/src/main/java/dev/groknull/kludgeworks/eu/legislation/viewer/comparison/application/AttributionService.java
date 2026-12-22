@@ -2,11 +2,14 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -41,6 +44,8 @@ class AttributionService implements Attributions {
   private final Laws laws;
   private final TheHistory history;
   private final TheVersions theVersions;
+  private final DatesOfAnAct dates;
+  private final TheLawOfAnAct law;
 
   AttributionService(
       Comparisons comparisons,
@@ -48,13 +53,17 @@ class AttributionService implements Attributions {
       Texts texts,
       Laws laws,
       TheHistory history,
-      TheVersions theVersions) {
+      TheVersions theVersions,
+      DatesOfAnAct dates,
+      TheLawOfAnAct law) {
     this.comparisons = comparisons;
     this.content = content;
     this.texts = texts;
     this.laws = laws;
     this.history = history;
     this.theVersions = theVersions;
+    this.dates = dates;
+    this.law = law;
   }
 
   @Override
@@ -95,7 +104,8 @@ class AttributionService implements Attributions {
               Attribution.amendmentsOf(amended, difference, laterTags, included, from, to),
               Attribution.removalsOf(amended, difference),
               tableSteps,
-              theVersions));
+              theVersions,
+              dates));
     }
     var unattributed =
         found.stream()
@@ -107,7 +117,8 @@ class AttributionService implements Attributions {
     var prospective =
         day == null
             ? null
-            : laws.of(act, language, texts.tags(preparation)).changesThatDoNotApplyYet(to, day);
+            : law.changesThatDoNotApplyYet(
+                laws.of(act, language, texts.tags(preparation)), to, day);
     var each = new ArrayList<Attributed>();
     for (var attributed : found) {
       var version =
@@ -115,10 +126,22 @@ class AttributionService implements Attributions {
               ? appeared.get(DifferenceId.of(attributed.difference()))
               : null;
       var placed = version == null ? attributed : attributed.appearedIn(version, included);
-      each.add(prospective == null ? placed : placed.notApplying(prospective));
+      each.add(prospective == null ? placed : notApplying(placed, prospective));
     }
     return Optional.of(
         new Compared(comparison.orElseThrow(), later.text(), before, outline, amended, each));
+  }
+
+  /**
+   * Returns {@code attributed} with the change at its occurrence that does not apply on the day of
+   * {@code prospective} yet, if there is one ({@link TheLawOfAnAct#changeThatDoesNotApplyYet}): a
+   * change that the later text includes before its act applies. Returns {@code attributed} if each
+   * change there applies.
+   */
+  private Attributed notApplying(Attributed attributed, Prospective prospective) {
+    return law.changeThatDoesNotApplyYet(prospective, attributed.difference().eId())
+        .map(act -> attributed.notApplyingYet(act, prospective.day()))
+        .orElse(attributed);
   }
 
   /** Returns the outline and the tags of a text that is not stored: none. */
