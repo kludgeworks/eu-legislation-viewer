@@ -60,23 +60,20 @@ public record DatedAct(
 
   /**
    * Returns the states of the act as its dates tell them ({@link DatesOfAnAct#state(DatedAct,
-   * Set)}). TEMPORARY: unit CZ of the plan rule-points deletes it.
+   * Set)}).
    */
   public Periods<LegalState> state(Set<LocalDate> placeDays) {
     return CatalogueRuleBook.seam(DatesOfAnAct.class).state(this, placeDays);
   }
 
-  /**
-   * Returns the states of the act itself ({@link DatesOfAnAct#state(DatedAct, Act)}). TEMPORARY:
-   * unit CZ of the plan rule-points deletes it.
-   */
+  /** Returns the states of the act itself ({@link DatesOfAnAct#state(DatedAct, Act)}). */
   public Periods<LegalState> state(Act itself) {
     return CatalogueRuleBook.seam(DatesOfAnAct.class).state(this, itself);
   }
 
   /**
    * Returns the provisional application of the act itself on {@code day} ({@link
-   * DatesOfAnAct#provisionallyOn}). TEMPORARY: unit CZ of the plan rule-points deletes it.
+   * DatesOfAnAct#provisionallyOn}).
    */
   public Optional<LegalState.AppliesProvisionally> provisionallyOn(Act itself, LocalDate day) {
     return CatalogueRuleBook.seam(DatesOfAnAct.class).provisionallyOn(this, itself, day);

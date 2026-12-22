@@ -121,7 +121,6 @@ public record LawOverTime(
 
   /** Applies the rules to each amending act. It keeps the occurrences of each text ready. */
   private static final class Finder {
-    /** TEMPORARY: unit CZ of the plan rule-points deletes it. */
     private static final TheLawOfAnAct LAW = CatalogueRuleBook.seam(TheLawOfAnAct.class);
 
     private final Act act;

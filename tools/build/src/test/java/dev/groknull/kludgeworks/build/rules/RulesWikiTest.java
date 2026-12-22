@@ -214,30 +214,6 @@ class RulesWikiTest {
   }
 
   @Test
-  void readsTheMarksOfAnEarlierReleaseThatHaveARevision() throws Exception {
-    var file = Files.createTempFile("rules-applied", ".json");
-    Files.writeString(
-        file,
-        """
-        [ {
-          "group" : "WHO_MADE_A_CHANGE",
-          "name" : "amendments-around-and-in-an-occurrence",
-          "revision" : 2,
-          "type" : "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
-          "member" : "amendmentsOf"
-        } ]
-        """);
-
-    assertThat(RulesApplied.read(file))
-        .containsExactly(
-            new RulesApplied.Applied(
-                "WHO_MADE_A_CHANGE",
-                "amendments-around-and-in-an-occurrence",
-                "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
-                "amendmentsOf"));
-  }
-
-  @Test
   void readsTheMarksOfAnEarlierReleaseThatHaveNoPointAndSavesThePointOfAClass() throws Exception {
     var file = Files.createTempFile("rules-applied", ".json");
     Files.writeString(
@@ -340,65 +316,6 @@ class RulesWikiTest {
     assertThat(Objects.requireNonNull(after.get("TAGS/tags-of-an-occurrence")).lines())
         .contains("@known-bug", "    two")
         .isNotEqualTo(Objects.requireNonNull(before.get("TAGS/tags-of-an-occurrence")).lines());
-  }
-
-  @Test
-  void findsNoChangeWhereARuleLosesOnlyItsRevisionButAChangeOfAKnownBugOrAnIssue() {
-    var release =
-        RulesWiki.rules(
-            List.of(
-                document(
-                    """
-                    Feature: Tags
-                      @revision-2
-                      Rule: tags-of-an-occurrence · The tags of an occurrence
-                        Example: One
-                          Given a text
-
-                      @revision-3
-                      Rule: footnotes · The footnotes
-                        @known-bug @ISS-270
-                        Example: One
-                          Given a text
-
-                      @revision-1
-                      Rule: notes · The notes
-                        @known-bug @ISS-270
-                        Example: One
-                          Given a text
-                    """)));
-    var now =
-        document(
-            """
-            Feature: Tags
-              Rule: tags-of-an-occurrence · The tags of an occurrence
-                Example: One
-                  Given a text
-
-              Rule: footnotes · The footnotes
-                @known-bug @ISS-271
-                Example: One
-                  Given a text
-
-              Rule: notes · The notes
-                Example: One
-                  Given a text
-            """);
-
-    var page =
-        RulesWiki.page(
-            now,
-            new RulesWiki.Run(List.of(now), Map.of()),
-            release,
-            "2026.12.5",
-            "abc123",
-            Map.of());
-
-    assertThat(page.changes()).isEqualTo(2);
-    assertThat(page.markdown())
-        .doesNotContain("The tags of an occurrence `Changed`")
-        .contains("The footnotes `Changed`")
-        .contains("The notes `Changed`");
   }
 
   private static GherkinDocument document(String feature) {

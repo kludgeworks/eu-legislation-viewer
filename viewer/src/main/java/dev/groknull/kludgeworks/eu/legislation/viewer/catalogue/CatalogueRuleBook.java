@@ -11,8 +11,7 @@ import org.springframework.context.annotation.FilterType;
 
 /**
  * The rule book of the catalogue: it makes a bean of each rule and of each domain service of the
- * module. A rule class has no Spring stereotype. This class is in the domain package until the seam
- * of the module is deleted; then it moves to {@code application}.
+ * module. A rule class has no Spring stereotype.
  */
 @Configuration(proxyBeanMethods = false)
 @ComponentScan(
@@ -26,8 +25,7 @@ public class CatalogueRuleBook {
 
   /**
    * Returns the domain service {@code service} to static code that does not get it by injection
-   * yet. One context of this rule book, made the first time, gives it. TEMPORARY: unit CZ of the
-   * plan rule-points deletes it.
+   * yet. One context of this rule book, made the first time, gives it.
    */
   static <S> S seam(Class<S> service) {
     return Seam.CONTEXT.getBean(service);

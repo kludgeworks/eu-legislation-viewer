@@ -77,9 +77,6 @@ public final class RulesWiki {
   /** The tag of an issue's number in the Issues database: {@code @ISS-270}. */
   private static final Pattern ISSUE = Pattern.compile("^@(ISS-\\d+)$");
 
-  /** The tag of a revision, which releases before rule points gave a rule. */
-  private static final Pattern LEGACY_REVISION = Pattern.compile("^@revision-\\d+$");
-
   /** Where Notion opens a page by its prefixed unique id. */
   private static final String NOTION = "https://www.notion.so/";
 
@@ -394,16 +391,9 @@ public final class RulesWiki {
     }
   }
 
-  /**
-   * The tags as one line. A legacy {@code @revision-N} tag of an earlier release is not part of the
-   * text of a rule: a rule that lost only that tag did not change.
-   */
+  /** The tags as one line. */
   private static Optional<String> tagLine(List<Tag> tags) {
-    var names =
-        tags.stream()
-            .map(Tag::getName)
-            .filter(name -> !LEGACY_REVISION.matcher(name).matches())
-            .toList();
+    var names = tags.stream().map(Tag::getName).toList();
     return names.isEmpty() ? Optional.empty() : Optional.of(String.join(" ", names));
   }
 

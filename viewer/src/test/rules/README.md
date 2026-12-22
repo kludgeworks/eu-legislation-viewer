@@ -35,8 +35,7 @@ order of each point and the calls between rules. This page gives the other conve
 
 ## Rule points
 
-A rule point is one question about one subject. Its rules are classes. A rule can also be a method
-with the mark. A service asks the point. The code that asks it decides nothing about the law.
+A rule point is one question about one subject. Its rules are classes. A service asks the point. The code that asks it decides nothing about the law.
 
 1. **Rule.** A class that implements `Rule<F, A>`, a Spring Plugin. A pure function of its facts.
 2. **Point.** An interface that extends `Rule`, with a record `Facts` when its rules read more
@@ -61,10 +60,7 @@ with the mark. A service asks the point. The code that asks it decides nothing a
 8. **Rule book.** Each module has one `@Configuration(proxyBeanMethods = false)` with a
    `@ComponentScan` of its base package, no default filters, and two include filters: assignable to
    `Rule`, and jMolecules `@Service`. A rule class has no Spring stereotype.
-9. **Tests.** Cucumber steps get the service by injection, a unit test from `RuleBooks`. The
-   Cucumber context, `RuleBooks` and the seam of a module compose the same rule books. Only a test
-   names the rule book of a different module. A seam never serves a service that needs a different
-   module: the bean above gives it static code as a parameter. The readers of Cellar are not in a
+9. **Tests.** Cucumber steps get the service by injection, a unit test from `RuleBooks`. Only a test
+   names the rule book of a different module. The readers of Cellar are not in a
    rule book: their tests add them by name. No test has a rule point or Spring as its subject.
-10. **No change by form.** A change of form changes no feature, statement or result. Keep a branch
-    that no example reaches. A real act or a decision of the owner closes that gap.
+10. **No change by form.** Keep a branch that no example reaches.
