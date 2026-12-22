@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "name": "viewer.catalogue.search.start-delay",
+      "type": "java.time.Duration",
+      "description": "The time from the start of an instance to its first check of the search index.",
+      "defaultValue": "1h"
+    },
+    {
+      "name": "viewer.catalogue.search.check-every",
+      "type": "java.time.Duration",
+      "description": "The time between two checks of the search index.",
+      "defaultValue": "1h"
+    }
+  ]
+}

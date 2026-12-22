@@ -126,8 +126,9 @@ class ComparisonServiceTest {
     public Optional<Element> read(TextId text) {
       reads.incrementAndGet();
       try {
-        //noinspection ResultOfMethodCallIgnored
-        held.await(5, TimeUnit.SECONDS);
+        if (!held.await(5, TimeUnit.SECONDS)) {
+          throw new IllegalStateException("the test did not let the read go");
+        }
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
       }

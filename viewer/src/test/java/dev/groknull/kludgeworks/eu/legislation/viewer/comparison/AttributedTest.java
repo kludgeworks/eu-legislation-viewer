@@ -723,31 +723,8 @@ class AttributedTest {
   }
 
   @Test
-  @SuppressWarnings("ExtractMethodRecommender")
   void anInsertedRowWhoseCellsNameDifferentActsHasALineForEachTaggedCell() {
-    var row =
-        new Difference.TableRow(
-            new Difference.Index(1, -1, -1),
-            Kind.INSERTED,
-            List.of(),
-            List.of(),
-            List.of(
-                new Difference.TableCell(
-                    new Difference.Index(0, -1, -1),
-                    Kind.INSERTED,
-                    Difference.CellChange.WHOLE_ROW,
-                    "Substance",
-                    List.of(new Tag("32019R1583", Modification.INSERTED, null)),
-                    List.of()),
-                new Difference.TableCell(
-                    new Difference.Index(1, -1, -1),
-                    Kind.INSERTED,
-                    Difference.CellChange.WHOLE_ROW,
-                    "Limit",
-                    List.of(new Tag("32020R0910", Modification.INSERTED, null)),
-                    List.of())));
-    var table = new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
-
+    var table = tableWithAnInsertedRowOfCellsThatNameDifferentActs();
     var attributed =
         Attributed.of(
             AVSEC,
@@ -770,6 +747,31 @@ class AttributedTest {
     assertThat(attributed.cells().get(2).made().attribution().acts())
         .extracting(CITATIONS::cited)
         .containsExactly("2020/910");
+  }
+
+  private static Table tableWithAnInsertedRowOfCellsThatNameDifferentActs() {
+    var row =
+        new Difference.TableRow(
+            new Difference.Index(1, -1, -1),
+            Kind.INSERTED,
+            List.of(),
+            List.of(),
+            List.of(
+                new Difference.TableCell(
+                    new Difference.Index(0, -1, -1),
+                    Kind.INSERTED,
+                    Difference.CellChange.WHOLE_ROW,
+                    "Substance",
+                    List.of(new Tag("32019R1583", Modification.INSERTED, null)),
+                    List.of()),
+                new Difference.TableCell(
+                    new Difference.Index(1, -1, -1),
+                    Kind.INSERTED,
+                    Difference.CellChange.WHOLE_ROW,
+                    "Limit",
+                    List.of(new Tag("32020R0910", Modification.INSERTED, null)),
+                    List.of())));
+    return new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
   }
 
   @Test

@@ -62,14 +62,15 @@ class ProseTest {
 
   @Test
   void writesAMultilineStringAsTheSameWordsOnOneLine() {
-    //noinspection TextBlockMigration
     var multiline =
-        "\n"
-            + "        The `self\n"
-            + "        link` of each\n"
-            + "        [resource and\n"
-            + "        its `href`](#links).\n"
-            + "    ";
+        """
+
+                The `self
+                link` of each
+                [resource and
+                its `href`](#links).
+        \s\s\s\s\
+        """;
     assertThat(html(multiline))
         .isEqualTo(html("The `self link` of each [resource and its `href`](#links)."));
   }

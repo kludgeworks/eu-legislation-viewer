@@ -175,18 +175,14 @@ public class HistorySteps {
 
   @Then("the earlier text of {act} is the text of {day}")
   public void earlierText(ActIdentifier act, LocalDate earlier) {
-    // The Optional holds no null.
-    //noinspection DataFlowIssue
-    assertThat(textsOf(act).map(ActOverTime.AmendmentStart::earlier))
-        .hasValueSatisfying(version -> assertThat(version.date()).isEqualTo(earlier));
+    Optional<Version> earlierText = textsOf(act).map(ActOverTime.AmendmentStart::earlier);
+    assertThat(earlierText).map(Version::date).hasValue(earlier);
   }
 
   @Then("the earlier text of {act} is the act as adopted")
   public void earlierAdopted(ActIdentifier act) {
-    // The Optional holds no null.
-    //noinspection DataFlowIssue
-    assertThat(textsOf(act).map(ActOverTime.AmendmentStart::earlier))
-        .hasValueSatisfying(version -> assertThat(version.kind()).isEqualTo(Version.Kind.ORIGINAL));
+    Optional<Version> earlierText = textsOf(act).map(ActOverTime.AmendmentStart::earlier);
+    assertThat(earlierText).map(Version::kind).hasValue(Version.Kind.ORIGINAL);
   }
 
   @Then("{act} has no first text")

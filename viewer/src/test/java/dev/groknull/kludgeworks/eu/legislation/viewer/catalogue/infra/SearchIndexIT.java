@@ -40,7 +40,6 @@ import org.springframework.transaction.support.TransactionTemplate;
     webEnvironment = SpringBootTest.WebEnvironment.NONE,
     properties = "viewer.catalogue.search.start-delay=1d")
 @Import(TestcontainersConfiguration.class)
-@SuppressWarnings("SpringBootApplicationProperties")
 class SearchIndexIT {
   @Autowired MeterRegistry meters;
   @Autowired SearchRebuild job;
@@ -462,12 +461,13 @@ class SearchIndexIT {
           + (inPartition ? "32016R0679,,,,true\n32016L0001,,,,false\n" : "");
     }
     if (query.contains("SELECT ?celex ?title")) {
-      //noinspection TextBlockMigration
       return "celex,title\n"
           + (inPartition
-              ? "32016R0679,Aviation safety\n"
-                  + "32016L0001,Aviation safety and adequacy of Japan pursuant to Regulation (EU)"
-                  + " 2016/679\n"
+              ? """
+              32016R0679,Aviation safety
+              32016L0001,Aviation safety and adequacy of Japan pursuant to Regulation (EU) \
+              2016/679
+              """
               : "");
     }
     if (query.contains("SELECT ?celex ?amends")) {
