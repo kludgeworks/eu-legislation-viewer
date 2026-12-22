@@ -155,9 +155,7 @@ public record LawOverTime(
             TheTextAndTheLawOnADay.aPlaceDateTheActCanApplyFrom(
                     place.from(), dated.canApplyFrom(), dated.dates())
                 .orElse(null);
-        var differs =
-            TheTextAndTheLawOnADay.pendingAmendment(placeDate, version)
-                .or(() -> TheTextAndTheLawOnADay.prospectiveAmendment(placeDate, version));
+        var differs = TheTextAndTheLawOnADay.placeDivergence(placeDate, version);
         answered |=
             differs.isPresent()
                 || TheTextAndTheLawOnADay.theTextAgreesWithTheLaw(placeDate, version);

@@ -21,8 +21,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "The text and the law on a day": one function for each of its rules, in the order of
- * the feature. A rule reads facts and gives one new fact. It does not call another rule: {@link
- * LawOverTime} applies the rules.
+ * the feature. The rules of one place are classes, in the list of that place ({@link
+ * #PLACE_DIVERGENCE}). A rule reads facts and gives one new fact. It does not call another rule:
+ * {@link LawOverTime} applies the rules.
  *
  * <p>For each place that an amending act changes, the rules compare two dates. The place date is
  * the day that Cellar gives for the place. The version date is the first day of the first version
@@ -236,52 +237,87 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
+   * A rule of how the text differs from the law at a place. It is a step of {@link
+   * #PLACE_DIVERGENCE}.
+   */
+  interface PlaceDivergenceRule {
+
+    /**
+     * Returns how the text differs from the law at a place, if this rule applies.
+     *
+     * @param placeDate the place date, if it counts ({@link #aPlaceDateTheActCanApplyFrom}), else
+     *     null
+     * @param versionDate the version whose first day is the version date, or null if no version
+     *     includes the act
+     */
+    Optional<Differs> at(@Nullable ActDate placeDate, @Nullable Version versionDate);
+  }
+
+  /**
+   * The rules of how the text differs from the law at a place, in the order that they apply. The
+   * first rule that applies gives the answer. Not more than one rule applies to a place.
+   */
+  static final List<PlaceDivergenceRule> PLACE_DIVERGENCE =
+      List.of(new PendingAmendment(), new ProspectiveAmendment());
+
+  /**
+   * Returns how the text differs from the law at a place: the answer of the first rule of {@link
+   * #PLACE_DIVERGENCE} that applies. Empty if no rule applies.
+   */
+  static Optional<Differs> placeDivergence(
+      @Nullable ActDate placeDate, @Nullable Version versionDate) {
+    for (var rule : PLACE_DIVERGENCE) {
+      var differs = rule.at(placeDate, versionDate);
+      if (differs.isPresent()) {
+        return differs;
+      }
+    }
+    return Optional.empty();
+  }
+
+  /**
    * A place date before the version date makes a pending amendment. The text and the law differ
    * from the place date to the day before the version date. A place of an act that no version
    * includes is pending from its place date. This is also true for a provision that the act adds,
    * and that the version before the version date does not have.
-   *
-   * @param placeDate the place date, if it counts, else null
-   * @param versionDate the version whose first day is the version date, or null if no version
-   *     includes the act
    */
-  @BusinessRule(
-      group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "pending-amendment",
-      revision = 2)
-  public static Optional<Differs> pendingAmendment(
-      @Nullable ActDate placeDate, @Nullable Version versionDate) {
-    if (placeDate == null) {
-      return Optional.empty();
+  static final class PendingAmendment implements PlaceDivergenceRule {
+    @Override
+    @BusinessRule(
+        group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
+        name = "pending-amendment",
+        revision = 2)
+    public Optional<Differs> at(@Nullable ActDate placeDate, @Nullable Version versionDate) {
+      if (placeDate == null) {
+        return Optional.empty();
+      }
+      var from = day(placeDate);
+      if (versionDate == null) {
+        return Optional.of(new Differs(Kind.PENDING, placeDate, null, from, null));
+      }
+      return from.isBefore(versionDate.date())
+          ? Optional.of(new Differs(Kind.PENDING, placeDate, versionDate, from, versionDate.date()))
+          : Optional.empty();
     }
-    var from = day(placeDate);
-    if (versionDate == null) {
-      return Optional.of(new Differs(Kind.PENDING, placeDate, null, from, null));
-    }
-    return from.isBefore(versionDate.date())
-        ? Optional.of(new Differs(Kind.PENDING, placeDate, versionDate, from, versionDate.date()))
-        : Optional.empty();
   }
 
   /**
    * A place date after the version date makes a prospective amendment. The text and the law differ
    * from the version date to the day before the place date.
-   *
-   * @param placeDate the place date, if it counts, else null
-   * @param versionDate the version whose first day is the version date, or null if no version
-   *     includes the act
    */
-  @BusinessRule(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "prospective-amendment")
-  public static Optional<Differs> prospectiveAmendment(
-      @Nullable ActDate placeDate, @Nullable Version versionDate) {
-    if (placeDate == null || versionDate == null) {
-      return Optional.empty();
+  static final class ProspectiveAmendment implements PlaceDivergenceRule {
+    @Override
+    @BusinessRule(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "prospective-amendment")
+    public Optional<Differs> at(@Nullable ActDate placeDate, @Nullable Version versionDate) {
+      if (placeDate == null || versionDate == null) {
+        return Optional.empty();
+      }
+      var applies = day(placeDate);
+      return applies.isAfter(versionDate.date())
+          ? Optional.of(
+              new Differs(Kind.PROSPECTIVE, placeDate, versionDate, versionDate.date(), applies))
+          : Optional.empty();
     }
-    var applies = day(placeDate);
-    return applies.isAfter(versionDate.date())
-        ? Optional.of(
-            new Differs(Kind.PROSPECTIVE, placeDate, versionDate, versionDate.date(), applies))
-        : Optional.empty();
   }
 
   /**
