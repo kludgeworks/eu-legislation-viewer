@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -31,6 +32,7 @@ import org.junit.jupiter.api.Test;
  */
 class MastheadViewTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
 
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final Version VERSION =
@@ -96,7 +98,12 @@ class MastheadViewTest {
     var from = AVSEC.timeline().versions().getFirst();
     var head =
         MastheadView.comparing(
-            HISTORY.of(AVSEC, Language.ENG), from.date(), VERSION.date().plusDays(3), null);
+            HISTORY.of(AVSEC, Language.ENG),
+            from.date(),
+            VERSION.date().plusDays(3),
+            null,
+            VERSIONS.languagesOn(AVSEC.timeline(), from.date()),
+            VERSIONS.languagesOn(AVSEC.timeline(), VERSION.date().plusDays(3)));
     assertThat(head.languages())
         .filteredOn(choice -> choice.missing() != null)
         .extracting(Choice::name, choice -> said(choice.missing()))
@@ -117,7 +124,9 @@ class MastheadViewTest {
                     HISTORY.of(AVSEC, Language.ENG),
                     from.date(),
                     VERSION.date().plusDays(3),
-                    "anx/pnt_1")
+                    "anx/pnt_1",
+                    VERSIONS.languagesOn(AVSEC.timeline(), from.date()),
+                    VERSIONS.languagesOn(AVSEC.timeline(), VERSION.date().plusDays(3)))
                 .languages())
         .filteredOn(choice -> choice.name().equals("Deutsch"))
         .extracting(Choice::href)

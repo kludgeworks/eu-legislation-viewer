@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.regex.Pattern;
@@ -23,14 +21,6 @@ record Subject(@Nullable String text, @Nullable String language) {
    */
   static final Pattern DATED =
       Pattern.compile("(.+?\\hof\\h\\d{1,2}\\h\\p{Lu}\\p{Ll}+\\h\\d{4})\\h+(.+)");
-
-  /**
-   * Returns the subject of {@code each}, in {@code language} if the data has its title in it, else
-   * in English.
-   */
-  static Subject of(Act act, ActIdentifier each, Language language) {
-    return of(History.Reference.of(act, each, language).title());
-  }
 
   /**
    * Returns the subject from {@code title}. An English title is cut after its date. For example,

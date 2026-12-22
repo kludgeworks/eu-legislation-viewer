@@ -24,10 +24,20 @@ public class TheAct {
   private final TheHistory history;
   private final TheLawOfAnAct law;
   private final PlacesOfAText places;
+  private final Citations citations;
+  private final TheVersions versions;
   private @Nullable Act act;
   private Map<Version, TextTags> texts = Map.of();
 
-  public TheAct(DatesOfAnAct dates, TheHistory history, TheLawOfAnAct law, PlacesOfAText places) {
+  public TheAct(
+      DatesOfAnAct dates,
+      TheHistory history,
+      TheLawOfAnAct law,
+      PlacesOfAText places,
+      Citations citations,
+      TheVersions versions) {
+    this.citations = citations;
+    this.versions = versions;
     this.dates = dates;
     this.history = history;
     this.law = law;
@@ -99,7 +109,7 @@ public class TheAct {
 
   /** The tags of the latest English text that is built, or empty if none is. */
   public Optional<TextTags> latest() {
-    return TheHistoryOfAnAct.latestBuiltText(act(), Language.ENG, texts);
+    return TheHistoryOfAnAct.latestBuiltText(versions.versions(act(), Language.ENG), texts);
   }
 
   /** The changes of {@code amending}, in the order of the data. */
@@ -113,7 +123,7 @@ public class TheAct {
         changes(amending, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
-    assertThat(found).as("%s at %s", amending.cited(), place.words()).hasSize(1);
+    assertThat(found).as("%s at %s", citations.cited(amending), place.words()).hasSize(1);
     return found.getFirst();
   }
 
@@ -129,8 +139,8 @@ public class TheAct {
   public Optional<List<ActIdentifier>> between(
       LocalDate from, LocalDate to, @Nullable ProvisionHistory provision) {
     var overTime = lawOverTime();
-    var earlier = overTime.on(from).shown();
-    var later = overTime.on(to).shown();
+    var earlier = law.on(overTime, from).shown();
+    var later = law.on(overTime, to).shown();
     return history.amendingActsBetween(
         earlier == null || later == null ? null : act().integratedBetween(earlier, later),
         amendingActs(Language.ENG),

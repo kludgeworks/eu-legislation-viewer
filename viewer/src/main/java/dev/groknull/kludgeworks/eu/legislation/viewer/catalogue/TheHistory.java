@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAc
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOccurrencesOfAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOrderOfTheAmendingActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOtherActsOfItsVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
@@ -56,6 +58,8 @@ public class TheHistory {
   private final DatesOfAnAct dates;
   private final PlacesOfAText places;
   private final TheLawOfAnAct law;
+  private final TheVersions versions;
+  private final Citations citations;
 
   TheHistory(
       TheAmendingActsOfAnAct amendingActs,
@@ -71,7 +75,9 @@ public class TheHistory {
       List<TheHistoryOfAProvision> provisionHistory,
       DatesOfAnAct dates,
       PlacesOfAText places,
-      TheLawOfAnAct law) {
+      TheLawOfAnAct law,
+      TheVersions versions,
+      Citations citations) {
     this.amendingActs = amendingActs;
     this.order = order;
     this.changes = changes;
@@ -86,6 +92,8 @@ public class TheHistory {
     this.dates = dates;
     this.places = places;
     this.law = law;
+    this.versions = versions;
+    this.citations = citations;
   }
 
   /**
@@ -104,18 +112,41 @@ public class TheHistory {
   public ActOverTime of(Act act, Language language) {
     var state = dates.state(dates.of(act, act.id()), act);
     var amending =
-        amendingActsOf(act, language).stream()
-            .map(each -> dates.amending(act, each, language))
-            .toList();
+        amendingActsOf(act, language).stream().map(each -> amending(act, each, language)).toList();
     var corrected =
         corrigendaOf(act, act.id(), language).stream()
             .map(each ->
                 new History.Corrigendum(
                     each,
-                    History.Reference.of(act, each, language),
+                    citations.reference(act, each, language),
                     changesOf(act, each, language, null)))
             .toList();
-    return new ActOverTime(act, language, state, amending, corrected, daysOfChange(amending));
+    var references = new LinkedHashMap<ActIdentifier, History.Reference>();
+    references.put(act.id(), citations.reference(act, act.id(), language));
+    state.periods().stream()
+        .map(Periods.Period::value)
+        .flatMap(value ->
+            value instanceof LegalState.NoLongerInForce ended
+                ? ended.repealedBy().stream()
+                : Stream.empty())
+        .forEach(each ->
+            references.computeIfAbsent(each, key -> citations.reference(act, key, language)));
+    var applying = new HashMap<ActIdentifier, Applying>();
+    Stream.concat(Stream.of(act.id()), act.dates().amending().keySet().stream())
+        .forEach(each ->
+            dates
+                .applying(dates.of(act, each), Set.of())
+                .ifPresent(answer -> applying.put(each, answer)));
+    return new ActOverTime(
+        act, language, state, references, amending, corrected, daysOfChange(amending), applying);
+  }
+
+  /**
+   * Returns {@code amending}, an act that amends {@code act}, for each day ({@link
+   * DatesOfAnAct#amending}), with its changes to the text in {@code language}.
+   */
+  public ActOverTime.Amending amending(Act act, ActIdentifier amending, Language language) {
+    return dates.amending(act, amending, language, changesOf(act, amending, language, null));
   }
 
   /** Returns the order of the amending acts of {@code act}: the oldest is first. */
@@ -129,7 +160,7 @@ public class TheHistory {
         .answer(
             new TheAmendingActsOfAnAct.Facts(
                 act.id(),
-                act.versions(language),
+                versions.versions(act, language),
                 act.timeline().versions(),
                 act.amendments(),
                 language))
@@ -143,7 +174,7 @@ public class TheHistory {
    */
   public List<ActIdentifier> corrigendaOf(Act act, ActIdentifier corrected, Language language) {
     var named = new LinkedHashSet<ActIdentifier>();
-    var inTheLanguage = act.versions(language);
+    var inTheLanguage = this.versions.versions(act, language);
     var versions = inTheLanguage.isEmpty() ? act.timeline().versions() : inTheLanguage;
     versions.forEach(each -> named.addAll(each.integrates()));
     act.amendments().forEach(each -> named.add(each.act()));
@@ -349,7 +380,8 @@ public class TheHistory {
       LocalDate toDay,
       Map<Version, TextTags> texts) {
     var amending = overTime.amendingActs().stream().map(ActOverTime.Amending::act).toList();
-    var included = overTime.act().inclusions(overTime.language(), texts).between(from, to);
+    var included =
+        versions.between(versions.inclusions(overTime.act(), overTime.language(), texts), from, to);
     var text = occurrence == null ? null : texts.get(to);
     if (text == null || occurrence == null) {
       return new ComparedDays(
@@ -376,7 +408,7 @@ public class TheHistory {
     var act = overTime.act();
     var language = overTime.language();
     var text = Objects.requireNonNull(texts.get(reading));
-    var inclusions = act.inclusions(language, texts);
+    var inclusions = versions.inclusions(act, language, texts);
     var history = history(act, language, provision, text, inclusions.through(reading));
     var changes =
         history.changes().stream()
@@ -427,7 +459,7 @@ public class TheHistory {
       Act act, ActIdentifier amending, Set<LocalDate> days, LocalDate day) {
     var dated = dates.of(act, amending);
     return new ProvisionOnADay.OnTheDay(
-        act.dates().changeAppliesFrom(amending, days).orElse(null),
+        dates.changeAppliesFrom(act.dates(), amending, days).orElse(null),
         dates.state(dated, days).on(day),
         dates.applying(dated, Set.of()).orElse(null));
   }
@@ -443,9 +475,11 @@ public class TheHistory {
     if (text == null) {
       return List.of();
     }
-    var included = act.inclusions(language, texts).through(reading);
+    var included = versions.inclusions(act, language, texts).through(reading);
     var provisions = new ArrayList<ProvisionId>();
-    TheHistoryOfAnAct.changedOccurrences(act.places(text), language, included).keySet().stream()
+    TheHistoryOfAnAct.changedOccurrences(places.places(act, text), language, included)
+        .keySet()
+        .stream()
         .filter(text::live)
         .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
     var title = new ProvisionId.Title();
@@ -472,7 +506,7 @@ public class TheHistory {
         language,
         provision,
         Objects.requireNonNull(texts.get(reading)),
-        act.inclusions(language, texts).through(reading));
+        versions.inclusions(act, language, texts).through(reading));
   }
 
   private ProvisionHistory history(
@@ -487,7 +521,7 @@ public class TheHistory {
             language,
             provision,
             text,
-            () -> act.places(text),
+            () -> places.places(act, text),
             act.amendments(),
             included,
             order(act));
@@ -533,8 +567,9 @@ public class TheHistory {
       LocalDate day,
       LocalDate today,
       Map<Version, TextTags> built) {
-    var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
-    var included = act.timeline(language).map(timeline -> Inclusions.of(timeline, built));
+    var latest =
+        TheHistoryOfAnAct.latestBuiltText(versions.versions(act, language), built).orElse(null);
+    var included = versions.in(act, language).map(timeline -> versions.inclusions(timeline, built));
     var shown = included.flatMap(each -> firstTextOf(amending, each, each.timeline().versions()));
     var texts = shown.flatMap(pair -> twoTexts(pair, built)).orElse(null);
     var dated = dates.of(act, amending);
@@ -548,7 +583,7 @@ public class TheHistory {
         today,
         latest,
         texts,
-        dates.amending(act, amending, language).stands().on(day),
+        amending(act, amending, language).stands().on(day),
         dates.applying(dated, Set.of()).orElse(null),
         changes,
         parts(dated, changes, day),
@@ -559,7 +594,7 @@ public class TheHistory {
             .map(each ->
                 new History.Corrigendum(
                     each,
-                    History.Reference.of(act, each, language),
+                    citations.reference(act, each, language),
                     changesOf(act, each, language, null)))
             .toList(),
         of(act, language));
@@ -574,7 +609,7 @@ public class TheHistory {
     var days = ActDates.days(change);
     return new AmendingHistory.Change(
         change,
-        act.dates().changeAppliesFrom(dated.id(), days).orElse(null),
+        dates.changeAppliesFrom(act.dates(), dated.id(), days).orElse(null),
         dates.state(dated, days).on(day),
         texts == null ? List.of() : occurrencesOf(change, texts.after(), texts.before()));
   }

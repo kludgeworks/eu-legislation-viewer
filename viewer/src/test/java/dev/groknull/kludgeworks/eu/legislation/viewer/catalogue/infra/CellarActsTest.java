@@ -16,13 +16,16 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Source;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.CellarException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
@@ -48,7 +51,11 @@ import org.junit.jupiter.api.Test;
  * in {@code viewer/src/test/resources/acts}.
  */
 class CellarActsTest {
+  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
   private static final String CDM = "http://publications.europa.eu/ontology/cdm#";
 
   static final ActIdentifier AVSEC = new ActIdentifier("32015R1998");
@@ -115,10 +122,10 @@ class CellarActsTest {
   void theOriginalTextAppliesFromTheEntryIntoForceUntilTheFirstConsolidation() {
     var timeline = act(AVSEC).timeline();
 
-    assertThat(timeline.applicableOn(LocalDate.of(2015, 11, 14))).isEmpty();
-    assertThat(timeline.applicableOn(LocalDate.of(2016, 2, 1)).orElseThrow().kind())
+    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2015, 11, 14))).isEmpty();
+    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2016, 2, 1)).orElseThrow().kind())
         .isEqualTo(Version.Kind.ORIGINAL);
-    assertThat(timeline.applicableOn(LocalDate.of(2026, 1, 15)).orElseThrow().celex())
+    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2026, 1, 15)).orElseThrow().celex())
         .isEqualTo("02015R1998-20260101");
   }
 
@@ -182,8 +189,8 @@ class CellarActsTest {
     assertThat(act.timeline().versions()).hasSize(17);
     assertThat(act.timeline().versions().getFirst().date()).isEqualTo(LocalDate.of(2010, 3, 25));
     assertThat(
-            act.timeline()
-                .applicableOn(LocalDate.of(2020, 1, 1), Language.ENG)
+            VERSIONS
+                .applicableOn(act.timeline(), LocalDate.of(2020, 1, 1), Language.ENG)
                 .orElseThrow()
                 .celex())
         .isEqualTo("02010R0185-20160201");
@@ -290,7 +297,7 @@ class CellarActsTest {
     assertThat(dates).hasSize(19).doesNotContainKey(AVSEC);
     assertThat(act.timeline().versions())
         .noneMatch(each -> each.integrates().contains(inNoVersion));
-    assertThat(DatedAct.of(act, inNoVersion).appliesFrom().from().map(ActDate::date))
+    assertThat(DATES.of(act, inNoVersion).appliesFrom().from().map(ActDate::date))
         .hasValue(LocalDate.of(2026, 11, 12));
     assertThat(dates.getOrDefault(new ActIdentifier("32018R0055"), List.of()))
         .extracting(ActDate::date, ActDate::kind)
@@ -360,7 +367,7 @@ class CellarActsTest {
 
     assertThat(sis.dates().own())
         .anySatisfy(date -> assertThat(date.clause().setBy()).containsExactly(decision));
-    assertThat(sis.citation(decision, Language.ENG))
+    assertThat(sis.citation(decision, each -> CITATIONS.cited(sis, each), Language.ENG))
         .startsWith("2023/201: Commission Implementing Decision (EU) 2023/201 of 30")
         .contains("setting the date on which operations of the Schengen Information System")
         .endsWith(" · OJ L 27, 31.1.2023");
@@ -401,29 +408,27 @@ class CellarActsTest {
   void theTextDiffersFromTheLawOnlyOnTheDaysOfADivergence() {
     var act = act(AVSEC);
 
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 5, 31)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 5, 31)).divergences())
         .isEmpty();
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 1)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 6, 1)).divergences())
         .extracting(each -> each.act().celex())
         .containsExactly("32017R0815");
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 6)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 6, 6)).divergences())
         .hasSize(1);
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 7)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 6, 7)).divergences())
         .isEmpty();
     // Before 2015/1998 applies, its application is deferred: a state of the act, not a divergence.
-    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2016, 1, 31)).divergences())
+    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31)).divergences())
         .isEmpty();
     assertThat(
             Optional.ofNullable(
-                LAW.of(act, Language.ENG, Map.of())
-                    .on(LocalDate.of(2016, 1, 31))
+                LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31))
                     .deferredApplication()))
         .hasValueSatisfying(
             deferred -> assertThat(deferred.day()).isEqualTo(LocalDate.of(2016, 2, 1)));
     assertThat(
             Optional.ofNullable(
-                LAW.of(act, Language.ENG, Map.of())
-                    .on(LocalDate.of(2016, 2, 1))
+                LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 2, 1))
                     .deferredApplication()))
         .isEmpty();
   }
@@ -1256,7 +1261,8 @@ class CellarActsTest {
     var to = version(act.timeline().versions(), "02015R1998-20260322");
 
     var amended =
-        act.amended(
+        HISTORY.amended(
+            act,
             from,
             to,
             untagged("anx", "anx/pnt_6.8.1", "anx/pnt_6.8.1.8", "anx/pnt_8.1.2.3/pnt_c"),
@@ -1298,11 +1304,13 @@ class CellarActsTest {
     var to = version(act.timeline().versions(), "02015R1998-20170607");
 
     assertThat(
-            act.amended(from, to, occurrences, occurrences, Language.ENG)
+            HISTORY
+                .amended(act, from, to, occurrences, occurrences, Language.ENG)
                 .of("anx/pnt_8.3.1", false))
         .isEmpty();
     assertThat(
-            act.amended(from, to, occurrences, occurrences, Language.SWE)
+            HISTORY
+                .amended(act, from, to, occurrences, occurrences, Language.SWE)
                 .of("anx/pnt_8.3.1", false))
         .extracting(amendment -> amendment.act().celex())
         .containsExactly("32017R0837");
@@ -1388,12 +1396,12 @@ class CellarActsTest {
 
     assertThat(timeline.versions()).hasSize(2);
 
-    var english = timeline.in(Language.ENG).orElseThrow();
+    var english = VERSIONS.in(timeline, Language.ENG).orElseThrow();
     assertThat(english.versions()).hasSize(1);
     assertThat(english.first().celex()).isEqualTo("32015R1998");
     assertThat(english.first().kind()).isEqualTo(Version.Kind.ORIGINAL);
 
-    var german = timeline.in(Language.DEU).orElseThrow();
+    var german = VERSIONS.in(timeline, Language.DEU).orElseThrow();
     assertThat(german.versions()).hasSize(1);
     assertThat(german.first().celex()).isEqualTo("02015R1998-20151115");
     assertThat(german.first().kind()).isEqualTo(Version.Kind.CONSOLIDATED);

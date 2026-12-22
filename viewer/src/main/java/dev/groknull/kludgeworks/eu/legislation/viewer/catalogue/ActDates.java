@@ -53,23 +53,6 @@ public record ActDates(
         .min(Comparator.naturalOrder());
   }
 
-  /**
-   * Returns the day from which a change of {@code amending} applies, if the data gives one day for
-   * it: {@link DatedAct#applying} gives a day, and not parts. {@code placeDays} are the days that
-   * Cellar gives for the place of the change. Returns empty if the data does not tell the part of
-   * the change.
-   */
-  public Optional<LocalDate> changeAppliesFrom(ActIdentifier amending, Set<LocalDate> placeDays) {
-    return DatedAct.of(this, amending)
-        .applying(placeDays)
-        .flatMap(applying ->
-            switch (applying) {
-              case Applying.From from -> Optional.of(from.day());
-              case Applying.FromMoreThanOneDay _, Applying.SetBy _, Applying.InForce _ ->
-                  Optional.empty();
-            });
-  }
-
   /** Returns the days that Cellar gives for the place of {@code change}: one day, or none. */
   public static Set<LocalDate> days(Amendment change) {
     return change.from() == null ? Set.of() : Set.of(change.from());
@@ -93,27 +76,6 @@ public record ActDates(
         .filter(Objects::nonNull)
         .filter(day -> day.isAfter(version.date()))
         .min(Comparator.naturalOrder());
-  }
-
-  /**
-   * Returns whether the act applies only in part from {@code day}: each of its dates on that day is
-   * for a part. For example, 2024/1689 applies in part from 2 February 2025.
-   */
-  public boolean inPartFrom(LocalDate day) {
-    return own.stream().filter(date -> day.equals(date.date())).allMatch(ActDate::forPart);
-  }
-
-  /**
-   * Returns the day from which the whole of the act applies, {@link WholeActAppliesFrom}, if that
-   * is after {@code day}. For example, 2024/1689 applies in part from 2 February 2025, and in full
-   * from 2 August 2026.
-   */
-  public Optional<LocalDate> inFullAfter(LocalDate day) {
-    return DatedAct.of(this, id)
-        .appliesFrom()
-        .from()
-        .map(ActDate::date)
-        .filter(from -> from.isAfter(day));
   }
 
   /**

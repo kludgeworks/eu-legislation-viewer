@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
@@ -115,7 +116,8 @@ public record Attribution(
    * facts of each amendment: when the text first includes its act, Cellar's removals of the
    * occurrence ({@link #removalsOf}), and the kept provision with the number of the occurrence.
    *
-   * @param amended Cellar's amendments that count, by occurrence ({@link Act#amended})
+   * @param amended Cellar's amendments that count, by occurrence ({@link
+   *     dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory#amended})
    * @param later the tags of the later text
    * @param included the acts that each version includes
    * @param from the version of the earlier text
@@ -193,6 +195,7 @@ public record Attribution(
    *     while the law had it ({@link #amendmentsOf})
    * @param removals Cellar's amendments that take the occurrence out of the text ({@link
    *     #removalsOf})
+   * @param versions the rules of the versions of the act
    */
   public static Attribution of(
       Act act,
@@ -202,8 +205,9 @@ public record Attribution(
       Difference.Kind kind,
       List<Difference.Tag> tags,
       List<Amendment> amendments,
-      List<Amendment> removals) {
-    var between = included.between(from, to);
+      List<Amendment> removals,
+      TheVersions versions) {
+    var between = versions.between(included, from, to);
     var texts = textsBetween(included, from, to);
     var firstWith = firstIncluded(included, from, to);
     var removed = datesOf(removals.stream().map(Amendment::act).toList(), firstWith);

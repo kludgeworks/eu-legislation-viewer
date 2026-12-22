@@ -8,11 +8,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.AmendingHistoryModel;
@@ -48,6 +51,8 @@ import tools.jackson.databind.json.JsonMapper;
  */
 class HistoryParityTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
 
   /**
    * The components that the answer does not give as they are, each with the reason.
@@ -158,7 +163,8 @@ class HistoryParityTest {
   @ParameterizedTest
   @MethodSource("amendingHistories")
   void theApiGivesEachFactOfAnAmendingActInTheHistory(AmendingHistory history) {
-    var given = values(JsonMapper.shared().valueToTree(AmendingHistoryModel.of(history)));
+    var given =
+        values(JsonMapper.shared().valueToTree(AmendingHistoryModel.of(history, cited(history))));
     var facts = new TreeSet<String>();
     facts(history, facts);
 
@@ -170,7 +176,7 @@ class HistoryParityTest {
   @MethodSource("amendingHistories")
   void givesTheDaysOfTheTwoTextsThatShowTheWording(AmendingHistory history) {
     var texts = history.texts();
-    var wording = AmendingHistoryModel.of(history).wording();
+    var wording = AmendingHistoryModel.of(history, cited(history)).wording();
 
     if (texts == null) {
       assertThat(wording).isNull();
@@ -253,7 +259,8 @@ class HistoryParityTest {
   @ParameterizedTest
   @MethodSource("provisionHistories")
   void theApiGivesEachFactOfTheHistoryOfAProvision(ProvisionOnADay history) {
-    var given = values(JsonMapper.shared().valueToTree(ProvisionHistoryModel.of(history)));
+    var given =
+        values(JsonMapper.shared().valueToTree(ProvisionHistoryModel.of(history, cited(history))));
     var facts = new TreeSet<String>();
     facts(history, facts);
 
@@ -264,7 +271,7 @@ class HistoryParityTest {
   @ParameterizedTest
   @MethodSource("provisionHistories")
   void givesThePathAndTheDaysOfTheHistoryOfAProvision(ProvisionOnADay history) {
-    var model = ProvisionHistoryModel.of(history);
+    var model = ProvisionHistoryModel.of(history, cited(history));
 
     assertThat(model.provision()).isEqualTo(history.provision().path());
     assertThat(model.text()).isEqualTo(history.reading().date());
@@ -279,7 +286,7 @@ class HistoryParityTest {
   private static ProvisionOnADay provision(
       String celex, LocalDate day, ProvisionId provision, TextTags text) {
     var act = RecordedActs.act(new ActIdentifier(celex));
-    var reading = act.timeline().applicableOn(day, Language.ENG).orElseThrow();
+    var reading = VERSIONS.applicableOn(act.timeline(), day, Language.ENG).orElseThrow();
     return HISTORY.provisionOn(
         HISTORY.of(act, Language.ENG), reading, provision, Map.of(reading, text), day);
   }
@@ -336,5 +343,15 @@ class HistoryParityTest {
       values.add(answer.asString());
     }
     return values;
+  }
+
+  /** Returns how the history of an amending act cites the acts that it names. */
+  private static CitedActs cited(AmendingHistory history) {
+    return CITATIONS.of(history.act(), history.language(), List.of(history.amending()));
+  }
+
+  /** Returns how the history of a provision cites the acts that it names. */
+  private static CitedActs cited(ProvisionOnADay history) {
+    return CITATIONS.of(history.overTime().act(), history.overTime().language(), history.named());
   }
 }

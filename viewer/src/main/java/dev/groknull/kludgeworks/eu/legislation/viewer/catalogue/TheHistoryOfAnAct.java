@@ -45,8 +45,8 @@ public final class TheHistoryOfAnAct {
      * The facts that the rule reads.
      *
      * @param act the act itself
-     * @param inTheLanguage the versions of the act in the language ({@link Act#versions}). Empty if
-     *     no version is in the language.
+     * @param inTheLanguage the versions of the act in the language ({@link TheVersions#versions}).
+     *     Empty if no version is in the language.
      * @param versions all the versions of the act
      * @param amendments Cellar's amendments of the act, with the languages of each
      * @param language the language of the text
@@ -141,13 +141,14 @@ public final class TheHistoryOfAnAct {
     }
   }
 
-  /** Returns the tags of the latest text of {@code act} that is built, or empty if none is. */
+  /**
+   * Returns the tags of the latest text that is built, or empty if none is.
+   *
+   * @param versions the versions of the act in one language, the oldest first
+   */
   public static Optional<TextTags> latestBuiltText(
-      Act act, Language language, Map<Version, TextTags> built) {
-    return act.versions(language).reversed().stream()
-        .map(built::get)
-        .filter(Objects::nonNull)
-        .findFirst();
+      List<Version> versions, Map<Version, TextTags> built) {
+    return versions.reversed().stream().map(built::get).filter(Objects::nonNull).findFirst();
   }
 
   /**
@@ -245,16 +246,6 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * Returns the occurrences of a change ({@link TheHistory#occurrencesOf}), from its place in the
-   * first text of its amending act and in the text before it.
-   */
-  public static List<String> occurrencesOfAChange(
-      @Nullable Found inTheFirstText, @Nullable Found inTheTextBefore) {
-    return CatalogueRuleBook.seam(TheOccurrencesOfAChange.class)
-        .answer(new TheOccurrencesOfAChange.Facts(inTheFirstText, inTheTextBefore));
-  }
-
-  /**
    * For a change with no tag, the data does not say which act of the version made it: the amending
    * act, or one of the other acts that its first version integrates. Corrigenda do not count.
    */
@@ -323,7 +314,7 @@ public final class TheHistoryOfAnAct {
    * text keeps is not at the live provision with the same eId ({@link Location.Found#live}).
    *
    * @param included the acts that the text includes
-   * @param places the place of each change in the text ({@link Act#places})
+   * @param places the place of each change in the text ({@link PlacesOfAText#places})
    */
   public static Map<String, List<Amendment>> changedOccurrences(
       List<PlacedChange> places, Language language, Set<ActIdentifier> included) {

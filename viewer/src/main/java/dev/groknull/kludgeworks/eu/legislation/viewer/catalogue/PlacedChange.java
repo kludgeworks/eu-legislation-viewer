@@ -5,7 +5,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * A change and its place in one text: the occurrences of the text that the place is. {@link
- * Act#places} gives the place of each change of an act in a text, by the rules of places.
+ * PlacesOfAText#places} gives the place of each change of an act in a text, by the rules of places.
  *
  * @param change Cellar's amendment
  * @param place the occurrences of the text that its place is

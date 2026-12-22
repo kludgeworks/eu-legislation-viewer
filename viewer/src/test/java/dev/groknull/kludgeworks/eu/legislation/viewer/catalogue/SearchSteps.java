@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 
 /**
  * The steps of the rules of the search: how the Official Journal writes the number of an act
- * ({@link Search#theNumberAsWritten}), which numbers of a typed citation can be a year ({@link
+ * ({@link Citations#written}), which numbers of a typed citation can be a year ({@link
  * Citations#year}), and the acts that a citation names ({@link Citations#named}). The acts that it
  * can name are given as the catalogue has them, each with its resource type and its English title:
  * the acts whose year and number are its two numbers. A step names an act as the rules cite it
@@ -39,7 +39,7 @@ public class SearchSteps {
   public void written(List<Map<String, String>> rows) {
     for (var row : rows) {
       var written =
-          Search.theNumberAsWritten(
+          citations.written(
               act(Objects.requireNonNull(row.get("act"))),
               Objects.requireNonNull(row.get("title")));
       assertThat(written.map(each -> (each.no() ? "No " : "") + each.number()))
@@ -59,7 +59,7 @@ public class SearchSteps {
                   act,
                   new ResourceType(Objects.requireNonNull(row.get("type"))),
                   title,
-                  Search.theNumberAsWritten(act, title).orElse(null));
+                  citations.written(act, title).orElse(null));
             })
             .toList();
   }

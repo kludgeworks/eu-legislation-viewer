@@ -5,11 +5,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import org.springframework.beans.factory.ObjectProvider;
@@ -24,10 +27,25 @@ import org.springframework.context.annotation.Bean;
 @TestConfiguration(proxyBeanMethods = false)
 public class CataloguedTesting {
 
+  /** The citations of acts, from the rule book of the catalogue: the test slice has no rules. */
+  @Bean
+  Citations citations() {
+    return RuleBooks.catalogue(Citations.class);
+  }
+
   /** The dates of an act, from the rule book of the catalogue: the test slice has no rules. */
   @Bean
   DatesOfAnAct datesOfAnAct() {
     return RuleBooks.catalogue(DatesOfAnAct.class);
+  }
+
+  /**
+   * The places of the changes in a text, from the rule book of the catalogue: the test slice has no
+   * rules.
+   */
+  @Bean
+  PlacesOfAText placesOfAText() {
+    return RuleBooks.catalogue(PlacesOfAText.class);
   }
 
   /** The history of an act, from the rule book of the catalogue: the test slice has no rules. */
@@ -43,6 +61,12 @@ public class CataloguedTesting {
   @Bean
   TheLawOfAnAct theLawOfAnAct() {
     return RuleBooks.catalogue(TheLawOfAnAct.class);
+  }
+
+  /** The versions of an act, from the rule book of the catalogue: the test slice has no rules. */
+  @Bean
+  TheVersions theVersions() {
+    return RuleBooks.catalogue(TheVersions.class);
   }
 
   /** The lookups, from the mocked acts. A test of a page that shows no act mocks none. */

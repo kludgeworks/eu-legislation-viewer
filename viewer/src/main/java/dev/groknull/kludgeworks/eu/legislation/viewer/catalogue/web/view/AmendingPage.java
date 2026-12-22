@@ -2,10 +2,12 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
@@ -15,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -81,8 +84,17 @@ public record AmendingPage(
   /**
    * Returns the page of the amending act of {@code history}. If {@code group} is given, the page
    * shows only the changes that apply from that day: a day, or {@link #NOT_KNOWN}.
+   *
+   * @param title the title of the amending act, or null if the data has none
+   * @param cite how the page cites an act that the act names
+   * @param plain how the page cites an act by its number alone
    */
-  public static AmendingPage of(AmendingHistory history, @Nullable String group) {
+  public static AmendingPage of(
+      AmendingHistory history,
+      @Nullable String group,
+      History.@Nullable Title title,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var act = history.act();
     var amending = history.amending();
     var language = history.language();
@@ -91,9 +103,10 @@ public record AmendingPage(
     var tense = Tense.of(day, history.today());
     var kept = day.equals(history.today()) ? null : day;
     var page = Links.amending(eli, amending, kept, language);
-    var subject = Subject.of(act, amending, language);
-    var cited = act.cited(amending);
-    var base = act.cited(act.id());
+    var subject = Subject.of(title);
+    var cited = cite.apply(amending);
+    var base = cite.apply(act.id());
+    var amendingAlone = new Cited(amending, plain.apply(amending));
     var texts = history.texts();
     var compare =
         texts == null
@@ -123,16 +136,20 @@ public record AmendingPage(
             null,
             Links.amending(eli, amending, null, language),
             null,
-            null),
+            null,
+            cite),
         Links.history(eli, kept, language),
         Message.of("amending.crumb").with(ACT, base),
         List.of(
             stands(history.stands().state()).with(TENSE, tense).with("cited", cited),
             Message.of("amending.changed").with("count", all.size()),
-            HistoryMessages.dates(amending, history.applying())),
+            HistoryMessages.dates(amendingAlone.citation(), history.applying())),
         clause(history),
         groups(history, tense, page, group),
-        sequences(shown.stream().map(change -> change(history, change, tense, compare)).toList()),
+        sequences(
+            shown.stream()
+                .map(change -> change(history, amendingAlone, change, tense, compare))
+                .toList()),
         history.latest() == null ? Message.of("amending.unordered").with(ACT, base) : null,
         shown.size() <= OPEN,
         history.corrigenda().stream().map(HistoryPage.Corrigendum::of).toList());
@@ -246,6 +263,7 @@ public record AmendingPage(
 
   private static Stated change(
       AmendingHistory history,
+      Cited amending,
       AmendingHistory.Change of,
       Tense tense,
       @Nullable CompareAddress compare) {
@@ -254,7 +272,7 @@ public record AmendingPage(
     return new Stated(
         ChangeMessages.statement(
             history.act(),
-            history.amending(),
+            amending,
             of.appliesFrom(),
             of.state().state(),
             history.applying(),

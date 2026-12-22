@@ -6,11 +6,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.DivergenceModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.LawModel;
@@ -36,12 +38,14 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 class ReadParityTest {
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
 
   /** A real act on a real day, with what the Read page reads for it in English. */
   record OnADay(Act act, LawOnADay law) {
     @Override
     public String toString() {
-      return act.id().cited() + " on " + law.day();
+      return CITATIONS.cited(act.id()) + " on " + law.day();
     }
   }
 
@@ -77,7 +81,7 @@ class ReadParityTest {
               new DivergenceModel(
                   ApiActResources.code(divergence.kind().name()),
                   divergence.act().celex(),
-                  on.act().cited(divergence.act()),
+                  CITATIONS.cited(on.act(), divergence.act()),
                   divergence.applicationDate().orElse(null),
                   divergence.applies().clause().text(),
                   included == null ? null : ApiActResources.key(included),
@@ -112,13 +116,15 @@ class ReadParityTest {
         new TheLaw(
             on.act(),
             law.day(),
-            on.act().timeline().allApplicableOn(law.day()),
+            VERSIONS.allApplicableOn(on.act().timeline(), law.day()),
             null,
             deferred == null ? null : new TheLaw.Deferred(deferred, List.of(Language.ENG)),
             law.divergences().stream()
                 .map(each -> new TheLaw.Diverged(each, List.of(Language.ENG)))
                 .toList(),
-            law.provisional()));
+            law.provisional()),
+        CITATIONS.of(
+            on.act(), Language.ENG, law.divergences().stream().map(Divergence::act).toList()));
   }
 
   private static OnADay onADay(String celex, LocalDate day) {

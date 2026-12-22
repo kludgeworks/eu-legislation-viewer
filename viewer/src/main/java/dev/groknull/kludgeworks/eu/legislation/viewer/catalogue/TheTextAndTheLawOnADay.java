@@ -22,8 +22,8 @@ import org.springframework.core.annotation.Order;
 /**
  * The feature "The text and the law on a day": its rules, in the order of the feature. The rule of
  * the version date of a change is the rule point {@link TheVersionDateOfAChange}. A rule reads
- * facts and gives one new fact. It does not call another rule: {@link TheLawOfAnAct} asks the
- * rules.
+ * facts and gives one new fact. It does not call another rule: {@link TheLawOfAnAct} and {@link
+ * TheVersions} ask the rules.
  *
  * <p>For each place that an amending act changes, the rules compare two dates. The place date is
  * the day that Cellar gives for the place. The version date is the first day of the first version
@@ -97,20 +97,28 @@ public final class TheTextAndTheLawOnADay {
   /**
    * For a day, the reader gets the newest version that starts on or before it. This is also true
    * after a later act repeals the act: the reader gets its last version. The reader gets no version
-   * before the first version of the act.
-   *
-   * @param byDate the versions of the act, by the day on which they start
-   * @param day the day
-   * @return the versions of the day: one version, or the original text and a consolidation that
-   *     start on the same day in different languages. Empty before the first version.
+   * before the first version of the act. The answer is the versions of the day: one version, or the
+   * original text and a consolidation that start on the same day in different languages.
    */
   @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "the-text-of-a-day-is-a-version")
-  public static List<Version> theTextOfADayIsAVersion(
-      NavigableMap<LocalDate, List<Version>> byDate, LocalDate day) {
-    var entry = byDate.floorEntry(day);
-    return entry == null ? List.of() : List.copyOf(entry.getValue());
+  static final class TheTextOfADayIsAVersion
+      implements Rule<TheTextOfADayIsAVersion.Facts, List<Version>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param byDate the versions of the act, by the day on which they start
+     * @param day the day
+     */
+    record Facts(NavigableMap<LocalDate, List<Version>> byDate, LocalDate day) {}
+
+    @Override
+    public List<Version> answer(TheTextOfADayIsAVersion.Facts facts) {
+      var entry = facts.byDate().floorEntry(facts.day());
+      return entry == null ? List.of() : List.copyOf(entry.getValue());
+    }
   }
 
   /**

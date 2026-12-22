@@ -14,6 +14,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -23,6 +26,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -88,6 +92,8 @@ import tools.jackson.databind.json.JsonMapper;
 })
 class ApiComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   /** The history of an act, from the rule book of the catalogue: the test slice has no rules. */
@@ -101,6 +107,21 @@ class ApiComparisonControllerIT {
     @Bean
     TheLawOfAnAct theLawOfAnAct() {
       return LAW;
+    }
+
+    @Bean
+    DatesOfAnAct datesOfAnAct() {
+      return DATES;
+    }
+
+    @Bean
+    TheVersions theVersions() {
+      return VERSIONS;
+    }
+
+    @Bean
+    Citations citations() {
+      return RuleBooks.catalogue(Citations.class);
     }
   }
 
@@ -185,7 +206,15 @@ class ApiComparisonControllerIT {
                       versions.language()),
                   List.of(
                       Attributed.of(
-                          act, versions.included(), from, to, difference, List.of(), List.of()))));
+                          act,
+                          versions.included(),
+                          from,
+                          to,
+                          difference,
+                          List.of(),
+                          List.of(),
+                          VERSIONS,
+                          DATES))));
         });
   }
 
@@ -462,7 +491,15 @@ class ApiComparisonControllerIT {
                       both.differences().stream()
                           .map(each ->
                               Attributed.of(
-                                  act, versions.included(), from, to, each, List.of(), List.of()))
+                                  act,
+                                  versions.included(),
+                                  from,
+                                  to,
+                                  each,
+                                  List.of(),
+                                  List.of(),
+                                  VERSIONS,
+                                  DATES))
                           .toList()));
             })
         .when(attributions)
@@ -497,7 +534,9 @@ class ApiComparisonControllerIT {
             Kind.INSERTED,
             new Attributed.Made(Attribution.NONE, List.of(), null, null));
 
-    var model = ApiComparisonController.CellAttributionModel.of(Mockito.mock(Act.class), row);
+    var model =
+        ApiComparisonController.CellAttributionModel.of(
+            Mockito.mock(Act.class), row, new CitedActs(Map.of(), Map.of()));
 
     assertThat(model.madeBy().modification()).isEqualTo("inserted");
   }
@@ -585,7 +624,9 @@ class ApiComparisonControllerIT {
                               to,
                               tableDiff,
                               List.of(),
-                              List.of()))));
+                              List.of(),
+                              VERSIONS,
+                              DATES))));
             })
         .when(attributions)
         .of(any(), any(), any(), any(), any());

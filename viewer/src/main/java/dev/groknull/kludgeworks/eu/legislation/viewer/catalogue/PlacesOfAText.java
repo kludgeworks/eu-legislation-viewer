@@ -5,6 +5,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhereAPlaceIs.APlaceIsTheOccurrencesItNames;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhereAPlaceIs.APlaceTheTextDoesNotHave;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhereAPlaceIs.Facts;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -50,6 +53,52 @@ public class PlacesOfAText {
             occurrences,
             text.deletedOccurrencesOf(change.act()),
             text::live));
+  }
+
+  /**
+   * Returns the place in {@code text} of each of Cellar's amendments of {@code act} ({@link
+   * #place}). An amendment whose place the text does not have is left out.
+   *
+   * @param text the tags of the text
+   * @return the places, in the order of the amendments
+   */
+  public List<PlacedChange> places(Act act, TextTags text) {
+    var occurrences = TextOccurrences.of(text.eIds());
+    var places = new ArrayList<PlacedChange>();
+    for (var amendment : act.amendments()) {
+      place(amendment, occurrences, text)
+          .ifPresent(found -> places.add(new PlacedChange(amendment, found)));
+    }
+    return List.copyOf(places);
+  }
+
+  /**
+   * Returns the occurrences of a text that {@code divergence} touches, in the order of the text,
+   * each once. {@code eIds} are the occurrences of the text, in document order.
+   *
+   * <ul>
+   *   <li>A place that the text has is each of its occurrences.
+   *   <li>A place that the text does not have is in the occurrence that holds it, {@link #holder}.
+   *       For example, a point that a pending amendment inserts is in the point above it.
+   *   <li>A place for which the text has no occurrence is left out.
+   * </ul>
+   */
+  public List<Divergence.Occurrence> occurrences(Divergence divergence, List<String> eIds) {
+    var found = new LinkedHashMap<String, Divergence.Occurrence>();
+    var text = TextOccurrences.of(eIds);
+    for (var place : divergence.places()) {
+      var exact = in(place.location(), text);
+      var occurrences = exact.or(() -> holder(place.location(), text));
+      for (var eId : occurrences.map(Found::eIds).orElseGet(List::of)) {
+        found.merge(
+            eId,
+            new Divergence.Occurrence(eId, exact.isEmpty(), List.of(place)),
+            Divergence.Occurrence::with);
+      }
+    }
+    return found.values().stream()
+        .sorted(Comparator.comparingInt(occurrence -> eIds.indexOf(occurrence.eId())))
+        .toList();
   }
 
   /**

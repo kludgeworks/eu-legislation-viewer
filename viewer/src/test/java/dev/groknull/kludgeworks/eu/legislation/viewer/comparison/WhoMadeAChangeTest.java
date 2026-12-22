@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
@@ -11,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -21,6 +23,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -29,6 +32,7 @@ import org.junit.jupiter.api.Test;
  * Attribution#amendmentsOf} keeps.
  */
 class WhoMadeAChangeTest {
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final LocalDate FIRST_INCLUDED = LocalDate.of(2019, 2, 1);
 
   @Test
@@ -110,11 +114,11 @@ class WhoMadeAChangeTest {
                 act.timeline(),
                 Map.of(
                     versions.get(1),
-                    List.of(deleter),
+                    withTagged(versions.get(1), deleter),
                     versions.get(2),
-                    List.of(inserter),
+                    withTagged(versions.get(2), inserter),
                     versions.get(3),
-                    List.of(replacer))),
+                    withTagged(versions.get(3), replacer))),
             versions.getFirst(),
             versions.getLast());
 
@@ -157,7 +161,7 @@ class WhoMadeAChangeTest {
     assertThat(amendments).extracting(Amendment::role).containsExactly(Role.ADDITION);
     var attribution =
         Attribution.of(
-            act, included, from, to, difference.kind(), List.of(), amendments, List.of());
+            act, included, from, to, difference.kind(), List.of(), amendments, List.of(), VERSIONS);
     assertThat(attribution.steps())
         .containsExactly(
             new Attribution.Step(
@@ -195,5 +199,10 @@ class WhoMadeAChangeTest {
         Difference.Tags.none(),
         null,
         List.of());
+  }
+
+  /** Returns Cellar's list for {@code version}, then {@code tagged}. */
+  private static List<ActIdentifier> withTagged(Version version, ActIdentifier tagged) {
+    return Stream.concat(version.integrates().stream(), Stream.of(tagged)).toList();
   }
 }

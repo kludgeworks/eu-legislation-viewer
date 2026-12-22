@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DIFFERENCE;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
@@ -22,9 +23,11 @@ import org.springframework.stereotype.Component;
 class ComparisonModelAssembler {
 
   private final ComparisonLinks links;
+  private final Citations citations;
 
-  ComparisonModelAssembler(ComparisonLinks links) {
+  ComparisonModelAssembler(ComparisonLinks links, Citations citations) {
     this.links = links;
+    this.citations = citations;
   }
 
   /**
@@ -41,11 +44,15 @@ class ComparisonModelAssembler {
       List<ActIdentifier> between) {
     var only = ends.only();
     var self = links.at(address, only == null ? null : only.celex(), IanaLinkRelations.SELF);
-    return HalModelBuilder.halModelOf(ComparisonModel.of(address, ends, attributed, between))
+    var cited =
+        citations.of(
+            ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
+    return HalModelBuilder.halModelOf(ComparisonModel.of(address, ends, attributed, between, cited))
         .embed(
             attributed.each().stream()
                 .map(each ->
-                    EntityModel.of(DifferenceSummary.of(ends.act(), each, attributed.amended()))
+                    EntityModel.of(
+                            DifferenceSummary.of(ends.act(), each, attributed.amended(), cited))
                         .add(
                             Link.of(
                                 ComparisonLinks.differenceHref(

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
@@ -10,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.ShortDay;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -144,15 +146,21 @@ public sealed interface HistoryPage {
     public static Corrigendum of(History.Corrigendum corrigendum) {
       var reference = corrigendum.reference();
       return new Corrigendum(
-          corrigendum.act().cited(),
+          reference.cited(),
           reference.journal(),
           reference.eurLex().toString(),
           corrigendum.places());
     }
   }
 
-  /** Returns {@code history} as the page shows it. */
-  static HistoryPage of(History history) {
+  /**
+   * Returns {@code history} as the page shows it. {@code cite} gives how the page cites an act that
+   * the act names, and {@code plain} how it cites an act by its number alone.
+   */
+  static HistoryPage of(
+      History history,
+      Function<ActIdentifier, String> cite,
+      Function<ActIdentifier, String> plain) {
     var act = history.act();
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
     var day = history.day();
@@ -162,8 +170,11 @@ public sealed interface HistoryPage {
     var kept = day.equals(history.today()) ? null : day;
     var cited = history.reference().cited();
     var here = Links.history(eli, null, language);
-    var picker = DayView.of(history.overTime(), day, first, here, here, null);
-    var rows = history.shown().stream().map(each -> row(eli, each, kept, tense, language)).toList();
+    var picker = DayView.of(history.overTime(), day, first, here, here, null, cite);
+    var rows =
+        history.shown().stream()
+            .map(each -> row(eli, each, kept, tense, language, plain.apply(each.act())))
+            .toList();
     var corrigenda = history.corrigenda().stream().map(Corrigendum::of).toList();
     var between = history.between();
     if (first == null || between == null) {
@@ -173,7 +184,7 @@ public sealed interface HistoryPage {
           day,
           picker,
           kept == null ? null : here,
-          HistoryMessages.own(history, state, tense),
+          HistoryMessages.own(history, state, tense, plain.apply(act.id())),
           Links.read(eli, day, language),
           rows,
           history.amendingActs().size(),
@@ -205,7 +216,8 @@ public sealed interface HistoryPage {
       History.AmendingAct amending,
       @Nullable LocalDate kept,
       Tense tense,
-      Language language) {
+      Language language,
+      String plain) {
     var stands = amending.stands();
     var subject = Subject.of(amending.reference().title());
     return new Row(
@@ -214,7 +226,7 @@ public sealed interface HistoryPage {
         subject.language(),
         HistoryMessages.label(stands.state(), amending.applying() != null, tense),
         Tone.of(stands.state()),
-        HistoryMessages.dates(amending.act(), amending.applying()),
+        HistoryMessages.dates(plain, amending.applying()),
         HistoryMessages.counts(stands, tense),
         amending.changes().size(),
         Links.amending(eli, amending.act(), kept, language));

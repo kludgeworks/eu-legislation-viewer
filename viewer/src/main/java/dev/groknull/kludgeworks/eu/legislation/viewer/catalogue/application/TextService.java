@@ -13,7 +13,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationFaile
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionAdded;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionRepublished;
@@ -81,6 +81,7 @@ class TextService implements Texts {
   private final Ingest ingest;
   private final ApplicationEventPublisher events;
   private final Clock clock;
+  private final TheVersions theVersions;
 
   TextService(
       TextProgressStore progress,
@@ -89,7 +90,8 @@ class TextService implements Texts {
       ActStore acts,
       Ingest ingest,
       ApplicationEventPublisher events,
-      Clock clock) {
+      Clock clock,
+      TheVersions theVersions) {
     this.progress = progress;
     this.content = content;
     this.preparations = preparations;
@@ -97,6 +99,7 @@ class TextService implements Texts {
     this.ingest = ingest;
     this.events = events;
     this.clock = clock;
+    this.theVersions = theVersions;
   }
 
   @Override
@@ -182,7 +185,7 @@ class TextService implements Texts {
   @Override
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public Preparation preparation(Act act, Language language) {
-    var versions = versions(act, language);
+    var versions = theVersions.versions(act, language);
     var celexes = versions.stream().map(Version::celex).toList();
     var kept = texts(celexes, language);
     var texts = new LinkedHashMap<Version, Text>();
@@ -327,7 +330,7 @@ class TextService implements Texts {
       LOG.info("{} in {} is ready", built.celex(), built.language().code());
       changed(act.orElseThrow(), built.celex(), built.language(), Entry.Kind.BUILT, null, null);
     }
-    var timeline = act.orElseThrow().timeline().in(built.language());
+    var timeline = theVersions.in(act.orElseThrow(), built.language());
     if (timeline.isEmpty()) {
       return;
     }
@@ -409,11 +412,7 @@ class TextService implements Texts {
     events.publishEvent(new ConsecutiveTextsBuilt(earlier, later));
   }
 
-  private static List<Version> versions(Act act, Language language) {
-    return act.timeline().in(language).map(Timeline::versions).orElseGet(List::of);
-  }
-
-  private static List<String> celexes(Act act, Language language) {
-    return versions(act, language).stream().map(Version::celex).toList();
+  private List<String> celexes(Act act, Language language) {
+    return theVersions.versions(act, language).stream().map(Version::celex).toList();
   }
 }

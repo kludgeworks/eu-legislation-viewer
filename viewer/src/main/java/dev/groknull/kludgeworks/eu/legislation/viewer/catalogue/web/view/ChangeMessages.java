@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
@@ -39,13 +38,13 @@ final class ChangeMessages {
    * Returns the state of one change on a day, as one or two sentences. Returns null where the data
    * gives nothing to say: a change that applies with no day, or a day that another act sets.
    *
-   * @param amending the act that made the change
+   * @param amending the act that made the change, cited by its number alone
    * @param appliesFrom the day from which the change applies, or null if the data gives none
    * @param whole when the act applies, or null if the data has no dates of it
    */
   static @Nullable Message statement(
       Act act,
-      ActIdentifier amending,
+      Cited amending,
       @Nullable LocalDate appliesFrom,
       State state,
       @Nullable Applying whole,
@@ -78,10 +77,12 @@ final class ChangeMessages {
   }
 
   /** Returns {@code day} with the clause of {@code amending} that sets its dates on that day. */
-  private static Message dated(Act act, ActIdentifier amending, LocalDate day) {
+  private static Message dated(Act act, Cited amending, LocalDate day) {
     var on =
-        act.dates().datesOf(amending).stream().filter(date -> day.equals(date.date())).toList();
-    return Dated.day(day, on, HistoryMessages.clause(on, amending));
+        act.dates().datesOf(amending.id()).stream()
+            .filter(date -> day.equals(date.date()))
+            .toList();
+    return Dated.day(day, on, HistoryMessages.clause(on, amending.citation()));
   }
 
   /**
@@ -89,7 +90,7 @@ final class ChangeMessages {
    * an act that applies from more than one day, it gives the days, each with the note of its
    * source: "1 August 2022 or 15 October 2026 (the sources do not agree)".
    */
-  private static @Nullable Message unknown(ActIdentifier amending, @Nullable Applying applying) {
+  private static @Nullable Message unknown(Cited amending, @Nullable Applying applying) {
     if (applying == null) {
       return Message.of("act.dates.none");
     }
@@ -100,7 +101,7 @@ final class ChangeMessages {
                 parts.starts().stream()
                     .map(start -> Dated.day(start.day(), parts.dates()))
                     .toList());
-        var clause = HistoryMessages.clause(parts.dates(), amending);
+        var clause = HistoryMessages.clause(parts.dates(), amending.citation());
         yield clause == null
             ? Message.of("change.unknown.days").with("days", days)
             : Message.of("change.unknown.days.clause").with("days", days).with("clause", clause);

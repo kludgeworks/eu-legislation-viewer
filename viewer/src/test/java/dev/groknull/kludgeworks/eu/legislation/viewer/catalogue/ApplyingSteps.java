@@ -27,6 +27,7 @@ public class ApplyingSteps {
   private final DatesOfAnAct dates;
   private final ACorrectedDateMovesItsAmendments correctedDate;
   private final List<ADateCheckedAgainstTheText> checkedAgainstTheText;
+  private final Citations citations;
   private @Nullable ActIdentifier changed;
   private Set<LocalDate> placeDays = Set.of();
   private @Nullable ActDate rawDate;
@@ -39,7 +40,9 @@ public class ApplyingSteps {
       TheAct the,
       DatesOfAnAct dates,
       ACorrectedDateMovesItsAmendments correctedDate,
-      List<ADateCheckedAgainstTheText> checkedAgainstTheText) {
+      List<ADateCheckedAgainstTheText> checkedAgainstTheText,
+      Citations citations) {
+    this.citations = citations;
     this.the = the;
     this.dates = dates;
     this.correctedDate = correctedDate;
@@ -49,19 +52,21 @@ public class ApplyingSteps {
   @Then("{act} applies from {day}")
   public void appliesFrom(ActIdentifier act, LocalDate day) {
     assertThat(the.dated(act).appliesFrom().from().map(ActDate::date))
-        .as(act.cited())
+        .as(citations.cited(act))
         .hasValue(day);
   }
 
   @Then("{act} has no day from which the whole act applies")
   public void noDay(ActIdentifier act) {
-    assertThat(the.dated(act).appliesFrom().from().map(ActDate::date)).as(act.cited()).isEmpty();
+    assertThat(the.dated(act).appliesFrom().from().map(ActDate::date))
+        .as(citations.cited(act))
+        .isEmpty();
   }
 
   @Then("{act} has a date of application on {day}")
   public void application(ActIdentifier act, LocalDate day) {
     assertThat(the.act().dates().datesOf(act))
-        .as(act.cited())
+        .as(citations.cited(act))
         .anySatisfy(date -> {
           assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
           assertThat(date.date()).isEqualTo(day);
@@ -71,13 +76,13 @@ public class ApplyingSteps {
 
   @Then("Cellar has no dates of {act}")
   public void noDates(ActIdentifier act) {
-    assertThat(the.act().dates().datesOf(act)).as(act.cited()).isEmpty();
+    assertThat(the.act().dates().datesOf(act)).as(citations.cited(act)).isEmpty();
   }
 
   @Then("{act} has no date on {day}")
   public void noDate(ActIdentifier act, LocalDate day) {
     assertThat(the.act().dates().datesOf(act))
-        .as(act.cited())
+        .as(citations.cited(act))
         .noneMatch(date -> day.equals(date.date()));
   }
 
@@ -109,14 +114,14 @@ public class ApplyingSteps {
   @Then("{string} set(s) a date of {act}")
   public void setByProvisions(String provisions, ActIdentifier act) {
     assertThat(the.act().dates().datesOf(act))
-        .as(act.cited())
+        .as(citations.cited(act))
         .anySatisfy(date -> assertThat(cited(date.clause().provisions())).isEqualTo(provisions));
   }
 
   @Then("a date of {act} names {string}")
   public void namesProvision(ActIdentifier act, String provision) {
     assertThat(the.act().dates().datesOf(act))
-        .as(act.cited())
+        .as(citations.cited(act))
         .anySatisfy(date ->
             assertThat(date.clause().provisions())
                 .extracting(ActDate.Provision::cited)
@@ -140,7 +145,7 @@ public class ApplyingSteps {
 
   private void provisionally(ActIdentifier act, LocalDate day, boolean forPart) {
     assertThat(the.act().dates().datesOf(act))
-        .as(act.cited())
+        .as(citations.cited(act))
         .anySatisfy(date -> {
           assertThat(date.kind()).isEqualTo(ActDate.Kind.APPLICATION);
           assertThat(date.date()).isEqualTo(day);
@@ -156,13 +161,13 @@ public class ApplyingSteps {
 
   @Then("{act} has no date for a part")
   public void noDateForAPart(ActIdentifier act) {
-    assertThat(the.act().dates().datesOf(act)).as(act.cited()).noneMatch(ActDate::forPart);
+    assertThat(the.act().dates().datesOf(act)).as(citations.cited(act)).noneMatch(ActDate::forPart);
   }
 
   @Then("{act} has a date for a part on {day}")
   public void forPart(ActIdentifier act, LocalDate day) {
     assertThat(the.act().dates().datesOf(act))
-        .as(act.cited())
+        .as(citations.cited(act))
         .anySatisfy(date -> {
           assertThat(date.date()).isEqualTo(day);
           assertThat(date.forPart()).isTrue();
@@ -177,14 +182,14 @@ public class ApplyingSteps {
                 .map(ActDate::date)
                 .filter(Objects::nonNull)
                 .distinct())
-        .as(act.cited())
+        .as(citations.cited(act))
         .containsExactlyInAnyOrderElementsOf(days);
   }
 
   @Then("the only date of {act} is its entry into force, on {day}")
   public void onlyEntryIntoForce(ActIdentifier act, LocalDate day) {
     assertThat(the.act().dates().datesOf(act))
-        .as(act.cited())
+        .as(citations.cited(act))
         .singleElement()
         .satisfies(date -> {
           assertThat(date.kind()).isEqualTo(ActDate.Kind.ENTRY_INTO_FORCE);
@@ -195,7 +200,7 @@ public class ApplyingSteps {
   @Then("the date of application of {act} is a placeholder")
   public void placeholder(ActIdentifier act) {
     assertThat(the.act().dates().datesOf(act))
-        .as(act.cited())
+        .as(citations.cited(act))
         .anySatisfy(date -> {
           assertThat(date.kind()).isNotEqualTo(ActDate.Kind.ENTRY_INTO_FORCE);
           assertThat(date.date()).isNull();
@@ -205,20 +210,20 @@ public class ApplyingSteps {
   @Then("a provision of {act} can apply from {day}")
   public void canApply(ActIdentifier act, LocalDate day) {
     assertThat(the.dated(act).canApplyFrom().contains(day))
-        .as("%s on %s", act.cited(), day)
+        .as("%s on %s", citations.cited(act), day)
         .isTrue();
   }
 
   @Then("a provision of {act} cannot apply from {day}")
   public void cannotApply(ActIdentifier act, LocalDate day) {
     assertThat(the.dated(act).canApplyFrom().contains(day))
-        .as("%s on %s", act.cited(), day)
+        .as("%s on %s", citations.cited(act), day)
         .isFalse();
   }
 
   @Then("{act} enters into force on {day}")
   public void entersIntoForce(ActIdentifier act, LocalDate day) {
-    assertThat(the.act().dates().entryIntoForce(act)).as(act.cited()).hasValue(day);
+    assertThat(the.act().dates().entryIntoForce(act)).as(citations.cited(act)).hasValue(day);
   }
 
   @Then("the date of {act} of {day} names {act} as the act that amended it")
@@ -243,7 +248,7 @@ public class ApplyingSteps {
   private List<ActDate> datesOn(ActIdentifier act, LocalDate day) {
     var dates =
         the.act().dates().datesOf(act).stream().filter(date -> day.equals(date.date())).toList();
-    assertThat(dates).as("the dates of %s on %s", act.cited(), day).isNotEmpty();
+    assertThat(dates).as("the dates of %s on %s", citations.cited(act), day).isNotEmpty();
     return dates;
   }
 
@@ -331,7 +336,7 @@ public class ApplyingSteps {
    */
   private Applying applying(ActIdentifier act, Set<LocalDate> days) {
     var applying = dates.applying(the.dated(act), days);
-    assertThat(applying).as("when a change of %s applies", act.cited()).isPresent();
+    assertThat(applying).as("when a change of %s applies", citations.cited(act)).isPresent();
     return applying.orElseThrow();
   }
 

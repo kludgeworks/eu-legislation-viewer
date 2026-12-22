@@ -17,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
+import java.net.URI;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -132,9 +134,20 @@ public record SidenoteView(
    * @param only the act whose changes the comparison is limited to, if any
    * @param today the day of the page. It gives the tense of a change that does not apply yet.
    * @param language the language of the links
+   * @param cite how a page of {@code act} cites each act that it names
    */
   public static SidenoteView of(
       Act act,
+      Attributed attributed,
+      @Nullable ActIdentifier only,
+      LocalDate today,
+      Language language,
+      Function<ActIdentifier, String> cite) {
+    return of(new Naming(act, cite), attributed, only, today, language);
+  }
+
+  private static SidenoteView of(
+      Naming act,
       Attributed attributed,
       @Nullable ActIdentifier only,
       LocalDate today,
@@ -174,7 +187,7 @@ public record SidenoteView(
   }
 
   private static Message prospectiveMessage(
-      Act act, Attributed.NotApplying notApplying, LocalDate today) {
+      Naming act, Attributed.NotApplying notApplying, LocalDate today) {
     var day = notApplying.day();
     return Message.of(day.isBefore(today) ? "sidenote.notApplying.past" : "sidenote.notApplying")
         .with(ACT, act.cited(notApplying.act()))
@@ -182,7 +195,7 @@ public record SidenoteView(
   }
 
   private static List<CellNote> cellNotes(
-      Act act,
+      Naming act,
       Attributed attributed,
       @Nullable ActIdentifier only,
       LocalDate today,
@@ -238,7 +251,7 @@ public record SidenoteView(
   }
 
   private static Entry cellEntry(
-      Act act,
+      Naming act,
       Attributed.CellAttribution cell,
       @Nullable ActIdentifier only,
       Language language,
@@ -319,7 +332,7 @@ public record SidenoteView(
       Message made, Attribution attribution, List<Message> dates, @Nullable String published) {}
 
   private static Entry entry(
-      Act act,
+      Naming act,
       Attribution attribution,
       List<Applicability> appliesList,
       Attributed.@Nullable Appeared appeared,
@@ -362,7 +375,7 @@ public record SidenoteView(
    * one of two or more acts of the step, the step names it first.
    */
   private static Message step(
-      Act act,
+      Naming act,
       Message did,
       List<ActIdentifier> acts,
       @Nullable ActIdentifier only,
@@ -384,7 +397,7 @@ public record SidenoteView(
   }
 
   private static Entry unknownEntry(
-      Act act,
+      Naming act,
       Attribution attribution,
       List<Message> dates,
       Modification modificationWithoutAct,
@@ -408,7 +421,7 @@ public record SidenoteView(
   }
 
   private static Entry appearedEntry(
-      Act act,
+      Naming act,
       Attributed.Appeared appeared,
       Modification modificationWithoutAct,
       Language language,
@@ -434,12 +447,12 @@ public record SidenoteView(
   }
 
   /** Returns link arguments to EUR-Lex for each act, in order. */
-  private static List<Link> links(Act act, Collection<ActIdentifier> acts, Language language) {
+  private static List<Link> links(Naming act, Collection<ActIdentifier> acts, Language language) {
     return acts.stream().map(each -> link(act, each, language)).toList();
   }
 
   /** Returns the numbers of the acts, as the pages name them. A message shows them as a list. */
-  private static List<String> names(Act act, Collection<ActIdentifier> acts) {
+  private static List<String> names(Naming act, Collection<ActIdentifier> acts) {
     return acts.stream().map(act::cited).toList();
   }
 
@@ -450,7 +463,7 @@ public record SidenoteView(
    *     act already.
    */
   private static Message applies(
-      Act act, Applicability applicability, Language language, boolean named) {
+      Naming act, Applicability applicability, Language language, boolean named) {
     return switch (applicability) {
       case Applicability.Corrects corrects -> corrects(act, corrects, named);
       case Applicability.Applies applies -> {
@@ -478,14 +491,14 @@ public record SidenoteView(
    * Returns the date line of a corrigendum. For example, "Corrigendum 4 to 2017/815 corrects
    * 2017/815 from 1 June 2017 · first in the text of 1 January 2026".
    */
-  private static Message corrects(Act act, Applicability.Corrects corrects, boolean named) {
+  private static Message corrects(Naming act, Applicability.Corrects corrects, boolean named) {
     var from = corrects.from();
     var line =
         (from == null
                 ? Message.of(named ? "sidenote.corrects" : "sidenote.corrects.unnamed")
                 : Message.of(named ? "sidenote.corrects.from" : "sidenote.corrects.unnamed.from")
                     .with(DAY, from))
-            .with(ACT, corrects.act().cited())
+            .with(ACT, act.cited(corrects.act()))
             .with("corrected", act.cited(corrects.corrected()));
     var firstIn = corrects.firstIn();
     return firstIn == null
@@ -533,7 +546,7 @@ public record SidenoteView(
    * act at its first provision.
    */
   private static Optional<Message> clause(
-      Act act, Applicability.Applies applies, Language language) {
+      Naming act, Applicability.Applies applies, Language language) {
     if (applies.clause().isEmpty()) {
       return Optional.empty();
     }
@@ -575,7 +588,7 @@ public record SidenoteView(
    * the hover. For example, "2023/201", and "2023/201: Commission Implementing Decision (EU)
    * 2023/201 of 30 January 2023 … · OJ L 27, 31.1.2023".
    */
-  private static Link link(Act act, ActIdentifier each, Language language) {
+  private static Link link(Naming act, ActIdentifier each, Language language) {
     return Link.naming(act.eurLex(each, language).toString(), act.cited(each))
         .toEurLex()
         .titled(act.citation(each, language));
@@ -585,7 +598,7 @@ public record SidenoteView(
    * Returns how a date line names {@code amending}: its number, then its OJ reference where the
    * catalogue has it. For example, "2026/449 · OJ L, 2026/449, 2.3.2026 ·".
    */
-  private static Message named(Act act, ActIdentifier amending) {
+  private static Message named(Naming act, ActIdentifier amending) {
     var cited = act.cited(amending);
     return act.publication(amending)
         .map(Publication::journal)
@@ -601,8 +614,15 @@ public record SidenoteView(
    * beside the provision: what last made it as it is, {@code last} ({@link LastChange#of}), in
    * words. The date line does not name the act, because the line before names it already. For
    * example, "Last changed by 2019/103 (replaced) · applies from 1 February 2019".
+   *
+   * @param cite how a page of {@code act} cites each act that it names
    */
-  public static History history(Act act, LastChange last, Language language) {
+  public static History history(
+      Act act, LastChange last, Language language, Function<ActIdentifier, String> cite) {
+    return history(new Naming(act, cite), last, language);
+  }
+
+  private static History history(Naming act, LastChange last, Language language) {
     return switch (last) {
       case LastChange.Original(var applicability) ->
           new History(
@@ -615,6 +635,34 @@ public record SidenoteView(
                   .with(DID, Message.of("modification").with("modification", modification)),
               applicability == null ? null : applies(act, applicability, language, false));
     };
+  }
+
+  /** The act of a comparison, and how its pages cite each act that it names. */
+  private record Naming(Act act, Function<ActIdentifier, String> cite) {
+
+    String cited(ActIdentifier each) {
+      return cite.apply(each);
+    }
+
+    String citation(ActIdentifier each, Language language) {
+      return act.citation(each, cite, language);
+    }
+
+    String citations(List<ActIdentifier> acts, Language language) {
+      return act.citations(acts, cite, language);
+    }
+
+    URI eurLex(ActIdentifier each, Language language) {
+      return act.eurLex(each, language);
+    }
+
+    URI eurLex(ActIdentifier each, Language language, ActDate.Provision provision) {
+      return act.eurLex(each, language, provision);
+    }
+
+    Optional<Publication> publication(ActIdentifier each) {
+      return act.publication(each);
+    }
   }
 
   /**

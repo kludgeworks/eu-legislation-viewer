@@ -10,7 +10,6 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedActs;
@@ -46,6 +45,7 @@ class SearchIndexIT {
   @Autowired SearchRebuild job;
   @Autowired Searches search;
   @Autowired NamedActs namedActs;
+  @Autowired Citations citations;
   @Autowired JdbcTemplate database;
   @Autowired DSLContext catalogue;
   @Autowired SearchTuning tuning;
@@ -310,7 +310,7 @@ class SearchIndexIT {
               new TransactionTemplate(transactionManager),
               ObservationRegistry.NOOP,
               tuning,
-              RuleBooks.catalogue(Citations.class));
+              citations);
 
       assertThat(search.identified("2015/1998"))
           .hasValueSatisfying(act -> assertThat(act.celex()).isEqualTo("32015R1998"));
@@ -355,7 +355,7 @@ class SearchIndexIT {
     assertThat(namedActs.searched("2015/1998", Searches.Kind.ALL))
         .hasValueSatisfying(act -> assertThat(act.name().number()).isEqualTo("2015/1998"));
     var regulation = search.numbered("2531/98").orElseThrow().getFirst();
-    assertThat(regulation.number()).hasValue("2531/98");
+    assertThat(citations.number(regulation.id(), regulation.title())).hasValue("2531/98");
     assertThat(regulation.eli()).isNotNull();
     assertThat(regulation.title()).startsWith("Council Regulation (EC) No 2531/98");
   }

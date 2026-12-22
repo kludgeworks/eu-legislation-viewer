@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
@@ -14,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.experimental.compose.servlet.ComposeHtml;
@@ -47,9 +49,11 @@ class HistoryController {
   private static final String HISTORY = "/eli/{type}/{year}/{number}/{language}/history";
 
   private final Histories histories;
+  private final Citations citations;
 
-  HistoryController(Histories histories) {
+  HistoryController(Histories histories, Citations citations) {
     this.histories = histories;
+    this.citations = citations;
   }
 
   /**
@@ -61,13 +65,15 @@ class HistoryController {
   ResponseEntity<ComposeHtml> history(
       ActAddress act, @Valid @ModelAttribute HistoryRequest asked, Frame frame) {
     var history = histories.of(act.eli(), act.language(), asked.on(), asked.from(), asked.to());
+    var cited =
+        citations.of(history.act(), act.language(), history.overTime().references().keySet());
     return ResponseEntity.ok()
         .contentType(Requests.HTML)
         .body(
             HistoryViews.history(
                 frame,
                 MastheadView.history(history.overTime(), history.day()),
-                HistoryPage.of(history)));
+                HistoryPage.of(history, cited::cite, cited::plain)));
   }
 
   /**
@@ -83,13 +89,21 @@ class HistoryController {
             .map(ActIdentifier::new)
             .flatMap(id -> histories.amending(act.eli(), id, act.language(), asked.on()))
             .orElseThrow(Requests::notFound);
+    var more = new ArrayList<>(amending.overTime().references().keySet());
+    more.add(amending.amending());
+    var cited = citations.of(amending.act(), amending.language(), more);
     return ResponseEntity.ok()
         .contentType(Requests.HTML)
         .body(
             HistoryViews.amending(
                 frame,
                 MastheadView.history(amending.overTime(), amending.day()),
-                AmendingPage.of(amending, asked.applies())));
+                AmendingPage.of(
+                    amending,
+                    asked.applies(),
+                    cited.reference(amending.amending()).title(),
+                    cited::cite,
+                    cited::plain)));
   }
 
   /**

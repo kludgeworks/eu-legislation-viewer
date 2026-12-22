@@ -43,6 +43,7 @@ public class DatesOfAnAct {
   private final PluginRegistry<FirstAndLastDay, FirstAndLastDay.Facts> firstAndLast;
   private final DayOfProvisionalApplication provisional;
   private final ProvisionalInPart provisionalInPart;
+  private final Citations citations;
 
   DatesOfAnAct(
       DateForAPart dateForAPart,
@@ -56,7 +57,8 @@ public class DatesOfAnAct {
       EarliestEntryIntoForce entryIntoForce,
       List<FirstAndLastDay> firstAndLast,
       DayOfProvisionalApplication provisional,
-      ProvisionalInPart provisionalInPart) {
+      ProvisionalInPart provisionalInPart,
+      Citations citations) {
     this.dateForAPart = dateForAPart;
     this.wholeAct = PluginRegistry.of(wholeAct);
     this.canApplyFrom = canApplyFrom;
@@ -69,6 +71,7 @@ public class DatesOfAnAct {
     this.firstAndLast = PluginRegistry.of(firstAndLast);
     this.provisional = provisional;
     this.provisionalInPart = provisionalInPart;
+    this.citations = citations;
   }
 
   /** Returns what the dates of {@code id} tell. {@code of} has the dates: it is the act itself. */
@@ -102,6 +105,23 @@ public class DatesOfAnAct {
   }
 
   /**
+   * Returns the day from which a change of {@code amending} applies, if the data gives one day for
+   * it: {@link #applying} gives a day, and not parts. {@code all} are the dates that the amended
+   * act has, and {@code placeDays} are the days that Cellar gives for the place of the change.
+   * Returns empty if the data does not tell the part of the change.
+   */
+  public Optional<LocalDate> changeAppliesFrom(
+      ActDates all, ActIdentifier amending, Set<LocalDate> placeDays) {
+    return applying(of(all, amending), placeDays)
+        .flatMap(applying ->
+            switch (applying) {
+              case Applying.From from -> Optional.of(from.day());
+              case Applying.FromMoreThanOneDay _, Applying.SetBy _, Applying.InForce _ ->
+                  Optional.empty();
+            });
+  }
+
+  /**
    * Returns the states of the act as its dates tell them, or of one change that it makes at a place
    * for which Cellar gives {@code placeDays}.
    */
@@ -130,15 +150,58 @@ public class DatesOfAnAct {
   }
 
   /**
+   * Returns the provisional application of the act itself on {@code day}: the act applies
+   * provisionally, before it enters into force. Empty if it does not apply provisionally on that
+   * day.
+   */
+  public Optional<LegalState.AppliesProvisionally> provisionallyOn(Act itself, LocalDate day) {
+    return provisionallyOn(of(itself, itself.id()), itself, day);
+  }
+
+  /**
+   * Returns whether {@code act} was adopted on or before {@code day}. It is false if Cellar does
+   * not give the date of adoption.
+   */
+  public boolean adoptedBy(Act act, LocalDate day) {
+    var adopted = act.dateOfDocument();
+    return adopted != null && !day.isBefore(adopted);
+  }
+
+  /**
+   * Returns whether {@code act} applies only in part from {@code day}: each of its own dates on
+   * that day is for a part. For example, 2024/1689 applies in part from 2 February 2025.
+   */
+  public boolean inPartFrom(Act act, LocalDate day) {
+    return act.dates().own().stream()
+        .filter(date -> day.equals(date.date()))
+        .allMatch(ActDate::forPart);
+  }
+
+  /**
+   * Returns the day from which the whole of {@code act} applies, {@link WholeActAppliesFrom}, if
+   * that is after {@code day}. For example, 2024/1689 applies in part from 2 February 2025, and in
+   * full from 2 August 2026.
+   */
+  public Optional<LocalDate> inFullAfter(Act act, LocalDate day) {
+    return of(act, act.id())
+        .appliesFrom()
+        .from()
+        .map(ActDate::date)
+        .filter(from -> from.isAfter(day));
+  }
+
+  /**
    * Returns {@code amending}, an act that amends {@code act}, for each day: when it applies, its
    * changes to the text in {@code language}, and how it stands. It asks the state of each change.
    * An act for which Cellar lists no changed place counts as one change, with the states of the
    * whole act. On the day before the first start, and on each day that a state starts, it counts
    * the states of the changes and asks the point {@link HowAnAmendingActStands}.
+   *
+   * @param changes the changes of {@code amending} to the text in {@code language}
    */
-  public ActOverTime.Amending amending(Act act, ActIdentifier amending, Language language) {
+  public ActOverTime.Amending amending(
+      Act act, ActIdentifier amending, Language language, List<Amendment> changes) {
     var dated = of(act, amending);
-    var changes = ActOverTime.changesOf(act, amending, language, null);
     var whole = state(dated, Set.of());
     var timelines =
         changes.isEmpty()
@@ -151,7 +214,7 @@ public class DatesOfAnAct {
     starts.forEach(start -> standing.from(start, stands(timelines, start)));
     return new ActOverTime.Amending(
         amending,
-        History.Reference.of(act, amending, language),
+        citations.reference(act, amending, language),
         standing.build(),
         applying(dated, Set.of()).orElse(null),
         changes);

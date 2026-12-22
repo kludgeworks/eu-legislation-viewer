@@ -139,9 +139,9 @@ class ActDatesTest {
     var published = PHASED.timeline().first();
     var inPart = LocalDate.of(2025, 2, 2);
     assertThat(PHASED.dates().appliesLater(published)).hasValue(inPart);
-    assertThat(PHASED.dates().inPartFrom(inPart)).isTrue();
-    assertThat(PHASED.dates().inFullAfter(inPart)).hasValue(LocalDate.of(2026, 8, 2));
-    assertThat(PHASED.dates().inPartFrom(LocalDate.of(2026, 8, 2))).isFalse();
+    assertThat(DATES.inPartFrom(PHASED, inPart)).isTrue();
+    assertThat(DATES.inFullAfter(PHASED, inPart)).hasValue(LocalDate.of(2026, 8, 2));
+    assertThat(DATES.inPartFrom(PHASED, LocalDate.of(2026, 8, 2))).isFalse();
     assertThat(PHASED.dates().unknownDays())
         .containsExactly(new ActDate.Provision(ActDate.Provision.Type.ARTICLE, "113"));
   }
@@ -218,12 +218,12 @@ class ActDatesTest {
 
   @Test
   void aChangeAppliesFromTheDayThatCellarGivesForItsPlace() {
-    assertThat(ACT.dates().changeAppliesFrom(PARTS, Set.of(IN_FULL))).hasValue(IN_FULL);
+    assertThat(DATES.changeAppliesFrom(ACT.dates(), PARTS, Set.of(IN_FULL))).hasValue(IN_FULL);
   }
 
   @Test
   void aChangeWithoutADayOfAnActFromMoreThanOneDayHasNoKnownStateBetweenTheParts() {
-    assertThat(ACT.dates().changeAppliesFrom(PARTS, Set.of())).isEmpty();
+    assertThat(DATES.changeAppliesFrom(ACT.dates(), PARTS, Set.of())).isEmpty();
     assertThat(DATES.state(DATES.of(ACT, PARTS), Set.of()).on(IN_PART).state())
         .isEqualTo(State.NOT_KNOWN);
     assertThat(DATES.state(DATES.of(ACT, PARTS), Set.of()).on(IN_FULL).state())

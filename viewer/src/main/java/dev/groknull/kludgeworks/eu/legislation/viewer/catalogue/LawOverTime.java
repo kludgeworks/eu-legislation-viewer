@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.Deferred;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
@@ -31,18 +30,5 @@ public record LawOverTime(
   public LawOverTime {
     texts = Map.copyOf(texts);
     divergences = List.copyOf(divergences);
-  }
-
-  /** Returns the text and the law on {@code day} ({@link TheLawOfAnAct#on}). */
-  public LawOnADay on(LocalDate day) {
-    return CatalogueRuleBook.seam(TheLawOfAnAct.class).on(this, day);
-  }
-
-  /**
-   * Returns the occurrences of the text of {@code version} that have a change that does not apply
-   * on {@code day} yet ({@link TheLawOfAnAct#changesThatDoNotApplyYet}).
-   */
-  public Prospective changesThatDoNotApplyYet(Version version, LocalDate day) {
-    return CatalogueRuleBook.seam(TheLawOfAnAct.class).changesThatDoNotApplyYet(this, version, day);
   }
 }

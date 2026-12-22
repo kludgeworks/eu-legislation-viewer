@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -32,6 +34,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -45,6 +48,8 @@ final class ComponentFixtures {
   private static final String SIDENOTE = "sidenote";
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 23);
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
+  private static final Function<ActIdentifier, String> CITE = each -> CITATIONS.cited(AVSEC, each);
   private static final ActIdentifier A2026_449 = new ActIdentifier("32026R0449");
   private static final CompareAddress PAGE =
       CompareAddress.ofFragment(
@@ -180,7 +185,7 @@ final class ComponentFixtures {
     var input = new HashMap<String, @Nullable Object>();
     var difference = attributed.difference();
     var shown = new DifferencesView.Shown(3, difference, DifferencesView.label(difference));
-    var view = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG);
+    var view = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE);
     input.put("shown", shown);
     input.put("sidenote", view);
     input.put("named", named);

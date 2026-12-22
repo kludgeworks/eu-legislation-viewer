@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Deferred;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Diverged;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Duration;
@@ -44,11 +45,13 @@ public class LawService implements Laws {
   private final Texts texts;
   private final DatesOfAnAct dates;
   private final TheLawOfAnAct law;
+  private final TheVersions versions;
 
-  public LawService(Texts texts, DatesOfAnAct dates, TheLawOfAnAct law) {
+  public LawService(Texts texts, DatesOfAnAct dates, TheLawOfAnAct law, TheVersions versions) {
     this.texts = texts;
     this.dates = dates;
     this.law = law;
+    this.versions = versions;
   }
 
   /**
@@ -72,13 +75,13 @@ public class LawService implements Laws {
 
   @Override
   public Optional<Version> versionOn(Act act, LocalDate day, Language language) {
-    return act.timeline().applicableOn(day, language);
+    return versions.applicableOn(act.timeline(), day, language);
   }
 
   @Override
   public Optional<TheLaw> on(Act act, LocalDate day) {
     var timeline = act.timeline();
-    var applying = timeline.allApplicableOn(day);
+    var applying = versions.allApplicableOn(timeline, day);
     if (applying.isEmpty()) {
       return Optional.empty();
     }

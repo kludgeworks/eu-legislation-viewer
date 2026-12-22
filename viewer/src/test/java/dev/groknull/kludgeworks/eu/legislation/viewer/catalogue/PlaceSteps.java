@@ -24,8 +24,10 @@ import java.util.function.Function;
 public class PlaceSteps {
   private final TheAct the;
   private final PlacesOfAText places;
+  private final Citations citations;
 
-  public PlaceSteps(TheAct the, PlacesOfAText places) {
+  public PlaceSteps(TheAct the, PlacesOfAText places, Citations citations) {
+    this.citations = citations;
     this.the = the;
     this.places = places;
   }
@@ -34,7 +36,7 @@ public class PlaceSteps {
   public void is(LocalDate day, ActIdentifier act, Place place, Place occurrence) {
     var text = text(day);
     assertThat(placesOf(day, act, place))
-        .as("%s at %s in the text of %s", act.cited(), place.words(), day)
+        .as("%s at %s in the text of %s", citations.cited(act), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId(text, occurrence)), false)));
   }
 
@@ -43,7 +45,7 @@ public class PlaceSteps {
       LocalDate day, Amendment.Role role, ActIdentifier act, Place place, Place occurrence) {
     var text = text(day);
     assertThat(placesOf(day, role, act, place))
-        .as("the %s of %s at %s in the text of %s", role, act.cited(), place.words(), day)
+        .as("the %s of %s at %s in the text of %s", role, citations.cited(act), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId(text, occurrence)), false)));
   }
 
@@ -52,7 +54,7 @@ public class PlaceSteps {
     var eId = eId(text(day), occurrence);
     assertThat(tags(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
     assertThat(placesOf(day, act, place))
-        .as("%s at %s in the text of %s", act.cited(), place.words(), day)
+        .as("%s at %s in the text of %s", citations.cited(act), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId), false, Set.of(eId))));
   }
 
@@ -62,7 +64,7 @@ public class PlaceSteps {
     var eId = eId(text(day), occurrence);
     assertThat(tags(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
     assertThat(placesOf(day, role, act, place))
-        .as("the %s of %s at %s in the text of %s", role, act.cited(), place.words(), day)
+        .as("the %s of %s at %s in the text of %s", role, citations.cited(act), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId), false, Set.of(eId))));
   }
 
@@ -70,7 +72,7 @@ public class PlaceSteps {
   public void within(LocalDate day, ActIdentifier act, Place place, Place occurrence) {
     var text = text(day);
     assertThat(placesOf(day, act, place))
-        .as("%s at %s in the text of %s", act.cited(), place.words(), day)
+        .as("%s at %s in the text of %s", citations.cited(act), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId(text, occurrence)), true)));
   }
 
@@ -83,14 +85,14 @@ public class PlaceSteps {
     var from = eIds.indexOf(eId(text, first));
     var to = eIds.indexOf(eId(text, last));
     assertThat(placesOf(day, act, place))
-        .as("%s at %s in the text of %s", act.cited(), place.words(), day)
+        .as("%s at %s in the text of %s", citations.cited(act), place.words(), day)
         .containsOnly(Optional.of(new Found(eIds.subList(from, to + 1), false)));
   }
 
   @Then("in the text of {day}, the change of {act} at {place} is no occurrence")
   public void none(LocalDate day, ActIdentifier act, Place place) {
     assertThat(placesOf(day, act, place))
-        .as("%s at %s in the text of %s", act.cited(), place.words(), day)
+        .as("%s at %s in the text of %s", citations.cited(act), place.words(), day)
         .containsOnly(Optional.empty());
   }
 
@@ -98,10 +100,10 @@ public class PlaceSteps {
   public void heldBy(LocalDate day, Place holder, ActIdentifier act, Place place) {
     var text = text(day);
     assertThat(each(act, place, location -> places.in(location, text)))
-        .as("%s at %s is not in the text of %s", act.cited(), place.words(), day)
+        .as("%s at %s is not in the text of %s", citations.cited(act), place.words(), day)
         .containsOnly(Optional.empty());
     assertThat(each(act, place, location -> places.around(location, text)))
-        .as("%s at %s in the text of %s", act.cited(), place.words(), day)
+        .as("%s at %s in the text of %s", citations.cited(act), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId(text, holder)), true)));
   }
 
@@ -109,7 +111,7 @@ public class PlaceSteps {
   public void heldByNone(LocalDate day, ActIdentifier act, Place place) {
     var text = text(day);
     assertThat(each(act, place, location -> places.around(location, text)))
-        .as("%s at %s in the text of %s", act.cited(), place.words(), day)
+        .as("%s at %s in the text of %s", citations.cited(act), place.words(), day)
         .containsOnly(Optional.empty());
   }
 
@@ -121,8 +123,10 @@ public class PlaceSteps {
             .filter(each -> each.location().equals(location))
             .map(each -> each.place().words())
             .toList();
-    assertThat(names).as("the changes of %s at %s", act.cited(), location).isNotEmpty();
-    assertThat(names).as("the names of %s at %s", act.cited(), location).containsOnly(name);
+    assertThat(names).as("the changes of %s at %s", citations.cited(act), location).isNotEmpty();
+    assertThat(names)
+        .as("the names of %s at %s", citations.cited(act), location)
+        .containsOnly(name);
   }
 
   /**
@@ -136,7 +140,9 @@ public class PlaceSteps {
         the.changes(act, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
-    assertThat(changes).as("the changes of %s at %s", act.cited(), place.words()).isNotEmpty();
+    assertThat(changes)
+        .as("the changes of %s at %s", citations.cited(act), place.words())
+        .isNotEmpty();
     return changes.stream().map(each -> places.place(each, text, tags)).toList();
   }
 
@@ -152,7 +158,9 @@ public class PlaceSteps {
         the.changes(act, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()) && each.role() == role)
             .toList();
-    assertThat(changes).as("the %s of %s at %s", role, act.cited(), place.words()).isNotEmpty();
+    assertThat(changes)
+        .as("the %s of %s at %s", role, citations.cited(act), place.words())
+        .isNotEmpty();
     return changes.stream().map(each -> places.place(each, text, tags)).toList();
   }
 
@@ -163,7 +171,9 @@ public class PlaceSteps {
         the.changes(act, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
-    assertThat(changes).as("the changes of %s at %s", act.cited(), place.words()).isNotEmpty();
+    assertThat(changes)
+        .as("the changes of %s at %s", citations.cited(act), place.words())
+        .isNotEmpty();
     return changes.stream().map(each -> find.apply(each.location())).toList();
   }
 

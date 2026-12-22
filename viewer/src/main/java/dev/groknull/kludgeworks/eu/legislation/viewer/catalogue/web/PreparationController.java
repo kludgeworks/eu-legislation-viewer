@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationChanged;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.io.IOException;
@@ -43,10 +44,12 @@ class PreparationController {
   private final PreparationStreams streams;
   private final Acts acts;
   private final Texts texts;
+  private final TheVersions versions;
 
-  PreparationController(Acts acts, Texts texts, OpenStreams open) {
+  PreparationController(Acts acts, Texts texts, OpenStreams open, TheVersions versions) {
     this.acts = acts;
     this.texts = texts;
+    this.versions = versions;
     this.streams = new PreparationStreams(open, this::send);
   }
 
@@ -57,7 +60,7 @@ class PreparationController {
   SseEmitter events(ActAddress address) {
     var language = address.language();
     var act = acts.find(address.eli()).orElseThrow(Requests::notFound);
-    if (act.timeline().in(language).isEmpty()) {
+    if (versions.in(act, language).isEmpty()) {
       throw Requests.notFound();
     }
     return streams.open(act.id(), language);

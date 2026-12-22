@@ -4,13 +4,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
-import java.util.regex.Pattern;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
@@ -86,70 +85,17 @@ public record Act(
   }
 
   /**
-   * Returns the number of {@code each}, this act or an act that its versions integrate, as the
-   * Official Journal writes it, without "No" ({@link Search#theNumberAsWritten}). For example,
-   * 2531/98 for Regulation (EC) No 2531/98. The rule reads the English title of the act, if the
-   * catalogue has it. Empty for an act whose number the rule does not give, such as a corrigendum.
-   */
-  public Optional<String> number(ActIdentifier each) {
-    var title =
-        publication(each)
-            .flatMap(publication -> publication.title(Language.ENG))
-            .or(() -> each.equals(id) ? title(Language.ENG) : Optional.empty())
-            .orElse("");
-    return Search.theNumberAsWritten(each, title).map(WrittenNumber::number);
-  }
-
-  /**
-   * Returns how {@code each}, this act or an act that its versions integrate, is cited, as {@link
-   * ActIdentifier#cited}. Since 2015 EU acts share one numbering, so the number alone is clear. An
-   * older act also needs its kind, in short form, which its English title gives. For example, "Reg.
-   * (EC) 272/2009" for Regulation (EC) No 272/2009, or "Dir. 2010/18/EU". Cellar's titles may have
-   * a no-break space after "No". If the catalogue has no such title, it is the number alone.
-   */
-  public String cited(ActIdentifier each) {
-    var plain = each.corrigendum() ? each.cited() : number(each).orElseGet(each::cited);
-    if (each.corrigendum() || each.numberedAlone()) {
-      return plain;
-    }
-    var title = publication(each).flatMap(publication -> publication.title(Language.ENG));
-    if (title.isEmpty()) {
-      return plain;
-    }
-    var regulation =
-        Pattern.compile(
-                "Regulation\\s+\\(([^)]+)\\)\\s+No\\s+" + Pattern.quote(plain) + "\\b",
-                Pattern.UNICODE_CHARACTER_CLASS)
-            .matcher(title.orElseThrow());
-    if (regulation.find()) {
-      return "Reg. (" + regulation.group(1) + ") " + plain;
-    }
-    var other =
-        Pattern.compile(
-                "(Directive|Decision)\\s+(?:No\\s+)?"
-                    + Pattern.quote(plain)
-                    + "/([A-Za-z]+(?:,\\s?[A-Za-z]+)?)",
-                Pattern.UNICODE_CHARACTER_CLASS)
-            .matcher(title.orElseThrow());
-    if (other.find()) {
-      return (other.group(1).equals("Directive") ? "Dir. " : "Dec. ")
-          + plain
-          + "/"
-          + other.group(2);
-    }
-    return plain;
-  }
-
-  /**
    * Returns how {@code each} is cited with its publication: its number, its title and its Official
    * Journal reference. {@code each} is this act or an act that its versions integrate. For example,
    * "2026/449: Commission Implementing Regulation (EU) 2026/449 of 27 February 2026 amending … · OJ
    * L, 2026/449, 2.3.2026". If the act has no title in {@code language}, the title is in English.
-   * If Cellar says nothing of its publication, returns only how it is cited, {@link
-   * ActIdentifier#cited}.
+   * If Cellar says nothing of its publication, returns only how it is cited.
+   *
+   * @param cite how this act cites each act ({@link Citations#cited(Act, ActIdentifier)})
    */
-  public String citation(ActIdentifier each, Language language) {
-    var name = cited(each);
+  public String citation(
+      ActIdentifier each, Function<ActIdentifier, String> cite, Language language) {
+    var name = cite.apply(each);
     return publication(each)
         .map(publication -> {
           var title = publication.title(language).or(() -> publication.title(Language.ENG));
@@ -162,8 +108,11 @@ public record Act(
   }
 
   /** Returns the {@link #citation} of each of {@code acts}, one line for each act. */
-  public String citations(List<ActIdentifier> acts, Language language) {
-    return acts.stream().map(each -> citation(each, language)).collect(Collectors.joining("\n"));
+  public String citations(
+      List<ActIdentifier> acts, Function<ActIdentifier, String> cite, Language language) {
+    return acts.stream()
+        .map(each -> citation(each, cite, language))
+        .collect(Collectors.joining("\n"));
   }
 
   /**
@@ -200,70 +149,5 @@ public record Act(
       }
     }
     return between;
-  }
-
-  /**
-   * Returns Cellar's amendments of this act's provisions that count for two texts, placed at the
-   * occurrences of the texts ({@link TheHistory#amended}).
-   */
-  public Amended amended(
-      Version from, Version to, TextTags earlier, TextTags later, Language language) {
-    return CatalogueRuleBook.seam(TheHistory.class)
-        .amended(this, from, to, earlier, later, language);
-  }
-
-  /** Returns the place of {@code change} in a text ({@link PlacesOfAText#place}). */
-  public static Optional<Location.Found> place(
-      Amendment change, TextOccurrences occurrences, TextTags text) {
-    return CatalogueRuleBook.seam(PlacesOfAText.class).place(change, occurrences, text);
-  }
-
-  /**
-   * Returns the place in {@code text} of each of Cellar's amendments of this act ({@link
-   * PlacesOfAText#place}). An amendment whose place the text does not have is left out.
-   *
-   * @param text the tags of the text
-   * @return the places, in the order of the amendments
-   */
-  public List<PlacedChange> places(TextTags text) {
-    var occurrences = TextOccurrences.of(text.eIds());
-    var where = CatalogueRuleBook.seam(PlacesOfAText.class);
-    var places = new ArrayList<PlacedChange>();
-    for (var amendment : amendments) {
-      where
-          .place(amendment, occurrences, text)
-          .ifPresent(found -> places.add(new PlacedChange(amendment, found)));
-    }
-    return List.copyOf(places);
-  }
-
-  /**
-   * Returns the timeline in {@code language}. In any one language, there is at most one version a
-   * day. Returns empty if no version has that language.
-   */
-  public Optional<Timeline> timeline(Language language) {
-    return timeline.in(language);
-  }
-
-  /**
-   * Returns the versions in {@code language}, the oldest first ({@link #timeline(Language)}).
-   * Returns none if no version has that language.
-   */
-  public List<Version> versions(Language language) {
-    return timeline(language).map(Timeline::versions).orElseGet(List::of);
-  }
-
-  /**
-   * Returns the acts that the versions of this act in {@code language} include: Cellar's lists, and
-   * the acts that their texts tag first ({@link Inclusions}). {@code texts} are the tags of the
-   * texts in {@code language} that are built. A version of the act is in {@code language}: each
-   * caller has a text in it.
-   */
-  public Inclusions inclusions(Language language, Map<Version, TextTags> texts) {
-    return Inclusions.of(
-        timeline(language)
-            .orElseThrow(
-                () -> new IllegalArgumentException("No version of " + id + " is in " + language)),
-        texts);
   }
 }

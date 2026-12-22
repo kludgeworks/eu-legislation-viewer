@@ -82,7 +82,8 @@ final class HomeFixtures {
   private static Fixture results(String name, int page, Searches.Found found) {
     var results =
         (HomePage.Results)
-            HomePage.found("aviation security", Searches.Kind.REGULATION, page, 20, found);
+            HomePage.found(
+                "aviation security", Searches.Kind.REGULATION, page, 20, found, Citing.number());
     return new Fixture(
         "catalogue",
         "searchResults",

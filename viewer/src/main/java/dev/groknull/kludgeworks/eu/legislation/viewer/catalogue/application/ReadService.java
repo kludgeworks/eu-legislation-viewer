@@ -4,18 +4,24 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.FirstPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Reading;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Readings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
@@ -24,6 +30,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -47,52 +54,86 @@ public class ReadService implements Readings {
   private final Histories histories;
   private final Content content;
   private final Today today;
+  private final TheVersions versions;
+  private final PlacesOfAText places;
+  private final TheLawOfAnAct theLaw;
 
   public ReadService(
-      Lookups lookups, Texts texts, Laws laws, Histories histories, Content content, Today today) {
+      Lookups lookups,
+      Texts texts,
+      Laws laws,
+      Histories histories,
+      Content content,
+      Today today,
+      TheVersions versions,
+      PlacesOfAText places,
+      TheLawOfAnAct theLaw) {
     this.lookups = lookups;
     this.texts = texts;
     this.laws = laws;
     this.histories = histories;
     this.content = content;
     this.today = today;
+    this.versions = versions;
+    this.places = places;
+    this.theLaw = theLaw;
   }
 
   @Override
   public Optional<Reading> of(Eli eli, Language language, LocalDate day) {
     var act = CataloguedActs.act(lookups, eli);
     var overTime = histories.overTime(act, language);
+    var thisDay = today.today();
     if (act.timeline().startsAfter(day)) {
-      return Optional.of(new Reading.BeforeTheAct(overTime, act.timeline().first(), today.today()));
+      return Optional.of(new Reading.BeforeTheAct(overTime, act.timeline().first(), thisDay));
     }
     var applies = laws.versionOn(act, day, language);
     if (applies.isEmpty()) {
       return Optional.empty();
     }
     var version = applies.orElseThrow();
-    if (act.timeline().in(language).isEmpty()) {
+    if (versions.in(act, language).isEmpty()) {
       return Optional.of(
           new Reading.NotInTheLanguage(
-              overTime, version, laws.of(act, language, Map.of()).on(day), today.today()));
+              overTime, version, theLaw.on(laws.of(act, language, Map.of()), day), thisDay));
     }
     var preparation = texts.prepare(act, language);
     if (preparation.preparing()) {
-      return Optional.of(new Reading.Preparing(overTime, version, preparation, today.now()));
+      return Optional.of(
+          new Reading.Preparing(overTime, version, preparation, today.now(), thisDay));
     }
     var tags = texts.tags(preparation);
+    var law = theLaw.on(laws.of(act, language, tags), day);
+    var text = tags.get(version);
     return Optional.of(
         new Reading.Prepared(
             overTime,
             version,
             preparation,
-            laws.of(act, language, tags).on(day),
+            law,
             named(act, version, language, preparation),
-            tags.get(version),
+            text,
+            touched(law, text),
             preparation.texts().get(version) instanceof Text.Ready ready
                 ? content.outline(ready.text()).orElseGet(Outline::empty)
                 : null,
             histories.provisionsWithAHistory(overTime, version, tags),
-            today.today()));
+            thisDay));
+  }
+
+  /**
+   * Returns the occurrences of {@code text} that each divergence of {@code law} touches ({@link
+   * PlacesOfAText#occurrences}). Empty if the text is not built.
+   */
+  private Map<Divergence, List<Divergence.Occurrence>> touched(
+      LawOnADay law, @Nullable TextTags text) {
+    var touched = new LinkedHashMap<Divergence, List<Divergence.Occurrence>>();
+    if (text != null) {
+      law.divergences()
+          .forEach(
+              divergence -> touched.put(divergence, places.occurrences(divergence, text.eIds())));
+    }
+    return touched;
   }
 
   @Override
@@ -135,7 +176,7 @@ public class ReadService implements Readings {
     if (version.kind() == Version.Kind.ORIGINAL || !version.integrates().isEmpty()) {
       return List.of();
     }
-    var before = act.timeline().in(language).flatMap(t -> t.predecessor(version));
+    var before = versions.in(act, language).flatMap(t -> t.predecessor(version));
     if (before.isEmpty()
         || !(preparation.texts().get(version) instanceof Text.Ready text)
         || !(preparation.texts().get(before.orElseThrow()) instanceof Text.Ready earlier)) {

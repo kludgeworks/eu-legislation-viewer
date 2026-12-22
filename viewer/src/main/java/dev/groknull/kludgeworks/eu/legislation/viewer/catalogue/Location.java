@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -72,27 +71,6 @@ public record Location(String code) {
   /** Returns the location in Cellar's annotation, without the URIs of its codes. */
   public static Location parse(String annotation) {
     return new Location(CODE.matcher(annotation).replaceAll("$1").strip());
-  }
-
-  /**
-   * Returns the occurrences of a text that it is, among {@code eIds} in document order ({@link
-   * PlacesOfAText#in}).
-   */
-  public Optional<Found> in(List<String> eIds) {
-    return in(TextOccurrences.of(eIds));
-  }
-
-  /** Returns the occurrences of a text that it is ({@link PlacesOfAText#in}). */
-  public Optional<Found> in(TextOccurrences occurrences) {
-    return CatalogueRuleBook.seam(PlacesOfAText.class).in(this, occurrences);
-  }
-
-  /**
-   * Returns the occurrences of a text that it is, or the nearest occurrence that holds it ({@link
-   * PlacesOfAText#around}).
-   */
-  public Optional<Found> around(TextOccurrences occurrences) {
-    return CatalogueRuleBook.seam(PlacesOfAText.class).around(this, occurrences);
   }
 
   /**

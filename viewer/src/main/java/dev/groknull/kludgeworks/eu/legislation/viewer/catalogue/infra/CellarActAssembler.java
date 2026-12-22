@@ -10,7 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DateForAPart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersionsOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.CellarException;
@@ -72,12 +72,17 @@ class CellarActAssembler {
   private final CellarDates cellarDates;
   private final CellarAmendments cellarAmendments;
   private final DateForAPart dateForAPart;
+  private final TheVersions theVersions;
 
   CellarActAssembler(
-      CellarDates cellarDates, CellarAmendments cellarAmendments, DateForAPart dateForAPart) {
+      CellarDates cellarDates,
+      CellarAmendments cellarAmendments,
+      DateForAPart dateForAPart,
+      TheVersions theVersions) {
     this.cellarDates = cellarDates;
     this.cellarAmendments = cellarAmendments;
     this.dateForAPart = dateForAPart;
+    this.theVersions = theVersions;
   }
 
   /**
@@ -329,9 +334,8 @@ class CellarActAssembler {
 
   /**
    * Returns the timeline: the consolidated versions that Cellar lists, and the original text where
-   * the act has one ({@link TheVersionsOfAnAct#theOriginalTextOfAnAct}). Each version gets the
-   * Formex that {@code formex} has for its CELEX number. A version with no entry in {@code formex}
-   * gets none.
+   * the act has one ({@link TheVersions#originalText}). Each version gets the Formex that {@code
+   * formex} has for its CELEX number. A version with no entry in {@code formex} gets none.
    */
   Timeline timeline(
       ActIdentifier id,
@@ -366,7 +370,8 @@ class CellarActAssembler {
               texts));
     }
     versions.sort(Comparator.comparing(Version::date));
-    TheVersionsOfAnAct.theOriginalTextOfAnAct(
+    theVersions
+        .originalText(
             id,
             originalFrom,
             provisionallyFrom,

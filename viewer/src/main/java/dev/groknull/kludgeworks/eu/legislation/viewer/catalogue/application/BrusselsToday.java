@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersionsOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import java.time.Clock;
 import java.time.Instant;
@@ -12,14 +12,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class BrusselsToday implements Today {
   private final Clock clock;
+  private final TheVersions versions;
 
-  public BrusselsToday(Clock clock) {
+  public BrusselsToday(Clock clock, TheVersions versions) {
     this.clock = clock;
+    this.versions = versions;
   }
 
   @Override
   public LocalDate today() {
-    return TheVersionsOfAnAct.today(clock.instant());
+    return versions.today(clock.instant());
   }
 
   @Override

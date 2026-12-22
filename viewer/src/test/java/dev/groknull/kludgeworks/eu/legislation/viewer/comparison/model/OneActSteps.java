@@ -6,12 +6,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
@@ -42,6 +44,8 @@ public class OneActSteps {
   private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
 
   private final Comparing comparing;
+  private final TheVersions versions;
+  private final Citations citations;
 
   private @Nullable Act history;
   private boolean samples;
@@ -71,14 +75,14 @@ public class OneActSteps {
   }
 
   private Inclusions included(Act act) {
-    var timeline = act.timeline().in(Language.ENG).orElseThrow();
+    var timeline = versions.in(act, Language.ENG).orElseThrow();
     var tags =
         timeline.versions().stream()
             .filter(version -> samples && Comparing.hasText(version))
             .collect(
                 Collectors.toMap(
                     Function.identity(), version -> Comparing.tags(Comparing.text(version))));
-    return act.inclusions(Language.ENG, tags);
+    return versions.inclusions(timeline, tags);
   }
 
   private Optional<AmendmentTexts> historyOf(ActIdentifier selected) {
@@ -104,8 +108,10 @@ public class OneActSteps {
   private List<Attributed> unnamed = List.of();
   private List<Difference> changes = List.of();
 
-  public OneActSteps(Comparing comparing) {
+  public OneActSteps(Comparing comparing, TheVersions versions, Citations citations) {
     this.comparing = comparing;
+    this.versions = versions;
+    this.citations = citations;
   }
 
   @When("the reader asks which acts made the differences that the data names no act for")
@@ -187,7 +193,7 @@ public class OneActSteps {
 
   /** Returns the texts of the changes of {@code act} in the comparison. */
   private AmendmentTexts inclusion(ActIdentifier act) {
-    var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
+    var timeline = versions.in(comparing.act(), Language.ENG).orElseThrow();
     return HISTORY
         .firstTextOf(
             act,
@@ -196,7 +202,7 @@ public class OneActSteps {
                 .filter(version -> !version.date().isAfter(comparing.to().date()))
                 .toList())
         .map(start -> AmendmentTexts.of(start, List.of(), (from, to) -> false))
-        .orElseThrow(() -> new AssertionError("No text includes " + act.cited()));
+        .orElseThrow(() -> new AssertionError("No text includes " + citations.cited(act)));
   }
 
   /** Returns each difference between the texts of {@code from} and {@code to}, with who made it. */
@@ -205,8 +211,7 @@ public class OneActSteps {
     return attributed(act, Inclusions.listed(act.timeline()), from, to);
   }
 
-  private static List<Attributed> attributed(
-      Act act, Inclusions included, Version from, Version to) {
+  private List<Attributed> attributed(Act act, Inclusions included, Version from, Version to) {
     var earlier = Comparing.text(from);
     var later = Comparing.text(to);
     var amended =
@@ -226,7 +231,8 @@ public class OneActSteps {
                         difference.tags().later(),
                         Attribution.amendmentsOf(
                             amended, difference, Comparing.tags(later), included, from, to),
-                        Attribution.removalsOf(amended, difference))),
+                        Attribution.removalsOf(amended, difference),
+                        versions)),
                 List.of()))
         .toList();
   }

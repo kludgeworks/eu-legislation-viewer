@@ -7,6 +7,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
@@ -61,9 +62,13 @@ final class ApiActResources {
         .withRel(IanaLinkRelations.VERSION_HISTORY);
   }
 
-  /** Returns the link to the version that applies today, if one does. */
-  static Optional<Link> latest(Act act, LocalDate today) {
-    var applying = act.timeline().allApplicableOn(today);
+  /**
+   * Returns the link to the version that applies today, if one does.
+   *
+   * @param applying the versions of {@code act} that apply today ({@link
+   *     TheVersions#allApplicableOn})
+   */
+  static Optional<Link> latest(Act act, List<Version> applying) {
     return applying.isEmpty()
         ? Optional.empty()
         : Optional.of(to(act.id(), applying.getLast(), IanaLinkRelations.LATEST_VERSION));

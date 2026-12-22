@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -84,5 +85,16 @@ public record ProvisionOnADay(
   /** Returns the amending acts of the history, without its corrigenda. The newest is first. */
   public List<ActIdentifier> amendingActs() {
     return history.acts().stream().filter(each -> !each.corrigendum()).toList();
+  }
+
+  /**
+   * Returns each act that the history names: the acts of its changes, its tags and its deletions.
+   */
+  public List<ActIdentifier> named() {
+    var acts = new ArrayList<>(history.acts());
+    changes.forEach(each -> acts.add(each.change().act()));
+    tagging.forEach(each -> acts.add(each.act()));
+    deletions.forEach(each -> acts.add(each.act()));
+    return List.copyOf(acts);
   }
 }

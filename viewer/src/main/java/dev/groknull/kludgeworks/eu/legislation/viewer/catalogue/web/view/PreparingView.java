@@ -17,6 +17,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jetbrains.annotations.PropertyKey;
@@ -57,10 +58,17 @@ public record PreparingView(
    *
    * @param self the address of the page
    * @param now the time now
+   * @param plain how the page cites an act by its number alone
    */
   public static PreparingView reading(
-      Act act, Preparation preparation, LocalDate day, String self, Instant now) {
-    return of(act, preparation, Message.of("preparing.asked.read").with(DAY, day), self, now);
+      Act act,
+      Preparation preparation,
+      LocalDate day,
+      String self,
+      Instant now,
+      Function<ActIdentifier, String> plain) {
+    return of(
+        act, preparation, Message.of("preparing.asked.read").with(DAY, day), self, now, plain);
   }
 
   /**
@@ -69,15 +77,23 @@ public record PreparingView(
    *
    * @param self the address of the page
    * @param now the time now
+   * @param plain how the page cites an act by its number alone
    */
   public static PreparingView comparing(
-      Act act, Preparation preparation, LocalDate from, LocalDate to, String self, Instant now) {
+      Act act,
+      Preparation preparation,
+      LocalDate from,
+      LocalDate to,
+      String self,
+      Instant now,
+      Function<ActIdentifier, String> plain) {
     return of(
         act,
         preparation,
         Message.of("preparing.asked.compare").with("from", from).with("to", to),
         self,
-        now);
+        now,
+        plain);
   }
 
   /**
@@ -86,16 +102,22 @@ public record PreparingView(
    * @param asked what the reader asked for
    * @param self the address of the page
    * @param now the time now
+   * @param plain how the page cites an act by its number alone
    */
   private static PreparingView of(
-      Act act, Preparation preparation, Message asked, String self, Instant now) {
+      Act act,
+      Preparation preparation,
+      Message asked,
+      String self,
+      Instant now,
+      Function<ActIdentifier, String> plain) {
     var eli = Objects.requireNonNull(act.eli(), () -> act.id() + " has no ELI to link by");
     return new PreparingView(
         asked,
         self,
         Links.prepare(eli, preparation.language()),
         Progress.of(act, preparation, now),
-        known(act),
+        known(act, plain),
         act.id().eurLex(preparation.language()).toString());
   }
 
@@ -103,7 +125,7 @@ public record PreparingView(
    * Returns what is known about the act at once. This is when it was adopted, when it is in force,
    * applies and takes effect, and which acts amended it.
    */
-  private static List<Fact> known(Act act) {
+  private static List<Fact> known(Act act, Function<ActIdentifier, String> plain) {
     var known = new ArrayList<Fact>();
     var adopted = act.dateOfDocument();
     if (adopted != null) {
@@ -131,8 +153,8 @@ public record PreparingView(
               List.of(
                   Message.of("preparing.known.amending")
                       .with("count", amending.size())
-                      .with("first", amending.getFirst().cited())
-                      .with("last", amending.getLast().cited()))));
+                      .with("first", plain.apply(amending.getFirst()))
+                      .with("last", plain.apply(amending.getLast())))));
     }
     return known;
   }

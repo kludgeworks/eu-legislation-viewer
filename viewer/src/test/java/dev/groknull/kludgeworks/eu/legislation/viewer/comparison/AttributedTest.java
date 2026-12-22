@@ -3,12 +3,17 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -24,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -34,6 +40,10 @@ import org.junit.jupiter.api.Test;
  */
 class AttributedTest {
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
+  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
   static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
 
   @Test
@@ -63,16 +73,20 @@ class AttributedTest {
     var from = version("02015R1998-20260322");
     var to = version("02015R1998-20261001");
 
-    var listed = Attributed.of(AVSEC, LISTED, from, to, c, List.of(), List.of());
+    var listed = Attributed.of(AVSEC, LISTED, from, to, c, List.of(), List.of(), VERSIONS, DATES);
     var included =
         Attributed.of(
             AVSEC,
-            new Inclusions(AVSEC.timeline(), Map.of(to, List.of(tagged))),
+            new Inclusions(
+                AVSEC.timeline(),
+                Map.of(to, Stream.concat(to.integrates().stream(), Stream.of(tagged)).toList())),
             from,
             to,
             c,
             List.of(),
-            List.of());
+            List.of(),
+            VERSIONS,
+            DATES);
 
     assertThat(listed.made().attribution().acts()).doesNotContain(tagged);
     assertThat(included.made().attribution().acts()).containsExactly(tagged);
@@ -109,13 +123,14 @@ class AttributedTest {
             List.of(new Tag("32019R0103", Modification.REPLACED, null)),
             List.of());
 
-    var named = Attributed.of(AVSEC, included, from, to, newTag, List.of(), List.of());
+    var named =
+        Attributed.of(AVSEC, included, from, to, newTag, List.of(), List.of(), VERSIONS, DATES);
 
     assertThat(steps(named)).containsExactly("replaced 2026/449");
     assertThat(named.made().applies().getFirst().toString()).contains("2026-10-01");
     // No part of 2019/103 applies in the step: its tag is old, not new.
     assertThat(
-            Attributed.of(AVSEC, included, from, to, noPart, List.of(), List.of())
+            Attributed.of(AVSEC, included, from, to, noPart, List.of(), List.of(), VERSIONS, DATES)
                 .made()
                 .attribution()
                 .acts())
@@ -440,7 +455,7 @@ class AttributedTest {
         of("02015R1998-20160229", "02015R1998-20261001", deleted, amendmentsAt("AN PO 12.3.1"));
 
     assertThat(attributed.made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactlyInAnyOrder("2021/255", "2022/421");
   }
 
@@ -463,7 +478,7 @@ class AttributedTest {
 
     assertThat(attributed.made().attribution().acts()).isEmpty();
     assertThat(attributed.made().attribution().candidates())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/103", "2019/1583", "2020/910");
   }
 
@@ -507,11 +522,17 @@ class AttributedTest {
             Attributed.Made.by(Attribution.NONE),
             List.of());
 
-    assertThat(at.notApplying(prospective).made().notApplying())
+    assertThat(notApplying(at, prospective).made().notApplying())
         .isEqualTo(new Attributed.NotApplying(act, day));
-    assertThat(in.notApplying(prospective).made().notApplying())
+    assertThat(notApplying(in, prospective).made().notApplying())
         .isEqualTo(new Attributed.NotApplying(act, day));
-    assertThat(beside.notApplying(prospective).made().notApplying()).isNull();
+    assertThat(notApplying(beside, prospective).made().notApplying()).isNull();
+  }
+
+  private static Attributed notApplying(Attributed attributed, Prospective prospective) {
+    return LAW.changeThatDoesNotApplyYet(prospective, attributed.difference().eId())
+        .map(act -> attributed.notApplyingYet(act, prospective.day()))
+        .orElse(attributed);
   }
 
   @Test
@@ -648,14 +669,16 @@ class AttributedTest {
             tableDiff,
             amendmentsAt("AN CHA 3 APP 3-B TXT"),
             List.of(),
-            List.of(step1, step2));
+            List.of(step1, step2),
+            VERSIONS,
+            DATES);
 
     assertThat(attributed.cells()).hasSize(3);
     var ethephon = attributed.cells().get(1);
     assertThat(ethephon.cellId()).isEqualTo("t0-r3-c1");
     assertThat(ethephon.column()).isEqualTo("Ethephon");
     assertThat(ethephon.made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/413", "2019/1583");
 
     var picloram = attributed.cells().get(2);
@@ -665,7 +688,7 @@ class AttributedTest {
     // between the two texts, so the candidates of no-act-named apply.
     assertThat(picloram.made().attribution().acts()).isEmpty();
     assertThat(picloram.made().attribution().candidates())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/103", "2019/1583", "2020/910");
   }
 
@@ -690,11 +713,13 @@ class AttributedTest {
             tableDifference(List.of(), table),
             between,
             List.of(),
-            List.of());
+            List.of(),
+            VERSIONS,
+            DATES);
 
     var line = attributed.cells().getFirst().made().attribution();
     assertThat(line.steps()).isEmpty();
-    assertThat(line.candidates()).extracting(ActIdentifier::cited).containsExactly("2026/449");
+    assertThat(line.candidates()).extracting(CITATIONS::cited).containsExactly("2026/449");
   }
 
   @Test
@@ -731,16 +756,18 @@ class AttributedTest {
             tableDifference(List.of(), table),
             List.of(),
             List.of(),
-            List.of());
+            List.of(),
+            VERSIONS,
+            DATES);
 
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1", "t0-r1-c0", "t0-r1-c1");
     assertThat(attributed.cells().get(1).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/1583");
     assertThat(attributed.cells().get(2).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2020/910");
   }
 
@@ -777,7 +804,9 @@ class AttributedTest {
             tableDifference(List.of(), inserted, moved),
             List.of(),
             List.of(),
-            List.of(step1, step2));
+            List.of(step1, step2),
+            VERSIONS,
+            DATES);
 
     var line =
         attributed.cells().stream()
@@ -785,7 +814,7 @@ class AttributedTest {
             .findFirst()
             .orElseThrow();
     assertThat(line.made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2021/255");
     var step = line.made().attribution().steps().getFirst();
     assertThat(step.version()).isEqualTo(s1);
@@ -823,10 +852,12 @@ class AttributedTest {
             tableDifference(List.of(), table),
             List.of(),
             List.of(),
-            List.of(step1, step2));
+            List.of(step1, step2),
+            VERSIONS,
+            DATES);
 
     assertThat(attributed.cells().getFirst().made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2021/255");
   }
 
@@ -857,14 +888,16 @@ class AttributedTest {
             tableDifference(List.of(), table),
             List.of(),
             List.of(),
-            List.of(step1, step2));
+            List.of(step1, step2),
+            VERSIONS,
+            DATES);
 
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1");
     var step = attributed.cells().getFirst().made().attribution().steps().getFirst();
     assertThat(step.version()).isEqualTo(s1);
-    assertThat(step.acts()).extracting(ActIdentifier::cited).containsExactly("2021/255");
+    assertThat(step.acts()).extracting(CITATIONS::cited).containsExactly("2021/255");
     assertThat(step.modification()).isEqualTo(Modification.INSERTED);
   }
 
@@ -878,7 +911,17 @@ class AttributedTest {
     var table = new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
     var difference = tableDifference(List.of(), table);
     var direct =
-        Attributed.of(AVSEC, LISTED, from, insertedIn, difference, List.of(), List.of(), List.of());
+        Attributed.of(
+            AVSEC,
+            LISTED,
+            from,
+            insertedIn,
+            difference,
+            List.of(),
+            List.of(),
+            List.of(),
+            VERSIONS,
+            DATES);
     var acrossSteps =
         Attributed.of(
             AVSEC,
@@ -890,7 +933,9 @@ class AttributedTest {
             List.of(),
             List.of(
                 stepOf(from, insertedIn, table),
-                new WhoMadeAChange.StepTables(insertedIn, to, Map.of())));
+                new WhoMadeAChange.StepTables(insertedIn, to, Map.of())),
+            VERSIONS,
+            DATES);
 
     for (var attributed : List.of(direct, acrossSteps)) {
       assertThat(attributed.cells())
@@ -898,7 +943,7 @@ class AttributedTest {
           .containsExactly("t0-r1");
       var step = attributed.cells().getFirst().made().attribution().steps().getFirst();
       assertThat(step.version()).isEqualTo(insertedIn);
-      assertThat(step.acts()).extracting(ActIdentifier::cited).containsExactly("2021/255");
+      assertThat(step.acts()).extracting(CITATIONS::cited).containsExactly("2021/255");
     }
   }
 
@@ -925,13 +970,15 @@ class AttributedTest {
                 List.of(), new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row))),
             List.of(),
             List.of(),
-            List.of());
+            List.of(),
+            VERSIONS,
+            DATES);
 
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1", "t0-r1-c0");
     assertThat(attributed.cells().get(1).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2020/910");
   }
 
@@ -970,7 +1017,9 @@ class AttributedTest {
                 new Table(new Difference.Index(0, 0, -1), List.of(), List.of(later, changed))),
             List.of(),
             List.of(),
-            List.of());
+            List.of(),
+            VERSIONS,
+            DATES);
 
     // The cells name 2019/1583 first. The version lists 2019/103 first: the step says what
     // 2019/103 did.
@@ -1002,10 +1051,12 @@ class AttributedTest {
             tableDifference(List.of(), table),
             List.of(),
             List.of(),
-            List.of());
+            List.of(),
+            VERSIONS,
+            DATES);
 
     assertThat(attributed.cells().getFirst().made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2021/255");
   }
 
@@ -1056,16 +1107,18 @@ class AttributedTest {
             tableDifference(List.of(), endpoint),
             List.of(),
             List.of(),
-            List.of(stepOf(s0, s1, made), stepOf(s1, s2, edited)));
+            List.of(stepOf(s0, s1, made), stepOf(s1, s2, edited)),
+            VERSIONS,
+            DATES);
 
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
         .containsExactly("t0-r1", "t0-r1-c0", "t0-r1-c1");
     assertThat(attributed.cells().get(1).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2019/1583", "2023/566");
     assertThat(attributed.cells().get(2).made().attribution().acts())
-        .extracting(ActIdentifier::cited)
+        .extracting(CITATIONS::cited)
         .containsExactly("2020/910", "2023/566");
   }
 
@@ -1127,7 +1180,15 @@ class AttributedTest {
   private static Attributed of(
       String from, String to, Difference difference, List<Amendment> amendments) {
     return Attributed.of(
-        AVSEC, LISTED, version(from), version(to), difference, amendments, List.of());
+        AVSEC,
+        LISTED,
+        version(from),
+        version(to),
+        difference,
+        amendments,
+        List.of(),
+        VERSIONS,
+        DATES);
   }
 
   /** Returns the steps of {@code attributed} as words: the modification, then the acts. */
@@ -1136,7 +1197,9 @@ class AttributedTest {
         .map(step ->
             step.modification().word()
                 + " "
-                + step.acts().stream().map(AVSEC::cited).collect(Collectors.joining(" and ")))
+                + step.acts().stream()
+                    .map(each -> CITATIONS.cited(AVSEC, each))
+                    .collect(Collectors.joining(" and ")))
         .toList();
   }
 

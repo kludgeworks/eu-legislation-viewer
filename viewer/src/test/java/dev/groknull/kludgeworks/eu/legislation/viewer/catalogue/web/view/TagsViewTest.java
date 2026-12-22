@@ -26,7 +26,13 @@ class TagsViewTest {
   void listsEachActUpToTheVersionReadWithWhenItApplies() {
     var reading = AVSEC.timeline().startingOn(LocalDate.of(2026, 10, 1)).orElseThrow();
 
-    var tags = TagsView.of(HISTORY.of(AVSEC, Language.ENG), reading).tags();
+    var tags =
+        TagsView.of(
+                HISTORY.of(AVSEC, Language.ENG),
+                reading,
+                ReadFixtures.inTheLanguage(AVSEC, Language.ENG, LocalDate.of(2026, 6, 1)),
+                Citing.plain())
+            .tags();
 
     assertThat(tags).extracting(Tag::act).doesNotHaveDuplicates().contains("32026R0449");
     var applies =
@@ -44,7 +50,13 @@ class TagsViewTest {
   void leavesOutTheActsOfLaterVersions() {
     var reading = AVSEC.timeline().startingOn(LocalDate.of(2016, 2, 29)).orElseThrow();
 
-    assertThat(TagsView.of(HISTORY.of(AVSEC, Language.ENG), reading).tags())
+    assertThat(
+            TagsView.of(
+                    HISTORY.of(AVSEC, Language.ENG),
+                    reading,
+                    ReadFixtures.inTheLanguage(AVSEC, Language.ENG, LocalDate.of(2026, 6, 1)),
+                    Citing.plain())
+                .tags())
         .hasSameSizeAs(AVSEC.timeline().versions().get(1).integrates());
   }
 }

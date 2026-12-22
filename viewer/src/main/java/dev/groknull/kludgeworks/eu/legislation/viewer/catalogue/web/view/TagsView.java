@@ -4,12 +4,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -33,14 +33,18 @@ public record TagsView(List<Tag> tags) {
 
   /**
    * Returns the tags of the text of {@code reading}, a version of the act of {@code overTime}, in
-   * its language.
+   * its language. {@code inTheLanguage} are the versions of the act in that language. {@code plain}
+   * gives how the page cites an act by its number alone.
    */
-  public static TagsView of(ActOverTime overTime, Version reading) {
+  public static TagsView of(
+      ActOverTime overTime,
+      Version reading,
+      InTheLanguage inTheLanguage,
+      Function<ActIdentifier, String> plain) {
     var act = overTime.act();
-    var language = overTime.language();
     var versions =
-        act.timeline()
-            .in(language)
+        inTheLanguage
+            .versions()
             .map(Timeline::versions)
             .filter(those -> those.contains(reading))
             .orElseGet(() -> act.timeline().versions());
@@ -51,21 +55,24 @@ public record TagsView(List<Tag> tags) {
       }
     }
     return new TagsView(
-        seen.stream().map(each -> new Tag(each.celex(), applies(overTime, each))).toList());
+        seen.stream()
+            .map(each ->
+                new Tag(each.celex(), applies(overTime, new Cited(each, plain.apply(each)))))
+            .toList());
   }
 
   /**
    * Returns when {@code amending} applies, with the clause that says so, from {@link
-   * DatedAct#applying}. For example, "applies from 1 April 2023 · Article 2 of 2023/566", or
+   * ActOverTime#applying}. For example, "applies from 1 April 2023 · Article 2 of 2023/566", or
    * "applies from more than one day, first from 22 March 2026 · Article 2 of 2026/449". It is the
    * act's date, not the occurrence's: an act that applies from more than one day says when the
    * first part starts. Returns null if Cellar has no day for it and no clause that sets one.
    */
-  static @Nullable Message applies(ActOverTime overTime, ActIdentifier amending) {
+  static @Nullable Message applies(ActOverTime overTime, Cited amending) {
     return overTime
-        .applying(amending)
+        .applying(amending.id())
         .map(applying -> {
-          var clause = HistoryMessages.clause(applying.dates(), amending);
+          var clause = HistoryMessages.clause(applying.dates(), amending.citation());
           return switch (applying) {
             case Applying.From from ->
                 cited(Message.of("tag.applies.from").with(DAY, from.day()), clause);

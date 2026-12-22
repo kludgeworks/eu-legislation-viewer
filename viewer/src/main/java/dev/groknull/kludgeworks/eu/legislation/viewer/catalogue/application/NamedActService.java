@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedAct;
@@ -61,11 +62,13 @@ public class NamedActService implements NamedActs {
   private final Acts acts;
   private final Lookups lookups;
   private final Searches search;
+  private final Citations citations;
 
-  public NamedActService(Acts acts, Lookups lookups, Searches search) {
+  public NamedActService(Acts acts, Lookups lookups, Searches search, Citations citations) {
     this.acts = acts;
     this.lookups = lookups;
     this.search = search;
+    this.citations = citations;
   }
 
   @Override
@@ -142,34 +145,28 @@ public class NamedActService implements NamedActs {
 
   /** Returns what names one act in {@code words}, or empty if they are title words. */
   private Optional<Named> named(String words, Searches.Kind kind) {
-    var named = Named.of(words);
-    if (named.isEmpty() && kind == Searches.Kind.ALL) {
-      named = search.identified(words).map(id -> Named.of("indexed identifier", id));
+    var celex = CELEX.matcher(words.toUpperCase(Locale.ROOT));
+    if (celex.matches()) {
+      return Optional.of(named("CELEX number", new ActIdentifier(celex.group(1))));
     }
-    return named;
+    var path = ELI.matcher(words.toLowerCase(Locale.ROOT));
+    if (path.matches()) {
+      var eli = new Eli(path.group(1), Integer.parseInt(path.group(2)), path.group(3));
+      return Optional.of(
+          new Named(new NamedAct.Name("ELI", eli.path(), eli.eurLex(Language.ENG)), null, eli));
+    }
+    return kind == Searches.Kind.ALL
+        ? search.identified(words).map(id -> named("indexed identifier", id))
+        : Optional.empty();
+  }
+
+  /** Returns the act {@code id}, which the reader named by {@code as}, as the search cites it. */
+  private Named named(String as, ActIdentifier id) {
+    return new Named(new NamedAct.Name(as, citations.cited(id), id.eurLex(Language.ENG)), id, null);
   }
 
   /** What a reader typed that names one act: its CELEX number or its ELI. */
   private record Named(NamedAct.Name name, @Nullable ActIdentifier celex, @Nullable Eli eli) {
-
-    /** Returns the act that {@code words} name, or empty if they are title words. */
-    static Optional<Named> of(String words) {
-      var celex = CELEX.matcher(words.toUpperCase(Locale.ROOT));
-      if (celex.matches()) {
-        return Optional.of(of("CELEX number", new ActIdentifier(celex.group(1))));
-      }
-      var path = ELI.matcher(words.toLowerCase(Locale.ROOT));
-      if (path.matches()) {
-        var eli = new Eli(path.group(1), Integer.parseInt(path.group(2)), path.group(3));
-        return Optional.of(
-            new Named(new NamedAct.Name("ELI", eli.path(), eli.eurLex(Language.ENG)), null, eli));
-      }
-      return Optional.empty();
-    }
-
-    static Named of(String as, ActIdentifier id) {
-      return new Named(new NamedAct.Name(as, id.cited(), id.eurLex(Language.ENG)), id, null);
-    }
 
     Optional<Act> catalogued(Acts acts) {
       return celex != null ? acts.catalogued(celex) : acts.catalogued(Objects.requireNonNull(eli));

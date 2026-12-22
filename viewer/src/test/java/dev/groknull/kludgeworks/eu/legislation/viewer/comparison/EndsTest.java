@@ -3,9 +3,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -22,6 +25,7 @@ import org.junit.jupiter.api.Test;
  * of the act is not built. The later text, the last text, is built.
  */
 class EndsTest {
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
 
   @Test
   void aFailedTextAfterTheFirstTextOfTheActFailsTheComparison() {
@@ -36,12 +40,15 @@ class EndsTest {
   /** Compares the second and third versions, limited to an act that the third includes first. */
   private static Ends.TwoTexts texts(Text fourth) {
     var act = RecordedActs.act(new ActIdentifier("32015R1998"));
-    var all = act.timeline().in(Language.ENG).orElseThrow().versions();
+    var all = VERSIONS.versions(act, Language.ENG);
     var texts = new LinkedHashMap<Version, Text>();
     for (var i = 0; i < all.size(); i++) {
       texts.put(all.get(i), i == 3 ? fourth : new Text.Ready(new TextId(i)));
     }
-    var only = act.inclusions(Language.ENG, Map.of()).between(all.get(1), all.get(2)).getFirst();
+    var only =
+        VERSIONS
+            .between(VERSIONS.inclusions(act, Language.ENG, Map.of()), all.get(1), all.get(2))
+            .getFirst();
     var started = Instant.parse("2026-12-15T08:00:00Z");
     return Ends.of(
             act,
@@ -51,7 +58,9 @@ class EndsTest {
             only.celex(),
             new Preparation(act.id(), Language.ENG, started, null, texts, List.of(), 0),
             Map.of(),
-            (versions, selected, start, through) -> new AmendmentTexts(start.earlier(), through))
+            (versions, selected, start, through) -> new AmendmentTexts(start.earlier(), through),
+            RuleBooks.catalogue(TheHistory.class),
+            VERSIONS)
         .orElseThrow()
         .texts();
   }

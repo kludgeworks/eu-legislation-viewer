@@ -4,17 +4,21 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.PageDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ReadComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The fixtures of the components of the Read page. Each of them is the page of a real act on a real
@@ -24,6 +28,7 @@ import java.util.Map;
 final class ReadFixtures {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
 
   private static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
@@ -49,7 +54,11 @@ final class ReadFixtures {
             LocalDate.of(2017, 6, 3)),
         card(
             "A day before the first text of the act",
-            ReadingCard.before(HISTORY.of(AVSEC, Language.ENG), LocalDate.of(2015, 1, 1))),
+            ReadingCard.before(
+                HISTORY.of(AVSEC, Language.ENG),
+                LocalDate.of(2015, 1, 1),
+                Citing.cite(AVSEC),
+                Citing.plain())),
         panel(
             "A text that the Publications Office did not send",
             FailureView.reading(
@@ -57,18 +66,57 @@ final class ReadFixtures {
                 version,
                 new Text.Failed(Failure.UNAVAILABLE, "4bf92f35"),
                 Language.ENG,
-                SELF)),
+                SELF,
+                inTheLanguage(AVSEC, Language.ENG, TODAY),
+                Citing.plain())),
         panel(
             "A text that has a fault of the viewer, with a reference",
             FailureView.reading(
-                AVSEC, version, new Text.Failed(Failure.ERROR, "4bf92f35"), Language.ENG, SELF)),
+                AVSEC,
+                version,
+                new Text.Failed(Failure.ERROR, "4bf92f35"),
+                Language.ENG,
+                SELF,
+                inTheLanguage(AVSEC, Language.ENG, TODAY),
+                Citing.plain())),
         panel(
             "A text that is not in the language",
-            FailureView.missing(AVSEC, version, Language.GLE, SELF)),
+            FailureView.missing(
+                AVSEC,
+                version,
+                Language.GLE,
+                SELF,
+                inTheLanguage(AVSEC, Language.GLE, TODAY),
+                Citing.plain())),
         panel(
             "A day before the first text of the act",
             FailureView.before(
-                AVSEC, LocalDate.of(2015, 1, 1), LocalDate.of(2026, 12, 4), Language.ENG)));
+                AVSEC,
+                LocalDate.of(2015, 1, 1),
+                LocalDate.of(2026, 12, 4),
+                Language.ENG,
+                dates(AVSEC, null, LocalDate.of(2015, 1, 1)),
+                Citing.plain().apply(AVSEC.id()))));
+  }
+
+  /**
+   * Returns the versions of {@code act} in {@code language}, and the one that applies on {@code
+   * today}, as a controller asks {@link TheVersions} for them.
+   */
+  static InTheLanguage inTheLanguage(Act act, Language language, LocalDate today) {
+    var versions = RuleBooks.catalogue(TheVersions.class);
+    var timeline = versions.in(act, language);
+    return new InTheLanguage(
+        timeline.orElse(null),
+        timeline.flatMap(each -> versions.applicableOn(each, today)).orElse(null));
+  }
+
+  /**
+   * Returns what the dates of {@code act} tell the page of {@code version} for the day {@code
+   * asked}, as a controller asks {@link DatesOfAnAct} for them.
+   */
+  static WhatTheDatesTell dates(Act act, @Nullable Version version, LocalDate asked) {
+    return PageDates.of(DATES, act, version, asked);
   }
 
   private static Version starting(LocalDate day) {
@@ -85,7 +133,11 @@ final class ReadFixtures {
             asked,
             TODAY,
             List.of(),
-            LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), asked)));
+            LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), asked),
+            inTheLanguage(AVSEC, Language.ENG, TODAY),
+            dates(AVSEC, starting(version), asked),
+            Citing.cite(AVSEC),
+            Citing.plain()));
   }
 
   private static Fixture card(String name, ReadingCard reading) {

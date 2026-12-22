@@ -3,8 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -68,35 +66,7 @@ public record Divergence(
   }
 
   /**
-   * Returns the occurrences of a text that this divergence touches, in the order of the text, each
-   * once. {@code eIds} are the occurrences of the text, in document order.
-   *
-   * <ul>
-   *   <li>A place that the text has is each of its occurrences.
-   *   <li>A place that the text does not have is in the occurrence that holds it, {@link
-   *       PlacesOfAText#holder}. For example, a point that a pending amendment inserts is in the
-   *       point above it.
-   *   <li>A place for which the text has no occurrence is left out.
-   * </ul>
-   */
-  public List<Occurrence> in(List<String> eIds) {
-    var found = new LinkedHashMap<String, Occurrence>();
-    var text = TextOccurrences.of(eIds);
-    var where = CatalogueRuleBook.seam(PlacesOfAText.class);
-    for (var place : places) {
-      var exact = where.in(place.location(), text);
-      var occurrences = exact.or(() -> where.holder(place.location(), text));
-      for (var eId : occurrences.map(Location.Found::eIds).orElseGet(List::of)) {
-        found.merge(eId, new Occurrence(eId, exact.isEmpty(), List.of(place)), Occurrence::with);
-      }
-    }
-    return found.values().stream()
-        .sorted(Comparator.comparingInt(occurrence -> eIds.indexOf(occurrence.eId())))
-        .toList();
-  }
-
-  /**
-   * An occurrence of a text that a divergence touches.
+   * An occurrence of a text that a divergence touches ({@link PlacesOfAText#occurrences}).
    *
    * @param eId the eId of the occurrence
    * @param holds whether the place is not in the text, and this occurrence holds it. The divergence

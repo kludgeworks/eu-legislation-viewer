@@ -11,7 +11,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * Cellar's amendments of an act's provisions between two of its versions, placed at the occurrences
- * of their texts. {@link Act#amended} makes it.
+ * of their texts. {@link TheHistory#amended} makes it.
  *
  * @param byOccurrence the amendments at each occurrence, by the eId of the occurrence, in the order
  *     found. An addition or a replacement is at an occurrence of the later text. A deletion or a

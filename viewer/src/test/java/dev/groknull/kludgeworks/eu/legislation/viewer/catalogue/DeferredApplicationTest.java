@@ -51,8 +51,7 @@ class DeferredApplicationTest {
   void anActInForceThatDoesNotApplyYetHasItsApplicationDeferredInFull() {
     var deferred =
         Optional.ofNullable(
-            LAW.of(GDPR, Language.ENG, Map.of())
-                .on(LocalDate.of(2017, 3, 1))
+            LAW.on(LAW.of(GDPR, Language.ENG, Map.of()), LocalDate.of(2017, 3, 1))
                 .deferredApplication());
 
     assertThat(deferred).isPresent();
@@ -64,12 +63,11 @@ class DeferredApplicationTest {
   void anActHasNoDeferredApplicationFromTheDayItAppliesInFull() {
     assertThat(
             Optional.ofNullable(
-                LAW.of(GDPR, Language.ENG, Map.of()).on(GDPR_IN_FULL).deferredApplication()))
+                LAW.on(LAW.of(GDPR, Language.ENG, Map.of()), GDPR_IN_FULL).deferredApplication()))
         .isEmpty();
     assertThat(
             Optional.ofNullable(
-                LAW.of(GDPR, Language.ENG, Map.of())
-                    .on(GDPR_IN_FULL.minusDays(1))
+                LAW.on(LAW.of(GDPR, Language.ENG, Map.of()), GDPR_IN_FULL.minusDays(1))
                     .deferredApplication()))
         .isPresent();
   }
@@ -78,7 +76,8 @@ class DeferredApplicationTest {
   void anActThatAppliesInPartHasAPartialDeferredApplication() {
     var deferred =
         Optional.ofNullable(
-            LAW.of(SIS, Language.ENG, Map.of()).on(LocalDate.of(2022, 8, 1)).deferredApplication());
+            LAW.on(LAW.of(SIS, Language.ENG, Map.of()), LocalDate.of(2022, 8, 1))
+                .deferredApplication());
 
     assertThat(deferred).isPresent();
     assertThat(deferred.orElseThrow().day()).isEqualTo(SIS_IN_FULL);
@@ -86,8 +85,7 @@ class DeferredApplicationTest {
     // On the day of its first version, no part applies yet.
     assertThat(
             Optional.ofNullable(
-                LAW.of(SIS, Language.ENG, Map.of())
-                    .on(LocalDate.of(2018, 12, 27))
+                LAW.on(LAW.of(SIS, Language.ENG, Map.of()), LocalDate.of(2018, 12, 27))
                     .deferredApplication()))
         .hasValueSatisfying(first -> assertThat(first.partial()).isFalse());
   }
@@ -96,14 +94,12 @@ class DeferredApplicationTest {
   void anActThatAppliesFromItsEntryIntoForceHasNoDeferredApplication() {
     assertThat(
             Optional.ofNullable(
-                LAW.of(AT_ONCE, Language.ENG, Map.of())
-                    .on(LocalDate.of(2019, 6, 11))
+                LAW.on(LAW.of(AT_ONCE, Language.ENG, Map.of()), LocalDate.of(2019, 6, 11))
                     .deferredApplication()))
         .isEmpty();
     assertThat(
             Optional.ofNullable(
-                LAW.of(AT_ONCE, Language.ENG, Map.of())
-                    .on(LocalDate.of(2025, 1, 1))
+                LAW.on(LAW.of(AT_ONCE, Language.ENG, Map.of()), LocalDate.of(2025, 1, 1))
                     .deferredApplication()))
         .isEmpty();
   }
@@ -112,8 +108,7 @@ class DeferredApplicationTest {
   void aDayBeforeTheFirstVersionHasNoDeferredApplication() {
     assertThat(
             Optional.ofNullable(
-                LAW.of(GDPR, Language.ENG, Map.of())
-                    .on(LocalDate.of(2016, 5, 3))
+                LAW.on(LAW.of(GDPR, Language.ENG, Map.of()), LocalDate.of(2016, 5, 3))
                     .deferredApplication()))
         .isEmpty();
   }

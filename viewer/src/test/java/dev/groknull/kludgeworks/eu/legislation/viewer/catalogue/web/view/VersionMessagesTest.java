@@ -58,8 +58,13 @@ class VersionMessagesTest {
 
   private static String period(Act act) {
     var words = Words.in(Locale.UK);
+    var first = act.timeline().versions().getFirst();
     return VersionMessages.period(
-            act, act.timeline().versions().getFirst(), TODAY, Language.ENG, Position.FIRST)
+            first,
+            TODAY,
+            ReadFixtures.inTheLanguage(act, Language.ENG, TODAY),
+            ReadFixtures.dates(act, first, TODAY),
+            Position.FIRST)
         .stream()
         .map(words::text)
         .collect(Collectors.joining(" · "));
@@ -101,6 +106,12 @@ class VersionMessagesTest {
     var version = avsec.timeline().startingOn(LocalDate.of(2021, 12, 31)).orElseThrow();
 
     assertThat(version.languages()).doesNotContain(Language.GLE);
-    assertThat(VersionMessages.until(avsec, version, TODAY, Language.GLE)).isEmpty();
+    assertThat(
+            VersionMessages.until(
+                version,
+                TODAY,
+                ReadFixtures.inTheLanguage(avsec, Language.GLE, TODAY),
+                ReadFixtures.dates(avsec, version, TODAY)))
+        .isEmpty();
   }
 }

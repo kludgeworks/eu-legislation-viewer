@@ -3,12 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -60,6 +61,8 @@ public record Ends(
    * @param preparation the preparation of the act in the language
    * @param tags the tags of the texts in the language that are built, by version
    * @param resolve the source of the texts of the amending act, or null before preparation
+   * @param history the rules of the history of the act
+   * @param theVersions the rules of the versions of the act
    * @return the ends. Empty if the act has no version in the language, if a day is not the first
    *     day of a version, if From is after To, or if {@code only} is not an act between the two
    *     versions.
@@ -72,17 +75,23 @@ public record Ends(
       @Nullable String only,
       Preparation preparation,
       Map<Version, TextTags> tags,
-      @Nullable ResolveAmendmentTexts resolve) {
-    var timeline = act.timeline().in(language);
+      @Nullable ResolveAmendmentTexts resolve,
+      TheHistory history,
+      TheVersions theVersions) {
+    var timeline = theVersions.in(act, language);
     if (timeline.isEmpty()) {
       return Optional.empty();
     }
-    var two = timeline.orElseThrow().versionsStartingOn(from, to);
+    var two = theVersions.versionsStartingOn(timeline.orElseThrow(), from, to);
     if (two.isEmpty()) {
       return Optional.empty();
     }
     var versions =
-        new Versions(language, timeline.orElseThrow(), preparation, act.inclusions(language, tags));
+        new Versions(
+            language,
+            timeline.orElseThrow(),
+            preparation,
+            theVersions.inclusions(timeline.orElseThrow(), tags));
     var earlier = two.orElseThrow().from();
     var later = two.orElseThrow().to();
     if (only == null) {
@@ -90,11 +99,11 @@ public record Ends(
     }
     var all = versions.timeline().versions();
     var through = all.getLast();
-    return versions
-        .included()
-        .oneBetween(earlier, later, only)
+    return theVersions
+        .oneBetween(versions.included(), earlier, later, only)
         .flatMap(one ->
-            ActOverTime.firstTextOf(one, versions.included(), all)
+            history
+                .firstTextOf(one, versions.included(), all)
                 .map(start ->
                     new Ends(
                         act,

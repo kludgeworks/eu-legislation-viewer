@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
@@ -25,10 +26,12 @@ class DifferenceModelAssembler {
 
   private final Content content;
   private final ComparisonLinks links;
+  private final Citations citations;
 
-  DifferenceModelAssembler(Content content, ComparisonLinks links) {
+  DifferenceModelAssembler(Content content, ComparisonLinks links, Citations citations) {
     this.content = content;
     this.links = links;
+    this.citations = citations;
   }
 
   /**
@@ -46,9 +49,12 @@ class DifferenceModelAssembler {
       Difference whole,
       Amended amended) {
     var comparison = links.at(address, amendingAct, IanaLinkRelations.UP);
+    var cited =
+        citations.of(
+            ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
     return EntityModel.of(
         new DifferenceModel(
-            DifferenceSummary.of(ends.act(), attributed, amended),
+            DifferenceSummary.of(ends.act(), attributed, amended, cited),
             content.publicWording(whole.shown()),
             content.publicOccurrence(whole.shown())),
         Link.of(ComparisonLinks.differenceHref(comparison, DifferenceId.of(whole))),

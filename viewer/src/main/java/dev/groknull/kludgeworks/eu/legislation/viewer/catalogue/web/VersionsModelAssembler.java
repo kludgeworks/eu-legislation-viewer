@@ -5,6 +5,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.RepresentationModel;
@@ -17,9 +18,11 @@ import org.springframework.stereotype.Component;
 class VersionsModelAssembler implements RepresentationModelAssembler<Act, RepresentationModel<?>> {
 
   private final Today today;
+  private final TheVersions versions;
 
-  VersionsModelAssembler(Today today) {
+  VersionsModelAssembler(Today today, TheVersions versions) {
     this.today = today;
+    this.versions = versions;
   }
 
   /**
@@ -40,7 +43,8 @@ class VersionsModelAssembler implements RepresentationModelAssembler<Act, Repres
             .link(linkTo(methodOn(ApiVersionController.class).versions(celex)).withSelfRel())
             .link(ApiActResources.up(celex))
             .link(ApiActResources.to(celex, act.timeline().first(), IanaLinkRelations.FIRST));
-    ApiActResources.latest(act, today.today()).ifPresent(model::link);
+    ApiActResources.latest(act, versions.allApplicableOn(act.timeline(), today.today()))
+        .ifPresent(model::link);
     return model.build();
   }
 }

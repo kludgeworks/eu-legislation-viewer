@@ -116,12 +116,17 @@ class HistoryMessagesTest {
   }
 
   private static String dates(ActIdentifier act, Applying applying) {
-    return WORDS.text(HistoryMessages.dates(act, applying));
+    return WORDS.text(HistoryMessages.dates(Citing.plain().apply(act), applying));
   }
 
   private static String own(LocalDate day, Tense tense) {
     var history = HISTORY.of(REPEALED, Language.ENG).on(day, day);
-    return HistoryMessages.own(history, Objects.requireNonNull(history.state()), tense).stream()
+    return HistoryMessages.own(
+            history,
+            Objects.requireNonNull(history.state()),
+            tense,
+            Citing.plain().apply(REPEALED.id()))
+        .stream()
         .map(WORDS::text)
         .collect(Collectors.joining(" "));
   }

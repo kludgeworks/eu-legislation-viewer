@@ -20,8 +20,8 @@ import org.jspecify.annotations.Nullable;
  * <p>The version that applies on a date is the last one that starts on or before that date. Interim
  * versions are included once their date has passed. After a repeal, the last version applies.
  *
- * <p>Today is the day in Brussels, {@link TheVersionsOfAnAct#today}: the EU adopts its acts there,
- * and the Official Journal dates them there.
+ * <p>{@link TheVersions} asks the rules about the versions: the version of a day, the versions in a
+ * language and the two versions of a comparison.
  */
 @ValueObject
 public final class Timeline {
@@ -73,36 +73,9 @@ public final class Timeline {
     return versions;
   }
 
-  /**
-   * Returns the version that applies on {@code date}, or empty before the first applies.
-   *
-   * @throws IllegalStateException if this timeline mixes versions of different languages on a
-   *     shared day; use {@link #applicableOn(LocalDate, Language)} or {@link #in(Language)}
-   */
-  public Optional<Version> applicableOn(LocalDate date) {
-    checkSingleVersionPerDay();
-    return allApplicableOn(date).stream().findFirst();
-  }
-
-  /**
-   * Returns the version that applies on {@code date} for a reader in {@code language}, or empty
-   * before the first version applies. It is the version in {@code language} of the versions of the
-   * day ({@link WhatAComparisonCovers#oneVersionADayInEachLanguage}). The returned version applies
-   * on {@code date} across the act, but may lack {@code language}.
-   */
-  public Optional<Version> applicableOn(LocalDate date, Language language) {
-    return Optional.of(allApplicableOn(date))
-        .filter(ofTheDay -> !ofTheDay.isEmpty())
-        .map(ofTheDay -> WhatAComparisonCovers.oneVersionADayInEachLanguage(ofTheDay, language));
-  }
-
-  /**
-   * Returns the versions that apply on {@code date}, in any language. That is one version, or the
-   * original text and a consolidation that share the day, in different languages. Returns none
-   * before the first version applies.
-   */
-  public List<Version> allApplicableOn(LocalDate date) {
-    return TheTextAndTheLawOnADay.theTextOfADayIsAVersion(byDate, date);
+  /** Returns the versions by the day on which they start. */
+  NavigableMap<LocalDate, List<Version>> byDate() {
+    return byDate;
   }
 
   /**
@@ -115,40 +88,16 @@ public final class Timeline {
 
   /**
    * Returns the version that starts on {@code date}, or empty if no version does. {@link
-   * #applicableOn} returns the version that applies.
+   * TheVersions#applicableOn(Timeline, LocalDate)} returns the version that applies.
    *
    * @throws IllegalStateException if this timeline mixes versions of different languages on a
-   *     shared day; use {@link #startingOn(LocalDate, Language)} or {@link #in(Language)}
+   *     shared day; use {@link TheVersions#startingOn} or {@link TheVersions#in(Timeline,
+   *     Language)}
    */
   public Optional<Version> startingOn(LocalDate date) {
-    checkSingleVersionPerDay();
+    requireOneVersionADay();
     var onDate = byDate.get(date);
     return onDate == null || onDate.isEmpty() ? Optional.empty() : Optional.of(onDate.getFirst());
-  }
-
-  /**
-   * Returns the version that starts on {@code date} in {@code language}, or empty if no version
-   * does. It is the version in {@code language} of the versions that start on the day ({@link
-   * WhatAComparisonCovers#oneVersionADayInEachLanguage}). The returned version starts on {@code
-   * date} across the act, but may lack {@code language}.
-   */
-  public Optional<Version> startingOn(LocalDate date, Language language) {
-    return Optional.ofNullable(byDate.get(date))
-        .filter(ofTheDay -> !ofTheDay.isEmpty())
-        .map(ofTheDay -> WhatAComparisonCovers.oneVersionADayInEachLanguage(ofTheDay, language));
-  }
-
-  /**
-   * Returns the versions in {@code language}, as a timeline of their own. {@link
-   * TheVersionsOfAnAct#inALanguage} tells which versions are in the language.
-   *
-   * <p>A reader of that language moves through this timeline: its first version, its latest
-   * version, and the versions either side of a version. A version without the language is passed
-   * over. Returns empty if no version is in the language.
-   */
-  public Optional<Timeline> in(Language language) {
-    var inLanguage = TheVersionsOfAnAct.inALanguage(versions, language);
-    return inLanguage.isEmpty() ? Optional.empty() : Optional.of(new Timeline(inLanguage));
   }
 
   /**
@@ -189,10 +138,10 @@ public final class Timeline {
    * Returns the version before {@code version}, or empty for the first.
    *
    * @throws IllegalStateException if this timeline mixes versions of different languages on a
-   *     shared day; use {@link #in(Language)}
+   *     shared day; use {@link TheVersions#in(Timeline, Language)}
    */
   public Optional<Version> predecessor(Version version) {
-    checkSingleVersionPerDay();
+    requireOneVersionADay();
     int index = indexOf(version);
     return index > 0 ? Optional.of(versions.get(index - 1)) : Optional.empty();
   }
@@ -201,10 +150,10 @@ public final class Timeline {
    * Returns the version after {@code version}, or empty for the latest.
    *
    * @throws IllegalStateException if this timeline mixes versions of different languages on a
-   *     shared day; use {@link #in(Language)}
+   *     shared day; use {@link TheVersions#in(Timeline, Language)}
    */
   public Optional<Version> successor(Version version) {
-    checkSingleVersionPerDay();
+    requireOneVersionADay();
     int index = indexOf(version);
     return index < versions.size() - 1 ? Optional.of(versions.get(index + 1)) : Optional.empty();
   }
@@ -244,17 +193,11 @@ public final class Timeline {
   }
 
   /**
-   * Returns the versions that start on {@code from} and on {@code to}: the two versions of a
-   * comparison at its canonical address ({@link WhatAComparisonCovers#aComparisonIsOfTwoVersions}).
-   * Returns empty if a day is not the first day of a version, or if {@code from} is after {@code
-   * to}.
+   * Refuses a timeline that mixes versions of different languages on a shared day.
+   *
+   * @throws IllegalStateException if it does
    */
-  public Optional<TwoVersions> versionsStartingOn(LocalDate from, LocalDate to) {
-    return WhatAComparisonCovers.aComparisonIsOfTwoVersions(
-        from, to, startingOn(from).orElse(null), startingOn(to).orElse(null));
-  }
-
-  private void checkSingleVersionPerDay() {
+  void requireOneVersionADay() {
     if (versions.size() != byDate.size()) {
       throw new IllegalStateException(
           "Timeline has multiple versions on one day in different languages; use in(language)");

@@ -3,10 +3,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -54,7 +56,8 @@ class ArrivingViewTest {
    */
   private static Preparation prepared(Text latest) {
     var texts = new LinkedHashMap<Version, Text>();
-    for (var version : AVSEC.timeline().in(Language.ENG).orElseThrow().versions()) {
+    for (var version :
+        RuleBooks.catalogue(TheVersions.class).in(AVSEC, Language.ENG).orElseThrow().versions()) {
       texts.put(version, new Text.Ready(TEXT));
     }
     texts.put(AVSEC.timeline().latest(), latest);

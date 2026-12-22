@@ -23,17 +23,24 @@ import org.jspecify.annotations.Nullable;
 public class DivergenceSteps {
   private final TheAct the;
   private final TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy;
+  private final TheVersions versions;
+  private final Citations citations;
   private @Nullable Divergence divergence;
 
   public DivergenceSteps(
-      TheAct the, TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy) {
+      TheAct the,
+      TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy,
+      TheVersions versions,
+      Citations citations) {
+    this.citations = citations;
     this.the = the;
     this.madeBy = madeBy;
+    this.versions = versions;
   }
 
   @Then("on {day}, the reader gets the version of {day}")
   public void version(LocalDate day, LocalDate version) {
-    assertThat(the.act().timeline().applicableOn(day, Language.ENG).map(Version::date))
+    assertThat(versions.applicableOn(the.act().timeline(), day, Language.ENG).map(Version::date))
         .as("the version on %s", day)
         .hasValue(version);
   }
@@ -48,7 +55,7 @@ public class DivergenceSteps {
 
   @Then("on {day}, the reader gets no version")
   public void noVersion(LocalDate day) {
-    assertThat(the.act().timeline().applicableOn(day, Language.ENG))
+    assertThat(versions.applicableOn(the.act().timeline(), day, Language.ENG))
         .as("the version on %s", day)
         .isEmpty();
   }
@@ -68,7 +75,7 @@ public class DivergenceSteps {
                 .versionDateOf(the.act(), Language.ENG, the.texts(), the.change(act, place))
                 .map(VersionDate::version)
                 .map(Version::date))
-        .as("%s at %s", act.cited(), place.words())
+        .as("%s at %s", citations.cited(act), place.words())
         .hasValue(day);
   }
 
@@ -97,7 +104,7 @@ public class DivergenceSteps {
 
   @Then("{act} makes no divergence")
   public void none(ActIdentifier act) {
-    assertThat(divergencesOf(act)).as(act.cited()).isEmpty();
+    assertThat(divergencesOf(act)).as(citations.cited(act)).isEmpty();
   }
 
   @Then("its divergence is at {place}")
@@ -122,12 +129,12 @@ public class DivergenceSteps {
 
   @Then("on {day}, {act} makes the text and the law different")
   public void differ(LocalDate day, ActIdentifier act) {
-    assertThat(on(day, act)).as("%s on %s", act.cited(), day).isTrue();
+    assertThat(on(day, act)).as("%s on %s", citations.cited(act), day).isTrue();
   }
 
   @Then("on {day}, {act} does not make the text and the law different")
   public void agree(LocalDate day, ActIdentifier act) {
-    assertThat(on(day, act)).as("%s on %s", act.cited(), day).isFalse();
+    assertThat(on(day, act)).as("%s on %s", citations.cited(act), day).isFalse();
   }
 
   @Then("on {day}, the act has no deferred application")
@@ -198,7 +205,7 @@ public class DivergenceSteps {
 
   private Divergence the(ActIdentifier act) {
     var found = divergencesOf(act);
-    assertThat(found).as("the divergences of %s", act.cited()).hasSize(1);
+    assertThat(found).as("the divergences of %s", citations.cited(act)).hasSize(1);
     return found.getFirst();
   }
 

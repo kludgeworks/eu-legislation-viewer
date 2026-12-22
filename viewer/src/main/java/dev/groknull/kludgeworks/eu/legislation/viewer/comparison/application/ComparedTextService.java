@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
@@ -15,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
@@ -57,6 +59,8 @@ public class ComparedTextService implements ComparedTexts {
   private final Histories histories;
   private final TheHistory history;
   private final TheLawOfAnAct law;
+  private final TheVersions theVersions;
+  private final DatesOfAnAct dates;
 
   public ComparedTextService(
       Acts acts,
@@ -67,7 +71,9 @@ public class ComparedTextService implements ComparedTexts {
       Laws laws,
       Histories histories,
       TheHistory history,
-      TheLawOfAnAct law) {
+      TheLawOfAnAct law,
+      TheVersions theVersions,
+      DatesOfAnAct dates) {
     this.acts = acts;
     this.texts = texts;
     this.comparisons = comparisons;
@@ -77,6 +83,8 @@ public class ComparedTextService implements ComparedTexts {
     this.histories = histories;
     this.history = history;
     this.law = law;
+    this.theVersions = theVersions;
+    this.dates = dates;
   }
 
   @Override
@@ -110,7 +118,17 @@ public class ComparedTextService implements ComparedTexts {
       @Nullable String only,
       Preparation preparation,
       Ends.@Nullable ResolveAmendmentTexts resolve) {
-    return Ends.of(act, language, from, to, only, preparation, texts.tags(preparation), resolve);
+    return Ends.of(
+        act,
+        language,
+        from,
+        to,
+        only,
+        preparation,
+        texts.tags(preparation),
+        resolve,
+        history,
+        theVersions);
   }
 
   private Ends.ResolveAmendmentTexts resolver(Act act) {
@@ -232,7 +250,7 @@ public class ComparedTextService implements ComparedTexts {
         });
   }
 
-  private static List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {
+  private List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {
     var found = NeighbourFinder.of(text, Set.copyOf(eIds));
     var unchanged = new ArrayList<Unchanged>();
     for (var eId : eIds) {
@@ -242,7 +260,7 @@ public class ComparedTextService implements ComparedTexts {
             new Unchanged(
                 eId,
                 neighbour.occurrence(),
-                LastChange.of(ends.act(), ends.included(), ends.to(), neighbour.tags())));
+                LastChange.of(ends.act(), ends.included(), ends.to(), neighbour.tags(), dates)));
       }
     }
     return unchanged;

@@ -6,7 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import java.time.LocalDate;
@@ -30,7 +30,7 @@ public sealed interface Applicability {
   ActIdentifier act();
 
   /**
-   * An amending act's change applies as the act's dates tell ({@link DatedAct#applying}).
+   * An amending act's change applies as the act's dates tell ({@link DatesOfAnAct#applying}).
    *
    * @param act the amending act
    * @param applying when it applies: from one day, from more than one day, from a day that a clause
@@ -86,7 +86,8 @@ public sealed interface Applicability {
       Version to,
       ActIdentifier each,
       List<Amendment> amendments,
-      boolean part) {
+      boolean part,
+      DatesOfAnAct dates) {
     if (each.corrigendum()) {
       return Optional.of(corrects(act, included, from, to, each));
     }
@@ -95,19 +96,21 @@ public sealed interface Applicability {
         each,
         part
             ? daysBetween(act, each, from, to)
-            : WhenAChangeApplies.aStaleDayOfCellar(amendments, each, from));
+            : WhenAChangeApplies.aStaleDayOfCellar(amendments, each, from),
+        dates);
   }
 
   /**
    * Returns when {@code amending} applies, as its dates in {@code act} tell ({@link
-   * DatedAct#applying}), with the clause that sets the date ({@link
+   * DatesOfAnAct#applying}), with the clause that sets the date ({@link
    * WhenAChangeApplies#theClauseOfTheDate}). {@code days} are the days that Cellar gives for the
    * place. Returns empty where Cellar has no dates of the act and no one day for the place, or
    * where nothing can be said.
    */
-  static Optional<Applicability> of(Act act, ActIdentifier amending, Set<LocalDate> days) {
-    return DatedAct.of(act, amending)
-        .applying(days)
+  static Optional<Applicability> of(
+      Act act, ActIdentifier amending, Set<LocalDate> days, DatesOfAnAct dates) {
+    return dates
+        .applying(dates.of(act, amending), days)
         .flatMap(applying -> WhenAChangeApplies.theClauseOfTheDate(amending, applying));
   }
 

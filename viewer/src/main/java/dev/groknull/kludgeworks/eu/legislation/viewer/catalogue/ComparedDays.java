@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,24 +20,5 @@ public record ComparedDays(
 
   public ComparedDays {
     acts = List.copyOf(acts);
-  }
-
-  /**
-   * Returns what the comparison of the texts of {@code from} and {@code to} covers ({@link
-   * TheHistory#comparedDays}).
-   *
-   * @param occurrence the eId of the provision that the comparison is limited to, or null
-   * @param toDay the later day of the comparison
-   * @param texts the tags of the built texts in the language, by version
-   */
-  public static ComparedDays of(
-      ActOverTime overTime,
-      Version from,
-      Version to,
-      @Nullable String occurrence,
-      LocalDate toDay,
-      Map<Version, TextTags> texts) {
-    return CatalogueRuleBook.seam(TheHistory.class)
-        .comparedDays(overTime, from, to, occurrence, toDay, texts);
   }
 }
