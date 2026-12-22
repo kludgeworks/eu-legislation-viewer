@@ -22,12 +22,16 @@ import org.jspecify.annotations.Nullable;
 public class TheAct {
   private final DatesOfAnAct dates;
   private final TheHistory history;
+  private final TheLawOfAnAct law;
+  private final PlacesOfAText places;
   private @Nullable Act act;
   private Map<Version, TextTags> texts = Map.of();
 
-  public TheAct(DatesOfAnAct dates, TheHistory history) {
+  public TheAct(DatesOfAnAct dates, TheHistory history, TheLawOfAnAct law, PlacesOfAText places) {
     this.dates = dates;
     this.history = history;
+    this.law = law;
+    this.places = places;
   }
 
   @Given("the act {act} as Cellar has it")
@@ -64,6 +68,23 @@ public class TheAct {
   /** The domain service that asks the rules of the history of an act. */
   public TheHistory history() {
     return history;
+  }
+
+  /** The domain service that asks the rules of the text and the law on a day. */
+  public TheLawOfAnAct law() {
+    return law;
+  }
+
+  /**
+   * The text and the law of the act of the scenario over time, by the English texts that are built.
+   */
+  public LawOverTime lawOverTime() {
+    return law.of(act(), Language.ENG, texts);
+  }
+
+  /** The domain service that asks the rules of places. */
+  public PlacesOfAText places() {
+    return places;
   }
 
   /** What the rules tell of the act of the scenario, for each day. */
@@ -107,9 +128,9 @@ public class TheAct {
    */
   public Optional<List<ActIdentifier>> between(
       LocalDate from, LocalDate to, @Nullable ProvisionHistory provision) {
-    var law = LawOverTime.of(act(), Language.ENG, texts);
-    var earlier = law.on(from).shown();
-    var later = law.on(to).shown();
+    var overTime = lawOverTime();
+    var earlier = overTime.on(from).shown();
+    var later = overTime.on(to).shown();
     return history.amendingActsBetween(
         earlier == null || later == null ? null : act().integratedBetween(earlier, later),
         amendingActs(Language.ENG),

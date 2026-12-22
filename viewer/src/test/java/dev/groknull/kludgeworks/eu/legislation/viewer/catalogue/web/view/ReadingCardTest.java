@@ -6,8 +6,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
  */
 class ReadingCardTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final LocalDate TODAY = LocalDate.of(2026, 11, 5);
@@ -52,8 +53,7 @@ class ReadingCardTest {
                     LocalDate.parse("2021-12-31"),
                     TODAY,
                     List.of(),
-                    LawOverTime.of(AVSEC, Language.DEU, Map.of())
-                        .on(LocalDate.parse("2021-12-31")))))
+                    LAW.of(AVSEC, Language.DEU, Map.of()).on(LocalDate.parse("2021-12-31")))))
         .isEqualTo("made by 2019/103, 2019/1583, 2020/910 · also 1 corrigendum");
     assertThat(card.published())
         .startsWith(
@@ -98,7 +98,7 @@ class ReadingCardTest {
             april.date(),
             TODAY,
             List.of(),
-            LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(april.date()));
+            LAW.of(AVSEC, Language.ENG, Map.of()).on(april.date()));
     var german =
         ReadingCard.of(
             HISTORY.of(AVSEC, Language.DEU),
@@ -106,7 +106,7 @@ class ReadingCardTest {
             april.date(),
             TODAY,
             List.of(),
-            LawOverTime.of(AVSEC, Language.DEU, Map.of()).on(april.date()));
+            LAW.of(AVSEC, Language.DEU, Map.of()).on(april.date()));
 
     assertThat(made(english)).isEqualTo("Same wording in English as the text of 4 April 2022");
     assertThat(made(german)).isEqualTo("made by 2022/463");
@@ -146,8 +146,7 @@ class ReadingCardTest {
             LocalDate.parse("2018-02-06"),
             TODAY,
             List.of(new ActIdentifier("32017R0815")),
-            LawOverTime.of(actWithUnlisted, Language.ENG, Map.of())
-                .on(LocalDate.parse("2018-02-06")));
+            LAW.of(actWithUnlisted, Language.ENG, Map.of()).on(LocalDate.parse("2018-02-06")));
     assertThat(made(named)).isEqualTo("made by 2017/815");
     assertThat(named.published()).startsWith("2017/815: Commission Implementing Regulation");
   }
@@ -226,7 +225,7 @@ class ReadingCardTest {
             asked,
             asked,
             List.of(),
-            LawOverTime.of(mercosur, Language.ENG, Map.of()).on(asked));
+            LAW.of(mercosur, Language.ENG, Map.of()).on(asked));
 
     assertThat(lines(card))
         .containsExactly(
@@ -246,7 +245,7 @@ class ReadingCardTest {
         LocalDate.parse(asked),
         today,
         List.of(),
-        LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(LocalDate.parse(asked)));
+        LAW.of(AVSEC, Language.ENG, Map.of()).on(LocalDate.parse(asked)));
   }
 
   /** A status line, in English. */

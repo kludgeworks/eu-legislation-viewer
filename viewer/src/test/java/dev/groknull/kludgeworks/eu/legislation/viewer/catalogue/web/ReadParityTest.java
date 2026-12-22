@@ -3,13 +3,14 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.DivergenceModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.LawModel;
@@ -34,6 +35,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * answer has in {@code _embedded}.
  */
 class ReadParityTest {
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   /** A real act on a real day, with what the Read page reads for it in English. */
   record OnADay(Act act, LawOnADay law) {
@@ -121,6 +123,6 @@ class ReadParityTest {
 
   private static OnADay onADay(String celex, LocalDate day) {
     var act = RecordedActs.act(new ActIdentifier(celex));
-    return new OnADay(act, LawOverTime.of(act, Language.ENG, SampleTexts.of(act, null)).on(day));
+    return new OnADay(act, LAW.of(act, Language.ENG, SampleTexts.of(act, null)).on(day));
   }
 }

@@ -11,22 +11,19 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
 /**
- * The feature "The text and the law on a day": one function for each of its rules, in the order of
- * the feature. The rules of how the text differs from the law at a place are classes of the rule
- * point {@link PlaceDivergenceRule}. A rule reads facts and gives one new fact. It does not call
- * another rule: {@link LawOverTime} and {@link TheLawOfAnAct} apply the rules.
+ * The feature "The text and the law on a day": its rules, in the order of the feature. The rule of
+ * the version date of a change is the rule point {@link TheVersionDateOfAChange}. A rule reads
+ * facts and gives one new fact. It does not call another rule: {@link TheLawOfAnAct} and {@link
+ * LawOverTime} apply the rules.
  *
  * <p>For each place that an amending act changes, the rules compare two dates. The place date is
  * the day that Cellar gives for the place. The version date is the first day of the first version
@@ -51,7 +48,8 @@ public final class TheTextAndTheLawOnADay {
       ActDate applies,
       @Nullable Version included,
       LocalDate from,
-      @Nullable LocalDate until) {
+      @Nullable LocalDate until)
+      implements AtAPlace {
 
     /** Returns the divergence of {@code amending} at {@code places}. */
     Divergence divergence(ActIdentifier amending, List<Amendment> places) {
@@ -116,139 +114,59 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The version date of a change is the first day of the first version whose text newly tags the
-   * changed place with the amending act. An occurrence tags the place if it is an occurrence of the
-   * place, or an occurrence in it. A deleted occurrence that the text keeps at the place, deleted
-   * by the amending act, also tags the place: 2022/1190 deletes Article 48(9) of 2018/1862, and the
-   * text of 1 August 2022 keeps the paragraph, deleted by 2022/1190. If no version tags the place,
-   * it is the first version that tags an occurrence around the place. It is the version that starts
-   * on the place date instead, if that version also newly tags the place.
-   *
-   * @param amending the amending act
-   * @param place the change
-   * @param versions the versions of the act in the language, in order
-   * @param texts the tags of the texts that are built, by version
-   * @param places the place of the change in the text of each version that is built and that has it
-   *     ({@link Act#place}), by version
-   * @param includes whether a version includes {@code amending}
-   * @return the version date. It has no version if no version includes {@code amending}. Empty if a
-   *     version before the answer has no built text, or if no version tags the place while some
-   *     version includes the act.
-   */
-  @Kludgement(
-      group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "the-version-date-of-a-change")
-  static Optional<VersionDate> versionDateOfAChange(
-      ActIdentifier amending,
-      Amendment place,
-      List<Version> versions,
-      Map<Version, TextTags> texts,
-      Map<Version, Location.Found> places,
-      Predicate<Version> includes) {
-    Version first = null;
-    Version around = null;
-    var newly = new ArrayList<Version>();
-    Set<String> before = Set.of();
-    for (var version : versions) {
-      var text = texts.get(version);
-      if (text == null) {
-        if (first == null) {
-          return Optional.empty();
-        }
-        continue;
-      }
-      var found =
-          Optional.ofNullable(places.get(version)).map(Location.Found::eIds).orElseGet(List::of);
-      if (found.isEmpty()) {
-        continue;
-      }
-      var of = Set.copyOf(found);
-      var holders = holders(found);
-      var now = new HashSet<String>();
-      for (var tag : text.placesOf(amending)) {
-        if (inOneOf(tag, of)) {
-          now.add(tag);
-        } else if (around == null && holders.contains(tag)) {
-          around = version;
-        }
-      }
-      if (!before.containsAll(now)) {
-        newly.add(version);
-        if (first == null) {
-          first = version;
-        }
-      }
-      before = now;
-    }
-    var from = place.from();
-    var onTheDay = newly.stream().filter(each -> each.date().equals(from)).findFirst();
-    if (onTheDay.isPresent()) {
-      return Optional.of(new VersionDate(onTheDay.orElseThrow()));
-    }
-    if (first != null || around != null) {
-      return Optional.of(new VersionDate(first != null ? first : around));
-    }
-    return versions.stream().anyMatch(includes)
-        ? Optional.empty()
-        : Optional.of(new VersionDate(null));
-  }
-
-  /**
    * A place date counts only if the act can apply from it: it is one of the dates of the act. It
    * does not count if it is only the entry into force of the act, and the whole act applies from
-   * another day.
-   *
-   * @param placeDate the day that Cellar gives for the place, or null if it gives none
-   * @param canApplyFrom the days that a provision of the act can apply from
-   * @param dates the dates of the act
-   * @return the date of the act that falls on the place date, if the place date counts. A date of
-   *     application is taken before an entry into force on the same day.
+   * another day. The answer is the date of the act that falls on the place date, if the place date
+   * counts. A date of application is taken before an entry into force on the same day.
    */
   @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "a-place-date-the-act-can-apply-from")
-  public static Optional<ActDate> aPlaceDateTheActCanApplyFrom(
-      @Nullable LocalDate placeDate, Set<LocalDate> canApplyFrom, List<ActDate> dates) {
-    if (placeDate == null || !canApplyFrom.contains(placeDate)) {
-      return Optional.empty();
+  static final class APlaceDateTheActCanApplyFrom
+      implements Rule<APlaceDateTheActCanApplyFrom.Facts, Optional<ActDate>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param placeDate the day that Cellar gives for the place, or null if it gives none
+     * @param canApplyFrom the days that a provision of the act can apply from
+     * @param dates the dates of the act
+     */
+    record Facts(@Nullable LocalDate placeDate, Set<LocalDate> canApplyFrom, List<ActDate> dates) {}
+
+    @Override
+    public Optional<ActDate> answer(APlaceDateTheActCanApplyFrom.Facts facts) {
+      var placeDate = facts.placeDate();
+      if (placeDate == null || !facts.canApplyFrom().contains(placeDate)) {
+        return Optional.empty();
+      }
+      return facts.dates().stream()
+          .filter(each -> placeDate.equals(each.date()))
+          .min(Comparator.comparing(each -> each.kind() == ActDate.Kind.ENTRY_INTO_FORCE));
     }
-    return dates.stream()
-        .filter(each -> placeDate.equals(each.date()))
-        .min(Comparator.comparing(each -> each.kind() == ActDate.Kind.ENTRY_INTO_FORCE));
   }
 
   /**
-   * The text agrees with the law at a place if the place date counts and is the version date. The
-   * version date stands if the place date does not count.
-   *
-   * @param placeDate the place date, if it counts ({@link #aPlaceDateTheActCanApplyFrom}), else
-   *     null
-   * @param versionDate the version whose first day is the version date, or null if no version
-   *     includes the act
+   * What the rules tell of the text and the law at a place: they differ ({@link Differs}), or they
+   * agree ({@link Agrees}).
    */
-  @Kludgement(
-      group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "the-text-agrees-with-the-law")
-  public static boolean theTextAgreesWithTheLaw(
-      @Nullable ActDate placeDate, @Nullable Version versionDate) {
-    if (versionDate == null) {
-      return false;
-    }
-    return placeDate == null || day(placeDate).equals(versionDate.date());
-  }
+  public sealed interface AtAPlace permits Differs, Agrees {}
+
+  /** The text agrees with the law at a place. */
+  public record Agrees() implements AtAPlace {}
 
   /**
-   * The rule point "how the text differs from the law at a place". The first rule that applies
-   * gives the answer. Not more than one rule applies to a place, and at some places no rule
-   * applies.
+   * The rule point "how the text and the law stand at a place": they differ, or they agree. The
+   * first rule that applies gives the answer. Not more than one rule applies to a place, and at
+   * some places no rule applies.
    */
   @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, form = RuleForm.FIRST_OR_NONE)
-  interface PlaceDivergenceRule extends Rule<PlaceDivergenceRule.Facts, Differs> {
+  interface PlaceDivergenceRule extends Rule<PlaceDivergenceRule.Facts, AtAPlace> {
 
     /**
      * The facts that the rules of the point read.
      *
-     * @param placeDate the place date, if it counts ({@link #aPlaceDateTheActCanApplyFrom}), else
+     * @param placeDate the place date, if it counts ({@link APlaceDateTheActCanApplyFrom}), else
      *     null
      * @param versionDate the version whose first day is the version date, or null if no version
      *     includes the act
@@ -266,7 +184,7 @@ public final class TheTextAndTheLawOnADay {
   @Order(10)
   static final class PendingAmendment implements PlaceDivergenceRule {
     @Override
-    public boolean supports(Facts facts) {
+    public boolean supports(PlaceDivergenceRule.Facts facts) {
       var placeDate = facts.placeDate();
       var versionDate = facts.versionDate();
       return placeDate != null
@@ -274,7 +192,7 @@ public final class TheTextAndTheLawOnADay {
     }
 
     @Override
-    public Differs answer(Facts facts) {
+    public Differs answer(PlaceDivergenceRule.Facts facts) {
       var placeDate = Objects.requireNonNull(facts.placeDate());
       var versionDate = facts.versionDate();
       return new Differs(
@@ -294,14 +212,14 @@ public final class TheTextAndTheLawOnADay {
   @Order(20)
   static final class ProspectiveAmendment implements PlaceDivergenceRule {
     @Override
-    public boolean supports(Facts facts) {
+    public boolean supports(PlaceDivergenceRule.Facts facts) {
       var placeDate = facts.placeDate();
       var versionDate = facts.versionDate();
       return placeDate != null && versionDate != null && day(placeDate).isAfter(versionDate.date());
     }
 
     @Override
-    public Differs answer(Facts facts) {
+    public Differs answer(PlaceDivergenceRule.Facts facts) {
       var placeDate = Objects.requireNonNull(facts.placeDate());
       var versionDate = Objects.requireNonNull(facts.versionDate());
       return new Differs(
@@ -310,96 +228,152 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
+   * The text agrees with the law at a place if the place date counts and is the version date. The
+   * version date stands if the place date does not count.
+   */
+  @Kludgement(name = "the-text-agrees-with-the-law")
+  @Order(30)
+  static final class TheTextAgreesWithTheLaw implements PlaceDivergenceRule {
+    @Override
+    public boolean supports(PlaceDivergenceRule.Facts facts) {
+      var placeDate = facts.placeDate();
+      var versionDate = facts.versionDate();
+      return versionDate != null
+          && (placeDate == null || day(placeDate).equals(versionDate.date()));
+    }
+
+    @Override
+    public Agrees answer(PlaceDivergenceRule.Facts facts) {
+      return new Agrees();
+    }
+  }
+
+  /**
    * The deferred application of an act starts on its entry into force, or on its first version if
    * that day is later. It ends on the day before the whole act applies. For example, 2016/679 from
-   * 24 May 2016 to 24 May 2018.
-   *
-   * @param firstVersion the first day of the first version of the act in the language, or null if
-   *     it has none
-   * @param entryIntoForce the entry into force of the act, or null if Cellar does not give it
-   * @param appliesFrom from which day the whole act applies
-   * @return the period. Empty if the act has no version, if it applies in full from the first day
-   *     of the period, or if Cellar does not give the day from which it applies in full.
+   * 24 May 2016 to 24 May 2018. The answer is empty if the act has no version, if it applies in
+   * full from the first day of the period, or if Cellar does not give the day from which it applies
+   * in full.
    */
   @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "deferred-application-of-the-act")
-  public static Optional<Deferred> deferredApplicationOfTheAct(
-      @Nullable LocalDate firstVersion, @Nullable LocalDate entryIntoForce, WholeAct appliesFrom) {
-    if (firstVersion == null) {
-      return Optional.empty();
+  static final class DeferredApplicationOfTheAct
+      implements Rule<DeferredApplicationOfTheAct.Facts, Optional<Deferred>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param firstVersion the first day of the first version of the act in the language, or null if
+     *     it has none
+     * @param entryIntoForce the entry into force of the act, or null if Cellar does not give it
+     * @param appliesFrom from which day the whole act applies
+     */
+    record Facts(
+        @Nullable LocalDate firstVersion,
+        @Nullable LocalDate entryIntoForce,
+        WholeAct appliesFrom) {}
+
+    @Override
+    public Optional<Deferred> answer(DeferredApplicationOfTheAct.Facts facts) {
+      var firstVersion = facts.firstVersion();
+      var entryIntoForce = facts.entryIntoForce();
+      if (firstVersion == null) {
+        return Optional.empty();
+      }
+      var from =
+          entryIntoForce != null && firstVersion.isBefore(entryIntoForce)
+              ? entryIntoForce
+              : firstVersion;
+      return facts
+          .appliesFrom()
+          .from()
+          .filter(inFull -> inFull.date() != null && inFull.date().isAfter(from))
+          .map(inFull -> new Deferred(from, inFull));
     }
-    var from =
-        entryIntoForce != null && firstVersion.isBefore(entryIntoForce)
-            ? entryIntoForce
-            : firstVersion;
-    return appliesFrom
-        .from()
-        .filter(inFull -> inFull.date() != null && inFull.date().isAfter(from))
-        .map(inFull -> new Deferred(from, inFull));
+  }
+
+  /**
+   * The rule point "how the text differs from the law for an amending act as a whole". Each rule
+   * that applies gives an answer.
+   */
+  @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, form = RuleForm.EACH)
+  interface ActDivergenceRule extends Rule<ActDivergenceRule.Facts, Differs> {
+
+    /**
+     * The facts that the rules of the point read.
+     *
+     * @param aProvisionGivesAnAnswer whether a provision of the act gives an answer
+     * @param appliesFrom from which day the whole act applies
+     * @param firstIncluding the first version that includes the act, or null if none does
+     * @param everyTextBuilt whether the viewer built the text of each version
+     * @param dates the dates of the act
+     */
+    record Facts(
+        boolean aProvisionGivesAnAnswer,
+        WholeAct appliesFrom,
+        @Nullable Version firstIncluding,
+        boolean everyTextBuilt,
+        List<ActDate> dates) {}
   }
 
   /**
    * The viewer compares an act as a whole if no provision of the act gives an answer. It compares
    * the day from which the whole act applies with the first version that includes the act. If no
    * version includes it, the act is a pending amendment from that day, once every text is built.
-   *
-   * @param aProvisionGivesAnAnswer whether a provision of the act gives an answer
-   * @param appliesFrom from which day the whole act applies
-   * @param firstIncluding the first version that includes the act, or null if none does
-   * @param everyTextBuilt whether the viewer built the text of each version
    */
-  @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "an-act-compared-as-a-whole")
-  public static Optional<Differs> anActComparedAsAWhole(
-      boolean aProvisionGivesAnAnswer,
-      WholeAct appliesFrom,
-      @Nullable Version firstIncluding,
-      boolean everyTextBuilt) {
-    var applies = appliesFrom.from();
-    if (aProvisionGivesAnAnswer || applies.isEmpty()) {
-      return Optional.empty();
+  @Kludgement(name = "an-act-compared-as-a-whole")
+  @Order(10)
+  static final class AnActComparedAsAWhole implements ActDivergenceRule {
+    @Override
+    public boolean supports(ActDivergenceRule.Facts facts) {
+      var applies = facts.appliesFrom().from();
+      if (facts.aProvisionGivesAnAnswer() || applies.isEmpty()) {
+        return false;
+      }
+      var first = facts.firstIncluding();
+      return first != null
+          ? day(applies.orElseThrow()).isBefore(first.date())
+          : facts.everyTextBuilt();
     }
-    var from = day(applies.orElseThrow());
-    if (firstIncluding != null) {
-      return from.isBefore(firstIncluding.date())
-          ? Optional.of(
-              new Differs(
-                  Kind.PENDING, applies.orElseThrow(), firstIncluding, from, firstIncluding.date()))
-          : Optional.empty();
+
+    @Override
+    public Differs answer(ActDivergenceRule.Facts facts) {
+      var applies = facts.appliesFrom().from().orElseThrow();
+      var first = facts.firstIncluding();
+      return new Differs(
+          Kind.PENDING, applies, first, day(applies), first == null ? null : first.date());
     }
-    return everyTextBuilt
-        ? Optional.of(new Differs(Kind.PENDING, applies.orElseThrow(), null, from, null))
-        : Optional.empty();
   }
 
   /**
    * An act is an undated pending amendment from its entry into force if the act is in force, no
    * version includes it, and Cellar does not give the day from which it applies. The viewer can
    * tell this only after it builds the text of every version.
-   *
-   * @param aProvisionGivesAnAnswer whether a provision of the act gives an answer
-   * @param appliesFrom from which day the whole act applies
-   * @param firstIncluding the first version that includes the act, or null if none does
-   * @param everyTextBuilt whether the viewer built the text of each version
-   * @param dates the dates of the act
    */
-  @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "undated-pending-amendment")
-  public static Optional<Differs> undatedPendingAmendment(
-      boolean aProvisionGivesAnAnswer,
-      WholeAct appliesFrom,
-      @Nullable Version firstIncluding,
-      boolean everyTextBuilt,
-      List<ActDate> dates) {
-    if (aProvisionGivesAnAnswer
-        || appliesFrom.from().isPresent()
-        || firstIncluding != null
-        || !everyTextBuilt) {
-      return Optional.empty();
+  @Kludgement(name = "undated-pending-amendment")
+  @Order(20)
+  static final class UndatedPendingAmendment implements ActDivergenceRule {
+    @Override
+    public boolean supports(ActDivergenceRule.Facts facts) {
+      return !facts.aProvisionGivesAnAnswer()
+          && facts.appliesFrom().from().isEmpty()
+          && facts.firstIncluding() == null
+          && facts.everyTextBuilt()
+          && entryIntoForce(facts).isPresent();
     }
-    return dates.stream()
-        .filter(each -> each.kind() == ActDate.Kind.ENTRY_INTO_FORCE && each.date() != null)
-        .min(Comparator.comparing(TheTextAndTheLawOnADay::day))
-        .map(force -> new Differs(Kind.UNDATED, force, null, day(force), null));
+
+    @Override
+    public Differs answer(ActDivergenceRule.Facts facts) {
+      var force = entryIntoForce(facts).orElseThrow();
+      return new Differs(Kind.UNDATED, force, null, day(force), null);
+    }
+
+    private static Optional<ActDate> entryIntoForce(ActDivergenceRule.Facts facts) {
+      return facts.dates().stream()
+          .filter(each -> each.kind() == ActDate.Kind.ENTRY_INTO_FORCE && each.date() != null)
+          .min(Comparator.comparing(TheTextAndTheLawOnADay::day));
+    }
   }
 
   /**
@@ -440,32 +414,6 @@ public final class TheTextAndTheLawOnADay {
   public static NotTheLaw whereTheTextOfADayIsNotTheLaw(
       @Nullable DeferredApplication deferred, List<Divergence> divergences, LocalDate day) {
     return new NotTheLaw(deferred, divergences.stream().filter(each -> each.on(day)).toList());
-  }
-
-  /** Returns whether {@code eId} is one of {@code occurrences}, or an occurrence in one of them. */
-  private static boolean inOneOf(String eId, Set<String> occurrences) {
-    if (occurrences.contains(eId)) {
-      return true;
-    }
-    for (var slash = eId.lastIndexOf('/'); slash > 0; slash = eId.lastIndexOf('/', slash - 1)) {
-      if (occurrences.contains(eId.substring(0, slash))) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /** Returns the eIds of the occurrences that hold one of {@code occurrences}. */
-  private static Set<String> holders(List<String> occurrences) {
-    var holders = new HashSet<String>();
-    for (var occurrence : occurrences) {
-      for (var slash = occurrence.indexOf('/');
-          slash > 0;
-          slash = occurrence.indexOf('/', slash + 1)) {
-        holders.add(occurrence.substring(0, slash));
-      }
-    }
-    return holders;
   }
 
   private static LocalDate day(ActDate date) {

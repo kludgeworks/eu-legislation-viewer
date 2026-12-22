@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import org.springframework.beans.factory.ObjectProvider;
@@ -33,6 +34,15 @@ public class CataloguedTesting {
   @Bean
   TheHistory theHistory() {
     return RuleBooks.catalogue(TheHistory.class);
+  }
+
+  /**
+   * The text and the law of an act, from the rule book of the catalogue: the test slice has no
+   * rules.
+   */
+  @Bean
+  TheLawOfAnAct theLawOfAnAct() {
+    return RuleBooks.catalogue(TheLawOfAnAct.class);
   }
 
   /** The lookups, from the mocked acts. A test of a page that shows no act mocks none. */

@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Then;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -25,19 +24,14 @@ public class ComparedTextSteps {
 
   @Then("for {day}, a comparison shows the text of {day}")
   public void shows(LocalDate day, LocalDate version) {
-    assertThat(
-            Optional.ofNullable(
-                    LawOverTime.of(the.act(), Language.ENG, the.texts()).on(day).shown())
-                .map(Version::date))
+    assertThat(Optional.ofNullable(the.lawOverTime().on(day).shown()).map(Version::date))
         .as("the text that a comparison shows for %s", day)
         .hasValue(version);
   }
 
   @Then("for {day}, a comparison shows no text")
   public void showsNone(LocalDate day) {
-    assertThat(
-            Optional.ofNullable(
-                LawOverTime.of(the.act(), Language.ENG, the.texts()).on(day).shown()))
+    assertThat(Optional.ofNullable(the.lawOverTime().on(day).shown()))
         .as("the text that a comparison shows for %s", day)
         .isEmpty();
   }
@@ -67,13 +61,13 @@ public class ComparedTextSteps {
   }
 
   private Prospective prospective(LocalDate day, LocalDate version) {
-    return LawOverTime.of(the.act(), Language.ENG, the.texts())
-        .changesThatDoNotApplyYet(version(version), day);
+    return the.lawOverTime().changesThatDoNotApplyYet(version(version), day);
   }
 
   /** Returns the eId of the occurrence that {@code place} names in the text of {@code version}. */
   private String eId(LocalDate version, Place place) {
-    var found = PlaceWords.location(place).in(TextOccurrences.of(tags(version).eIds()));
+    var found =
+        the.places().in(PlaceWords.location(place), TextOccurrences.of(tags(version).eIds()));
     assertThat(found).as("%s in the text of %s", place.words(), version).isPresent();
     assertThat(found.orElseThrow().eIds())
         .as("%s in the text of %s", place.words(), version)

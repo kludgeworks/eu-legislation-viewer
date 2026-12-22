@@ -11,9 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
@@ -21,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
@@ -70,6 +69,7 @@ import tools.jackson.databind.json.JsonMapper;
     properties = "server.address=127.0.0.1")
 class ApiSlashCelexComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
   private static final TextId EARLIER = new TextId(1);
@@ -122,13 +122,13 @@ class ApiSlashCelexComparisonControllerIT {
     var difference = FragmentFixtures.difference();
     var comparison = new Comparison(EARLIER, LATER, List.of(difference), List.of(), null);
     when(laws.of(any(), any(), any()))
-        .thenAnswer(asked ->
-            LawOverTime.of(asked.getArgument(0), asked.getArgument(1), asked.getArgument(2)));
+        .thenAnswer(
+            asked -> LAW.of(asked.getArgument(0), asked.getArgument(1), asked.getArgument(2)));
     when(histories.overTime(any(Act.class), any()))
         .thenAnswer(asked -> HISTORY.of(asked.getArgument(0), asked.getArgument(1)));
     when(histories.compared(any(), any(), any(), any(), any(), any()))
         .thenAnswer(asked ->
-            ComparedDays.of(
+            HISTORY.comparedDays(
                 asked.getArgument(0),
                 asked.getArgument(1),
                 asked.getArgument(2),

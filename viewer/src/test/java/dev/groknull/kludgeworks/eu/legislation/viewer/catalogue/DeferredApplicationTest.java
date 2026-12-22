@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
  * entry into force.
  */
 class DeferredApplicationTest {
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
   private static final LocalDate GDPR_IN_FULL = LocalDate.of(2018, 5, 25);
   private static final LocalDate SIS_IN_FULL = LocalDate.of(2023, 3, 7);
 
@@ -49,7 +51,7 @@ class DeferredApplicationTest {
   void anActInForceThatDoesNotApplyYetHasItsApplicationDeferredInFull() {
     var deferred =
         Optional.ofNullable(
-            LawOverTime.of(GDPR, Language.ENG, Map.of())
+            LAW.of(GDPR, Language.ENG, Map.of())
                 .on(LocalDate.of(2017, 3, 1))
                 .deferredApplication());
 
@@ -62,13 +64,11 @@ class DeferredApplicationTest {
   void anActHasNoDeferredApplicationFromTheDayItAppliesInFull() {
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(GDPR, Language.ENG, Map.of())
-                    .on(GDPR_IN_FULL)
-                    .deferredApplication()))
+                LAW.of(GDPR, Language.ENG, Map.of()).on(GDPR_IN_FULL).deferredApplication()))
         .isEmpty();
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(GDPR, Language.ENG, Map.of())
+                LAW.of(GDPR, Language.ENG, Map.of())
                     .on(GDPR_IN_FULL.minusDays(1))
                     .deferredApplication()))
         .isPresent();
@@ -78,9 +78,7 @@ class DeferredApplicationTest {
   void anActThatAppliesInPartHasAPartialDeferredApplication() {
     var deferred =
         Optional.ofNullable(
-            LawOverTime.of(SIS, Language.ENG, Map.of())
-                .on(LocalDate.of(2022, 8, 1))
-                .deferredApplication());
+            LAW.of(SIS, Language.ENG, Map.of()).on(LocalDate.of(2022, 8, 1)).deferredApplication());
 
     assertThat(deferred).isPresent();
     assertThat(deferred.orElseThrow().day()).isEqualTo(SIS_IN_FULL);
@@ -88,7 +86,7 @@ class DeferredApplicationTest {
     // On the day of its first version, no part applies yet.
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(SIS, Language.ENG, Map.of())
+                LAW.of(SIS, Language.ENG, Map.of())
                     .on(LocalDate.of(2018, 12, 27))
                     .deferredApplication()))
         .hasValueSatisfying(first -> assertThat(first.partial()).isFalse());
@@ -98,13 +96,13 @@ class DeferredApplicationTest {
   void anActThatAppliesFromItsEntryIntoForceHasNoDeferredApplication() {
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(AT_ONCE, Language.ENG, Map.of())
+                LAW.of(AT_ONCE, Language.ENG, Map.of())
                     .on(LocalDate.of(2019, 6, 11))
                     .deferredApplication()))
         .isEmpty();
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(AT_ONCE, Language.ENG, Map.of())
+                LAW.of(AT_ONCE, Language.ENG, Map.of())
                     .on(LocalDate.of(2025, 1, 1))
                     .deferredApplication()))
         .isEmpty();
@@ -114,7 +112,7 @@ class DeferredApplicationTest {
   void aDayBeforeTheFirstVersionHasNoDeferredApplication() {
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(GDPR, Language.ENG, Map.of())
+                LAW.of(GDPR, Language.ENG, Map.of())
                     .on(LocalDate.of(2016, 5, 3))
                     .deferredApplication()))
         .isEmpty();

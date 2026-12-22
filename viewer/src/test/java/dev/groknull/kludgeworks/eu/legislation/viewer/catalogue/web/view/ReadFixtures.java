@@ -4,9 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ReadComponents;
@@ -23,6 +23,7 @@ import java.util.Map;
  */
 final class ReadFixtures {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   private static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
@@ -84,7 +85,7 @@ final class ReadFixtures {
             asked,
             TODAY,
             List.of(),
-            LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(asked)));
+            LAW.of(AVSEC, Language.ENG, Map.of()).on(asked)));
   }
 
   private static Fixture card(String name, ReadingCard reading) {

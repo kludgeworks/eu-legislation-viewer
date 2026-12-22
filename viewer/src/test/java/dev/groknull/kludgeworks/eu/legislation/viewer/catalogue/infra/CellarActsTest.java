@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Anchor;
@@ -18,10 +19,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.CellarException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
@@ -47,6 +48,7 @@ import org.junit.jupiter.api.Test;
  * in {@code viewer/src/test/resources/acts}.
  */
 class CellarActsTest {
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
   private static final String CDM = "http://publications.europa.eu/ontology/cdm#";
 
   static final ActIdentifier AVSEC = new ActIdentifier("32015R1998");
@@ -375,7 +377,7 @@ class CellarActsTest {
 
   @Test
   void theTextHasAPendingAmendmentWhileItLacksAnActThatApplies() {
-    assertThat(LawOverTime.of(act(AVSEC), Language.ENG, Map.of()).divergences())
+    assertThat(LAW.of(act(AVSEC), Language.ENG, Map.of()).divergences())
         .extracting(
             Divergence::kind,
             each -> each.act().celex(),
@@ -399,33 +401,28 @@ class CellarActsTest {
   void theTextDiffersFromTheLawOnlyOnTheDaysOfADivergence() {
     var act = act(AVSEC);
 
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 5, 31)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 5, 31)).divergences())
         .isEmpty();
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 1)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 1)).divergences())
         .extracting(each -> each.act().celex())
         .containsExactly("32017R0815");
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 6)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 6)).divergences())
         .hasSize(1);
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 7)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 7)).divergences())
         .isEmpty();
     // Before 2015/1998 applies, its application is deferred: a state of the act, not a divergence.
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2016, 1, 31)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2016, 1, 31)).divergences())
         .isEmpty();
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(act, Language.ENG, Map.of())
+                LAW.of(act, Language.ENG, Map.of())
                     .on(LocalDate.of(2016, 1, 31))
                     .deferredApplication()))
         .hasValueSatisfying(
             deferred -> assertThat(deferred.day()).isEqualTo(LocalDate.of(2016, 2, 1)));
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(act, Language.ENG, Map.of())
+                LAW.of(act, Language.ENG, Map.of())
                     .on(LocalDate.of(2016, 2, 1))
                     .deferredApplication()))
         .isEmpty();
