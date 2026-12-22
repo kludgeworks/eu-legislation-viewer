@@ -59,10 +59,9 @@ public class CoverSteps {
 
   @Then("the version of {day} includes {acts}")
   public void includes(LocalDate day, List<ActIdentifier> acts) {
+    var timeline = english();
     assertThat(
-            the.act()
-                .inclusions(Language.ENG, the.texts())
-                .of(english().startingOn(day).orElseThrow()))
+            versions.inclusions(timeline, the.texts()).of(timeline.startingOn(day).orElseThrow()))
         .containsExactlyElementsOf(acts);
   }
 
@@ -101,9 +100,9 @@ public class CoverSteps {
 
   private boolean oneBetween(LocalDate from, LocalDate to, ActIdentifier act) {
     var timeline = english();
-    return the.act()
-        .inclusions(Language.ENG, the.texts())
+    return versions
         .oneBetween(
+            versions.inclusions(timeline, the.texts()),
             timeline.startingOn(from).orElseThrow(),
             timeline.startingOn(to).orElseThrow(),
             act.celex())
@@ -113,9 +112,9 @@ public class CoverSteps {
   private List<ActIdentifier> betweenActs(LocalDate from, LocalDate to) {
     var timeline = english();
     return List.copyOf(
-        the.act()
-            .inclusions(Language.ENG, the.texts())
-            .between(
-                timeline.startingOn(from).orElseThrow(), timeline.startingOn(to).orElseThrow()));
+        versions.between(
+            versions.inclusions(timeline, the.texts()),
+            timeline.startingOn(from).orElseThrow(),
+            timeline.startingOn(to).orElseThrow()));
   }
 }

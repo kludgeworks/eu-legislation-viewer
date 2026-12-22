@@ -36,11 +36,10 @@ public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> ta
 
   /**
    * Returns what the versions of {@code timeline} include, with {@code texts}, the tags of the
-   * texts that are built, by version ({@link WhatAComparisonCovers#theActsAVersionIncludes}).
+   * texts that are built, by version ({@link TheVersions#inclusions(Timeline, Map)}).
    */
   public static Inclusions of(Timeline timeline, Map<Version, TextTags> texts) {
-    return new Inclusions(
-        timeline, WhatAComparisonCovers.theActsAVersionIncludes(timeline.versions(), texts));
+    return CatalogueRuleBook.seam(TheVersions.class).inclusions(timeline, texts);
   }
 
   /**
@@ -85,18 +84,17 @@ public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> ta
 
   /**
    * Returns the acts that the versions after {@code from}, up to and including {@code to}, include,
-   * in the order of the versions ({@link WhatAComparisonCovers#theActsBetweenTwoVersions}). The
-   * acts include their corrigenda.
+   * in the order of the versions ({@link TheVersions#between}). The acts include their corrigenda.
    */
   public SequencedSet<ActIdentifier> between(Version from, Version to) {
-    return WhatAComparisonCovers.theActsBetweenTwoVersions(timeline.versions(), this, from, to);
+    return CatalogueRuleBook.seam(TheVersions.class).between(this, from, to);
   }
 
   /**
    * Returns the act {@code celex} if it is between {@code from} and {@code to}, or empty if it is
-   * not ({@link WhatAComparisonCovers#oneActBetweenTheVersions}).
+   * not ({@link TheVersions#oneBetween}).
    */
   public Optional<ActIdentifier> oneBetween(Version from, Version to, String celex) {
-    return WhatAComparisonCovers.oneActBetweenTheVersions(between(from, to), celex);
+    return CatalogueRuleBook.seam(TheVersions.class).oneBetween(this, from, to, celex);
   }
 }

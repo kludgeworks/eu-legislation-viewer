@@ -252,18 +252,4 @@ public record Act(
   public List<Version> versions(Language language) {
     return timeline(language).map(Timeline::versions).orElseGet(List::of);
   }
-
-  /**
-   * Returns the acts that the versions of this act in {@code language} include: Cellar's lists, and
-   * the acts that their texts tag first ({@link Inclusions}). {@code texts} are the tags of the
-   * texts in {@code language} that are built. A version of the act is in {@code language}: each
-   * caller has a text in it.
-   */
-  public Inclusions inclusions(Language language, Map<Version, TextTags> texts) {
-    return Inclusions.of(
-        timeline(language)
-            .orElseThrow(
-                () -> new IllegalArgumentException("No version of " + id + " is in " + language)),
-        texts);
-  }
 }

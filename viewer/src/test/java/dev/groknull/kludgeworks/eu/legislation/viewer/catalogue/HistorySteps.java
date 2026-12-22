@@ -157,7 +157,7 @@ public class HistorySteps {
   }
 
   private Inclusions included() {
-    return the.act().inclusions(Language.ENG, the.texts());
+    return versions.inclusions(the.act(), Language.ENG, the.texts());
   }
 
   private Optional<ActOverTime.AmendmentStart> textsOf(ActIdentifier act) {

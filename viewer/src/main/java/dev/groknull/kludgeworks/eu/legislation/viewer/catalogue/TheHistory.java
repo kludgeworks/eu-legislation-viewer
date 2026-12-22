@@ -352,7 +352,8 @@ public class TheHistory {
       LocalDate toDay,
       Map<Version, TextTags> texts) {
     var amending = overTime.amendingActs().stream().map(ActOverTime.Amending::act).toList();
-    var included = overTime.act().inclusions(overTime.language(), texts).between(from, to);
+    var included =
+        versions.between(versions.inclusions(overTime.act(), overTime.language(), texts), from, to);
     var text = occurrence == null ? null : texts.get(to);
     if (text == null || occurrence == null) {
       return new ComparedDays(
@@ -379,7 +380,7 @@ public class TheHistory {
     var act = overTime.act();
     var language = overTime.language();
     var text = Objects.requireNonNull(texts.get(reading));
-    var inclusions = act.inclusions(language, texts);
+    var inclusions = versions.inclusions(act, language, texts);
     var history = history(act, language, provision, text, inclusions.through(reading));
     var changes =
         history.changes().stream()
@@ -446,7 +447,7 @@ public class TheHistory {
     if (text == null) {
       return List.of();
     }
-    var included = act.inclusions(language, texts).through(reading);
+    var included = versions.inclusions(act, language, texts).through(reading);
     var provisions = new ArrayList<ProvisionId>();
     TheHistoryOfAnAct.changedOccurrences(act.places(text), language, included).keySet().stream()
         .filter(text::live)
@@ -475,7 +476,7 @@ public class TheHistory {
         language,
         provision,
         Objects.requireNonNull(texts.get(reading)),
-        act.inclusions(language, texts).through(reading));
+        versions.inclusions(act, language, texts).through(reading));
   }
 
   private ProvisionHistory history(
@@ -537,7 +538,7 @@ public class TheHistory {
       LocalDate today,
       Map<Version, TextTags> built) {
     var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
-    var included = versions.in(act, language).map(timeline -> Inclusions.of(timeline, built));
+    var included = versions.in(act, language).map(timeline -> versions.inclusions(timeline, built));
     var shown = included.flatMap(each -> firstTextOf(amending, each, each.timeline().versions()));
     var texts = shown.flatMap(pair -> twoTexts(pair, built)).orElse(null);
     var dated = dates.of(act, amending);

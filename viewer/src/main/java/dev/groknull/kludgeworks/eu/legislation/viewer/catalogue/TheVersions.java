@@ -6,7 +6,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersionsOfAnA
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersionsOfAnAct.TodayIsTheDayInBrussels;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhatAComparisonCovers.AComparisonIsOfTwoVersions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhatAComparisonCovers.OneActBetweenTheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhatAComparisonCovers.OneVersionADayInEachLanguage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhatAComparisonCovers.TheActsAVersionIncludes;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhatAComparisonCovers.TheActsBetweenTwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -14,6 +17,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SequencedSet;
 import java.util.Set;
 import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
@@ -21,8 +25,9 @@ import org.springframework.plugin.core.PluginRegistry;
 
 /**
  * Asks the rules of the versions of an act: its original text, the version of a day, the versions
- * in a language, the two versions of a comparison and today. It finds the facts that the rules read
- * and gives each answer to the facts of the next rule. It decides nothing about the law.
+ * in a language, the two versions of a comparison, the acts that each version includes, the acts
+ * between two versions and today. It finds the facts that the rules read and gives each answer to
+ * the facts of the next rule. It decides nothing about the law.
  */
 @Service
 public class TheVersions {
@@ -32,6 +37,9 @@ public class TheVersions {
   private final OneVersionADayInEachLanguage oneADay;
   private final NoOtherLanguageReplacesIt inALanguage;
   private final AComparisonIsOfTwoVersions twoVersions;
+  private final TheActsAVersionIncludes includes;
+  private final TheActsBetweenTwoVersions between;
+  private final OneActBetweenTheVersions oneBetween;
   private final TodayIsTheDayInBrussels today;
 
   TheVersions(
@@ -40,12 +48,18 @@ public class TheVersions {
       OneVersionADayInEachLanguage oneADay,
       NoOtherLanguageReplacesIt inALanguage,
       AComparisonIsOfTwoVersions twoVersions,
+      TheActsAVersionIncludes includes,
+      TheActsBetweenTwoVersions between,
+      OneActBetweenTheVersions oneBetween,
       TodayIsTheDayInBrussels today) {
     this.original = PluginRegistry.of(original);
     this.ofADay = ofADay;
     this.oneADay = oneADay;
     this.inALanguage = inALanguage;
     this.twoVersions = twoVersions;
+    this.includes = includes;
+    this.between = between;
+    this.oneBetween = oneBetween;
     this.today = today;
   }
 
@@ -161,6 +175,49 @@ public class TheVersions {
             to,
             timeline.startingOn(from).orElse(null),
             timeline.startingOn(to).orElse(null)));
+  }
+
+  /**
+   * Returns what the versions of {@code timeline} include, with {@code texts}, the tags of the
+   * texts that are built, by version.
+   */
+  public Inclusions inclusions(Timeline timeline, Map<Version, TextTags> texts) {
+    return new Inclusions(
+        timeline, includes.answer(new TheActsAVersionIncludes.Facts(timeline.versions(), texts)));
+  }
+
+  /**
+   * Returns what the versions of {@code act} in {@code language} include: Cellar's lists, and the
+   * acts that their texts tag first. {@code texts} are the tags of the texts in {@code language}
+   * that are built.
+   *
+   * @throws IllegalArgumentException if no version of the act is in {@code language}
+   */
+  public Inclusions inclusions(Act act, Language language, Map<Version, TextTags> texts) {
+    return inclusions(
+        in(act, language)
+            .orElseThrow(() ->
+                new IllegalArgumentException("No version of " + act.id() + " is in " + language)),
+        texts);
+  }
+
+  /**
+   * Returns the acts that the versions after {@code from}, up to and including {@code to}, include,
+   * in the order of the versions. The acts include their corrigenda.
+   */
+  public SequencedSet<ActIdentifier> between(Inclusions included, Version from, Version to) {
+    return between.answer(
+        new TheActsBetweenTwoVersions.Facts(included.timeline().versions(), included, from, to));
+  }
+
+  /**
+   * Returns the act {@code celex} if it is between {@code from} and {@code to}, or empty if it is
+   * not.
+   */
+  public Optional<ActIdentifier> oneBetween(
+      Inclusions included, Version from, Version to, String celex) {
+    return oneBetween.answer(
+        new OneActBetweenTheVersions.Facts(between(included, from, to), celex));
   }
 
   /** Returns today, from the instant {@code now} of the clock. */

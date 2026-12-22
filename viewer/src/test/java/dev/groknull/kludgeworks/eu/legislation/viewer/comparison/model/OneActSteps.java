@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
@@ -42,6 +43,7 @@ public class OneActSteps {
   private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
 
   private final Comparing comparing;
+  private final TheVersions versions;
 
   private @Nullable Act history;
   private boolean samples;
@@ -78,7 +80,7 @@ public class OneActSteps {
             .collect(
                 Collectors.toMap(
                     Function.identity(), version -> Comparing.tags(Comparing.text(version))));
-    return act.inclusions(Language.ENG, tags);
+    return versions.inclusions(timeline, tags);
   }
 
   private Optional<AmendmentTexts> historyOf(ActIdentifier selected) {
@@ -104,8 +106,9 @@ public class OneActSteps {
   private List<Attributed> unnamed = List.of();
   private List<Difference> changes = List.of();
 
-  public OneActSteps(Comparing comparing) {
+  public OneActSteps(Comparing comparing, TheVersions versions) {
     this.comparing = comparing;
+    this.versions = versions;
   }
 
   @When("the reader asks which acts made the differences that the data names no act for")

@@ -3,9 +3,11 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -22,6 +24,7 @@ import org.junit.jupiter.api.Test;
  * of the act is not built. The later text, the last text, is built.
  */
 class EndsTest {
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
 
   @Test
   void aFailedTextAfterTheFirstTextOfTheActFailsTheComparison() {
@@ -41,7 +44,10 @@ class EndsTest {
     for (var i = 0; i < all.size(); i++) {
       texts.put(all.get(i), i == 3 ? fourth : new Text.Ready(new TextId(i)));
     }
-    var only = act.inclusions(Language.ENG, Map.of()).between(all.get(1), all.get(2)).getFirst();
+    var only =
+        VERSIONS
+            .between(VERSIONS.inclusions(act, Language.ENG, Map.of()), all.get(1), all.get(2))
+            .getFirst();
     var started = Instant.parse("2026-12-15T08:00:00Z");
     return Ends.of(
             act,

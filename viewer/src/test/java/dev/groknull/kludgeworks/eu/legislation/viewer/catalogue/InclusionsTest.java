@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
  * version of 11 June 2019.
  */
 class InclusionsTest {
+  static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   static final ActIdentifier VIS = new ActIdentifier("32008R0767");
   static final ActIdentifier EES = new ActIdentifier("32017R2226");
   static final ActIdentifier CORRIGENDUM = new ActIdentifier("32008R0767R(05)");
@@ -32,7 +34,7 @@ class InclusionsTest {
   @Test
   void aVersionIncludesTheActsThatCellarListsAndThoseItsTextTagsFirst() {
     var included =
-        Inclusions.of(
+        VERSIONS.inclusions(
             TIMELINE,
             Map.of(
                 OCTOBER_2013, tags(),
@@ -48,10 +50,10 @@ class InclusionsTest {
 
   @Test
   void aTextThatIsNotBuiltLeavesOnlyCellarsList() {
-    var included = Inclusions.of(TIMELINE, Map.of(OCTOBER_2013, tags()));
+    var included = VERSIONS.inclusions(TIMELINE, Map.of(OCTOBER_2013, tags()));
 
     assertThat(included.of(DECEMBER_2017)).containsExactly(CORRIGENDUM);
-    assertThat(Inclusions.listed(TIMELINE).between(OCTOBER_2013, AUGUST_2021))
+    assertThat(VERSIONS.between(Inclusions.listed(TIMELINE), OCTOBER_2013, AUGUST_2021))
         .containsExactly(CORRIGENDUM, EES, LATER);
   }
 
@@ -62,7 +64,7 @@ class InclusionsTest {
         new Timeline(List.of(version("2013-10-18", EES), version("2017-12-29", CORRIGENDUM)));
     var later = timeline.versions().getLast();
 
-    var included = Inclusions.of(timeline, Map.of(later, tags(EES)));
+    var included = VERSIONS.inclusions(timeline, Map.of(later, tags(EES)));
 
     assertThat(included.of(later)).containsExactly(CORRIGENDUM);
   }

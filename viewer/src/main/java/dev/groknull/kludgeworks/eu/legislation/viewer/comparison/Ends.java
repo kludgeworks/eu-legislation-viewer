@@ -82,7 +82,11 @@ public record Ends(
       return Optional.empty();
     }
     var versions =
-        new Versions(language, timeline.orElseThrow(), preparation, act.inclusions(language, tags));
+        new Versions(
+            language,
+            timeline.orElseThrow(),
+            preparation,
+            Inclusions.of(timeline.orElseThrow(), tags));
     var earlier = two.orElseThrow().from();
     var later = two.orElseThrow().to();
     if (only == null) {

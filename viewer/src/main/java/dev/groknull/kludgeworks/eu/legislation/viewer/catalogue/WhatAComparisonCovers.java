@@ -19,8 +19,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "What a comparison covers": its rules, in the order of the feature. A rule reads
- * facts and gives one new fact. It does not call another rule: {@link TheVersions} and {@link
- * Inclusions} apply the rules.
+ * facts and gives one new fact. It does not call another rule: {@link TheVersions} applies the
+ * rules.
  */
 public final class WhatAComparisonCovers {
 
@@ -91,71 +91,100 @@ public final class WhatAComparisonCovers {
    * first: no earlier version includes them, by Cellar's list or by the tags of an earlier text
    * that the viewer builds. If the viewer does not build a text, only Cellar's list counts for it.
    * The text tags an act at an occurrence, at a deleted occurrence that it keeps, at its title, or
-   * elsewhere in the text ({@link TextTags#named}).
+   * elsewhere in the text ({@link TextTags#named}). The answer is the acts that the text of each
+   * version tags first, by version. Cellar lists none of them for that version.
    *
    * <p>For example, the version of 767/2008 of 29 December 2017 tags 17 occurrences with 2017/2226,
    * but Cellar lists 2017/2226 only from the version of 11 June 2019.
-   *
-   * @param versions the versions, in order
-   * @param texts the tags of the texts that are built, by version
-   * @return the acts that the text of each version tags first, by version. Cellar lists none of
-   *     them for that version.
    */
   @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-a-version-includes")
-  public static Map<Version, List<ActIdentifier>> theActsAVersionIncludes(
-      List<Version> versions, Map<Version, TextTags> texts) {
-    var included = new HashSet<ActIdentifier>();
-    var tagged = new HashMap<Version, List<ActIdentifier>>();
-    for (var version : versions) {
-      included.addAll(version.integrates());
-      var text = texts.get(version);
-      if (text == null) {
-        continue;
+  static final class TheActsAVersionIncludes
+      implements Rule<TheActsAVersionIncludes.Facts, Map<Version, List<ActIdentifier>>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param versions the versions, in order
+     * @param texts the tags of the texts that are built, by version
+     */
+    record Facts(List<Version> versions, Map<Version, TextTags> texts) {}
+
+    @Override
+    public Map<Version, List<ActIdentifier>> answer(TheActsAVersionIncludes.Facts facts) {
+      var included = new HashSet<ActIdentifier>();
+      var tagged = new HashMap<Version, List<ActIdentifier>>();
+      for (var version : facts.versions()) {
+        included.addAll(version.integrates());
+        var text = facts.texts().get(version);
+        if (text == null) {
+          continue;
+        }
+        var first =
+            text.named().stream()
+                .filter(each -> !included.contains(each))
+                .sorted(Comparator.comparing(ActIdentifier::celex))
+                .toList();
+        if (!first.isEmpty()) {
+          tagged.put(version, first);
+          included.addAll(first);
+        }
       }
-      var first =
-          text.named().stream()
-              .filter(each -> !included.contains(each))
-              .sorted(Comparator.comparing(ActIdentifier::celex))
-              .toList();
-      if (!first.isEmpty()) {
-        tagged.put(version, first);
-        included.addAll(first);
-      }
+      return tagged;
     }
-    return tagged;
   }
 
   /**
    * The acts between two versions are the acts that the versions after From include, up to and with
    * To, in the order of the versions. Corrigenda are among them.
-   *
-   * @param versions the versions, in order
-   * @param included what each version includes
-   * @param from the earlier version
-   * @param to the later version
    */
   @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-between-two-versions")
-  public static SequencedSet<ActIdentifier> theActsBetweenTwoVersions(
-      List<Version> versions, Inclusions included, Version from, Version to) {
-    var between = new LinkedHashSet<ActIdentifier>();
-    for (var version : versions) {
-      if (version.date().isAfter(from.date()) && !version.date().isAfter(to.date())) {
-        between.addAll(included.of(version));
+  static final class TheActsBetweenTwoVersions
+      implements Rule<TheActsBetweenTwoVersions.Facts, SequencedSet<ActIdentifier>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param versions the versions, in order
+     * @param included what each version includes
+     * @param from the earlier version
+     * @param to the later version
+     */
+    record Facts(List<Version> versions, Inclusions included, Version from, Version to) {}
+
+    @Override
+    public SequencedSet<ActIdentifier> answer(TheActsBetweenTwoVersions.Facts facts) {
+      var between = new LinkedHashSet<ActIdentifier>();
+      for (var version : facts.versions()) {
+        if (version.date().isAfter(facts.from().date())
+            && !version.date().isAfter(facts.to().date())) {
+          between.addAll(facts.included().of(version));
+        }
       }
+      return between;
     }
-    return between;
   }
 
   /**
-   * A comparison can show the changes of one act only if that act is between its two versions.
-   *
-   * @param between the acts between the two versions
-   * @param celex the CELEX number of the act
-   * @return the act, or empty if it is not between the versions
+   * A comparison can show the changes of one act only if that act is between its two versions. The
+   * answer is the act, or empty if it is not between the versions.
    */
   @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "one-act-between-the-versions")
-  public static Optional<ActIdentifier> oneActBetweenTheVersions(
-      SequencedSet<ActIdentifier> between, String celex) {
-    return between.stream().filter(each -> each.celex().equals(celex)).findFirst();
+  static final class OneActBetweenTheVersions
+      implements Rule<OneActBetweenTheVersions.Facts, Optional<ActIdentifier>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param between the acts between the two versions
+     * @param celex the CELEX number of the act
+     */
+    record Facts(SequencedSet<ActIdentifier> between, String celex) {}
+
+    @Override
+    public Optional<ActIdentifier> answer(OneActBetweenTheVersions.Facts facts) {
+      return facts.between().stream()
+          .filter(each -> each.celex().equals(facts.celex()))
+          .findFirst();
+    }
   }
 }
