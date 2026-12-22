@@ -323,7 +323,7 @@ public final class TheHistoryOfAnAct {
    * text keeps is not at the live provision with the same eId ({@link Location.Found#live}).
    *
    * @param included the acts that the text includes
-   * @param places the place of each change in the text ({@link Act#places})
+   * @param places the place of each change in the text ({@link PlacesOfAText#places})
    */
   public static Map<String, List<Amendment>> changedOccurrences(
       List<PlacedChange> places, Language language, Set<ActIdentifier> included) {

@@ -31,7 +31,7 @@ public interface TheHistoryOfAProvision
    * @param language the language of the text
    * @param provision the provision of the text
    * @param text the tags of the text
-   * @param places the place of each change in the text ({@link Act#places})
+   * @param places the place of each change in the text ({@link PlacesOfAText#places})
    * @param amendments Cellar's amendments of the act
    * @param included the acts that the text includes
    * @param order the order of the amending acts, the oldest first
@@ -83,11 +83,11 @@ public interface TheHistoryOfAProvision
 
   /**
    * The history of a deleted provision that the text keeps is its own history: the changes whose
-   * place is the deleted provision ({@link Act#places}). Where the text has no live provision at
-   * its number, each change at that number is a change of the deleted provision. For example, the
-   * text of 2015/1998 of 22 March 2026 has only the deleted point 6.8.1.7, which 2026/449 deleted,
-   * and its history also has the changes of 2021/255 and 2020/910 at that point. The history names
-   * only acts that the text includes. The newest act is first.
+   * place is the deleted provision ({@link PlacesOfAText#places}). Where the text has no live
+   * provision at its number, each change at that number is a change of the deleted provision. For
+   * example, the text of 2015/1998 of 22 March 2026 has only the deleted point 6.8.1.7, which
+   * 2026/449 deleted, and its history also has the changes of 2021/255 and 2020/910 at that point.
+   * The history names only acts that the text includes. The newest act is first.
    *
    * <p>The text tags the deleted provision with the act that deleted it. Where Cellar has no change
    * of that act at the deleted provision, the act deleted it, as its tag says. The day of the
@@ -156,10 +156,10 @@ public interface TheHistoryOfAProvision
   /**
    * The acts that changed one provision of the text: the acts with a change at it, at a part of it
    * that the text does not number, or at an occurrence that holds it, and the acts that the text
-   * tags it with. The place of a change is its place by the rules of places ({@link Act#places}): a
-   * change whose place is a deleted provision that the text keeps is not a change of a live
-   * provision with the same number. The history names only acts that the text includes. Each act
-   * counts once. The newest act is first.
+   * tags it with. The place of a change is its place by the rules of places ({@link
+   * PlacesOfAText#places}): a change whose place is a deleted provision that the text keeps is not
+   * a change of a live provision with the same number. The history names only acts that the text
+   * includes. Each act counts once. The newest act is first.
    */
   @Order(30)
   @Kludgement(name = "the-history-of-a-provision")

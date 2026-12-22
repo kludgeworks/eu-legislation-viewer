@@ -3,11 +3,14 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -38,6 +41,8 @@ import org.jspecify.annotations.Nullable;
  * February 2021.
  */
 public class Comparing {
+  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
+
   private final Citations citations;
   private @Nullable Act act;
   private @Nullable Version from;
@@ -119,8 +124,8 @@ public class Comparing {
   /** Returns the eId of the one occurrence of {@code text} that is {@code place}. */
   static String eId(Place place, Occurrences text) {
     var found =
-        PlaceWords.location(place)
-            .in(List.copyOf(text.byEId().keySet()))
+        PLACES
+            .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(text.byEId().keySet())))
             .orElseThrow(() -> new AssertionError("The text has no " + place.words()));
     assertThat(found.eIds()).as(place.words()).hasSize(1);
     assertThat(found.within()).as(place.words()).isFalse();

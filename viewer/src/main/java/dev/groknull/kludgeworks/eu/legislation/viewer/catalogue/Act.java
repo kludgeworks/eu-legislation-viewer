@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -160,31 +159,6 @@ public record Act(
       Version from, Version to, TextTags earlier, TextTags later, Language language) {
     return CatalogueRuleBook.seam(TheHistory.class)
         .amended(this, from, to, earlier, later, language);
-  }
-
-  /** Returns the place of {@code change} in a text ({@link PlacesOfAText#place}). */
-  public static Optional<Location.Found> place(
-      Amendment change, TextOccurrences occurrences, TextTags text) {
-    return CatalogueRuleBook.seam(PlacesOfAText.class).place(change, occurrences, text);
-  }
-
-  /**
-   * Returns the place in {@code text} of each of Cellar's amendments of this act ({@link
-   * PlacesOfAText#place}). An amendment whose place the text does not have is left out.
-   *
-   * @param text the tags of the text
-   * @return the places, in the order of the amendments
-   */
-  public List<PlacedChange> places(TextTags text) {
-    var occurrences = TextOccurrences.of(text.eIds());
-    var where = CatalogueRuleBook.seam(PlacesOfAText.class);
-    var places = new ArrayList<PlacedChange>();
-    for (var amendment : amendments) {
-      where
-          .place(amendment, occurrences, text)
-          .ifPresent(found -> places.add(new PlacedChange(amendment, found)));
-    }
-    return List.copyOf(places);
   }
 
   /**

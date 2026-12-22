@@ -465,7 +465,9 @@ public class TheHistory {
     }
     var included = versions.inclusions(act, language, texts).through(reading);
     var provisions = new ArrayList<ProvisionId>();
-    TheHistoryOfAnAct.changedOccurrences(act.places(text), language, included).keySet().stream()
+    TheHistoryOfAnAct.changedOccurrences(places.places(act, text), language, included)
+        .keySet()
+        .stream()
         .filter(text::live)
         .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
     var title = new ProvisionId.Title();
@@ -507,7 +509,7 @@ public class TheHistory {
             language,
             provision,
             text,
-            () -> act.places(text),
+            () -> places.places(act, text),
             act.amendments(),
             included,
             order(act));

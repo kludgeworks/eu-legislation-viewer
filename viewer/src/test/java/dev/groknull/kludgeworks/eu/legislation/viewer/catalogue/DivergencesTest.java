@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
  */
 class DivergencesTest {
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
   private static final TheTextAComparisonShows.TheTextForADay TEXT_FOR_A_DAY =
       RuleBooks.catalogue(TheTextAComparisonShows.TheTextForADay.class);
   private static final ActIdentifier BASE = new ActIdentifier("32015R1998");
@@ -128,9 +129,9 @@ class DivergencesTest {
 
     var pending = divergences().getFirst();
 
-    assertThat(pending.in(OCCURRENCES))
+    assertThat(PLACES.occurrences(pending, OCCURRENCES))
         .containsExactly(new Divergence.Occurrence(POINT, false, pending.places()));
-    assertThat(pending.in(List.of("anx", "anx/pnt_1", "anx/pnt_1.2")))
+    assertThat(PLACES.occurrences(pending, List.of("anx", "anx/pnt_1", "anx/pnt_1.2")))
         .containsExactly(new Divergence.Occurrence("anx/pnt_1", true, pending.places()));
   }
 

@@ -4,17 +4,21 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.FirstPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Reading;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Readings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
@@ -25,6 +29,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,6 +54,7 @@ public class ReadService implements Readings {
   private final Content content;
   private final Today today;
   private final TheVersions versions;
+  private final PlacesOfAText places;
 
   public ReadService(
       Lookups lookups,
@@ -57,7 +63,8 @@ public class ReadService implements Readings {
       Histories histories,
       Content content,
       Today today,
-      TheVersions versions) {
+      TheVersions versions,
+      PlacesOfAText places) {
     this.lookups = lookups;
     this.texts = texts;
     this.laws = laws;
@@ -65,6 +72,7 @@ public class ReadService implements Readings {
     this.content = content;
     this.today = today;
     this.versions = versions;
+    this.places = places;
   }
 
   @Override
@@ -89,19 +97,37 @@ public class ReadService implements Readings {
       return Optional.of(new Reading.Preparing(overTime, version, preparation, today.now()));
     }
     var tags = texts.tags(preparation);
+    var law = laws.of(act, language, tags).on(day);
+    var text = tags.get(version);
     return Optional.of(
         new Reading.Prepared(
             overTime,
             version,
             preparation,
-            laws.of(act, language, tags).on(day),
+            law,
             named(act, version, language, preparation),
-            tags.get(version),
+            text,
+            touched(law, text),
             preparation.texts().get(version) instanceof Text.Ready ready
                 ? content.outline(ready.text()).orElseGet(Outline::empty)
                 : null,
             histories.provisionsWithAHistory(overTime, version, tags),
             today.today()));
+  }
+
+  /**
+   * Returns the occurrences of {@code text} that each divergence of {@code law} touches ({@link
+   * PlacesOfAText#occurrences}). Empty if the text is not built.
+   */
+  private Map<Divergence, List<Divergence.Occurrence>> touched(
+      LawOnADay law, @Nullable TextTags text) {
+    var touched = new LinkedHashMap<Divergence, List<Divergence.Occurrence>>();
+    if (text != null) {
+      law.divergences()
+          .forEach(
+              divergence -> touched.put(divergence, places.occurrences(divergence, text.eIds())));
+    }
+    return touched;
   }
 
   @Override

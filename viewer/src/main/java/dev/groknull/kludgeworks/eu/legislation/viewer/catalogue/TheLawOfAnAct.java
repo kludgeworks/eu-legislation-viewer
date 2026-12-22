@@ -147,7 +147,7 @@ public class TheLawOfAnAct {
   /**
    * Returns the occurrences of the text of {@code version} that have a change that does not apply
    * on {@code day} yet: each with the act of a prospective amendment of the day that changes it
-   * ({@link Divergence#in}). Empty if the text of {@code version} is not built.
+   * ({@link PlacesOfAText#occurrences}). Empty if the text of {@code version} is not built.
    */
   public Prospective changesThatDoNotApplyYet(LawOverTime law, Version version, LocalDate day) {
     var byOccurrence = new LinkedHashMap<String, ActIdentifier>();
@@ -155,8 +155,8 @@ public class TheLawOfAnAct {
     if (text != null) {
       for (var divergence : on(law, day).divergences()) {
         if (divergence.kind() == Divergence.Kind.PROSPECTIVE) {
-          divergence
-              .in(text.eIds())
+          places
+              .occurrences(divergence, text.eIds())
               .forEach(occurrence -> byOccurrence.putIfAbsent(occurrence.eId(), divergence.act()));
         }
       }

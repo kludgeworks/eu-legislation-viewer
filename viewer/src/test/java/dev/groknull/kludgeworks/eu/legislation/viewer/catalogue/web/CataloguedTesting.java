@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
@@ -36,6 +37,15 @@ public class CataloguedTesting {
   @Bean
   DatesOfAnAct datesOfAnAct() {
     return RuleBooks.catalogue(DatesOfAnAct.class);
+  }
+
+  /**
+   * The places of the changes in a text, from the rule book of the catalogue: the test slice has no
+   * rules.
+   */
+  @Bean
+  PlacesOfAText placesOfAText() {
+    return RuleBooks.catalogue(PlacesOfAText.class);
   }
 
   /** The history of an act, from the rule book of the catalogue: the test slice has no rules. */

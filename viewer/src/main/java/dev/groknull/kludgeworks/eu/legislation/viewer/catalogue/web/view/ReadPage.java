@@ -232,7 +232,8 @@ public sealed interface ReadPage {
               "text-" + built.text(),
               Objects.requireNonNull(ready.outline()),
               TagsView.of(overTime, version, versions, plain),
-              DivergenceNotesView.of(act, ready.law(), ready.text(), language, ready.today(), cite),
+              DivergenceNotesView.of(
+                  act, ready.law(), ready.text(), ready.touched(), language, ready.today(), cite),
               self + "/provision",
               ready.provisions().stream().map(ProvisionId::path).toList(),
               self,
