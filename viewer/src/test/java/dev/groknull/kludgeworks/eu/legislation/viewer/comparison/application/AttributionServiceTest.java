@@ -13,6 +13,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -63,7 +64,12 @@ class AttributionServiceTest {
   /** The service, with no outline of a text, and no tags. */
   private final AttributionService service =
       new AttributionService(
-          comparisons, mock(), mock(), mock(), RuleBooks.catalogue(TheHistory.class));
+          comparisons,
+          mock(),
+          mock(),
+          mock(),
+          RuleBooks.catalogue(TheHistory.class),
+          RuleBooks.catalogue(TheVersions.class));
 
   @Test
   void namesTheActsOfEachDifferenceAndTheTextWhereAnUnnamedChangeFirstAppears() {

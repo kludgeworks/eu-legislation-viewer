@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
@@ -31,6 +30,9 @@ import org.jspecify.annotations.Nullable;
  * @param corrigenda the corrigenda of the act that correct the text in the language
  * @param daysOfChange the days on which an amending act changes the act, each with its amending
  *     acts
+ * @param applying when each act applies, as its dates tell: the act itself, and each act that
+ *     amends it or that one of its versions integrates. An act that Cellar has no dates of is left
+ *     out.
  */
 public record ActOverTime(
     Act act,
@@ -39,13 +41,15 @@ public record ActOverTime(
     Map<ActIdentifier, History.Reference> references,
     List<Amending> amendingActs,
     List<History.Corrigendum> corrigenda,
-    SortedMap<LocalDate, List<ActIdentifier>> daysOfChange) {
+    SortedMap<LocalDate, List<ActIdentifier>> daysOfChange,
+    Map<ActIdentifier, Applying> applying) {
 
   public ActOverTime {
     references = Collections.unmodifiableMap(new LinkedHashMap<>(references));
     amendingActs = List.copyOf(amendingActs);
     corrigenda = List.copyOf(corrigenda);
     daysOfChange = Collections.unmodifiableSortedMap(new TreeMap<>(daysOfChange));
+    applying = Map.copyOf(applying);
   }
 
   /**
@@ -53,7 +57,7 @@ public record ActOverTime(
    * an act that one of its versions integrates. Empty if Cellar has no dates of it.
    */
   public Optional<Applying> applying(ActIdentifier each) {
-    return DatedAct.of(act, each).applying(Set.of());
+    return Optional.ofNullable(applying.get(each));
   }
 
   /**
@@ -81,27 +85,8 @@ public record ActOverTime(
     }
   }
 
-  /**
-   * Returns the changes of {@code amending} in {@code language} ({@link TheHistory#changesOf}).
-   *
-   * @param latest the tags of the latest text that is built. Null if no text is built.
-   */
-  public static List<Amendment> changesOf(
-      Act act, ActIdentifier amending, Language language, @Nullable TextTags latest) {
-    return CatalogueRuleBook.seam(TheHistory.class).changesOf(act, amending, language, latest);
-  }
-
   /** The first text that includes an amending act, and its earlier text: the text before it. */
   public record AmendmentStart(@Nullable Version earlier, Version first) {}
-
-  /**
-   * Returns the first text that includes {@code selected}, and its earlier text ({@link
-   * TheHistory#firstTextOf}).
-   */
-  public static Optional<AmendmentStart> firstTextOf(
-      ActIdentifier selected, Inclusions included, List<Version> versions) {
-    return CatalogueRuleBook.seam(TheHistory.class).firstTextOf(selected, included, versions);
-  }
 
   /**
    * Returns the history of the act on {@code day}. It applies no rule: it only reads.

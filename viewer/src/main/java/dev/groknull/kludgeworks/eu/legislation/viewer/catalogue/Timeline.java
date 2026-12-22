@@ -101,19 +101,6 @@ public final class Timeline {
   }
 
   /**
-   * Returns the version that starts on {@code date} in {@code language} ({@link
-   * TheVersions#startingOn}).
-   */
-  public Optional<Version> startingOn(LocalDate date, Language language) {
-    return CatalogueRuleBook.seam(TheVersions.class).startingOn(this, date, language);
-  }
-
-  /** Returns the versions in {@code language} ({@link TheVersions#in(Timeline, Language)}). */
-  public Optional<Timeline> in(Language language) {
-    return CatalogueRuleBook.seam(TheVersions.class).in(this, language);
-  }
-
-  /**
    * Returns whether {@code date} is before the first version: no version applies on it. For
    * example, a day before the act entered into force.
    */
@@ -203,14 +190,6 @@ public final class Timeline {
   public LocalDate endFromTheFirst(LocalDate to) {
     var first = first();
     return startsAfter(to) ? successor(first).map(Version::date).orElseGet(first::date) : to;
-  }
-
-  /**
-   * Returns the two versions of a comparison at its canonical address ({@link
-   * TheVersions#versionsStartingOn}).
-   */
-  public Optional<TwoVersions> versionsStartingOn(LocalDate from, LocalDate to) {
-    return CatalogueRuleBook.seam(TheVersions.class).versionsStartingOn(this, from, to);
   }
 
   /**

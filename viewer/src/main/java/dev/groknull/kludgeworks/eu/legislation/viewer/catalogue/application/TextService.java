@@ -330,7 +330,7 @@ class TextService implements Texts {
       LOG.info("{} in {} is ready", built.celex(), built.language().code());
       changed(act.orElseThrow(), built.celex(), built.language(), Entry.Kind.BUILT, null, null);
     }
-    var timeline = act.orElseThrow().timeline().in(built.language());
+    var timeline = theVersions.in(act.orElseThrow(), built.language());
     if (timeline.isEmpty()) {
       return;
     }

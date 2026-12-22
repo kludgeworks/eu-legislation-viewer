@@ -24,6 +24,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -89,6 +90,7 @@ import tools.jackson.databind.json.JsonMapper;
 })
 class ApiComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   /** The history of an act, from the rule book of the catalogue: the test slice has no rules. */
@@ -102,6 +104,11 @@ class ApiComparisonControllerIT {
     @Bean
     TheLawOfAnAct theLawOfAnAct() {
       return LAW;
+    }
+
+    @Bean
+    TheVersions theVersions() {
+      return VERSIONS;
     }
 
     @Bean
@@ -191,7 +198,14 @@ class ApiComparisonControllerIT {
                       versions.language()),
                   List.of(
                       Attributed.of(
-                          act, versions.included(), from, to, difference, List.of(), List.of()))));
+                          act,
+                          versions.included(),
+                          from,
+                          to,
+                          difference,
+                          List.of(),
+                          List.of(),
+                          VERSIONS))));
         });
   }
 
@@ -468,7 +482,14 @@ class ApiComparisonControllerIT {
                       both.differences().stream()
                           .map(each ->
                               Attributed.of(
-                                  act, versions.included(), from, to, each, List.of(), List.of()))
+                                  act,
+                                  versions.included(),
+                                  from,
+                                  to,
+                                  each,
+                                  List.of(),
+                                  List.of(),
+                                  VERSIONS))
                           .toList()));
             })
         .when(attributions)
@@ -593,7 +614,8 @@ class ApiComparisonControllerIT {
                               to,
                               tableDiff,
                               List.of(),
-                              List.of()))));
+                              List.of(),
+                              VERSIONS))));
             })
         .when(attributions)
         .of(any(), any(), any(), any(), any());

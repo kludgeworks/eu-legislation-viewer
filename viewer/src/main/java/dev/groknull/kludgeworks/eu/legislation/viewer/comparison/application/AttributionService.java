@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -39,14 +40,21 @@ class AttributionService implements Attributions {
   private final Texts texts;
   private final Laws laws;
   private final TheHistory history;
+  private final TheVersions theVersions;
 
   AttributionService(
-      Comparisons comparisons, Content content, Texts texts, Laws laws, TheHistory history) {
+      Comparisons comparisons,
+      Content content,
+      Texts texts,
+      Laws laws,
+      TheHistory history,
+      TheVersions theVersions) {
     this.comparisons = comparisons;
     this.content = content;
     this.texts = texts;
     this.laws = laws;
     this.history = history;
+    this.theVersions = theVersions;
   }
 
   @Override
@@ -86,7 +94,8 @@ class AttributionService implements Attributions {
               difference,
               Attribution.amendmentsOf(amended, difference, laterTags, included, from, to),
               Attribution.removalsOf(amended, difference),
-              tableSteps));
+              tableSteps,
+              theVersions));
     }
     var unattributed =
         found.stream()

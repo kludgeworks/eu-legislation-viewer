@@ -150,30 +150,4 @@ public record Act(
     }
     return between;
   }
-
-  /**
-   * Returns Cellar's amendments of this act's provisions that count for two texts, placed at the
-   * occurrences of the texts ({@link TheHistory#amended}).
-   */
-  public Amended amended(
-      Version from, Version to, TextTags earlier, TextTags later, Language language) {
-    return CatalogueRuleBook.seam(TheHistory.class)
-        .amended(this, from, to, earlier, later, language);
-  }
-
-  /**
-   * Returns the timeline in {@code language}. In any one language, there is at most one version a
-   * day. Returns empty if no version has that language.
-   */
-  public Optional<Timeline> timeline(Language language) {
-    return timeline.in(language);
-  }
-
-  /**
-   * Returns the versions in {@code language}, the oldest first ({@link #timeline(Language)}).
-   * Returns none if no version has that language.
-   */
-  public List<Version> versions(Language language) {
-    return timeline(language).map(Timeline::versions).orElseGet(List::of);
-  }
 }

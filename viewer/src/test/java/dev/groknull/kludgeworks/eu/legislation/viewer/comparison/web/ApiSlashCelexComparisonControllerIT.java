@@ -21,6 +21,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
@@ -70,6 +71,7 @@ import tools.jackson.databind.json.JsonMapper;
     properties = "server.address=127.0.0.1")
 class ApiSlashCelexComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
@@ -106,6 +108,11 @@ class ApiSlashCelexComparisonControllerIT {
     @Bean
     TheLawOfAnAct theLawOfAnAct() {
       return LAW;
+    }
+
+    @Bean
+    TheVersions theVersions() {
+      return VERSIONS;
     }
 
     @Bean
@@ -181,7 +188,14 @@ class ApiSlashCelexComparisonControllerIT {
                       shown.language()),
                   List.of(
                       Attributed.of(
-                          act, shown.included(), from, to, difference, List.of(), List.of()))));
+                          act,
+                          shown.included(),
+                          from,
+                          to,
+                          difference,
+                          List.of(),
+                          List.of(),
+                          VERSIONS))));
         });
   }
 

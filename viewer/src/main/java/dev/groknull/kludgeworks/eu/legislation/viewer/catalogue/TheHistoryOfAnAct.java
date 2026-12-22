@@ -45,8 +45,8 @@ public final class TheHistoryOfAnAct {
      * The facts that the rule reads.
      *
      * @param act the act itself
-     * @param inTheLanguage the versions of the act in the language ({@link Act#versions}). Empty if
-     *     no version is in the language.
+     * @param inTheLanguage the versions of the act in the language ({@link TheVersions#versions}).
+     *     Empty if no version is in the language.
      * @param versions all the versions of the act
      * @param amendments Cellar's amendments of the act, with the languages of each
      * @param language the language of the text
@@ -141,13 +141,14 @@ public final class TheHistoryOfAnAct {
     }
   }
 
-  /** Returns the tags of the latest text of {@code act} that is built, or empty if none is. */
+  /**
+   * Returns the tags of the latest text that is built, or empty if none is.
+   *
+   * @param versions the versions of the act in one language, the oldest first
+   */
   public static Optional<TextTags> latestBuiltText(
-      Act act, Language language, Map<Version, TextTags> built) {
-    return act.versions(language).reversed().stream()
-        .map(built::get)
-        .filter(Objects::nonNull)
-        .findFirst();
+      List<Version> versions, Map<Version, TextTags> built) {
+    return versions.reversed().stream().map(built::get).filter(Objects::nonNull).findFirst();
   }
 
   /**
@@ -242,16 +243,6 @@ public final class TheHistoryOfAnAct {
       var found = facts.inTheFirstText() != null ? facts.inTheFirstText() : facts.inTheTextBefore();
       return found == null ? List.of() : found.eIds();
     }
-  }
-
-  /**
-   * Returns the occurrences of a change ({@link TheHistory#occurrencesOf}), from its place in the
-   * first text of its amending act and in the text before it.
-   */
-  public static List<String> occurrencesOfAChange(
-      @Nullable Found inTheFirstText, @Nullable Found inTheTextBefore) {
-    return CatalogueRuleBook.seam(TheOccurrencesOfAChange.class)
-        .answer(new TheOccurrencesOfAChange.Facts(inTheFirstText, inTheTextBefore));
   }
 
   /**

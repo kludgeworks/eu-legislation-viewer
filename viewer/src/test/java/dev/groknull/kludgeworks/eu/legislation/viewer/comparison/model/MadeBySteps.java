@@ -9,6 +9,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -45,6 +47,8 @@ public class MadeBySteps {
   private final Comparing comparing;
   private final OneActSteps oneActSteps;
   private final Citations citations;
+  private final TheHistory history;
+  private final TheVersions versions;
 
   private @Nullable Difference difference;
   private @Nullable Set<LocalDate> built;
@@ -55,10 +59,17 @@ public class MadeBySteps {
   private @Nullable Attributed attributed;
   private List<Difference.Tag> rowTags = List.of();
 
-  public MadeBySteps(Comparing comparing, OneActSteps oneActSteps, Citations citations) {
+  public MadeBySteps(
+      Comparing comparing,
+      OneActSteps oneActSteps,
+      Citations citations,
+      TheHistory history,
+      TheVersions versions) {
     this.comparing = comparing;
     this.oneActSteps = oneActSteps;
     this.citations = citations;
+    this.history = history;
+    this.versions = versions;
   }
 
   @Then("one of {acts} made {int} difference, and the data does not identify the act")
@@ -85,14 +96,13 @@ public class MadeBySteps {
             .orElseThrow(() -> new AssertionError("No " + kind + " difference at " + eId));
     difference = found;
     var amended =
-        comparing
-            .act()
-            .amended(
-                comparing.from(),
-                comparing.to(),
-                Comparing.tags(comparing.earlier()),
-                Comparing.tags(comparing.later()),
-                Language.ENG);
+        history.amended(
+            comparing.act(),
+            comparing.from(),
+            comparing.to(),
+            Comparing.tags(comparing.earlier()),
+            Comparing.tags(comparing.later()),
+            Language.ENG);
     amendments =
         Attribution.amendmentsOf(
             amended,
@@ -116,7 +126,8 @@ public class MadeBySteps {
             found.kind(),
             found.tags().later(),
             amendments,
-            removals);
+            removals,
+            versions);
   }
 
   @Then("the tags of the difference are")
@@ -198,7 +209,7 @@ public class MadeBySteps {
     var id = DifferenceId.of(Objects.requireNonNull(difference, "no difference given"));
     appeared =
         WhoMadeAChange.firstTextWithTheChange(
-                comparing.act().timeline().in(Language.ENG).orElseThrow(),
+                versions.in(comparing.act(), Language.ENG).orElseThrow(),
                 comparing.from(),
                 comparing.to(),
                 Set.of(id),
@@ -212,7 +223,7 @@ public class MadeBySteps {
     var included = Inclusions.listed(comparing.act().timeline());
     assertThat(
             WhoMadeAChange.noActNamed(
-                List.copyOf(included.between(comparing.from(), comparing.to())),
+                List.copyOf(versions.between(included, comparing.from(), comparing.to())),
                 included,
                 comparing.from(),
                 comparing.to()))
@@ -242,10 +253,8 @@ public class MadeBySteps {
    * converter has its sample text, and if the scenario does not limit the built texts to others.
    */
   private Optional<Set<DifferenceId>> differing(Version version) {
-    return comparing
-        .act()
-        .timeline()
-        .in(Language.ENG)
+    return versions
+        .in(comparing.act(), Language.ENG)
         .orElseThrow()
         .predecessor(version)
         .filter(this::isBuilt)
@@ -276,14 +285,13 @@ public class MadeBySteps {
   public void deletedByTheLevelAround(ActIdentifier act, List<String> levels) {
     var differences = Differ.differences(comparing.earlier(), comparing.later()).differences();
     var amended =
-        comparing
-            .act()
-            .amended(
-                comparing.from(),
-                comparing.to(),
-                Comparing.tags(comparing.earlier()),
-                Comparing.tags(comparing.later()),
-                Language.ENG);
+        history.amended(
+            comparing.act(),
+            comparing.from(),
+            comparing.to(),
+            Comparing.tags(comparing.earlier()),
+            Comparing.tags(comparing.later()),
+            Language.ENG);
     var included = Inclusions.listed(comparing.act().timeline());
     for (var level : levels) {
       var eId = levelOfAnAttachment(level);
@@ -315,7 +323,8 @@ public class MadeBySteps {
                   included,
                   comparing.from(),
                   comparing.to()),
-              Attribution.removalsOf(amended, found));
+              Attribution.removalsOf(amended, found),
+              versions);
       assertThat(made.acts()).as(level).containsExactly(act);
       assertThat(made.candidates()).as(level).isEmpty();
     }
@@ -380,7 +389,8 @@ public class MadeBySteps {
             found,
             amendments,
             removals,
-            tableSteps());
+            tableSteps(),
+            versions);
   }
 
   @Then("the line of the occurrence shows these steps")
@@ -486,7 +496,7 @@ public class MadeBySteps {
    * the converter has, as the viewer compares them. Two consecutive versions have no steps.
    */
   private List<WhoMadeAChange.StepTables> tableSteps() {
-    var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
+    var timeline = versions.in(comparing.act(), Language.ENG).orElseThrow();
     if (timeline.predecessor(comparing.to()).equals(Optional.of(comparing.from()))) {
       return List.of();
     }

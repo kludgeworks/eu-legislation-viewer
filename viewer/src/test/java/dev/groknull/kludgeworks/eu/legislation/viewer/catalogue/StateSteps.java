@@ -120,7 +120,7 @@ public class StateSteps {
 
   @When("the reader asks for the state of {act} on {day}")
   public void stands(ActIdentifier act, LocalDate day) {
-    standing = dates.amending(the.act(), act, Language.ENG).stands().on(day);
+    standing = the.history().amending(the.act(), act, Language.ENG).stands().on(day);
   }
 
   @Then(

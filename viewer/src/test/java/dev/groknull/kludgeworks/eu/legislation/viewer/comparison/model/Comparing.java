@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -44,14 +45,16 @@ public class Comparing {
   private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
 
   private final Citations citations;
+  private final TheVersions versions;
   private @Nullable Act act;
   private @Nullable Version from;
   private @Nullable Version to;
   private @Nullable Element earlier;
   private @Nullable Element later;
 
-  public Comparing(Citations citations) {
+  public Comparing(Citations citations, TheVersions versions) {
     this.citations = citations;
+    this.versions = versions;
   }
 
   @Given("the comparison of the texts of {act} of {day} and of {day}")
@@ -133,8 +136,8 @@ public class Comparing {
   }
 
   private Version version(Act act, LocalDate day) {
-    return act.timeline()
-        .startingOn(day, Language.ENG)
+    return versions
+        .startingOn(act.timeline(), day, Language.ENG)
         .orElseThrow(
             () -> new AssertionError(citations.cited(act, act.id()) + " has no text of " + day));
   }

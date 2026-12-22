@@ -165,9 +165,13 @@ class TheHistoryOfAnActTest {
     var earlier =
         PLACES.in(location, TextOccurrences.of(List.of("art_20", "art_20/par_1"))).orElse(null);
     var later = PLACES.in(location, TextOccurrences.of(List.of("art_3"))).orElse(null);
-    assertThat(TheHistoryOfAnAct.occurrencesOfAChange(later, earlier))
+    var occurrences = RuleBooks.catalogue(TheHistoryOfAnAct.TheOccurrencesOfAChange.class);
+    assertThat(
+            occurrences.answer(new TheHistoryOfAnAct.TheOccurrencesOfAChange.Facts(later, earlier)))
         .containsExactly("art_20/par_1");
-    assertThat(TheHistoryOfAnAct.occurrencesOfAChange(later, later)).isEmpty();
+    assertThat(
+            occurrences.answer(new TheHistoryOfAnAct.TheOccurrencesOfAChange.Facts(later, later)))
+        .isEmpty();
   }
 
   /** The tags of a text of the act, with the occurrences that the changes of the act are at. */

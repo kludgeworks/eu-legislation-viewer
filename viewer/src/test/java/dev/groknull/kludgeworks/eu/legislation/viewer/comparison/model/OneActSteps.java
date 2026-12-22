@@ -75,7 +75,7 @@ public class OneActSteps {
   }
 
   private Inclusions included(Act act) {
-    var timeline = act.timeline().in(Language.ENG).orElseThrow();
+    var timeline = versions.in(act, Language.ENG).orElseThrow();
     var tags =
         timeline.versions().stream()
             .filter(version -> samples && Comparing.hasText(version))
@@ -193,7 +193,7 @@ public class OneActSteps {
 
   /** Returns the texts of the changes of {@code act} in the comparison. */
   private AmendmentTexts inclusion(ActIdentifier act) {
-    var timeline = comparing.act().timeline().in(Language.ENG).orElseThrow();
+    var timeline = versions.in(comparing.act(), Language.ENG).orElseThrow();
     return HISTORY
         .firstTextOf(
             act,
@@ -211,8 +211,7 @@ public class OneActSteps {
     return attributed(act, Inclusions.listed(act.timeline()), from, to);
   }
 
-  private static List<Attributed> attributed(
-      Act act, Inclusions included, Version from, Version to) {
+  private List<Attributed> attributed(Act act, Inclusions included, Version from, Version to) {
     var earlier = Comparing.text(from);
     var later = Comparing.text(to);
     var amended =
@@ -232,7 +231,8 @@ public class OneActSteps {
                         difference.tags().later(),
                         Attribution.amendmentsOf(
                             amended, difference, Comparing.tags(later), included, from, to),
-                        Attribution.removalsOf(amended, difference))),
+                        Attribution.removalsOf(amended, difference),
+                        versions)),
                 List.of()))
         .toList();
   }

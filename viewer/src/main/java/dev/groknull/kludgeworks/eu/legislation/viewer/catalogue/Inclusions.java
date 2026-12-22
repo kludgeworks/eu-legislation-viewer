@@ -5,8 +5,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.SequencedSet;
 import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -32,14 +30,6 @@ public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> ta
 
   public Inclusions {
     tagged = Map.copyOf(tagged);
-  }
-
-  /**
-   * Returns what the versions of {@code timeline} include, with {@code texts}, the tags of the
-   * texts that are built, by version ({@link TheVersions#inclusions(Timeline, Map)}).
-   */
-  public static Inclusions of(Timeline timeline, Map<Version, TextTags> texts) {
-    return CatalogueRuleBook.seam(TheVersions.class).inclusions(timeline, texts);
   }
 
   /**
@@ -80,21 +70,5 @@ public record Inclusions(Timeline timeline, Map<Version, List<ActIdentifier>> ta
   public boolean includes(Version version, ActIdentifier act) {
     return version.integrates().contains(act)
         || tagged.getOrDefault(version, List.of()).contains(act);
-  }
-
-  /**
-   * Returns the acts that the versions after {@code from}, up to and including {@code to}, include,
-   * in the order of the versions ({@link TheVersions#between}). The acts include their corrigenda.
-   */
-  public SequencedSet<ActIdentifier> between(Version from, Version to) {
-    return CatalogueRuleBook.seam(TheVersions.class).between(this, from, to);
-  }
-
-  /**
-   * Returns the act {@code celex} if it is between {@code from} and {@code to}, or empty if it is
-   * not ({@link TheVersions#oneBetween}).
-   */
-  public Optional<ActIdentifier> oneBetween(Version from, Version to, String celex) {
-    return CatalogueRuleBook.seam(TheVersions.class).oneBetween(this, from, to, celex);
   }
 }

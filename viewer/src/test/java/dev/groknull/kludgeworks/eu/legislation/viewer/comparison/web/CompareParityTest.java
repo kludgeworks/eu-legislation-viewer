@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
@@ -64,6 +65,7 @@ import org.junit.jupiter.api.Test;
  */
 class CompareParityTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
 
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
@@ -230,7 +232,7 @@ class CompareParityTest {
 
   @Test
   void theApiGivesTheAmendingActsBetweenTheTextsAndTheOneActThatMadeEveryDifference() {
-    var versions = AVSEC.timeline().in(Language.ENG).orElseThrow().versions();
+    var versions = VERSIONS.versions(AVSEC, Language.ENG);
     var overTime = HISTORY.of(AVSEC, Language.ENG);
     var named = 0;
     for (var i = 1; i < versions.size(); i++) {
@@ -242,7 +244,7 @@ class CompareParityTest {
               .map(Made::attributed)
               .filter(attributed -> !attributed.made().attribution().acts().isEmpty())
               .toList();
-      var between = ComparedDays.of(overTime, from, to, null, to.date(), Map.of()).acts();
+      var between = HISTORY.comparedDays(overTime, from, to, null, to.date(), Map.of()).acts();
       var address =
           new ApiComparisonAddress(
               AVSEC.id(), from.date(), to.date(), Language.ENG, null, to.date().plusDays(1));
@@ -265,7 +267,9 @@ class CompareParityTest {
                           List.of(),
                           0),
                       Map.of(),
-                      null)
+                      null,
+                      HISTORY,
+                      VERSIONS)
                   .orElseThrow(),
               new Attributions.Compared(
                   new Comparison(new TextId(1), new TextId(2), List.of(), List.of(), null),
@@ -291,10 +295,10 @@ class CompareParityTest {
 
   @Test
   void theApiGivesPerCellTableAttributionsMatchingTheAttributedDifference() {
-    var versions = AVSEC.timeline().in(Language.ENG).orElseThrow().versions();
+    var versions = VERSIONS.versions(AVSEC, Language.ENG);
     var from = versions.getFirst();
     var to = versions.get(1);
-    var act = LISTED.between(from, to).getFirst();
+    var act = VERSIONS.between(LISTED, from, to).getFirst();
     var tableDiff =
         new Difference(
             "anx_I",
@@ -325,7 +329,8 @@ class CompareParityTest {
                                     "Ethephon",
                                     List.of(new Tag(act.celex(), Modification.REPLACED, null)),
                                     List.of())))))));
-    var attributed = Attributed.of(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of());
+    var attributed =
+        Attributed.of(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of(), VERSIONS);
     var given = DifferenceSummary.of(AVSEC, attributed, NONE, CITATIONS);
 
     assertThat(given.cells()).hasSameSizeAs(attributed.cells());
@@ -367,12 +372,12 @@ class CompareParityTest {
    * has a change that does not apply on the day after the later version starts.
    */
   private static List<Made> made() {
-    var versions = AVSEC.timeline().in(Language.ENG).orElseThrow().versions();
+    var versions = VERSIONS.versions(AVSEC, Language.ENG);
     var made = new ArrayList<Made>();
     for (var i = 1; i < versions.size(); i++) {
       var from = versions.get(i - 1);
       var to = versions.get(i);
-      var between = LISTED.between(from, to);
+      var between = VERSIONS.between(LISTED, from, to);
       var first = true;
       for (var act : between) {
         var attributed =
@@ -383,7 +388,8 @@ class CompareParityTest {
                 to,
                 changed("art_" + made.size(), new Tag(act.celex(), Modification.REPLACED, null)),
                 List.of(),
-                List.of());
+                List.of(),
+                VERSIONS);
         made.add(
             new Made(
                 from,
@@ -393,7 +399,14 @@ class CompareParityTest {
       }
       var untagged =
           Attributed.of(
-              AVSEC, LISTED, from, to, changed("art_" + made.size()), List.of(), List.of());
+              AVSEC,
+              LISTED,
+              from,
+              to,
+              changed("art_" + made.size()),
+              List.of(),
+              List.of(),
+              VERSIONS);
       made.add(
           new Made(
               from,

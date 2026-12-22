@@ -179,10 +179,12 @@ public class DatesOfAnAct {
    * An act for which Cellar lists no changed place counts as one change, with the states of the
    * whole act. On the day before the first start, and on each day that a state starts, it counts
    * the states of the changes and asks the point {@link HowAnAmendingActStands}.
+   *
+   * @param changes the changes of {@code amending} to the text in {@code language}
    */
-  public ActOverTime.Amending amending(Act act, ActIdentifier amending, Language language) {
+  public ActOverTime.Amending amending(
+      Act act, ActIdentifier amending, Language language, List<Amendment> changes) {
     var dated = of(act, amending);
-    var changes = ActOverTime.changesOf(act, amending, language, null);
     var whole = state(dated, Set.of());
     var timelines =
         changes.isEmpty()

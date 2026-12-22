@@ -25,6 +25,7 @@ public class TheAct {
   private final TheLawOfAnAct law;
   private final PlacesOfAText places;
   private final Citations citations;
+  private final TheVersions versions;
   private @Nullable Act act;
   private Map<Version, TextTags> texts = Map.of();
 
@@ -33,8 +34,10 @@ public class TheAct {
       TheHistory history,
       TheLawOfAnAct law,
       PlacesOfAText places,
-      Citations citations) {
+      Citations citations,
+      TheVersions versions) {
     this.citations = citations;
+    this.versions = versions;
     this.dates = dates;
     this.history = history;
     this.law = law;
@@ -106,7 +109,7 @@ public class TheAct {
 
   /** The tags of the latest English text that is built, or empty if none is. */
   public Optional<TextTags> latest() {
-    return TheHistoryOfAnAct.latestBuiltText(act(), Language.ENG, texts);
+    return TheHistoryOfAnAct.latestBuiltText(versions.versions(act(), Language.ENG), texts);
   }
 
   /** The changes of {@code amending}, in the order of the data. */

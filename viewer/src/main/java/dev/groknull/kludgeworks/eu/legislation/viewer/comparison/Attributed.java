@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -138,6 +139,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
    *     ({@link Attribution#amendmentsOf})
    * @param removals Cellar's amendments that take the occurrence out of the text ({@link
    *     Attribution#removalsOf})
+   * @param versions the rules of the versions of the act
    */
   public static Attributed of(
       Act act,
@@ -146,8 +148,9 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       Version to,
       Difference difference,
       List<Amendment> amendments,
-      List<Amendment> removals) {
-    return of(act, included, from, to, difference, amendments, removals, List.of());
+      List<Amendment> removals,
+      TheVersions versions) {
+    return of(act, included, from, to, difference, amendments, removals, List.of(), versions);
   }
 
   /**
@@ -163,11 +166,14 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       Difference difference,
       List<Amendment> amendments,
       List<Amendment> removals,
-      List<StepTables> tableSteps) {
+      List<StepTables> tableSteps,
+      TheVersions versions) {
     var cells =
         difference.tables().isEmpty()
             ? List.<CellAttribution>of()
-            : resolveCells(act, included, from, to, difference, amendments, tableSteps);
+            : resolveCells(
+                new CellFacts(
+                    act, included, from, to, difference, amendments, tableSteps, versions));
 
     if (difference.tables().isEmpty() || difference.proseEdited()) {
       var attribution =
@@ -179,7 +185,8 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
               difference.kind(),
               difference.tags().later(),
               amendments,
-              removals);
+              removals,
+              versions);
       var applies = appliesFor(act, included, from, to, attribution, amendments);
       return new Attributed(
           difference, new Attributed.Made(attribution, applies, null, null), cells);
@@ -258,17 +265,11 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       Version to,
       Difference difference,
       List<Amendment> amendments,
-      List<StepTables> tableSteps) {}
+      List<StepTables> tableSteps,
+      TheVersions versions) {}
 
-  private static List<CellAttribution> resolveCells(
-      Act act,
-      Inclusions included,
-      Version from,
-      Version to,
-      Difference difference,
-      List<Amendment> amendments,
-      List<StepTables> tableSteps) {
-    var facts = new CellFacts(act, included, from, to, difference, amendments, tableSteps);
+  private static List<CellAttribution> resolveCells(CellFacts facts) {
+    var difference = facts.difference();
     var resolved = new ArrayList<CellAttribution>();
     for (var table : difference.tables()) {
       for (var row : table.rows()) {
@@ -460,9 +461,10 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
                   step.kind(),
                   step.tags(),
                   List.of(),
-                  List.of())));
+                  List.of(),
+                  facts.versions())));
     }
-    var between = facts.included().between(facts.from(), facts.to());
+    var between = facts.versions().between(facts.included(), facts.from(), facts.to());
     var byCellar =
         facts.amendments().stream()
             .map(Amendment::act)

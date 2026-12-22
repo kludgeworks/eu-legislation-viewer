@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
@@ -57,6 +58,7 @@ public class ComparedTextService implements ComparedTexts {
   private final Histories histories;
   private final TheHistory history;
   private final TheLawOfAnAct law;
+  private final TheVersions theVersions;
 
   public ComparedTextService(
       Acts acts,
@@ -67,7 +69,8 @@ public class ComparedTextService implements ComparedTexts {
       Laws laws,
       Histories histories,
       TheHistory history,
-      TheLawOfAnAct law) {
+      TheLawOfAnAct law,
+      TheVersions theVersions) {
     this.acts = acts;
     this.texts = texts;
     this.comparisons = comparisons;
@@ -77,6 +80,7 @@ public class ComparedTextService implements ComparedTexts {
     this.histories = histories;
     this.history = history;
     this.law = law;
+    this.theVersions = theVersions;
   }
 
   @Override
@@ -110,7 +114,17 @@ public class ComparedTextService implements ComparedTexts {
       @Nullable String only,
       Preparation preparation,
       Ends.@Nullable ResolveAmendmentTexts resolve) {
-    return Ends.of(act, language, from, to, only, preparation, texts.tags(preparation), resolve);
+    return Ends.of(
+        act,
+        language,
+        from,
+        to,
+        only,
+        preparation,
+        texts.tags(preparation),
+        resolve,
+        history,
+        theVersions);
   }
 
   private Ends.ResolveAmendmentTexts resolver(Act act) {

@@ -112,9 +112,7 @@ public class TheHistory {
   public ActOverTime of(Act act, Language language) {
     var state = dates.state(dates.of(act, act.id()), act);
     var amending =
-        amendingActsOf(act, language).stream()
-            .map(each -> dates.amending(act, each, language))
-            .toList();
+        amendingActsOf(act, language).stream().map(each -> amending(act, each, language)).toList();
     var corrected =
         corrigendaOf(act, act.id(), language).stream()
             .map(each ->
@@ -133,8 +131,22 @@ public class TheHistory {
                 : Stream.empty())
         .forEach(each ->
             references.computeIfAbsent(each, key -> citations.reference(act, key, language)));
+    var applying = new HashMap<ActIdentifier, Applying>();
+    Stream.concat(Stream.of(act.id()), act.dates().amending().keySet().stream())
+        .forEach(each ->
+            dates
+                .applying(dates.of(act, each), Set.of())
+                .ifPresent(answer -> applying.put(each, answer)));
     return new ActOverTime(
-        act, language, state, references, amending, corrected, daysOfChange(amending));
+        act, language, state, references, amending, corrected, daysOfChange(amending), applying);
+  }
+
+  /**
+   * Returns {@code amending}, an act that amends {@code act}, for each day ({@link
+   * DatesOfAnAct#amending}), with its changes to the text in {@code language}.
+   */
+  public ActOverTime.Amending amending(Act act, ActIdentifier amending, Language language) {
+    return dates.amending(act, amending, language, changesOf(act, amending, language, null));
   }
 
   /** Returns the order of the amending acts of {@code act}: the oldest is first. */
@@ -555,7 +567,8 @@ public class TheHistory {
       LocalDate day,
       LocalDate today,
       Map<Version, TextTags> built) {
-    var latest = TheHistoryOfAnAct.latestBuiltText(act, language, built).orElse(null);
+    var latest =
+        TheHistoryOfAnAct.latestBuiltText(versions.versions(act, language), built).orElse(null);
     var included = versions.in(act, language).map(timeline -> versions.inclusions(timeline, built));
     var shown = included.flatMap(each -> firstTextOf(amending, each, each.timeline().versions()));
     var texts = shown.flatMap(pair -> twoTexts(pair, built)).orElse(null);
@@ -570,7 +583,7 @@ public class TheHistory {
         today,
         latest,
         texts,
-        dates.amending(act, amending, language).stands().on(day),
+        amending(act, amending, language).stands().on(day),
         dates.applying(dated, Set.of()).orElse(null),
         changes,
         parts(dated, changes, day),

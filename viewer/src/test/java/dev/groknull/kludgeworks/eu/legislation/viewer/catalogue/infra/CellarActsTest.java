@@ -23,6 +23,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -52,6 +53,7 @@ import org.junit.jupiter.api.Test;
 class CellarActsTest {
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
   private static final String CDM = "http://publications.europa.eu/ontology/cdm#";
 
@@ -1260,7 +1262,8 @@ class CellarActsTest {
     var to = version(act.timeline().versions(), "02015R1998-20260322");
 
     var amended =
-        act.amended(
+        HISTORY.amended(
+            act,
             from,
             to,
             untagged("anx", "anx/pnt_6.8.1", "anx/pnt_6.8.1.8", "anx/pnt_8.1.2.3/pnt_c"),
@@ -1302,11 +1305,13 @@ class CellarActsTest {
     var to = version(act.timeline().versions(), "02015R1998-20170607");
 
     assertThat(
-            act.amended(from, to, occurrences, occurrences, Language.ENG)
+            HISTORY
+                .amended(act, from, to, occurrences, occurrences, Language.ENG)
                 .of("anx/pnt_8.3.1", false))
         .isEmpty();
     assertThat(
-            act.amended(from, to, occurrences, occurrences, Language.SWE)
+            HISTORY
+                .amended(act, from, to, occurrences, occurrences, Language.SWE)
                 .of("anx/pnt_8.3.1", false))
         .extracting(amendment -> amendment.act().celex())
         .containsExactly("32017R0837");
