@@ -276,7 +276,7 @@ public final class Words {
   }
 
   private String format(Message message, Locale inherited, List<Slot> slots) {
-    var language = message.language() == null ? inherited : message.language();
+    var language = Objects.requireNonNullElse(message.language(), inherited);
     var arguments = new HashMap<String, Object>();
     message
         .arguments()

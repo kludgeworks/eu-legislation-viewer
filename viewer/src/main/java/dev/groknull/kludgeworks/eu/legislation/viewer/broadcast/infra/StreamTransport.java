@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.connection.RedisStreamCommands.TrimOptions;
 import org.springframework.data.redis.connection.RedisStreamCommands.XAddOptions;
 import org.springframework.data.redis.connection.stream.StreamRecords;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -51,7 +52,7 @@ class StreamTransport implements EventExternalizationTransport {
                             TYPE, payload.getClass().getName(),
                             PAYLOAD, json.writeValueAsString(payload)))
                     .withStreamKey(stream),
-                XAddOptions.maxlen(KEPT).approximateTrimming(true));
+                XAddOptions.trim(TrimOptions.maxLen(KEPT).approximate()));
     LOG.debug("Sent {} to stream {} as {}", payload, stream, id);
     return CompletableFuture.completedFuture(id);
   }

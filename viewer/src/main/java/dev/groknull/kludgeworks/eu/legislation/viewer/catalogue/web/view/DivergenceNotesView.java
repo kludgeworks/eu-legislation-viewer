@@ -103,6 +103,13 @@ public record DivergenceNotesView(List<DivergenceNote> divergenceNotes) {
     return new DivergenceNotesView(found);
   }
 
+  /** Returns the places as a message, or null for no place. A place is data of the act. */
+  private static @Nullable Message places(List<String> places) {
+    return places.isEmpty()
+        ? null
+        : Message.of("note.places").with("places", String.join(", ", places));
+  }
+
   /**
    * One divergence note on an occurrence of the text.
    *
@@ -118,13 +125,6 @@ public record DivergenceNotesView(List<DivergenceNote> divergenceNotes) {
    * @param act the act, as cited
    * @param href the address of the page of the act
    */
-  /** Returns the places as a message, or null for no place. A place is data of the act. */
-  private static @Nullable Message places(List<String> places) {
-    return places.isEmpty()
-        ? null
-        : Message.of("note.places").with("places", String.join(", ", places));
-  }
-
   public record DivergenceNote(
       String occurrence,
       boolean pending,

@@ -10,4 +10,4 @@ import org.jspecify.annotations.Nullable;
  * @param version the version whose first day is the version date, or null if no version includes
  *     the amending act
  */
-record VersionDate(@Nullable Version version) {}
+public record VersionDate(@Nullable Version version) {}

@@ -69,7 +69,7 @@ class TiffWebpRenderer implements ImageRenderer {
         if (width <= 0 || height <= 0) {
           throw new ImageGoneException("Invalid TIFF dimensions: " + width + "x" + height);
         }
-        long pixels = Math.multiplyExact((long) width, (long) height);
+        long pixels = Math.multiplyExact(width, (long) height);
         if (pixels > ImageLimits.MAX_PIXELS) {
           throw new ImageGoneException(
               "TIFF pixel count " + pixels + " exceeds limit " + ImageLimits.MAX_PIXELS);
@@ -86,6 +86,7 @@ class TiffWebpRenderer implements ImageRenderer {
     }
   }
 
+  @SuppressWarnings("SuspiciousNameCombination")
   private static Resolution readResolution(ImageReader reader) {
     try {
       var metadata = reader.getImageMetadata(0);

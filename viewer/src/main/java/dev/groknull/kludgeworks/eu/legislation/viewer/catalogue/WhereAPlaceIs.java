@@ -119,6 +119,7 @@ public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
     }
 
     /** Returns how far {@code location} goes in {@code text}. */
+    @SuppressWarnings("StatementWithEmptyBody")
     private static Walk walk(Location location, TextOccurrences text) {
       var tokens = location.tokens();
       var at = "";

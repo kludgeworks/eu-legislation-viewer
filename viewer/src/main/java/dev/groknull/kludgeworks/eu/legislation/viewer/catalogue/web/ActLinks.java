@@ -42,7 +42,7 @@ class ActLinks extends AbstractEntityLinks {
 
   @Override
   public LinkBuilder linkForItemResource(Class<?> type, Object id) {
-    return linkTo(methodOn(ApiActController.class).act(ActIdentifier.class.cast(id)));
+    return linkTo(methodOn(ApiActController.class).act((ActIdentifier) id));
   }
 
   @Override

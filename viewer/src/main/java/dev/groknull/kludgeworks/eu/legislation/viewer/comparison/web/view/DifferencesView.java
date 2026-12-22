@@ -610,6 +610,7 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
      * Returns whether it is an annex inserted whole. The views fold such an annex to its size, so
      * that a long comparison is not one annex long.
      */
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean annexInserted() {
       return difference.annexInserted();
     }

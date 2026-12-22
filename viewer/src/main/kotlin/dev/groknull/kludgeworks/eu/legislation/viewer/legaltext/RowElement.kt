@@ -36,9 +36,7 @@ internal fun RowElement(
             element.attribute(row.from())?.let { Text(it) }
         }
 
-        is Rows.Hidden -> {
-            Unit
-        }
+        is Rows.Hidden -> {}
     }
 }
 

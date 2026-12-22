@@ -215,6 +215,8 @@ class TextService implements Texts {
     if (kept.settledAt() != null) {
       return false;
     }
+    // It runs in the transaction of the caller, which locks the preparation.
+    //noinspection SpringTransactionalMethodCallsInspection
     var preparation = preparation(act, language);
     if (!preparation.settled()) {
       return false;

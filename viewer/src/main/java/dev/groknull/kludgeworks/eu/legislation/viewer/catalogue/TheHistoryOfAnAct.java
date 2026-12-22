@@ -86,7 +86,7 @@ public final class TheHistoryOfAnAct {
     public Comparator<ActIdentifier> answer(Act act) {
       return Comparator.comparing(
               (ActIdentifier each) -> published(act, each).orElse(null),
-              Comparator.nullsLast(Comparator.<LocalDate>naturalOrder()))
+              Comparator.nullsLast(Comparator.naturalOrder()))
           .thenComparing(ActIdentifier::celex);
     }
   }

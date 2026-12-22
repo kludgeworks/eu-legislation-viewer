@@ -14,7 +14,6 @@ import org.jetbrains.compose.web.attributes.action
 import org.jetbrains.compose.web.attributes.method
 import org.jetbrains.compose.web.attributes.name
 import org.jetbrains.compose.web.attributes.required
-import org.jetbrains.compose.web.attributes.value
 import org.jetbrains.compose.web.dom.Button
 import org.jetbrains.compose.web.dom.Form
 import org.jetbrains.compose.web.dom.Input

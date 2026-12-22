@@ -516,10 +516,9 @@ public record SidenoteView(
               .with(DAY, day(from.day(), dates));
       case Applying.InForce inForce ->
           Message.of("sidenote.when.inForce").with(DAY, day(inForce.day(), dates));
-      case Applying.FromMoreThanOneDay parts -> {
-        yield Message.of("sidenote.when.parts")
-            .with("parts", parts.starts().stream().map(start -> part(start, dates)).toList());
-      }
+      case Applying.FromMoreThanOneDay parts ->
+          Message.of("sidenote.when.parts")
+              .with("parts", parts.starts().stream().map(start -> part(start, dates)).toList());
     };
   }
 

@@ -358,7 +358,6 @@ public record FailureView(
     actions.add(
         Action.link(
             Message.of("failure.action.thisOnEurLex"), version.eurLex(language).toString()));
-    var reference = trace;
     var copy = copy(failure);
     var heading = Message.of(copy.heading()).with(LANGUAGE, named(language));
     var words = Message.of(copy.words()).with("celex", celex).with(LANGUAGE, named(language));
@@ -366,9 +365,9 @@ public record FailureView(
       case UNAVAILABLE -> new FailureView(true, heading, words, facts, self, actions, null);
       case NO_FORMEX, OUT_OF_SCOPE ->
           new FailureView(false, heading, words, facts, null, actions, null);
-      case MISFILED -> new FailureView(true, heading, words, facts, null, actions, reference);
-      case UNSUPPORTED -> new FailureView(false, heading, words, facts, null, actions, reference);
-      case ERROR -> new FailureView(true, heading, words, facts, self, actions, reference);
+      case MISFILED -> new FailureView(true, heading, words, facts, null, actions, trace);
+      case UNSUPPORTED -> new FailureView(false, heading, words, facts, null, actions, trace);
+      case ERROR -> new FailureView(true, heading, words, facts, self, actions, trace);
     };
   }
 

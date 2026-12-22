@@ -144,8 +144,8 @@ public class DatesOfAnAct {
    */
   public Optional<LegalState.AppliesProvisionally> provisionallyOn(
       DatedAct act, Act itself, LocalDate day) {
-    return state(act, itself).on(day) instanceof LegalState.AppliesProvisionally provisional
-        ? Optional.of(provisional)
+    return state(act, itself).on(day) instanceof LegalState.AppliesProvisionally applies
+        ? Optional.of(applies)
         : Optional.empty();
   }
 

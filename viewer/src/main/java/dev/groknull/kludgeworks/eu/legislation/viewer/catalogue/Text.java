@@ -20,6 +20,7 @@ public sealed interface Text {
 
   /** Returns why the text could not be built, or null if it is not {@link Failed}. */
   @Nullable
+  @SuppressWarnings("SameReturnValue")
   default Failure failure() {
     return null;
   }
