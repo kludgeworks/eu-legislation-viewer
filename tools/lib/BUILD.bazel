@@ -2,6 +2,9 @@
 
 # The task scripts' shared functions, for the tests of those scripts (tools/test/tasks)
 exports_files(
-    ["ui.bash"],
+    [
+        "lint_idea.nu",
+        "ui.bash",
+    ],
     visibility = ["//tools/test/tasks:__pkg__"],
 )
