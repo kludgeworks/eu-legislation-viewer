@@ -4,8 +4,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Deferred;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Diverged;
@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawContro
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.LawModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.PlaceModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiLawController.ProvisionalApplicationModel;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.hateoas.RepresentationModel;
@@ -42,7 +43,12 @@ class LawModelAssembler implements RepresentationModelAssembler<TheLaw, Represen
     var act = law.act();
     var celex = act.id();
     var day = law.day();
-    return HalModelBuilder.halModelOf(model(law, citations))
+    var cited =
+        citations.of(
+            act,
+            Language.ENG,
+            law.divergences().stream().map(each -> each.divergence().act()).toList());
+    return HalModelBuilder.halModelOf(model(law, cited))
         .embed(
             law.applying().stream()
                 .map(version -> ApiActResources.summary(celex, version))
@@ -55,15 +61,15 @@ class LawModelAssembler implements RepresentationModelAssembler<TheLaw, Represen
 
   /**
    * Returns the members of the answer for {@code law}, without its links. The acts are cited as
-   * {@code citations} cites them.
+   * {@code cited} cites them.
    */
-  static LawModel model(TheLaw law, Citations citations) {
+  static LawModel model(TheLaw law, CitedActs cited) {
     return new LawModel(
         law.day(),
         law.until(),
         deferredModel(law.deferred()),
         provisionalModel(law.provisional()),
-        divergenceModels(law.act(), law.divergences(), citations));
+        divergenceModels(law.divergences(), cited));
   }
 
   private static @Nullable ProvisionalApplicationModel provisionalModel(
@@ -85,7 +91,7 @@ class LawModelAssembler implements RepresentationModelAssembler<TheLaw, Represen
   }
 
   private static List<DivergenceModel> divergenceModels(
-      Act act, List<Diverged> divergences, Citations citations) {
+      List<Diverged> divergences, CitedActs cited) {
     return divergences.stream()
         .map(each -> {
           var divergence = each.divergence();
@@ -95,7 +101,7 @@ class LawModelAssembler implements RepresentationModelAssembler<TheLaw, Represen
           return new DivergenceModel(
               ApiActResources.code(divergence.kind().name()),
               divergence.act().celex(),
-              citations.cited(act, divergence.act()),
+              cited.cite(divergence.act()),
               divergence.applicationDate().orElse(null),
               divergence.applies().clause().text(),
               included == null ? null : ApiActResources.key(included),

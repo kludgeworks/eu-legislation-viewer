@@ -3,6 +3,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -157,6 +160,28 @@ public class Citations {
             .orElse(null),
         publication.map(Publication::journal).orElse(null),
         base.eurLex(each, language));
+  }
+
+  /**
+   * Returns how {@code act} cites each act that it names, in {@code language}: the act itself, each
+   * act that its versions integrate or that amends or repeals it, each act that Cellar has a
+   * publication of for it, and {@code more}.
+   */
+  public CitedActs of(Act act, Language language, Collection<ActIdentifier> more) {
+    var acts = new LinkedHashSet<ActIdentifier>();
+    acts.add(act.id());
+    acts.addAll(act.publications().keySet());
+    act.amendments().forEach(each -> acts.add(each.act()));
+    acts.addAll(act.repealedBy());
+    act.timeline().versions().forEach(version -> acts.addAll(version.integrates()));
+    acts.addAll(more);
+    var references = new HashMap<ActIdentifier, History.Reference>();
+    var plain = new HashMap<ActIdentifier, String>();
+    for (var each : acts) {
+      references.put(each, reference(act, each, language));
+      plain.put(each, cited(each));
+    }
+    return new CitedActs(references, plain);
   }
 
   /**

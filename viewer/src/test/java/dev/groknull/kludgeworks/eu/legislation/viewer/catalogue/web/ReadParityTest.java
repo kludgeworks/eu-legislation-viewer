@@ -123,7 +123,8 @@ class ReadParityTest {
                 .map(each -> new TheLaw.Diverged(each, List.of(Language.ENG)))
                 .toList(),
             law.provisional()),
-        CITATIONS);
+        CITATIONS.of(
+            on.act(), Language.ENG, law.divergences().stream().map(Divergence::act).toList()));
   }
 
   private static OnADay onADay(String celex, LocalDate day) {

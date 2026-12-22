@@ -5,11 +5,10 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiAc
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.code;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
@@ -19,7 +18,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.L
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.DateModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.ProvisionModel;
-import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.time.LocalDate;
 import java.util.List;
@@ -240,16 +238,15 @@ class ApiHistoryController {
       List<String> otherActs,
       List<CorrigendumModel> corrigenda) {
 
-    static AmendingHistoryModel of(AmendingHistory history, Citations citations) {
+    static AmendingHistoryModel of(AmendingHistory history, CitedActs cited) {
       var act = history.act();
-      var language = history.language();
       var stands = history.stands();
       var applying = history.applying();
       var texts = history.texts();
       return new AmendingHistoryModel(
           history.day(),
-          ReferenceModel.of(citations.reference(act, history.amending(), language)),
-          ReferenceModel.of(citations.reference(act, act.id(), language)),
+          ReferenceModel.of(cited.reference(history.amending())),
+          ReferenceModel.of(cited.reference(act.id())),
           code(stands.state().name()),
           stands.applies(),
           stands.notApplying(),
@@ -291,23 +288,15 @@ class ApiHistoryController {
       List<TaggedModel> tagged,
       List<LocalDate> integrating) {
 
-    static ProvisionHistoryModel of(ProvisionOnADay history, Citations citations) {
-      var act = history.overTime().act();
-      var language = history.overTime().language();
+    static ProvisionHistoryModel of(ProvisionOnADay history, CitedActs cited) {
       return new ProvisionHistoryModel(
           history.day(),
           history.provision().path(),
           history.reading().date(),
           history.name(),
-          history.changes().stream()
-              .map(change -> ProvisionChangeModel.of(act, language, change, citations))
-              .toList(),
-          history.deletions().stream()
-              .map(deletion -> DeletionModel.of(act, language, deletion, citations))
-              .toList(),
-          history.tagging().stream()
-              .map(tagged -> TaggedModel.of(act, language, tagged, citations))
-              .toList(),
+          history.changes().stream().map(change -> ProvisionChangeModel.of(change, cited)).toList(),
+          history.deletions().stream().map(deletion -> DeletionModel.of(deletion, cited)).toList(),
+          history.tagging().stream().map(tagged -> TaggedModel.of(tagged, cited)).toList(),
           history.integrating().stream().map(Version::date).toList());
     }
   }
@@ -337,12 +326,11 @@ class ApiHistoryController {
       StateModel state,
       @Nullable ApplyingModel applying) {
 
-    static ProvisionChangeModel of(
-        Act act, Language language, ProvisionOnADay.Change change, Citations citations) {
+    static ProvisionChangeModel of(ProvisionOnADay.Change change, CitedActs cited) {
       var amendment = change.change();
       var applying = change.onTheDay().whole();
       return new ProvisionChangeModel(
-          ReferenceModel.of(citations.reference(act, amendment.act(), language)),
+          ReferenceModel.of(cited.reference(amendment.act())),
           amendment.place().words(),
           amendment.location().code(),
           code(amendment.role().name()),
@@ -370,11 +358,10 @@ class ApiHistoryController {
       StateModel state,
       @Nullable ApplyingModel applying) {
 
-    static DeletionModel of(
-        Act act, Language language, ProvisionOnADay.Deletion deletion, Citations citations) {
+    static DeletionModel of(ProvisionOnADay.Deletion deletion, CitedActs cited) {
       var applying = deletion.onTheDay().whole();
       return new DeletionModel(
-          ReferenceModel.of(citations.reference(act, deletion.act(), language)),
+          ReferenceModel.of(cited.reference(deletion.act())),
           deletion.onTheDay().appliesFrom(),
           StateModel.of(deletion.onTheDay().state()),
           applying == null ? null : ApplyingModel.of(applying));
@@ -395,11 +382,10 @@ class ApiHistoryController {
       StateModel state,
       @Nullable ApplyingModel applying) {
 
-    static TaggedModel of(
-        Act act, Language language, ProvisionOnADay.Tagging tagged, Citations citations) {
+    static TaggedModel of(ProvisionOnADay.Tagging tagged, CitedActs cited) {
       var applying = tagged.onTheDay().whole();
       return new TaggedModel(
-          ReferenceModel.of(citations.reference(act, tagged.act(), language)),
+          ReferenceModel.of(cited.reference(tagged.act())),
           tagged.onTheDay().appliesFrom(),
           StateModel.of(tagged.onTheDay().state()),
           applying == null ? null : ApplyingModel.of(applying));

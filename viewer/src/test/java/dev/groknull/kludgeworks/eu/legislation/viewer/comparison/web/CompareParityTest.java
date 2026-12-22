@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
@@ -70,8 +71,10 @@ class CompareParityTest {
   private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
 
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
-  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
   private static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
+  private static final Citations RULES = RuleBooks.catalogue(Citations.class);
+  private static final CitedActs CITATIONS =
+      RULES.of(AVSEC, Language.ENG, LISTED.through(AVSEC.timeline().latest()));
   private static final Amended NONE =
       HISTORY.amended(
           AVSEC,
@@ -355,7 +358,7 @@ class CompareParityTest {
         .map(each ->
             new ActModel(
                 each.celex(),
-                CITATIONS.cited(AVSEC, each),
+                RULES.cited(AVSEC, each),
                 AVSEC
                     .publication(each)
                     .map(Publication::journal)

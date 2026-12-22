@@ -6,6 +6,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.AmendingHistoryModel;
+import java.util.List;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.server.RepresentationModelAssembler;
@@ -31,7 +32,8 @@ class AmendingHistoryModelAssembler
     var address = new ApiActAddress(history.act().id(), history.language());
     var day = history.day();
     return EntityModel.of(
-        AmendingHistoryModel.of(history, citations),
+        AmendingHistoryModel.of(
+            history, citations.of(history.act(), history.language(), List.of(history.amending()))),
         AddressLinks.linkTo(
                 methodOn(ApiHistoryController.class).amending(address, day, history.amending()))
             .withSelfRel(),

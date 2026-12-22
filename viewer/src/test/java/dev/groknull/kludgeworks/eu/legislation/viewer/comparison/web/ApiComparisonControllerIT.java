@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
@@ -535,7 +536,7 @@ class ApiComparisonControllerIT {
 
     var model =
         ApiComparisonController.CellAttributionModel.of(
-            Mockito.mock(Act.class), row, RuleBooks.catalogue(Citations.class));
+            Mockito.mock(Act.class), row, new CitedActs(Map.of(), Map.of()));
 
     assertThat(model.madeBy().modification()).isEqualTo("inserted");
   }

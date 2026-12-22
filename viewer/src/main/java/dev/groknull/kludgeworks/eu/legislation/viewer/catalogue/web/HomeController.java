@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedActs;
@@ -15,6 +16,8 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.experimental.compose.servlet.ComposeHtml;
@@ -129,6 +132,10 @@ class HomeController {
             .httpOnly(true)
             .sameSite("Lax")
             .build();
+    var numbers = new HashMap<ActIdentifier, Optional<String>>();
+    found.acts().stream()
+        .flatMap(match -> match.amends().stream())
+        .forEach(amended -> numbers.put(amended.id(), citations.number(amended.id(), "")));
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE, remembered.toString())
         .contentType(Requests.HTML)
@@ -136,7 +143,12 @@ class HomeController {
             HomeViews.home(
                 frame,
                 HomePage.found(
-                    words, kind, page, PAGE, found, each -> citations.number(each, ""))));
+                    words,
+                    kind,
+                    page,
+                    PAGE,
+                    found,
+                    each -> numbers.getOrDefault(each, Optional.empty()))));
   }
 
   /**

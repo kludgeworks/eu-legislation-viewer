@@ -140,7 +140,10 @@ class ComparisonViewsController {
     var attributed = compared.attributed(ends, page.later()).orElseThrow(Requests::notFound);
     var today = this.today.today();
     var act = ends.act();
-    Function<ActIdentifier, String> cite = each -> citations.cited(act, each);
+    var cited =
+        citations.of(
+            ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
+    Function<ActIdentifier, String> cite = cited::cite;
     var differences = DifferencesView.of(attributed.comparison());
     var sidenotes = new HashMap<Integer, SidenoteView>();
     var shown = new ArrayList<DifferencesView.Shown>();
@@ -158,7 +161,7 @@ class ComparisonViewsController {
         OutlineView.of(
             attributed.outline(), shown.stream().map(DifferencesView.Shown::difference).toList());
     var views = ControlsView.views(page, view);
-    var legend = ControlsView.legend(differences, sidenotes, citations::cited);
+    var legend = ControlsView.legend(differences, sidenotes, cited::plain);
     var common = new ComparedView(differences, outline, sidenotes, pieces, page, views, legend);
     var html =
         switch (view) {
@@ -247,7 +250,10 @@ class ComparisonViewsController {
   String same(ActAddress address, @Valid @ModelAttribute SameRequest asked, Frame frame) {
     var ends = fragments.ends(address, asked.from(), asked.to(), null);
     var started = System.nanoTime();
-    Function<ActIdentifier, String> cite = each -> citations.cited(ends.act(), each);
+    var cited =
+        citations.of(
+            ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
+    Function<ActIdentifier, String> cite = cited::cite;
     var fold =
         compared.unchanged(ends, asked.first(), asked.last()).orElseThrow(Requests::notFound);
     var rows =

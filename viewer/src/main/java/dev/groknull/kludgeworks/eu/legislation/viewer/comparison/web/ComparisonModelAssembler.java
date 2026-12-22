@@ -44,13 +44,15 @@ class ComparisonModelAssembler {
       List<ActIdentifier> between) {
     var only = ends.only();
     var self = links.at(address, only == null ? null : only.celex(), IanaLinkRelations.SELF);
-    return HalModelBuilder.halModelOf(
-            ComparisonModel.of(address, ends, attributed, between, citations))
+    var cited =
+        citations.of(
+            ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
+    return HalModelBuilder.halModelOf(ComparisonModel.of(address, ends, attributed, between, cited))
         .embed(
             attributed.each().stream()
                 .map(each ->
                     EntityModel.of(
-                            DifferenceSummary.of(ends.act(), each, attributed.amended(), citations))
+                            DifferenceSummary.of(ends.act(), each, attributed.amended(), cited))
                         .add(
                             Link.of(
                                 ComparisonLinks.differenceHref(

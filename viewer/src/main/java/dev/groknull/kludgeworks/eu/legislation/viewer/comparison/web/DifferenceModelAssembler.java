@@ -49,9 +49,12 @@ class DifferenceModelAssembler {
       Difference whole,
       Amended amended) {
     var comparison = links.at(address, amendingAct, IanaLinkRelations.UP);
+    var cited =
+        citations.of(
+            ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
     return EntityModel.of(
         new DifferenceModel(
-            DifferenceSummary.of(ends.act(), attributed, amended, citations),
+            DifferenceSummary.of(ends.act(), attributed, amended, cited),
             content.publicWording(whole.shown()),
             content.publicOccurrence(whole.shown())),
         Link.of(ComparisonLinks.differenceHref(comparison, DifferenceId.of(whole))),

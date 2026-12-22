@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
@@ -163,7 +164,7 @@ class HistoryParityTest {
   @MethodSource("amendingHistories")
   void theApiGivesEachFactOfAnAmendingActInTheHistory(AmendingHistory history) {
     var given =
-        values(JsonMapper.shared().valueToTree(AmendingHistoryModel.of(history, CITATIONS)));
+        values(JsonMapper.shared().valueToTree(AmendingHistoryModel.of(history, cited(history))));
     var facts = new TreeSet<String>();
     facts(history, facts);
 
@@ -175,7 +176,7 @@ class HistoryParityTest {
   @MethodSource("amendingHistories")
   void givesTheDaysOfTheTwoTextsThatShowTheWording(AmendingHistory history) {
     var texts = history.texts();
-    var wording = AmendingHistoryModel.of(history, CITATIONS).wording();
+    var wording = AmendingHistoryModel.of(history, cited(history)).wording();
 
     if (texts == null) {
       assertThat(wording).isNull();
@@ -259,7 +260,7 @@ class HistoryParityTest {
   @MethodSource("provisionHistories")
   void theApiGivesEachFactOfTheHistoryOfAProvision(ProvisionOnADay history) {
     var given =
-        values(JsonMapper.shared().valueToTree(ProvisionHistoryModel.of(history, CITATIONS)));
+        values(JsonMapper.shared().valueToTree(ProvisionHistoryModel.of(history, cited(history))));
     var facts = new TreeSet<String>();
     facts(history, facts);
 
@@ -270,7 +271,7 @@ class HistoryParityTest {
   @ParameterizedTest
   @MethodSource("provisionHistories")
   void givesThePathAndTheDaysOfTheHistoryOfAProvision(ProvisionOnADay history) {
-    var model = ProvisionHistoryModel.of(history, CITATIONS);
+    var model = ProvisionHistoryModel.of(history, cited(history));
 
     assertThat(model.provision()).isEqualTo(history.provision().path());
     assertThat(model.text()).isEqualTo(history.reading().date());
@@ -342,5 +343,15 @@ class HistoryParityTest {
       values.add(answer.asString());
     }
     return values;
+  }
+
+  /** Returns how the history of an amending act cites the acts that it names. */
+  private static CitedActs cited(AmendingHistory history) {
+    return CITATIONS.of(history.act(), history.language(), List.of(history.amending()));
+  }
+
+  /** Returns how the history of a provision cites the acts that it names. */
+  private static CitedActs cited(ProvisionOnADay history) {
+    return CITATIONS.of(history.overTime().act(), history.overTime().language(), history.named());
   }
 }

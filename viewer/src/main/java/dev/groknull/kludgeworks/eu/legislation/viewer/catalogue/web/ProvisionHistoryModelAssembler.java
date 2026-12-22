@@ -42,7 +42,9 @@ class ProvisionHistoryModelAssembler
             .map(segment -> URLEncoder.encode(segment, StandardCharsets.UTF_8))
             .collect(Collectors.joining("/"));
     return EntityModel.of(
-        ProvisionHistoryModel.of(history, citations),
+        ProvisionHistoryModel.of(
+            history,
+            citations.of(history.overTime().act(), history.overTime().language(), history.named())),
         Link.of(up.getHref() + "/provisions/" + path).withSelfRel(),
         up);
   }
