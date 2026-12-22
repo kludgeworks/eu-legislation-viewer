@@ -4,11 +4,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.FirstPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Reading;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Readings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
@@ -23,6 +25,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import org.jspecify.annotations.Nullable;
 import org.springframework.experimental.compose.servlet.ComposeHtml;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -117,16 +120,17 @@ class VersionController {
     var reading =
         readings.of(act.eli(), act.language(), day.date()).orElseThrow(Requests::notFound);
     var of = reading.overTime().act();
+    var cited = cited(reading);
     var page =
         ReadPage.of(
             reading,
             day.date(),
             Boolean.TRUE.equals(day.prepared()),
             frame.results(),
-            inTheLanguage(of, act.language()),
+            inTheLanguage(of, act.language(), reading.today()),
             PageDates.of(dates, of, reading.version(), day.date()),
-            each -> citations.cited(of, each),
-            citations::cited);
+            cited::cite,
+            cited::plain);
     return ResponseEntity.ok().contentType(Requests.HTML).body(ReadViews.read(frame, page));
   }
 
@@ -153,14 +157,18 @@ class VersionController {
         .provision(act.eli(), act.language(), asked.date(), ProvisionId.ofPath(path.substring(1)))
         .map(provision -> {
           var of = provision.overTime().act();
+          var thisDay = today.today();
+          var more = new ArrayList<>(provision.named());
+          more.addAll(provision.overTime().references().keySet());
+          var cited = citations.of(of, act.language(), more);
           return ReadViews.provision(
               frame.words(),
               ProvisionView.of(
                   provision,
-                  today.today(),
-                  inTheLanguage(of, act.language()),
-                  each -> citations.cited(of, each),
-                  citations::cited));
+                  thisDay,
+                  inTheLanguage(of, act.language(), thisDay),
+                  cited::cite,
+                  cited::plain));
         })
         .orElseThrow(Requests::notFound);
   }
@@ -215,11 +223,31 @@ class VersionController {
     return ActLookupPages.missing(missing, frame);
   }
 
-  /** Returns the versions of {@code act} in {@code language}, and the one that applies today. */
-  private InTheLanguage inTheLanguage(Act act, Language language) {
+  /**
+   * Returns how the page of {@code reading} cites the acts that it names: also the acts that the
+   * text of the version names, and the acts of the history of the act.
+   */
+  private CitedActs cited(Reading reading) {
+    var overTime = reading.overTime();
+    var more = new ArrayList<>(overTime.references().keySet());
+    if (reading instanceof Reading.Prepared ready) {
+      more.addAll(ready.named());
+      var text = ready.text();
+      if (text != null) {
+        more.addAll(text.named());
+      }
+    }
+    return citations.of(overTime.act(), overTime.language(), more);
+  }
+
+  /**
+   * Returns the versions of {@code act} in {@code language}, and the one that applies on {@code
+   * thisDay}.
+   */
+  private InTheLanguage inTheLanguage(Act act, Language language, LocalDate thisDay) {
     var timeline = versions.in(act, language);
     return new InTheLanguage(
         timeline.orElse(null),
-        timeline.flatMap(each -> versions.applicableOn(each, today.today())).orElse(null));
+        timeline.flatMap(each -> versions.applicableOn(each, thisDay)).orElse(null));
   }
 }

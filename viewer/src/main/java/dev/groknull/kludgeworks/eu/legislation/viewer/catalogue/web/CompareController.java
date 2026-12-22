@@ -11,7 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoDays;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.ComparePage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.InTheLanguage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Links;
@@ -20,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import org.jspecify.annotations.Nullable;
 import org.springframework.experimental.compose.servlet.ComposeHtml;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -63,19 +63,13 @@ import org.springframework.web.server.ResponseStatusException;
 class CompareController {
   private final ComparedLaws compared;
   private final TheVersions versions;
-  private final Today today;
   private final DatesOfAnAct dates;
   private final Citations citations;
 
   CompareController(
-      ComparedLaws compared,
-      TheVersions versions,
-      Today today,
-      DatesOfAnAct dates,
-      Citations citations) {
+      ComparedLaws compared, TheVersions versions, DatesOfAnAct dates, Citations citations) {
     this.compared = compared;
     this.versions = versions;
-    this.today = today;
     this.dates = dates;
     this.citations = citations;
   }
@@ -96,12 +90,16 @@ class CompareController {
         this.compared
             .of(act.eli(), act.language(), days.from(), days.to(), page.occurrence())
             .orElseThrow(Requests::notFound);
-    var of =
-        switch (compared) {
-          case ComparedLaw.BeforeTheAct before -> before.overTime().act();
-          case ComparedLaw.Preparing preparing -> preparing.overTime().act();
-          case ComparedLaw.Prepared ready -> ready.overTime().act();
-        };
+    var of = compared.overTime().act();
+    var more = new ArrayList<>(compared.overTime().references().keySet());
+    if (compared instanceof ComparedLaw.Prepared ready) {
+      more.addAll(ready.compared().acts());
+      var provision = ready.compared().provision();
+      if (provision != null) {
+        more.addAll(provision.named());
+      }
+    }
+    var cited = citations.of(of, act.language(), more);
     var timeline = of.timeline();
     var inTheLanguage = versions.in(timeline, act.language());
     return ResponseEntity.ok()
@@ -120,13 +118,13 @@ class CompareController {
                     new InTheLanguage(
                         inTheLanguage.orElse(null),
                         inTheLanguage
-                            .flatMap(each -> versions.applicableOn(each, today.today()))
+                            .flatMap(each -> versions.applicableOn(each, compared.today()))
                             .orElse(null)),
                     versions.languagesOn(timeline, days.from()),
                     versions.languagesOn(timeline, days.to()),
                     PageDates.of(dates, of, null, days.from()),
-                    each -> citations.cited(of, each),
-                    citations::cited)));
+                    cited::cite,
+                    cited::plain)));
   }
 
   /**

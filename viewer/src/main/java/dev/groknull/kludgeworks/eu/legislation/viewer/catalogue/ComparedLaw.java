@@ -14,6 +14,12 @@ public sealed interface ComparedLaw {
   /** Returns the two days of the comparison. */
   TwoDays days();
 
+  /** Returns what the rules tell of the act for each day. */
+  ActOverTime overTime();
+
+  /** Returns today, for the tense of the words and the labels of the versions. */
+  LocalDate today();
+
   /**
    * From is a day before the first version of the act: that day has no text.
    *
@@ -30,8 +36,10 @@ public sealed interface ComparedLaw {
    * @param overTime what the rules tell of the act for each day
    * @param preparation how far the preparation is
    * @param now this instant, which tells how long the preparation takes
+   * @param today today, for the labels of the versions
    */
-  record Preparing(ActOverTime overTime, TwoDays days, Preparation preparation, Instant now)
+  record Preparing(
+      ActOverTime overTime, TwoDays days, Preparation preparation, Instant now, LocalDate today)
       implements ComparedLaw {}
 
   /**

@@ -83,8 +83,9 @@ public class ReadService implements Readings {
   public Optional<Reading> of(Eli eli, Language language, LocalDate day) {
     var act = CataloguedActs.act(lookups, eli);
     var overTime = histories.overTime(act, language);
+    var thisDay = today.today();
     if (act.timeline().startsAfter(day)) {
-      return Optional.of(new Reading.BeforeTheAct(overTime, act.timeline().first(), today.today()));
+      return Optional.of(new Reading.BeforeTheAct(overTime, act.timeline().first(), thisDay));
     }
     var applies = laws.versionOn(act, day, language);
     if (applies.isEmpty()) {
@@ -94,11 +95,12 @@ public class ReadService implements Readings {
     if (versions.in(act, language).isEmpty()) {
       return Optional.of(
           new Reading.NotInTheLanguage(
-              overTime, version, theLaw.on(laws.of(act, language, Map.of()), day), today.today()));
+              overTime, version, theLaw.on(laws.of(act, language, Map.of()), day), thisDay));
     }
     var preparation = texts.prepare(act, language);
     if (preparation.preparing()) {
-      return Optional.of(new Reading.Preparing(overTime, version, preparation, today.now()));
+      return Optional.of(
+          new Reading.Preparing(overTime, version, preparation, today.now(), thisDay));
     }
     var tags = texts.tags(preparation);
     var law = theLaw.on(laws.of(act, language, tags), day);
@@ -116,7 +118,7 @@ public class ReadService implements Readings {
                 ? content.outline(ready.text()).orElseGet(Outline::empty)
                 : null,
             histories.provisionsWithAHistory(overTime, version, tags),
-            today.today()));
+            thisDay));
   }
 
   /**

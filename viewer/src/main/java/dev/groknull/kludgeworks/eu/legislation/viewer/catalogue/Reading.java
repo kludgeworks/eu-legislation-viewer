@@ -20,6 +20,9 @@ public sealed interface Reading {
   /** Returns the version that the page is of. On a day before the act, its first version. */
   Version version();
 
+  /** Returns today, for the tense of the words and the labels of the versions. */
+  LocalDate today();
+
   /**
    * The day is before the first version of the act: it has no text.
    *
@@ -44,8 +47,10 @@ public sealed interface Reading {
    * @param version the version that applies on the day
    * @param preparation how far the preparation is
    * @param now this instant, which tells how long the preparation takes
+   * @param today today, for the labels of the versions
    */
-  record Preparing(ActOverTime overTime, Version version, Preparation preparation, Instant now)
+  record Preparing(
+      ActOverTime overTime, Version version, Preparation preparation, Instant now, LocalDate today)
       implements Reading {}
 
   /**

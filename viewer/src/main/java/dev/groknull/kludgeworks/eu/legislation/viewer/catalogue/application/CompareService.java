@@ -61,14 +61,16 @@ public class CompareService implements ComparedLaws {
     }
     var timeline = inLanguage.orElseThrow();
     var days = new TwoDays(from, to);
+    var thisDay = today.today();
     if (timeline.startsAfter(days.from())) {
       return Optional.of(
           new ComparedLaw.BeforeTheAct(
-              overTime, days, timeline.endFromTheFirst(days.to()), today.today()));
+              overTime, days, timeline.endFromTheFirst(days.to()), thisDay));
     }
     var preparation = texts.prepare(act, language);
     if (preparation.preparing()) {
-      return Optional.of(new ComparedLaw.Preparing(overTime, days, preparation, today.now()));
+      return Optional.of(
+          new ComparedLaw.Preparing(overTime, days, preparation, today.now(), thisDay));
     }
     var tags = texts.tags(preparation);
     var law = laws.of(act, language, tags);
@@ -85,7 +87,7 @@ public class CompareService implements ComparedLaws {
             earlier,
             later,
             histories.compared(overTime, earlier, later, occurrence, days.to(), tags),
-            today.today()));
+            thisDay));
   }
 
   @Override
