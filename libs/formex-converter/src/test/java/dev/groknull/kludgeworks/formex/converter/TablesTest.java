@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
-import java.util.Optional;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.SaxonApiException;
@@ -62,8 +61,7 @@ class TablesTest {
     var formex = Files.readString(input);
     assertThat(formex).containsOnlyOnce(ROW);
     return STYLESHEET.transform(
-        new StreamSource(new StringReader(formex.replace(ROW, row)), input.toUri().toString()),
-        Optional.empty());
+        new StreamSource(new StringReader(formex.replace(ROW, row)), input.toUri().toString()));
   }
 
   /** The tag of the tag of the cell whose text is {@code text}; empty if it has none. */

@@ -40,7 +40,7 @@ internal fun Place(
     Div(attrs = { classes("book", "legal-text", "legal-text-consolidated") }) {
         for (each in shown) {
             Div(attrs = { classes("place-difference", "difference-${each.kind()}") }) {
-                if (each.annexInserted()) {
+                if (each.difference().annexInserted()) {
                     AnnexFold(each, page)
                 } else {
                     ShownOccurrence(each, page)
@@ -122,7 +122,7 @@ private fun SideRow(
         }) {
             when {
                 each.kind() == DELETED -> Absent()
-                each.annexInserted() -> AnnexFold(each, page)
+                each.difference().annexInserted() -> AnnexFold(each, page)
                 else -> ShownOccurrence(each, page)
             }
         }

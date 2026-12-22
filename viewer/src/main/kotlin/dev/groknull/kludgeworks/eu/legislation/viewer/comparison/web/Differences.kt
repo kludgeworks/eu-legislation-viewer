@@ -44,7 +44,7 @@ internal fun Difference(
     }) {
         Sup(attrs = { classes("difference-number") }) { Text(shown.number().toString()) }
         Sidenote(shown, sidenote, pieces, named = true)
-        if (shown.annexInserted()) AnnexFold(shown, page) else occurrence()
+        if (shown.difference().annexInserted()) AnnexFold(shown, page) else occurrence()
     }
 }
 

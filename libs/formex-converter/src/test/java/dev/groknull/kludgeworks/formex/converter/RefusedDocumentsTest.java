@@ -20,7 +20,7 @@ class RefusedDocumentsTest {
   @MethodSource("dev.groknull.kludgeworks.formex.converter.Manifestations#refused")
   void isRefusedAsOutOfScope(Manifestation fixture) {
     assertThatExceptionOfType(Stylesheet.Failure.class)
-        .isThrownBy(() -> STYLESHEET.transform(fixture.source(), fixture.celex()))
+        .isThrownBy(() -> fixture.legalText(STYLESHEET))
         .satisfies(e -> assertThat(e.code()).isEqualTo(Stylesheet.OUT_OF_SCOPE));
   }
 }

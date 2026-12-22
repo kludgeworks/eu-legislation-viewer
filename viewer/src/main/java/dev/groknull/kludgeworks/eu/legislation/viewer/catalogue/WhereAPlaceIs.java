@@ -119,7 +119,6 @@ public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
     }
 
     /** Returns how far {@code location} goes in {@code text}. */
-    @SuppressWarnings("StatementWithEmptyBody")
     private static Walk walk(Location location, TextOccurrences text) {
       var tokens = location.tokens();
       var at = "";
@@ -173,16 +172,16 @@ public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
           if (FRAMES.contains(token)) {
             outer = in;
           }
-        } else if (found.isEmpty() && FRAMES.contains(token)) {
-          // a frame our eIds don't have
-        } else if (found.isEmpty() && WITHIN.contains(token)) {
+        } else if (found.size() > 1) {
+          return new Walk.DeadEnd();
+        } else if (!FRAMES.contains(token)) {
+          // A frame that our eIds do not have is passed over.
+          if (!WITHIN.contains(token)) {
+            return new Walk.Missing(at, outer, names, number);
+          }
           // A subparagraph or a paragraph that our occurrences do not number, for example one of a
           // point.
           within = true;
-        } else if (found.isEmpty()) {
-          return new Walk.Missing(at, outer, names, number);
-        } else {
-          return new Walk.DeadEnd();
         }
       }
       return at.isEmpty() ? new Walk.DeadEnd() : new Walk.Reached(List.of(at), within);

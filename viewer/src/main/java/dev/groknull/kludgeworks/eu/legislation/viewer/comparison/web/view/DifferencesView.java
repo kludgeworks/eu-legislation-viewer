@@ -606,15 +606,6 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
           : DifferencesView.named(difference.occurrence(), true, true);
     }
 
-    /**
-     * Returns whether it is an annex inserted whole. The views fold such an annex to its size, so
-     * that a long comparison is not one annex long.
-     */
-    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public boolean annexInserted() {
-      return difference.annexInserted();
-    }
-
     /** Returns the size of its occurrence, as its fold says it. For example, "56 provisions". */
     public Message size() {
       return Message.of("provisions.count").with(COUNT, difference.size().occurrences());

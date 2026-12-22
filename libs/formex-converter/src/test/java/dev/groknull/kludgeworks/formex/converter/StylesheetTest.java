@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
-import java.util.Optional;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.QName;
@@ -21,8 +20,7 @@ class StylesheetTest {
 
   @Test
   void convertsAnOjActWithItsCelex() throws Stylesheet.Failure {
-    var legalText =
-        STYLESHEET.transform(formex(act("<ENACTING.TERMS/>")), Optional.of("32026R0449"));
+    var legalText = STYLESHEET.transform(formex(act("<ENACTING.TERMS/>")), "32026R0449");
     assertThat(legalText.toString()).contains("act=\"32026R0449\"");
   }
 
@@ -32,15 +30,14 @@ class StylesheetTest {
     try (var in = Objects.requireNonNull(Stylesheet.class.getResourceAsStream("version.txt"))) {
       version = new String(in.readAllBytes(), StandardCharsets.UTF_8).strip();
     }
-    var legalText =
-        STYLESHEET.transform(formex(act("<ENACTING.TERMS/>")), Optional.of("32026R0449"));
+    var legalText = STYLESHEET.transform(formex(act("<ENACTING.TERMS/>")), "32026R0449");
     assertThat(legalText.toString()).contains("converter=\"" + version + "\"");
   }
 
   @Test
   void refusesADocumentThatIsNotALegalAct() {
     assertThatExceptionOfType(Stylesheet.Failure.class)
-        .isThrownBy(() -> STYLESHEET.transform(formex("<JUDGMENT/>"), Optional.empty()))
+        .isThrownBy(() -> STYLESHEET.transform(formex("<JUDGMENT/>")))
         .withMessageContaining("JUDGMENT")
         .satisfies(e -> assertThat(e.code()).isEqualTo(Stylesheet.OUT_OF_SCOPE));
   }
@@ -50,8 +47,7 @@ class StylesheetTest {
     assertThatExceptionOfType(Stylesheet.Failure.class)
         .isThrownBy(() ->
             STYLESHEET.transform(
-                formex(act("<ENACTING.TERMS><NOT.FORMEX/></ENACTING.TERMS>")),
-                Optional.of("32026R0449")))
+                formex(act("<ENACTING.TERMS><NOT.FORMEX/></ENACTING.TERMS>")), "32026R0449"))
         .withMessageContaining("NOT.FORMEX")
         .satisfies(e -> assertThat(e.code()).isEqualTo(Stylesheet.UNKNOWN));
   }
@@ -59,7 +55,7 @@ class StylesheetTest {
   @Test
   void needsTheCelexOfAnOjAct() {
     assertThatExceptionOfType(Stylesheet.Failure.class)
-        .isThrownBy(() -> STYLESHEET.transform(formex(act("<ENACTING.TERMS/>")), Optional.empty()))
+        .isThrownBy(() -> STYLESHEET.transform(formex(act("<ENACTING.TERMS/>"))))
         .withMessageContaining("celex")
         .satisfies(e -> assertThat(e.code()).isEqualTo(new QName(Stylesheet.ERRORS, "celex")));
   }
@@ -67,16 +63,14 @@ class StylesheetTest {
   @Test
   void takesCellarsCelexForAConsolidation() throws Stylesheet.Failure {
     var fixture = Manifestations.named("formex/05.59/02020XG0131(01)-20200131");
-    var legalText = STYLESHEET.transform(fixture.source(), fixture.celex());
+    var legalText = fixture.legalText(STYLESHEET);
     assertThat(legalText.toString()).contains("<source celex=\"02020XG0131(01)-20200131\"");
   }
 
   @Test
   void statesAnOjActForAConsolidationsCelex() throws Stylesheet.Failure {
     var legalText =
-        STYLESHEET
-            .transform(formex(act("<ENACTING.TERMS/>")), Optional.of("02026R0449-20260101"))
-            .toString();
+        STYLESHEET.transform(formex(act("<ENACTING.TERMS/>")), "02026R0449-20260101").toString();
     assertThat(legalText)
         .contains("kind=\"original\"")
         .doesNotContain(" version=\"")
@@ -86,8 +80,7 @@ class StylesheetTest {
   @Test
   void statesAConsolidationForAnOjActsCelex() throws Stylesheet.Failure {
     var fixture = Manifestations.named("formex/05.59/02020XG0131(01)-20200131");
-    var legalText =
-        STYLESHEET.transform(fixture.source(), Optional.of("52020XG0131(01)")).toString();
+    var legalText = STYLESHEET.transform(fixture.source(), "52020XG0131(01)").toString();
     assertThat(legalText)
         .contains("kind=\"consolidated\"")
         .contains(" version=\"2020-01-31\"")
@@ -97,8 +90,7 @@ class StylesheetTest {
   @Test
   void statesTheVersionOfAConsolidationForAnotherVersionsCelex() throws Stylesheet.Failure {
     var fixture = Manifestations.named("formex/05.59/02020XG0131(01)-20200131");
-    var legalText =
-        STYLESHEET.transform(fixture.source(), Optional.of("02020XG0131(01)-20210101")).toString();
+    var legalText = STYLESHEET.transform(fixture.source(), "02020XG0131(01)-20210101").toString();
     assertThat(legalText)
         .contains("kind=\"consolidated\"")
         .contains(" version=\"2020-01-31\"")

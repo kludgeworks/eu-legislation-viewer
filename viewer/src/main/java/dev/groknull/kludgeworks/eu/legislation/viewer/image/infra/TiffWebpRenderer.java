@@ -86,7 +86,6 @@ class TiffWebpRenderer implements ImageRenderer {
     }
   }
 
-  @SuppressWarnings("SuspiciousNameCombination")
   private static Resolution readResolution(ImageReader reader) {
     try {
       var metadata = reader.getImageMetadata(0);
@@ -94,14 +93,12 @@ class TiffWebpRenderer implements ImageRenderer {
         return new Resolution(null, null);
       }
       var tree = (IIOMetadataNode) metadata.getAsTree(STANDARD_METADATA);
-      var dpiX = pixelSizeToDpi(attributeValue(tree, "HorizontalPixelSize"));
-      var dpiY = pixelSizeToDpi(attributeValue(tree, "VerticalPixelSize"));
-      if (dpiX == null && dpiY != null) {
-        dpiX = dpiY;
-      } else if (dpiY == null && dpiX != null) {
-        dpiY = dpiX;
-      }
-      return new Resolution(dpiX, dpiY);
+      var horizontal = pixelSizeToDpi(attributeValue(tree, "HorizontalPixelSize"));
+      var vertical = pixelSizeToDpi(attributeValue(tree, "VerticalPixelSize"));
+      // If only one resolution is known, use it for the two directions.
+      var either = horizontal != null ? horizontal : vertical;
+      return new Resolution(
+          horizontal != null ? horizontal : either, vertical != null ? vertical : either);
     } catch (IOException | RuntimeException e) {
       return new Resolution(null, null);
     }

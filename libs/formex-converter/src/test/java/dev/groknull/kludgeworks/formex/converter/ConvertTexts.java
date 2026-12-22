@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.SaxonApiException;
 
@@ -47,7 +46,7 @@ public final class ConvertTexts {
       var started = System.nanoTime();
       String status;
       try {
-        var legalText = stylesheet.transform(manifestation.source(), Optional.of(celex));
+        var legalText = stylesheet.transform(manifestation.source(), celex);
         var outFile = out.resolve(celex + ".xml");
         Files.createDirectories(outFile.getParent());
         Files.writeString(

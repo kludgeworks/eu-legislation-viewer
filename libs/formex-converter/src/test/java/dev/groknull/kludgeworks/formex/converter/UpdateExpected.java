@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.SaxonApiException;
+import net.sf.saxon.s9api.XdmNode;
 
 /**
  * Writes the converter's expected output for every fixture in scope into
@@ -20,8 +21,7 @@ public final class UpdateExpected {
 
   private UpdateExpected() {}
 
-  @SuppressWarnings("ClassEscapesDefinedScope")
-  public static void main(String[] args) throws IOException, SaxonApiException, Stylesheet.Failure {
+  public static void main(String[] args) throws IOException, SaxonApiException {
     var workspace = System.getenv("BUILD_WORKSPACE_DIRECTORY");
     if (workspace == null) {
       throw new IllegalStateException("run with bazel run (mise run gen:converter-expected)");
@@ -34,7 +34,12 @@ public final class UpdateExpected {
     for (var fixture : Manifestations.fixtures().toList()) {
       var file = out.resolve(fixture.name() + ".xml");
       Files.createDirectories(file.getParent());
-      var legalText = stylesheet.transform(fixture.source(), fixture.celex());
+      XdmNode legalText;
+      try {
+        legalText = fixture.legalText(stylesheet);
+      } catch (Stylesheet.Failure e) {
+        throw new IllegalStateException(fixture.name() + ": " + e.getMessage(), e);
+      }
       Files.writeString(file, ExpectedOutput.serialize(saxon, legalText), StandardCharsets.UTF_8);
       written.add(file);
     }
