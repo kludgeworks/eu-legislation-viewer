@@ -102,10 +102,129 @@ class RulesAppliedTest {
         .isEqualTo("dev/groknull/kludgeworks/eu/legislation/viewer/comparison/Attribution.java");
   }
 
+  @Test
+  void findsAPointWithARepeatedOrderAndAClassWithNone() {
+    assertThat(problems("RepeatedOrder"))
+        .containsExactly(
+            "CallFixtures.RepeatedOrder.Repeated has 3 classes, and"
+                + " CallFixtures.RepeatedOrder.Middle has no @Order: give each class of a point"
+                + " @Order(n): 10, 20, 30",
+            "CallFixtures.RepeatedOrder.Other and CallFixtures.RepeatedOrder.Small of"
+                + " CallFixtures.RepeatedOrder.Repeated have one @Order(10): give each class of a"
+                + " point its own number");
+  }
+
+  @Test
+  void findsAFirstPointWithNoDefaultOrAnEarlyDefaultAndAFirstOrNonePointWithADefault() {
+    assertThat(problems("NoDefault"))
+        .containsExactly(
+            "CallFixtures.NoDefault.Chosen is FIRST and has 0 defaults: exactly one class does not"
+                + " declare supports, and it has the largest @Order");
+    assertThat(problems("EarlyDefault"))
+        .containsExactly(
+            "the default CallFixtures.EarlyDefault.Other of CallFixtures.EarlyDefault.Early does"
+                + " not have the largest @Order: give it a number larger than 20",
+            "CallFixtures.EarlyDefault.Always of CallFixtures.EarlyDefault.Optional does not"
+                + " declare supports, but a FIRST_OR_NONE point has no default: declare supports,"
+                + " or make the point FIRST");
+  }
+
+  @Test
+  void findsARuleClassWithNoNameOrWithTwoGroups() {
+    assertThat(problems("NoName"))
+        .containsExactly(
+            "CallFixtures.NoName.Alone has no rule name: put @Kludgement(name = \"...\") on the"
+                + " class or on its rule point",
+            "CallFixtures.NoName.Both has 2 rule groups (CallFixtures.NoName.Left: G,"
+                + " CallFixtures.NoName.Right: H): keep one group on the nearest level, or put the"
+                + " group on the class",
+            "CallFixtures.NoName.Both is in 2 rule points (CallFixtures.NoName.Left,"
+                + " CallFixtures.NoName.Right): a rule class implements exactly one nearest marked"
+                + " point");
+  }
+
+  @Test
+  void findsARuleClassInTwoNearestPoints() {
+    assertThat(problems("TwoPoints"))
+        .containsExactly(
+            "CallFixtures.TwoPoints.Between is in 2 rule points (CallFixtures.TwoPoints.North,"
+                + " CallFixtures.TwoPoints.South): a rule class implements exactly one nearest"
+                + " marked point");
+  }
+
+  @Test
+  void findsAMarkWithTwoGroups() {
+    assertThat(problems("ManyGroups"))
+        .containsExactly(
+            "the mark on CallFixtures.ManyGroups.Wide has 2 groups (G, H): give a mark exactly one"
+                + " group");
+  }
+
+  @Test
+  void takesTheGroupOnAClassBeforeTheGroupOnItsPoint() {
+    var scan = scan("GroupOverride");
+    var point = CallFixtures.NAME + "$GroupOverride$Shared";
+
+    assertThat(scan.problems()).isEmpty();
+    assertThat(scan.applied())
+        .containsExactly(
+            new RulesApplied.Applied(
+                "G", "second", point.replace("Shared", "Second"), null, point, 20, "FIRST"),
+            new RulesApplied.Applied(
+                "H", "first", point.replace("Shared", "First"), null, point, 10, "FIRST"));
+  }
+
+  @Test
+  void takesTheClassesOfOnePointAsOneRuleAndRefusesTwoPoints() {
+    var documents =
+        documents(
+            """
+            Feature: G
+              Rule: cases · The cases
+                Example: One
+                  Then it is told
+            """,
+            "g.feature");
+    var scan = scan("Cases");
+
+    assertThat(scan.applied()).hasSize(2);
+    assertThat(RulesApplied.check(documents, scan)).isEmpty();
+
+    var other =
+        new RulesApplied.Applied("G", "cases", ATTRIBUTION, null, ATTRIBUTION, null, "FIRST");
+    var mixed =
+        new RulesApplied.Scan(List.of(scan.applied().getFirst(), other), List.of(), List.of());
+    assertThat(RulesApplied.check(documents, mixed))
+        .containsExactly(
+            "cases has classes in 2 rule points: CallFixtures.Cases.Above, Attribution: the classes"
+                + " of one rule are in one point");
+  }
+
+  @Test
+  void takesTheBridgeOfAGenericPointAsNoMark() {
+    assertThat(scan("Bridge").applied())
+        .extracting(RulesApplied.Applied::method)
+        .containsExactly("CallFixtures.Bridge.Length");
+  }
+
+  private static RulesApplied.Scan scan(String fixture) {
+    var scan =
+        RulesApplied.scan(RulesAppliedTest.class.getClassLoader(), CallFixtures.names(fixture));
+    assertThat(scan.unread()).isEmpty();
+    return scan;
+  }
+
+  private static List<String> problems(String fixture) {
+    return scan(fixture).problems();
+  }
+
   private static List<GherkinDocument> documents(String feature) {
+    return documents(feature, "who-made-a-change.feature");
+  }
+
+  private static List<GherkinDocument> documents(String feature, String file) {
     var parser = GherkinParser.builder().includeSource(false).includePickles(false).build();
-    try (var envelopes =
-        parser.parse("who-made-a-change.feature", feature.getBytes(StandardCharsets.UTF_8))) {
+    try (var envelopes = parser.parse(file, feature.getBytes(StandardCharsets.UTF_8))) {
       return envelopes.flatMap(each -> each.getGherkinDocument().stream()).toList();
     }
   }

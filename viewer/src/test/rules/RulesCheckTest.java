@@ -18,8 +18,9 @@ import org.junit.jupiter.api.Test;
  * least one example, each example is in a rule, and no two rules of a feature have one name. It
  * also checks the tie between the rules and the code, both ways: each rule has a method of the
  * viewer that applies it ({@code @Kludgement}), unless its examples are all known bugs, only one
- * such method, and each such mark names a rule that a feature has. And it fails on each place where
- * a rule's method reaches another rule's method ({@link RuleCalls}), and logs each place on one
+ * such method or the classes of one rule point, and each such mark names a rule that a feature has.
+ * It checks the order and the default of each rule point. And it fails on each place where a rule
+ * reaches a different rule or asks a rule point ({@link RuleCalls}), and logs each place on one
  * line.
  */
 @NullMarked

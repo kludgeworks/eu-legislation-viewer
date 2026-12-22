@@ -8,8 +8,9 @@ import java.util.function.Function;
 import java.util.function.IntSupplier;
 
 /**
- * Small classes for {@link RuleCallsTest}: each nested class is one case, and the test scans only
- * its classes. {@link Mark} stands for the viewer's mark.
+ * Small classes for {@link RuleCallsTest} and {@link RulesAppliedTest}: each nested class is one
+ * case, and the test scans only its classes. {@link Mark}, {@link Rule}, {@link Order} and {@link
+ * Registry} stand for the viewer's mark, its rule contract, Spring's order and the registry.
  */
 final class CallFixtures {
   /** The binary name of this class: each case's classes start with it. */
@@ -23,12 +24,48 @@ final class CallFixtures {
     H
   }
 
-  /** Marks a method that applies a rule. */
+  /** The forms of a rule point. */
+  enum Form {
+    FIRST,
+    FIRST_OR_NONE,
+    EACH,
+    IN_TURN
+  }
+
+  /** Marks the code that applies a rule. */
   @Retention(RetentionPolicy.RUNTIME)
   @interface Mark {
-    Group group();
+    Group[] group() default {};
 
-    String name();
+    String name() default "";
+
+    Form form() default Form.FIRST;
+  }
+
+  /** The place of a class in its point. */
+  @Retention(RetentionPolicy.RUNTIME)
+  @interface Order {
+    int value();
+  }
+
+  /** A rule: a condition on facts and an answer. */
+  interface Rule<F, A> {
+    default boolean supports(F facts) {
+      return true;
+    }
+
+    A answer(F facts);
+  }
+
+  /** The registry of rule points. */
+  interface Registry {
+    Object get(Object key);
+  }
+
+  /** Returns the names that a scan of the case {@code fixture} reads. */
+  static RulesApplied.Names names(String fixture) {
+    return new RulesApplied.Names(
+        NAME + "$" + fixture, NAME + "$Mark", NAME + "$Rule", NAME + "$Order", NAME + "$Registry");
   }
 
   /** A rule method calls a rule method of another group. */
@@ -199,6 +236,283 @@ final class CallFixtures {
 
     static int plain(int x) {
       return Math.abs(x);
+    }
+  }
+
+  /** A point of two classes with one number, and a class with no number. */
+  static final class RepeatedOrder {
+    private RepeatedOrder() {}
+
+    @Mark(group = Group.G, name = "repeated")
+    interface Repeated extends Rule<Integer, Integer> {}
+
+    @Order(10)
+    static final class Small implements Repeated {
+      @Override
+      public boolean supports(Integer x) {
+        return x < 10;
+      }
+
+      @Override
+      public Integer answer(Integer x) {
+        return 1;
+      }
+    }
+
+    static final class Middle implements Repeated {
+      @Override
+      public boolean supports(Integer x) {
+        return x < 20;
+      }
+
+      @Override
+      public Integer answer(Integer x) {
+        return 2;
+      }
+    }
+
+    @Order(10)
+    static final class Other implements Repeated {
+      @Override
+      public Integer answer(Integer x) {
+        return 3;
+      }
+    }
+  }
+
+  /** A FIRST point whose classes all declare supports, and so it has no default. */
+  static final class NoDefault {
+    private NoDefault() {}
+
+    @Mark(group = Group.G, name = "no-default")
+    interface Chosen extends Rule<Integer, Integer> {}
+
+    @Order(10)
+    static final class Small implements Chosen {
+      @Override
+      public boolean supports(Integer x) {
+        return x < 10;
+      }
+
+      @Override
+      public Integer answer(Integer x) {
+        return 1;
+      }
+    }
+
+    @Order(20)
+    static final class Large implements Chosen {
+      @Override
+      public boolean supports(Integer x) {
+        return x >= 10;
+      }
+
+      @Override
+      public Integer answer(Integer x) {
+        return 2;
+      }
+    }
+  }
+
+  /** A FIRST point whose default is not last, and a FIRST_OR_NONE point with a default. */
+  static final class EarlyDefault {
+    private EarlyDefault() {}
+
+    @Mark(group = Group.G, name = "early")
+    interface Early extends Rule<Integer, Integer> {}
+
+    @Order(10)
+    static final class Other implements Early {
+      @Override
+      public Integer answer(Integer x) {
+        return 1;
+      }
+    }
+
+    @Order(20)
+    static final class Small implements Early {
+      @Override
+      public boolean supports(Integer x) {
+        return x < 10;
+      }
+
+      @Override
+      public Integer answer(Integer x) {
+        return 2;
+      }
+    }
+
+    @Mark(group = Group.G, name = "optional", form = Form.FIRST_OR_NONE)
+    interface Optional extends Rule<Integer, Integer> {}
+
+    static final class Always implements Optional {
+      @Override
+      public Integer answer(Integer x) {
+        return 3;
+      }
+    }
+  }
+
+  /** A rule class with no name, and one with two groups on one level. */
+  static final class NoName {
+    private NoName() {}
+
+    @Mark(group = Group.G)
+    static final class Alone implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x;
+      }
+    }
+
+    @Mark(group = Group.G, name = "left")
+    interface Left extends Rule<Integer, Integer> {}
+
+    @Mark(group = Group.H, name = "left")
+    interface Right extends Rule<Integer, Integer> {}
+
+    static final class Both implements Left, Right {
+      @Override
+      public Integer answer(Integer x) {
+        return x;
+      }
+    }
+  }
+
+  /** A rule class whose two nearest interfaces are both marked points. */
+  static final class TwoPoints {
+    private TwoPoints() {}
+
+    @Mark(group = Group.G, name = "two")
+    interface North extends Rule<Integer, Integer> {}
+
+    @Mark(group = Group.G, name = "two")
+    interface South extends Rule<Integer, Integer> {}
+
+    static final class Between implements North, South {
+      @Override
+      public Integer answer(Integer x) {
+        return x;
+      }
+    }
+  }
+
+  /** A mark with two groups. */
+  static final class ManyGroups {
+    private ManyGroups() {}
+
+    @Mark(
+        group = {Group.G, Group.H},
+        name = "many")
+    static final class Wide implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x;
+      }
+    }
+  }
+
+  /** A point of two rules: the group on a class overrides the group on its point. */
+  static final class GroupOverride {
+    private GroupOverride() {}
+
+    @Mark(group = Group.G)
+    interface Shared extends Rule<Integer, Integer> {}
+
+    @Order(10)
+    @Mark(group = Group.H, name = "first")
+    static final class First implements Shared {
+      @Override
+      public boolean supports(Integer x) {
+        return x < 10;
+      }
+
+      @Override
+      public Integer answer(Integer x) {
+        return 1;
+      }
+    }
+
+    @Order(20)
+    @Mark(name = "second")
+    static final class Second implements Shared {
+      @Override
+      public Integer answer(Integer x) {
+        return 2;
+      }
+    }
+  }
+
+  /** The cases of one rule: one case calls the other, which is not a call of a different rule. */
+  static final class Cases {
+    private Cases() {}
+
+    @Mark(group = Group.G, name = "cases")
+    interface Sized extends Rule<Integer, Integer> {}
+
+    @Order(10)
+    static final class Below implements Sized {
+      @Override
+      public boolean supports(Integer x) {
+        return x < 10;
+      }
+
+      @Override
+      public Integer answer(Integer x) {
+        return new Above().answer(x) - 1;
+      }
+    }
+
+    @Order(20)
+    static final class Above implements Sized {
+      @Override
+      public Integer answer(Integer x) {
+        return x * 2;
+      }
+    }
+  }
+
+  /** A rule that asks the registry, directly and through a helper. */
+  static final class Asks {
+    private Asks() {}
+
+    @Mark(group = Group.G, name = "direct")
+    static final class Direct implements Rule<Registry, Object> {
+      @Override
+      public Object answer(Registry registry) {
+        return registry.get(1);
+      }
+    }
+
+    @Mark(group = Group.G, name = "helped")
+    static final class Helped implements Rule<Registry, Object> {
+      @Override
+      public Object answer(Registry registry) {
+        return Lookup.look(registry);
+      }
+    }
+
+    static final class Lookup {
+      private Lookup() {}
+
+      static Object look(Registry registry) {
+        return registry.get(2);
+      }
+    }
+  }
+
+  /** A generic point: the bridge method of its class calls answer, and is not a second rule. */
+  static final class Bridge {
+    private Bridge() {}
+
+    @Mark(group = Group.G, name = "bridge")
+    interface Measured extends Rule<String, Integer> {}
+
+    static final class Length implements Measured {
+      @Override
+      public Integer answer(String text) {
+        return text.length();
+      }
     }
   }
 }
