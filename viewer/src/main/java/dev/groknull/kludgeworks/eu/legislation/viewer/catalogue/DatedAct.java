@@ -92,8 +92,8 @@ public record DatedAct(
   }
 
   /**
-   * Applies the rules of the state on a day: one rule for each state. It finds the days that the
-   * rules compare a day with, and puts the days of each state in order.
+   * Applies the rules of the state on a day ({@link TheStateOnADay#STATES}): one rule for each
+   * state. It finds the facts that the rules read, and puts the days of each state in order.
    *
    * @param applying when the act, or the change, applies. Null if Cellar has no dates of the act,
    *     and no one day for the change.
@@ -163,52 +163,9 @@ public record DatedAct(
             part,
             provisional == null ? null : provisional.date(),
             provisionalInPart);
+    var facts = new StateFacts(days, applying, inFull, provisional, repealedBy, oneMoreDay);
     var periods = new ArrayList<Periods.Period<LegalState>>();
-    TheStateOnADay.notInForce(days)
-        .ifPresent(span ->
-            periods.add(
-                period(
-                    span,
-                    new LegalState.NotInForce(
-                        entryIntoForce, provisional == null ? null : provisional.date()))));
-    TheStateOnADay.appliesProvisionally(days)
-        .ifPresent(span ->
-            periods.add(
-                period(
-                    span,
-                    new LegalState.AppliesProvisionally(
-                        Objects.requireNonNull(provisional), entryIntoForce))));
-    TheStateOnADay.noLongerInForce(days)
-        .ifPresent(span ->
-            periods.add(
-                period(
-                    span,
-                    new LegalState.NoLongerInForce(
-                        Objects.requireNonNull(endOfValidity), repealedBy))));
-    TheStateOnADay.doesNotApplyYet(days)
-        .ifPresent(span ->
-            periods.add(
-                period(span, new LegalState.NotApplying(Objects.requireNonNull(applying)))));
-    TheStateOnADay.appliesInPart(days)
-        .ifPresent(span ->
-            periods.add(
-                period(
-                    span,
-                    new LegalState.InPart(
-                        Objects.requireNonNull(applying), Objects.requireNonNull(inFull)))));
-    TheStateOnADay.applies(days)
-        .ifPresent(span ->
-            periods.add(period(span, new LegalState.Applies(Objects.requireNonNull(applying)))));
-    TheStateOnADay.notKnown(days)
-        .ifPresent(span ->
-            periods.add(
-                period(
-                    span,
-                    new LegalState.NotKnown(
-                        provisionalInPart == null
-                            ? why(applying, oneMoreDay)
-                            : LegalState.Why.PROVISIONAL_IN_PART,
-                        applying))));
+    TheStateOnADay.STATES.forEach(rule -> rule.of(facts).ifPresent(periods::add));
     periods.sort(
         Comparator.comparing(
             Periods.Period::from, Comparator.nullsFirst(Comparator.naturalOrder())));
@@ -244,22 +201,5 @@ public record DatedAct(
             .findFirst()
             .orElse(null)
         : null;
-  }
-
-  private static Periods.Period<LegalState> period(TheStateOnADay.Span span, LegalState state) {
-    return new Periods.Period<>(span.from(), span.until(), state);
-  }
-
-  /** Returns why the data does not tell the state. */
-  private static LegalState.Why why(@Nullable Applying applying, boolean oneMoreDay) {
-    return switch (applying) {
-      case null -> LegalState.Why.NO_DATES;
-      case Applying.SetBy _ -> LegalState.Why.A_CLAUSE_SETS_THE_DAY;
-      case Applying.InForce _ -> LegalState.Why.IN_FORCE_ONLY;
-      case Applying.FromMoreThanOneDay _ ->
-          oneMoreDay ? LegalState.Why.ONE_MORE_DAY : LegalState.Why.BETWEEN_THE_PARTS;
-      case Applying.From _ ->
-          throw new IllegalStateException("The data tells the state of " + applying);
-    };
   }
 }

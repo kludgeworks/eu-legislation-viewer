@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods.Period;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -11,9 +12,9 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "The state on a day": one function for each of its rules. A rule reads facts and
- * gives one new fact. Each state has one rule, which gives the days of that state. On a day, one
- * rule is true and the others are not: {@link DatedAct} applies the rules and checks it. A {@link
+ * The feature "The state on a day". Each state has one rule, a class in {@link #STATES}, which
+ * gives the days of that state. A rule reads facts and gives one new fact. On a day, one rule is
+ * true and the others are not: {@link DatedAct} applies the rules and checks it. A {@link
  * LegalState} has the state and the facts that give it: a page puts them into words, and does not
  * look them up again.
  */
@@ -237,22 +238,57 @@ public final class TheStateOnADay {
   }
 
   /**
+   * A rule of the state on a day: it gives the days of one state. It is a step of {@link #STATES}.
+   */
+  interface StateRule {
+
+    /**
+     * Returns the days of the state of this rule, with the state and the facts that give it.
+     *
+     * @param facts the days that the rules compare a day with, and the facts of each state
+     * @return the period of the state. Empty if the state is not true on a day.
+     */
+    Optional<Period<LegalState>> of(StateFacts facts);
+  }
+
+  /**
+   * The rules of the state on a day, one for each state. On a day, one rule is true and the others
+   * are not. The order is not important: {@link DatedAct} applies each rule and sorts the periods.
+   */
+  static final List<StateRule> STATES =
+      List.of(
+          new NotYetInForceRule(),
+          new AppliesProvisionallyRule(),
+          new NoLongerInForceRule(),
+          new AppliesRule(),
+          new DoesNotApplyYetRule(),
+          new AppliesInPartRule(),
+          new NotKnownRule());
+
+  /**
    * Before the entry into force of the act, the act is not in force. A change of the act is not in
    * force also. For example, 2016/679 on 1 May 2016. If the act applies provisionally before its
    * entry into force, this state ends on the day of the provisional application. For example,
    * 22026A00184 on 1 April 2026. For a change, it ends on the day from which the change applies
    * provisionally, or, if the data does not tell that day, on the first day from which the act
-   * applies provisionally.
-   *
-   * @return the days of the state. Empty if Cellar gives neither the entry into force nor a day of
-   *     provisional application.
+   * applies provisionally. The period is empty if Cellar gives neither the entry into force nor a
+   * day of provisional application.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-yet-in-force", revision = 2)
-  public static Optional<Span> notInForce(Days days) {
-    var start =
-        Span.earlier(
-            Span.earlier(days.entryIntoForce(), days.provisional()), days.provisionalInPart());
-    return start == null ? Optional.empty() : Span.of(null, Span.earlier(start, days.until()));
+  static final class NotYetInForceRule implements StateRule {
+    @Override
+    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-yet-in-force", revision = 2)
+    public Optional<Period<LegalState>> of(StateFacts facts) {
+      var days = facts.days();
+      var start =
+          Span.earlier(
+              Span.earlier(days.entryIntoForce(), days.provisional()), days.provisionalInPart());
+      return start == null
+          ? Optional.empty()
+          : Span.of(null, Span.earlier(start, days.until()))
+              .map(span ->
+                  period(
+                      span, new LegalState.NotInForce(days.entryIntoForce(), days.provisional())));
+    }
   }
 
   /**
@@ -261,78 +297,108 @@ public final class TheStateOnADay {
    * state has no end. For example, 22026A00184 from 1 May 2026. A change applies provisionally from
    * the day that Cellar gives for it, if the act applies provisionally from that day. For example,
    * the change of 22005A0210(01) at Article 17(4) of Annex III to 22002A1230(01), from 16 December
-   * 2004.
-   *
-   * @return the days of the state. Empty if the act does not apply provisionally before its entry
-   *     into force.
+   * 2004. The period is empty if the act does not apply provisionally before its entry into force.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-provisionally")
-  public static Optional<Span> appliesProvisionally(Days days) {
-    return days.provisional() == null
-        ? Optional.empty()
-        : Span.of(days.provisional(), Span.earlier(days.entryIntoForce(), days.until()));
+  static final class AppliesProvisionallyRule implements StateRule {
+    @Override
+    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-provisionally")
+    public Optional<Period<LegalState>> of(StateFacts facts) {
+      var days = facts.days();
+      var provisional = facts.provisional();
+      return provisional == null
+          ? Optional.empty()
+          : Span.of(days.provisional(), Span.earlier(days.entryIntoForce(), days.until()))
+              .map(span ->
+                  period(
+                      span,
+                      new LegalState.AppliesProvisionally(provisional, days.entryIntoForce())));
+    }
   }
 
   /**
    * After its end of validity, an act is no longer in force: a later act repealed it, or it
    * expired. Only an act on its own has this state. For example, 185/2010 from 15 November 2015.
-   *
-   * @return the days of the state. Empty if the act has no end of validity.
+   * The period is empty if the act has no end of validity.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "no-longer-in-force")
-  public static Optional<Span> noLongerInForce(Days days) {
-    return days.endOfValidity() == null
-        ? Optional.empty()
-        : Optional.of(new Span(days.until(), null));
+  static final class NoLongerInForceRule implements StateRule {
+    @Override
+    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "no-longer-in-force")
+    public Optional<Period<LegalState>> of(StateFacts facts) {
+      var days = facts.days();
+      var end = days.endOfValidity();
+      return end == null
+          ? Optional.empty()
+          : Optional.of(
+              period(
+                  new Span(days.until(), null),
+                  new LegalState.NoLongerInForce(end, facts.repealedBy())));
+    }
   }
 
   /**
    * The act is in force, and the day is on or after the last day from which it can apply. If it can
    * apply from one day, that day is the last day. If a clause sets one more day that Cellar does
-   * not give, there is no last day. For example, 2016/679 from 25 May 2018.
-   *
-   * @return the days of the state. Empty if there is no last day.
+   * not give, there is no last day. For example, 2016/679 from 25 May 2018. The period is empty if
+   * there is no last day.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies")
-  public static Optional<Span> applies(Days days) {
-    return days.inForce()
-        .filter(_ -> days.last() != null)
-        .flatMap(inForce -> Span.of(Span.later(days.last(), inForce.from()), inForce.until()));
+  static final class AppliesRule implements StateRule {
+    @Override
+    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies")
+    public Optional<Period<LegalState>> of(StateFacts facts) {
+      var days = facts.days();
+      return days.inForce()
+          .filter(_ -> days.last() != null)
+          .flatMap(inForce -> Span.of(Span.later(days.last(), inForce.from()), inForce.until()))
+          .map(span ->
+              period(span, new LegalState.Applies(Objects.requireNonNull(facts.applying()))));
+    }
   }
 
   /**
    * The act is in force, and the day is before the first day from which it can apply. For an act on
    * its own, no date for a part is on or before the day. For example, 2016/679 from 24 May 2016 to
-   * 24 May 2018.
-   *
-   * @return the days of the state. Empty if the data gives no day from which it can apply.
+   * 24 May 2018. The period is empty if the data gives no day from which it can apply.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "does-not-apply-yet")
-  public static Optional<Span> doesNotApplyYet(Days days) {
-    return days.inForce()
-        .filter(_ -> days.first() != null)
-        .flatMap(inForce ->
-            Span.of(
-                inForce.from(),
-                Span.earlier(Span.earlier(days.first(), days.part()), inForce.until())));
+  static final class DoesNotApplyYetRule implements StateRule {
+    @Override
+    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "does-not-apply-yet")
+    public Optional<Period<LegalState>> of(StateFacts facts) {
+      var days = facts.days();
+      return days.inForce()
+          .filter(_ -> days.first() != null)
+          .flatMap(inForce ->
+              Span.of(
+                  inForce.from(),
+                  Span.earlier(Span.earlier(days.first(), days.part()), inForce.until())))
+          .map(span ->
+              period(span, new LegalState.NotApplying(Objects.requireNonNull(facts.applying()))));
+    }
   }
 
   /**
    * The act is in force. A date for a part is on or before the day, and the day is before the day
    * for the whole act. Only an act on its own has this state. If the data does not tell the day for
    * the whole act, a date for a part does not give this state. For example, 2018/1862 from 27
-   * December 2018 to 6 March 2023.
-   *
-   * @return the days of the state. Empty if no part applies before the whole act.
+   * December 2018 to 6 March 2023. The period is empty if no part applies before the whole act.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-in-part")
-  public static Optional<Span> appliesInPart(Days days) {
-    return days.inForce()
-        .filter(_ -> days.part() != null && days.last() != null)
-        .flatMap(inForce ->
-            Span.of(
-                Span.later(days.part(), inForce.from()),
-                Span.earlier(days.last(), inForce.until())));
+  static final class AppliesInPartRule implements StateRule {
+    @Override
+    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "applies-in-part")
+    public Optional<Period<LegalState>> of(StateFacts facts) {
+      var days = facts.days();
+      return days.inForce()
+          .filter(_ -> days.part() != null && days.last() != null)
+          .flatMap(inForce ->
+              Span.of(
+                  Span.later(days.part(), inForce.from()),
+                  Span.earlier(days.last(), inForce.until())))
+          .map(span ->
+              period(
+                  span,
+                  new LegalState.InPart(
+                      Objects.requireNonNull(facts.applying()),
+                      Objects.requireNonNull(facts.inFull()))));
+    }
   }
 
   /**
@@ -352,27 +418,52 @@ public final class TheStateOnADay {
    * not tell if the change applies provisionally. The state starts on the first day from which the
    * act applies provisionally, before the act is in force. For example, the change of
    * 22005A0210(01) at Part A of Annex VII to 22002A1230(01), from 1 May 2004 to 31 October 2005.
-   *
-   * @return the days of the state. Empty if the data tells the state on each day.
+   * The period is empty if the data tells the state on each day.
    */
-  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-known", revision = 2)
-  public static Optional<Span> notKnown(Days days) {
-    var inForce =
-        days.inForce()
-            .flatMap(span ->
-                days.first() == null
-                    ? Span.of(span.from(), span.until())
-                    : Span.of(
-                        Span.later(days.first(), span.from()),
-                        Span.earlier(days.last(), span.until())));
-    if (days.provisionalInPart() == null) {
-      return inForce;
+  static final class NotKnownRule implements StateRule {
+    @Override
+    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-known", revision = 2)
+    public Optional<Period<LegalState>> of(StateFacts facts) {
+      var days = facts.days();
+      var inForce =
+          days.inForce()
+              .flatMap(span ->
+                  days.first() == null
+                      ? Span.of(span.from(), span.until())
+                      : Span.of(
+                          Span.later(days.first(), span.from()),
+                          Span.earlier(days.last(), span.until())));
+      if (days.provisionalInPart() == null) {
+        return inForce.map(
+            span -> period(span, new LegalState.NotKnown(why(facts), facts.applying())));
+      }
+      var end =
+          inForce.isPresent()
+              ? inForce.orElseThrow().until()
+              : Span.earlier(days.entryIntoForce(), days.until());
+      return Span.of(days.provisionalInPart(), end)
+          .map(span ->
+              period(
+                  span,
+                  new LegalState.NotKnown(LegalState.Why.PROVISIONAL_IN_PART, facts.applying())));
     }
-    var end =
-        inForce.isPresent()
-            ? inForce.orElseThrow().until()
-            : Span.earlier(days.entryIntoForce(), days.until());
-    return Span.of(days.provisionalInPart(), end);
+
+    /** Returns why the data does not tell the state, if it is not a provisional application. */
+    private static LegalState.Why why(StateFacts facts) {
+      return switch (facts.applying()) {
+        case null -> LegalState.Why.NO_DATES;
+        case Applying.SetBy _ -> LegalState.Why.A_CLAUSE_SETS_THE_DAY;
+        case Applying.InForce _ -> LegalState.Why.IN_FORCE_ONLY;
+        case Applying.FromMoreThanOneDay _ ->
+            facts.oneMoreDay() ? LegalState.Why.ONE_MORE_DAY : LegalState.Why.BETWEEN_THE_PARTS;
+        case Applying.From one ->
+            throw new IllegalStateException("The data tells the state of " + one);
+      };
+    }
+  }
+
+  private static Period<LegalState> period(Span span, LegalState state) {
+    return new Period<>(span.from(), span.until(), state);
   }
 
   /**
