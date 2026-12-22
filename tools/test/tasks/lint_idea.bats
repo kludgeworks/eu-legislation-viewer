@@ -23,7 +23,7 @@ setup() {
 	export REPO_ROOT=$repo
 	export IDEA_STUB_RECORD=$BATS_TEST_TMPDIR/record
 	export PATH="$BATS_TEST_TMPDIR/stubbin:$PATH"
-	unset IDEA_APP IDEA_LICENSE_FILE MISE_STUB_WHICH_EXIT
+	unset IDEA_APP IDEA_LICENSE_FILE MISE_STUB_WHICH_EXIT IDEA_STUB_EXPECTED_KEY IDEA_STUB_WARMUP_LOCK
 	unset IDEA_STUB_REPORTS IDEA_STUB_ANALYSED IDEA_STUB_NO_REPORT IDEA_STUB_BAZEL_LOG
 	unset IDEA_STUB_WARMUP_OUTPUT IDEA_STUB_WARMUP_SLEEP IDEA_STUB_WARMUP_EXIT
 	unset IDEA_STUB_INSPECT_OUTPUT IDEA_STUB_INSPECT_SLEEP IDEA_STUB_INSPECT_EXIT
@@ -112,7 +112,7 @@ only_warning() {
 	export IDEA_STUB_INSTALLPLUGINS_EXIT=1 IDEA_STUB_INSTALLPLUGINS_OUTPUT="install broke"
 	lint_idea
 	[ "$status" -eq 2 ]
-	[[ $stderr == *"install broke"* ]]
+	[[ $stderr == *"install broke"* ]] || false
 	[[ $stderr == *"the plugin install failed"* ]]
 	[ ! -e "$state/ide-build" ]
 }
@@ -142,9 +142,51 @@ only_warning() {
 	lint_idea --license-file "$BATS_TEST_TMPDIR/my.key"
 	chmod 600 "$BATS_TEST_TMPDIR/my.key"
 	[ "$status" -eq 2 ]
-	[[ $stderr == *"cannot read the licence file"* ]]
+	[[ $stderr == *"cannot read the licence file"* ]] || false
 	[ ! -e "$state/config/idea.key" ]
 	[ ! -e "$IDEA_STUB_RECORD/inspect.args" ]
+}
+
+@test "--license-file wins over IDEA_LICENSE_FILE, which wins over the IDE's own key" {
+	local ide_key="$HOME/Library/Application Support/JetBrains/IntelliJIdeaStub/idea.key"
+	mkdir -p "$(dirname "$ide_key")"
+	printf 'IDE-KEY\n' >"$ide_key"
+	printf 'ENV-KEY\n' >"$BATS_TEST_TMPDIR/env.key"
+	printf 'OPTION-KEY\n' >"$BATS_TEST_TMPDIR/option.key"
+	export IDEA_LICENSE_FILE=$BATS_TEST_TMPDIR/env.key IDEA_STUB_EXPECTED_KEY=$BATS_TEST_TMPDIR/option.key
+	lint_idea --license-file "$BATS_TEST_TMPDIR/option.key"
+	[ "$status" -eq 0 ]
+	grep -qx "key_match=yes" "$IDEA_STUB_RECORD/inspect.env"
+	export IDEA_STUB_EXPECTED_KEY=$BATS_TEST_TMPDIR/env.key
+	lint_idea
+	[ "$status" -eq 0 ]
+	grep -qx "key_match=yes" "$IDEA_STUB_RECORD/inspect.env"
+	unset IDEA_LICENSE_FILE
+	export IDEA_STUB_EXPECTED_KEY=$ide_key
+	lint_idea
+	[ "$status" -eq 0 ]
+	grep -qx "key_match=yes" "$IDEA_STUB_RECORD/inspect.env"
+	[[ $output$stderr != *-KEY* ]]
+}
+
+@test "a --license-file that is the run's own copy exits 2 and stays" {
+	mkdir -p "$state/config"
+	printf 'SECRET-KEY-CONTENT\n' >"$state/config/idea.key"
+	lint_idea --license-file "$state/config/idea.key"
+	[ "$status" -eq 2 ]
+	[[ $stderr == *"the copy that the run deletes"* ]] || false
+	[ -e "$state/config/idea.key" ]
+	[ ! -e "$IDEA_STUB_RECORD/warmup.args" ]
+}
+
+@test "a copy that an earlier run left is gone before the IDE starts" {
+	mkdir -p "$state/config"
+	printf 'OLD-KEY\n' >"$state/config/idea.key"
+	lint_idea
+	[ "$status" -eq 0 ]
+	grep -qx "key_mode=none" "$IDEA_STUB_RECORD/installPlugins.env"
+	grep -qx "key_mode=none" "$IDEA_STUB_RECORD/warmup.env"
+	[ ! -e "$state/config/idea.key" ]
 }
 
 @test "without --license-file no idea.key exists" {
@@ -158,8 +200,8 @@ only_warning() {
 	lint_idea --profile "$repo/tools/build/idea-inspections.xml"
 	[ "$status" -eq 0 ]
 	args=$(cat "$IDEA_STUB_RECORD/inspect.args")
-	[[ $args == *"-format"$'\n'"json"* ]]
-	[[ $args == *"-profilePath"$'\n'"$repo/tools/build/idea-inspections.xml"* ]]
+	[[ $args == *"-format"$'\n'"json"* ]] || false
+	[[ $args == *"-profilePath"$'\n'"$repo/tools/build/idea-inspections.xml"* ]] || false
 	[ "$(sed -n 1p "$IDEA_STUB_RECORD/inspect.args")" = "$repo/MODULE.bazel" ]
 	[ ! -d "$(out_folder)" ]
 	[[ $args != *"-changes"* && $args != *$'\n'"-d"$'\n'* ]]
@@ -170,8 +212,15 @@ only_warning() {
 	lint_idea --dir viewer --changes
 	[ "$status" -eq 0 ]
 	args=$(cat "$IDEA_STUB_RECORD/inspect.args")
-	[[ $args == *$'\n'"-d"$'\n'"$repo/viewer"* ]]
+	[[ $args == *$'\n'"-d"$'\n'"$repo/viewer"* ]] || false
 	[[ $args == *$'\n'"-changes" ]]
+}
+
+@test "--changes with only a deleted Java file needs no analysed Java file" {
+	rm "$repo/viewer/src/main/java/a/First.java"
+	export IDEA_STUB_ANALYSED=""
+	lint_idea --changes
+	[ "$status" -eq 0 ]
 }
 
 @test "a checkout that the running IDE has open exits 2" {
@@ -185,8 +234,11 @@ XML
 	stub pgrep "echo 4242"
 	lint_idea
 	[ "$status" -eq 2 ]
-	[[ $stderr == *"the IDE has this checkout open"* ]]
+	[[ $stderr == *"the IDE has this checkout open"* ]] || false
 	[ ! -e "$IDEA_STUB_RECORD/inspect.args" ]
+	REPO_ROOT="$repo/." lint_idea
+	[ "$status" -eq 2 ]
+	[ ! -e "$IDEA_STUB_RECORD/warmup.args" ]
 }
 
 @test "a checkout listed as open runs when no IDE is running" {
@@ -302,7 +354,7 @@ line after"
 	export IDEA_STUB_WARMUP_OUTPUT="Failed to load project: boom"
 	lint_idea
 	[ "$status" -eq 3 ]
-	[[ $stderr == *"Failed to load project: boom"* ]]
+	[[ $stderr == *"Failed to load project: boom"* ]] || false
 	[ ! -e "$IDEA_STUB_RECORD/inspect.args" ]
 }
 
@@ -317,6 +369,25 @@ line after"
 	lint_idea
 	[ "$status" -eq 3 ]
 	[[ $stderr == *"the Bazel sync failed"* && $stderr == *"no such package"* ]]
+}
+
+@test "a sync without a completed Bazel build exits 3" {
+	export IDEA_STUB_BAZEL_LOG=""
+	lint_idea
+	[ "$status" -eq 3 ]
+	[[ $stderr == *"the sync ran no Bazel build"* ]] || false
+	[ ! -e "$IDEA_STUB_RECORD/inspect.args" ]
+	export IDEA_STUB_BAZEL_LOG=$'Executing: /usr/bin/bazel query buildfiles(//...)\nexit code: 3'
+	lint_idea
+	[ "$status" -eq 3 ]
+	[[ $stderr == *"the sync ran no Bazel build"* ]]
+}
+
+@test "a failed run that changed MODULE.bazel.lock warns and keeps exit 3" {
+	export IDEA_STUB_WARMUP_LOCK=1 IDEA_STUB_INSPECT_EXIT=1
+	lint_idea
+	[ "$status" -eq 3 ]
+	[[ $stderr == *"changed MODULE.bazel.lock"* ]]
 }
 
 @test "a non-zero exit of the inspector exits 3 and shows its last lines" {
@@ -353,8 +424,8 @@ line after"
 	commit
 	lint_idea
 	[ "$status" -eq 0 ]
-	[[ $stderr == *"analysed no Python file"* ]]
-	[[ $stderr == *"analysed no JavaScript file"* ]]
+	[[ $stderr == *"analysed no Python file"* ]] || false
+	[[ $stderr == *"analysed no JavaScript file"* ]] || false
 	export IDEA_STUB_ANALYSED=$'Example.java\na.py\na.js'
 	lint_idea
 	[ "$status" -eq 0 ]
@@ -371,7 +442,7 @@ line after"
 	lint_idea --keep
 	[ "$status" -eq 0 ]
 	[ -d "$(out_folder)" ]
-	[[ $stderr == *"$(out_folder)"* ]]
+	[[ $stderr == *"$(out_folder)"* ]] || false
 	rm -rf "$(dirname "$(out_folder)")"
 }
 

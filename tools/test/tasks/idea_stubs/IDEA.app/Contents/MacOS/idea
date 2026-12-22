@@ -3,7 +3,10 @@
 # A fake IDE launcher for the tests of lint:idea. For each command (installPlugins, warmup, inspect)
 # it writes its arguments to $IDEA_STUB_RECORD/<command>.args and its environment to <command>.env.
 # IDEA_STUB_<COMMAND>_OUTPUT, _SLEEP and _EXIT set what it prints, how long it waits and its exit code.
-# warmup appends IDEA_STUB_BAZEL_LOG to the Bazel log of the plugin. inspect prints an "Analyzing code"
+# The .env file has key_mode, and key_match when IDEA_STUB_EXPECTED_KEY names a file: yes when the
+# key in the config is the same as that file. warmup appends IDEA_STUB_BAZEL_LOG (default one
+# successful build) to the Bazel log of the plugin, and changes MODULE.bazel.lock when
+# IDEA_STUB_WARMUP_LOCK is set. inspect prints an "Analyzing code"
 # line for each name in IDEA_STUB_ANALYSED (default Example.java), and copies the files of
 # IDEA_STUB_REPORTS into its output folder, unless IDEA_STUB_NO_REPORT is set.
 set -euo pipefail
@@ -24,6 +27,9 @@ key=$(property idea.config.path)/idea.key
 	echo "PWD=$PWD"
 	if [[ -f $key ]]; then
 		echo "key_mode=$(perl -e 'printf "%o", (stat shift)[2] & 07777' "$key")"
+		if [[ -n ${IDEA_STUB_EXPECTED_KEY:-} ]]; then
+			if cmp -s "$key" "$IDEA_STUB_EXPECTED_KEY"; then echo "key_match=yes"; else echo "key_match=no"; fi
+		fi
 	else
 		echo "key_mode=none"
 	fi
@@ -34,10 +40,12 @@ output_var=IDEA_STUB_${upper}_OUTPUT sleep_var=IDEA_STUB_${upper}_SLEEP exit_var
 
 case $command in
 warmup)
-	if [[ -n ${IDEA_STUB_BAZEL_LOG:-} ]]; then
+	bazel_log=${IDEA_STUB_BAZEL_LOG-$'Executing: /usr/bin/bazel build //...\nexit code: 0'}
+	if [[ -n $bazel_log ]]; then
 		mkdir -p "$(property idea.log.path)/bazel-logs"
-		printf '%s\n' "$IDEA_STUB_BAZEL_LOG" >>"$(property idea.log.path)/bazel-logs/bazel.log"
+		printf '%s\n' "$bazel_log" >>"$(property idea.log.path)/bazel-logs/bazel.log"
 	fi
+	if [[ -n ${IDEA_STUB_WARMUP_LOCK:-} ]]; then echo changed >>MODULE.bazel.lock; fi
 	;;
 inspect)
 	printf '%s\n' "${IDEA_STUB_ANALYSED-Example.java}" | while IFS= read -r name; do
