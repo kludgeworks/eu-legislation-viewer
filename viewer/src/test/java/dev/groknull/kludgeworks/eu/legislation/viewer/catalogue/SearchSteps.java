@@ -17,18 +17,23 @@ import java.util.regex.Pattern;
 /**
  * The steps of the rules of the search: how the Official Journal writes the number of an act
  * ({@link Search#theNumberAsWritten}), which numbers of a typed citation can be a year ({@link
- * Search#aYearOfTwoDigits}), and the acts that a citation names ({@link
- * Search#aCitationGoesToOneAct}). The acts that it can name are given as the catalogue has them,
- * each with its resource type and its English title: the acts whose year and number are its two
- * numbers. A step names an act as the rules cite it ({@link Cited}), or by its CELEX number where
- * the rules cite no such act, for example a regulation from before 1999.
+ * Citations#year}), and the acts that a citation names ({@link Citations#named}). The acts that it
+ * can name are given as the catalogue has them, each with its resource type and its English title:
+ * the acts whose year and number are its two numbers. A step names an act as the rules cite it
+ * ({@link Cited}), or by its CELEX number where the rules cite no such act, for example a
+ * regulation from before 1999.
  */
 public class SearchSteps {
   /** The CELEX number of a regulation, a directive or a decision. */
   private static final Pattern CELEX = Pattern.compile("3\\d{4}[RLD]\\d{4}");
 
+  private final Citations citations;
   private List<Citation.Candidate> candidates = List.of();
   private Optional<Citation> citation = Optional.empty();
+
+  public SearchSteps(Citations citations) {
+    this.citations = citations;
+  }
 
   @Then("the Official Journal writes the numbers of these acts:")
   public void written(List<Map<String, String>> rows) {
@@ -66,7 +71,7 @@ public class SearchSteps {
 
   @Then("^the search goes to (.+)$")
   public void goesTo(String act) {
-    assertThat(Search.aCitationGoesToOneAct(citation(), candidates)).containsExactly(act(act));
+    assertThat(citations.named(citation(), candidates)).containsExactly(act(act));
   }
 
   @Then("^the citation names (.+) first, then (.+)$")
@@ -74,25 +79,24 @@ public class SearchSteps {
     var ordered = new ArrayList<ActIdentifier>();
     ordered.add(act(first));
     Arrays.stream(others.split(", | and ")).map(SearchSteps::act).forEach(ordered::add);
-    assertThat(Search.aCitationGoesToOneAct(citation(), candidates))
-        .containsExactlyElementsOf(ordered);
+    assertThat(citations.named(citation(), candidates)).containsExactlyElementsOf(ordered);
   }
 
   @Then("the citation names no act")
   public void namesNone() {
-    assertThat(Search.aCitationGoesToOneAct(citation(), candidates)).isEmpty();
+    assertThat(citations.named(citation(), candidates)).isEmpty();
   }
 
   @Then("the number {string} can be the year {int}")
   public void year(String number, int year) {
     assertThat(List.of(citation().first(), citation().second())).contains(number);
-    assertThat(Search.aYearOfTwoDigits(number)).hasValue(year);
+    assertThat(citations.year(number)).hasValue(year);
   }
 
   @Then("the number {string} can be no year")
   public void noYear(String number) {
     assertThat(List.of(citation().first(), citation().second())).contains(number);
-    assertThat(Search.aYearOfTwoDigits(number)).isEmpty();
+    assertThat(citations.year(number)).isEmpty();
   }
 
   private Citation citation() {

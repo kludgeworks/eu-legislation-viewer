@@ -29,6 +29,7 @@ import static org.jooq.impl.SQLDataType.VARCHAR;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citation;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Search;
@@ -91,14 +92,17 @@ class PostgresSearch implements Searches {
 
   private final ObservationRegistry observations;
   private final SearchTuning tuning;
+  private final Citations citations;
 
   PostgresSearch(
       DSLContext catalogue,
       Sparql sparql,
       TransactionOperations transactions,
       ObservationRegistry observations,
-      SearchTuning tuning) {
+      SearchTuning tuning,
+      Citations citations) {
     this.tuning = tuning;
+    this.citations = citations;
     this.observations = observations;
     this.catalogue = catalogue;
     this.transactions = transactions;
@@ -158,19 +162,18 @@ class PostgresSearch implements Searches {
   }
 
   /**
-   * Returns the acts that {@code citation} names ({@link Search#aCitationGoesToOneAct}). The
-   * candidates are the acts whose year and number are its two numbers, in either order, where a
-   * number can be a year ({@link Search#aYearOfTwoDigits}). Each has its number as written ({@link
+   * Returns the acts that {@code citation} names ({@link Citations#named}). The candidates are the
+   * acts whose year and number are its two numbers, in either order, where a number can be a year
+   * ({@link Citations#yearsAndNumbers}). Each has its number as written ({@link
    * Search#theNumberAsWritten}).
    */
   private List<ActIdentifier> named(Citation citation) {
     var work = CATALOGUE_SEARCH_WORK;
     var expression = CATALOGUE_SEARCH_EXPRESSION;
-    List<Row2<Integer, Integer>> pairs = new ArrayList<>();
-    Search.aYearOfTwoDigits(citation.first())
-        .ifPresent(year -> pairs.add(row(year, Integer.parseInt(citation.second()))));
-    Search.aYearOfTwoDigits(citation.second())
-        .ifPresent(year -> pairs.add(row(year, Integer.parseInt(citation.first()))));
+    List<Row2<Integer, Integer>> pairs =
+        citations.yearsAndNumbers(citation).stream()
+            .map(each -> row(each.year(), each.number()))
+            .toList();
     if (pairs.isEmpty()) {
       return List.of();
     }
@@ -189,7 +192,7 @@ class PostgresSearch implements Searches {
                   title,
                   Search.theNumberAsWritten(row.value1(), title).orElse(null));
             });
-    var named = Search.aCitationGoesToOneAct(citation, candidates);
+    var named = citations.named(citation, candidates);
     LOG.debug("Citation {}: {} candidates, names {}", citation.numbers(), candidates.size(), named);
     return named;
   }
