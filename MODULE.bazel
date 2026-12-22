@@ -52,6 +52,14 @@ python.toolchain(
 bazel_dep(name = "hermetic_cc_toolchain", version = "4.3.0")
 
 zig = use_extension("@hermetic_cc_toolchain//toolchain:ext.bzl", "toolchains")
+
+# A Zig that runs on Linux too, so a Mac can send C actions to Linux workers (remote execution).
+# --config=remote (.bazelrc) registers its toolchains, not this file: on a Linux amd64 machine (CI)
+# their package, @zig_sdk//toolchain/linux-amd64, does not exist.
+zig.exec_platform(
+    arch = "amd64",
+    os = "linux",
+)
 use_repo(zig, "zig_sdk")
 
 register_toolchains(

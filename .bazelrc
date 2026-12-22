@@ -41,3 +41,8 @@ build --javacopt=-XepOpt:NullAway:CustomInitializerAnnotations=org.junit.jupiter
 # It writes <target>.errorprone.sarif for each Java target of the strict configuration.
 build:errorprone --aspects=//tools/bzl/rules:errorprone.bzl%errorprone
 build:errorprone --output_groups=errorprone_diagnostics
+
+# Remote execution on Linux workers from a Mac: C and C++ actions (Bazel's own tools, zlib) need a
+# Zig that runs on Linux, which MODULE.bazel declares with zig.exec_platform. The rest of a remote
+# setup (executor, platform, exec properties) goes with these lines.
+common:remote --extra_toolchains=@zig_sdk//toolchain/linux-amd64:linux_amd64_gnu.2.31
