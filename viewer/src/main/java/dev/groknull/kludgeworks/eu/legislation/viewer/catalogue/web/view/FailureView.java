@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -134,38 +133,41 @@ public record FailureView(
    * in {@code language}. Nothing moves the day: the panel says that the act didn't exist yet, or
    * wasn't in force yet if it was adopted by then, and when it was adopted and came into force. Its
    * actions are the act as it first came into force, and the act in the Official Journal. The tense
-   * of each day obeys {@code today}.
+   * of each day obeys {@code today}. {@code dates} tell whether the act was adopted by then, and
+   * whether it applies provisionally from its first version.
    */
-  public static FailureView before(Act act, LocalDate asked, LocalDate today, Language language) {
+  public static FailureView before(
+      Act act, LocalDate asked, LocalDate today, Language language, WhatTheDatesTell dates) {
     var first = act.timeline().versions().getFirst().date();
-    var provisional = DatedAct.of(act, act.id()).provisionallyOn(act, first).isPresent();
     return before(
         act,
         asked,
         today,
         language,
+        dates,
         Action.button(
-            provisional
+            dates.provisional() != null
                 ? Message.of("failure.action.readFrom").with(DAY, first)
                 : Message.of("failure.action.readFirst"),
             Links.read(eli(act), first, language)));
   }
 
   private static FailureView before(
-      Act act, LocalDate asked, LocalDate today, Language language, Action instead) {
+      Act act,
+      LocalDate asked,
+      LocalDate today,
+      Language language,
+      WhatTheDatesTell dates,
+      Action instead) {
     var first = act.timeline().versions().getFirst().date();
     var adopted = act.dateOfDocument();
     var cited = act.id().cited();
-    var provisional = DatedAct.of(act, act.id()).provisionallyOn(act, first);
     return new FailureView(
         false,
-        Message.of(
-                adopted != null && !asked.isBefore(adopted)
-                    ? "failure.before.notInForce"
-                    : "failure.before.notExisting")
+        Message.of(dates.adopted() ? "failure.before.notInForce" : "failure.before.notExisting")
             .with("cited", cited)
             .with(DAY, asked),
-        provisional
+        Optional.ofNullable(dates.provisional())
             .map(each -> provisionally(each, adopted, first, today))
             .orElseGet(() ->
                 adopted == null
@@ -184,17 +186,24 @@ public record FailureView(
 
   /**
    * Returns the panel in place of the changes, when From, {@code asked}, is a day before the first
-   * version of {@code act}. It says what {@link #before(Act, LocalDate, LocalDate, Language)} says.
-   * Its first button compares from the day the act came into force with the law on {@code to}.
+   * version of {@code act}. It says what {@link #before(Act, LocalDate, LocalDate, Language,
+   * WhatTheDatesTell)} says. Its first button compares from the day the act came into force with
+   * the law on {@code to}.
    */
   public static FailureView comparingBefore(
-      Act act, LocalDate asked, LocalDate to, LocalDate today, Language language) {
+      Act act,
+      LocalDate asked,
+      LocalDate to,
+      LocalDate today,
+      Language language,
+      WhatTheDatesTell dates) {
     var first = act.timeline().versions().getFirst().date();
     return before(
         act,
         asked,
         today,
         language,
+        dates,
         Action.button(
             Message.of("failure.action.compareFrom").with(DAY, first),
             Links.compare(eli(act), first, to, language)));

@@ -44,7 +44,11 @@ class FailureViewTest {
 
     var before =
         FailureView.before(
-            mercosur, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 12, 4), Language.ENG);
+            mercosur,
+            LocalDate.of(2026, 4, 1),
+            LocalDate.of(2026, 12, 4),
+            Language.ENG,
+            ReadFixtures.dates(mercosur, null, LocalDate.of(2026, 4, 1)));
 
     assertThat(said(before.heading()))
         .isEqualTo("22026A00184 was not yet in force on 1 April 2026");
@@ -64,7 +68,11 @@ class FailureViewTest {
 
     var before =
         FailureView.before(
-            tca, LocalDate.of(2020, 12, 31), LocalDate.of(2026, 12, 4), Language.ENG);
+            tca,
+            LocalDate.of(2020, 12, 31),
+            LocalDate.of(2026, 12, 4),
+            Language.ENG,
+            ReadFixtures.dates(tca, null, LocalDate.of(2020, 12, 31)));
 
     assertThat(said(before.heading()))
         .isEqualTo("22021A0430(01) was not yet in force on 31 December 2020");

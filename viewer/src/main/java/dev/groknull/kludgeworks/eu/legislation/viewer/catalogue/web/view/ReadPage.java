@@ -105,13 +105,15 @@ public sealed interface ReadPage {
    * @param arrived whether the reader comes from the preparing page
    * @param results the last search of the reader, for a link back to it, or null
    * @param versions the versions of the act in the language
+   * @param dates what the dates of the act tell the page
    */
   static ReadPage of(
       Reading reading,
       LocalDate day,
       boolean arrived,
       Frame.@Nullable Results results,
-      InTheLanguage versions) {
+      InTheLanguage versions,
+      WhatTheDatesTell dates) {
     var overTime = reading.overTime();
     var act = overTime.act();
     var language = overTime.language();
@@ -125,7 +127,7 @@ public sealed interface ReadPage {
               title,
               masthead,
               ReadingCard.before(overTime, day),
-              new TextRegion.Failed(FailureView.before(act, day, before.today(), language)),
+              new TextRegion.Failed(FailureView.before(act, day, before.today(), language, dates)),
               null,
               null,
               self,
@@ -141,7 +143,8 @@ public sealed interface ReadPage {
                   missing.today(),
                   List.of(),
                   missing.law(),
-                  versions),
+                  versions,
+                  dates),
               new TextRegion.Failed(
                   FailureView.missing(act, missing.version(), language, self, versions)),
               null,
@@ -165,7 +168,8 @@ public sealed interface ReadPage {
                 ready.today(),
                 ready.named(),
                 ready.law(),
-                versions),
+                versions,
+                dates),
             text(ready, self, results, versions),
             arriving.orElse(null),
             arriving.map(_ -> Links.prepare(eli, language)).orElse(null),

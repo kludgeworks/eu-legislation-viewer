@@ -130,6 +130,47 @@ public class DatesOfAnAct {
   }
 
   /**
+   * Returns the provisional application of the act itself on {@code day}: the act applies
+   * provisionally, before it enters into force. Empty if it does not apply provisionally on that
+   * day.
+   */
+  public Optional<LegalState.AppliesProvisionally> provisionallyOn(Act itself, LocalDate day) {
+    return provisionallyOn(of(itself, itself.id()), itself, day);
+  }
+
+  /**
+   * Returns whether {@code act} was adopted on or before {@code day}. It is false if Cellar does
+   * not give the date of adoption.
+   */
+  public boolean adoptedBy(Act act, LocalDate day) {
+    var adopted = act.dateOfDocument();
+    return adopted != null && !day.isBefore(adopted);
+  }
+
+  /**
+   * Returns whether {@code act} applies only in part from {@code day}: each of its own dates on
+   * that day is for a part. For example, 2024/1689 applies in part from 2 February 2025.
+   */
+  public boolean inPartFrom(Act act, LocalDate day) {
+    return act.dates().own().stream()
+        .filter(date -> day.equals(date.date()))
+        .allMatch(ActDate::forPart);
+  }
+
+  /**
+   * Returns the day from which the whole of {@code act} applies, {@link WholeActAppliesFrom}, if
+   * that is after {@code day}. For example, 2024/1689 applies in part from 2 February 2025, and in
+   * full from 2 August 2026.
+   */
+  public Optional<LocalDate> inFullAfter(Act act, LocalDate day) {
+    return of(act, act.id())
+        .appliesFrom()
+        .from()
+        .map(ActDate::date)
+        .filter(from -> from.isAfter(day));
+  }
+
+  /**
    * Returns {@code amending}, an act that amends {@code act}, for each day: when it applies, its
    * changes to the text in {@code language}, and how it stands. It asks the state of each change.
    * An act for which Cellar lists no changed place counts as one change, with the states of the

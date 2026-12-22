@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedLaws;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
@@ -62,11 +63,13 @@ class CompareController {
   private final ComparedLaws compared;
   private final TheVersions versions;
   private final Today today;
+  private final DatesOfAnAct dates;
 
-  CompareController(ComparedLaws compared, TheVersions versions, Today today) {
+  CompareController(ComparedLaws compared, TheVersions versions, Today today, DatesOfAnAct dates) {
     this.compared = compared;
     this.versions = versions;
     this.today = today;
+    this.dates = dates;
   }
 
   /**
@@ -85,12 +88,13 @@ class CompareController {
         this.compared
             .of(act.eli(), act.language(), days.from(), days.to(), page.occurrence())
             .orElseThrow(Requests::notFound);
-    var timeline =
+    var of =
         switch (compared) {
-          case ComparedLaw.BeforeTheAct before -> before.overTime().act().timeline();
-          case ComparedLaw.Preparing preparing -> preparing.overTime().act().timeline();
-          case ComparedLaw.Prepared ready -> ready.overTime().act().timeline();
+          case ComparedLaw.BeforeTheAct before -> before.overTime().act();
+          case ComparedLaw.Preparing preparing -> preparing.overTime().act();
+          case ComparedLaw.Prepared ready -> ready.overTime().act();
         };
+    var timeline = of.timeline();
     var inTheLanguage = versions.in(timeline, act.language());
     return ResponseEntity.ok()
         .contentType(Requests.HTML)
@@ -111,7 +115,8 @@ class CompareController {
                             .flatMap(each -> versions.applicableOn(each, today.today()))
                             .orElse(null)),
                     versions.languagesOn(timeline, days.from()),
-                    versions.languagesOn(timeline, days.to()))));
+                    versions.languagesOn(timeline, days.to()),
+                    PageDates.of(dates, of, null, days.from()))));
   }
 
   /**

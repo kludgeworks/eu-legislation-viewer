@@ -144,13 +144,17 @@ final class VersionMessages {
    * day.
    */
   static List<Message> which(
-      Act act, Version version, LocalDate day, LocalDate today, InTheLanguage versions) {
+      Version version,
+      LocalDate day,
+      LocalDate today,
+      InTheLanguage versions,
+      WhatTheDatesTell dates) {
     var parts = new ArrayList<Message>();
     parts.add(
         day.equals(version.date())
             ? Message.of("text.starts")
             : Message.of("text.from").with(DAY, version.date()));
-    parts.addAll(until(act, version, today, versions));
+    parts.addAll(until(version, today, versions, dates));
     return parts;
   }
 
@@ -160,9 +164,10 @@ final class VersionMessages {
    * published, which was in force before it applied, the parts are those of {@link #period}. It is
    * empty if there is nothing to say.
    */
-  static List<Message> until(Act act, Version version, LocalDate today, InTheLanguage versions) {
-    if (act.dates().appliesLater(version).isPresent()) {
-      return period(act, version, today, versions, Position.LATER);
+  static List<Message> until(
+      Version version, LocalDate today, InTheLanguage versions, WhatTheDatesTell dates) {
+    if (dates.appliesLater() != null) {
+      return period(version, today, versions, dates, Position.LATER);
     }
     var parts = new ArrayList<Message>();
     having(versions, version)
@@ -189,18 +194,21 @@ final class VersionMessages {
    * </ul>
    */
   static List<Message> period(
-      Act act, Version version, LocalDate today, InTheLanguage versions, Position position) {
+      Version version,
+      LocalDate today,
+      InTheLanguage versions,
+      WhatTheDatesTell dates,
+      Position position) {
     var parts = new ArrayList<Message>();
     var next = having(versions, version).flatMap(timeline -> timeline.successor(version));
-    var applies = act.dates().appliesLater(version);
-    if (applies.isPresent()) {
+    var applies = dates.appliesLater();
+    if (applies != null) {
       // The act as published was in force before it applied.
-      var from = applies.orElseThrow();
       parts.add(
           Message.of("text.inForceFrom").with("position", position).with(DAY, version.date()));
       parts.add(
-          next.map(after -> applied(act, from, after.date().minusDays(1), today))
-              .orElseGet(() -> applies(act, from)));
+          next.map(after -> applied(applies, after.date().minusDays(1), today))
+              .orElseGet(() -> applies(applies)));
     } else {
       parts.add(
           next.map(
@@ -218,13 +226,14 @@ final class VersionMessages {
   }
 
   /** Returns from when to when the act as published applied, in whole or in part. */
-  private static Message applied(Act act, LocalDate from, LocalDate last, LocalDate today) {
+  private static Message applied(
+      WhatTheDatesTell.AppliesLater applies, LocalDate last, LocalDate today) {
     var tense = Tense.of(last, today);
-    if (!act.dates().inPartFrom(from)) {
+    var from = applies.from();
+    if (!applies.inPart()) {
       return Message.of("text.applies.span").with(TENSE, tense).with(FROM, from).with(TO, last);
     }
-    return act.dates()
-        .inFullAfter(from)
+    return Optional.ofNullable(applies.inFull())
         .filter(day -> !day.isAfter(last))
         .map(full ->
             Message.of("text.applies.inPart.thenFull")
@@ -240,17 +249,16 @@ final class VersionMessages {
   }
 
   /** Returns from when the act as published applies, where no later version ends its period. */
-  private static Message applies(Act act, LocalDate from) {
-    if (!act.dates().inPartFrom(from)) {
+  private static Message applies(WhatTheDatesTell.AppliesLater applies) {
+    var from = applies.from();
+    if (!applies.inPart()) {
       return Message.of("text.applies.from").with(FROM, from);
     }
-    var full = act.dates().inFullAfter(from);
-    if (full.isPresent()) {
-      return Message.of("text.applies.inPart.full")
-          .with(FROM, from)
-          .with("full", full.orElseThrow());
+    var full = applies.inFull();
+    if (full != null) {
+      return Message.of("text.applies.inPart.full").with(FROM, from).with("full", full);
     }
-    var provisions = act.dates().unknownDays().stream().map(ActDate.Provision::cited).toList();
+    var provisions = applies.unknownDays().stream().map(ActDate.Provision::cited).toList();
     return provisions.isEmpty()
         ? Message.of("text.applies.inPart").with(FROM, from)
         : Message.of("text.applies.inPart.others")

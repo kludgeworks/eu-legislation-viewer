@@ -104,6 +104,7 @@ public sealed interface ComparePage {
    * @param versions the versions of the act in the language
    * @param textFrom the languages that the versions of the earlier day have
    * @param textTo the languages that the versions of the later day have
+   * @param dates what the dates of the act tell the page, for the earlier day
    */
   static ComparePage of(
       ComparedLaw compared,
@@ -115,7 +116,8 @@ public sealed interface ComparePage {
       Frame frame,
       InTheLanguage versions,
       Set<Language> textFrom,
-      Set<Language> textTo) {
+      Set<Language> textTo,
+      WhatTheDatesTell dates) {
     var days = compared.days();
     return switch (compared) {
       case ComparedLaw.BeforeTheAct before ->
@@ -130,7 +132,8 @@ public sealed interface ComparePage {
                       days.from(),
                       before.afterFirst(),
                       before.today(),
-                      language)),
+                      language,
+                      dates)),
               null,
               false,
               view);

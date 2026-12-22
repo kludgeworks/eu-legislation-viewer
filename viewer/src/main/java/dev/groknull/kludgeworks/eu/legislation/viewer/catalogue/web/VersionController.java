@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.FirstPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
@@ -70,11 +71,13 @@ class VersionController {
   private final Readings readings;
   private final Today today;
   private final TheVersions versions;
+  private final DatesOfAnAct dates;
 
-  VersionController(Readings readings, Today today, TheVersions versions) {
+  VersionController(Readings readings, Today today, TheVersions versions, DatesOfAnAct dates) {
     this.readings = readings;
     this.today = today;
     this.versions = versions;
+    this.dates = dates;
   }
 
   /**
@@ -105,13 +108,15 @@ class VersionController {
       ActAddress act, @Valid @ModelAttribute DayRequest day, Frame frame) {
     var reading =
         readings.of(act.eli(), act.language(), day.date()).orElseThrow(Requests::notFound);
+    var of = reading.overTime().act();
     var page =
         ReadPage.of(
             reading,
             day.date(),
             Boolean.TRUE.equals(day.prepared()),
             frame.results(),
-            inTheLanguage(reading.overTime().act(), act.language()));
+            inTheLanguage(of, act.language()),
+            PageDates.of(dates, of, reading.version(), day.date()));
     return ResponseEntity.ok().contentType(Requests.HTML).body(ReadViews.read(frame, page));
   }
 

@@ -96,27 +96,6 @@ public record ActDates(
   }
 
   /**
-   * Returns whether the act applies only in part from {@code day}: each of its dates on that day is
-   * for a part. For example, 2024/1689 applies in part from 2 February 2025.
-   */
-  public boolean inPartFrom(LocalDate day) {
-    return own.stream().filter(date -> day.equals(date.date())).allMatch(ActDate::forPart);
-  }
-
-  /**
-   * Returns the day from which the whole of the act applies, {@link WholeActAppliesFrom}, if that
-   * is after {@code day}. For example, 2024/1689 applies in part from 2 February 2025, and in full
-   * from 2 August 2026.
-   */
-  public Optional<LocalDate> inFullAfter(LocalDate day) {
-    return DatedAct.of(this, id)
-        .appliesFrom()
-        .from()
-        .map(ActDate::date)
-        .filter(from -> from.isAfter(day));
-  }
-
-  /**
    * Returns whether {@code act} applies in part on {@code day}: a date for a part of it falls on or
    * before that day. {@code act} is the act, an act that its versions integrate or an act that
    * amends it.

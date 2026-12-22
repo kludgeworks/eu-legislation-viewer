@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
@@ -21,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  * <day-picker>} makes one field and a calendar of it.
  *
  * <p>The calendar marks the days on which an amending act changes the act, {@link
- * TheHistory#daysOfChange}. This view says, for each such day, what each act does on it:
+ * ActOverTime#daysOfChange}. This view says, for each such day, what each act does on it:
  *
  * <ul>
  *   <li>"2021/255 applies from this day"
