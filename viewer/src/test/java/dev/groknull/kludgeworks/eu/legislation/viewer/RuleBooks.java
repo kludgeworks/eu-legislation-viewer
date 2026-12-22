@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
