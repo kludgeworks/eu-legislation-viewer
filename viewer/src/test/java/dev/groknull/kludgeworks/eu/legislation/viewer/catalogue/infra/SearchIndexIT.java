@@ -40,6 +40,7 @@ import org.springframework.transaction.support.TransactionTemplate;
     webEnvironment = SpringBootTest.WebEnvironment.NONE,
     properties = "viewer.catalogue.search.start-delay=1d")
 @Import(TestcontainersConfiguration.class)
+@SuppressWarnings("SpringBootApplicationProperties")
 class SearchIndexIT {
   @Autowired MeterRegistry meters;
   @Autowired SearchRebuild job;
@@ -192,7 +193,7 @@ class SearchIndexIT {
     verifyShrinkGuard();
   }
 
-  private void verifyShrinkGuard() throws Exception {
+  private void verifyShrinkGuard() {
     // Force the cooldown to expire, then exercise the guard against a known 100-act index.
     database.update(
         """
@@ -461,6 +462,7 @@ class SearchIndexIT {
           + (inPartition ? "32016R0679,,,,true\n32016L0001,,,,false\n" : "");
     }
     if (query.contains("SELECT ?celex ?title")) {
+      //noinspection TextBlockMigration
       return "celex,title\n"
           + (inPartition
               ? "32016R0679,Aviation safety\n"

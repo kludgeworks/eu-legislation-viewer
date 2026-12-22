@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
  * Runs the ingest's examples tagged {@code @known-bug}, and checks that each still fails ({@link
  * KnownBugs}). The rules run leaves them out (IngestRules), so it stays green.
  */
+@SuppressWarnings("NewClassNamingConvention")
 class IngestKnownBugs {
   @Test
   void eachKnownBugStillFails() {

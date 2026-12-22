@@ -25,6 +25,7 @@ import org.slf4j.LoggerFactory;
  * bazel test //viewer:versions --test_env=LEGAL_TEXT_DIR=…
  * </pre>
  */
+@SuppressWarnings("NewClassNamingConvention")
 class VersionsRoundTrip {
   private static final Logger LOG = LoggerFactory.getLogger(VersionsRoundTrip.class);
 

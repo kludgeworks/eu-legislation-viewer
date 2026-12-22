@@ -50,7 +50,7 @@ class TextsIT {
   @Autowired TransactionTemplate transaction;
 
   @Test
-  void preparesEveryVersionOfAnActInTheLanguageAtOnceAndKeepsThem() throws Exception {
+  void preparesEveryVersionOfAnActInTheLanguageAtOnceAndKeepsThem() {
     var act = act();
     var timeline = act.timeline();
     var version = consolidation();

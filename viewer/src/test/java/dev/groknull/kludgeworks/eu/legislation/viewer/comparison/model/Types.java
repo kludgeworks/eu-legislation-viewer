@@ -33,15 +33,15 @@ public class Types {
   private static final DateTimeFormatter DAY =
       DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK);
 
-  /**
-   * A place, as the pages name it. For example, "point 8.1.2.3(c)". It does not start with "the",
-   * so that "the neighbour point 1.2.2.3(a)" is not a place.
-   */
   /** An act, as the rules cite it. */
   private static final String ACT =
       "\\d{1,4}/\\d{1,4}|Directive \\d{4}/\\d+|Decision \\d{4}/\\d+|Corrigendum \\d+ to"
           + " \\d{1,4}/\\d{1,4}";
 
+  /**
+   * A place, as the pages name it. For example, "point 8.1.2.3(c)". It does not start with "the",
+   * so that "the neighbour point 1.2.2.3(a)" is not a place.
+   */
   @ParameterType("(?!the ).+")
   public Place place(String words) {
     return new Place(words);
@@ -72,7 +72,6 @@ public class Types {
     return Cited.act(cited);
   }
 
-  /** What an act did to an occurrence in one step: "replaced", "inserted", "amended" … */
   /**
    * Acts, as the pages list them: "2019/413 and 2021/255", "2017/815, 2019/103 and 2019/1583", or
    * one act alone.
@@ -82,6 +81,7 @@ public class Types {
     return Cited.acts(cited);
   }
 
+  /** What an act did to an occurrence in one step: "replaced", "inserted", "amended" … */
   @ParameterType("inserted|deleted|replaced|renumbered|amended|corrected")
   public Modification modification(String word) {
     return Modification.of(word);

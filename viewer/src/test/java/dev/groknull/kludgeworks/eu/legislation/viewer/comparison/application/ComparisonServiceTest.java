@@ -126,6 +126,7 @@ class ComparisonServiceTest {
     public Optional<Element> read(TextId text) {
       reads.incrementAndGet();
       try {
+        //noinspection ResultOfMethodCallIgnored
         held.await(5, TimeUnit.SECONDS);
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();

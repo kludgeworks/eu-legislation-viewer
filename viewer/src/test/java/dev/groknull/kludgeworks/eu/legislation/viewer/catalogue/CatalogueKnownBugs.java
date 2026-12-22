@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
  * Runs the catalogue's examples tagged {@code @known-bug}, and checks that each still fails ({@link
  * KnownBugs}). The rules run leaves them out (CatalogueRules), so it stays green.
  */
+@SuppressWarnings("NewClassNamingConvention")
 class CatalogueKnownBugs {
   @Test
   void eachKnownBugStillFails() {

@@ -62,6 +62,7 @@ class ProseTest {
 
   @Test
   void writesAMultilineStringAsTheSameWordsOnOneLine() {
+    //noinspection TextBlockMigration
     var multiline =
         "\n"
             + "        The `self\n"

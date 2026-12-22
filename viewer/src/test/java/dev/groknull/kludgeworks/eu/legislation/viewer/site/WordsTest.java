@@ -11,12 +11,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
@@ -244,7 +244,7 @@ class WordsTest {
     Arrays.stream(
             new PathMatchingResourcePatternResolver()
                 .getResources("classpath*:" + prefix + "*.properties"))
-        .map(Resource::getFilename)
+        .map(resource -> Objects.requireNonNull(resource.getFilename()))
         .map(name -> name.substring(prefix.length(), name.length() - ".properties".length()))
         .forEach(language -> bundles.put(language, Words.bundle(base, language)));
     return bundles;

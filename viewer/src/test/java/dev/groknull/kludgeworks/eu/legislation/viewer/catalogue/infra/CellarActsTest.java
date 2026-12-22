@@ -420,6 +420,8 @@ class CellarActsTest {
     // Before 2015/1998 applies, its application is deferred: a state of the act, not a divergence.
     assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31)).divergences())
         .isEmpty();
+    // The Optional holds no null.
+    //noinspection DataFlowIssue
     assertThat(
             Optional.ofNullable(
                 LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31))

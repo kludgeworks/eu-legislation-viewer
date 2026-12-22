@@ -83,6 +83,8 @@ class DeferredApplicationTest {
     assertThat(deferred.orElseThrow().day()).isEqualTo(SIS_IN_FULL);
     assertThat(deferred.orElseThrow().partial()).isTrue();
     // On the day of its first version, no part applies yet.
+    // The Optional holds no null.
+    //noinspection DataFlowIssue
     assertThat(
             Optional.ofNullable(
                 LAW.on(LAW.of(SIS, Language.ENG, Map.of()), LocalDate.of(2018, 12, 27))

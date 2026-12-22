@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
  */
 class LegalTextImageTest {
   @Test
+  @SuppressWarnings("ExtractMethodRecommender")
   void rendersFigureAndInlineImgWhenRegisteredAndFallsBackWhenMissing() {
     var registeredFigure =
         new Element(
@@ -75,6 +76,7 @@ class LegalTextImageTest {
   }
 
   @Test
+  @SuppressWarnings("ExtractMethodRecommender")
   void resolvesDeletedImagesAgainstBeforeTextAndInsertedImagesAgainstAfterText() {
     var oldFigure =
         new Element("figure", Map.of("src", "old.tif", "content", "other"), List.of(), "");

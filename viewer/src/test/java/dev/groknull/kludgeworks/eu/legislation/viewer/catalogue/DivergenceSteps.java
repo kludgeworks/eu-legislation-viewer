@@ -27,6 +27,7 @@ public class DivergenceSteps {
   private final Citations citations;
   private @Nullable Divergence divergence;
 
+  @SuppressWarnings("ClassEscapesDefinedScope")
   public DivergenceSteps(
       TheAct the,
       TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy,
@@ -157,6 +158,8 @@ public class DivergenceSteps {
                     .deferredApplication()))
         .as(day.toString())
         .hasValueSatisfying(deferred -> {
+          // The Optional holds no null.
+          //noinspection DataFlowIssue
           assertThat(deferred.inFull().date()).isEqualTo(until);
           assertThat(deferred.partial()).isFalse();
         });

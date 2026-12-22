@@ -32,6 +32,8 @@ public class ApplicabilitySteps {
   private final Comparing comparing;
   private final DatesOfAnAct dates;
   private final List<Amendment> amendments = new ArrayList<>();
+
+  @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
   private Optional<Applicability> applicability = Optional.empty();
 
   public ApplicabilitySteps(Comparing comparing, DatesOfAnAct dates) {

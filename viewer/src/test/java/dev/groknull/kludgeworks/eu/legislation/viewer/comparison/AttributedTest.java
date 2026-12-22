@@ -723,6 +723,7 @@ class AttributedTest {
   }
 
   @Test
+  @SuppressWarnings("ExtractMethodRecommender")
   void anInsertedRowWhoseCellsNameDifferentActsHasALineForEachTaggedCell() {
     var row =
         new Difference.TableRow(

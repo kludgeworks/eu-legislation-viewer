@@ -29,6 +29,8 @@ public class SearchSteps {
 
   private final Citations citations;
   private List<Citation.Candidate> candidates = List.of();
+
+  @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
   private Optional<Citation> citation = Optional.empty();
 
   public SearchSteps(Citations citations) {

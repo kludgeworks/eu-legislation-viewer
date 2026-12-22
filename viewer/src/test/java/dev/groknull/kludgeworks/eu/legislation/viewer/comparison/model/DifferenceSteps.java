@@ -664,6 +664,7 @@ public class DifferenceSteps {
       // The footnotes stand under the occurrence: their words are not next to its own words.
       runs.add(new Run("", "\n"));
     }
+    //noinspection IfCanBeSwitch
     if (name.equals("quote")) {
       add(runs, at, element.attributes().getOrDefault("startQuote", ""));
       element.children().forEach(child -> walk(child, at, runs));

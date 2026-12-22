@@ -95,6 +95,7 @@ class SparqlTest {
         .expect(once(), requestTo(Recorded.SPARQL))
         .andRespond(request -> {
           try {
+            //noinspection ResultOfMethodCallIgnored
             answer.await(5, TimeUnit.SECONDS);
           } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

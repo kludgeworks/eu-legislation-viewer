@@ -96,13 +96,12 @@ class HistoryParityTest {
 
   static Stream<History> histories() {
     return Stream.of(
-            history("32015R1998", LocalDate.of(2021, 6, 1)),
-            history("32018R1862", LocalDate.of(2022, 8, 1)),
-            history("32008R0767", LocalDate.of(2018, 1, 1)),
-            history("32016R0679", LocalDate.of(2017, 1, 1)),
-            history("32013L0036", LocalDate.of(2020, 12, 29)),
-            history("32010R0185", LocalDate.of(2020, 1, 1)))
-        .map(history -> history);
+        history("32015R1998", LocalDate.of(2021, 6, 1)),
+        history("32018R1862", LocalDate.of(2022, 8, 1)),
+        history("32008R0767", LocalDate.of(2018, 1, 1)),
+        history("32016R0679", LocalDate.of(2017, 1, 1)),
+        history("32013L0036", LocalDate.of(2020, 12, 29)),
+        history("32010R0185", LocalDate.of(2020, 1, 1)));
   }
 
   @ParameterizedTest
