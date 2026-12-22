@@ -29,7 +29,7 @@ Options:
   --profile PATH       the inspection profile (default tools/build/idea-inspections.xml)
   --dir DIR            inspect only this folder, relative to the root
   --changes            inspect only the uncommitted changes
-  --fail-on LEVEL      error, warning, weak or none: the lowest severity that fails (default error)
+  --fail-on LEVEL      error, warning, weak or none: the lowest severity that fails (default weak)
   --json               print the problems as one JSON array
   --keep               keep the raw report folder and print its path
   --timeout SECONDS    stop the IDE after this time, sync and inspection together (default 1800)
@@ -63,7 +63,7 @@ severity_rank() {
 }
 
 parse_options() {
-	profile=$root/tools/build/idea-inspections.xml dir="" changes=false fail_on=error json=false
+	profile=$root/tools/build/idea-inspections.xml dir="" changes=false fail_on=weak json=false
 	keep=false timeout=1800 verbose=false license_file=${IDEA_LICENSE_FILE:-}
 	app=${IDEA_APP:-}
 	while (($#)); do
@@ -104,9 +104,10 @@ parse_options() {
 	fi
 }
 
-# Merges the report files in $1 into one JSON array, sorted by path and line.
+# Merges the report files in $1 into one JSON array, sorted by path and line. It drops the problems
+# in files outside the root, for example the Bazel output base; -v prints how many.
 merge_reports() {
-	local files=() file
+	local files=() file all
 	for file in "$1"/*.json; do
 		[[ -f $file && $file != *_aggregate.json ]] && files+=("$file")
 	done
@@ -114,15 +115,20 @@ merge_reports() {
 		echo '[]'
 		return
 	fi
-	jq -s '
+	all=$(jq -s '
 		def text: gsub("</?[A-Za-z][A-Za-z0-9]*(\\s[^<>]*)?/?>"; "") | gsub(" ?#loc"; "")
 			| gsub("&lt;"; "<") | gsub("&gt;"; ">") | gsub("&quot;"; "\"") | gsub("&#39;|&apos;"; "'\''")
 			| gsub("&nbsp;|&#160;"; " ") | gsub("&amp;"; "&");
 		[.[] | select(type == "object" and (.problems | type) == "array") | .problems[] | objects
 			| {path: (.file // "" | sub("^file://\\$PROJECT_DIR\\$/"; "") | sub("^file://"; "")),
 				line: .line, severity: .problem_class.severity, inspection: .problem_class.id,
-				description: (.description // "" | text)}]
-		| sort_by(.path, (.line // 0))' "${files[@]}"
+				description: (.description // "" | text),
+				outside: ((.file // "") != "" and (.file | startswith("file://$PROJECT_DIR$/") | not))}]
+		| sort_by(.path, (.line // 0))' "${files[@]}")
+	if ${verbose:-false}; then
+		info "dropped the problems outside the root" count "$(jq '[.[] | select(.outside)] | length' <<<"$all")"
+	fi
+	jq '[.[] | select(.outside | not) | del(.outside)]' <<<"$all"
 }
 
 # Prints the problems in $1 (a JSON array) as lines: path:line: SEVERITY: description [Id].
