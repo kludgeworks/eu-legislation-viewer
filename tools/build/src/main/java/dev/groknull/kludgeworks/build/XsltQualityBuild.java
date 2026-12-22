@@ -111,6 +111,11 @@ public final class XsltQualityBuild {
           Files.createDirectories(target);
         } else {
           Files.copy(file, target);
+          // Files.copy keeps the source's mode, and inputs can be read-only (remote execution
+          // hands them over that way), but build() overwrites copies in the working copy.
+          if (!target.toFile().setWritable(true, true)) {
+            throw new IOException("cannot make the copy writable: " + target);
+          }
         }
       }
     }
