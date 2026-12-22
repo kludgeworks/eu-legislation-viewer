@@ -3,9 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.TagsView.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -17,13 +18,15 @@ import org.junit.jupiter.api.Test;
 
 /** Tests what the tags of 2015/1998 in Read say. The versions and dates are Cellar's, recorded. */
 class TagsViewTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
 
   @Test
   void listsEachActUpToTheVersionReadWithWhenItApplies() {
     var reading = AVSEC.timeline().startingOn(LocalDate.of(2026, 10, 1)).orElseThrow();
 
-    var tags = TagsView.of(ActOverTime.of(AVSEC, Language.ENG), reading).tags();
+    var tags = TagsView.of(HISTORY.of(AVSEC, Language.ENG), reading).tags();
 
     assertThat(tags).extracting(Tag::act).doesNotHaveDuplicates().contains("32026R0449");
     var applies =
@@ -41,7 +44,7 @@ class TagsViewTest {
   void leavesOutTheActsOfLaterVersions() {
     var reading = AVSEC.timeline().startingOn(LocalDate.of(2016, 2, 29)).orElseThrow();
 
-    assertThat(TagsView.of(ActOverTime.of(AVSEC, Language.ENG), reading).tags())
+    assertThat(TagsView.of(HISTORY.of(AVSEC, Language.ENG), reading).tags())
         .hasSameSizeAs(AVSEC.timeline().versions().get(1).integrates());
   }
 }

@@ -20,8 +20,19 @@ import org.jspecify.annotations.Nullable;
  * until a step builds them. The steps of the rules share it.
  */
 public class TheAct {
+  private final DatesOfAnAct dates;
+  private final TheHistory history;
+  private final TheLawOfAnAct law;
+  private final PlacesOfAText places;
   private @Nullable Act act;
   private Map<Version, TextTags> texts = Map.of();
+
+  public TheAct(DatesOfAnAct dates, TheHistory history, TheLawOfAnAct law, PlacesOfAText places) {
+    this.dates = dates;
+    this.history = history;
+    this.law = law;
+    this.places = places;
+  }
 
   @Given("the act {act} as Cellar has it")
   public void cellar(ActIdentifier id) {
@@ -51,12 +62,34 @@ public class TheAct {
 
   /** What the dates of {@code id} tell: the act of the scenario, or an act that amends it. */
   public DatedAct dated(ActIdentifier id) {
-    return DatedAct.of(act(), id);
+    return dates.of(act(), id);
+  }
+
+  /** The domain service that asks the rules of the history of an act. */
+  public TheHistory history() {
+    return history;
+  }
+
+  /** The domain service that asks the rules of the text and the law on a day. */
+  public TheLawOfAnAct law() {
+    return law;
+  }
+
+  /**
+   * The text and the law of the act of the scenario over time, by the English texts that are built.
+   */
+  public LawOverTime lawOverTime() {
+    return law.of(act(), Language.ENG, texts);
+  }
+
+  /** The domain service that asks the rules of places. */
+  public PlacesOfAText places() {
+    return places;
   }
 
   /** What the rules tell of the act of the scenario, for each day. */
   public ActOverTime overTime(Language language) {
-    return ActOverTime.of(act(), language);
+    return history.of(act(), language);
   }
 
   /** The amending acts of the act of the scenario, oldest first. */
@@ -71,7 +104,7 @@ public class TheAct {
 
   /** The changes of {@code amending}, in the order of the data. */
   public List<Amendment> changes(ActIdentifier amending, Language language) {
-    return ActOverTime.changesOf(act(), amending, language, null);
+    return history.changesOf(act(), amending, language, null);
   }
 
   /** The one change of {@code amending} to the English text at {@code place}. */
@@ -86,7 +119,7 @@ public class TheAct {
 
   /** The changes of {@code amending} to the English text, in the order of the text. */
   public List<Amendment> changesInTextOrder(ActIdentifier amending) {
-    return ActOverTime.changesOf(act(), amending, Language.ENG, latest().orElse(null));
+    return history.changesOf(act(), amending, Language.ENG, latest().orElse(null));
   }
 
   /**
@@ -95,10 +128,10 @@ public class TheAct {
    */
   public Optional<List<ActIdentifier>> between(
       LocalDate from, LocalDate to, @Nullable ProvisionHistory provision) {
-    var law = LawOverTime.of(act(), Language.ENG, texts);
-    var earlier = law.on(from).shown();
-    var later = law.on(to).shown();
-    return TheHistoryOfAnAct.amendingActsBetweenTwoDays(
+    var overTime = lawOverTime();
+    var earlier = overTime.on(from).shown();
+    var later = overTime.on(to).shown();
+    return history.amendingActsBetween(
         earlier == null || later == null ? null : act().integratedBetween(earlier, later),
         amendingActs(Language.ENG),
         provision);

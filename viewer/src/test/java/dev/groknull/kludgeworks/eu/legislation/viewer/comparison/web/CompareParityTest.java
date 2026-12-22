@@ -3,10 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
@@ -14,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
@@ -61,10 +62,13 @@ import org.junit.jupiter.api.Test;
  * The rules of the domain find who made each.
  */
 class CompareParityTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
   private static final Amended NONE =
-      AVSEC.amended(
+      HISTORY.amended(
+          AVSEC,
           AVSEC.timeline().versions().getFirst(),
           AVSEC.timeline().versions().getFirst(),
           TextTags.of(Outline.empty(), Tagging.none()),
@@ -224,7 +228,7 @@ class CompareParityTest {
   @Test
   void theApiGivesTheAmendingActsBetweenTheTextsAndTheOneActThatMadeEveryDifference() {
     var versions = AVSEC.timeline().in(Language.ENG).orElseThrow().versions();
-    var overTime = ActOverTime.of(AVSEC, Language.ENG);
+    var overTime = HISTORY.of(AVSEC, Language.ENG);
     var named = 0;
     for (var i = 1; i < versions.size(); i++) {
       var from = versions.get(i - 1);

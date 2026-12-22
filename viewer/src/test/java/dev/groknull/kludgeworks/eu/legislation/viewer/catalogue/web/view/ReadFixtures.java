@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ReadComponents;
@@ -21,6 +22,9 @@ import java.util.Map;
  * reader sees. Today is 1 June 2026 for each of them.
  */
 final class ReadFixtures {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+
   private static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final String SELF = "/eli/reg_impl/2015/1998/2021-12-31/eng";
@@ -45,7 +49,7 @@ final class ReadFixtures {
             LocalDate.of(2017, 6, 3)),
         card(
             "A day before the first text of the act",
-            ReadingCard.before(ActOverTime.of(AVSEC, Language.ENG), LocalDate.of(2015, 1, 1))),
+            ReadingCard.before(HISTORY.of(AVSEC, Language.ENG), LocalDate.of(2015, 1, 1))),
         panel(
             "A text that the Publications Office did not send",
             FailureView.reading(
@@ -76,12 +80,12 @@ final class ReadFixtures {
     return card(
         name,
         ReadingCard.of(
-            ActOverTime.of(AVSEC, Language.ENG),
+            HISTORY.of(AVSEC, Language.ENG),
             starting(version),
             asked,
             TODAY,
             List.of(),
-            LawOverTime.of(AVSEC, Language.ENG, Map.of()).on(asked)));
+            LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), asked)));
   }
 
   private static Fixture card(String name, ReadingCard reading) {

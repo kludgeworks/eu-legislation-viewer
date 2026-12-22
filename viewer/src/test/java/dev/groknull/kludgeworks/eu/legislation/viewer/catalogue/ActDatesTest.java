@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
  * that real acts have.
  */
 class ActDatesTest {
+  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final ActIdentifier SECURITY = new ActIdentifier("32008R0300");
   private static final ActIdentifier SUPPLEMENT = new ActIdentifier("32009R0272");
   private static final ActIdentifier DIRECTIVE = new ActIdentifier("32010L0018");
@@ -152,7 +154,7 @@ class ActDatesTest {
 
   @Test
   void anActWithOneDateForTheWholeActAppliesFromIt() {
-    assertThat(DatedAct.of(ACT, RECENT).applying(Set.of()))
+    assertThat(DATES.applying(DATES.of(ACT, RECENT), Set.of()))
         .get()
         .isInstanceOfSatisfying(
             Applying.From.class,
@@ -164,7 +166,7 @@ class ActDatesTest {
 
   @Test
   void anActWithADateForAPartAppliesFromMoreThanOneDayUnlessCellarGivesTheDayOfTheProvision() {
-    assertThat(DatedAct.of(ACT, SUPPLEMENT).applying(Set.of()))
+    assertThat(DATES.applying(DATES.of(ACT, SUPPLEMENT), Set.of()))
         .get()
         .isInstanceOfSatisfying(
             Applying.FromMoreThanOneDay.class,
@@ -175,7 +177,7 @@ class ActDatesTest {
                       new Applying.Start(LocalDate.of(2009, 4, 22), true, false),
                       new Applying.Start(LocalDate.of(2009, 6, 1), false, true));
             });
-    assertThat(DatedAct.of(ACT, SUPPLEMENT).applying(Set.of(LocalDate.of(2009, 6, 1))))
+    assertThat(DATES.applying(DATES.of(ACT, SUPPLEMENT), Set.of(LocalDate.of(2009, 6, 1))))
         .get()
         .isInstanceOfSatisfying(
             Applying.From.class,
@@ -184,7 +186,7 @@ class ActDatesTest {
 
   @Test
   void aDirectiveWithOnlyAnEntryIntoForceIsInForceWithoutADayItApplies() {
-    assertThat(DatedAct.of(ACT, PAYMENTS).applying(Set.of(LocalDate.of(2016, 1, 12))))
+    assertThat(DATES.applying(DATES.of(ACT, PAYMENTS), Set.of(LocalDate.of(2016, 1, 12))))
         .get()
         .isInstanceOfSatisfying(
             Applying.InForce.class,
@@ -193,25 +195,25 @@ class ActDatesTest {
 
   @Test
   void anActWithoutADayForItsApplicationAppliesFromADaySetByItsClauses() {
-    assertThat(DatedAct.of(ACT, EURATOM).applying(Set.of()))
+    assertThat(DATES.applying(DATES.of(ACT, EURATOM), Set.of()))
         .get()
         .isInstanceOf(Applying.SetBy.class);
-    assertThat(DatedAct.of(ACT, UNTITLED).applying(Set.of())).isEmpty();
+    assertThat(DATES.applying(DATES.of(ACT, UNTITLED), Set.of())).isEmpty();
   }
 
   @Test
   void aChangeOfAnActWithoutDatesAppliesFromTheOneDayAtItsPlace() {
     var day = LocalDate.of(2009, 1, 1);
-    assertThat(DatedAct.of(ACT, UNTITLED).applying(Set.of(day)))
+    assertThat(DATES.applying(DATES.of(ACT, UNTITLED), Set.of(day)))
         .hasValue(new Applying.From(day, false, List.of()));
-    assertThat(DatedAct.of(ACT, UNTITLED).applying(Set.of(day, day.plusDays(1)))).isEmpty();
-    assertThat(DatedAct.of(ACT, UNTITLED).state(Set.of(day)).on(day).state())
+    assertThat(DATES.applying(DATES.of(ACT, UNTITLED), Set.of(day, day.plusDays(1)))).isEmpty();
+    assertThat(DATES.state(DATES.of(ACT, UNTITLED), Set.of(day)).on(day).state())
         .isEqualTo(State.APPLIES);
   }
 
   @Test
   void anActWithoutDatesHasNoDateFromWhichItApplies() {
-    assertThat(DatedAct.of(ACT, UNTITLED).appliesFrom().from()).isEmpty();
+    assertThat(DATES.of(ACT, UNTITLED).appliesFrom().from()).isEmpty();
   }
 
   @Test
@@ -222,15 +224,15 @@ class ActDatesTest {
   @Test
   void aChangeWithoutADayOfAnActFromMoreThanOneDayHasNoKnownStateBetweenTheParts() {
     assertThat(ACT.dates().changeAppliesFrom(PARTS, Set.of())).isEmpty();
-    assertThat(DatedAct.of(ACT, PARTS).state(Set.of()).on(IN_PART).state())
+    assertThat(DATES.state(DATES.of(ACT, PARTS), Set.of()).on(IN_PART).state())
         .isEqualTo(State.NOT_KNOWN);
-    assertThat(DatedAct.of(ACT, PARTS).state(Set.of()).on(IN_FULL).state())
+    assertThat(DATES.state(DATES.of(ACT, PARTS), Set.of()).on(IN_FULL).state())
         .isEqualTo(State.APPLIES);
   }
 
   @Test
   void anActWithoutDatesHasNoKnownState() {
-    assertThat(DatedAct.of(ACT, UNTITLED).state(Set.of()).on(IN_PART).state())
+    assertThat(DATES.state(DATES.of(ACT, UNTITLED), Set.of()).on(IN_PART).state())
         .isEqualTo(State.NOT_KNOWN);
   }
 

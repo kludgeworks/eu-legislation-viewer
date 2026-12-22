@@ -107,10 +107,11 @@
   </Match>
 
   <!--
-    CC (Cyclomatic Complexity): CellarDates.clause() parses diverse EU legal formula patterns via complex branches.
+    CC (Cyclomatic Complexity): CellarDates and its nested classes parse diverse EU legal formula patterns via complex branches.
+    The rule class WhatSetsADate reads the clause.
   -->
   <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.CellarDates" />
+    <Class name="~dev\.groknull\.kludgeworks\.eu\.legislation\.viewer\.catalogue\.infra\.CellarDates(\$.*)?" />
     <Bug code="CC" />
   </Match>
 

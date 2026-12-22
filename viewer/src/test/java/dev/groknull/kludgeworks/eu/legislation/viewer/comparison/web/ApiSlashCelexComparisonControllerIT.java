@@ -6,20 +6,20 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
@@ -49,6 +49,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.tomcat.autoconfigure.servlet.TomcatServletWebServerAutoConfiguration;
 import org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpStatus;
@@ -67,6 +68,9 @@ import tools.jackson.databind.json.JsonMapper;
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = "server.address=127.0.0.1")
 class ApiSlashCelexComparisonControllerIT {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+
   private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
   private static final TextId EARLIER = new TextId(1);
   private static final TextId LATER = new TextId(2);
@@ -92,7 +96,17 @@ class ApiSlashCelexComparisonControllerIT {
     DifferenceModelAssembler.class,
     ComparedTextService.class
   })
-  static class Application {}
+  static class Application {
+    @Bean
+    TheHistory theHistory() {
+      return HISTORY;
+    }
+
+    @Bean
+    TheLawOfAnAct theLawOfAnAct() {
+      return LAW;
+    }
+  }
 
   @LocalServerPort int port;
   @MockitoBean Acts acts;
@@ -113,13 +127,13 @@ class ApiSlashCelexComparisonControllerIT {
     var difference = FragmentFixtures.difference();
     var comparison = new Comparison(EARLIER, LATER, List.of(difference), List.of(), null);
     when(laws.of(any(), any(), any()))
-        .thenAnswer(asked ->
-            LawOverTime.of(asked.getArgument(0), asked.getArgument(1), asked.getArgument(2)));
+        .thenAnswer(
+            asked -> LAW.of(asked.getArgument(0), asked.getArgument(1), asked.getArgument(2)));
     when(histories.overTime(any(Act.class), any()))
-        .thenAnswer(asked -> ActOverTime.of(asked.getArgument(0), asked.getArgument(1)));
+        .thenAnswer(asked -> HISTORY.of(asked.getArgument(0), asked.getArgument(1)));
     when(histories.compared(any(), any(), any(), any(), any(), any()))
         .thenAnswer(asked ->
-            ComparedDays.of(
+            HISTORY.comparedDays(
                 asked.getArgument(0),
                 asked.getArgument(1),
                 asked.getArgument(2),
@@ -152,7 +166,8 @@ class ApiSlashCelexComparisonControllerIT {
                   LATER,
                   Outline.empty(),
                   Outline.empty(),
-                  act.amended(
+                  HISTORY.amended(
+                      act,
                       from,
                       to,
                       TextTags.of(Outline.empty(), Tagging.none()),

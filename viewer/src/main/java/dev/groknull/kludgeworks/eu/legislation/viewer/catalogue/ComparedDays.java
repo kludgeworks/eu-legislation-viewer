@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * What a comparison of the law on two days covers, as the rules give it: the amending acts between
  * the two texts, and the history of the one provision that the comparison is limited to. {@link
- * Histories} gives it. A page only puts it into words.
+ * TheHistory#comparedDays} gives it. A page only puts it into words.
  *
  * @param overTime what the rules tell of the act for each day
  * @param acts the amending acts between the two texts. For one provision, the acts between them
@@ -25,7 +25,8 @@ public record ComparedDays(
   }
 
   /**
-   * Returns what the comparison of the texts of {@code from} and {@code to} covers.
+   * Returns what the comparison of the texts of {@code from} and {@code to} covers ({@link
+   * TheHistory#comparedDays}).
    *
    * @param occurrence the eId of the provision that the comparison is limited to, or null
    * @param toDay the later day of the comparison
@@ -38,19 +39,7 @@ public record ComparedDays(
       @Nullable String occurrence,
       LocalDate toDay,
       Map<Version, TextTags> texts) {
-    var amending = overTime.amendingActs().stream().map(ActOverTime.Amending::act).toList();
-    var included = overTime.act().inclusions(overTime.language(), texts).between(from, to);
-    var text = occurrence == null ? null : texts.get(to);
-    if (text == null || occurrence == null) {
-      return new ComparedDays(
-          overTime, included.stream().filter(amending::contains).toList(), null);
-    }
-    var provision =
-        ProvisionOnADay.of(overTime, to, new ProvisionId.Occurrence(occurrence), texts, toDay);
-    return new ComparedDays(
-        overTime,
-        TheHistoryOfAnAct.amendingActsBetweenTwoDays(included, amending, provision.history())
-            .orElseGet(List::of),
-        provision);
+    return CatalogueRuleBook.seam(TheHistory.class)
+        .comparedDays(overTime, from, to, occurrence, toDay, texts);
   }
 }

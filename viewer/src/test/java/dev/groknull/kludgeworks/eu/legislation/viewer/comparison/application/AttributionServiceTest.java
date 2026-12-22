@@ -6,11 +6,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -60,7 +62,8 @@ class AttributionServiceTest {
 
   /** The service, with no outline of a text, and no tags. */
   private final AttributionService service =
-      new AttributionService(comparisons, mock(), mock(), mock());
+      new AttributionService(
+          comparisons, mock(), mock(), mock(), RuleBooks.catalogue(TheHistory.class));
 
   @Test
   void namesTheActsOfEachDifferenceAndTheTextWhereAnUnnamedChangeFirstAppears() {

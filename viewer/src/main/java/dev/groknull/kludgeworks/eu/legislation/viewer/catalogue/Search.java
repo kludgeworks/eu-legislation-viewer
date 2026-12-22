@@ -3,17 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.regex.Pattern;
 
 /**
- * The feature "Search": one function for each of its rules. A rule reads facts and gives one new
- * fact. It does not call another rule: the search of the catalogue ({@link Searches#numbered})
- * applies the rules, and gives the result of one rule to the next.
+ * The feature "Search": the rule "the number as written". The other rules of the feature are
+ * classes that {@link Citations} asks: {@link AYearOfTwoDigits} and {@link ACitationGoesToOneAct}.
  */
 public final class Search {
 
@@ -73,62 +69,5 @@ public final class Search {
               numberFirst,
               numberFirst ? numbered.number() + "/" + year : year + "/" + numbered.number());
         });
-  }
-
-  /**
-   * A citation names acts of the type and subtype that the reader typed, if any. The acts have the
-   * year and number of the citation in either order. The acts with the number as typed come first.
-   * In each group, acts whose "No" agrees with the citation come first, then CELEX order.
-   *
-   * @param citation the citation that the reader typed
-   * @param candidates the acts whose year and number are the two numbers of the citation
-   * @return the acts that the citation names. The search goes to the first act if there is one.
-   */
-  @Kludgement(group = RuleGroup.SEARCH, name = "a-citation-goes-to-one-act")
-  public static List<ActIdentifier> aCitationGoesToOneAct(
-      Citation citation, List<Citation.Candidate> candidates) {
-    return candidates.stream()
-        .filter(each ->
-            citation.kind().isEmpty() || each.act().celex().substring(5, 6).equals(citation.kind()))
-        .filter(each ->
-            citation.subtype().isEmpty()
-                || each.type() != null && each.type().code().endsWith("_" + citation.subtype()))
-        .sorted(
-            Comparator.<Citation.Candidate, Boolean>comparing(each -> !asTyped(citation, each))
-                .thenComparing(
-                    each -> each.written() == null || each.written().no() != citation.no())
-                .thenComparing(each -> each.act().celex()))
-        .map(Citation.Candidate::act)
-        .distinct()
-        .toList();
-  }
-
-  private static boolean asTyped(Citation citation, Citation.Candidate candidate) {
-    var written = candidate.written();
-    if (written == null || !written.number().equals(citation.numbers())) {
-      return false;
-    }
-    var title = SPACES.matcher(candidate.title()).replaceAll("").toUpperCase(Locale.ROOT);
-    return (!citation.no() || written.no())
-        && (citation.designation().isEmpty() || title.contains("(" + citation.designation() + ")"))
-        && (citation.suffix().isEmpty()
-            || title.contains(written.number() + "/" + citation.suffix()));
-  }
-
-  /**
-   * A number in a citation can be the year of the act. A number of four digits is the year. A
-   * number of two digits is a year from 1900 to 1999, as the Official Journal wrote the years until
-   * 1998. A number of one or three digits is no year.
-   *
-   * @param typed the number, as the reader typed it
-   * @return the year that the number can be. Empty if it can be no year.
-   */
-  @Kludgement(group = RuleGroup.SEARCH, name = "a-year-of-two-digits")
-  public static OptionalInt aYearOfTwoDigits(String typed) {
-    return switch (typed.length()) {
-      case 4 -> OptionalInt.of(Integer.parseInt(typed));
-      case 2 -> OptionalInt.of(1900 + Integer.parseInt(typed));
-      default -> OptionalInt.empty();
-    };
   }
 }

@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DeferredApplication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
@@ -16,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Deferred;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Diverged;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Duration;
@@ -30,7 +30,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Gives the text and the law of an act over time, and keeps what it worked out. It decides nothing
- * about the law: {@link LawOverTime} applies the rules.
+ * about the law: {@link TheLawOfAnAct} asks the rules.
  */
 @Service
 public class LawService implements Laws {
@@ -43,10 +43,12 @@ public class LawService implements Laws {
 
   private final Texts texts;
   private final DatesOfAnAct dates;
+  private final TheLawOfAnAct law;
 
-  public LawService(Texts texts, DatesOfAnAct dates) {
+  public LawService(Texts texts, DatesOfAnAct dates, TheLawOfAnAct law) {
     this.texts = texts;
     this.dates = dates;
+    this.law = law;
   }
 
   /**
@@ -65,7 +67,7 @@ public class LawService implements Laws {
   public LawOverTime of(Act act, Language language, Map<Version, TextTags> texts) {
     return known.get(
         new Key(act, language, Map.copyOf(texts)),
-        key -> LawOverTime.of(key.act(), key.language(), key.texts()));
+        key -> law.of(key.act(), key.language(), key.texts()));
   }
 
   @Override
@@ -91,7 +93,7 @@ public class LawService implements Laws {
             until,
             deferred,
             divergences,
-            dates.provisionallyOn(DatedAct.of(act, act.id()), act, day).orElse(null)));
+            dates.provisionallyOn(dates.of(act, act.id()), act, day).orElse(null)));
   }
 
   private @Nullable Deferred deferredApplication(Act act, List<Version> applying, LocalDate date) {
@@ -101,7 +103,7 @@ public class LawService implements Laws {
         .distinct()
         .sorted()
         .forEach(language ->
-            Optional.ofNullable(of(act, language, built(act, language)).on(date))
+            Optional.ofNullable(law.on(of(act, language, built(act, language)), date))
                 .map(LawOnADay::deferredApplication)
                 .ifPresent(each ->
                     languages.computeIfAbsent(each, key -> new ArrayList<>()).add(language)));
@@ -129,8 +131,7 @@ public class LawService implements Laws {
         .distinct()
         .sorted()
         .forEach(language ->
-            of(act, language, built(act, language))
-                .on(date)
+            law.on(of(act, language, built(act, language)), date)
                 .divergences()
                 .forEach(each ->
                     languages.computeIfAbsent(each, key -> new ArrayList<>()).add(language)));

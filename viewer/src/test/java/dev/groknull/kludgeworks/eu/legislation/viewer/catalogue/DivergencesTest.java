@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -25,6 +26,9 @@ import org.junit.jupiter.api.Test;
  * it. The act is made up: a base act with an annex, and one amending act that replaces point 1.1.
  */
 class DivergencesTest {
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final TheTextAComparisonShows.TheTextForADay TEXT_FOR_A_DAY =
+      RuleBooks.catalogue(TheTextAComparisonShows.TheTextForADay.class);
   private static final ActIdentifier BASE = new ActIdentifier("32015R1998");
   private static final ActIdentifier AMENDING = new ActIdentifier("32017R0815");
   private static final String POINT = "anx/pnt_1.1";
@@ -80,7 +84,7 @@ class DivergencesTest {
     var texts = new LinkedHashMap<>(texts(act));
     texts.remove(act.timeline().versions().getLast());
 
-    assertThat(LawOverTime.of(act, Language.ENG, texts).divergences()).isEmpty();
+    assertThat(LAW.of(act, Language.ENG, texts).divergences()).isEmpty();
   }
 
   @Test
@@ -139,8 +143,7 @@ class DivergencesTest {
 
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(act, Language.ENG, texts(act))
-                    .on(LocalDate.parse("2017-06-03"))
+                LAW.on(LAW.of(act, Language.ENG, texts(act)), LocalDate.parse("2017-06-03"))
                     .shown()))
         .hasValue(act.timeline().versions().get(1));
   }
@@ -151,9 +154,7 @@ class DivergencesTest {
     version("2017-06-07", true);
     var versions = act().timeline().versions();
 
-    assertThat(
-            TheTextAComparisonShows.theTextForADay(
-                versions.get(1), List.of(pending("32017R0815", versions.get(2)))))
+    assertThat(textForADay(versions.get(1), List.of(pending("32017R0815", versions.get(2)))))
         .hasValue(versions.get(2));
   }
 
@@ -165,7 +166,7 @@ class DivergencesTest {
     var versions = act().timeline().versions();
 
     assertThat(
-            TheTextAComparisonShows.theTextForADay(
+            textForADay(
                 versions.get(1),
                 List.of(
                     pending("32017R0837", versions.get(3)),
@@ -178,8 +179,14 @@ class DivergencesTest {
     version("2016-02-29", false);
     var applies = act().timeline().versions().get(1);
 
-    assertThat(TheTextAComparisonShows.theTextForADay(applies, List.of())).hasValue(applies);
-    assertThat(TheTextAComparisonShows.theTextForADay(null, List.of())).isEmpty();
+    assertThat(textForADay(applies, List.of())).hasValue(applies);
+    assertThat(textForADay(null, List.of())).isEmpty();
+  }
+
+  private static Optional<Version> textForADay(
+      @Nullable Version applies, List<Divergence> ofTheDay) {
+    return TEXT_FOR_A_DAY.answer(
+        new TheTextAComparisonShows.TheTextForADay.Facts(applies, ofTheDay));
   }
 
   /** A pending amendment of 1 June 2017 by the act {@code celex}, which {@code included} has. */
@@ -231,7 +238,7 @@ class DivergencesTest {
 
   private List<Divergence> divergences() {
     var act = act();
-    return LawOverTime.of(act, Language.ENG, texts(act)).divergences();
+    return LAW.of(act, Language.ENG, texts(act)).divergences();
   }
 
   private Map<Version, TextTags> texts(Act act) {

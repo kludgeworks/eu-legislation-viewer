@@ -10,7 +10,9 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.Sparql;
@@ -307,7 +309,8 @@ class SearchIndexIT {
               cellar,
               new TransactionTemplate(transactionManager),
               ObservationRegistry.NOOP,
-              tuning);
+              tuning,
+              RuleBooks.catalogue(Citations.class));
 
       assertThat(search.identified("2015/1998"))
           .hasValueSatisfying(act -> assertThat(act.celex()).isEqualTo("32015R1998"));

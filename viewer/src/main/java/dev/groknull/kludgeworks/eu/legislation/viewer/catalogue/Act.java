@@ -5,7 +5,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * their own, {@link ActDates}. What the rest of its data tells is in classes of its own:
  *
  * <ul>
- *   <li>{@link TheHistoryOfAnAct}: its amending acts, their changes and its corrigenda.
+ *   <li>{@link TheHistory}: its amending acts, their changes and its corrigenda.
  *   <li>{@link ProvisionHistory}: the acts that changed one provision.
  *   <li>{@link LawOnADay}: the version of a day, and where its text is not the law.
  * </ul>
@@ -205,88 +204,34 @@ public record Act(
 
   /**
    * Returns Cellar's amendments of this act's provisions that count for two texts, placed at the
-   * occurrences of the texts. The rule {@link TheHistoryOfAnAct#cellarsAmendmentsThatCount} tells
-   * which amendments count, and at which occurrences each is. The place of each amendment in each
-   * text is its place by the rules of places ({@link #place}). Where that place is a deleted
-   * provision that a text keeps, and not the live provision with the same eId, the amendment is not
-   * at that eId.
-   *
-   * @param from the version of the earlier text
-   * @param to the version of the later text
-   * @param earlier the tags of the earlier text, with the eIds of its occurrences and of its kept
-   *     deletions
-   * @param later the same for the later text
-   * @param language the language of the two texts
+   * occurrences of the texts ({@link TheHistory#amended}).
    */
   public Amended amended(
       Version from, Version to, TextTags earlier, TextTags later, Language language) {
-    var between = integratedBetween(from, to);
-    var before = TextOccurrences.of(earlier.eIds());
-    var after = TextOccurrences.of(later.eIds());
-    var byOccurrence = new LinkedHashMap<String, List<Amendment>>();
-    var unplaced = 0;
-    for (var amendment : amendments) {
-      var counts =
-          TheHistoryOfAnAct.cellarsAmendmentsThatCount(
-              amendment,
-              between.contains(amendment.act()),
-              language,
-              to.date(),
-              place(amendment, before, earlier).map(Act::live).orElse(null),
-              place(amendment, after, later).map(Act::live).orElse(null));
-      if (counts.isEmpty()) {
-        continue;
-      }
-      if (counts.orElseThrow().isEmpty()) {
-        unplaced++;
-      }
-      for (var eId : counts.orElseThrow()) {
-        byOccurrence.computeIfAbsent(eId, occurrence -> new ArrayList<>()).add(amendment);
-      }
-    }
-    return new Amended(byOccurrence, unplaced);
+    return CatalogueRuleBook.seam(TheHistory.class)
+        .amended(this, from, to, earlier, later, language);
   }
 
-  /**
-   * Returns {@code found} without the deleted provisions that it is at, where a text also has a
-   * live provision with the same eId ({@link Location.Found#live}).
-   */
-  private static Location.Found live(Location.Found found) {
-    return new Location.Found(found.live(), found.within());
-  }
-
-  /**
-   * Returns the place of {@code change} in a text: the occurrences of the text that its location
-   * names ({@link Places#aPlaceIsTheOccurrencesItNames}). What the change did, the kept deletions
-   * of the text and its live provisions tell where the place is a deleted provision that the text
-   * keeps, and not the live provision with the same number.
-   *
-   * @param occurrences the occurrences of the text, made ready one time
-   * @param text the tags of the same text
-   * @return the place, or empty if the text does not have it
-   */
+  /** Returns the place of {@code change} in a text ({@link PlacesOfAText#place}). */
   public static Optional<Location.Found> place(
       Amendment change, TextOccurrences occurrences, TextTags text) {
-    return Places.aPlaceIsTheOccurrencesItNames(
-        change.location(),
-        change.role(),
-        occurrences,
-        text.deletedOccurrencesOf(change.act()),
-        text::live);
+    return CatalogueRuleBook.seam(PlacesOfAText.class).place(change, occurrences, text);
   }
 
   /**
-   * Returns the place in {@code text} of each of Cellar's amendments of this act ({@link #place}).
-   * An amendment whose place the text does not have is left out.
+   * Returns the place in {@code text} of each of Cellar's amendments of this act ({@link
+   * PlacesOfAText#place}). An amendment whose place the text does not have is left out.
    *
    * @param text the tags of the text
    * @return the places, in the order of the amendments
    */
   public List<PlacedChange> places(TextTags text) {
     var occurrences = TextOccurrences.of(text.eIds());
+    var where = CatalogueRuleBook.seam(PlacesOfAText.class);
     var places = new ArrayList<PlacedChange>();
     for (var amendment : amendments) {
-      place(amendment, occurrences, text)
+      where
+          .place(amendment, occurrences, text)
           .ifPresent(found -> places.add(new PlacedChange(amendment, found)));
     }
     return List.copyOf(places);

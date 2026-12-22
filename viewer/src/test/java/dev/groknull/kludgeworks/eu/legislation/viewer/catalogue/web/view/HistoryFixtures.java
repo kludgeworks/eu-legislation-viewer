@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.HistoryComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -21,6 +22,8 @@ import org.jspecify.annotations.Nullable;
  * a reader sees. Today is 1 June 2026 for each of them.
  */
 final class HistoryFixtures {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   private static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
   private static final String EUR_LEX = "https://eur-lex.europa.eu/eli/reg/2018/1862/oj";
 
@@ -97,7 +100,7 @@ final class HistoryFixtures {
 
   private static HistoryPage.OnADay onADay(String celex, LocalDate day) {
     var act = RecordedActs.act(new ActIdentifier(celex));
-    var page = HistoryPage.of(ActOverTime.of(act, Language.ENG).on(day, TODAY));
+    var page = HistoryPage.of(HISTORY.of(act, Language.ENG).on(day, TODAY));
     if (page instanceof HistoryPage.OnADay onADay) {
       return onADay;
     }

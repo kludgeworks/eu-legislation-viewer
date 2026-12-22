@@ -3,6 +3,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.EnactedDate;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import java.time.LocalDate;
@@ -15,13 +17,16 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules of when an act applies: how the dates are read from Cellar, the day from
- * which a whole act applies ({@link WhenAnActApplies#wholeActAppliesFrom}), the days from which a
- * provision can apply ({@link WhenAnActApplies#aDayTheActCanApplyFrom}), and the dates that a later
- * act amended ({@link ActDate.Clause#amendedBy}) or set ({@link ActDate.Clause#setBy}). They read
- * the dates of the act of the scenario ({@link TheAct}).
+ * which a whole act applies ({@link WholeActAppliesFrom}), the days from which a provision can
+ * apply ({@link ADayTheActCanApplyFrom}), and the dates that a later act amended ({@link
+ * ActDate.Clause#amendedBy}) or set ({@link ActDate.Clause#setBy}). They read the dates of the act
+ * of the scenario ({@link TheAct}).
  */
 public class ApplyingSteps {
   private final TheAct the;
+  private final DatesOfAnAct dates;
+  private final ACorrectedDateMovesItsAmendments correctedDate;
+  private final List<ADateCheckedAgainstTheText> checkedAgainstTheText;
   private @Nullable ActIdentifier changed;
   private Set<LocalDate> placeDays = Set.of();
   private @Nullable ActDate rawDate;
@@ -30,8 +35,15 @@ public class ApplyingSteps {
   private @Nullable LocalDate amendmentsDay;
   private List<LocalDate> checkedDays = List.of();
 
-  public ApplyingSteps(TheAct the) {
+  public ApplyingSteps(
+      TheAct the,
+      DatesOfAnAct dates,
+      ACorrectedDateMovesItsAmendments correctedDate,
+      List<ADateCheckedAgainstTheText> checkedAgainstTheText) {
     this.the = the;
+    this.dates = dates;
+    this.correctedDate = correctedDate;
+    this.checkedAgainstTheText = List.copyOf(checkedAgainstTheText);
   }
 
   @Then("{act} applies from {day}")
@@ -318,7 +330,7 @@ public class ApplyingSteps {
    * Cellar gives for the change at its place.
    */
   private Applying applying(ActIdentifier act, Set<LocalDate> days) {
-    var applying = the.dated(act).applying(days);
+    var applying = dates.applying(the.dated(act), days);
     assertThat(applying).as("when a change of %s applies", act.cited()).isPresent();
     return applying.orElseThrow();
   }
@@ -336,9 +348,10 @@ public class ApplyingSteps {
   @Then("the amendments apply from {day}")
   public void amendmentsApplyFrom(LocalDate day) {
     assertThat(
-            WhenAnActApplies.dayOfTheAmendments(
-                Objects.requireNonNull(amendmentsDay, "no day of the amendments given"),
-                Set.copyOf(checkedDays)))
+            correctedDate.answer(
+                new ACorrectedDateMovesItsAmendments.Facts(
+                    Objects.requireNonNull(amendmentsDay, "no day of the amendments given"),
+                    Set.copyOf(checkedDays))))
         .isEqualTo(day);
   }
 
@@ -361,29 +374,32 @@ public class ApplyingSteps {
 
   @Given("the enacted text gives {int} day(s) after publication")
   public void enactedDaysAfterPublication(int days) {
-    this.resolvedDate =
-        WhenAnActApplies.resolveAgainstEnactedText(
-            Objects.requireNonNull(rawDate),
-            publishedDay,
-            new WhenAnActApplies.EnactedDate.OnPublication(days));
+    this.resolvedDate = checked(new EnactedDate.OnPublication(days));
   }
 
   @Given("the enacted text gives the fixed date {day}")
   public void enactedFixedDate(LocalDate day) {
-    this.resolvedDate =
-        WhenAnActApplies.resolveAgainstEnactedText(
-            Objects.requireNonNull(rawDate),
-            publishedDay,
-            new WhenAnActApplies.EnactedDate.Fixed(day));
+    this.resolvedDate = checked(new EnactedDate.Fixed(day));
   }
 
   @Given("the enacted text gives no known rule")
   public void enactedUnknown() {
-    this.resolvedDate =
-        WhenAnActApplies.resolveAgainstEnactedText(
-            Objects.requireNonNull(rawDate),
-            publishedDay,
-            new WhenAnActApplies.EnactedDate.Unknown());
+    this.resolvedDate = checked(new EnactedDate.Unknown());
+  }
+
+  /**
+   * Returns the date of the scenario, checked against {@code enacted}: the answer of the first case
+   * that is true, in their order.
+   */
+  private ActDate checked(EnactedDate enacted) {
+    var facts =
+        new ADateCheckedAgainstTheText.Facts(
+            Objects.requireNonNull(rawDate), publishedDay, () -> enacted);
+    return checkedAgainstTheText.stream()
+        .filter(each -> each.supports(facts))
+        .findFirst()
+        .orElseThrow()
+        .answer(facts);
   }
 
   @Then("the resolved date is {day} from {word}")

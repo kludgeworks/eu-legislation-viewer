@@ -3,11 +3,11 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -28,6 +28,8 @@ import org.junit.jupiter.api.Test;
  * changes are Cellar's, recorded. 2017/815 and 2019/103 each replaced point 4.1.3.1 of the Annex.
  */
 class CompareViewTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final LocalDate TODAY = LocalDate.of(2026, 11, 17);
   static final String POINT = "anx/pnt_4.1.3.1";
@@ -45,7 +47,7 @@ class CompareViewTest {
   void showsTheTwoDaysAsTheReaderGaveThemAndTheAmendingActsBetweenThem() {
     var view =
         CompareView.of(
-            ComparedDays.of(ActOverTime.of(AVSEC, Language.ENG), FROM, TO, null, TO_DAY, Map.of()),
+            HISTORY.comparedDays(HISTORY.of(AVSEC, Language.ENG), FROM, TO, null, TO_DAY, Map.of()),
             FROM_DAY,
             TO_DAY,
             null,
@@ -70,8 +72,8 @@ class CompareViewTest {
   void saysThatNoAmendingActChangedTheActWhereTheTwoDaysHaveOneText() {
     var view =
         CompareView.of(
-            ComparedDays.of(
-                ActOverTime.of(AVSEC, Language.ENG), FROM, FROM, null, TO_DAY, Map.of()),
+            HISTORY.comparedDays(
+                HISTORY.of(AVSEC, Language.ENG), FROM, FROM, null, TO_DAY, Map.of()),
             FROM_DAY,
             TO_DAY,
             null,
@@ -85,8 +87,8 @@ class CompareViewTest {
   void listsTheStepsOfOneProvisionOldestFirstAndLinksToTheWholeAct() {
     var view =
         CompareView.of(
-            ComparedDays.of(
-                ActOverTime.of(AVSEC, Language.ENG),
+            HISTORY.comparedDays(
+                HISTORY.of(AVSEC, Language.ENG),
                 FROM,
                 LATEST,
                 POINT,
@@ -127,7 +129,7 @@ class CompareViewTest {
   @Test
   void aDayBeforeTheFirstTextHasTheDaysAndNoActs() {
     var view =
-        CompareView.before(ActOverTime.of(AVSEC, Language.ENG), LocalDate.of(2000, 1, 1), TO_DAY);
+        CompareView.before(HISTORY.of(AVSEC, Language.ENG), LocalDate.of(2000, 1, 1), TO_DAY);
 
     assertThat(text(view.days())).isEqualTo("From 1 January 2000 to 3 June 2017.");
     assertThat(view.said()).isNull();

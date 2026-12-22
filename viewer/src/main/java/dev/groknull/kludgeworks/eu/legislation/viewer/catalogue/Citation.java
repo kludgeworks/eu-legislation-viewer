@@ -11,8 +11,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The citation of an act that a reader types in the search: two numbers with a slash between them,
  * and the words around them that the reader typed. For example, "Regulation (EC) No 2531/98",
- * "679/2016" or "Directive 95/46/EC". The acts that it names are {@link
- * Search#aCitationGoesToOneAct}.
+ * "679/2016" or "Directive 95/46/EC". The acts that it names are {@link Citations#named}.
  *
  * @param first the number before the slash, with its digits as the reader typed them
  * @param second the number after the slash, with its digits as the reader typed them

@@ -9,7 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -56,40 +55,6 @@ public record History(
     unknownDays = List.copyOf(unknownDays);
     amendingActs = List.copyOf(amendingActs);
     corrigenda = List.copyOf(corrigenda);
-  }
-
-  /**
-   * Returns this history as the history of two days: {@code first} and the day of this history. It
-   * has the amending acts between the two days.
-   *
-   * @param law the text and the law of the act over time, in the language
-   */
-  public History between(LocalDate first, LawOverTime law) {
-    var earlier = law.on(first).shown();
-    var later = law.on(day).shown();
-    var found =
-        TheHistoryOfAnAct.amendingActsBetweenTwoDays(
-            earlier == null || later == null ? null : act.integratedBetween(earlier, later),
-            amendingActs.stream().map(AmendingAct::act).toList(),
-            null);
-    var between = found.map(Set::copyOf).orElseGet(Set::of);
-    return new History(
-        act,
-        reference,
-        language,
-        day,
-        first,
-        today,
-        null,
-        List.of(),
-        dates,
-        unknownDays,
-        amendingActs,
-        new Between(
-            found.isPresent(),
-            amendingActs.stream().filter(each -> between.contains(each.act())).toList()),
-        corrigenda,
-        overTime);
   }
 
   /** Returns the amending acts that the history is of: those between the two days, else all. */

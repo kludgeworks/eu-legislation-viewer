@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Anchor;
@@ -18,10 +19,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatedAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.CellarException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
@@ -43,10 +44,11 @@ import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests how {@link CellarActs} folds Cellar's answers into acts. The answers are recorded in {@code
- * viewer/src/test/resources/acts}.
+ * Tests how {@link CellarActAssembler} folds Cellar's answers into acts. The answers are recorded
+ * in {@code viewer/src/test/resources/acts}.
  */
 class CellarActsTest {
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
   private static final String CDM = "http://publications.europa.eu/ontology/cdm#";
 
   static final ActIdentifier AVSEC = new ActIdentifier("32015R1998");
@@ -135,16 +137,17 @@ class CellarActsTest {
                         "entryIntoForce", "1958-01-01"))));
 
     assertThat(
-            CellarActs.act(
-                new ActIdentifier("12012M/TXT"),
-                work,
-                result(),
-                noLanguages(),
-                noDates(),
-                noTitles(),
-                noAmendments(),
-                noPublications(),
-                UNKNOWN))
+            CellarReading.assembler()
+                .act(
+                    new ActIdentifier("12012M/TXT"),
+                    work,
+                    result(),
+                    noLanguages(),
+                    noDates(),
+                    noTitles(),
+                    noAmendments(),
+                    noPublications(),
+                    UNKNOWN))
         .isEmpty();
   }
 
@@ -211,7 +214,7 @@ class CellarActsTest {
         .containsEntry(
             Language.ENG,
             new Version.Formex(
-                CellarActs.fixity("5d311d6d4be77f9acc47e7bf3203ccb7444e08d7"),
+                CellarReading.assembler().fixity("5d311d6d4be77f9acc47e7bf3203ccb7444e08d7"),
                 Instant.parse("2026-11-12T13:54:59.435Z")));
     // Cellar has no technical metadata of the early versions.
     assertThat(version(versions, "02015R1998-20160229").formex())
@@ -221,18 +224,19 @@ class CellarActsTest {
 
   @Test
   void theFixityOfAManifestationIsItsFilesFixitiesInAnyOrder() {
-    var one = CellarActs.fixity("b1a2 a3c4");
+    var one = CellarReading.assembler().fixity("b1a2 a3c4");
 
-    assertThat(one).hasSize(64).isEqualTo(CellarActs.fixity(" A3C4  b1a2 "));
-    assertThat(CellarActs.fixity("b1a2 a3c5")).isNotEqualTo(one);
-    assertThat(CellarActs.fixity("b1a2")).isNotEqualTo(one);
-    assertThat(CellarActs.fixity(" ")).isNull();
+    assertThat(one).hasSize(64).isEqualTo(CellarReading.assembler().fixity(" A3C4  b1a2 "));
+    assertThat(CellarReading.assembler().fixity("b1a2 a3c5")).isNotEqualTo(one);
+    assertThat(CellarReading.assembler().fixity("b1a2")).isNotEqualTo(one);
+    assertThat(CellarReading.assembler().fixity(" ")).isNull();
   }
 
   @Test
   void aVersionCellarHasNoFormexOfIsInNoLanguage() {
     var timeline =
-        CellarActs.act(
+        CellarReading.assembler()
+            .act(
                 AVSEC,
                 work(Map.of()),
                 result(consolidation("02015R1998-20260322", "2026-03-22")),
@@ -304,7 +308,8 @@ class CellarActsTest {
   @Test
   void marksContradictedPublicationDateNotConfirmedWhenEnactedTextIsUnavailable() {
     var act =
-        CellarActs.act(
+        CellarReading.assembler()
+            .act(
                 AVSEC,
                 recorded("act-" + AVSEC.celex() + ".json"),
                 recorded("versions-" + AVSEC.celex() + ".json"),
@@ -372,7 +377,7 @@ class CellarActsTest {
 
   @Test
   void theTextHasAPendingAmendmentWhileItLacksAnActThatApplies() {
-    assertThat(LawOverTime.of(act(AVSEC), Language.ENG, Map.of()).divergences())
+    assertThat(LAW.of(act(AVSEC), Language.ENG, Map.of()).divergences())
         .extracting(
             Divergence::kind,
             each -> each.act().celex(),
@@ -396,33 +401,28 @@ class CellarActsTest {
   void theTextDiffersFromTheLawOnlyOnTheDaysOfADivergence() {
     var act = act(AVSEC);
 
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 5, 31)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 5, 31)).divergences())
         .isEmpty();
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 1)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 1)).divergences())
         .extracting(each -> each.act().celex())
         .containsExactly("32017R0815");
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 6)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 6)).divergences())
         .hasSize(1);
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 7)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2017, 6, 7)).divergences())
         .isEmpty();
     // Before 2015/1998 applies, its application is deferred: a state of the act, not a divergence.
-    assertThat(
-            LawOverTime.of(act, Language.ENG, Map.of()).on(LocalDate.of(2016, 1, 31)).divergences())
+    assertThat(LAW.of(act, Language.ENG, Map.of()).on(LocalDate.of(2016, 1, 31)).divergences())
         .isEmpty();
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(act, Language.ENG, Map.of())
+                LAW.of(act, Language.ENG, Map.of())
                     .on(LocalDate.of(2016, 1, 31))
                     .deferredApplication()))
         .hasValueSatisfying(
             deferred -> assertThat(deferred.day()).isEqualTo(LocalDate.of(2016, 2, 1)));
     assertThat(
             Optional.ofNullable(
-                LawOverTime.of(act, Language.ENG, Map.of())
+                LAW.of(act, Language.ENG, Map.of())
                     .on(LocalDate.of(2016, 2, 1))
                     .deferredApplication()))
         .isEmpty();
@@ -432,13 +432,14 @@ class CellarActsTest {
   void keepsTheDateOfTranspositionFromWhichTheMemberStatesApplyADirective() {
     var directive = new ActIdentifier("32019L2034");
     var dates =
-        CellarDates.byAct(
-            AVSEC,
-            dates(
-                dateRow("32019L2034", "2019-12-25", "EV", "{DATPUB|x} +20 {V|x} {ART|x} 68"),
-                transpositionRow("32019L2034", "2020-03-26", "{ADOPTION|x} {V|x} {ART|x} 67.1"),
-                transpositionRow(
-                    "32019L2034", "2021-06-26", "{APPLICATION|x} {V|x} {ART|x} 67.1")));
+        CellarReading.dates()
+            .byAct(
+                AVSEC,
+                dates(
+                    dateRow("32019L2034", "2019-12-25", "EV", "{DATPUB|x} +20 {V|x} {ART|x} 68"),
+                    transpositionRow("32019L2034", "2020-03-26", "{ADOPTION|x} {V|x} {ART|x} 67.1"),
+                    transpositionRow(
+                        "32019L2034", "2021-06-26", "{APPLICATION|x} {V|x} {ART|x} 67.1")));
 
     var read = dates.getOrDefault(directive, List.of());
     assertThat(read)
@@ -452,15 +453,16 @@ class CellarActsTest {
   @Test
   void readsDatesOfEveryKindAndClauseCellarWrites() {
     var dates =
-        CellarDates.byAct(
-            AVSEC,
-            dates(
-                dateRow("32018D1269", "2018-09-20", "PE", "{DATNOT|x} {V|x} {ART|x} 2"),
-                dateRow("32021R0255", "2021-03-15", "MA/PART", "V ART 2.2(f) ET 2.2(g)"),
-                dateRow("32012R1064", "2012-11-17", "EV", "DATPUB + 3 VOIR ANN"),
-                dateRow("32014R0687", "2014-07-01", "MA/PART", "V ANN III ET V V ART 2"),
-                dateRow("32015R2426", "2015-02-29", "MA", "V ART 2"),
-                dateRow("32015R2426", "2016-01-11", "ECHLET", "")));
+        CellarReading.dates()
+            .byAct(
+                AVSEC,
+                dates(
+                    dateRow("32018D1269", "2018-09-20", "PE", "{DATNOT|x} {V|x} {ART|x} 2"),
+                    dateRow("32021R0255", "2021-03-15", "MA/PART", "V ART 2.2(f) ET 2.2(g)"),
+                    dateRow("32012R1064", "2012-11-17", "EV", "DATPUB + 3 VOIR ANN"),
+                    dateRow("32014R0687", "2014-07-01", "MA/PART", "V ANN III ET V V ART 2"),
+                    dateRow("32015R2426", "2015-02-29", "MA", "V ART 2"),
+                    dateRow("32015R2426", "2016-01-11", "ECHLET", "")));
 
     assertThat(dates.getOrDefault(new ActIdentifier("32018D1269"), List.of()))
         .containsExactly(
@@ -520,8 +522,9 @@ class CellarActsTest {
             null, Map.of(), new Publication.Journal("L", null, 299, LocalDate.of(2015, 11, 14)));
 
     var checked =
-        CellarDates.checkAgainstPublication(
-            Map.of(actId, List.of(date)), Map.of(actId, publication), UNKNOWN);
+        CellarReading.dates()
+            .checkAgainstPublication(
+                Map.of(actId, List.of(date)), Map.of(actId, publication), UNKNOWN);
 
     assertThat(checked.dates().get(actId))
         .singleElement()
@@ -548,15 +551,16 @@ class CellarActsTest {
             null, Map.of(), new Publication.Journal("L", null, 208, LocalDate.of(2020, 7, 1)));
 
     var checked =
-        CellarDates.checkAgainstPublication(
-            Map.of(actId, List.of(wrongDate)),
-            Map.of(actId, publication),
-            act ->
-                enactedArticle(
-                    act,
-                    "5",
-                    "This Regulation shall enter into force on the day following that of its"
-                        + " publication."));
+        CellarReading.dates()
+            .checkAgainstPublication(
+                Map.of(actId, List.of(wrongDate)),
+                Map.of(actId, publication),
+                act ->
+                    enactedArticle(
+                        act,
+                        "5",
+                        "This Regulation shall enter into force on the day following that of its"
+                            + " publication."));
 
     assertThat(checked.dates().get(actId))
         .singleElement()
@@ -570,7 +574,8 @@ class CellarActsTest {
   @Test
   void readsAProvisionalApplicationAsProvisionalNotAsForAPart() {
     var date =
-        CellarDates.date(
+        CellarReading.dates()
+            .date(
                 "2026-05-01",
                 "MA/PROV",
                 "{V|http://publications.europa.eu/resource/authority/fd_335/V}"
@@ -587,7 +592,8 @@ class CellarActsTest {
   void readsTheCodeOfProvisionalApplicationInTheComment() {
     // 22015A0508(01): Article 7(2) applies Articles 3 and 4 from 1 July 2013.
     var date =
-        CellarDates.date(
+        CellarReading.dates()
+            .date(
                 "2013-07-01",
                 "MA/PART",
                 "{MA/PROV|http://publications.europa.eu/resource/authority/fd_335/MA%2FPROV}"
@@ -603,7 +609,7 @@ class CellarActsTest {
 
   @Test
   void readsAPartialApplicationAsForAPart() {
-    var date = CellarDates.date("2021-07-01", "MA/PART", "", Set.of()).orElseThrow();
+    var date = CellarReading.dates().date("2021-07-01", "MA/PART", "", Set.of()).orElseThrow();
 
     assertThat(date.forPart()).isTrue();
     assertThat(date.provisional()).isFalse();
@@ -611,21 +617,21 @@ class CellarActsTest {
 
   @Test
   void leavesOutATypeWithACodeAfterItThatItDoesNotKnow() {
-    assertThat(CellarDates.date("2021-07-01", "MA/XYZ", "", Set.of())).isEmpty();
+    assertThat(CellarReading.dates().date("2021-07-01", "MA/XYZ", "", Set.of())).isEmpty();
   }
 
   @Test
   void readsADayInTheTwoFormsThatCellarWrites() {
-    assertThat(CellarDates.day("2009-01-01")).isEqualTo(LocalDate.of(2009, 1, 1));
-    assertThat(CellarDates.day("2009/01/01")).isEqualTo(LocalDate.of(2009, 1, 1));
+    assertThat(CellarReading.dates().day("2009-01-01")).isEqualTo(LocalDate.of(2009, 1, 1));
+    assertThat(CellarReading.dates().day("2009/01/01")).isEqualTo(LocalDate.of(2009, 1, 1));
   }
 
   @Test
   void aPlaceholderIsADayThatItReadsAsNoDay() {
     assertThat(CellarDates.isADay("1001-01-01")).isTrue();
-    assertThat(CellarDates.day("1001-01-01")).isNull();
+    assertThat(CellarReading.dates().day("1001-01-01")).isNull();
     assertThat(CellarDates.isADay("1001/01/01")).isTrue();
-    assertThat(CellarDates.day("1001/01/01")).isNull();
+    assertThat(CellarReading.dates().day("1001/01/01")).isNull();
   }
 
   @Test
@@ -633,7 +639,7 @@ class CellarActsTest {
     assertThat(List.of("2015-02-29", "2015/02/29", "01.01.2009", "2009-01/01", "2009", ""))
         .allSatisfy(value -> {
           assertThat(CellarDates.isADay(value)).as(value).isFalse();
-          assertThat(CellarDates.day(value)).as(value).isNull();
+          assertThat(CellarReading.dates().day(value)).as(value).isNull();
         });
   }
 
@@ -641,8 +647,8 @@ class CellarActsTest {
   void readsTheDayOfEachPlaceThatCellarWritesWithSlashes() {
     // Cellar writes 2009/01/01 at each of the 25 places that 1335/2008 changed in 881/2004.
     var amendments =
-        CellarAmendments.of(
-            new ActIdentifier("32004R0881"), recorded("amendments-32004R0881.json"));
+        CellarReading.amendments()
+            .of(new ActIdentifier("32004R0881"), recorded("amendments-32004R0881.json"));
 
     assertThat(amendments)
         .filteredOn(amendment -> amendment.act().celex().equals("32008R1335"))
@@ -654,7 +660,8 @@ class CellarActsTest {
   @Test
   void readsDaysAfterPublicationWithoutPlusSign() {
     var date =
-        CellarDates.date(
+        CellarReading.dates()
+            .date(
                 "2019-03-11",
                 "EV",
                 "{DATPUB|http://publications.europa.eu/resource/authority/fd_335/DATPUB} 20"
@@ -670,7 +677,8 @@ class CellarActsTest {
   @Test
   void ignoresNonOffsetTokensAfterDatpubAndRequiresAtMostThreeDigitsWithoutPlus() {
     var fourDigits =
-        CellarDates.date(
+        CellarReading.dates()
+            .date(
                 "2020-07-02",
                 "EV",
                 "{DATPUB|http://publications.europa.eu/resource/authority/fd_335/DATPUB} 2020"
@@ -679,7 +687,8 @@ class CellarActsTest {
                 Set.of())
             .orElseThrow();
     var nonNumeric =
-        CellarDates.date(
+        CellarReading.dates()
+            .date(
                 "2020-07-02",
                 "EV",
                 "{DATPUB|http://publications.europa.eu/resource/authority/fd_335/DATPUB}"
@@ -699,7 +708,8 @@ class CellarActsTest {
   @Test
   void readsActAndMarksDateNotConfirmedWhenEnactedLookupFails() {
     var act =
-        CellarActs.act(
+        CellarReading.assembler()
+            .act(
                 AVSEC,
                 recorded("act-" + AVSEC.celex() + ".json"),
                 recorded("versions-" + AVSEC.celex() + ".json"),
@@ -771,14 +781,15 @@ class CellarActsTest {
     var calls = new int[1];
 
     var checked =
-        CellarDates.checkAgainstPublication(
-            Map.of(actId, List.of(entry, apply)),
-            Map.of(actId, publication),
-            act -> {
-              calls[0]++;
-              return EnactedDates.parseArticles(
-                  act, new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
-            });
+        CellarReading.dates()
+            .checkAgainstPublication(
+                Map.of(actId, List.of(entry, apply)),
+                Map.of(actId, publication),
+                act -> {
+                  calls[0]++;
+                  return EnactedDates.parseArticles(
+                      act, new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+                });
 
     assertThat(calls[0]).isEqualTo(1);
     assertThat(checked.dates().get(actId))
@@ -805,15 +816,16 @@ class CellarActsTest {
             null, Map.of(), new Publication.Journal("L", null, 148, LocalDate.of(2018, 6, 13)));
 
     var checked =
-        CellarDates.checkAgainstPublication(
-            Map.of(actId, List.of(cellarDate)),
-            Map.of(actId, publication),
-            act ->
-                enactedArticle(
-                    act,
-                    "3",
-                    "This Regulation shall enter into force on the day following that of its"
-                        + " publication."));
+        CellarReading.dates()
+            .checkAgainstPublication(
+                Map.of(actId, List.of(cellarDate)),
+                Map.of(actId, publication),
+                act ->
+                    enactedArticle(
+                        act,
+                        "3",
+                        "This Regulation shall enter into force on the day following that of its"
+                            + " publication."));
 
     assertThat(checked.dates().get(actId))
         .singleElement()
@@ -854,17 +866,18 @@ class CellarActsTest {
             null, Map.of(), new Publication.Journal("C", null, 224, LocalDate.of(2017, 7, 13)));
 
     var checked =
-        CellarDates.checkAgainstPublication(
-            Map.of(retroactiveAct, List.of(retroactive), unknownAct, List.of(unknownDate)),
-            Map.of(retroactiveAct, retroactivePub, unknownAct, unknownPub),
-            act ->
-                act.equals(retroactiveAct)
-                    ? enactedArticle(
-                        act,
-                        "2",
-                        "This Regulation shall enter into force with retroactive effect as from"
-                            + " <DATE ISO=\"20170218\">18 February 2017</DATE>.")
-                    : List.of());
+        CellarReading.dates()
+            .checkAgainstPublication(
+                Map.of(retroactiveAct, List.of(retroactive), unknownAct, List.of(unknownDate)),
+                Map.of(retroactiveAct, retroactivePub, unknownAct, unknownPub),
+                act ->
+                    act.equals(retroactiveAct)
+                        ? enactedArticle(
+                            act,
+                            "2",
+                            "This Regulation shall enter into force with retroactive effect as from"
+                                + " <DATE ISO=\"20170218\">18 February 2017</DATE>.")
+                        : List.of());
 
     assertThat(checked.dates().get(retroactiveAct))
         .singleElement()
@@ -901,7 +914,8 @@ class CellarActsTest {
     var publications = publication2020_910();
 
     var act =
-        CellarActs.act(
+        CellarReading.assembler()
+            .act(
                 id,
                 work,
                 result(),
@@ -969,7 +983,8 @@ class CellarActsTest {
                         "1001-01-01"))));
 
     var fromRaw =
-        CellarActs.act(
+        CellarReading.assembler()
+            .act(
                 id,
                 workWithRaw,
                 result(),
@@ -981,7 +996,8 @@ class CellarActsTest {
                 UNKNOWN)
             .orElseThrow();
     var fromDoc =
-        CellarActs.act(
+        CellarReading.assembler()
+            .act(
                 id,
                 workOnlyDoc,
                 result(),
@@ -1038,7 +1054,8 @@ class CellarActsTest {
     var publications = publication2020_910();
 
     var act =
-        CellarActs.act(
+        CellarReading.assembler()
+            .act(
                 AVSEC,
                 work,
                 result(),
@@ -1084,7 +1101,8 @@ class CellarActsTest {
                             + " 6"))));
 
     var untouched =
-        CellarActs.act(
+        CellarReading.assembler()
+            .act(
                 AVSEC,
                 work,
                 result(),
@@ -1195,16 +1213,17 @@ class CellarActsTest {
 
     assertThatExceptionOfType(CellarException.class)
         .isThrownBy(() ->
-            CellarActs.act(
-                AVSEC,
-                work(Map.of()),
-                result(),
-                noLanguages(),
-                noDates(),
-                twice,
-                noAmendments(),
-                noPublications(),
-                UNKNOWN))
+            CellarReading.assembler()
+                .act(
+                    AVSEC,
+                    work(Map.of()),
+                    result(),
+                    noLanguages(),
+                    noDates(),
+                    twice,
+                    noAmendments(),
+                    noPublications(),
+                    UNKNOWN))
         .withMessageStartingWith("Cellar's data for 32015R1998: several titles in ENG");
   }
 
@@ -1293,7 +1312,9 @@ class CellarActsTest {
   void anActCellarDoesNotKnowIsNone() {
     var none = new SparqlResult(List.of("eli"), List.of());
 
-    assertThat(CellarActs.act(AVSEC, none, none, none, none, none, none, none, UNKNOWN)).isEmpty();
+    assertThat(
+            CellarReading.assembler().act(AVSEC, none, none, none, none, none, none, none, UNKNOWN))
+        .isEmpty();
   }
 
   @Test
@@ -1301,16 +1322,18 @@ class CellarActsTest {
     var eli = new Eli("reg_impl", 2015, "1998");
 
     assertThat(
-            CellarActs.identity("the ELI " + eli, recorded("act-by-eli-reg_impl-2015-1998.json")))
+            CellarReading.assembler()
+                .identity("the ELI " + eli, recorded("act-by-eli-reg_impl-2015-1998.json")))
         .hasValue(AVSEC);
   }
 
   @Test
   void identifiesAnActByTheCelexNumberOfAConsolidatedVersion() {
     assertThat(
-            CellarActs.identity(
-                "the version 02015R1998-20260322",
-                recorded("act-by-version-02015R1998-20260322.json")))
+            CellarReading.assembler()
+                .identity(
+                    "the version 02015R1998-20260322",
+                    recorded("act-by-version-02015R1998-20260322.json")))
         .hasValue(AVSEC);
   }
 
@@ -1323,16 +1346,17 @@ class CellarActsTest {
 
     assertThatExceptionOfType(CellarException.class)
         .isThrownBy(() ->
-            CellarActs.act(
-                AVSEC,
-                work(Map.of()),
-                twoOnOneDay,
-                noLanguages(),
-                noDates(),
-                noTitles(),
-                noAmendments(),
-                noPublications(),
-                UNKNOWN))
+            CellarReading.assembler()
+                .act(
+                    AVSEC,
+                    work(Map.of()),
+                    twoOnOneDay,
+                    noLanguages(),
+                    noDates(),
+                    noTitles(),
+                    noAmendments(),
+                    noPublications(),
+                    UNKNOWN))
         .withMessageStartingWith("Cellar's data for 32015R1998: Two versions on one day")
         .withCauseInstanceOf(IllegalArgumentException.class);
   }
@@ -1348,7 +1372,8 @@ class CellarActsTest {
             formex("02015R1998-20151115", "DEU"));
 
     var timeline =
-        CellarActs.act(
+        CellarReading.assembler()
+            .act(
                 AVSEC,
                 work(Map.of()),
                 sameDayConsolidation,
@@ -1385,16 +1410,17 @@ class CellarActsTest {
 
     assertThatExceptionOfType(CellarException.class)
         .isThrownBy(() ->
-            CellarActs.act(
-                AVSEC,
-                twoElis,
-                result(),
-                noLanguages(),
-                noDates(),
-                noTitles(),
-                noAmendments(),
-                noPublications(),
-                UNKNOWN))
+            CellarReading.assembler()
+                .act(
+                    AVSEC,
+                    twoElis,
+                    result(),
+                    noLanguages(),
+                    noDates(),
+                    noTitles(),
+                    noAmendments(),
+                    noPublications(),
+                    UNKNOWN))
         .withMessageStartingWith("Cellar's data for 32015R1998: several ELIs");
   }
 
@@ -1406,16 +1432,17 @@ class CellarActsTest {
             List.of(workRow("http://data.europa.eu/eli/dec/C/2026/400/oj")));
 
     assertThat(
-            CellarActs.act(
-                AVSEC,
-                work,
-                result(),
-                noLanguages(),
-                noDates(),
-                noTitles(),
-                noAmendments(),
-                noPublications(),
-                UNKNOWN))
+            CellarReading.assembler()
+                .act(
+                    AVSEC,
+                    work,
+                    result(),
+                    noLanguages(),
+                    noDates(),
+                    noTitles(),
+                    noAmendments(),
+                    noPublications(),
+                    UNKNOWN))
         .hasValueSatisfying(act -> assertThat(act.eli()).isEqualTo(new Eli("dec/C/2026/400")));
   }
 
@@ -1426,16 +1453,17 @@ class CellarActsTest {
             List.of("eli", "type", "entryIntoForce"), List.of(workRow("ELI:L:2023:2616:OJ")));
 
     assertThat(
-            CellarActs.act(
-                AVSEC,
-                work,
-                result(),
-                noLanguages(),
-                noDates(),
-                noTitles(),
-                noAmendments(),
-                noPublications(),
-                UNKNOWN))
+            CellarReading.assembler()
+                .act(
+                    AVSEC,
+                    work,
+                    result(),
+                    noLanguages(),
+                    noDates(),
+                    noTitles(),
+                    noAmendments(),
+                    noPublications(),
+                    UNKNOWN))
         .hasValueSatisfying(act -> assertThat(act.eli()).isNull());
   }
 
@@ -1450,7 +1478,7 @@ class CellarActsTest {
                 new SparqlResult.Row(Map.of("celex", "32015R1999"))));
 
     assertThatExceptionOfType(CellarException.class)
-        .isThrownBy(() -> CellarActs.identity("the ELI " + eli, twoActs))
+        .isThrownBy(() -> CellarReading.assembler().identity("the ELI " + eli, twoActs))
         .withMessageStartingWith("Cellar's data for the ELI reg_impl/2015/1998: several acts");
   }
 

@@ -3,9 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import java.time.LocalDate;
@@ -16,6 +17,8 @@ import org.junit.jupiter.api.Test;
 
 /** No sample text shows the first case, in which other acts change the text in between. */
 class AmendmentTextsTest {
+  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+
   private static final ActIdentifier SELECTED = new ActIdentifier("32021R0255");
   private static final Version EARLIER = version("2020-07-02");
   private static final Version FIRST = version("2021-03-15", SELECTED);
@@ -31,7 +34,7 @@ class AmendmentTextsTest {
     var withChanges = Set.of(FIRST, JULY, MARCH);
     assertThat(
             AmendmentTexts.of(
-                ActOverTime.firstTextOf(SELECTED, INCLUDED, VERSIONS).orElseThrow(),
+                HISTORY.firstTextOf(SELECTED, INCLUDED, VERSIONS).orElseThrow(),
                 VERSIONS,
                 (from, to) -> withChanges.contains(to)))
         .isEqualTo(new AmendmentTexts(EARLIER, MARCH));
@@ -41,7 +44,7 @@ class AmendmentTextsTest {
   void usesTheFirstTextWhenNoLaterTextHasAChangeOfTheAct() {
     assertThat(
             AmendmentTexts.of(
-                ActOverTime.firstTextOf(SELECTED, INCLUDED, VERSIONS).orElseThrow(),
+                HISTORY.firstTextOf(SELECTED, INCLUDED, VERSIONS).orElseThrow(),
                 List.of(FIRST, JULY, DECEMBER, MARCH),
                 (from, to) -> false))
         .isEqualTo(new AmendmentTexts(EARLIER, FIRST));

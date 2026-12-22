@@ -13,6 +13,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
@@ -53,6 +55,8 @@ public class ComparedTextService implements ComparedTexts {
   private final Content content;
   private final Laws laws;
   private final Histories histories;
+  private final TheHistory history;
+  private final TheLawOfAnAct law;
 
   public ComparedTextService(
       Acts acts,
@@ -61,7 +65,9 @@ public class ComparedTextService implements ComparedTexts {
       Attributions attributions,
       Content content,
       Laws laws,
-      Histories histories) {
+      Histories histories,
+      TheHistory history,
+      TheLawOfAnAct law) {
     this.acts = acts;
     this.texts = texts;
     this.comparisons = comparisons;
@@ -69,6 +75,8 @@ public class ComparedTextService implements ComparedTexts {
     this.content = content;
     this.laws = laws;
     this.histories = histories;
+    this.history = history;
+    this.law = law;
   }
 
   @Override
@@ -115,9 +123,9 @@ public class ComparedTextService implements ComparedTexts {
       ActIdentifier celex, Language language, LocalDate from, LocalDate to) {
     return acts.find(celex)
         .flatMap(act -> {
-          var law = laws.of(act, language, texts.tags(texts.preparation(act, language)));
-          var earlier = law.on(from).shown();
-          var later = law.on(to).shown();
+          var overTime = laws.of(act, language, texts.tags(texts.preparation(act, language)));
+          var earlier = law.on(overTime, from).shown();
+          var later = law.on(overTime, to).shown();
           return earlier == null || later == null
               ? Optional.empty()
               : Optional.of(new TwoVersions(earlier, later));
@@ -198,13 +206,13 @@ public class ComparedTextService implements ComparedTexts {
       return Optional.empty();
     }
     return Optional.of(
-        ends.act()
-            .amended(
-                built.earlier(),
-                built.later(),
-                tags(built.before()),
-                tags(built.after()),
-                ends.language()));
+        history.amended(
+            ends.act(),
+            built.earlier(),
+            built.later(),
+            tags(built.before()),
+            tags(built.after()),
+            ends.language()));
   }
 
   @Override
