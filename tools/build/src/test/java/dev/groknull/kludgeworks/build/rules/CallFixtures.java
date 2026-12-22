@@ -353,6 +353,35 @@ final class CallFixtures {
     }
   }
 
+  /**
+   * Two FIRST_OR_NONE classes that are each their own point: one declares no supports, and one
+   * does.
+   */
+  static final class OwnPoint {
+    private OwnPoint() {}
+
+    @Mark(group = Group.G, name = "always", form = Form.FIRST_OR_NONE)
+    static final class Always implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x;
+      }
+    }
+
+    @Mark(group = Group.G, name = "sometimes", form = Form.FIRST_OR_NONE)
+    static final class Sometimes implements Rule<Integer, Integer> {
+      @Override
+      public boolean supports(Integer x) {
+        return x > 0;
+      }
+
+      @Override
+      public Integer answer(Integer x) {
+        return x;
+      }
+    }
+  }
+
   /** A rule class with no name, and one with two groups on one level. */
   static final class NoName {
     private NoName() {}
@@ -512,6 +541,34 @@ final class CallFixtures {
       @Override
       public Integer answer(String text) {
         return text.length();
+      }
+    }
+  }
+
+  /**
+   * A rule of a different name that asks a generic point for its answer: the call goes through the
+   * bridge of the class to the rule method.
+   */
+  static final class Generic {
+    private Generic() {}
+
+    @Mark(group = Group.G, name = "counted")
+    interface Counted extends Rule<String, Integer> {}
+
+    static final class Words implements Counted {
+      @Override
+      public Integer answer(String text) {
+        return text.split(" ").length;
+      }
+    }
+
+    @Mark(group = Group.G, name = "caller")
+    static final class Caller implements Rule<String, Integer> {
+      private final Counted counted = new Words();
+
+      @Override
+      public Integer answer(String text) {
+        return counted.answer(text) + 1;
       }
     }
   }

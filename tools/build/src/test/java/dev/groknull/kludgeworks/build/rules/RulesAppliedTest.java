@@ -130,6 +130,15 @@ class RulesAppliedTest {
   }
 
   @Test
+  void findsAFirstOrNoneClassThatIsItsOwnPointWithADefault() {
+    assertThat(problems("OwnPoint"))
+        .containsExactly(
+            "CallFixtures.OwnPoint.Always of CallFixtures.OwnPoint.Always does not declare"
+                + " supports, but a FIRST_OR_NONE point has no default: declare supports, or make"
+                + " the point FIRST");
+  }
+
+  @Test
   void findsARuleClassWithNoNameOrWithTwoGroups() {
     assertThat(problems("NoName"))
         .containsExactly(

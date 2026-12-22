@@ -243,14 +243,11 @@ public final class TheStateOnADay {
   /**
    * The rule point "which state is true on which days". Each state has one rule, which gives the
    * days of that state. On a day, one rule is true and the others are not: {@link DatesOfAnAct}
-   * asks each rule that gives a period, and checks that the periods are in sequence.
+   * asks each rule that gives a period, and checks that the periods are in sequence. Each rule
+   * finds its days in a private method: a rule cannot read the days of a different rule.
    */
   @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, form = RuleForm.EACH)
-  interface StateRule extends Rule<StateFacts, Period<LegalState>> {
-
-    /** Returns the days of the state of this rule. Empty if the state is true on no day. */
-    Optional<Span> span(StateFacts facts);
-  }
+  interface StateRule extends Rule<StateFacts, Period<LegalState>> {}
 
   /**
    * Before the entry into force of the act, the act is not in force. A change of the act is not in
@@ -264,8 +261,7 @@ public final class TheStateOnADay {
   @Kludgement(name = "not-yet-in-force")
   @Order(10)
   static final class NotYetInForce implements StateRule {
-    @Override
-    public Optional<Span> span(StateFacts facts) {
+    private Optional<Span> span(StateFacts facts) {
       var days = facts.days();
       var start =
           Span.earlier(
@@ -298,8 +294,7 @@ public final class TheStateOnADay {
   @Kludgement(name = "applies-provisionally")
   @Order(20)
   static final class AppliesProvisionallyRule implements StateRule {
-    @Override
-    public Optional<Span> span(StateFacts facts) {
+    private Optional<Span> span(StateFacts facts) {
       var days = facts.days();
       return days.provisional() == null
           ? Optional.empty()
@@ -328,8 +323,7 @@ public final class TheStateOnADay {
   @Kludgement(name = "no-longer-in-force")
   @Order(30)
   static final class NoLongerInForceRule implements StateRule {
-    @Override
-    public Optional<Span> span(StateFacts facts) {
+    private Optional<Span> span(StateFacts facts) {
       var days = facts.days();
       return days.endOfValidity() == null
           ? Optional.empty()
@@ -359,8 +353,7 @@ public final class TheStateOnADay {
   @Kludgement(name = "applies")
   @Order(40)
   static final class AppliesRule implements StateRule {
-    @Override
-    public Optional<Span> span(StateFacts facts) {
+    private Optional<Span> span(StateFacts facts) {
       var days = facts.days();
       return days.inForce()
           .filter(_ -> days.last() != null)
@@ -388,8 +381,7 @@ public final class TheStateOnADay {
   @Kludgement(name = "does-not-apply-yet")
   @Order(50)
   static final class DoesNotApplyYet implements StateRule {
-    @Override
-    public Optional<Span> span(StateFacts facts) {
+    private Optional<Span> span(StateFacts facts) {
       var days = facts.days();
       return days.inForce()
           .filter(_ -> days.first() != null)
@@ -421,8 +413,7 @@ public final class TheStateOnADay {
   @Kludgement(name = "applies-in-part")
   @Order(60)
   static final class AppliesInPart implements StateRule {
-    @Override
-    public Optional<Span> span(StateFacts facts) {
+    private Optional<Span> span(StateFacts facts) {
       var days = facts.days();
       return days.inForce()
           .filter(_ -> days.part() != null && days.last() != null)
@@ -468,8 +459,7 @@ public final class TheStateOnADay {
   @Kludgement(name = "not-known")
   @Order(70)
   static final class NotKnownRule implements StateRule {
-    @Override
-    public Optional<Span> span(StateFacts facts) {
+    private Optional<Span> span(StateFacts facts) {
       var days = facts.days();
       var inForce =
           days.inForce()

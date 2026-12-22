@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
 import io.cucumber.spring.CucumberContextConfiguration;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.test.context.ContextConfiguration;
 
 /**
@@ -13,6 +13,6 @@ import org.springframework.test.context.ContextConfiguration;
 class ContentCucumberContext {
 
   /** A configuration with no beans. */
-  @Configuration(proxyBeanMethods = false)
+  @TestConfiguration(proxyBeanMethods = false)
   static class NoRuleBook {}
 }

@@ -355,7 +355,8 @@ public final class RulesApplied {
   /**
    * Returns the problems of the rule points: in a point with two or more classes, each class has
    * its own {@code @Order}; a FIRST point has one default, the class that does not declare {@code
-   * supports}, and it has the largest number; a FIRST_OR_NONE point has no default.
+   * supports}, and it has the largest number; a FIRST_OR_NONE point has no default. The checks of
+   * the form apply also to a class that is its own point.
    */
   static List<String> points(List<Applied> applied, Set<String> defaults) {
     var problems = new ArrayList<String>();
@@ -395,9 +396,6 @@ public final class RulesApplied {
                     + "): give each class of a point its own number");
           }
         });
-      }
-      if (classes.size() == 1 && classes.getFirst().type().equals(each.getKey())) {
-        continue;
       }
       var fallbacks = classes.stream().filter(one -> defaults.contains(one.type())).toList();
       switch (Objects.requireNonNullElse(classes.getFirst().form(), "FIRST")) {

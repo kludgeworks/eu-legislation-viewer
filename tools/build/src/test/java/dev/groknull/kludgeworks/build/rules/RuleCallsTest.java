@@ -160,6 +160,21 @@ class RuleCallsTest {
     assertThat(scan.asks()).isEmpty();
   }
 
+  @Test
+  void findsACallThroughAGenericPointThatTheBridgeTakesToTheRuleMethod() {
+    var scan = scan("Generic");
+
+    // The middle step is the bridge answer(Object) of Words, which calls answer(String).
+    assertThat(scan.calls())
+        .extracting(RuleCalls.Call::describe)
+        .containsExactly(
+            "G/caller (CallFixtures.Generic.Caller.answer) reaches G/counted"
+                + " (CallFixtures.Generic.Words.answer), indirect:"
+                + " CallFixtures.Generic.Caller.answer -> CallFixtures.Generic.Words.answer ->"
+                + " CallFixtures.Generic.Words.answer");
+    assertThat(scan.indirect()).isEqualTo(1);
+  }
+
   private static RuleCalls.Scan scan(String fixture) {
     var scan = RuleCalls.scan(RuleCallsTest.class.getClassLoader(), CallFixtures.names(fixture));
     assertThat(scan.unread()).isEmpty();

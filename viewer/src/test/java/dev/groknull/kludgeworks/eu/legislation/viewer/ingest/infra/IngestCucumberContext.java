@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra;
 
 import io.cucumber.spring.CucumberContextConfiguration;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.test.context.ContextConfiguration;
 
 /** The Spring context of the ingest rules. It is empty: the ingest module has no rule book yet. */
@@ -11,6 +11,6 @@ import org.springframework.test.context.ContextConfiguration;
 class IngestCucumberContext {
 
   /** A configuration with no beans. */
-  @Configuration(proxyBeanMethods = false)
+  @TestConfiguration(proxyBeanMethods = false)
   static class NoRuleBook {}
 }

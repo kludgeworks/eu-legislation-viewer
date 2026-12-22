@@ -77,9 +77,9 @@ A rule point is one question about one subject. Its rules are classes. A service
      (`getPluginFor`). Use it only where no answer is correct.
    - `EACH`: each rule that applies gives an answer (`getPluginsFor`). Collect, filter or
      partition the answers.
-   - `IN_TURN`: each rule reads the answer of the rule before it. The service folds over all the
-     rules in order (`getPlugins`). It asks `supports` of each rule with the facts as the rule
-     before left them.
+   - `IN_TURN`: each rule reads the answer of the rule before it. The service keeps the list that
+     Spring sorts by `@Order`, and folds over all the rules of that list in order. It asks
+     `supports` of each rule with the facts as the rule before left them.
    - A choice by type or by key is `FIRST`.
 6. **Class names.** The name of the rule in PascalCase. Add the suffix `Rule` only if a type in
    scope has that name. A case class has a name that says its condition.
@@ -98,8 +98,9 @@ A rule point is one question about one subject. Its rules are classes. A service
    or a fixture gets it from the test class `RuleBooks`. A module has one composition of rule books
    for its Cucumber context, its `RuleBooks` method and its temporary seam. A unit that gives a
    service a dependency on a different module changes all three. Only a test class names the rule
-   book of a module. Production code of a module never names the rule book of a different module:
-   the application finds each book by its scan. A seam never serves a service that needs a
+   book of a different module. The temporary seam of a module names the rule book of its own
+   module. Production code of a module never names the rule book of a different module: the
+   application finds each book by its scan. A seam never serves a service that needs a
    different module: such a service gets static code as a parameter from the bean above. A bean of
    `infra` that tests need (the readers of Cellar) is not in a rule book. A test class of its own
    package makes a context from the rule book of the module and those classes, by name. No test
