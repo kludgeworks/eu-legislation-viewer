@@ -145,7 +145,7 @@ bats_test(
 
 bats_test(
     name = "lint_idea",
-    size = "small",
+    size = "medium",
     srcs = ["lint_idea.bats"],
     data = [
         "test_helper.bash",
