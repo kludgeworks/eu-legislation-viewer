@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -35,10 +35,7 @@ public final class WhatAComparisonCovers {
    * @return the two versions. Empty if a day is not the first day of a version, or if {@code from}
    *     is after {@code to}.
    */
-  @BusinessRule(
-      group = RuleGroup.WHAT_A_COMPARISON_COVERS,
-      name = "a-comparison-is-of-two-versions",
-      revision = 2)
+  @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "a-comparison-is-of-two-versions")
   public static Optional<TwoVersions> aComparisonIsOfTwoVersions(
       LocalDate from, LocalDate to, @Nullable Version startsOnFrom, @Nullable Version startsOnTo) {
     return from.isAfter(to) || startsOnFrom == null || startsOnTo == null
@@ -54,7 +51,7 @@ public final class WhatAComparisonCovers {
    * @param ofTheDay the versions that start on one day. There is one at least.
    * @param language the language of the reader
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.WHAT_A_COMPARISON_COVERS,
       name = "one-version-a-day-in-each-language")
   public static Version oneVersionADayInEachLanguage(List<Version> ofTheDay, Language language) {
@@ -79,10 +76,7 @@ public final class WhatAComparisonCovers {
    * @return the acts that the text of each version tags first, by version. Cellar lists none of
    *     them for that version.
    */
-  @BusinessRule(
-      group = RuleGroup.WHAT_A_COMPARISON_COVERS,
-      name = "the-acts-a-version-includes",
-      revision = 2)
+  @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-a-version-includes")
   public static Map<Version, List<ActIdentifier>> theActsAVersionIncludes(
       List<Version> versions, Map<Version, TextTags> texts) {
     var included = new HashSet<ActIdentifier>();
@@ -115,10 +109,7 @@ public final class WhatAComparisonCovers {
    * @param from the earlier version
    * @param to the later version
    */
-  @BusinessRule(
-      group = RuleGroup.WHAT_A_COMPARISON_COVERS,
-      name = "the-acts-between-two-versions",
-      revision = 2)
+  @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-between-two-versions")
   public static SequencedSet<ActIdentifier> theActsBetweenTwoVersions(
       List<Version> versions, Inclusions included, Version from, Version to) {
     var between = new LinkedHashSet<ActIdentifier>();
@@ -137,7 +128,7 @@ public final class WhatAComparisonCovers {
    * @param celex the CELEX number of the act
    * @return the act, or empty if it is not between the versions
    */
-  @BusinessRule(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "one-act-between-the-versions")
+  @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "one-act-between-the-versions")
   public static Optional<ActIdentifier> oneActBetweenTheVersions(
       SequencedSet<ActIdentifier> between, String celex) {
     return between.stream().filter(each -> each.celex().equals(celex)).findFirst();

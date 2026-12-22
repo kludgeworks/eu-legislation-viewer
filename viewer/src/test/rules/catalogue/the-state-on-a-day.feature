@@ -29,7 +29,6 @@ Feature: The state on a day
   catalogue: the dates of the acts and their amendments. They do not use the texts of the
   versions.
 
-  @revision-2
   Rule: not-yet-in-force · Not yet in force before the entry into force
     Before the entry into force of the act, the act is not yet in force if it does not apply
     provisionally. This also applies to a change of the act.
@@ -170,7 +169,6 @@ Feature: The state on a day
       And 2018/1862 applies from 7 March 2023
       And on 1 August 2022, 2018/1862 applies in part
 
-  @revision-2
   Rule: not-known · The viewer does not know the state
     The act is in force, and the data does not tell if it applies. The viewer does not know the
     state, and says so. This applies in each of these cases:
@@ -218,7 +216,6 @@ Feature: The state on a day
       And on 12 April 2014, a change of 22014A0611(01) for which Cellar gives no day has a state that is not known
       And on 19 February 2025, a change of 22014A0611(01) for which Cellar gives no day applies
 
-  @revision-2
   Rule: the-state-of-an-amending-act · The state of an amending act on a day
     The state of an amending act comes from the states of its changes. Before its entry into force,
     it is not yet in force. It applies if each change applies. It does not apply yet if each change

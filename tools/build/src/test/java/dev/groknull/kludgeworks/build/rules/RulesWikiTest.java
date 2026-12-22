@@ -157,7 +157,6 @@ class RulesWikiTest {
         new RulesApplied.Applied(
             "WHO_MADE_A_CHANGE",
             "amendments-around-and-in-an-occurrence",
-            1,
             "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
             "amendmentsOf");
 
@@ -199,7 +198,6 @@ class RulesWikiTest {
             new RulesApplied.Applied(
                 "WHO_MADE_A_CHANGE",
                 "amendments-around-and-in-an-occurrence",
-                1,
                 "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
                 "amendmentsOf")));
 
@@ -213,6 +211,76 @@ class RulesWikiTest {
             RulesApplied.byRule(RulesApplied.read(folder.resolve(RulesApplied.FILE))));
 
     assertThat(page.markdown()).contains("_Applied by_ [`Attribution.amendmentsOf`]");
+  }
+
+  @Test
+  void readsTheMarksOfAnEarlierReleaseThatHaveNoPointAndSavesThePointOfAClass() throws Exception {
+    var file = Files.createTempFile("rules-applied", ".json");
+    Files.writeString(
+        file,
+        """
+        [ {
+          "group" : "WHO_MADE_A_CHANGE",
+          "name" : "tags-else-cellar",
+          "type" : "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
+          "member" : "of"
+        } ]
+        """);
+
+    var old = RulesApplied.read(file).getFirst();
+    assertThat(old.point()).isNull();
+    assertThat(old.order()).isNull();
+    assertThat(old.form()).isNull();
+
+    var point = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Point";
+    var applied =
+        List.of(new RulesApplied.Applied("G", "cases", point + "$Large", null, point, 20, "EACH"));
+    RulesApplied.write(file, applied);
+    assertThat(RulesApplied.read(file)).containsExactlyElementsOf(applied);
+  }
+
+  @Test
+  void listsTheClassesOfAPointInTheirOrderAndThePlaceOfEachRule() {
+    var document =
+        RulesWikiTest.document(
+            """
+            Feature: Who made a change
+              Rule: cases · The cases
+                Example: One
+                  Then it is told
+
+              Rule: second · The second
+                Example: Two
+                  Then it is told
+            """,
+            "who-made-a-change.feature");
+    var who = "WHO_MADE_A_CHANGE";
+    var cases = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Cases";
+    var point = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Point";
+    var large = new RulesApplied.Applied(who, "cases", cases + "$Large", null, cases, 20, "FIRST");
+    var small = new RulesApplied.Applied(who, "cases", cases + "$Small", null, cases, 10, "FIRST");
+    var first =
+        new RulesApplied.Applied(who, "first", point + "$First", null, point, 10, "IN_TURN");
+    var second =
+        new RulesApplied.Applied(who, "second", point + "$Second", null, point, 20, "IN_TURN");
+
+    var markdown =
+        RulesWiki.page(
+                document,
+                new RulesWiki.Run(List.of(document), Map.of()),
+                null,
+                null,
+                null,
+                RulesApplied.byRule(List.of(large, small, second, first)))
+            .markdown();
+
+    assertThat(markdown)
+        .contains(
+            "_Applied by_ [`Cases.Small`](https://github.com/kludgeworks/eu-legislation-viewer/"
+                + "blob/main/viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/"
+                + "comparison/Cases.java), [`Cases.Large`]")
+        .contains("_2 of 2 in `Point`. Each rule reads the answer of the rule before it._")
+        .doesNotContain("in `Cases`");
   }
 
   @Test

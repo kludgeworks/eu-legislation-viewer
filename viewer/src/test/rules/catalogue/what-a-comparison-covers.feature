@@ -4,7 +4,6 @@ Feature: What a comparison covers
   law on two days, From and To, in a language. The days are those of the timeline of the act in
   the language.
 
-  @revision-2
   Rule: a-comparison-is-of-two-versions · A comparison is of two versions
     A comparison is between the first days of two versions, the earlier first.
 
@@ -29,7 +28,6 @@ Feature: What a comparison covers
       Then in Croatian, the version of 17 July 2013 is the original text
       And in English, the version of 17 July 2013 is the consolidation
 
-  @revision-2
   Rule: the-acts-a-version-includes · The acts that a version includes
     A version includes these acts:
     - the acts that Cellar lists for it
@@ -54,7 +52,6 @@ Feature: What a comparison covers
       And the viewer makes its texts where the converter has a sample
       Then the text of 20 February 2025 tags 2019/2072 only at deleted provisions that it keeps
 
-  @revision-2
   Rule: the-acts-between-two-versions · The acts between two versions
     The acts between two versions are the acts that the versions after From include
     (the-acts-a-version-includes). To is the last of these versions. The acts are in the order of

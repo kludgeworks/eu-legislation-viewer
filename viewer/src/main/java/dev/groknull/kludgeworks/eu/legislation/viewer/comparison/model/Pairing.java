@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Moved;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.ReadOccurrence;
@@ -44,6 +45,8 @@ import org.jspecify.annotations.Nullable;
  * again for them, until no stage finds a pair.
  */
 final class Pairing {
+  private static final PairsOfTwoTexts PAIRS = ComparisonRuleBook.seam(PairsOfTwoTexts.class);
+
   private final Map<String, Occurrence> earlierOf;
   private final Map<String, Occurrence> laterOf;
   private final Set<String> withKeptDeletions;
@@ -224,9 +227,7 @@ final class Pairing {
             in(after, is).stream().filter(occurrence -> was(occurrence) == null).toList(),
             was == null ? null : was.eId(),
             is == null ? null : is.eId());
-    var renumbered = HowTwoTextsPair.renumberedOccurrence(siblings);
-    var pairs = new ArrayList<>(renumbered);
-    pairs.addAll(HowTwoTextsPair.placeAmongSiblings(siblings, renumbered));
+    var pairs = PAIRS.amongSiblings(siblings);
     var earlier = pairs.stream().map(pair -> pair.was().eId()).collect(Collectors.toSet());
     var later = pairs.stream().map(pair -> pair.is().eId()).collect(Collectors.toSet());
     var here = new ArrayList<Among>();

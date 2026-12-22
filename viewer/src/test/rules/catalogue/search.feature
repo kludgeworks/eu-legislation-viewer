@@ -63,7 +63,6 @@ Feature: Search
         | 32013D1082 | Decision No 1082/2013/EU of the European Parliament and of the Council       | No 1082/2013 |
         | 31996D1692 | Decision No 1692/96/EC of the European Parliament and of the Council         | No 1692/96   |
 
-  @revision-4
   Rule: a-citation-goes-to-one-act · The search goes to the first act that the citation names
     A citation names acts with its year and number. The year or the number can come first.
     If the reader types a type or subtype, only acts of that type or subtype qualify.
@@ -201,7 +200,6 @@ Feature: Search
       When the reader types "Implementing Regulation 2016/679"
       Then the citation names no act
 
-  @revision-2
   Rule: a-year-of-two-digits · A year of two digits is before 2000
     A number in a citation can be the year of the act:
     - A number of four digits is the year.

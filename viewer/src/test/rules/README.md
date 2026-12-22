@@ -2,82 +2,65 @@
 
 # How to write a business rule
 
-`docs/design.md` says what a business rule is. This page says how to write one, and how the method
-that applies it looks, and the form of a feature file.
+`docs/design.md` says what a business rule is. `RulesCheckTest` checks the names, the marks, the
+order of each point and the calls between rules. This page gives the other conventions.
 
-## The tests of a sentence
+## The four tests of each sentence
 
-Apply these four tests to each sentence of a rule, not to the rule as a whole. A sentence that
-fails a test is not in the rule.
-
-1. **Gap.** The EU's data does not give the answer for this case. A field, or a code with a
-   published meaning, is not a rule.
-2. **Judge.** Something outside the viewer can show that the sentence is incorrect. For the law, this
-   is the act in the Official Journal. For a convention of the data, this is the practice of the
-   Publications Office. EUR-Lex is evidence. It is not the judge, because it shows the same data.
+1. **Gap.** The EU's data does not give the answer. A field, or a code with a published meaning,
+   is not a rule.
+2. **Judge.** The Official Journal (for the law) or the practice of the Publications Office (for
+   the data) can show that the sentence is incorrect. EUR-Lex is evidence, not the judge.
 3. **Example.** An act from the corpus shows the sentence, in an example of the rule.
-4. **Result.** The sentence says what is correct. It does not say how the viewer finds it.
+4. **Result.** The sentence says what is correct, not how the viewer finds it.
 
 ## The statement
 
-- A statement has only claims. A reason is a `#` comment above the rule.
-- A statement does not name a different rule.
-- A statement does not say what the viewer does internally. For example, it does not say that the
-  viewer makes a text, tries again, or keeps a result.
-- A fact is in one rule only. If more than one rule uses a fact, the fact is a term. The
-  description of the feature that owns the term defines it, one time.
-- One word has one meaning. Use the terms of the features and of `docs/design.md`.
-- Prefer a change to a rule to a new rule. Fewer rules are better.
-
-## Two types of rule
-
-- **A rule about the EU's data or law.** We found it in the corpus. Most rules of the catalogue
-  are of this type.
-- **A decision of the viewer.** The data and the law give no answer, and the viewer decides. For
-  example, how two texts pair, or what counts as a word. Write the result that the decision gives,
-  not the algorithm. An example on an act from the corpus shows it. A feature puts these rules
-  below the comment `# The decisions of the viewer`.
-
-## Where a rule is
-
-A rule is in the feature of the module that makes the decision. A module that only uses the result
-does not state the rule again.
+- A statement has only claims, in the terms of the features and of `docs/design.md`. A reason is
+  a `#` comment above the rule. A statement does not name a different rule or describe the code.
+- A fact is in one rule, or is a term of the feature. Prefer a change to a rule to a new rule.
+- A decision of the viewer, where the data and the law give no answer, goes below the comment
+  `# The decisions of the viewer`. Write its result, not its algorithm.
 
 ## The feature file
 
-- One feature holds one area of rules, in the folder of the module whose domain applies them.
-  Each module's rules suite runs its own features with Cucumber. The writer of the wiki reads the
-  run.
-- A Rule holds its name in kebab case, its title and its text, for example
-  `Rule: tags-of-an-occurrence · The tags of an occurrence`. The name is unique in its feature,
-  and `@BusinessRule` names it.
-- The tag `@revision-<n>` on the Rule gives its revision when its meaning changes. A Rule without
-  the tag has revision 1.
-- A Rule has an example for each of its clauses, on real texts. Steps name places and acts as the
-  pages do.
-- The words are ASD-STE100 Simplified Technical English, and the Vale step of hk checks them. The
-  conditions of a rule, or the steps of a procedure, are a list with items that start with "-".
-  The mark "*" is a step keyword.
-- The words of a step change with its Cucumber expression, in the same change.
-- A Background in a Rule gives the step that all its examples start from. "But" starts a negative
-  step after a positive step. A quote longer than a line is a doc string (`"""`).
-- The tag `@known-bug` marks an example that states what the domain must do, which a filed bug
-  makes fail today. Give it with the number of the issue, `@ISS-<n>`. Each module's rules run
-  does not run these examples. Its known-bugs run checks that each example still fails.
-- When a known bug passes, its known-bugs run fails. Then remove the tag and close the issue.
+- A Rule is in the feature of the module that decides it. It starts with its name in kebab case,
+  then its title. `@Kludgement` gives that name.
+- A Rule has an example on real texts for each clause. Steps name places and acts as pages do.
+- Conditions are a list with items that start with "-". "*" is a step keyword.
+- When the words of a step change, change its Cucumber expression in the same commit.
+- A Background gives the first step of its examples. "But" starts a negative step.
+- A quote longer than a line is a doc string.
+- `@known-bug @ISS-<n>` marks an example that a filed bug makes fail.
 
-## The method
+## Rule points
 
-- One rule has one method, with the mark `@BusinessRule`. One method has one rule. The name of the
-  method is the name of the rule in camel case.
-- The parameters are facts: values, records and collections. A parameter is not a clock or a
-  repository. A `null` does not change what the method does.
-- A rule method does not call a different rule method, directly or through other code. It gets the
-  result of that rule as a parameter. A parameter can be a function if the fact is expensive and
-  not all cases use it.
-- The caller of rule methods has no mark. It calls each rule and gives the results to the next
-  rule. It decides nothing about the law.
-- If no act from the corpus uses a branch, remove the branch.
+A rule point is one question about one subject. Its rules are classes. A service asks the point. The code that asks it decides nothing about the law.
 
-`RulesCheckTest` checks the marks, the names and the calls between rule methods. The build fails if
-a rule method calls a different rule method, directly or through other code.
+1. **Rule.** A class that implements `Rule<F, A>`, a Spring Plugin. A pure function of its facts.
+2. **Point.** An interface that extends `Rule`, with a record `Facts` when its rules read more
+   than one value. A value that only some rules read can be a `Supplier`. One file holds the point,
+   its facts and its rule classes, in the order of the rules.
+3. **Mark.** `@Kludgement(group, name, form)` on the point. A point with more than one Gherkin rule
+   has no name, and each rule class has its name. A rule alone at its question implements `Rule`.
+4. **Cases.** A statement that is a list of cases in order of priority has one class for each case,
+   with the case as its Javadoc. A choice between two, or one computation, is one class.
+5. **Form.** Each class of a point with two or more classes has `@Order(10)`, `@Order(20)`, ...
+   - `FIRST` (default, `getRequiredPluginFor`): the first rule that applies gives the answer. The
+     last class is the default. A choice by type or by key is `FIRST`.
+   - `FIRST_OR_NONE` (`getPluginFor`): the same, with no default. Only where no answer is correct.
+   - `EACH` (`getPluginsFor`): each rule that applies gives an answer.
+   - `IN_TURN` (`getPlugins`): each rule reads the answer of the rule before it. The service asks
+     `supports` of each rule in turn, with the facts as the rule before left them.
+6. **Names.** The rule's name in PascalCase, plus `Rule` on a clash. A case names its condition.
+7. **Service.** A jMolecules `@Service` in the domain package. Its constructor gets `List<Point>`
+   for each point and makes `PluginRegistry.of(list)`, and gets a rule that is alone by its class.
+   It builds the facts, asks the point and gives the answer to the next point. Only a service
+   reaches a rule. Records hold data and views get answers. Other beans inject the service.
+8. **Rule book.** Each module has one `@Configuration(proxyBeanMethods = false)` with a
+   `@ComponentScan` of its base package, no default filters, and two include filters: assignable to
+   `Rule`, and jMolecules `@Service`. A rule class has no Spring stereotype.
+9. **Tests.** Cucumber steps get the service by injection, a unit test from `RuleBooks`. Only a test
+   names the rule book of a different module. The readers of Cellar are not in a
+   rule book: their tests add them by name. No test has a rule point or Spring as its subject.
+10. **No change by form.** Keep a branch that no example reaches.

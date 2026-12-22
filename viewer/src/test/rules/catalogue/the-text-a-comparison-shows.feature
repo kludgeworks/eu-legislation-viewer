@@ -45,7 +45,6 @@ Feature: The text a comparison shows
       Given the act 2015/1998 as Cellar has it
       Then for 1 January 2015, a comparison shows no text
 
-  @revision-2
   Rule: changes-that-do-not-apply-yet · Changes in a text that do not yet apply on the day
     A comparison can show a text with a change that does not yet apply on the day. That change
     comes from a prospective amendment of the day. An occurrence has such a change if a

@@ -7,7 +7,6 @@ Feature: Places
 
   A live provision is a provision that is not a kept deletion and is not in a kept deletion.
 
-  @revision-5
   Rule: a-place-is-the-occurrences-it-names · A place is the occurrences of the text that it names
     A place is the occurrence of the text that it names. A part of an occurrence that the text does
     not number, such as a subparagraph or a sentence, is in the occurrence that holds it. A range of

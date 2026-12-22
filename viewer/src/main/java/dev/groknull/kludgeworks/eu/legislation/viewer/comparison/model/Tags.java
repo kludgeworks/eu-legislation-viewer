@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
@@ -36,10 +36,7 @@ final class Tags {
    * the cells and the rows of a table that differs have their own tags ({@link
    * WhoMadeAChange#tagsOfACellAndARow}).
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "the-line-of-an-occurrence",
-      revision = 2)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-line-of-an-occurrence")
   static List<Difference.Tag> of(
       Occurrence occurrence, Occurrences occurrences, boolean outsideTables) {
     var found =

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
@@ -45,10 +45,7 @@ public final class TheVersionsOfAnAct {
    * @param texts the Formex of the act as published, by language
    * @return the original text as a version, or empty if the act has none
    */
-  @BusinessRule(
-      group = RuleGroup.THE_VERSIONS_OF_AN_ACT,
-      name = "the-original-text-of-an-act",
-      revision = 3)
+  @Kludgement(group = RuleGroup.THE_VERSIONS_OF_AN_ACT, name = "the-original-text-of-an-act")
   public static Optional<Version> theOriginalTextOfAnAct(
       ActIdentifier id,
       LocalDate entryIntoForce,
@@ -92,7 +89,7 @@ public final class TheVersionsOfAnAct {
    * @param language the language of the reader
    * @return the versions in {@code language}, in the same order. Empty if no version is in it.
    */
-  @BusinessRule(group = RuleGroup.THE_VERSIONS_OF_AN_ACT, name = "no-other-language-replaces-it")
+  @Kludgement(group = RuleGroup.THE_VERSIONS_OF_AN_ACT, name = "no-other-language-replaces-it")
   public static List<Version> inALanguage(List<Version> versions, Language language) {
     return versions.stream().filter(v -> v.languages().contains(language)).toList();
   }
@@ -103,7 +100,7 @@ public final class TheVersionsOfAnAct {
    *
    * @param now the instant, from the clock
    */
-  @BusinessRule(group = RuleGroup.THE_VERSIONS_OF_AN_ACT, name = "today-is-the-day-in-brussels")
+  @Kludgement(group = RuleGroup.THE_VERSIONS_OF_AN_ACT, name = "today-is-the-day-in-brussels")
   public static LocalDate today(Instant now) {
     return LocalDate.ofInstant(now, BRUSSELS);
   }

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -15,10 +17,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
+import org.springframework.core.annotation.Order;
 
 /**
  * The feature "How the occurrences of two texts pair": one function for each of its rules about
- * occurrences. A rule reads facts and gives one new fact: the pairs that it makes, or the
+ * occurrences. The rules that pair siblings are the rule point {@link SiblingRule}, which {@link
+ * PairsOfTwoTexts} asks. A rule reads facts and gives one new fact: the pairs that it makes, or the
  * occurrences that pair with a kept deletion. It does not call another rule: {@link Pairing}
  * applies the rules about occurrences in order, and {@link Edits} the rule about tables. {@link
  * Pieces} applies the rule about blocks.
@@ -111,7 +115,7 @@ final class HowTwoTextsPair {
    * @param after the occurrences of the later text
    * @return the eIds of the occurrences of the earlier text that pair with a kept deletion
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "kept-deletion-pairs-first")
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "kept-deletion-pairs-first")
   static Set<String> keptDeletionPairsFirst(Occurrences before, Occurrences after) {
     var found = new HashSet<String>();
     for (var eId : after.tags().deletedOccurrences().keySet()) {
@@ -125,59 +129,80 @@ final class HowTwoTextsPair {
   }
 
   /**
+   * The rule point of how siblings pair: the occurrences in two occurrences that pair. Each rule
+   * gets the pairs of the rules before it, and gives only the pairs that it adds ({@link
+   * PairsOfTwoTexts}). The order is important: an earlier sibling that pairs with a renumbered
+   * occurrence does not also pair by its place.
+   */
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, form = RuleForm.IN_TURN)
+  interface SiblingRule extends Rule<SiblingRule.Facts, List<Pair>> {
+
+    /**
+     * What a sibling rule reads.
+     *
+     * @param siblings the occurrences to pair
+     * @param sofar the pairs that the rules before it made
+     */
+    record Facts(Siblings siblings, List<Pair> sofar) {}
+  }
+
+  /**
    * An occurrence that an act newly renumbered pairs with the earlier occurrence that it was. That
    * occurrence has another eId, and says the same or is alike from {@link Likeness#MINIMUM},
    * without its num and its headings. Renumbering keeps the order of the occurrences, so these
    * pairs are in order, with the greatest likeness in all.
-   *
-   * @param siblings the occurrences in two occurrences that pair
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "renumbered-occurrence")
-  static List<Pair> renumberedOccurrence(Siblings siblings) {
-    var renumbered = siblings.newlyRenumbered();
-    var candidates = new ArrayList<Integer>();
-    for (var j = 0; j < renumbered.length; j++) {
-      if (renumbered[j]) {
-        candidates.add(j);
+  @Order(10)
+  @Kludgement(name = "renumbered-occurrence")
+  static final class RenumberedOccurrence implements SiblingRule {
+    @Override
+    public List<Pair> answer(Facts facts) {
+      var siblings = facts.siblings();
+      var renumbered = siblings.newlyRenumbered();
+      var candidates = new ArrayList<Integer>();
+      for (var j = 0; j < renumbered.length; j++) {
+        if (renumbered[j]) {
+          candidates.add(j);
+        }
       }
-    }
-    if (candidates.isEmpty()) {
-      return List.of();
-    }
-    var earlier = siblings.earlier();
-    var later = siblings.later();
-    var earlierIds = siblings.earlierIds();
-    var laterIds = siblings.laterIds();
-    var earlierSaid = earlier.stream().map(HowTwoTextsPair::substantive).toList();
-    var earlierWords = earlierSaid.stream().map(Likeness::words).toList();
-    var laterSaid = candidates.stream().map(j -> substantive(later.get(j))).toList();
-    var laterWords = laterSaid.stream().map(Likeness::words).toList();
-    var found =
-        Likeness.best(
-            earlier.size(),
-            candidates.size(),
-            (i, k) -> {
-              if (earlierIds.get(i).equals(laterIds.get(candidates.get(k)))) {
-                return 0.0;
-              }
-              var said = laterSaid.get(k);
-              return !said.isEmpty() && said.equals(earlierSaid.get(i))
-                  ? 1.0
-                  : Likeness.of(earlierWords.get(i), laterWords.get(k));
-            });
-    var pairs = new ArrayList<Pair>();
-    for (var k = 0; k < found.length; k++) {
-      if (found[k] >= 0) {
-        pairs.add(new Pair(earlier.get(found[k]), later.get(candidates.get(k))));
+      if (candidates.isEmpty()) {
+        return List.of();
       }
+      var earlier = siblings.earlier();
+      var later = siblings.later();
+      var earlierIds = siblings.earlierIds();
+      var laterIds = siblings.laterIds();
+      var earlierSaid = earlier.stream().map(HowTwoTextsPair::substantive).toList();
+      var earlierWords = earlierSaid.stream().map(Likeness::words).toList();
+      var laterSaid = candidates.stream().map(j -> substantive(later.get(j))).toList();
+      var laterWords = laterSaid.stream().map(Likeness::words).toList();
+      var found =
+          Likeness.best(
+              earlier.size(),
+              candidates.size(),
+              (i, k) -> {
+                if (earlierIds.get(i).equals(laterIds.get(candidates.get(k)))) {
+                  return 0.0;
+                }
+                var said = laterSaid.get(k);
+                return !said.isEmpty() && said.equals(earlierSaid.get(i))
+                    ? 1.0
+                    : Likeness.of(earlierWords.get(i), laterWords.get(k));
+              });
+      var pairs = new ArrayList<Pair>();
+      for (var k = 0; k < found.length; k++) {
+        if (found[k] >= 0) {
+          pairs.add(new Pair(earlier.get(found[k]), later.get(candidates.get(k))));
+        }
+      }
+      return pairs;
     }
-    return pairs;
   }
 
   /**
    * Among siblings, an occurrence pairs with the earlier sibling of the same eId: by its place in
    * the occurrence around it. This rule is not for an occurrence that an act newly renumbered, nor
-   * for an earlier sibling that pairs with one. {@link Pairing} also leaves out an earlier sibling
+   * for an earlier sibling that pairs already. {@link Pairing} also leaves out an earlier sibling
    * that pairs with a kept deletion ({@link #keptDeletionPairsFirst}).
    *
    * <ul>
@@ -186,30 +211,32 @@ final class HowTwoTextsPair {
    *   <li>The words of the occurrence do not count. Thus an occurrence that an act replaced where
    *       it stands pairs with what it was.
    * </ul>
-   *
-   * @param siblings the occurrences in two occurrences that pair
-   * @param renumbered the pairs of the renumbered occurrences among them
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "siblings-pair-by-place", revision = 3)
-  static List<Pair> placeAmongSiblings(Siblings siblings, List<Pair> renumbered) {
-    var taken = new HashSet<String>();
-    for (var pair : renumbered) {
-      taken.add(pair.was().eId());
-    }
-    var position = siblings.positions();
-    var newlyRenumbered = siblings.newlyRenumbered();
-    var laterIds = siblings.laterIds();
-    var pairs = new ArrayList<Pair>();
-    for (var j = 0; j < siblings.later().size(); j++) {
-      var same = position.get(laterIds.get(j));
-      if (!newlyRenumbered[j] && same != null) {
-        var was = siblings.earlier().get(same);
-        if (taken.add(was.eId())) {
-          pairs.add(new Pair(was, siblings.later().get(j)));
+  @Order(20)
+  @Kludgement(name = "siblings-pair-by-place")
+  static final class SiblingsPairByPlace implements SiblingRule {
+    @Override
+    public List<Pair> answer(Facts facts) {
+      var siblings = facts.siblings();
+      var taken = new HashSet<String>();
+      for (var pair : facts.sofar()) {
+        taken.add(pair.was().eId());
+      }
+      var position = siblings.positions();
+      var newlyRenumbered = siblings.newlyRenumbered();
+      var laterIds = siblings.laterIds();
+      var pairs = new ArrayList<Pair>();
+      for (var j = 0; j < siblings.later().size(); j++) {
+        var same = position.get(laterIds.get(j));
+        if (!newlyRenumbered[j] && same != null) {
+          var was = siblings.earlier().get(same);
+          if (taken.add(was.eId())) {
+            pairs.add(new Pair(was, siblings.later().get(j)));
+          }
         }
       }
+      return pairs;
     }
-    return pairs;
   }
 
   /**
@@ -305,7 +332,7 @@ final class HowTwoTextsPair {
    *
    * @param moved the occurrences that can be one occurrence, moved
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence", revision = 5)
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence")
   static List<Pair> movedOccurrence(Moved moved) {
     return switch (moved) {
       case Moved.IntoOrOutOf(var earlier, var later) -> {
@@ -379,7 +406,7 @@ final class HowTwoTextsPair {
    * @return for each block of {@code to}, the position in {@code from} of the block that it pairs
    *     with, or -1 if it pairs with none
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "blocks-pair-with-what-they-were")
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "blocks-pair-with-what-they-were")
   static int[] blocksPairWithWhatTheyWere(List<ReadBlock> from, List<ReadBlock> to) {
     var sourceOf = new int[to.size()];
     Arrays.fill(sourceOf, -1);
@@ -416,7 +443,7 @@ final class HowTwoTextsPair {
    * @param to the element of the later text that it pairs with
    * @return whether the comparison reads the two piece by piece
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "table-row-by-row")
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "table-row-by-row")
   static boolean tableRowByRow(Element from, Element to) {
     return from.name().equals(to.name()) && PIECES.contains(to.name());
   }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import java.util.Comparator;
 import java.util.List;
@@ -33,7 +33,7 @@ public final class TheTextAComparisonShows {
    * @param ofTheDay the divergences of the day
    * @return the version whose text the comparison shows. Empty before the first version.
    */
-  @BusinessRule(group = RuleGroup.THE_TEXT_A_COMPARISON_SHOWS, name = "the-text-for-a-day")
+  @Kludgement(group = RuleGroup.THE_TEXT_A_COMPARISON_SHOWS, name = "the-text-for-a-day")
   public static Optional<Version> theTextForADay(
       @Nullable Version applies, List<Divergence> ofTheDay) {
     if (applies == null) {
@@ -69,10 +69,7 @@ public final class TheTextAComparisonShows {
    *     of the text that it changes
    * @return the act of the change. Empty if each change there applies.
    */
-  @BusinessRule(
-      group = RuleGroup.THE_TEXT_A_COMPARISON_SHOWS,
-      name = "changes-that-do-not-apply-yet",
-      revision = 2)
+  @Kludgement(group = RuleGroup.THE_TEXT_A_COMPARISON_SHOWS, name = "changes-that-do-not-apply-yet")
   public static Optional<ActIdentifier> changesThatDoNotApplyYet(
       String occurrence, Map<String, ActIdentifier> changed) {
     var itself = changed.get(occurrence);

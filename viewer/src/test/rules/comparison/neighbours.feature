@@ -3,7 +3,6 @@ Feature: The neighbours of a difference
   The Synopsis shows the occurrences near a difference that are the same in the two texts: the
   neighbours. Each neighbour says which act last made it as it is.
 
-  @revision-2
   Rule: last-change-of-a-neighbour · What last made a neighbour as it is
     Next to a neighbour, the Synopsis says what last made it as it is. That is the act that its tags
     name and that was last (tagged-act-was-last). A corrigendum corrects and does not change the act

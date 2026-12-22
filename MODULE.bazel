@@ -171,7 +171,7 @@ maven.install(
         # (gherkin) and the run (messages). The versions come from the Cucumber BOM below.
         "io.cucumber:cucumber-java",
         "io.cucumber:cucumber-junit-platform-engine",
-        "io.cucumber:cucumber-picocontainer",  # one instance of each step class a scenario, with shared state by constructor
+        "io.cucumber:cucumber-spring",  # the steps get the domain services from the rule books of a module
         "org.junit.platform:junit-platform-suite",
         "io.cucumber:gherkin",
         "io.cucumber:messages",

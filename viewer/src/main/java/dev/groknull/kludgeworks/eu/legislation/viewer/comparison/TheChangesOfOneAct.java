@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
@@ -28,7 +28,7 @@ public final class TheChangesOfOneAct {
    * @param act the act
    * @return the differences in the places that the act made
    */
-  @BusinessRule(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "chapter-the-annex-keeps-flat")
+  @Kludgement(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "chapter-the-annex-keeps-flat")
   public static List<Difference> chapterTheAnnexKeepsFlat(
       List<Attributed> attributed, List<String> places, ActIdentifier act) {
     return attributed.stream()
@@ -52,7 +52,7 @@ public final class TheChangesOfOneAct {
    * @return the differences at the place, in the order of the comparison. Empty if the occurrences
    *     are the same in both texts.
    */
-  @BusinessRule(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "differences-at-a-place")
+  @Kludgement(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "differences-at-a-place")
   public static List<Difference> differencesAtAPlace(
       List<Difference> differences, List<String> eIds) {
     var within =

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -29,10 +29,7 @@ public final class TheTextOfAVersion {
    *     consolidated text.
    * @return whether the Formex is that of a different document
    */
-  @BusinessRule(
-      group = RuleGroup.THE_TEXT_OF_A_VERSION,
-      name = "the-formex-of-a-different-document",
-      revision = 3)
+  @Kludgement(group = RuleGroup.THE_TEXT_OF_A_VERSION, name = "the-formex-of-a-different-document")
   public static boolean theFormexOfADifferentDocument(
       String filedUnder, boolean consolidated, @Nullable LocalDate starts) {
     if (filedUnder.startsWith("0") != consolidated) {

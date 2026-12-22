@@ -11,8 +11,6 @@ import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 
 class RuleCallsTest {
-  private static final String FIXTURES = CallFixtures.NAME;
-
   /** Held, so that the handler on it is not lost. */
   private static final Logger LOGGER = Logger.getLogger(RuleCalls.class.getName());
 
@@ -28,7 +26,7 @@ class RuleCallsTest {
                 + " CallFixtures.Direct.reached");
     assertThat(scan.direct()).isEqualTo(1);
     assertThat(scan.indirect()).isZero();
-    assertThat(scan.calls().getFirst().reached().revision()).isEqualTo(2);
+    assertThat(scan.calls().getFirst().reached().rule()).isEqualTo("H/reached");
   }
 
   @Test
@@ -125,10 +123,60 @@ class RuleCallsTest {
                 + " CallFixtures.Indirect.Helper.help -> CallFixtures.Indirect.reached");
   }
 
+  @Test
+  void takesTheCasesOfOneRuleAsOneRule() {
+    var scan = scan("Cases");
+
+    assertThat(scan.calls()).isEmpty();
+    assertThat(scan.asks()).isEmpty();
+  }
+
+  @Test
+  void findsARuleThatAsksTheRegistryDirectlyOrThroughAHelper() {
+    var scan = scan("Asks");
+
+    assertThat(scan.asks())
+        .extracting(RuleCalls.Ask::describe)
+        .containsExactly(
+            "G/direct (CallFixtures.Asks.Direct.answer) asks a rule point:"
+                + " CallFixtures.Asks.Direct.answer -> CallFixtures.Registry.get: a rule asks no"
+                + " point: give the rule the answer as a fact",
+            "G/helped (CallFixtures.Asks.Helped.answer) asks a rule point:"
+                + " CallFixtures.Asks.Helped.answer -> CallFixtures.Asks.Lookup.look ->"
+                + " CallFixtures.Registry.get: a rule asks no point: give the rule the answer as a"
+                + " fact");
+    assertThat(RuleCalls.check(scan)).hasSize(2);
+    assertThat(scan.summary())
+        .isEqualTo(
+            "Rule methods that reach another rule method: 0 direct, 0 indirect, 2 that ask a rule"
+                + " point");
+  }
+
+  @Test
+  void takesTheBridgeOfAGenericPointAsNoRuleAndNoCall() {
+    var scan = scan("Bridge");
+
+    assertThat(scan.calls()).isEmpty();
+    assertThat(scan.asks()).isEmpty();
+  }
+
+  @Test
+  void findsACallThroughAGenericPointThatTheBridgeTakesToTheRuleMethod() {
+    var scan = scan("Generic");
+
+    // The middle step is the bridge answer(Object) of Words, which calls answer(String).
+    assertThat(scan.calls())
+        .extracting(RuleCalls.Call::describe)
+        .containsExactly(
+            "G/caller (CallFixtures.Generic.Caller.answer) reaches G/counted"
+                + " (CallFixtures.Generic.Words.answer), indirect:"
+                + " CallFixtures.Generic.Caller.answer -> CallFixtures.Generic.Words.answer ->"
+                + " CallFixtures.Generic.Words.answer");
+    assertThat(scan.indirect()).isEqualTo(1);
+  }
+
   private static RuleCalls.Scan scan(String fixture) {
-    var scan =
-        RuleCalls.scan(
-            RuleCallsTest.class.getClassLoader(), FIXTURES + "$" + fixture, FIXTURES + "$Mark");
+    var scan = RuleCalls.scan(RuleCallsTest.class.getClassLoader(), CallFixtures.names(fixture));
     assertThat(scan.unread()).isEmpty();
     return scan;
   }

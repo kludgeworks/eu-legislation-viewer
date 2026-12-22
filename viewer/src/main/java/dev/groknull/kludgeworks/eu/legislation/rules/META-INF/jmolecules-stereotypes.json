@@ -1,8 +1,8 @@
 {
   "stereotypes": {
-    "kludgeworks.BusinessRule": {
+    "kludgeworks.Kludgement": {
       "displayName": "Business rule",
-      "assignments": ["@dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule"],
+      "assignments": ["@dev.groknull.kludgeworks.eu.legislation.rules.Kludgement"],
       "groups": ["kludgeworks.rules"],
       "priority": 0
     }

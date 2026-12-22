@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
@@ -52,7 +52,7 @@ public final class WhoMadeAChange {
    * @param namedForAPart whether the act is named for a part that applies between the two texts
    * @return whether a sidenote can name the act
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "only-acts-between-the-texts")
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "only-acts-between-the-texts")
   public static boolean onlyActsBetweenTheTexts(boolean betweenTheTexts, boolean namedForAPart) {
     return betweenTheTexts || namedForAPart;
   }
@@ -82,10 +82,7 @@ public final class WhoMadeAChange {
    * @param ofTheOccurrence for a row or a cell: the tags of the occurrence that holds its table, in
    *     the later text. Empty for an occurrence.
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "who-deleted-an-occurrence",
-      revision = 4)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "who-deleted-an-occurrence")
   public static List<Tag> whoDeletedAnOccurrence(
       @Nullable List<Tag> ofTheKeptDeletion,
       List<List<Tag>> ofReplacementsAround,
@@ -112,7 +109,7 @@ public final class WhoMadeAChange {
    *     has
    * @return the acts that the sidenote names: those of the tags, then those that only Cellar names
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar", revision = 3)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar")
   public static Map<ActIdentifier, Modification> tagsElseCellar(
       Map<ActIdentifier, Modification> byTags,
       Map<ActIdentifier, Modification> byCellar,
@@ -138,7 +135,7 @@ public final class WhoMadeAChange {
    * @param between the acts between the two texts
    * @return the acts that changed the occurrence together. Each set has two or more acts.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "acts-changed-together", revision = 2)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "acts-changed-together")
   public static List<Set<ActIdentifier>> actsChangedTogether(
       List<Tag> tags, Collection<ActIdentifier> between) {
     var byOccurrence = new LinkedHashMap<Optional<String>, Set<ActIdentifier>>();
@@ -167,7 +164,7 @@ public final class WhoMadeAChange {
    *     them. Empty if the conditions are not true: the sidenote then names no act, and names the
    *     first text that has the change ({@link #firstTextWithTheChange}).
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "no-act-named")
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "no-act-named")
   public static List<ActIdentifier> noActNamed(
       List<ActIdentifier> between, Inclusions included, Version from, Version to) {
     var candidates = between.stream().filter(each -> !each.corrigendum()).toList();
@@ -199,10 +196,7 @@ public final class WhoMadeAChange {
    * @return the version whose text first has each change, by the identity of its difference. A
    *     change that no pair has is not in the result.
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "first-text-with-the-change",
-      revision = 3)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "first-text-with-the-change")
   public static Map<DifferenceId, Version> firstTextWithTheChange(
       Timeline timeline,
       Version from,
@@ -242,10 +236,7 @@ public final class WhoMadeAChange {
    * @param amended Cellar's amendments that count, by occurrence
    * @param difference the difference of the occurrence
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "amendments-around-and-in-an-occurrence",
-      revision = 4)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "amendments-around-and-in-an-occurrence")
   public static List<Amendment> amendmentsAroundAndInside(Amended amended, Difference difference) {
     return amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
   }
@@ -258,7 +249,7 @@ public final class WhoMadeAChange {
    * @param acts the acts that made the difference
    * @return whether the difference is a correction
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "corrigendum-corrects")
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "corrigendum-corrects")
   public static boolean corrigendumCorrects(List<ActIdentifier> acts) {
     return !acts.isEmpty() && acts.stream().allMatch(ActIdentifier::corrigendum);
   }
@@ -274,7 +265,7 @@ public final class WhoMadeAChange {
    * @param forPart the acts that are named for a part, in order
    * @return the steps: each text that has acts, with its acts
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "one-step-for-each-text", revision = 2)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "one-step-for-each-text")
   public static List<Map.Entry<Version, List<ActIdentifier>>> oneStepForEachText(
       List<Version> textsBetween,
       Map<ActIdentifier, Version> textOf,
@@ -310,7 +301,7 @@ public final class WhoMadeAChange {
    * @param included the acts that each text includes
    * @return the text of the step of the act, or empty if no text between the two texts has it
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tagged-act-was-last")
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tagged-act-was-last")
   public static Optional<Version> taggedActWasLast(
       ActIdentifier act,
       Set<ActIdentifier> together,
@@ -347,10 +338,7 @@ public final class WhoMadeAChange {
    * @param act the first act of the step
    * @param tagged the modification that the act's tag, or Cellar, gives
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "modification-of-each-step",
-      revision = 2)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-of-each-step")
   public static Modification modificationOfEachStep(
       Kind kind, boolean first, boolean last, ActIdentifier act, Modification tagged) {
     if (act.corrigendum()) {
@@ -373,10 +361,7 @@ public final class WhoMadeAChange {
    *
    * @param kind the kind of the difference
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "modification-without-an-act",
-      revision = 3)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-without-an-act")
   public static Modification modificationWithoutAnAct(Kind kind) {
     return switch (kind) {
       case INSERTED -> Modification.INSERTED;
@@ -400,7 +385,7 @@ public final class WhoMadeAChange {
    * @return the text that takes the part in: the first text from the first of those days. Empty if
    *     the act has no such date.
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-named-for-a-part")
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-named-for-a-part")
   public static Optional<Version> actNamedForAPart(
       Set<LocalDate> datesBetweenTheTexts, List<Version> textsBetween) {
     return datesBetweenTheTexts.stream()
@@ -420,10 +405,7 @@ public final class WhoMadeAChange {
    * @param role the role of the amendment
    * @throws IllegalArgumentException for a role that does not change the words
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "modification-from-cellar",
-      revision = 2)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-from-cellar")
   public static Modification modificationFromCellar(Amendment.Role role) {
     return switch (role) {
       case REPLACEMENT -> Modification.REPLACED;
@@ -492,10 +474,7 @@ public final class WhoMadeAChange {
    * @param kind the kind of the difference of the occurrence
    * @return whether the act can have changed the occurrence
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "act-changes-only-what-the-law-has",
-      revision = 3)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-changes-only-what-the-law-has")
   public static boolean actChangesOnlyWhatTheLawHas(
       NamedBy namedBy,
       @Nullable LocalDate firstIncluded,
@@ -574,10 +553,7 @@ public final class WhoMadeAChange {
    * @param table the tags on its table
    * @param occurrence the tags of the occurrence that holds the table, outside its tables
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "tags-of-a-cell-and-a-row",
-      revision = 3)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-a-cell-and-a-row")
   public static List<Tag> tagsOfACellAndARow(
       List<Tag> cell, List<Tag> row, List<List<Tag>> cells, List<Tag> table, List<Tag> occurrence) {
     var tagged = cells.stream().filter(tags -> !tags.isEmpty()).distinct().toList();
@@ -618,10 +594,7 @@ public final class WhoMadeAChange {
    * @param inTheComparison the cell or the row in the comparison of the two texts
    * @return the steps that changed, inserted or deleted the cell or the row, oldest first
    */
-  @BusinessRule(
-      group = RuleGroup.WHO_MADE_A_CHANGE,
-      name = "the-same-cell-in-each-text",
-      revision = 2)
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-same-cell-in-each-text")
   public static List<CellInAStep> tableCellSteps(
       String eId,
       int tableIndex,
@@ -917,7 +890,7 @@ public final class WhoMadeAChange {
    * @return who made the cell or the row, and the text where its change first appears if nothing
    *     names an act
    */
-  @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-name-the-acts-of-a-cell")
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-name-the-acts-of-a-cell")
   public static CellAttributionResult tagsNameTheActsOfACell(
       List<Map.Entry<Version, Attribution>> ofEachStep, List<ActIdentifier> byCellar) {
     var named = ofEachStep.stream().flatMap(step -> step.getValue().steps().stream()).toList();

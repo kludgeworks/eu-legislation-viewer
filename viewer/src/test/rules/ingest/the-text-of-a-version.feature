@@ -4,7 +4,6 @@ Feature: The text of a version
   version in that language. The ingest module makes each text.
 
   # A reader must not read the text of one version with the date of a different version.
-  @revision-3
   Rule: the-formex-of-a-different-document · The viewer refuses the Formex of a different document
     Sometimes Cellar files the Formex of one document with the CELEX number of a different document.
     The viewer refuses the Formex in these cases:

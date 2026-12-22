@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.WholeAct;
@@ -18,11 +20,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
+import org.springframework.core.annotation.Order;
 
 /**
  * The feature "The text and the law on a day": one function for each of its rules, in the order of
- * the feature. A rule reads facts and gives one new fact. It does not call another rule: {@link
- * LawOverTime} applies the rules.
+ * the feature. The rules of how the text differs from the law at a place are classes of the rule
+ * point {@link PlaceDivergenceRule}. A rule reads facts and gives one new fact. It does not call
+ * another rule: {@link LawOverTime} and {@link TheLawOfAnAct} apply the rules.
  *
  * <p>For each place that an amending act changes, the rules compare two dates. The place date is
  * the day that Cellar gives for the place. The version date is the first day of the first version
@@ -102,10 +106,9 @@ public final class TheTextAndTheLawOnADay {
    * @return the versions of the day: one version, or the original text and a consolidation that
    *     start on the same day in different languages. Empty before the first version.
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "the-text-of-a-day-is-a-version",
-      revision = 2)
+      name = "the-text-of-a-day-is-a-version")
   public static List<Version> theTextOfADayIsAVersion(
       NavigableMap<LocalDate, List<Version>> byDate, LocalDate day) {
     var entry = byDate.floorEntry(day);
@@ -132,10 +135,9 @@ public final class TheTextAndTheLawOnADay {
    *     version before the answer has no built text, or if no version tags the place while some
    *     version includes the act.
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "the-version-date-of-a-change",
-      revision = 2)
+      name = "the-version-date-of-a-change")
   static Optional<VersionDate> versionDateOfAChange(
       ActIdentifier amending,
       Amendment place,
@@ -202,7 +204,7 @@ public final class TheTextAndTheLawOnADay {
    * @return the date of the act that falls on the place date, if the place date counts. A date of
    *     application is taken before an entry into force on the same day.
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "a-place-date-the-act-can-apply-from")
   public static Optional<ActDate> aPlaceDateTheActCanApplyFrom(
@@ -224,7 +226,7 @@ public final class TheTextAndTheLawOnADay {
    * @param versionDate the version whose first day is the version date, or null if no version
    *     includes the act
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "the-text-agrees-with-the-law")
   public static boolean theTextAgreesWithTheLaw(
@@ -236,52 +238,75 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
+   * The rule point "how the text differs from the law at a place". The first rule that applies
+   * gives the answer. Not more than one rule applies to a place, and at some places no rule
+   * applies.
+   */
+  @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, form = RuleForm.FIRST_OR_NONE)
+  interface PlaceDivergenceRule extends Rule<PlaceDivergenceRule.Facts, Differs> {
+
+    /**
+     * The facts that the rules of the point read.
+     *
+     * @param placeDate the place date, if it counts ({@link #aPlaceDateTheActCanApplyFrom}), else
+     *     null
+     * @param versionDate the version whose first day is the version date, or null if no version
+     *     includes the act
+     */
+    record Facts(@Nullable ActDate placeDate, @Nullable Version versionDate) {}
+  }
+
+  /**
    * A place date before the version date makes a pending amendment. The text and the law differ
    * from the place date to the day before the version date. A place of an act that no version
    * includes is pending from its place date. This is also true for a provision that the act adds,
    * and that the version before the version date does not have.
-   *
-   * @param placeDate the place date, if it counts, else null
-   * @param versionDate the version whose first day is the version date, or null if no version
-   *     includes the act
    */
-  @BusinessRule(
-      group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "pending-amendment",
-      revision = 2)
-  public static Optional<Differs> pendingAmendment(
-      @Nullable ActDate placeDate, @Nullable Version versionDate) {
-    if (placeDate == null) {
-      return Optional.empty();
+  @Kludgement(name = "pending-amendment")
+  @Order(10)
+  static final class PendingAmendment implements PlaceDivergenceRule {
+    @Override
+    public boolean supports(Facts facts) {
+      var placeDate = facts.placeDate();
+      var versionDate = facts.versionDate();
+      return placeDate != null
+          && (versionDate == null || day(placeDate).isBefore(versionDate.date()));
     }
-    var from = day(placeDate);
-    if (versionDate == null) {
-      return Optional.of(new Differs(Kind.PENDING, placeDate, null, from, null));
+
+    @Override
+    public Differs answer(Facts facts) {
+      var placeDate = Objects.requireNonNull(facts.placeDate());
+      var versionDate = facts.versionDate();
+      return new Differs(
+          Kind.PENDING,
+          placeDate,
+          versionDate,
+          day(placeDate),
+          versionDate == null ? null : versionDate.date());
     }
-    return from.isBefore(versionDate.date())
-        ? Optional.of(new Differs(Kind.PENDING, placeDate, versionDate, from, versionDate.date()))
-        : Optional.empty();
   }
 
   /**
    * A place date after the version date makes a prospective amendment. The text and the law differ
    * from the version date to the day before the place date.
-   *
-   * @param placeDate the place date, if it counts, else null
-   * @param versionDate the version whose first day is the version date, or null if no version
-   *     includes the act
    */
-  @BusinessRule(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "prospective-amendment")
-  public static Optional<Differs> prospectiveAmendment(
-      @Nullable ActDate placeDate, @Nullable Version versionDate) {
-    if (placeDate == null || versionDate == null) {
-      return Optional.empty();
+  @Kludgement(name = "prospective-amendment")
+  @Order(20)
+  static final class ProspectiveAmendment implements PlaceDivergenceRule {
+    @Override
+    public boolean supports(Facts facts) {
+      var placeDate = facts.placeDate();
+      var versionDate = facts.versionDate();
+      return placeDate != null && versionDate != null && day(placeDate).isAfter(versionDate.date());
     }
-    var applies = day(placeDate);
-    return applies.isAfter(versionDate.date())
-        ? Optional.of(
-            new Differs(Kind.PROSPECTIVE, placeDate, versionDate, versionDate.date(), applies))
-        : Optional.empty();
+
+    @Override
+    public Differs answer(Facts facts) {
+      var placeDate = Objects.requireNonNull(facts.placeDate());
+      var versionDate = Objects.requireNonNull(facts.versionDate());
+      return new Differs(
+          Kind.PROSPECTIVE, placeDate, versionDate, versionDate.date(), day(placeDate));
+    }
   }
 
   /**
@@ -296,7 +321,7 @@ public final class TheTextAndTheLawOnADay {
    * @return the period. Empty if the act has no version, if it applies in full from the first day
    *     of the period, or if Cellar does not give the day from which it applies in full.
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "deferred-application-of-the-act")
   public static Optional<Deferred> deferredApplicationOfTheAct(
@@ -324,9 +349,7 @@ public final class TheTextAndTheLawOnADay {
    * @param firstIncluding the first version that includes the act, or null if none does
    * @param everyTextBuilt whether the viewer built the text of each version
    */
-  @BusinessRule(
-      group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "an-act-compared-as-a-whole")
+  @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "an-act-compared-as-a-whole")
   public static Optional<Differs> anActComparedAsAWhole(
       boolean aProvisionGivesAnAnswer,
       WholeAct appliesFrom,
@@ -360,7 +383,7 @@ public final class TheTextAndTheLawOnADay {
    * @param everyTextBuilt whether the viewer built the text of each version
    * @param dates the dates of the act
    */
-  @BusinessRule(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "undated-pending-amendment")
+  @Kludgement(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "undated-pending-amendment")
   public static Optional<Differs> undatedPendingAmendment(
       boolean aProvisionGivesAnAnswer,
       WholeAct appliesFrom,
@@ -389,7 +412,7 @@ public final class TheTextAndTheLawOnADay {
    *
    * @return the acts, in the order of the Publications Office
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "the-acts-that-made-a-text-in-the-language")
   public static List<ActIdentifier> theActsThatMadeATextInTheLanguage(
@@ -411,7 +434,7 @@ public final class TheTextAndTheLawOnADay {
    * @param divergences each divergence of the act
    * @param day the day
    */
-  @BusinessRule(
+  @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "where-the-text-of-a-day-is-not-the-law")
   public static NotTheLaw whereTheTextOfADayIsNotTheLaw(

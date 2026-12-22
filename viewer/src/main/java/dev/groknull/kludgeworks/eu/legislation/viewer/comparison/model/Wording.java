@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Read;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.text.BreakIterator;
@@ -37,6 +38,8 @@ import org.jspecify.annotations.Nullable;
 public final class Wording {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
 
+  private static final WordsOfAText WORDS = ComparisonRuleBook.seam(WordsOfAText.class);
+
   private Wording() {}
 
   /**
@@ -56,8 +59,7 @@ public final class Wording {
    * key do not differ. For example, "DOB: 30 March 1977" and "DOB:30 March 1977" match.
    */
   public static String key(Element block) {
-    var form = WhatCountsAsADifference.formOfApostrophesAndQuotes(new Read.Block(of(block)));
-    return WhatCountsAsADifference.spacesAreNoChange(new Read.Block(form));
+    return WORDS.read(new Read.Block(of(block)));
   }
 
   /**
@@ -118,14 +120,11 @@ public final class Wording {
   }
 
   /**
-   * Returns what {@code tokens} say, as the comparison compares them: each token as the rules
-   * spaces-are-no-change and form-of-apostrophes-and-quotes read a token.
+   * Returns what {@code tokens} say, as the comparison compares them: each token as the rules of
+   * {@link WhatCountsAsADifference.ReadingRule} read a token.
    */
   static List<String> said(List<String> tokens) {
-    return tokens.stream()
-        .map(token -> WhatCountsAsADifference.spacesAreNoChange(new Read.Token(token)))
-        .map(token -> WhatCountsAsADifference.formOfApostrophesAndQuotes(new Read.Token(token)))
-        .toList();
+    return tokens.stream().map(token -> WORDS.read(new Read.Token(token))).toList();
   }
 
   /**

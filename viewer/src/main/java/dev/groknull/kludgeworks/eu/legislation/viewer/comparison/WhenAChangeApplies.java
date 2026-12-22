@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
@@ -40,7 +40,7 @@ public final class WhenAChangeApplies {
    * @param from the version of the earlier text
    * @return the days of Cellar for the change that are not stale
    */
-  @BusinessRule(group = RuleGroup.WHEN_A_CHANGE_APPLIES, name = "a-stale-day-of-cellar")
+  @Kludgement(group = RuleGroup.WHEN_A_CHANGE_APPLIES, name = "a-stale-day-of-cellar")
   public static Set<LocalDate> aStaleDayOfCellar(
       List<Amendment> amendments, ActIdentifier amending, Version from) {
     return amendments.stream()
@@ -61,7 +61,7 @@ public final class WhenAChangeApplies {
    * @return when the change applies, with the clause and the acts that moved the date. Empty if a
    *     clause sets the day and Cellar names no such clause.
    */
-  @BusinessRule(group = RuleGroup.WHEN_A_CHANGE_APPLIES, name = "the-clause-of-the-date")
+  @Kludgement(group = RuleGroup.WHEN_A_CHANGE_APPLIES, name = "the-clause-of-the-date")
   public static Optional<Applicability> theClauseOfTheDate(
       ActIdentifier amending, Applying applying) {
     var provisions = new LinkedHashSet<ActDate.Provision>();
@@ -95,9 +95,7 @@ public final class WhenAChangeApplies {
    * @param firstIn the day of the first text between the two days that has the corrigendum. Null if
    *     none has it.
    */
-  @BusinessRule(
-      group = RuleGroup.WHEN_A_CHANGE_APPLIES,
-      name = "corrigendum-corrects-from-the-start")
+  @Kludgement(group = RuleGroup.WHEN_A_CHANGE_APPLIES, name = "corrigendum-corrects-from-the-start")
   public static Corrects corrigendumCorrectsFromTheStart(
       ActIdentifier corrigendum,
       ActIdentifier corrected,

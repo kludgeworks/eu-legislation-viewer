@@ -23,6 +23,7 @@ import net.sf.saxon.s9api.XdmNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -41,6 +42,12 @@ class ComparisonsIT {
   @Autowired ApplicationEventPublisher events;
   @Autowired TransactionTemplate transaction;
   @Autowired JdbcClient jdbc;
+  @Autowired ApplicationContext context;
+
+  @Test
+  void findsTheRuleBookOfTheComparison() {
+    assertThat(context.getBeansOfType(ComparisonRuleBook.class)).hasSize(1);
+  }
 
   @Test
   void worksOutAComparisonTheFirstTimeAndKeepsIt() {

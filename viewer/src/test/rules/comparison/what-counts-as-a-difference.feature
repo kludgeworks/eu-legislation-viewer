@@ -3,7 +3,6 @@ Feature: What counts as a difference, and how its edits show
   A comparison counts as a difference only a change of the words of the law. It shows the words
   that an act inserted and the words that it deleted: the edits.
 
-  @revision-4
   Rule: one-difference-for-each-occurrence · One difference for each occurrence
     A difference is an occurrence that the comparison shows as inserted or deleted, or one with
     changes in its own words. Its own words are these:

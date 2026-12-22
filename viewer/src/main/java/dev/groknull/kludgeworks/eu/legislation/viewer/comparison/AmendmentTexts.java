@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -34,9 +34,7 @@ public record AmendmentTexts(@Nullable Version earlier, Version later) {
    * @param withChanges the texts after the first text with a difference that the act made since the
    *     text before, in date order
    */
-  @BusinessRule(
-      group = RuleGroup.THE_CHANGES_OF_ONE_ACT,
-      name = "the-later-text-of-an-amending-act")
+  @Kludgement(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "the-later-text-of-an-amending-act")
   public static Version laterTextOfAnAmendingAct(Version first, List<Version> withChanges) {
     return withChanges.isEmpty() ? first : withChanges.getLast();
   }

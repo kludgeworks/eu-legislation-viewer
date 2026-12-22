@@ -8,6 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
 
 /**
@@ -21,6 +22,12 @@ class CatalogueIT {
 
   @Autowired Acts acts;
   @Autowired OneActCellar cellar;
+  @Autowired ApplicationContext context;
+
+  @Test
+  void findsTheRuleBookOfTheCatalogue() {
+    assertThat(context.getBeansOfType(CatalogueRuleBook.class)).hasSize(1);
+  }
 
   @Test
   void keepsAnActReadFromCellarWhole() {

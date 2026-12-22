@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.BusinessRule;
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Anchor;
@@ -332,7 +332,7 @@ final class CellarDates {
    * @param type Cellar's code for the type
    * @param text Cellar's comment on the date, with the codes as text
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date", revision = 2)
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date")
   static Optional<DateType> typeOfADate(String type, String text) {
     var split = type.split("/", 2);
     var kind =
@@ -383,7 +383,7 @@ final class CellarDates {
    * Reads the day, in one of the two forms in which Cellar writes it ({@link #DAY}). It returns
    * none for a placeholder, and for a value that is not a day ({@link #isADay}).
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-placeholder-is-no-day")
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-placeholder-is-no-day")
   static @Nullable LocalDate day(String value) {
     return read(value).filter(day -> day.getYear() >= FIRST_YEAR).orElse(null);
   }
@@ -454,7 +454,7 @@ final class CellarDates {
    *
    * @param text Cellar's comment on the date, with the codes as text
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "what-sets-a-date")
+  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "what-sets-a-date")
   static ReadClause whatSetsADate(String text) {
     Anchor from = null;
     Integer days = null;

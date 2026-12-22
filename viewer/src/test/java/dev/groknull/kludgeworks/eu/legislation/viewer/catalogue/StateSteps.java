@@ -15,23 +15,25 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules of the state on a day: the state of an act, or of one of its changes
- * ({@link DatedAct#state}), and how an amending act stands ({@link
+ * ({@link DatesOfAnAct#state}), and how an amending act stands ({@link
  * TheStateOnADay#howAnAmendingActStands}, {@link TheStateOnADay.Stands#state}). The changes are
  * those to the English text. They read the act of the scenario ({@link TheAct}).
  */
 public class StateSteps {
   private final TheAct the;
+  private final DatesOfAnAct dates;
   private @Nullable Stands standing;
 
-  public StateSteps(TheAct the) {
+  public StateSteps(TheAct the, DatesOfAnAct dates) {
     this.the = the;
+    this.dates = dates;
   }
 
   @Then("on {day}, {act} {state}")
   public void state(LocalDate day, ActIdentifier act, State state) {
     var own = the.act().id().equals(act);
     assertThat(
-            (own ? the.dated(act).state(the.act()) : the.dated(act).state(Set.of()))
+            (own ? dates.state(the.dated(act), the.act()) : dates.state(the.dated(act), Set.of()))
                 .on(day)
                 .state())
         .as("%s on %s", act.cited(), day)
@@ -47,14 +49,14 @@ public class StateSteps {
   @Then("on {day}, the change of {act} at {place} {state}")
   public void stateOfChange(LocalDate day, ActIdentifier act, Place place, State state) {
     var days = ActDates.days(the.change(act, place));
-    assertThat(the.dated(act).state(days).on(day).state())
+    assertThat(dates.state(the.dated(act), days).on(day).state())
         .as("%s at %s on %s", act.cited(), place.words(), day)
         .isEqualTo(state);
   }
 
   @Then("on {day}, a change of {act} for which Cellar gives no day {state}")
   public void stateOfChangeWithNoDay(LocalDate day, ActIdentifier act, State state) {
-    assertThat(the.dated(act).state(Set.of()).on(day).state())
+    assertThat(dates.state(the.dated(act), Set.of()).on(day).state())
         .as("a change of %s on %s", act.cited(), day)
         .isEqualTo(state);
   }

@@ -121,6 +121,8 @@ public record LawOverTime(
 
   /** Applies the rules to each amending act. It keeps the occurrences of each text ready. */
   private static final class Finder {
+    private static final TheLawOfAnAct LAW = CatalogueRuleBook.seam(TheLawOfAnAct.class);
+
     private final Act act;
     private final Language language;
     private final List<Version> versions;
@@ -155,9 +157,7 @@ public record LawOverTime(
             TheTextAndTheLawOnADay.aPlaceDateTheActCanApplyFrom(
                     place.from(), dated.canApplyFrom(), dated.dates())
                 .orElse(null);
-        var differs =
-            TheTextAndTheLawOnADay.pendingAmendment(placeDate, version)
-                .or(() -> TheTextAndTheLawOnADay.prospectiveAmendment(placeDate, version));
+        var differs = LAW.placeDivergence(placeDate, version);
         answered |=
             differs.isPresent()
                 || TheTextAndTheLawOnADay.theTextAgreesWithTheLaw(placeDate, version);
