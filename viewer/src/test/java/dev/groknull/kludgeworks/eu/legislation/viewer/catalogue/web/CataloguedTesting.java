@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import java.util.Optional;
@@ -19,6 +21,12 @@ import org.springframework.context.annotation.Bean;
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class CataloguedTesting {
+
+  /** The dates of an act, from the rule book of the catalogue: the test slice has no rules. */
+  @Bean
+  DatesOfAnAct datesOfAnAct() {
+    return RuleBooks.catalogue(DatesOfAnAct.class);
+  }
 
   /** The lookups, from the mocked acts. A test of a page that shows no act mocks none. */
   @Bean
