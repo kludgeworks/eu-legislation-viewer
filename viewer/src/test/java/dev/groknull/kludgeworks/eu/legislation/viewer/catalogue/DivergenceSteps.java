@@ -22,10 +22,13 @@ import org.jspecify.annotations.Nullable;
  */
 public class DivergenceSteps {
   private final TheAct the;
+  private final TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy;
   private @Nullable Divergence divergence;
 
-  public DivergenceSteps(TheAct the) {
+  public DivergenceSteps(
+      TheAct the, TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy) {
     this.the = the;
+    this.madeBy = madeBy;
   }
 
   @Then("on {day}, the reader gets the version of {day}")
@@ -131,7 +134,9 @@ public class DivergenceSteps {
   public void notDeferred(LocalDate day) {
     assertThat(
             Optional.ofNullable(
-                the.law().of(the.act(), Language.ENG, Map.of()).on(day).deferredApplication()))
+                the.law()
+                    .on(the.law().of(the.act(), Language.ENG, Map.of()), day)
+                    .deferredApplication()))
         .as(day.toString())
         .isEmpty();
   }
@@ -140,7 +145,9 @@ public class DivergenceSteps {
   public void deferred(LocalDate day, LocalDate until) {
     assertThat(
             Optional.ofNullable(
-                the.law().of(the.act(), Language.ENG, Map.of()).on(day).deferredApplication()))
+                the.law()
+                    .on(the.law().of(the.act(), Language.ENG, Map.of()), day)
+                    .deferredApplication()))
         .as(day.toString())
         .hasValueSatisfying(deferred -> {
           assertThat(deferred.inFull().date()).isEqualTo(until);
@@ -151,16 +158,18 @@ public class DivergenceSteps {
   @Then("in {language}, no act made the text of {day}")
   public void madeByNone(Language language, LocalDate day) {
     assertThat(
-            TheTextAndTheLawOnADay.theActsThatMadeATextInTheLanguage(
-                the.act(), version(day), language))
+            madeBy.answer(
+                new TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage.Facts(
+                    the.act(), version(day), language)))
         .isEmpty();
   }
 
   @Then("in {language}, these acts made the text of {day}: {acts}")
   public void madeBy(Language language, LocalDate day, List<ActIdentifier> acts) {
     assertThat(
-            TheTextAndTheLawOnADay.theActsThatMadeATextInTheLanguage(
-                the.act(), version(day), language))
+            madeBy.answer(
+                new TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage.Facts(
+                    the.act(), version(day), language)))
         .containsExactlyElementsOf(acts);
   }
 
@@ -174,7 +183,7 @@ public class DivergenceSteps {
    * application is deferred, then the acts of the divergences of the day.
    */
   private List<ActIdentifier> notTheLaw(LocalDate day) {
-    return the.lawOverTime().on(day).notTheLaw().acts(the.act().id());
+    return the.law().on(the.lawOverTime(), day).notTheLaw().acts(the.act().id());
   }
 
   @Then("on {day}, the text is the law")
@@ -183,7 +192,7 @@ public class DivergenceSteps {
   }
 
   private boolean on(LocalDate day, ActIdentifier act) {
-    return the.lawOverTime().on(day).divergences().stream()
+    return the.law().on(the.lawOverTime(), day).divergences().stream()
         .anyMatch(each -> each.act().equals(act));
   }
 

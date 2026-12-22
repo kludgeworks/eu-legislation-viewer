@@ -22,8 +22,8 @@ import org.springframework.core.annotation.Order;
 /**
  * The feature "The text and the law on a day": its rules, in the order of the feature. The rule of
  * the version date of a change is the rule point {@link TheVersionDateOfAChange}. A rule reads
- * facts and gives one new fact. It does not call another rule: {@link TheLawOfAnAct} and {@link
- * LawOverTime} apply the rules.
+ * facts and gives one new fact. It does not call another rule: {@link TheLawOfAnAct} asks the
+ * rules.
  *
  * <p>For each place that an amending act changes, the rules compare two dates. The place date is
  * the day that Cellar gives for the place. The version date is the first day of the first version
@@ -384,36 +384,63 @@ public final class TheTextAndTheLawOnADay {
    * the version of 2015/1998 of 12 April 2022 lists 2022/463, which changes only the German text:
    * in English no act made that text.
    *
-   * @return the acts, in the order of the Publications Office
+   * <p>The answer is the acts, in the order of the Publications Office.
    */
   @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "the-acts-that-made-a-text-in-the-language")
-  public static List<ActIdentifier> theActsThatMadeATextInTheLanguage(
-      Act act, Version version, Language language) {
-    return version.integrates().stream()
-        .filter(each ->
-            each.corrigendum()
-                ? act.publication(each).flatMap(p -> p.title(language)).isPresent()
-                : TheHistoryOfAnAct.inLanguage(act.amendments(), each, language))
-        .toList();
+  static final class TheActsThatMadeATextInTheLanguage
+      implements Rule<TheActsThatMadeATextInTheLanguage.Facts, List<ActIdentifier>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param act the act
+     * @param version the version of the text
+     * @param language the language of the text
+     */
+    record Facts(Act act, Version version, Language language) {}
+
+    @Override
+    public List<ActIdentifier> answer(TheActsThatMadeATextInTheLanguage.Facts facts) {
+      var act = facts.act();
+      var language = facts.language();
+      return facts.version().integrates().stream()
+          .filter(each ->
+              each.corrigendum()
+                  ? act.publication(each).flatMap(p -> p.title(language)).isPresent()
+                  : TheHistoryOfAnAct.inLanguage(act.amendments(), each, language))
+          .toList();
+    }
   }
 
   /**
    * The text of a day is not the law for the act itself, while its application is deferred, and for
    * each prospective and each pending amendment of the day, dated or undated. No other rule decides
    * this.
-   *
-   * @param deferred the deferred application of the act on the day, or null if it has none
-   * @param divergences each divergence of the act
-   * @param day the day
    */
   @Kludgement(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "where-the-text-of-a-day-is-not-the-law")
-  public static NotTheLaw whereTheTextOfADayIsNotTheLaw(
-      @Nullable DeferredApplication deferred, List<Divergence> divergences, LocalDate day) {
-    return new NotTheLaw(deferred, divergences.stream().filter(each -> each.on(day)).toList());
+  static final class WhereTheTextOfADayIsNotTheLaw
+      implements Rule<WhereTheTextOfADayIsNotTheLaw.Facts, NotTheLaw> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param deferred the deferred application of the act on the day, or null if it has none
+     * @param divergences each divergence of the act
+     * @param day the day
+     */
+    record Facts(
+        @Nullable DeferredApplication deferred, List<Divergence> divergences, LocalDate day) {}
+
+    @Override
+    public NotTheLaw answer(WhereTheTextOfADayIsNotTheLaw.Facts facts) {
+      return new NotTheLaw(
+          facts.deferred(),
+          facts.divergences().stream().filter(each -> each.on(facts.day())).toList());
+    }
   }
 
   private static LocalDate day(ActDate date) {

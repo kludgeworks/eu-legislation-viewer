@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import java.util.Comparator;
 import java.util.List;
@@ -11,9 +12,9 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "The text a comparison shows": one function for each of its rules. A rule reads facts
- * and gives one new fact. It does not call another rule: {@link LawOverTime} and {@link
- * Prospective} apply the rules.
+ * The feature "The text a comparison shows": its rules, in the order of the feature. A rule reads
+ * facts and gives one new fact. It does not call another rule: {@link TheLawOfAnAct} asks the
+ * rules.
  */
 public final class TheTextAComparisonShows {
 
@@ -29,23 +30,34 @@ public final class TheTextAComparisonShows {
    * is the first to include it. The text for 3 June 2017 is the version of 7 June 2017, not the
    * version of 29 February 2016 that applies on that day.
    *
-   * @param applies the version in the language that applies on the day, or null before the first
-   * @param ofTheDay the divergences of the day
-   * @return the version whose text the comparison shows. Empty before the first version.
+   * <p>The answer is the version whose text the comparison shows. It is empty before the first
+   * version.
    */
   @Kludgement(group = RuleGroup.THE_TEXT_A_COMPARISON_SHOWS, name = "the-text-for-a-day")
-  public static Optional<Version> theTextForADay(
-      @Nullable Version applies, List<Divergence> ofTheDay) {
-    if (applies == null) {
-      return Optional.empty();
+  static final class TheTextForADay implements Rule<TheTextForADay.Facts, Optional<Version>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param applies the version in the language that applies on the day, or null before the first
+     * @param ofTheDay the divergences of the day
+     */
+    record Facts(@Nullable Version applies, List<Divergence> ofTheDay) {}
+
+    @Override
+    public Optional<Version> answer(TheTextForADay.Facts facts) {
+      var applies = facts.applies();
+      if (applies == null) {
+        return Optional.empty();
+      }
+      return facts.ofTheDay().stream()
+          .filter(each -> each.kind() == Divergence.Kind.PENDING)
+          .map(Divergence::included)
+          .filter(Objects::nonNull)
+          .filter(included -> included.date().isAfter(applies.date()))
+          .max(Comparator.comparing(Version::date))
+          .or(() -> Optional.of(applies));
     }
-    return ofTheDay.stream()
-        .filter(each -> each.kind() == Divergence.Kind.PENDING)
-        .map(Divergence::included)
-        .filter(Objects::nonNull)
-        .filter(included -> included.date().isAfter(applies.date()))
-        .max(Comparator.comparing(Version::date))
-        .or(() -> Optional.of(applies));
   }
 
   /**
@@ -64,22 +76,33 @@ public final class TheTextAComparisonShows {
    * 2022/1190, which apply from 15 October 2026. On 1 August 2022, Article 3, point 8 has such a
    * change, and so has Article 3. Article 3, point 1 has none.
    *
-   * @param occurrence the eId of the occurrence
-   * @param changed the act of each prospective amendment of the day, by the eId of the occurrence
-   *     of the text that it changes
-   * @return the act of the change. Empty if each change there applies.
+   * <p>The answer is the act of the change. It is empty if each change there applies.
    */
   @Kludgement(group = RuleGroup.THE_TEXT_A_COMPARISON_SHOWS, name = "changes-that-do-not-apply-yet")
-  public static Optional<ActIdentifier> changesThatDoNotApplyYet(
-      String occurrence, Map<String, ActIdentifier> changed) {
-    var itself = changed.get(occurrence);
-    if (itself != null) {
-      return Optional.of(itself);
+  static final class ChangesThatDoNotApplyYet
+      implements Rule<ChangesThatDoNotApplyYet.Facts, Optional<ActIdentifier>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param occurrence the eId of the occurrence
+     * @param changed the act of each prospective amendment of the day, by the eId of the occurrence
+     *     of the text that it changes
+     */
+    record Facts(String occurrence, Map<String, ActIdentifier> changed) {}
+
+    @Override
+    public Optional<ActIdentifier> answer(ChangesThatDoNotApplyYet.Facts facts) {
+      var occurrence = facts.occurrence();
+      var itself = facts.changed().get(occurrence);
+      if (itself != null) {
+        return Optional.of(itself);
+      }
+      return facts.changed().entrySet().stream()
+          .filter(each ->
+              Amended.in(occurrence, each.getKey()) || Amended.in(each.getKey(), occurrence))
+          .findFirst()
+          .map(Map.Entry::getValue);
     }
-    return changed.entrySet().stream()
-        .filter(
-            each -> Amended.in(occurrence, each.getKey()) || Amended.in(each.getKey(), occurrence))
-        .findFirst()
-        .map(Map.Entry::getValue);
   }
 }

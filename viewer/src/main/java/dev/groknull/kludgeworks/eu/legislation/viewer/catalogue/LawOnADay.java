@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The text that a reader gets on a day, and where it is not the law on that day, as the rules give
- * it. {@link LawOverTime#on} gives it. A page and the API show the same answer: each only puts it
+ * it. {@link TheLawOfAnAct#on} gives it. A page and the API show the same answer: each only puts it
  * into its own form.
  *
  * @param day the day

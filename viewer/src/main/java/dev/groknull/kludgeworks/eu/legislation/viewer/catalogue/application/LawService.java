@@ -103,7 +103,7 @@ public class LawService implements Laws {
         .distinct()
         .sorted()
         .forEach(language ->
-            Optional.ofNullable(of(act, language, built(act, language)).on(date))
+            Optional.ofNullable(law.on(of(act, language, built(act, language)), date))
                 .map(LawOnADay::deferredApplication)
                 .ifPresent(each ->
                     languages.computeIfAbsent(each, key -> new ArrayList<>()).add(language)));
@@ -131,8 +131,7 @@ public class LawService implements Laws {
         .distinct()
         .sorted()
         .forEach(language ->
-            of(act, language, built(act, language))
-                .on(date)
+            law.on(of(act, language, built(act, language)), date)
                 .divergences()
                 .forEach(each ->
                     languages.computeIfAbsent(each, key -> new ArrayList<>()).add(language)));

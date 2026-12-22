@@ -123,6 +123,6 @@ class ReadParityTest {
 
   private static OnADay onADay(String celex, LocalDate day) {
     var act = RecordedActs.act(new ActIdentifier(celex));
-    return new OnADay(act, LAW.of(act, Language.ENG, SampleTexts.of(act, null)).on(day));
+    return new OnADay(act, LAW.on(LAW.of(act, Language.ENG, SampleTexts.of(act, null)), day));
   }
 }

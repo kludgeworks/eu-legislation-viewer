@@ -11,9 +11,9 @@ import java.util.Optional;
 /**
  * The steps of the rules of the text that a comparison shows: the version whose text a comparison
  * shows for a day ({@link LawOnADay#shown}), and the occurrences of a text with a change that does
- * not apply on a day yet ({@link LawOverTime#changesThatDoNotApplyYet}, {@link Prospective#at}).
- * They read the act of the scenario and the texts of its versions that are built ({@link TheAct}),
- * in English.
+ * not apply on a day yet ({@link TheLawOfAnAct#changesThatDoNotApplyYet}, {@link
+ * TheLawOfAnAct#changeThatDoesNotApplyYet}). They read the act of the scenario and the texts of its
+ * versions that are built ({@link TheAct}), in English.
  */
 public class ComparedTextSteps {
   private final TheAct the;
@@ -24,14 +24,14 @@ public class ComparedTextSteps {
 
   @Then("for {day}, a comparison shows the text of {day}")
   public void shows(LocalDate day, LocalDate version) {
-    assertThat(Optional.ofNullable(the.lawOverTime().on(day).shown()).map(Version::date))
+    assertThat(Optional.ofNullable(the.law().on(the.lawOverTime(), day).shown()).map(Version::date))
         .as("the text that a comparison shows for %s", day)
         .hasValue(version);
   }
 
   @Then("for {day}, a comparison shows no text")
   public void showsNone(LocalDate day) {
-    assertThat(Optional.ofNullable(the.lawOverTime().on(day).shown()))
+    assertThat(Optional.ofNullable(the.law().on(the.lawOverTime(), day).shown()))
         .as("the text that a comparison shows for %s", day)
         .isEmpty();
   }
@@ -48,20 +48,24 @@ public class ComparedTextSteps {
 
   @Then("on {day}, in the text of {day}, {place} has a change of {act} that does not apply yet")
   public void at(LocalDate day, LocalDate version, Place place, ActIdentifier act) {
-    assertThat(prospective(day, version).at(eId(version, place)))
+    assertThat(changeAt(day, version, eId(version, place)))
         .as("%s on %s", place.words(), day)
         .hasValue(act);
   }
 
   @Then("on {day}, in the text of {day}, {place} has no change that does not apply yet")
   public void notAt(LocalDate day, LocalDate version, Place place) {
-    assertThat(prospective(day, version).at(eId(version, place)))
+    assertThat(changeAt(day, version, eId(version, place)))
         .as("%s on %s", place.words(), day)
         .isEmpty();
   }
 
   private Prospective prospective(LocalDate day, LocalDate version) {
-    return the.lawOverTime().changesThatDoNotApplyYet(version(version), day);
+    return the.law().changesThatDoNotApplyYet(the.lawOverTime(), version(version), day);
+  }
+
+  private Optional<ActIdentifier> changeAt(LocalDate day, LocalDate version, String eId) {
+    return the.law().changeThatDoesNotApplyYet(prospective(day, version), eId);
   }
 
   /** Returns the eId of the occurrence that {@code place} names in the text of {@code version}. */

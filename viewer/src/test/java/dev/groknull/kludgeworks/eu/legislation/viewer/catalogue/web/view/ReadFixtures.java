@@ -85,7 +85,7 @@ final class ReadFixtures {
             asked,
             TODAY,
             List.of(),
-            LAW.of(AVSEC, Language.ENG, Map.of()).on(asked)));
+            LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), asked)));
   }
 
   private static Fixture card(String name, ReadingCard reading) {

@@ -6,13 +6,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The text and the law of an act over time, in a language: where the text of its versions is not
  * the law, and when. {@link TheLawOfAnAct#of} applies the rules of the feature "The text and the
- * law on a day" one time. A day is then a lookup, {@link #on}. {@link Laws} gives it.
+ * law on a day" one time. A day is then a lookup, {@link TheLawOfAnAct#on}. {@link Laws} gives it.
  *
  * @param act the act
  * @param language the language of the texts
@@ -34,39 +33,16 @@ public record LawOverTime(
     divergences = List.copyOf(divergences);
   }
 
-  /** Returns the text and the law on {@code day}. */
+  /** Returns the text and the law on {@code day} ({@link TheLawOfAnAct#on}). */
   public LawOnADay on(LocalDate day) {
-    var version = act.timeline().applicableOn(day, language);
-    var notTheLaw =
-        TheTextAndTheLawOnADay.whereTheTextOfADayIsNotTheLaw(
-            Optional.ofNullable(deferred)
-                .filter(each -> each.on(day))
-                .map(each ->
-                    new DeferredApplication(
-                        each.inFull(), act.dates().appliesInPartOn(act.id(), day)))
-                .orElse(null),
-            divergences,
-            day);
-    return new LawOnADay(
-        day,
-        version.orElse(null),
-        version
-            .map(each ->
-                TheTextAndTheLawOnADay.theActsThatMadeATextInTheLanguage(act, each, language))
-            .orElseGet(List::of),
-        TheTextAComparisonShows.theTextForADay(
-                act.timeline(language).flatMap(each -> each.applicableOn(day)).orElse(null),
-                notTheLaw.divergences())
-            .orElse(null),
-        notTheLaw,
-        DatedAct.of(act, act.id()).provisionallyOn(act, day).orElse(null));
+    return CatalogueRuleBook.seam(TheLawOfAnAct.class).on(this, day);
   }
 
   /**
    * Returns the occurrences of the text of {@code version} that have a change that does not apply
-   * on {@code day} yet. Empty if the text of {@code version} is not built.
+   * on {@code day} yet ({@link TheLawOfAnAct#changesThatDoNotApplyYet}).
    */
   public Prospective changesThatDoNotApplyYet(Version version, LocalDate day) {
-    return Prospective.of(day, texts.get(version), on(day).divergences());
+    return CatalogueRuleBook.seam(TheLawOfAnAct.class).changesThatDoNotApplyYet(this, version, day);
   }
 }

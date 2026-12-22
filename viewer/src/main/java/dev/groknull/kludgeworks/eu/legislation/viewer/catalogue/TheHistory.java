@@ -55,6 +55,7 @@ public class TheHistory {
       provisionHistory;
   private final DatesOfAnAct dates;
   private final PlacesOfAText places;
+  private final TheLawOfAnAct law;
 
   TheHistory(
       TheAmendingActsOfAnAct amendingActs,
@@ -69,7 +70,8 @@ public class TheHistory {
       List<CellarsAmendmentsThatCount> counting,
       List<TheHistoryOfAProvision> provisionHistory,
       DatesOfAnAct dates,
-      PlacesOfAText places) {
+      PlacesOfAText places,
+      TheLawOfAnAct law) {
     this.amendingActs = amendingActs;
     this.order = order;
     this.changes = changes;
@@ -83,6 +85,7 @@ public class TheHistory {
     this.provisionHistory = PluginRegistry.of(provisionHistory);
     this.dates = dates;
     this.places = places;
+    this.law = law;
   }
 
   /**
@@ -298,11 +301,11 @@ public class TheHistory {
    * Returns {@code history} as the history of two days: {@code first} and the day of the history.
    * It has the amending acts between the two days.
    *
-   * @param law the text and the law of the act over time, in the language
+   * @param overTime the text and the law of the act over time, in the language
    */
-  public History between(History history, LocalDate first, LawOverTime law) {
-    var earlier = law.on(first).shown();
-    var later = law.on(history.day()).shown();
+  public History between(History history, LocalDate first, LawOverTime overTime) {
+    var earlier = law.on(overTime, first).shown();
+    var later = law.on(overTime, history.day()).shown();
     var amendingActs = history.amendingActs();
     var found =
         amendingActsBetween(

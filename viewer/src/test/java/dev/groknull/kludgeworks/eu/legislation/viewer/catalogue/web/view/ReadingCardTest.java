@@ -53,7 +53,7 @@ class ReadingCardTest {
                     LocalDate.parse("2021-12-31"),
                     TODAY,
                     List.of(),
-                    LAW.of(AVSEC, Language.DEU, Map.of()).on(LocalDate.parse("2021-12-31")))))
+                    LAW.on(LAW.of(AVSEC, Language.DEU, Map.of()), LocalDate.parse("2021-12-31")))))
         .isEqualTo("made by 2019/103, 2019/1583, 2020/910 · also 1 corrigendum");
     assertThat(card.published())
         .startsWith(
@@ -98,7 +98,7 @@ class ReadingCardTest {
             april.date(),
             TODAY,
             List.of(),
-            LAW.of(AVSEC, Language.ENG, Map.of()).on(april.date()));
+            LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), april.date()));
     var german =
         ReadingCard.of(
             HISTORY.of(AVSEC, Language.DEU),
@@ -106,7 +106,7 @@ class ReadingCardTest {
             april.date(),
             TODAY,
             List.of(),
-            LAW.of(AVSEC, Language.DEU, Map.of()).on(april.date()));
+            LAW.on(LAW.of(AVSEC, Language.DEU, Map.of()), april.date()));
 
     assertThat(made(english)).isEqualTo("Same wording in English as the text of 4 April 2022");
     assertThat(made(german)).isEqualTo("made by 2022/463");
@@ -146,7 +146,7 @@ class ReadingCardTest {
             LocalDate.parse("2018-02-06"),
             TODAY,
             List.of(new ActIdentifier("32017R0815")),
-            LAW.of(actWithUnlisted, Language.ENG, Map.of()).on(LocalDate.parse("2018-02-06")));
+            LAW.on(LAW.of(actWithUnlisted, Language.ENG, Map.of()), LocalDate.parse("2018-02-06")));
     assertThat(made(named)).isEqualTo("made by 2017/815");
     assertThat(named.published()).startsWith("2017/815: Commission Implementing Regulation");
   }
@@ -225,7 +225,7 @@ class ReadingCardTest {
             asked,
             asked,
             List.of(),
-            LAW.of(mercosur, Language.ENG, Map.of()).on(asked));
+            LAW.on(LAW.of(mercosur, Language.ENG, Map.of()), asked));
 
     assertThat(lines(card))
         .containsExactly(
@@ -245,7 +245,7 @@ class ReadingCardTest {
         LocalDate.parse(asked),
         today,
         List.of(),
-        LAW.of(AVSEC, Language.ENG, Map.of()).on(LocalDate.parse(asked)));
+        LAW.on(LAW.of(AVSEC, Language.ENG, Map.of()), LocalDate.parse(asked)));
   }
 
   /** A status line, in English. */

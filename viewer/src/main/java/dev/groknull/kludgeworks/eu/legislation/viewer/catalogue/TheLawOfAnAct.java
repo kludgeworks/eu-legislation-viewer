@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAComparisonShows.ChangesThatDoNotApplyYet;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAComparisonShows.TheTextForADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.APlaceDateTheActCanApplyFrom;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.ActDivergenceRule;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.DeferredApplicationOfTheAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.Differs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.PlaceDivergenceRule;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.WhereTheTextOfADayIsNotTheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -21,9 +26,10 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
 
 /**
- * Asks the rules of the feature "The text and the law on a day" about one act: where the text of
- * its versions is not the law, and when. It finds the facts that the rules read and gives each
- * answer to the facts of the next rule. It decides nothing about the law.
+ * Asks the rules of the features "The text and the law on a day" and "The text a comparison shows"
+ * about one act: where the text of its versions is not the law, and when, and which text a reader
+ * gets on a day. It finds the facts that the rules read and gives each answer to the facts of the
+ * next rule. It decides nothing about the law.
  */
 @Service
 public class TheLawOfAnAct {
@@ -33,6 +39,10 @@ public class TheLawOfAnAct {
   private final APlaceDateTheActCanApplyFrom placeDate;
   private final PluginRegistry<PlaceDivergenceRule, PlaceDivergenceRule.Facts> placeDivergence;
   private final PluginRegistry<ActDivergenceRule, ActDivergenceRule.Facts> actDivergence;
+  private final WhereTheTextOfADayIsNotTheLaw notTheLaw;
+  private final TheActsThatMadeATextInTheLanguage madeBy;
+  private final TheTextForADay shown;
+  private final ChangesThatDoNotApplyYet notApplyingYet;
   private final DatesOfAnAct dates;
   private final PlacesOfAText places;
 
@@ -42,6 +52,10 @@ public class TheLawOfAnAct {
       APlaceDateTheActCanApplyFrom placeDate,
       List<PlaceDivergenceRule> placeDivergence,
       List<ActDivergenceRule> actDivergence,
+      WhereTheTextOfADayIsNotTheLaw notTheLaw,
+      TheActsThatMadeATextInTheLanguage madeBy,
+      TheTextForADay shown,
+      ChangesThatDoNotApplyYet notApplyingYet,
       DatesOfAnAct dates,
       PlacesOfAText places) {
     this.deferred = deferred;
@@ -49,13 +63,17 @@ public class TheLawOfAnAct {
     this.placeDate = placeDate;
     this.placeDivergence = PluginRegistry.of(placeDivergence);
     this.actDivergence = PluginRegistry.of(actDivergence);
+    this.notTheLaw = notTheLaw;
+    this.madeBy = madeBy;
+    this.shown = shown;
+    this.notApplyingYet = notApplyingYet;
     this.dates = dates;
     this.places = places;
   }
 
   /**
    * Returns the text and the law of {@code act} over time, in {@code language}. It asks the rules
-   * one time. A day is then a lookup, {@link LawOverTime#on}.
+   * one time. A day is then a lookup, {@link #on}.
    *
    * <p>An amending act that does not change the text in {@code language} makes no divergence. For
    * example, 2017/837 corrects only the Swedish and the Polish text of 2015/1998.
@@ -82,6 +100,71 @@ public class TheLawOfAnAct {
       found.sort(Comparator.comparing(Divergence::from));
     }
     return new LawOverTime(act, language, texts, found, itself.orElse(null));
+  }
+
+  /**
+   * Returns the text and the law of the act of {@code law} on {@code day}: the version that the
+   * reader gets, the acts that made its text, the version whose text a comparison shows, and where
+   * the text is not the law.
+   */
+  public LawOnADay on(LawOverTime law, LocalDate day) {
+    var act = law.act();
+    var language = law.language();
+    var version = act.timeline().applicableOn(day, language);
+    var deferredOnTheDay = law.deferred();
+    var notTheLawOnTheDay =
+        notTheLaw.answer(
+            new WhereTheTextOfADayIsNotTheLaw.Facts(
+                deferredOnTheDay != null && deferredOnTheDay.on(day)
+                    ? new DeferredApplication(
+                        deferredOnTheDay.inFull(), act.dates().appliesInPartOn(act.id(), day))
+                    : null,
+                law.divergences(),
+                day));
+    return new LawOnADay(
+        day,
+        version.orElse(null),
+        version
+            .map(each ->
+                madeBy.answer(new TheActsThatMadeATextInTheLanguage.Facts(act, each, language)))
+            .orElseGet(List::of),
+        shown
+            .answer(
+                new TheTextForADay.Facts(
+                    act.timeline(language).flatMap(each -> each.applicableOn(day)).orElse(null),
+                    notTheLawOnTheDay.divergences()))
+            .orElse(null),
+        notTheLawOnTheDay,
+        dates.provisionallyOn(dates.of(act, act.id()), act, day).orElse(null));
+  }
+
+  /**
+   * Returns the occurrences of the text of {@code version} that have a change that does not apply
+   * on {@code day} yet: each with the act of a prospective amendment of the day that changes it
+   * ({@link Divergence#in}). Empty if the text of {@code version} is not built.
+   */
+  public Prospective changesThatDoNotApplyYet(LawOverTime law, Version version, LocalDate day) {
+    var byOccurrence = new LinkedHashMap<String, ActIdentifier>();
+    var text = law.texts().get(version);
+    if (text != null) {
+      for (var divergence : on(law, day).divergences()) {
+        if (divergence.kind() == Divergence.Kind.PROSPECTIVE) {
+          divergence
+              .in(text.eIds())
+              .forEach(occurrence -> byOccurrence.putIfAbsent(occurrence.eId(), divergence.act()));
+        }
+      }
+    }
+    return new Prospective(day, byOccurrence);
+  }
+
+  /**
+   * Returns the act of a change at the occurrence {@code eId} that does not apply on the day of
+   * {@code prospective} yet ({@link ChangesThatDoNotApplyYet}). Empty if each change there applies.
+   */
+  public Optional<ActIdentifier> changeThatDoesNotApplyYet(Prospective prospective, String eId) {
+    return notApplyingYet.answer(
+        new ChangesThatDoNotApplyYet.Facts(eId, prospective.byOccurrence()));
   }
 
   /**
