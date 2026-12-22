@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
  * Runs the comparison's examples tagged {@code @known-bug}, and checks that each still fails
  * ({@link KnownBugs}). The rules run leaves them out (ComparisonRules), so it stays green.
  */
-@SuppressWarnings("NewClassNamingConvention")
 class ComparisonKnownBugs {
   @Test
   void eachKnownBugStillFails() {

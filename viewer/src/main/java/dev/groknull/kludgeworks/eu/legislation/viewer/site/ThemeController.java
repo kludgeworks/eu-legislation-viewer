@@ -44,7 +44,6 @@ class ThemeController {
    * page. Thus the form cannot send a reader to another site.
    */
   @PostMapping("/theme")
-  @SuppressWarnings("UastIncorrectHttpHeaderInspection")
   ResponseEntity<Void> choose(
       @RequestParam String set,
       @RequestParam String back,

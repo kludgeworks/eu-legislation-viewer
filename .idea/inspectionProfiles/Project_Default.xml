@@ -2,11 +2,12 @@
 <!-- SPDX-License-Identifier: MIT -->
 <component name="InspectionProjectProfileManager">
   <profile version="1.0">
-    <option name="myName" value="eu-law" />
+    <option name="myName" value="Project Default" />
     <!-- One Spring inspection that is on by default is not in this list, because the typos check
          refuses its name. It keeps its default state: on, at ERROR. -->
     <!-- The inspections of XML, YAML, properties and JSON files are off: the profile inspects only
          code. -->
+    <!-- NewClassNamingConvention and IncorrectHttpHeaderInspection are configured. -->
     <inspection_tool class="AbstractBeanReferencesInspection" enabled="false" level="ERROR" enabled_by_default="false" />
     <inspection_tool class="AccessStaticViaInstance" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="AddExplicitTargetToParameterAnnotation" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
@@ -567,7 +568,13 @@
     <inspection_tool class="InconsistentResourceBundle" enabled="false" level="ERROR" enabled_by_default="false" />
     <inspection_tool class="InconsistentTextBlockIndent" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="IncorrectDateTimeFormat" enabled="true" level="WARNING" enabled_by_default="true" />
-    <inspection_tool class="IncorrectHttpHeaderInspection" enabled="false" level="WARNING" enabled_by_default="false" />
+    <inspection_tool class="IncorrectHttpHeaderInspection" enabled="false" level="WARNING" enabled_by_default="false">
+      <option name="customHeaders">
+        <set>
+          <option value="Sec-Fetch-Mode" />
+        </set>
+      </option>
+    </inspection_tool>
     <inspection_tool class="IncorrectLazyConstantUsage" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="IncorrectMessageFormat" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="IncorrectPluginDslStructure" enabled="true" level="ERROR" enabled_by_default="true" />
@@ -922,7 +929,13 @@
     <inspection_tool class="MysqlSpaceAfterFunctionNameInspection" enabled="false" level="ERROR" enabled_by_default="false" />
     <inspection_tool class="NegativeIntConstantInLongContext" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="NestedLambdaShadowedImplicitParameter" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
-    <inspection_tool class="NewClassNamingConvention" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="NewClassNamingConvention" enabled="true" level="WARNING" enabled_by_default="true">
+      <extension name="JUnitTestClassNamingConvention" enabled="true">
+        <option name="m_regex" value="[A-Z][A-Za-z\d]*Test(s|Case)?|Test[A-Z][A-Za-z\d]*|IT(.*)|(.*)IT(Case)?|[A-Z][A-Za-z\d]*KnownBugs|[A-Z][A-Za-z\d]*RoundTrip" />
+        <option name="m_minLength" value="5" />
+        <option name="m_maxLength" value="255" />
+      </extension>
+    </inspection_tool>
     <inspection_tool class="NewInstanceOfSingleton" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="NewObjectEquality" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="NewStringBufferWithCharArgument" enabled="true" level="WARNING" enabled_by_default="true" />

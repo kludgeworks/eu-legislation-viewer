@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
  * Runs the content module's examples tagged {@code @known-bug}, and checks that each still fails
  * ({@link KnownBugs}). The rules run leaves them out (ContentRules), so it stays green.
  */
-@SuppressWarnings("NewClassNamingConvention")
 class ContentKnownBugs {
   @Test
   void eachKnownBugStillFails() {

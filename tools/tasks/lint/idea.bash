@@ -26,7 +26,7 @@ in ${XDG_CACHE_HOME:-~/.cache}/eu-law/idea. A run syncs the Bazel workspace, whi
 skips that lock.
 
 Options:
-  --profile PATH       the inspection profile (default tools/build/idea-inspections.xml)
+  --profile PATH       the inspection profile (default .idea/inspectionProfiles/Project_Default.xml)
   --dir DIR            inspect only this folder, relative to the root
   --changes            inspect only the uncommitted changes
   --fail-on LEVEL      error, warning, weak or none: the lowest severity that fails (default weak)
@@ -63,7 +63,7 @@ severity_rank() {
 }
 
 parse_options() {
-	profile=$root/tools/build/idea-inspections.xml dir="" changes=false fail_on=weak json=false
+	profile=$root/.idea/inspectionProfiles/Project_Default.xml dir="" changes=false fail_on=weak json=false
 	keep=false timeout=1800 verbose=false license_file=${IDEA_LICENSE_FILE:-}
 	app=${IDEA_APP:-}
 	while (($#)); do
@@ -341,6 +341,10 @@ main() {
 	info "syncing the Bazel workspace"
 	run_step warmup "$app/Contents/MacOS/idea" warmup "--project-dir=$root/MODULE.bazel"
 	check_bazel_log
+	# Some inspections read their options from the project profile, not from -profilePath.
+	rm -rf "$root/.bazelbsp/lint-idea/inspectionProfiles"
+	mkdir -p "$root/.bazelbsp/lint-idea"
+	cp -R "$root/.idea/inspectionProfiles" "$root/.bazelbsp/lint-idea/"
 	args=("$root/MODULE.bazel" "$profile" "$work/out" -format json -v2 -profilePath "$profile")
 	if [[ -n $dir ]]; then args+=(-d "$root/$dir"); fi
 	if $changes; then args+=(-changes); fi

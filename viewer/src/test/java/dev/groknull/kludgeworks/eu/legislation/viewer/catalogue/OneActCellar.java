@@ -29,8 +29,8 @@ import org.springframework.context.annotation.Primary;
  * of the acts that its consolidations integrate, as Cellar has them.
  *
  * <p>The stand-in records what it was asked for, from any thread. A test can change its answer
- * through {@link #act}. {@link #REFRESHED} is the same act with its consolidation of 1 March 2022
- * added, as if Cellar listed one more version.
+ * through {@link #answerWith}. {@link #REFRESHED} is the same act with its consolidation of 1 March
+ * 2022 added, as if Cellar listed one more version.
  *
  * <p>A search for words that include "security" finds 2015/1998 and 2026/449, which amends it. A
  * search for other words finds nothing.
@@ -154,7 +154,11 @@ public class OneActCellar {
   final List<String> asked = new CopyOnWriteArrayList<>();
 
   /** What Cellar answers for 2015/1998. */
-  volatile Act act = ACT;
+  private volatile Act act = ACT;
+
+  void answerWith(Act changed) {
+    act = changed;
+  }
 
   private static Version consolidation(
       LocalDate date, boolean interim, Instant modified, String... integrates) {

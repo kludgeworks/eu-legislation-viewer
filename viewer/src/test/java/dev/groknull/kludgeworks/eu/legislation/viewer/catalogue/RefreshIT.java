@@ -61,7 +61,7 @@ class RefreshIT {
     assertThat(content.texts(List.of(MARCH_2026), Language.ENG)).containsKey(MARCH_2026);
 
     // Cellar lists one more version.
-    cellar.act = OneActCellar.REFRESHED;
+    cellar.answerWith(OneActCellar.REFRESHED);
     changed();
 
     var refreshed =
@@ -87,11 +87,11 @@ class RefreshIT {
     }
 
     // Cellar no longer lists the consolidation of 22 March 2026: one read records it missing.
-    cellar.act =
+    cellar.answerWith(
         OneActCellar.with(
             OneActCellar.REFRESHED.timeline().versions().stream()
                 .filter(each -> !each.celex().equals(MARCH_2026))
-                .toList());
+                .toList()));
     changed();
     await().atMost(Duration.ofMinutes(1)).until(() -> missing(MARCH_2026));
     assertThat(acts.find(OneActCellar.CELEX).orElseThrow().timeline().versions()).hasSize(6);
@@ -114,7 +114,7 @@ class RefreshIT {
     var versions = acts.find(OneActCellar.CELEX).orElseThrow().timeline().versions();
     var original = versions.getFirst();
     var earlier = original.date().minusDays(1);
-    cellar.act =
+    cellar.answerWith(
         OneActCellar.with(
             Stream.concat(
                     Stream.of(
@@ -127,7 +127,7 @@ class RefreshIT {
                             original.languages(),
                             original.formex())),
                     versions.stream().skip(1))
-                .toList());
+                .toList()));
     changed();
     await()
         .atMost(Duration.ofMinutes(1))

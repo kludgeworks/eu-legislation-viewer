@@ -9,7 +9,7 @@ bats_require_minimum_version 1.5.0
 setup() {
 	make_repo
 	write "MODULE.bazel" ""
-	write "tools/build/idea-inspections.xml" "<profile/>"
+	write ".idea/inspectionProfiles/Project_Default.xml" "<profile/>"
 	write "viewer/src/main/java/a/First.java" "class First {}"
 	commit
 	stubs=$project/tools/test/tasks/idea_stubs
@@ -197,11 +197,12 @@ only_warning() {
 }
 
 @test "the profile goes to -profilePath and the output is -format json into a new folder" {
-	lint_idea --profile "$repo/tools/build/idea-inspections.xml"
+	lint_idea --profile "$repo/.idea/inspectionProfiles/Project_Default.xml"
 	[ "$status" -eq 0 ]
 	args=$(cat "$IDEA_STUB_RECORD/inspect.args")
 	[[ $args == *"-format"$'\n'"json"* ]] || false
-	[[ $args == *"-profilePath"$'\n'"$repo/tools/build/idea-inspections.xml"* ]] || false
+	[[ $args == *"-profilePath"$'\n'"$repo/.idea/inspectionProfiles/Project_Default.xml"* ]] || false
+	cmp "$repo/.idea/inspectionProfiles/Project_Default.xml" "$repo/.bazelbsp/lint-idea/inspectionProfiles/Project_Default.xml"
 	[ "$(sed -n 1p "$IDEA_STUB_RECORD/inspect.args")" = "$repo/MODULE.bazel" ]
 	[ ! -d "$(out_folder)" ]
 	[[ $args != *"-changes"* && $args != *$'\n'"-d"$'\n'* ]]
