@@ -98,9 +98,13 @@ def "the merge reads no aggregate file, no dot file and no file that is not a re
 @test
 def "a report file that is not valid JSON is an error that names it" []: record -> nothing {
     let folder = $in.folder
-    '{"problems": [' | write-file $folder "Broken.json"
-    let error = try { merge-reports $folder; "" } catch {|e| $e.msg }
-    assert str contains $error "Broken.json"
+    for case in [[name text]; [Broken '{"problems": ['] [Trailing '{"problems": [],}']] {
+        let reports = $folder | path join $case.name
+        try { mkdir $reports } catch {|e| error make {msg: $"cannot make ($reports): ($e.msg)"} }
+        $case.text | write-file $reports $"($case.name).json"
+        let error = try { merge-reports $reports; "" } catch {|e| $e.msg }
+        assert str contains $error $"($case.name).json"
+    }
 }
 
 @test
@@ -193,19 +197,25 @@ def "a message has the plain form of the task scripts" []: nothing -> nothing {
     assert equal (message-line "inspecting" {}) "lint:idea: inspecting"
 }
 
-def read-pid [file: path]: nothing -> int {
-    try { open --raw $file | str trim | into int } catch {|e| error make {msg: $"cannot read ($file): ($e.msg)"} }
+@test
+def "a path through a link into a protected folder is in it, also before its end exists" []: record -> nothing {
+    let folder = $in.folder
+    let protected = $folder | path join JetBrains
+    try {
+        mkdir ($protected | path join IntelliJIdea) ($folder | path join other)
+        ^ln -s ($protected | path join IntelliJIdea) ($folder | path join state)
+    } catch {|e| error make {msg: $"cannot make the folders: ($e.msg)"} }
+    let root = real-path $protected
+    assert (inside-any (real-path ($folder | path join state/config/idea.key)) $root)
+    assert (inside-any (real-path ($folder | path join jetbrains)) $root)
+    assert not (inside-any (real-path ($folder | path join other/config)) $root)
+    assert not (inside-any (real-path ($folder | path join JetBrains-other)) $root)
 }
 
 @test
-def "the run lock is taken when free, refused while its process lives and taken over when it is gone" []: record -> nothing {
-    let folder = $in.folder
-    let pid_file = $folder | path join run.lock pid
-    assert (take-run-lock $folder $nu.pid)
-    assert equal (read-pid $pid_file) $nu.pid
-    assert not (take-run-lock $folder 99999998)
-    try { rm $pid_file } catch {|e| error make {msg: $"cannot remove ($pid_file): ($e.msg)"} }
-    "99999999\n" | write-file $folder run.lock/pid
-    assert (take-run-lock $folder 99999998)
-    assert equal (read-pid $pid_file) 99999998
+def "an inspection profile has the name of its myName option" []: nothing -> nothing {
+    let xml = '<component name="InspectionProjectProfileManager"><profile version="1.0">
+        <option name="myName" value="Strict &amp; Clean"/><inspection_tool class="X" enabled="true"/></profile></component>'
+    assert equal (profile-name $xml) "Strict & Clean"
+    assert equal (profile-name '<component><profile/></component>') null
 }

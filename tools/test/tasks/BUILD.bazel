@@ -144,20 +144,21 @@ bats_test(
     ],
 )
 
-# The nutest suite of the lint:idea functions. The test runs nu itself: the suite needs its real
-# path, because nutest takes a symlink for a folder.
+# The nutest suite of the lint:idea functions, on copies of its declared files.
 sh_test(
     name = "lint_idea_nu",
     size = "small",
-    srcs = ["@multitool//tools/nu"],
+    srcs = ["nutest.sh"],
     args = [
-        "--no-config-file",
-        "--commands",
-        "'$$env.HOME = $$env.TEST_TMPDIR; use $(rootpath @nutest//:nutest/mod.nu) run-tests; run-tests --path (\"$(rootpath test_lint_idea.nu)\" | path expand) --fail --display terminal --report {type: junit, path: $$env.XML_OUTPUT_FILE}'",
+        "$(rootpath @multitool//tools/nu)",
+        "$(rootpath @nutest//:nutest/mod.nu)",
+        "$(rootpath test_lint_idea.nu)",
+        "$(rootpath //tools/lib:lint_idea.nu)",
     ],
     data = [
         "test_lint_idea.nu",
         "//tools/lib:lint_idea.nu",
+        "@multitool//tools/nu",
         "@nutest",
         "@nutest//:nutest/mod.nu",
     ],

@@ -78,7 +78,7 @@ def to-problem [problem: record]: nothing -> record {
 
 def read-report [file: path]: nothing -> list<record> {
     let data = try {
-        open --raw $file | from json
+        open --raw $file | from json --strict
     } catch {
         error make {msg: $"the report file is not valid JSON: ($file)"}
     }
@@ -217,25 +217,35 @@ export def message-line [message: string, pairs: record]: nothing -> string {
     [$"lint:idea: ($message)"] | append ($pairs | items {|key, value| $"($key)=($value)" }) | str join " "
 }
 
-# Takes the run lock of a state folder for a process. It is false when a live process holds the
-# lock; the lock of a process that is gone is taken over.
-export def take-run-lock [state: path, pid: int]: nothing -> bool {
-    let lock = $state | path join run.lock
-    let file = $lock | path join pid
-    if (^mkdir $lock | complete).exit_code != 0 {
-        let holder = try {
-            open --raw $file | str trim | into int
-        } catch {
-            null
-        }
-        if $holder != null and $holder != $pid and (^ps -p $holder | complete).exit_code == 0 {
-            return false
-        }
+# The real path of a path whose end may not exist yet: the real path of its nearest folder that
+# exists, with the rest of the path added
+export def real-path [file: path]: nothing -> string {
+    mut head = $file | path expand --no-symlink
+    mut tail = []
+    while not ($head | path exists) and $head != "/" {
+        $tail = [
+            ($head | path basename)
+        ] ++ $tail
+        $head = $head | path dirname
     }
-    try {
-        $"($pid)\n" | save --force $file
-    } catch {|error|
-        error make {msg: $"cannot write the run lock ($file): ($error.msg)"}
+    [
+        ($head | path expand)
+    ] ++ $tail | path join
+}
+
+# True when a real path is one of the real folders or is in one of them. Case does not count, as
+# on the disk of a Mac.
+export def inside-any [file: string, ...folders: string]: nothing -> bool {
+    let file = $file | str lowercase
+    $folders | each { str lowercase } | any {|folder| $file == $folder or ($file starts-with $"($folder)/") }
+}
+
+# The name of an inspection profile from the text of its file, or null
+export def profile-name [xml: string]: nothing -> oneof<string, nothing> {
+    let document = try {
+        $xml | from xml
+    } catch {
+        error make {msg: "the inspection profile is not valid XML"}
     }
-    true
+    elements $document | where tag == option and $it.attributes.name? == myName | get --optional 0.attributes.value
 }

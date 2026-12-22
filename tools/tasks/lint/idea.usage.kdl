@@ -15,7 +15,7 @@ long_about """
 
     It inspects only the files of a Bazel target: a script that is in no target is not inspected. A run takes some minutes, so mise run check does not include it.
 
-    Exit codes: 0 no problem at or above --fail-on; 1 such a problem; 2 usage or setup error; 3 the IDE, the sync or the inspection failed, or the run timed out.
+    Exit codes: 0 no problem at or above --fail-on; 1 such a problem; 2 usage or setup error; 3 the IDE, the sync or the inspection failed, or the run timed out. mise checks the choices of --fail-on before the task starts: it rejects a bad choice with exit 1.
     """
 
 flag "--profile <path>" help="The inspection profile (default .idea/inspectionProfiles/Project_Default.xml)"

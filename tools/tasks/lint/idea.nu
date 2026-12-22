@@ -9,8 +9,24 @@ use ../../lib/lint_idea.nu *
 
 const plugins = [org.jetbrains.bazel PythonCore Pythonid]
 const exit_code_prefix = "lint_idea::exit::"
-# Runs a command with its stderr in its stdout, until an alarm after a number of seconds
-const limited = 'open STDERR, ">&STDOUT" or die; alarm shift; exec @ARGV or die "cannot run $ARGV[0]: $!"'
+const script = path self
+const jetbrains_config = "Library/Application Support/JetBrains"
+const jetbrains = [$jetbrains_config Library/Caches/JetBrains]
+
+# Runs a command in a new process group with its stderr in its stdout, and sends it the signals of
+# the run. At the time limit it stops the group, and at the end it stops what is left of the group.
+const limited = '
+    my ($secs, $timed, $tries) = (shift, 0, 0);
+    my $pid = fork // die "cannot fork: $!";
+    if (!$pid) { setpgrp; open STDERR, ">&STDOUT" or die; exec @ARGV or die "cannot run $ARGV[0]: $!" }
+    setpgrp $pid, $pid;
+    $SIG{$_} = sub { kill $_[0], -$pid } for qw(INT TERM HUP);
+    $SIG{ALRM} = sub { kill $timed++ ? "KILL" : "TERM", -$pid; alarm 10 };
+    alarm $secs; waitpid $pid, 0; my $status = $?; alarm 0;
+    while (kill 0, -$pid) { kill $tries++ < 50 ? "TERM" : "KILL", -$pid; select undef, undef, undef, 0.2 }
+    if ($timed) { $SIG{ALRM} = "DEFAULT"; kill "ALRM", $$ }
+    exit($status & 127 ? 128 + ($status & 127) : $status >> 8);
+'
 
 def say [message: string, pairs: record = {}, --level: string = "info"]: nothing -> nothing {
     if (is-terminal --stderr) and (which gum | is-not-empty) {
@@ -84,7 +100,11 @@ def check-setup [run: record]: nothing -> record {
     if not ((test-path "-x" ($run.app | path join Contents/bin/inspect.sh)) and ($product | path exists)) {
         fail "no IDE app, give one with --idea" {app: $run.app}
     }
-    if not ($run.profile | path exists) { fail "no inspection profile" {path: $run.profile} }
+    if not ((test-path "-f" $run.profile) and (test-path "-r" $run.profile)) {
+        fail "the inspection profile is not a readable file" {path: $run.profile}
+    }
+    let profile_name = try { profile-name (open --raw $run.profile) } catch {|error| fail $error.msg {path: $run.profile} }
+    if $profile_name == null { fail "the inspection profile has no name" {path: $run.profile} }
     if $run.dir != null and not (test-path "-d" ($run.root | path join $run.dir)) {
         fail "no such folder in the root" {dir: $run.dir}
     }
@@ -104,25 +124,39 @@ def check-setup [run: record]: nothing -> record {
     let info = try { open $product } catch {|error| fail "cannot read the IDE's product-info.json" {reason: $error.msg} }
     {
         mise_path: $mise_path
+        profile_name: $profile_name
         ide_config: (
             $env.HOME
-            | path join "Library/Application Support/JetBrains" $info.dataDirectoryName
+            | path join $jetbrains_config $info.dataDirectoryName
         )
         ide_build: $"($info.productCode)-($info.buildNumber)"
     }
 }
 
 def refuse-open-checkout [run: record]: nothing -> nothing {
-    let recent = $run.ide_config | path join options/recentProjects.xml
-    let running = (^pgrep -x idea | complete).exit_code == 0
-    if not ($recent | path exists) or not $running { return }
-    let open = try {
-        open-checkouts (open --raw $recent) $env.HOME
-    } catch {|error|
-        fail "cannot read the open checkouts of the IDE" {path: $recent, reason: $error.msg}
+    if (^pgrep -x idea | complete).exit_code != 0 { return }
+    let pattern = $env.HOME | path join $jetbrains_config "IntelliJIdea*/options/recentProjects.xml"
+    for recent in (glob $pattern) {
+        let open = try {
+            open-checkouts (open --raw $recent) $env.HOME
+        } catch {|error|
+            fail "cannot read the open checkouts of the IDE" {path: $recent, reason: $error.msg}
+        }
+        if ($open | any {|folder| same-path $folder $run.root }) {
+            fail "the IDE has this checkout open; run lint:idea in a worktree" {root: $run.root}
+        }
     }
-    if ($open | any {|folder| same-path $folder $run.root }) {
-        fail "the IDE has this checkout open; run lint:idea in a worktree" {root: $run.root}
+}
+
+# The run must not change a file of the IDE, also through a link
+def refuse-protected [run: record]: nothing -> nothing {
+    let protected = $jetbrains | each {|folder| real-path ($env.HOME | path join $folder) }
+    let source_key = $run.ide_config | path join idea.key
+    let config = $run.state | path join config
+    for file in [$run.state $config $run.key_copy $run.work] {
+        if (inside-any (real-path $file) ...$protected) or (same-path $file $source_key) {
+            fail "the run would write into the IDE's own files" {path: $file}
+        }
     }
 }
 
@@ -152,20 +186,23 @@ def install-plugins [run: record]: nothing -> nothing {
     let marker = $run.state | path join ide-build
     if ($marker | path exists) and (read-text $marker | str trim) == $run.ide_build { return }
     say "installing the IDE plugins" {build: $run.ide_build}
-    let installed = try {
+    try {
         rm --recursive --force ($run.state | path join plugins) $marker
         mkdir ($run.state | path join plugins)
-        ^($run.app | path join Contents/MacOS/idea) installPlugins ...$plugins o+e>> $run.log
-        $"($run.ide_build)\n" | save --force $marker
-        true
-    } catch {
-        false
+    } catch {|error|
+        fail "cannot prepare the plugin folder" {reason: $error.msg}
     }
-    if not $installed {
-        print-tail (read-text $run.log)
-        fail "the plugin install failed" {
-            plugins: ($plugins | str join " ")
-        }
+    let command = [
+        ($run.app | path join Contents/MacOS/idea)
+        installPlugins
+        ...$plugins
+    ]
+    let step = {name: "plugin install", command: $command}
+    check-code $run ($step | insert code (run-limited $run $step))
+    try {
+        $"($run.ide_build)\n" | save --force $marker
+    } catch {|error|
+        fail "cannot write the plugin marker" {reason: $error.msg}
     }
 }
 
@@ -192,42 +229,54 @@ def copy-license [run: record]: nothing -> nothing {
     }
 }
 
-# Runs the command of a step in the root with the mise PATH until the deadline. A failure ends the run
-# with exit 3 and the last lines of the output.
-def run-step [run: record, step: record]: nothing -> nothing {
+# Runs a command in the root with the mise PATH until the deadline, and gives its exit code
+def run-limited [run: record, step: record]: nothing -> int {
+    let name = $step.name
+    let command = $step.command
     let left = ($run.deadline - (date now)) / 1sec | math floor
-    if $left <= 0 { fail --code 3 $"the run timed out before the ($step.name)" {timeout: $run.timeout} }
-    let code = try {
-        $"== ($step.name): ($step.command | str join ' ')\n" | save --append $run.log
+    if $left <= 0 { fail --code 3 $"the run timed out before the ($name)" {timeout: $run.timeout} }
+    try {
+        $"== ($name): ($command | str join ' ')\n" | save --append $run.log
         cd $run.root
         with-env {PATH: $run.mise_path} {
             if $run.verbose {
-                ^perl -e $limited $left ...$step.command
+                ^perl -e $limited $left ...$command
                 | tee { save --append $run.log }
                 | lines
                 | each {|line| print --stderr $line }
                 | ignore
             } else {
-                ^perl -e $limited $left ...$step.command o>> $run.log
+                ^perl -e $limited $left ...$command o>> $run.log
             }
         }
         0
     } catch {|error|
         $error.exit_code? | default 1
     }
-    # -14 is SIGALRM: the alarm stopped the IDE
+}
+
+# A code that is not 0 ends the run with exit 3 and the last lines of the output
+def check-code [run: record, step: record]: nothing -> nothing {
+    let name = $step.name
+    let code = $step.code
+    # -14 is SIGALRM: the time limit stopped the step
     if $code == -14 {
         step-failed $run {
-            message: $"the ($step.name) timed out"
+            message: $"the ($name) timed out"
             pairs: {timeout: $run.timeout}
         }
     }
     if $code != 0 {
         step-failed $run {
-            message: $"the ($step.name) failed"
+            message: $"the ($name) failed"
             pairs: {exit_code: $code}
         }
     }
+}
+
+# Runs the command of a step. A failure ends the run with exit 3 and the last lines of the output.
+def run-step [run: record, step: record]: nothing -> nothing {
+    check-code $run ($step | insert code (run-limited $run $step))
     let message = failure-message (read-text $run.log)
     if $message != null {
         step-failed $run {
@@ -300,12 +349,36 @@ def check-languages [run: record]: nothing -> nothing {
     }
 }
 
+def option-element [name: string, value: string]: nothing -> record {
+    {
+        tag: option
+        attributes: {name: $name, value: $value}
+        content: []
+    }
+}
+
+# The profile of the run becomes the project profile of the generated project
 def copy-profiles [run: record]: nothing -> nothing {
-    let target = $run.root | path join .bazelbsp/lint-idea
+    let target = $run.root | path join .bazelbsp/lint-idea/inspectionProfiles
+    let settings = {
+        tag: component
+        attributes: {name: InspectionProjectProfileManager}
+        content: [
+            {
+                tag: settings
+                attributes: {}
+                content: [
+                    (option-element PROJECT_PROFILE $run.profile_name)
+                    (option-element USE_PROJECT_PROFILE "true")
+                ]
+            }
+        ]
+    }
     try {
-        rm --recursive --force ($target | path join inspectionProfiles)
+        rm --recursive --force $target
         mkdir $target
-        cp --recursive ($run.root | path join .idea/inspectionProfiles) $target
+        cp $run.profile ($target | path join ($run.profile | path basename))
+        $settings | to xml | save --force ($target | path join profiles_settings.xml)
     } catch {|error|
         fail --code 3 "cannot copy the inspection profiles" {reason: $error.msg}
     }
@@ -317,6 +390,14 @@ def inspect [run: record]: nothing -> int {
     install-plugins $run
     copy-license $run
 
+    let bazel_log = $run.state | path join log/bazel-logs/bazel.log
+    let run = $run | insert bazel_log_start (
+        try {
+            ls $bazel_log | get 0.size | into int
+        } catch {
+            0
+        }
+    )
     say "syncing the Bazel workspace"
     run-step $run {
         name: warmup
@@ -385,41 +466,61 @@ def clean-up [run: record]: nothing -> nothing {
     } else {
         try { rm --recursive --force $run.work } catch { rm --recursive --force $run.work }
     }
-    let lock = $run.state | path join run.lock
-    try { rm --recursive --force $lock } catch { rm --recursive --force $lock }
 }
 
-def lint-idea [given: record]: nothing -> int {
+# Checks the setup, then runs this script again under the run lock of the state folder
+def start-run [given: record]: nothing -> int {
     let setup = $given | merge (check-setup $given)
     refuse-open-checkout $setup
-    let key_copy = $setup.state | path join config/idea.key
-    if $setup.license_file != null and (same-path $setup.license_file $key_copy) {
-        fail "the licence file is the copy that the run deletes; give the original key" {path: $setup.license_file}
-    }
-    let bazel_log = $setup.state | path join log/bazel-logs/bazel.log
-    let lockfile = $setup.root | path join MODULE.bazel.lock
-    let work = try {
-        mkdir $setup.state
-        mktemp --directory --tmpdir
-    } catch {|error|
-        fail "cannot make the run's folders" {reason: $error.msg}
-    }
     let run = $setup | merge {
-        key_copy: $key_copy
-        work: $work
-        log: ($work | path join output.log)
-        deadline: ((date now) + ($setup.timeout | into int) * 1sec)
+        key_copy: ($setup.state | path join config/idea.key)
+        work: ($env.TMPDIR? | default /tmp | path join $"lint-idea.(random chars --length 10)")
+    }
+    refuse-protected $run
+    if $run.license_file != null and (same-path $run.license_file $run.key_copy) {
+        fail "the licence file is the copy that the run deletes; give the original key" {path: $run.license_file}
+    }
+    let lock = $run.state | path join run.lock
+    try { mkdir $run.state } catch {|error| fail "cannot make the state folder" {reason: $error.msg} }
+    let code = try {
+        with-env {LINT_IDEA_RUN: ($run | to json --raw)} {
+            ^/usr/bin/lockf -s -k -t 0 $lock $nu.current-exe --no-config-file $script
+        }
+        0
+    } catch {|error|
+        $error.exit_code? | default 1
+    }
+    # 75 is EX_TEMPFAIL: another process holds the lock
+    if $code == 75 {
+        let holder = try {
+            open --raw $lock | str trim
+        } catch {
+            ""
+        }
+        fail "another lint:idea run uses the state folder" {state: $run.state, pid: $holder}
+    }
+    $code
+}
+
+# The run under the lock. The work folder and the key copy have their paths before the run makes
+# them, so the clean-up can remove them at each point.
+def lint-idea [given: record]: nothing -> int {
+    try {
+        $"($nu.pid)\n" | save --force ($given.state | path join run.lock)
+    } catch {|error|
+        fail "cannot write the run lock" {reason: $error.msg}
+    }
+    let lockfile = $given.root | path join MODULE.bazel.lock
+    let run = $given | merge {
+        log: ($given.work | path join output.log)
+        deadline: ((date now) + ($given.timeout | into int) * 1sec)
         lockfile: $lockfile
         lock_before: (digest $lockfile)
-        bazel_log_start: (try { ls $bazel_log | get 0.size | into int } catch { 0 })
-    }
-    if not (take-run-lock $run.state $nu.pid) {
-        try { rm --recursive --force $work } catch { rm --recursive --force $work }
-        fail "another lint:idea run uses the state folder" {state: $run.state}
     }
     try {
+        mkdir $run.work
         # A copy that an interrupted run left must not give the IDE an old key.
-        rm --force $key_copy
+        rm --force $run.key_copy
         inspect $run
     } finally {
         clean-up $run
@@ -478,7 +579,10 @@ def main [
         verbose: ($env.usage_v? == "true" or $verbose)
     }
     let code = try {
-        lint-idea $given
+        match $env.LINT_IDEA_RUN? {
+            null => (start-run $given)
+            $run => (lint-idea ($run | from json))
+        }
     } catch {|error|
         let ours = $error.details?.code? | default none | parse $"($exit_code_prefix){code}" | get --optional 0.code
         if $ours == null {
