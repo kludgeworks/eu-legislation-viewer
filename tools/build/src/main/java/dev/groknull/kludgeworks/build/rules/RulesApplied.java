@@ -24,7 +24,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import tools.jackson.core.JacksonException;
@@ -34,9 +33,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Ties the business rules to the methods that apply them. A method of the viewer that applies a
- * rule has {@code @BusinessRule(group = ..., name = ..., revision = ...)}. The group is the rule's
- * feature, the name starts the rule's title ({@code Rule: tags-else-cellar · ...}), and the
- * revision is the rule's tag {@code @revision-n} (1 without it).
+ * rule has {@code @BusinessRule(group = ..., name = ...)}. The group is the rule's feature, and the
+ * name starts the rule's title ({@code Rule: tags-else-cellar · ...}).
  *
  * <p>This class finds those marks on the classpath, checks them against the rules of the features
  * in both directions, and saves them for the wiki ({@value #FILE}, next to the run's messages). It
@@ -56,9 +54,6 @@ public final class RulesApplied {
   /** The packages whose classes are read: the viewer's. */
   public static final String PACKAGE = "dev.groknull.kludgeworks.eu.legislation.";
 
-  /** The tag of a rule's revision: {@code @revision-2}. */
-  private static final Pattern REVISION = Pattern.compile("^@revision-(\\d+)$");
-
   private static final JsonMapper MAPPER =
       JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
 
@@ -71,11 +66,10 @@ public final class RulesApplied {
    *
    * @param group the rule's group, as the enum names it: {@code WHO_MADE_A_CHANGE}
    * @param name the rule's name in its group: {@code tags-else-cellar}
-   * @param revision the revision of the rule that it applies
    * @param type the binary name of the class, for example {@code ...comparison.Attribution}
    * @param member the name of the method
    */
-  public record Applied(String group, String name, int revision, String type, String member) {
+  public record Applied(String group, String name, String type, String member) {
 
     /** Returns the rule that it applies: its group and its name. */
     public String rule() {
@@ -113,17 +107,6 @@ public final class RulesApplied {
     return file.toUpperCase(Locale.ROOT).replace('-', '_');
   }
 
-  /** Returns a rule's revision: the number of its tag {@code @revision-n}, or 1 without it. */
-  public static int revision(Rule rule) {
-    for (Tag tag : rule.getTags()) {
-      var matcher = REVISION.matcher(tag.getName());
-      if (matcher.matches()) {
-        return Integer.parseInt(matcher.group(1));
-      }
-    }
-    return 1;
-  }
-
   /** Finds the marks on the classes of the viewer that {@code loader} has. */
   public static Scan scan(ClassLoader loader) {
     var applied = new ArrayList<Applied>();
@@ -146,8 +129,7 @@ public final class RulesApplied {
    * Checks the marks against the rules of {@code documents}, in both directions. Each rule has a
    * method that applies it, unless all its examples are known bugs: the domain does not apply such
    * a rule yet. Each mark names a rule that a feature has. One rule has one method: two methods
-   * with a mark of the same rule fail. And a mark has the rule's revision: if not, the rule changed
-   * its meaning after the method was checked against it.
+   * with a mark of the same rule fail.
    */
   public static List<String> check(List<GherkinDocument> documents, Scan scan) {
     var errors = new ArrayList<String>();
@@ -181,23 +163,6 @@ public final class RulesApplied {
                 + " methods that apply it: "
                 + String.join(", ", marks.stream().map(Applied::method).toList())
                 + ": one rule has one method: keep the mark on one of them");
-      }
-      var revision = revision(text.rule());
-      for (var mark : marks) {
-        if (mark.revision() != revision) {
-          errors.add(
-              text.id()
-                  + " is revision "
-                  + revision
-                  + ", but "
-                  + mark.method()
-                  + " applies revision "
-                  + mark.revision()
-                  + ": the rule changed meaning: check "
-                  + mark.method()
-                  + " against it and set revision = "
-                  + revision);
-        }
       }
     }
     for (var each : marked.entrySet()) {
@@ -269,11 +234,7 @@ public final class RulesApplied {
 
   private static Applied applied(Annotation mark, String type, String member) {
     return new Applied(
-        ((Enum<?>) value(mark, "group")).name(),
-        (String) value(mark, "name"),
-        (Integer) value(mark, "revision"),
-        type,
-        member);
+        ((Enum<?>) value(mark, "group")).name(), (String) value(mark, "name"), type, member);
   }
 
   private static Object value(Annotation annotation, String element) {

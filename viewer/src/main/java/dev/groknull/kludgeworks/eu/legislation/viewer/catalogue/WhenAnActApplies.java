@@ -141,10 +141,7 @@ public final class WhenAnActApplies {
    * @param named the later acts that Cellar's comment on the date names, in its order
    * @param amending the acts that amend the act of the date
    */
-  @BusinessRule(
-      group = RuleGroup.WHEN_AN_ACT_APPLIES,
-      name = "a-later-act-amended-or-set-the-date",
-      revision = 2)
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-later-act-amended-or-set-the-date")
   public static LaterActs aLaterActAmendedOrSetTheDate(
       List<ActIdentifier> named, Set<ActIdentifier> amending) {
     return new LaterActs(
@@ -223,10 +220,7 @@ public final class WhenAnActApplies {
    * @param whole from which day the whole act applies
    * @return the days that a provision of the act can apply from
    */
-  @BusinessRule(
-      group = RuleGroup.WHEN_AN_ACT_APPLIES,
-      name = "a-day-the-act-can-apply-from",
-      revision = 2)
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-day-the-act-can-apply-from")
   public static Set<LocalDate> aDayTheActCanApplyFrom(List<ActDate> dates, WholeAct whole) {
     var wholeDay = whole.from().map(ActDate::date);
     var provisional = dates.stream().anyMatch(ActDate::provisional);
@@ -269,7 +263,7 @@ public final class WhenAnActApplies {
    * @return when the act applies at the place. Empty if Cellar has no dates of the act, and the
    *     place does not have one day.
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "date-from-the-act", revision = 4)
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "date-from-the-act")
   public static Optional<Applying> dateFromTheAct(
       List<ActDate> dates, WholeAct whole, Set<LocalDate> canApplyFrom, Set<LocalDate> placeDays) {
     if (dates.isEmpty()) {

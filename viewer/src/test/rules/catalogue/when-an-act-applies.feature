@@ -22,7 +22,6 @@ Feature: When an act applies
       Then the date of application of 2019/413 is a placeholder
       And a change of 2019/413 applies from a day that Article 3 of 2019/413 sets
 
-  @revision-2
   Rule: the-type-of-a-date · Cellar's code for a date tells its type
     The code that Cellar gives a date tells its type:
     - EV: the act enters into force on the day.
@@ -138,7 +137,6 @@ Feature: When an act applies
       Then 2018/1862 has a date for a part on 28 December 2019
       And 2018/1862 applies from 7 March 2023
 
-  @revision-2
   Rule: a-day-the-act-can-apply-from · A provision applies only from a day that the act can apply from
     The act can apply from a day if the day is one of the dates of the act. The entry into force
     alone does not count if the whole act applies from a different day. It also does not count if
@@ -210,7 +208,6 @@ Feature: When an act applies
       And the check against the text gives 2 July 2020 and 3 July 2020 for the dates of the act on that day
       Then the amendments apply from 6 July 2020
 
-  @revision-2
   Rule: a-later-act-amended-or-set-the-date · Dates that a later act amended or set are current
     Cellar updates the dates of an act in two cases:
     - A later act amends them.
@@ -235,7 +232,6 @@ Feature: When an act applies
 
   # A directive with only its entry into force: the Member States apply it through their own
   # measures.
-  @revision-4
   Rule: date-from-the-act · The date of a change comes from the dates of its act
     The date of a change comes from the dates of its act, not from the text that first has the
     change.

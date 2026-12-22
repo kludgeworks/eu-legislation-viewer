@@ -47,10 +47,7 @@ public final class TheHistoryOfAnAct {
    * @param language the language of the text
    * @return the amending acts, in no order
    */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-amending-acts-of-an-act",
-      revision = 2)
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-amending-acts-of-an-act")
   public static List<ActIdentifier> amendingActs(
       ActIdentifier act,
       List<Version> inTheLanguage,
@@ -189,10 +186,7 @@ public final class TheHistoryOfAnAct {
    *     Act#place}). Null if that text does not have it.
    * @param inTheTextBefore the same for the text before the first text
    */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-occurrences-of-a-change",
-      revision = 2)
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-occurrences-of-a-change")
   public static List<String> occurrencesOfAChange(
       @Nullable Found inTheFirstText, @Nullable Found inTheTextBefore) {
     var found = inTheFirstText != null ? inTheFirstText : inTheTextBefore;
@@ -226,10 +220,7 @@ public final class TheHistoryOfAnAct {
    * @param included the acts that the text includes
    * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-a-provision",
-      revision = 6)
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-a-provision")
   public static ProvisionHistory historyOfAProvision(
       ActIdentifier act,
       Language language,
@@ -281,8 +272,7 @@ public final class TheHistoryOfAnAct {
    */
   @BusinessRule(
       group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-a-deleted-provision",
-      revision = 4)
+      name = "the-history-of-a-deleted-provision")
   public static ProvisionHistory historyOfADeletedProvision(
       ActIdentifier act,
       Language language,
@@ -346,10 +336,7 @@ public final class TheHistoryOfAnAct {
    * @param included the acts that the text includes
    * @param order the order of the amending acts, the oldest first ({@link #orderOfTheAmendingActs})
    */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-of-the-title",
-      revision = 2)
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-history-of-the-title")
   public static ProvisionHistory historyOfTheTitle(
       ActIdentifier act,
       Language language,
@@ -523,10 +510,7 @@ public final class TheHistoryOfAnAct {
    * @return the eIds of the occurrences that the amendment is at, or empty if it does not count. An
    *     amendment that counts and that neither text has is at no occurrence.
    */
-  @BusinessRule(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "cellars-amendments-that-count",
-      revision = 2)
+  @BusinessRule(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "cellars-amendments-that-count")
   public static Optional<List<String>> cellarsAmendmentsThatCount(
       Amendment amendment,
       boolean madeBetweenTheTexts,

@@ -278,7 +278,7 @@ public final class TheStateOnADay {
    */
   static final class NotYetInForce implements StateRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-yet-in-force", revision = 2)
+    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-yet-in-force")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
       var start =
@@ -424,7 +424,7 @@ public final class TheStateOnADay {
    */
   static final class NotKnownRule implements StateRule {
     @Override
-    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-known", revision = 2)
+    @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "not-known")
     public Optional<Period<LegalState>> of(StateFacts facts) {
       var days = facts.days();
       var inForce =
@@ -480,10 +480,7 @@ public final class TheStateOnADay {
    * @param whole the states of the amending act as a whole, as its dates tell them
    * @return how the act stands, with the days on which it stands so
    */
-  @BusinessRule(
-      group = RuleGroup.THE_STATE_ON_A_DAY,
-      name = "the-state-of-an-amending-act",
-      revision = 2)
+  @BusinessRule(group = RuleGroup.THE_STATE_ON_A_DAY, name = "the-state-of-an-amending-act")
   public static Periods<Stands> howAnAmendingActStands(
       List<Periods<LegalState>> changes, Periods<LegalState> whole) {
     var timelines = changes.isEmpty() ? List.of(whole) : changes;

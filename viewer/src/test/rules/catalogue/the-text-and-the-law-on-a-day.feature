@@ -11,7 +11,6 @@ Feature: The text and the law on a day
   The changes are those to the English text. The texts are those that the converter has a sample of:
   the viewer makes no text of a version without a sample.
 
-  @revision-2
   Rule: the-text-of-a-day-is-a-version · The text of a day is a version, unchanged
     For a day, the reader gets the newest version that starts on or before it. This also applies
     after a later act repeals the act: the reader gets its last version. Before the first version of
@@ -27,7 +26,6 @@ Feature: The text and the law on a day
       Given the act 185/2010 as Cellar has it
       Then on 1 January 2020, the reader gets the version of 1 February 2016
 
-  @revision-2
   Rule: the-version-date-of-a-change · The place date and the version date of a change
     The place date is the day that Cellar gives for the changed place. The version date is the first
     day of the first version with a text that newly tags the place with the amending act. An
@@ -118,7 +116,6 @@ Feature: The text and the law on a day
       And its divergence is not at article 26 paragraph 3a
       And its divergence is at 14 places
 
-  @revision-2
   Rule: pending-amendment · A pending amendment
     A place date before the version date makes a pending amendment. From the place date to the day
     before the version date, the text and the law are different. The same applies to a provision

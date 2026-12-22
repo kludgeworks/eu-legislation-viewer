@@ -11,7 +11,6 @@ Feature: The history of an act
 
   The first text of an amending act is the first text that includes it.
 
-  @revision-2
   Rule: the-amending-acts-of-an-act · The amending acts of an act
     They are the acts that its versions in the language integrate, and the acts that Cellar
     annotates amendments of. If no version is in the language, all its versions count. An act can
@@ -169,7 +168,6 @@ Feature: The history of an act
       Given the act 2018/1862 as Cellar has it
       Then 2021/1133 has no first text
 
-  @revision-2
   Rule: the-occurrences-of-a-change · The occurrences of a change
     The occurrences of a change are those of the first text of its amending act, if that text has
     the place itself. If that text and the text before it do not have the place itself, they are the
@@ -207,7 +205,6 @@ Feature: The history of an act
 
   # Reason: an act that replaced or inserted an occurrence whole gave the wording of all that is in
   # that occurrence.
-  @revision-6
   Rule: the-history-of-a-provision · The acts that changed one provision
     A change at the occurrence of the provision is a change of the provision. So is a change at a
     part of it that the text does not number, and a change at an occurrence that holds the
@@ -282,7 +279,6 @@ Feature: The history of an act
       Then the text of 1 August 2022 keeps article 48 paragraph 9, deleted by 2022/1190
       And in the text of 1 August 2022, 2022/1190 did not change article 48
 
-  @revision-4
   Rule: the-history-of-a-deleted-provision · The history of a deleted provision that the text keeps
     A deleted provision that the text keeps has a history of its own: each change that has the
     deleted provision as its place. If the text has no live provision with its number, each change
@@ -333,7 +329,6 @@ Feature: The history of an act
       And Cellar names no change of 810/2009 there
       And the deletion applies from 5 April 2010, the day of the change of 810/2009 at article 4.1
 
-  @revision-2
   Rule: the-history-of-the-title · The history of the title of an act
     The title of the act has a history. It is each change that Cellar annotates at the title
     of the act, and each act that the text tags in the title. The history names only acts that
@@ -406,7 +401,6 @@ Feature: The history of an act
       Given the act Directive 2013/36 as Cellar has it
       Then Directive 2015/2366 changes the act on 12 January 2016
 
-  @revision-2
   Rule: cellars-amendments-that-count · Which of Cellar's amendments count
     A sidenote reads only some of Cellar's amendments. An amendment counts if the two conditions are
     correct:

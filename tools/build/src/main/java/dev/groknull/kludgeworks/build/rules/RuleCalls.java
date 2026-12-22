@@ -307,19 +307,16 @@ public final class RuleCalls {
         java.lang.classfile.Annotation annotation, String type, String member) {
       var group = "";
       var name = "";
-      var revision = 1;
       for (var element : annotation.elements()) {
         switch (element.value()) {
           case AnnotationValue.OfEnum value when element.name().equalsString("group") ->
               group = value.constantName().stringValue();
           case AnnotationValue.OfString value when element.name().equalsString("name") ->
               name = value.stringValue();
-          case AnnotationValue.OfInt value when element.name().equalsString("revision") ->
-              revision = value.intValue();
           default -> {}
         }
       }
-      return new RulesApplied.Applied(group, name, revision, type.replace('/', '.'), member);
+      return new RulesApplied.Applied(group, name, type.replace('/', '.'), member);
     }
 
     /** Returns the methods of the scan that a call can run. */

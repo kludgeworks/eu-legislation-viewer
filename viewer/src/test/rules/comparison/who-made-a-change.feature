@@ -26,7 +26,6 @@ Feature: Who made a change, and from when
         | 21 May 2025   | amended      | 2025/920  |
       But the sidenote does not name 2019/413
 
-  @revision-3
   Rule: tags-of-a-cell-and-a-row · The tags of a cell and of a row of a table
     A cell or a row of a table that is different has tags. The own tags of a cell are the tags in
     the cell. The own tags of a row are the tags on the row. A row without tags on it, that has one
@@ -82,7 +81,6 @@ Feature: Who made a change, and from when
 
   # Reason: the earlier text tags a deleted row or cell with the acts that made it, not with the act
   # that deleted it.
-  @revision-4
   Rule: who-deleted-an-occurrence · Who deleted an occurrence
     The later text does not have a deleted occurrence, so the occurrence has no tags of its own that
     tell which act deleted it. Other tags can tell it:
@@ -128,7 +126,6 @@ Feature: Who made a change, and from when
         | text of      | modification | acts     |
         | 5 March 2014 | deleted      | 136/2014 |
 
-  @revision-3
   Rule: tags-else-cellar · The tags, else Cellar, name the acts
     For each text, the tags tell which acts the sidenote names. Cellar names the acts of a text only
     if no tag names an act of that text.
@@ -174,7 +171,6 @@ Feature: Who made a change, and from when
       And the line of row 1 names no act
       And the acts of which one made the change of row 1 are 566/2011
 
-  @revision-2
   Rule: acts-changed-together · Acts that changed an occurrence together
     Acts with tags that say that they replaced the same occurrence changed it together. They are one
     step, in the first text that includes all of them.
@@ -223,7 +219,6 @@ Feature: Who made a change, and from when
       When the reader asks which acts made the differences that the data names no act for
       Then the sidenote names no act for each of them
 
-  @revision-3
   Rule: first-text-with-the-change · The first text that has a change of no named act
     The sidenote can name no act for a difference (no-act-named). It then names the first text
     that has the change, and the acts that this text consolidates. To find this text:
@@ -259,7 +254,6 @@ Feature: Who made a change, and from when
       Then it first appears in the text of 4 June 2012, which consolidates 459/2012
 
   # Reason: the occurrences in a changed occurrence are differences of their own.
-  @revision-4
   Rule: amendments-around-and-in-an-occurrence · Amendments of the occurrences around an occurrence and in it
     The amendments of an occurrence in Cellar include those of an occurrence around it. If the
     comparison shows the whole occurrence as inserted or deleted, they also include those of the
@@ -312,7 +306,6 @@ Feature: Who made a change, and from when
         | text of         | modification | acts     |
         | 1 February 2019 | replaced     | 2019/103 |
 
-  @revision-2
   Rule: the-line-of-an-occurrence · The acts on the line of an occurrence
     The line of an occurrence names only the acts that changed its own words. An act that changed
     only a cell or a row of its tables is on the line of that cell or row. An act that changed the
@@ -362,7 +355,6 @@ Feature: Who made a change, and from when
         | An amending act made it                      | 2019/103                                                | is not |
         | No known act made it                         | no known act                                            | is not |
 
-  @revision-2
   Rule: one-step-for-each-text · One step for each text
     The acts are in steps, one step for each text that first includes them, oldest first.
     The same applies to a cell and a row of a table.
@@ -407,7 +399,6 @@ Feature: Who made a change, and from when
         | 15 March 2021    | replaced     | 2019/413 |
         | 31 December 2021 | replaced     | 2019/103 |
 
-  @revision-2
   Rule: modification-of-each-step · The modification of each step
     A sidenote names each act with what the act did to the occurrence in its step: its
     modification. The first item that applies to the step gives its modification:
@@ -473,7 +464,6 @@ Feature: Who made a change, and from when
         | 19 June 2011  | replaced     | 566/2011 |
         | 2 August 2012 | deleted      | 630/2012 |
 
-  @revision-3
   Rule: modification-without-an-act · The modification if the data names no act
     If the data names no act for a difference, the modification tells what happened to the
     occurrence:
@@ -544,7 +534,6 @@ Feature: Who made a change, and from when
         | 11 January 2026 | inserted     | Directive 2024/1619 |
       And the sidenote names Directive 2024/1619 for its part that applies from 11 January 2026
 
-  @revision-2
   Rule: modification-from-cellar · The modification that Cellar gives
     If the text has no tag for an act, Cellar gives the act's amendment of the occurrence a role.
     The role tells what the act did:
@@ -571,7 +560,6 @@ Feature: Who made a change, and from when
 
   # Reason: a consolidated text can still print an occurrence that an act deleted. For example, the
   # texts of 2015/1998 from 2020 to 2021 print points 6.5.5 and 6.5.6, which 2017/815 deleted.
-  @revision-3
   Rule: act-changes-only-what-the-law-has · An act changes only what the law has
     An act can change an occurrence only while the law has the occurrence: until the act that
     deleted it, as Cellar records it. An act that changes the occurrence around a deleted occurrence
@@ -615,7 +603,6 @@ Feature: Who made a change, and from when
       And the later text keeps article 3, deleted by 2020/1087
       But the sidenote does not name 2020/1087
 
-  @revision-2
   Rule: the-same-cell-in-each-text · The same cell in each text
     A difference between two texts with a text between them can show a cell that changed in more
     than one step. To find the steps of a cell, the viewer finds the same cell in each pair of texts

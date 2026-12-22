@@ -106,8 +106,7 @@ public final class TheTextAndTheLawOnADay {
    */
   @BusinessRule(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "the-text-of-a-day-is-a-version",
-      revision = 2)
+      name = "the-text-of-a-day-is-a-version")
   public static List<Version> theTextOfADayIsAVersion(
       NavigableMap<LocalDate, List<Version>> byDate, LocalDate day) {
     var entry = byDate.floorEntry(day);
@@ -136,8 +135,7 @@ public final class TheTextAndTheLawOnADay {
    */
   @BusinessRule(
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-      name = "the-version-date-of-a-change",
-      revision = 2)
+      name = "the-version-date-of-a-change")
   static Optional<VersionDate> versionDateOfAChange(
       ActIdentifier amending,
       Amendment place,
@@ -285,10 +283,7 @@ public final class TheTextAndTheLawOnADay {
    */
   static final class PendingAmendment implements PlaceDivergenceRule {
     @Override
-    @BusinessRule(
-        group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
-        name = "pending-amendment",
-        revision = 2)
+    @BusinessRule(group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY, name = "pending-amendment")
     public Optional<Differs> at(@Nullable ActDate placeDate, @Nullable Version versionDate) {
       if (placeDate == null) {
         return Optional.empty();

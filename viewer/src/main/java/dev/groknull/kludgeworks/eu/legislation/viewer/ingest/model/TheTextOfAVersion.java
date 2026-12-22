@@ -31,8 +31,7 @@ public final class TheTextOfAVersion {
    */
   @BusinessRule(
       group = RuleGroup.THE_TEXT_OF_A_VERSION,
-      name = "the-formex-of-a-different-document",
-      revision = 3)
+      name = "the-formex-of-a-different-document")
   public static boolean theFormexOfADifferentDocument(
       String filedUnder, boolean consolidated, @Nullable LocalDate starts) {
     if (filedUnder.startsWith("0") != consolidated) {

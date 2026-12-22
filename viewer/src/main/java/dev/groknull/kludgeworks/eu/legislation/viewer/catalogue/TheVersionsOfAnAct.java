@@ -45,10 +45,7 @@ public final class TheVersionsOfAnAct {
    * @param texts the Formex of the act as published, by language
    * @return the original text as a version, or empty if the act has none
    */
-  @BusinessRule(
-      group = RuleGroup.THE_VERSIONS_OF_AN_ACT,
-      name = "the-original-text-of-an-act",
-      revision = 3)
+  @BusinessRule(group = RuleGroup.THE_VERSIONS_OF_AN_ACT, name = "the-original-text-of-an-act")
   public static Optional<Version> theOriginalTextOfAnAct(
       ActIdentifier id,
       LocalDate entryIntoForce,

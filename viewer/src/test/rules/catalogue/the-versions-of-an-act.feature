@@ -4,7 +4,6 @@ Feature: The versions of an act
   and its consolidations, in date order. Each version starts on its date and applies until the next
   version starts. The feature "The text of a version" tells which text a version has.
 
-  @revision-3
   Rule: the-original-text-of-an-act · The original text of an act
     The original text starts on the entry into force of the act.
 

@@ -332,7 +332,7 @@ final class CellarDates {
    * @param type Cellar's code for the type
    * @param text Cellar's comment on the date, with the codes as text
    */
-  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date", revision = 2)
+  @BusinessRule(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date")
   static Optional<DateType> typeOfADate(String type, String text) {
     var split = type.split("/", 2);
     var kind =

@@ -5,7 +5,6 @@ Feature: How the occurrences of two texts pair
   pairs with none as inserted. It shows an occurrence of the earlier text that pairs with none as
   deleted.
 
-  @revision-3
   Rule: siblings-pair-by-place · Occurrences pair by their place in the occurrence around them
     Two occurrences pair with their siblings: the occurrences in two occurrences that pair. With its
     siblings, an occurrence pairs by its place in the occurrence around it, if these conditions are
@@ -65,7 +64,6 @@ Feature: How the occurrences of two texts pair
       And point 14 of the later text pairs with point 13 of the earlier text
       And point 15 of the later text pairs with point 14 of the earlier text
 
-  @revision-5
   Rule: moved-occurrence · An occurrence that moved
     An occurrence can move into the occurrence before it or out of it. It pairs by number.
     Those without numbers pair there if their words are alike.

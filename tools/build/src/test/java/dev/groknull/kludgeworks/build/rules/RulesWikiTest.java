@@ -157,7 +157,6 @@ class RulesWikiTest {
         new RulesApplied.Applied(
             "WHO_MADE_A_CHANGE",
             "amendments-around-and-in-an-occurrence",
-            1,
             "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
             "amendmentsOf");
 
@@ -199,7 +198,6 @@ class RulesWikiTest {
             new RulesApplied.Applied(
                 "WHO_MADE_A_CHANGE",
                 "amendments-around-and-in-an-occurrence",
-                1,
                 "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
                 "amendmentsOf")));
 
@@ -213,6 +211,30 @@ class RulesWikiTest {
             RulesApplied.byRule(RulesApplied.read(folder.resolve(RulesApplied.FILE))));
 
     assertThat(page.markdown()).contains("_Applied by_ [`Attribution.amendmentsOf`]");
+  }
+
+  @Test
+  void readsTheMarksOfAnEarlierReleaseThatHaveARevision() throws Exception {
+    var file = Files.createTempFile("rules-applied", ".json");
+    Files.writeString(
+        file,
+        """
+        [ {
+          "group" : "WHO_MADE_A_CHANGE",
+          "name" : "amendments-around-and-in-an-occurrence",
+          "revision" : 2,
+          "type" : "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
+          "member" : "amendmentsOf"
+        } ]
+        """);
+
+    assertThat(RulesApplied.read(file))
+        .containsExactly(
+            new RulesApplied.Applied(
+                "WHO_MADE_A_CHANGE",
+                "amendments-around-and-in-an-occurrence",
+                "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
+                "amendmentsOf"));
   }
 
   @Test

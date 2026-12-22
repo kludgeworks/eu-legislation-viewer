@@ -221,10 +221,7 @@ final class HowTwoTextsPair {
    */
   static final class SiblingsPairByPlace implements SiblingRule {
     @Override
-    @BusinessRule(
-        group = RuleGroup.HOW_TWO_TEXTS_PAIR,
-        name = "siblings-pair-by-place",
-        revision = 3)
+    @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "siblings-pair-by-place")
     public List<Pair> pair(Siblings siblings, List<Pair> sofar) {
       var taken = new HashSet<String>();
       for (var pair : sofar) {
@@ -340,7 +337,7 @@ final class HowTwoTextsPair {
    *
    * @param moved the occurrences that can be one occurrence, moved
    */
-  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence", revision = 5)
+  @BusinessRule(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence")
   static List<Pair> movedOccurrence(Moved moved) {
     return switch (moved) {
       case Moved.IntoOrOutOf(var earlier, var later) -> {

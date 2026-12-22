@@ -142,8 +142,7 @@ final class WhatCountsAsADifference {
    */
   @BusinessRule(
       group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-      name = "one-difference-for-each-occurrence",
-      revision = 4)
+      name = "one-difference-for-each-occurrence")
   static Optional<Kind> oneDifferenceForEachOccurrence(
       boolean inTheEarlierText,
       boolean inTheLaterText,

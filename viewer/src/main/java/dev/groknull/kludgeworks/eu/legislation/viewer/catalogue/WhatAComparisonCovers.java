@@ -37,8 +37,7 @@ public final class WhatAComparisonCovers {
    */
   @BusinessRule(
       group = RuleGroup.WHAT_A_COMPARISON_COVERS,
-      name = "a-comparison-is-of-two-versions",
-      revision = 2)
+      name = "a-comparison-is-of-two-versions")
   public static Optional<TwoVersions> aComparisonIsOfTwoVersions(
       LocalDate from, LocalDate to, @Nullable Version startsOnFrom, @Nullable Version startsOnTo) {
     return from.isAfter(to) || startsOnFrom == null || startsOnTo == null
@@ -79,10 +78,7 @@ public final class WhatAComparisonCovers {
    * @return the acts that the text of each version tags first, by version. Cellar lists none of
    *     them for that version.
    */
-  @BusinessRule(
-      group = RuleGroup.WHAT_A_COMPARISON_COVERS,
-      name = "the-acts-a-version-includes",
-      revision = 2)
+  @BusinessRule(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-a-version-includes")
   public static Map<Version, List<ActIdentifier>> theActsAVersionIncludes(
       List<Version> versions, Map<Version, TextTags> texts) {
     var included = new HashSet<ActIdentifier>();
@@ -115,10 +111,7 @@ public final class WhatAComparisonCovers {
    * @param from the earlier version
    * @param to the later version
    */
-  @BusinessRule(
-      group = RuleGroup.WHAT_A_COMPARISON_COVERS,
-      name = "the-acts-between-two-versions",
-      revision = 2)
+  @BusinessRule(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-between-two-versions")
   public static SequencedSet<ActIdentifier> theActsBetweenTwoVersions(
       List<Version> versions, Inclusions included, Version from, Version to) {
     var between = new LinkedHashSet<ActIdentifier>();

@@ -28,7 +28,7 @@ class RuleCallsTest {
                 + " CallFixtures.Direct.reached");
     assertThat(scan.direct()).isEqualTo(1);
     assertThat(scan.indirect()).isZero();
-    assertThat(scan.calls().getFirst().reached().revision()).isEqualTo(2);
+    assertThat(scan.calls().getFirst().reached().rule()).isEqualTo("H/reached");
   }
 
   @Test

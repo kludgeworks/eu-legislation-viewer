@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.build.rules;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.cucumber.gherkin.GherkinParser;
@@ -18,7 +19,7 @@ class RulesAppliedTest {
   private static final String WHO = "WHO_MADE_A_CHANGE";
 
   @Test
-  void findsARuleWithoutAMethodAMarkWithoutARuleAndAnOldRevision() {
+  void findsARuleWithoutAMethodAndAMarkWithoutARule() {
     var documents =
         documents(
             """
@@ -31,7 +32,6 @@ class RulesAppliedTest {
                 Example: Two
                   Then it is told
 
-              @revision-2
               Rule: tags-else-cellar · The tags, else Cellar, name the acts
                 Example: Three
                   Then it is told
@@ -45,9 +45,9 @@ class RulesAppliedTest {
         new RulesApplied.Scan(
             List.of(
                 new RulesApplied.Applied(
-                    WHO, "amendments-around-and-in-an-occurrence", 1, ATTRIBUTION, "amendmentsOf"),
-                new RulesApplied.Applied(WHO, "tags-else-cellar", 1, ATTRIBUTION, "of"),
-                new RulesApplied.Applied(WHO, "no-such-rule", 1, ATTRIBUTION + "$Step", "of")),
+                    WHO, "amendments-around-and-in-an-occurrence", ATTRIBUTION, "amendmentsOf"),
+                new RulesApplied.Applied(WHO, "tags-else-cellar", ATTRIBUTION, "of"),
+                new RulesApplied.Applied(WHO, "no-such-rule", ATTRIBUTION + "$Step", "of")),
             List.of());
 
     assertThat(RulesApplied.check(documents, scan))
@@ -55,8 +55,6 @@ class RulesAppliedTest {
             "a-corrigendum-corrects (Who made a change) has no method that applies it: put"
                 + " @BusinessRule(group = RuleGroup.WHO_MADE_A_CHANGE, name ="
                 + " \"a-corrigendum-corrects\") on the method that does",
-            "tags-else-cellar is revision 2, but Attribution.of applies revision 1: the rule"
-                + " changed meaning: check Attribution.of against it and set revision = 2",
             "@BusinessRule names WHO_MADE_A_CHANGE/no-such-rule on Attribution.Step.of, but no"
                 + " feature has that rule");
   }
@@ -74,9 +72,8 @@ class RulesAppliedTest {
     var scan =
         new RulesApplied.Scan(
             List.of(
-                new RulesApplied.Applied(WHO, "tags-else-cellar", 1, ATTRIBUTION, "of"),
-                new RulesApplied.Applied(
-                    WHO, "tags-else-cellar", 1, ATTRIBUTION + "$Step", "named")),
+                new RulesApplied.Applied(WHO, "tags-else-cellar", ATTRIBUTION, "of"),
+                new RulesApplied.Applied(WHO, "tags-else-cellar", ATTRIBUTION + "$Step", "named")),
             List.of());
 
     assertThat(RulesApplied.check(documents, scan))
@@ -91,12 +88,13 @@ class RulesAppliedTest {
     var applied =
         List.of(
             new RulesApplied.Applied(
-                WHO, "amendments-around-and-in-an-occurrence", 1, ATTRIBUTION, "amendmentsOf"),
+                WHO, "amendments-around-and-in-an-occurrence", ATTRIBUTION, "amendmentsOf"),
             new RulesApplied.Applied(
-                "THE_CHANGES_OF_ONE_ACT", "one-act-is-one-step", 3, ATTRIBUTION + "$Step", "of"));
+                "THE_CHANGES_OF_ONE_ACT", "one-act-is-one-step", ATTRIBUTION + "$Step", "of"));
 
     RulesApplied.write(file, applied);
 
+    assertThat(file).content(UTF_8).doesNotContain("revision");
     assertThat(RulesApplied.read(file)).containsExactlyElementsOf(applied);
     assertThat(applied.get(1).method()).isEqualTo("Attribution.Step.of");
     assertThat(applied.get(1).rule()).isEqualTo("THE_CHANGES_OF_ONE_ACT/one-act-is-one-step");

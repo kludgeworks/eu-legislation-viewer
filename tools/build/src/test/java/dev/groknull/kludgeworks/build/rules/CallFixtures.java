@@ -29,11 +29,9 @@ final class CallFixtures {
     Group group();
 
     String name();
-
-    int revision() default 1;
   }
 
-  /** A rule method calls a rule method of a later revision. */
+  /** A rule method calls a rule method of another group. */
   static final class Direct {
     private Direct() {}
 
@@ -42,7 +40,7 @@ final class CallFixtures {
       return reached(x) + 1;
     }
 
-    @Mark(group = Group.H, name = "reached", revision = 2)
+    @Mark(group = Group.H, name = "reached")
     static int reached(int x) {
       return x * 2;
     }

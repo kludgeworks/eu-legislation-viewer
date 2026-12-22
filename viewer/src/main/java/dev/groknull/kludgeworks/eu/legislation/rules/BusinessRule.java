@@ -31,8 +31,8 @@ import java.lang.annotation.Target;
  * its support in the IDE, reads the file and shows the methods that have the mark.
  *
  * <p>The rules check fails if a rule of a feature has no such method, if this mark names a rule
- * that no feature has, if the revisions are not the same, or if a rule method reaches another rule
- * method. The wiki shows the methods beside each rule.
+ * that no feature has, or if a rule method reaches another rule method. The wiki shows the methods
+ * beside each rule.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
@@ -43,12 +43,4 @@ public @interface BusinessRule {
 
   /** The name of the rule in its feature, in kebab case. For example, {@code tags-else-cellar}. */
   String name();
-
-  /**
-   * The revision of the rule that the method applies. The feature gives a rule's revision with the
-   * tag {@code @revision-n} on the rule, and a rule without the tag is revision 1. When a rule
-   * changes its meaning, its revision goes up, and each method that applies it is checked against
-   * the new rule before its mark gets the new revision.
-   */
-  int revision() default 1;
 }

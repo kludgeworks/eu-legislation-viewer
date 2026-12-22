@@ -87,10 +87,7 @@ public final class Places {
    *     asked only for an eId of {@code deletedByItsAct}.
    * @return the occurrences that the place is, or empty if it finds none
    */
-  @BusinessRule(
-      group = RuleGroup.PLACES,
-      name = "a-place-is-the-occurrences-it-names",
-      revision = 5)
+  @BusinessRule(group = RuleGroup.PLACES, name = "a-place-is-the-occurrences-it-names")
   public static Optional<Found> aPlaceIsTheOccurrencesItNames(
       Location location,
       Amendment.Role role,
