@@ -39,6 +39,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibl
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -93,6 +94,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ApiComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
   private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
@@ -213,7 +215,7 @@ class ApiComparisonControllerIT {
                           difference,
                           List.of(),
                           List.of(),
-                          VERSIONS,
+                          WHO,
                           DATES))));
         });
   }
@@ -498,7 +500,7 @@ class ApiComparisonControllerIT {
                                   each,
                                   List.of(),
                                   List.of(),
-                                  VERSIONS,
+                                  WHO,
                                   DATES))
                           .toList()));
             })
@@ -625,7 +627,7 @@ class ApiComparisonControllerIT {
                               tableDiff,
                               List.of(),
                               List.of(),
-                              VERSIONS,
+                              WHO,
                               DATES))));
             })
         .when(attributions)

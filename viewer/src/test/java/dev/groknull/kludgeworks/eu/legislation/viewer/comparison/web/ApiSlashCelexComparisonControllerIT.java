@@ -29,6 +29,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
@@ -73,6 +74,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ApiSlashCelexComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
   private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
@@ -202,7 +204,7 @@ class ApiSlashCelexComparisonControllerIT {
                           difference,
                           List.of(),
                           List.of(),
-                          VERSIONS,
+                          WHO,
                           DATES))));
         });
   }

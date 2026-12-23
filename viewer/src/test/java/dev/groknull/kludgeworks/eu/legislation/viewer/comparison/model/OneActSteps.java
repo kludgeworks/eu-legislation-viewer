@@ -21,6 +21,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -46,6 +47,7 @@ public class OneActSteps {
   private final Comparing comparing;
   private final TheVersions versions;
   private final Citations citations;
+  private final WhoMadeIt who;
 
   private @Nullable Act history;
   private boolean samples;
@@ -108,10 +110,12 @@ public class OneActSteps {
   private List<Attributed> unnamed = List.of();
   private List<Difference> changes = List.of();
 
-  public OneActSteps(Comparing comparing, TheVersions versions, Citations citations) {
+  public OneActSteps(
+      Comparing comparing, TheVersions versions, Citations citations, WhoMadeIt who) {
     this.comparing = comparing;
     this.versions = versions;
     this.citations = citations;
+    this.who = who;
   }
 
   @When("the reader asks which acts made the differences that the data names no act for")
@@ -229,10 +233,10 @@ public class OneActSteps {
                         to,
                         difference.kind(),
                         difference.tags().later(),
-                        Attribution.amendmentsOf(
+                        who.amendmentsOf(
                             amended, difference, Comparing.tags(later), included, from, to),
                         Attribution.removalsOf(amended, difference),
-                        versions)),
+                        who)),
                 List.of()))
         .toList();
   }

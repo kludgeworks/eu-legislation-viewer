@@ -25,6 +25,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -216,7 +217,7 @@ final class FragmentFixtures {
                     difference,
                     List.of(),
                     List.of(),
-                    RuleBooks.catalogue(TheVersions.class),
+                    RuleBooks.comparison(WhoMadeIt.class),
                     RuleBooks.catalogue(DatesOfAnAct.class)))));
   }
 

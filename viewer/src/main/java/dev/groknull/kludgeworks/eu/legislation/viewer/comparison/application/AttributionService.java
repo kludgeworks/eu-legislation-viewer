@@ -10,7 +10,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -19,6 +18,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
@@ -43,7 +43,7 @@ class AttributionService implements Attributions {
   private final Texts texts;
   private final Laws laws;
   private final TheHistory history;
-  private final TheVersions theVersions;
+  private final WhoMadeIt who;
   private final DatesOfAnAct dates;
   private final TheLawOfAnAct law;
 
@@ -53,7 +53,7 @@ class AttributionService implements Attributions {
       Texts texts,
       Laws laws,
       TheHistory history,
-      TheVersions theVersions,
+      WhoMadeIt who,
       DatesOfAnAct dates,
       TheLawOfAnAct law) {
     this.comparisons = comparisons;
@@ -61,7 +61,7 @@ class AttributionService implements Attributions {
     this.texts = texts;
     this.laws = laws;
     this.history = history;
-    this.theVersions = theVersions;
+    this.who = who;
     this.dates = dates;
     this.law = law;
   }
@@ -101,10 +101,10 @@ class AttributionService implements Attributions {
               from,
               to,
               difference,
-              Attribution.amendmentsOf(amended, difference, laterTags, included, from, to),
+              who.amendmentsOf(amended, difference, laterTags, included, from, to),
               Attribution.removalsOf(amended, difference),
               tableSteps,
-              theVersions,
+              who,
               dates));
     }
     var unattributed =

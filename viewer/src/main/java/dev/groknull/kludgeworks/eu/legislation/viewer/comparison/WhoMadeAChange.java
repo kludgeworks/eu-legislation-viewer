@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
@@ -23,19 +24,19 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "Who made a change": one function for each of its rules. A rule reads facts and gives
- * one new fact: the tags of an occurrence, Cellar's amendments of it, the acts that each text
- * includes, or a fact that an earlier rule gave. It does not call another rule.
+ * The feature "Who made a change": one function or one class for each of its rules. A rule reads
+ * facts and gives one new fact: the tags of an occurrence, Cellar's amendments of it, the acts that
+ * each text includes, or a fact that an earlier rule gave. It does not call another rule.
  *
  * <ul>
- *   <li>{@link Attribution#of} applies the rules that tell who made a difference.
+ *   <li>{@link WhoMadeIt} and {@link Attribution#of} apply the rules that tell who made a
+ *       difference.
  *   <li>The differ applies the rules of the tags when it reads the two texts.
  * </ul>
  */
@@ -47,15 +48,24 @@ public final class WhoMadeAChange {
    * A sidenote can name only the acts between the two texts: the acts that the texts after the
    * earlier text include, to the later text. A tag or an amendment can name an act that the earlier
    * text includes. The sidenote names that act only for a part of it that starts to apply between
-   * the two texts ({@link #actNamedForAPart}).
-   *
-   * @param betweenTheTexts whether the act is between the two texts
-   * @param namedForAPart whether the act is named for a part that applies between the two texts
-   * @return whether a sidenote can name the act
+   * the two texts ({@link ActNamedForAPart}). The answer is whether a sidenote can name the act.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "only-acts-between-the-texts")
-  public static boolean onlyActsBetweenTheTexts(boolean betweenTheTexts, boolean namedForAPart) {
-    return betweenTheTexts || namedForAPart;
+  static final class OnlyActsBetweenTheTexts
+      implements Rule<OnlyActsBetweenTheTexts.Facts, Boolean> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param betweenTheTexts whether the act is between the two texts
+     * @param namedForAPart whether the act is named for a part that applies between the two texts
+     */
+    record Facts(boolean betweenTheTexts, boolean namedForAPart) {}
+
+    @Override
+    public Boolean answer(OnlyActsBetweenTheTexts.Facts facts) {
+      return facts.betweenTheTexts() || facts.namedForAPart();
+    }
   }
 
   /**
@@ -101,33 +111,6 @@ public final class WhoMadeAChange {
   }
 
   /**
-   * For each text, the tags decide which acts the sidenote names. Cellar names the acts of a text
-   * only if no tag names an act of that text.
-   *
-   * @param byTags the acts that the tags name, each with its modification, in order
-   * @param byCellar the acts that Cellar's amendments name, each with its modification, in order
-   * @param textOf the first text that has each act, for each act that a text between the two texts
-   *     has
-   * @return the acts that the sidenote names: those of the tags, then those that only Cellar names
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar")
-  public static Map<ActIdentifier, Modification> tagsElseCellar(
-      Map<ActIdentifier, Modification> byTags,
-      Map<ActIdentifier, Modification> byCellar,
-      Map<ActIdentifier, Version> textOf) {
-    var tagged = new LinkedHashSet<Version>();
-    byTags.keySet().stream().map(textOf::get).filter(Objects::nonNull).forEach(tagged::add);
-    var named = new LinkedHashMap<>(byTags);
-    byCellar.forEach((act, modification) -> {
-      var text = textOf.get(act);
-      if (!named.containsKey(act) && (text == null || !tagged.contains(text))) {
-        named.put(act, modification);
-      }
-    });
-    return named;
-  }
-
-  /**
    * Acts whose tags say that they replaced the same occurrence changed it together. The occurrence
    * can be the occurrence itself or an occurrence around it. If one act replaced the occurrence
    * after the other, only its own tag would be there.
@@ -152,41 +135,12 @@ public final class WhoMadeAChange {
   }
 
   /**
-   * If no tag and no amendment in Cellar names an act for a difference, the sidenote does not guess
-   * the act. It names the acts of which one made the change if two or more acts that are not
-   * corrigenda are between the two texts, and one text is the first text that includes each of
-   * them.
-   *
-   * @param between the acts between the two texts, in the order of the texts
-   * @param included the acts that each text includes
-   * @param from the version of the earlier text
-   * @param to the version of the later text
-   * @return the acts of which one made the change, in the order of the text that first includes
-   *     them. Empty if the conditions are not true: the sidenote then names no act, and names the
-   *     first text that has the change ({@link #firstTextWithTheChange}).
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "no-act-named")
-  public static List<ActIdentifier> noActNamed(
-      List<ActIdentifier> between, Inclusions included, Version from, Version to) {
-    var candidates = between.stream().filter(each -> !each.corrigendum()).toList();
-    var texts =
-        candidates.stream()
-            .map(each -> Applicability.firstIncluding(included, from, to, each))
-            .flatMap(Optional::stream)
-            .distinct()
-            .toList();
-    if (candidates.size() < 2 || texts.size() != 1) {
-      return List.of();
-    }
-    return included.of(texts.getFirst()).stream().filter(candidates::contains).toList();
-  }
-
-  /**
-   * If the sidenote names no act for a difference ({@link #noActNamed}), it names the first text
-   * that has the change. That text is the later text of the first pair of neighbouring texts, after
-   * the earlier text and up to the later text, whose comparison has a difference with the same
-   * identity: a deletion of the occurrence, or another change of the occurrence of the later text
-   * ({@link DifferenceId}). A pair whose texts are not both built is passed over.
+   * If the sidenote names no act for a difference ({@link WhoMadeADifference.NoActNamed}), it names
+   * the first text that has the change. That text is the later text of the first pair of
+   * neighbouring texts, after the earlier text and up to the later text, whose comparison has a
+   * difference with the same identity: a deletion of the occurrence, or another change of the
+   * occurrence of the later text ({@link DifferenceId}). A pair whose texts are not both built is
+   * passed over.
    *
    * @param timeline the versions of the act in the language
    * @param from the version of the earlier text
@@ -232,14 +186,25 @@ public final class WhoMadeAChange {
    * The amendments of an occurrence in Cellar include those of an occurrence around it. If the
    * comparison shows the whole occurrence as inserted or deleted, they also include those of the
    * occurrences in it. A point numbered under a point, which the text keeps beside it, counts as in
-   * it ({@link Amended#of}).
-   *
-   * @param amended Cellar's amendments that count, by occurrence
-   * @param difference the difference of the occurrence
+   * it ({@link Amended#of}). The answer is the amendments that can name an act for the occurrence.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "amendments-around-and-in-an-occurrence")
-  public static List<Amendment> amendmentsAroundAndInside(Amended amended, Difference difference) {
-    return amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
+  static final class AmendmentsAroundAndInAnOccurrence
+      implements Rule<AmendmentsAroundAndInAnOccurrence.Facts, List<Amendment>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param amended Cellar's amendments that count, by occurrence
+     * @param difference the difference of the occurrence
+     */
+    record Facts(Amended amended, Difference difference) {}
+
+    @Override
+    public List<Amendment> answer(AmendmentsAroundAndInAnOccurrence.Facts facts) {
+      var difference = facts.difference();
+      return facts.amended().of(difference.eId(), difference.kind() != Kind.CHANGED);
+    }
   }
 
   /**
@@ -380,18 +345,33 @@ public final class WhoMadeAChange {
    *
    * <p>A tag can also be new only because the earlier text has no tags. The date tells these apart.
    *
-   * @param datesBetweenTheTexts the days of the dates of the act after the earlier day, up to and
-   *     on the later day
-   * @param textsBetween the versions after the earlier text, up to the later text, in order
-   * @return the text that takes the part in: the first text from the first of those days. Empty if
-   *     the act has no such date.
+   * <p>The answer is the text that takes the part in: the first text from the first of those days.
+   * It is empty if the act has no such date.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-named-for-a-part")
-  public static Optional<Version> actNamedForAPart(
-      Set<LocalDate> datesBetweenTheTexts, List<Version> textsBetween) {
-    return datesBetweenTheTexts.stream()
-        .min(Comparator.naturalOrder())
-        .flatMap(day -> textsBetween.stream().filter(v -> !v.date().isBefore(day)).findFirst());
+  static final class ActNamedForAPart implements Rule<ActNamedForAPart.Facts, Optional<Version>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param datesBetweenTheTexts the days of the dates of the act after the earlier day, up to and
+     *     on the later day
+     * @param textsBetween the versions after the earlier text, up to the later text, in order
+     */
+    record Facts(Set<LocalDate> datesBetweenTheTexts, List<Version> textsBetween) {
+      Facts {
+        datesBetweenTheTexts = Set.copyOf(datesBetweenTheTexts);
+        textsBetween = List.copyOf(textsBetween);
+      }
+    }
+
+    @Override
+    public Optional<Version> answer(ActNamedForAPart.Facts facts) {
+      return facts.datesBetweenTheTexts().stream()
+          .min(Comparator.naturalOrder())
+          .flatMap(day ->
+              facts.textsBetween().stream().filter(v -> !v.date().isBefore(day)).findFirst());
+    }
   }
 
   /**
@@ -401,25 +381,27 @@ public final class WhoMadeAChange {
    *
    * <p>A role that changes when the words apply, not the words (an extension, a suspension, a
    * deferral), or that Cellar does not type, gives no modification of the words. Such an amendment
-   * never reaches a sidenote: only the amendments that change the words count.
-   *
-   * @param role the role of the amendment
-   * @throws IllegalArgumentException for a role that does not change the words
+   * never reaches a sidenote: only the amendments that change the words count. The facts are the
+   * role of the amendment. For a role that does not change the words, the rule throws {@link
+   * IllegalArgumentException}.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-from-cellar")
-  public static Modification modificationFromCellar(Amendment.Role role) {
-    return switch (role) {
-      case REPLACEMENT -> Modification.REPLACED;
-      case DELETION, REPEAL -> Modification.DELETED;
-      case AMENDMENT -> Modification.AMENDED;
-      case ADDITION -> Modification.INSERTED;
-      case EXTENSION, SUSPENSION, DEFERRAL, OTHER ->
-          throw new IllegalArgumentException(
-              "A "
-                  + role
-                  + " does not change the words, so it has no modification: only an amendment that"
-                  + " changes the words reaches a sidenote");
-    };
+  static final class ModificationFromCellar implements Rule<Amendment.Role, Modification> {
+    @Override
+    public Modification answer(Amendment.Role role) {
+      return switch (role) {
+        case REPLACEMENT -> Modification.REPLACED;
+        case DELETION, REPEAL -> Modification.DELETED;
+        case AMENDMENT -> Modification.AMENDED;
+        case ADDITION -> Modification.INSERTED;
+        case EXTENSION, SUSPENSION, DEFERRAL, OTHER ->
+            throw new IllegalArgumentException(
+                "A "
+                    + role
+                    + " does not change the words, so it has no modification: only an amendment"
+                    + " that changes the words reaches a sidenote");
+      };
+    }
   }
 
   /** What names an act as one that changed an occurrence. */
@@ -467,42 +449,59 @@ public final class WhoMadeAChange {
    * Cellar names a change at a number, which can be that of the kept provision. A tag of the live
    * provision is on the live provision.
    *
-   * @param namedBy what names the act: a tag, or Cellar's amendment with the facts of the kept
-   *     provision
-   * @param firstIncluded the date of the first text between the two texts that includes the act.
-   *     Null if none does.
-   * @param removalsFirstIncluded the same date for each act that took the occurrence out of the law
-   * @param kind the kind of the difference of the occurrence
-   * @return whether the act can have changed the occurrence
+   * <p>The answer is whether the act can have changed the occurrence.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-changes-only-what-the-law-has")
-  public static boolean actChangesOnlyWhatTheLawHas(
-      NamedBy namedBy,
-      @Nullable LocalDate firstIncluded,
-      List<LocalDate> removalsFirstIncluded,
-      Kind kind) {
-    var live = kind != Kind.DELETED;
-    var inserted = Optional.<LocalDate>empty();
-    if (namedBy instanceof NamedBy.Cellar cellar) {
-      // Article 3 of 2020/466 shows the result because the insertion tag excludes the deleting act.
-      // Only the test shaped like Article 11c of 329/2007 needs this check. A later replacement
-      // hides the insertion tag in that test.
-      if (live
-          && cellar.role().removes()
-          && cellar.atTheNumber()
-          && cellar.deletedTheKeptProvision()) {
-        return false;
-      }
-      if (live && cellar.laterKeepsADeletionWithItsNumber()) {
-        inserted = cellar.insertionsFirstIncluded().stream().min(Comparator.naturalOrder());
+  static final class ActChangesOnlyWhatTheLawHas
+      implements Rule<ActChangesOnlyWhatTheLawHas.Facts, Boolean> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param namedBy what names the act: a tag, or Cellar's amendment with the facts of the kept
+     *     provision
+     * @param firstIncluded the date of the first text between the two texts that includes the act.
+     *     Null if none does.
+     * @param removalsFirstIncluded the same date for each act that took the occurrence out of the
+     *     law
+     * @param kind the kind of the difference of the occurrence
+     */
+    record Facts(
+        NamedBy namedBy,
+        @Nullable LocalDate firstIncluded,
+        List<LocalDate> removalsFirstIncluded,
+        Kind kind) {
+      Facts {
+        removalsFirstIncluded = List.copyOf(removalsFirstIncluded);
       }
     }
-    if (firstIncluded == null) {
-      return true;
+
+    @Override
+    public Boolean answer(ActChangesOnlyWhatTheLawHas.Facts facts) {
+      var live = facts.kind() != Kind.DELETED;
+      var inserted = Optional.<LocalDate>empty();
+      if (facts.namedBy() instanceof NamedBy.Cellar cellar) {
+        // Article 3 of 2020/466 shows the result because the insertion tag excludes the deleting
+        // act. Only the test shaped like Article 11c of 329/2007 needs this check. A later
+        // replacement hides the insertion tag in that test.
+        if (live
+            && cellar.role().removes()
+            && cellar.atTheNumber()
+            && cellar.deletedTheKeptProvision()) {
+          return false;
+        }
+        if (live && cellar.laterKeepsADeletionWithItsNumber()) {
+          inserted = cellar.insertionsFirstIncluded().stream().min(Comparator.naturalOrder());
+        }
+      }
+      var firstIncluded = facts.firstIncluded();
+      if (firstIncluded == null) {
+        return true;
+      }
+      var removed = facts.removalsFirstIncluded().stream().min(Comparator.naturalOrder());
+      return (removed.isEmpty() || !firstIncluded.isAfter(removed.orElseThrow()))
+          && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.orElseThrow()));
     }
-    var removed = removalsFirstIncluded.stream().min(Comparator.naturalOrder());
-    return (removed.isEmpty() || !firstIncluded.isAfter(removed.orElseThrow()))
-        && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.orElseThrow()));
   }
 
   /**

@@ -17,7 +17,10 @@ public final class RuleBooks {
     return Catalogue.CONTEXT.getBean(service);
   }
 
-  /** Returns the bean of type {@code service} from the rule book of the comparison. */
+  /**
+   * Returns the bean of type {@code service} from the rule books of the comparison and the
+   * catalogue.
+   */
   public static <S> S comparison(Class<S> service) {
     return Comparison.CONTEXT.getBean(service);
   }
@@ -29,6 +32,6 @@ public final class RuleBooks {
 
   private static final class Comparison {
     static final AnnotationConfigApplicationContext CONTEXT =
-        new AnnotationConfigApplicationContext(ComparisonRuleBook.class);
+        new AnnotationConfigApplicationContext(ComparisonRuleBook.class, CatalogueRuleBook.class);
   }
 }

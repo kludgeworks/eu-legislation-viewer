@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -29,6 +30,12 @@ public class ModificationSteps {
   private ActIdentifier by = ACT;
   private Modification tagged = Modification.AMENDED;
   private @Nullable Modification found;
+
+  private final WhoMadeIt who;
+
+  public ModificationSteps(WhoMadeIt who) {
+    this.who = who;
+  }
 
   @Given("a difference where the later text {word} the occurrence")
   public void difference(String kind) {
@@ -67,7 +74,7 @@ public class ModificationSteps {
   @When("Cellar types the amendment with the code {word}")
   public void cellar(String code) {
     found =
-        WhoMadeAChange.modificationFromCellar(
+        who.modificationOf(
             Amendment.Role.of(code)
                 .orElseThrow(() -> new IllegalArgumentException("Not a code of Cellar: " + code)));
   }

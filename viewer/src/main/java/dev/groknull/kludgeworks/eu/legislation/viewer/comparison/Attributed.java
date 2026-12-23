@@ -6,7 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -136,10 +135,10 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
    * @param included the acts that each version includes: Cellar's lists, and the acts that the
    *     built texts tag first
    * @param amendments Cellar's amendments of the occurrence, by the acts between the two versions
-   *     ({@link Attribution#amendmentsOf})
+   *     ({@link WhoMadeIt#amendmentsOf})
    * @param removals Cellar's amendments that take the occurrence out of the text ({@link
    *     Attribution#removalsOf})
-   * @param versions the rules of the versions of the act
+   * @param who names the acts that made the difference
    * @param dates the rules of the dates of an act
    */
   public static Attributed of(
@@ -150,10 +149,9 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       Difference difference,
       List<Amendment> amendments,
       List<Amendment> removals,
-      TheVersions versions,
+      WhoMadeIt who,
       DatesOfAnAct dates) {
-    return of(
-        act, included, from, to, difference, amendments, removals, List.of(), versions, dates);
+    return of(act, included, from, to, difference, amendments, removals, List.of(), who, dates);
   }
 
   /**
@@ -170,14 +168,14 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       List<Amendment> amendments,
       List<Amendment> removals,
       List<StepTables> tableSteps,
-      TheVersions versions,
+      WhoMadeIt who,
       DatesOfAnAct dates) {
     var cells =
         difference.tables().isEmpty()
             ? List.<CellAttribution>of()
             : resolveCells(
                 new CellFacts(
-                    act, included, from, to, difference, amendments, tableSteps, versions, dates));
+                    act, included, from, to, difference, amendments, tableSteps, who, dates));
 
     if (difference.tables().isEmpty() || difference.proseEdited()) {
       var attribution =
@@ -190,7 +188,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
               difference.tags().later(),
               amendments,
               removals,
-              versions);
+              who);
       var applies = appliesFor(dates, act, included, from, to, attribution, amendments);
       return new Attributed(
           difference, new Attributed.Made(attribution, applies, null, null), cells);
@@ -272,7 +270,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       Difference difference,
       List<Amendment> amendments,
       List<StepTables> tableSteps,
-      TheVersions versions,
+      WhoMadeIt who,
       DatesOfAnAct dates) {}
 
   private static List<CellAttribution> resolveCells(CellFacts facts) {
@@ -445,7 +443,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
    * Who made a cell or a row in its steps ({@link WhoMadeAChange#tagsNameTheActsOfACell}). What the
    * tags of the cell name in each step comes from those tags alone ({@link Attribution#of}, with no
    * amendment of Cellar). Cellar's amendments of the occurrence count only for the acts between the
-   * two texts ({@link WhoMadeAChange#onlyActsBetweenTheTexts}).
+   * two texts ({@link WhoMadeIt#actsOfCellar}).
    */
   private static CellAttribution cellAttribution(
       CellFacts facts,
@@ -469,15 +467,10 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
                   step.tags(),
                   List.of(),
                   List.of(),
-                  facts.versions())));
+                  facts.who())));
     }
-    var between = facts.versions().between(facts.included(), facts.from(), facts.to());
     var byCellar =
-        facts.amendments().stream()
-            .map(Amendment::act)
-            .filter(each -> WhoMadeAChange.onlyActsBetweenTheTexts(between.contains(each), false))
-            .distinct()
-            .toList();
+        facts.who().actsOfCellar(facts.amendments(), facts.included(), facts.from(), facts.to());
     var result = WhoMadeAChange.tagsNameTheActsOfACell(ofEachStep, byCellar);
     var attribution = result.attribution();
     var applies =

@@ -22,6 +22,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
@@ -42,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * The steps of the rules about which acts made a difference, and in which steps. The difference is
  * the one that the Differ finds between the converter's sample texts of the comparison ({@link
  * Comparing}), with Cellar's recorded amendments of its occurrence. The steps reach the domain
- * only: {@link Attribution}, {@link Differ} and the catalogue's acts.
+ * only: {@link Attribution}, {@link WhoMadeIt}, {@link Differ} and the catalogue's acts.
  */
 public class MadeBySteps {
   private final Comparing comparing;
@@ -51,6 +52,7 @@ public class MadeBySteps {
   private final TheHistory history;
   private final TheVersions versions;
   private final DatesOfAnAct dates;
+  private final WhoMadeIt who;
 
   private @Nullable Difference difference;
   private @Nullable Set<LocalDate> built;
@@ -67,13 +69,15 @@ public class MadeBySteps {
       Citations citations,
       TheHistory history,
       TheVersions versions,
-      DatesOfAnAct dates) {
+      DatesOfAnAct dates,
+      WhoMadeIt who) {
     this.comparing = comparing;
     this.oneActSteps = oneActSteps;
     this.citations = citations;
     this.history = history;
     this.versions = versions;
     this.dates = dates;
+    this.who = who;
   }
 
   @Then("one of {acts} made {int} difference, and the data does not identify the act")
@@ -108,7 +112,7 @@ public class MadeBySteps {
             Comparing.tags(comparing.later()),
             Language.ENG);
     amendments =
-        Attribution.amendmentsOf(
+        who.amendmentsOf(
             amended,
             found,
             Comparing.tags(comparing.later()),
@@ -131,7 +135,7 @@ public class MadeBySteps {
             found.tags().later(),
             amendments,
             removals,
-            versions);
+            who);
   }
 
   @Then("the tags of the difference are")
@@ -225,13 +229,7 @@ public class MadeBySteps {
   public void noActIsNamed() {
     assertThat(attribution.steps()).isEmpty();
     var included = Inclusions.listed(comparing.act().timeline());
-    assertThat(
-            WhoMadeAChange.noActNamed(
-                List.copyOf(versions.between(included, comparing.from(), comparing.to())),
-                included,
-                comparing.from(),
-                comparing.to()))
-        .isEmpty();
+    assertThat(who.oneOf(included, comparing.from(), comparing.to())).isEmpty();
   }
 
   @Then("it first appears in the text of {day}, which consolidates {acts}")
@@ -320,7 +318,7 @@ public class MadeBySteps {
               comparing.to(),
               found.kind(),
               found.tags().later(),
-              Attribution.amendmentsOf(
+              who.amendmentsOf(
                   amended,
                   found,
                   Comparing.tags(comparing.later()),
@@ -328,7 +326,7 @@ public class MadeBySteps {
                   comparing.from(),
                   comparing.to()),
               Attribution.removalsOf(amended, found),
-              versions);
+              who);
       assertThat(made.acts()).as(level).containsExactly(act);
       assertThat(made.candidates()).as(level).isEmpty();
     }
@@ -395,7 +393,7 @@ public class MadeBySteps {
             amendments,
             removals,
             tableSteps(),
-            versions,
+            who,
             dates);
   }
 

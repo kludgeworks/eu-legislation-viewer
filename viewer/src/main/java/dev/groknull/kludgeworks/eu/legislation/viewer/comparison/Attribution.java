@@ -6,8 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
@@ -15,13 +13,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -109,52 +105,8 @@ public record Attribution(
         .toList();
   }
 
-  /**
-   * Returns Cellar's amendments of the occurrence of {@code difference}: those around it and in it
-   * ({@link WhoMadeAChange#amendmentsAroundAndInside}), of the acts that can have changed it while
-   * the law had it ({@link WhoMadeAChange#actChangesOnlyWhatTheLawHas}). It gives the rule the
-   * facts of each amendment: when the text first includes its act, Cellar's removals of the
-   * occurrence ({@link #removalsOf}), and the kept provision with the number of the occurrence.
-   *
-   * @param amended Cellar's amendments that count, by occurrence ({@link
-   *     dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory#amended})
-   * @param later the tags of the later text
-   * @param included the acts that each version includes
-   * @param from the version of the earlier text
-   * @param to the version of the later text
-   */
-  public static List<Amendment> amendmentsOf(
-      Amended amended,
-      Difference difference,
-      TextTags later,
-      Inclusions included,
-      Version from,
-      Version to) {
-    var firstIncluded = firstIncluded(included, from, to);
-    var eId = difference.eId();
-    var keepsADeletion = later.keeps(eId);
-    var insertions = datesOf(later.insertedWhole(eId), firstIncluded);
-    var removed =
-        datesOf(
-            removalsOf(amended, difference).stream().map(Amendment::act).toList(), firstIncluded);
-    var atTheNumber = amended.byOccurrence().getOrDefault(eId, List.of());
-    return WhoMadeAChange.amendmentsAroundAndInside(amended, difference).stream()
-        .filter(each ->
-            WhoMadeAChange.actChangesOnlyWhatTheLawHas(
-                new WhoMadeAChange.NamedBy.Cellar(
-                    each.role(),
-                    keepsADeletion,
-                    insertions,
-                    atTheNumber.contains(each),
-                    later.deletedOccurrencesOf(each.act()).contains(eId)),
-                firstIncluded.apply(each.act()).map(Version::date).orElse(null),
-                removed,
-                difference.kind()))
-        .toList();
-  }
-
   /** Returns the date of the first version that includes each of {@code acts}, if one does. */
-  private static List<LocalDate> datesOf(
+  static List<LocalDate> datesOf(
       Collection<ActIdentifier> acts, Function<ActIdentifier, Optional<Version>> firstIncluded) {
     return acts.stream().map(firstIncluded).flatMap(Optional::stream).map(Version::date).toList();
   }
@@ -162,13 +114,14 @@ public record Attribution(
   /**
    * Returns, for an act, the first version after {@code from}, up to {@code to}, that includes it.
    */
-  private static Function<ActIdentifier, Optional<Version>> firstIncluded(
+  static Function<ActIdentifier, Optional<Version>> firstIncluded(
       Inclusions included, Version from, Version to) {
     var texts = textsBetween(included, from, to);
     return each -> texts.stream().filter(v -> included.includes(v, each)).findFirst();
   }
 
-  private static List<Version> textsBetween(Inclusions included, Version from, Version to) {
+  /** Returns the versions after {@code from}, up to {@code to}, in order. */
+  static List<Version> textsBetween(Inclusions included, Version from, Version to) {
     return included.timeline().versions().stream()
         .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
         .toList();
@@ -176,14 +129,11 @@ public record Attribution(
 
   /**
    * Returns who made a difference, in the comparison of the version {@code from} of {@code act}
-   * with the version {@code to}. It applies the rules of {@link WhoMadeAChange} in order:
+   * with the version {@code to}:
    *
    * <ol>
-   *   <li>The acts that are named for a part that applies between the two texts.
-   *   <li>The acts that the tags name, then the acts that Cellar names. Only acts between the two
-   *       texts count, and only acts that changed the occurrence while the law had it.
-   *   <li>The tags, else Cellar, name the acts of each text.
-   *   <li>If no act is named: the acts of which one made the difference, or else {@link #NONE}.
+   *   <li>The acts that the rules name ({@link WhoMadeIt}), or else the acts of which one made the
+   *       difference.
    *   <li>The text of the step of each act, the steps, and the modification of each step.
    * </ol>
    *
@@ -192,10 +142,10 @@ public record Attribution(
    * @param kind the kind of the difference
    * @param tags the tags of the occurrence, or of the cell or the row, in the later text
    * @param amendments Cellar's amendments of the occurrence, of the acts that can have changed it
-   *     while the law had it ({@link #amendmentsOf})
+   *     while the law had it ({@link WhoMadeIt#amendmentsOf})
    * @param removals Cellar's amendments that take the occurrence out of the text ({@link
    *     #removalsOf})
-   * @param versions the rules of the versions of the act
+   * @param who names the acts that made the difference
    */
   public static Attribution of(
       Act act,
@@ -206,59 +156,17 @@ public record Attribution(
       List<Difference.Tag> tags,
       List<Amendment> amendments,
       List<Amendment> removals,
-      TheVersions versions) {
-    var between = versions.between(included, from, to);
+      WhoMadeIt who) {
+    var found = who.named(act, included, from, to, kind, tags, amendments, removals);
+    var made = found.named().acts();
+    if (made.isEmpty()) {
+      return oneOf(found.named().candidates());
+    }
     var texts = textsBetween(included, from, to);
     var firstWith = firstIncluded(included, from, to);
-    var removed = datesOf(removals.stream().map(Amendment::act).toList(), firstWith);
-    Predicate<ActIdentifier> stands =
-        each ->
-            WhoMadeAChange.actChangesOnlyWhatTheLawHas(
-                new WhoMadeAChange.NamedBy.Tagged(),
-                firstWith.apply(each).map(Version::date).orElse(null),
-                removed,
-                kind);
-
-    var parts = new LinkedHashMap<ActIdentifier, Version>();
-    for (var tag : tags) {
-      var each = new ActIdentifier(tag.act());
-      if (!between.contains(each) && !parts.containsKey(each)) {
-        WhoMadeAChange.actNamedForAPart(Applicability.daysBetween(act, each, from, to), texts)
-            .ifPresent(version -> parts.put(each, version));
-      }
-    }
-
-    var byTags = new LinkedHashMap<ActIdentifier, Modification>();
-    for (var tag : tags) {
-      var each = new ActIdentifier(tag.act());
-      if (WhoMadeAChange.onlyActsBetweenTheTexts(between.contains(each), parts.containsKey(each))
-          && stands.test(each)) {
-        byTags.putIfAbsent(each, tag.modification());
-      }
-    }
-    var byCellar = new LinkedHashMap<ActIdentifier, Modification>();
-    for (var amendment : amendments) {
-      var each = amendment.act();
-      // An act is named for a part only by its tag.
-      if (WhoMadeAChange.onlyActsBetweenTheTexts(between.contains(each), false)
-          && !byCellar.containsKey(each)) {
-        byCellar.put(each, WhoMadeAChange.modificationFromCellar(amendment.role()));
-      }
-    }
-    var firstText = new HashMap<ActIdentifier, Version>();
-    byCellar.keySet().forEach(each -> firstWith.apply(each).ifPresent(v -> firstText.put(each, v)));
-    for (var each : byTags.keySet()) {
-      var text = Optional.ofNullable(parts.get(each)).or(() -> firstWith.apply(each));
-      if (text.isPresent()) {
-        firstText.put(each, text.orElseThrow());
-      } else {
-        firstText.remove(each);
-      }
-    }
-    var made = WhoMadeAChange.tagsElseCellar(byTags, byCellar, firstText);
-    if (made.isEmpty()) {
-      return oneOf(WhoMadeAChange.noActNamed(List.copyOf(between), included, from, to));
-    }
+    var between = found.between();
+    var parts = found.parts();
+    var byTags = found.byTags();
 
     var together = WhoMadeAChange.actsChangedTogether(tags, between);
     var textOf = new HashMap<ActIdentifier, Version>();
