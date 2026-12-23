@@ -13,6 +13,9 @@ test --test_timeout=-1,-1,-1,7200
 # the machine holds: what a shard takes, 1 to 2 GB, not its heap's ceiling (8 GB), which only the
 # largest manifestations reach. Bazel's defaults for the smaller sizes
 test --default_test_resources=memory=20,100,300,2500
+# No runfiles trees from a build: hundreds of trees of links that only `bazel run` and tests need,
+# and those make the trees of their own targets
+build --nobuild_runfile_links
 # CI (the workflows' Bazel action turns it on): stop at the first test that fails, not after
 # every other test has run
 test:ci --notest_keep_going
@@ -58,10 +61,8 @@ common:remote --extra_execution_platforms=//tools/platforms:remote_linux_amd64
 common:remote --extra_toolchains=@zig_sdk//toolchain/linux-amd64:linux_amd64_gnu.2.31
 # Only the workers write the shared action cache.
 common:remote --noremote_upload_local_results
-# Download only the outputs a command needs, and no runfiles trees: building those locally is the
-# limit when several worktrees build at once.
+# Download only the outputs a command needs.
 common:remote --remote_download_minimal
-common:remote --nobuild_runfile_links
 common:remote --jobs=48
 # The workers provide the tools that the shell tests take from the machine (tools/test/tasks) on
 # this PATH.
