@@ -4,24 +4,48 @@ description: Bazel with the disk cache that every workflow shares.
 
 inputs:
   cache-save:
-    description: Whether to save the disk cache at the end of the job
+    description: Whether to save the Bazelisk and repository caches at the end of the job
     default: "true"
+
+outputs:
+  disk-cache-key:
+    description: The key to save the disk cache under
+    value: ${{ steps.disk-cache.outputs.cache-primary-key }}
+  disk-cache-hit:
+    description: "'true' if a disk cache with exactly that key was restored"
+    value: ${{ steps.disk-cache.outputs.cache-hit }}
 
 runs:
   using: composite
   steps:
-    # one disk cache for every workflow: a release is cut from main, so it finds main's actions
+    # One disk cache for every workflow: a release is cut from main, so it finds main's actions.
+    # Not setup-bazel's: its key holds no source file, so a push that changes only sources saves
+    # nothing. With the commit in the key, CI saves one on every push to main.
+    # Before setup-bazel: GitHub evicts by last access, so the repository cache outlives an old one.
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: disk-cache
+      with:
+        path: ~/.cache/bazel-disk
+        key: bazel-disk-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+        restore-keys: bazel-disk-${{ runner.os }}-${{ runner.arch }}-
+
+    # Bazel renews the time of each entry it uses: CI saves only those newer than this marker
+    - shell: bash
+      run: touch "$RUNNER_TEMP/bazel-disk-marker"
+
     - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
       with:
         bazelisk-cache: true
-        disk-cache: bazel-shared
         repository-cache: true
         cache-save: ${{ inputs.cache-save }}
 
-    # setup-bazel writes ~/.bazelrc without a final newline: the line appended below would join
+    # setup-bazel writes ~/.bazelrc without a final newline: the next line appended would join
     # its last line (common --repository_cache=...), and then apply to every command
     - shell: bash
       run: echo >>~/.bazelrc
+
+    - shell: bash
+      run: echo "build --disk_cache=$HOME/.cache/bazel-disk" >>~/.bazelrc
 
     # CI stops at the first test that fails (.bazelrc, config ci). For bazel test only: the config
     # has only test options, and bazel build fails on a --config it has no lines for.
