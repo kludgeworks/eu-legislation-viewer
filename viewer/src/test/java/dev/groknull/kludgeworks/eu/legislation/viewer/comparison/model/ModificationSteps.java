@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules about the modification of a step. They reach the domain only: {@link
- * Modification} applies the rules.
+ * WhoMadeIt} asks the rules.
  */
 public class ModificationSteps {
   /** An amending act. */
@@ -63,7 +63,7 @@ public class ModificationSteps {
   public void position(String position) {
     var first = position.equals("first") || position.equals("only");
     var last = position.equals("last") || position.equals("only");
-    found = WhoMadeAChange.modificationOfEachStep(kind(), first, last, by, tagged);
+    found = who.modificationOf(kind(), first, last, by, tagged);
   }
 
   @When("the data names no act for the difference")

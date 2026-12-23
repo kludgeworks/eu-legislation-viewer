@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.DifferVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
@@ -61,6 +62,7 @@ class ComparisonService implements Comparisons {
   private final ComparisonStore comparisons;
   private final ObservationRegistry observations;
   private final Executor executor;
+  private final WhoMadeIt who;
   private final ConcurrentMap<Pair, CompletableFuture<Optional<Comparison>>> running =
       new ConcurrentHashMap<>();
 
@@ -75,11 +77,13 @@ class ComparisonService implements Comparisons {
       Content content,
       ComparisonStore comparisons,
       ObservationRegistry observations,
-      @Qualifier("applicationTaskExecutor") Executor executor) {
+      @Qualifier("applicationTaskExecutor") Executor executor,
+      WhoMadeIt who) {
     this.content = content;
     this.comparisons = comparisons;
     this.observations = observations;
     this.executor = executor;
+    this.who = who;
   }
 
   @Override
@@ -98,7 +102,7 @@ class ComparisonService implements Comparisons {
       Version from,
       Version to,
       Set<DifferenceId> changes) {
-    return WhoMadeAChange.firstTextWithTheChange(
+    return who.firstTexts(
         timeline,
         from,
         to,

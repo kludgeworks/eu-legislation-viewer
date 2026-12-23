@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import io.cucumber.java.DataTableType;
@@ -37,6 +38,12 @@ public class Types {
   private static final String ACT =
       "\\d{1,4}/\\d{1,4}|Directive \\d{4}/\\d+|Decision \\d{4}/\\d+|Corrigendum \\d+ to"
           + " \\d{1,4}/\\d{1,4}";
+
+  private final WhoMadeIt who;
+
+  public Types(WhoMadeIt who) {
+    this.who = who;
+  }
 
   /**
    * A place, as the pages name it. For example, "point 8.1.2.3(c)". It does not start with "the",
@@ -136,7 +143,8 @@ public class Types {
             Kind.valueOf(cell(row, "type").toUpperCase(Locale.ROOT)),
             Integer.parseInt(cell(row, "inserted words")),
             Integer.parseInt(cell(row, "deleted words"))),
-        Attributed.Made.by(Attribution.madeBy(Cited.acts(cell(row, "made by")))),
+        Attributed.Made.by(
+            who.withCorrection(Attribution.madeBy(Cited.acts(cell(row, "made by"))))),
         List.of());
   }
 

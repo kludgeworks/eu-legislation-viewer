@@ -47,13 +47,13 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
    * Who made a difference, or the change of a cell or a row of a table, and from when the change of
    * each act applies.
    *
-   * @param attribution who made it ({@link Attribution#of}). {@link Attribution#NONE} where no act
-   *     is named.
+   * @param attribution who made it ({@link WhoMadeIt#of}). {@link Attribution#NONE} where no act is
+   *     named.
    * @param applies from when the change of each act of {@code attribution} applies ({@link
    *     Applicability}), in the order of its steps, or of its candidates. An act whose date is not
    *     known has no entry.
    * @param appeared the text where the change first appears, where no act is named ({@link
-   *     WhoMadeAChange#firstTextWithTheChange}). Null where an act is named, or where nothing shows
+   *     WhoMadeAChange.FirstTextWithTheChange}). Null where an act is named, or where nothing shows
    *     where it appears.
    * @param notApplying the act whose change does not apply on the later day of the comparison yet,
    *     a prospective amendment. Null where each change applies.
@@ -179,7 +179,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
 
     if (difference.tables().isEmpty() || difference.proseEdited()) {
       var attribution =
-          Attribution.of(
+          who.of(
               act,
               included,
               from,
@@ -187,14 +187,14 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
               difference.kind(),
               difference.tags().later(),
               amendments,
-              removals,
-              who);
+              removals);
       var applies = appliesFor(dates, act, included, from, to, attribution, amendments);
       return new Attributed(
           difference, new Attributed.Made(attribution, applies, null, null), cells);
     }
 
-    var aggregated = aggregateCellAttribution(cells, included, difference.kind());
+    var aggregated =
+        who.withCorrection(aggregateCellAttribution(cells, included, difference.kind()));
     if (!aggregated.steps().isEmpty() || !aggregated.candidates().isEmpty()) {
       var applies = appliesFor(dates, act, included, from, to, aggregated, List.of());
       return new Attributed(
@@ -441,7 +441,7 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
 
   /**
    * Who made a cell or a row in its steps ({@link WhoMadeAChange#tagsNameTheActsOfACell}). What the
-   * tags of the cell name in each step comes from those tags alone ({@link Attribution#of}, with no
+   * tags of the cell name in each step comes from those tags alone ({@link WhoMadeIt#of}, with no
    * amendment of Cellar). Cellar's amendments of the occurrence count only for the acts between the
    * two texts ({@link WhoMadeIt#actsOfCellar}).
    */
@@ -458,21 +458,22 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
       ofEachStep.add(
           Map.entry(
               step.to(),
-              Attribution.of(
-                  facts.act(),
-                  facts.included(),
-                  step.from(),
-                  step.to(),
-                  step.kind(),
-                  step.tags(),
-                  List.of(),
-                  List.of(),
-                  facts.who())));
+              facts
+                  .who()
+                  .of(
+                      facts.act(),
+                      facts.included(),
+                      step.from(),
+                      step.to(),
+                      step.kind(),
+                      step.tags(),
+                      List.of(),
+                      List.of())));
     }
     var byCellar =
         facts.who().actsOfCellar(facts.amendments(), facts.included(), facts.from(), facts.to());
     var result = WhoMadeAChange.tagsNameTheActsOfACell(ofEachStep, byCellar);
-    var attribution = result.attribution();
+    var attribution = facts.who().withCorrection(result.attribution());
     var applies =
         appliesFor(
             facts.dates(),

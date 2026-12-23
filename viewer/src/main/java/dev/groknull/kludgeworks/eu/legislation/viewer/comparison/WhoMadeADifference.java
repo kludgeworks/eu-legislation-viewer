@@ -106,7 +106,7 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
    * corrigenda are between the two texts, and one text is the first text that includes each of
    * them. The answer has them in the order of the text that first includes them. It has none if the
    * conditions are not true: the sidenote then names no act, and names the first text that has the
-   * change ({@link WhoMadeAChange#firstTextWithTheChange}).
+   * change ({@link WhoMadeAChange.FirstTextWithTheChange}).
    */
   @Order(20)
   @Kludgement(name = "no-act-named")

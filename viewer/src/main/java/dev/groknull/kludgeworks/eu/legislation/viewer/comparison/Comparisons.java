@@ -33,7 +33,7 @@ public interface Comparisons {
   /**
    * Returns the version whose text first has each change of {@code changes}, by the identity of its
    * difference, from the kept comparisons of the neighbouring versions ({@link
-   * WhoMadeAChange#firstTextWithTheChange}). The comparison of {@code from} with {@code to} has
+   * WhoMadeAChange.FirstTextWithTheChange}). The comparison of {@code from} with {@code to} has
    * these changes. {@code texts} are the texts of the versions, as their preparation has them: a
    * pair whose texts are not both ready is passed over.
    */

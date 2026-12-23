@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The steps of the rules about the changes of one act, and about the differences that one of
  * several acts made. The differences are those that the Differ finds between the converter's sample
- * texts of the comparison ({@link Comparing}), each with who made it ({@link Attribution#of}). The
+ * texts of the comparison ({@link Comparing}), each with who made it ({@link WhoMadeIt#of}). The
  * steps reach the domain only.
  */
 public class OneActSteps {
@@ -226,7 +226,7 @@ public class OneActSteps {
             new Attributed(
                 difference,
                 Attributed.Made.by(
-                    Attribution.of(
+                    who.of(
                         act,
                         included,
                         from,
@@ -235,8 +235,7 @@ public class OneActSteps {
                         difference.tags().later(),
                         who.amendmentsOf(
                             amended, difference, Comparing.tags(later), included, from, to),
-                        Attribution.removalsOf(amended, difference),
-                        who)),
+                        Attribution.removalsOf(amended, difference))),
                 List.of()))
         .toList();
   }

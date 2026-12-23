@@ -126,7 +126,7 @@ public class MadeBySteps {
   public void whoMadeIt() {
     var found = Objects.requireNonNull(difference, "no difference given");
     attribution =
-        Attribution.of(
+        who.of(
             comparing.act(),
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),
@@ -134,8 +134,7 @@ public class MadeBySteps {
             found.kind(),
             found.tags().later(),
             amendments,
-            removals,
-            who);
+            removals);
   }
 
   @Then("the tags of the difference are")
@@ -216,7 +215,7 @@ public class MadeBySteps {
   public void whereItAppears() {
     var id = DifferenceId.of(Objects.requireNonNull(difference, "no difference given"));
     appeared =
-        WhoMadeAChange.firstTextWithTheChange(
+        who.firstTexts(
                 versions.in(comparing.act(), Language.ENG).orElseThrow(),
                 comparing.from(),
                 comparing.to(),
@@ -311,7 +310,7 @@ public class MadeBySteps {
             assertThat(eId).startsWith(Objects.requireNonNull(tag.in()) + "/");
           });
       var made =
-          Attribution.of(
+          who.of(
               comparing.act(),
               included,
               comparing.from(),
@@ -325,8 +324,7 @@ public class MadeBySteps {
                   included,
                   comparing.from(),
                   comparing.to()),
-              Attribution.removalsOf(amended, found),
-              who);
+              Attribution.removalsOf(amended, found));
       assertThat(made.acts()).as(level).containsExactly(act);
       assertThat(made.candidates()).as(level).isEmpty();
     }

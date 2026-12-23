@@ -3,11 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.DifferencesWrittenComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Passage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Shown;
@@ -103,7 +105,12 @@ class DifferencesWrittenTest {
   }
 
   private static SidenoteView sidenote(List<ActIdentifier> acts) {
-    return new SidenoteView(null, Attribution.madeBy(acts), List.of(), null, null);
+    return new SidenoteView(
+        null,
+        RuleBooks.comparison(WhoMadeIt.class).withCorrection(Attribution.madeBy(acts)),
+        List.of(),
+        null,
+        null);
   }
 
   private static Document view(Passage passage) {

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
@@ -9,23 +8,18 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * Who made a difference: the acts that made it, in their steps, or the acts of which one made it
  * where it is not known which. The sidenote of the difference says it in words.
  *
- * <p>{@link #of} finds the acts and puts them in steps: it applies the rules of {@link
+ * <p>{@link WhoMadeIt#of} finds the acts and puts them in steps: it asks the rules of {@link
  * WhoMadeAChange}. The acts come from two sources: the tags on the occurrence in the later text,
  * and Cellar's amendments of the occurrence.
  *
@@ -35,13 +29,15 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *     Empty where the act is known, or where nothing names an act.
  * @param steps the acts in their steps, oldest first. Empty where no act is known, or where the
  *     attribution names its acts without their steps.
+ * @param corrected whether the difference is a correction ({@link
+ *     WhoMadeAChange.CorrigendumCorrects})
  */
 @ValueObject
 public record Attribution(
-    List<ActIdentifier> acts, List<ActIdentifier> candidates, List<Step> steps) {
+    List<ActIdentifier> acts, List<ActIdentifier> candidates, List<Step> steps, boolean corrected) {
 
   /** No act is known to have made the difference, and no act is named as one that may have. */
-  public static final Attribution NONE = new Attribution(List.of(), List.of(), List.of());
+  public static final Attribution NONE = new Attribution(List.of(), List.of(), List.of(), false);
 
   public Attribution {
     acts = List.copyOf(acts);
@@ -73,22 +69,38 @@ public record Attribution(
     }
   }
 
-  /** Returns the attribution of a difference that {@code acts} made, without their steps. */
+  /**
+   * Returns the attribution of a difference that {@code acts} made, without their steps, that is
+   * not a correction.
+   */
   public static Attribution madeBy(List<ActIdentifier> acts) {
-    return new Attribution(acts, List.of(), List.of());
+    return new Attribution(acts, List.of(), List.of(), false);
+  }
+
+  /**
+   * Returns the attribution of a difference that the acts of {@code steps} made, that is not a
+   * correction.
+   */
+  public static Attribution inSteps(List<Step> steps) {
+    return inSteps(steps, false);
   }
 
   /** Returns the attribution of a difference that the acts of {@code steps} made. */
-  public static Attribution inSteps(List<Step> steps) {
+  public static Attribution inSteps(List<Step> steps, boolean corrected) {
     return new Attribution(
-        steps.stream().flatMap(step -> step.acts().stream()).toList(), List.of(), steps);
+        steps.stream().flatMap(step -> step.acts().stream()).toList(), List.of(), steps, corrected);
+  }
+
+  /** Returns this attribution, with {@code corrected} as whether the difference is a correction. */
+  public Attribution corrected(boolean corrected) {
+    return new Attribution(acts, candidates, steps, corrected);
   }
 
   /**
    * Returns the attribution of a difference that one of {@code candidates} made, not known which.
    */
   public static Attribution oneOf(List<ActIdentifier> candidates) {
-    return new Attribution(List.of(), candidates, List.of());
+    return new Attribution(List.of(), candidates, List.of(), false);
   }
 
   /**
@@ -125,100 +137,6 @@ public record Attribution(
     return included.timeline().versions().stream()
         .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
         .toList();
-  }
-
-  /**
-   * Returns who made a difference, in the comparison of the version {@code from} of {@code act}
-   * with the version {@code to}:
-   *
-   * <ol>
-   *   <li>The acts that the rules name ({@link WhoMadeIt}), or else the acts of which one made the
-   *       difference.
-   *   <li>The text of the step of each act, the steps, and the modification of each step.
-   * </ol>
-   *
-   * @param included the acts that each version includes: Cellar's lists, and the acts that the
-   *     built texts tag first
-   * @param kind the kind of the difference
-   * @param tags the tags of the occurrence, or of the cell or the row, in the later text
-   * @param amendments Cellar's amendments of the occurrence, of the acts that can have changed it
-   *     while the law had it ({@link WhoMadeIt#amendmentsOf})
-   * @param removals Cellar's amendments that take the occurrence out of the text ({@link
-   *     #removalsOf})
-   * @param who names the acts that made the difference
-   */
-  public static Attribution of(
-      Act act,
-      Inclusions included,
-      Version from,
-      Version to,
-      Difference.Kind kind,
-      List<Difference.Tag> tags,
-      List<Amendment> amendments,
-      List<Amendment> removals,
-      WhoMadeIt who) {
-    var found = who.named(act, included, from, to, kind, tags, amendments, removals);
-    var made = found.named().acts();
-    if (made.isEmpty()) {
-      return oneOf(found.named().candidates());
-    }
-    var texts = textsBetween(included, from, to);
-    var firstWith = firstIncluded(included, from, to);
-    var between = found.between();
-    var parts = found.parts();
-    var byTags = found.byTags();
-
-    var together = WhoMadeAChange.actsChangedTogether(tags, between);
-    var textOf = new HashMap<ActIdentifier, Version>();
-    for (var each : made.keySet()) {
-      if (!byTags.containsKey(each)) {
-        firstWith.apply(each).ifPresent(version -> textOf.put(each, version));
-      }
-    }
-    var lastOfCellar =
-        textOf.values().stream().map(Version::date).max(Comparator.naturalOrder()).orElse(null);
-    for (var each : byTags.keySet()) {
-      var part = parts.get(each);
-      if (part != null) {
-        textOf.put(each, part);
-        continue;
-      }
-      var with =
-          together.stream()
-              .filter(group -> group.contains(each))
-              .findFirst()
-              .orElseGet(() -> Set.of(each));
-      WhoMadeAChange.taggedActWasLast(each, with, lastOfCellar, texts, included)
-          .ifPresent(version -> textOf.put(each, version));
-    }
-    var placed =
-        WhoMadeAChange.oneStepForEachText(
-            texts, textOf, included, parts.keySet().stream().filter(made::containsKey).toList());
-    var steps = new ArrayList<Step>();
-    for (var i = 0; i < placed.size(); i++) {
-      var version = placed.get(i).getKey();
-      var acts = placed.get(i).getValue();
-      var first = acts.getFirst();
-      steps.add(
-          new Step(
-              version,
-              acts,
-              WhoMadeAChange.modificationOfEachStep(
-                  kind,
-                  i == 0,
-                  i == placed.size() - 1,
-                  first,
-                  Objects.requireNonNull(made.get(first))),
-              acts.stream().filter(parts::containsKey).collect(Collectors.toSet())));
-    }
-    return inSteps(steps);
-  }
-
-  /**
-   * Returns whether the difference is a correction ({@link WhoMadeAChange#corrigendumCorrects}).
-   */
-  public boolean corrected() {
-    return WhoMadeAChange.corrigendumCorrects(acts);
   }
 
   /** Returns whether no act is named: neither an act that made it, nor acts of which one did. */
