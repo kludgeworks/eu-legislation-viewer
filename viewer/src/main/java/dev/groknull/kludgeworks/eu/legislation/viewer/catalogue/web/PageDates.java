@@ -28,14 +28,11 @@ public final class PageDates {
     var appliesLater =
         version == null
             ? null
-            : act.dates()
-                .appliesLater(version)
-                .map(from ->
+            : dates
+                .originalTextShows(act, version)
+                .map(shown ->
                     new WhatTheDatesTell.AppliesLater(
-                        from,
-                        dates.inPartFrom(act, from),
-                        dates.inFullAfter(act, from).orElse(null),
-                        act.dates().unknownDays()))
+                        shown.from(), shown.inPart(), shown.inFull(), act.dates().unknownDays()))
                 .orElse(null);
     return new WhatTheDatesTell(provisional, dates.adoptedBy(act, asked), appliesLater);
   }

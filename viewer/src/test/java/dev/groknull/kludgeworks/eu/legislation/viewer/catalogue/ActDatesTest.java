@@ -138,10 +138,8 @@ class ActDatesTest {
   void anActAsPublishedThatAppliesFromMoreThanOneDaySaysWhenEachPartStarts() {
     var published = PHASED.timeline().first();
     var inPart = LocalDate.of(2025, 2, 2);
-    assertThat(PHASED.dates().appliesLater(published)).hasValue(inPart);
-    assertThat(DATES.inPartFrom(PHASED, inPart)).isTrue();
-    assertThat(DATES.inFullAfter(PHASED, inPart)).hasValue(LocalDate.of(2026, 8, 2));
-    assertThat(DATES.inPartFrom(PHASED, LocalDate.of(2026, 8, 2))).isFalse();
+    assertThat(DATES.originalTextShows(PHASED, published))
+        .hasValue(new TheDatesTheOriginalTextShows.Shown(inPart, true, LocalDate.of(2026, 8, 2)));
     assertThat(PHASED.dates().unknownDays())
         .containsExactly(new ActDate.Provision(ActDate.Provision.Type.ARTICLE, "113"));
   }

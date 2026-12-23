@@ -69,3 +69,33 @@ Feature: The versions of an act
     Example: A short time before midnight in Brussels, in summer
       When the clock shows 21:59 UTC on 30 June 2026
       Then today is 30 June 2026
+
+  # The decisions of the viewer
+
+  # A part that applies on the first day of the text applies in that text. So that day counts.
+  Rule: the-dates-the-original-text-shows · The days from which the act applies, in its original text
+    The original text tells from which day the act applies, if the act does not apply in full from
+    the first day of the text:
+    - The day is the earliest date of the act on or after the first day of the text. An entry into
+      force is not such a date.
+    - The act applies in part from that day if each of its other dates on that day is for a part.
+    - The text also tells the day from which the whole act applies, if that day is later. This also
+      applies if that day is after the end of the original text.
+
+    A consolidation tells none of this.
+
+    Example: An act that applies in part from the first day of its original text
+      Given the act 2018/1862 as Cellar has it
+      Then 2018/1862 has a date for a part on 27 December 2018
+      And in English, the first version is the original text of 27 December 2018
+      And the original text of 27 December 2018 tells that the act applies in part from 27 December 2018, and in full from 7 March 2023
+      But the consolidation of 1 August 2022 tells no day from which the act applies
+
+    Example: An act that applies two years after its entry into force
+      Given the act 2016/679 as Cellar has it
+      Then the original text of 27 April 2016 tells that the act applies from 25 May 2018
+
+    Example: An agreement that applies in full from the first day of its original text
+      Given the act 22005A0210(01) as Cellar has it
+      Then on 1 May 2004, 22005A0210(01) applies provisionally
+      And the original text of 1 May 2004 tells no day from which the act applies

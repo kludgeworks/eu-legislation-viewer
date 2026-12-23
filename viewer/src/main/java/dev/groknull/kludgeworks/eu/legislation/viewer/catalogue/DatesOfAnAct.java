@@ -43,6 +43,7 @@ public class DatesOfAnAct {
   private final PluginRegistry<FirstAndLastDay, FirstAndLastDay.Facts> firstAndLast;
   private final DayOfProvisionalApplication provisional;
   private final ProvisionalInPart provisionalInPart;
+  private final TheDatesTheOriginalTextShows originalText;
   private final Citations citations;
 
   DatesOfAnAct(
@@ -58,6 +59,7 @@ public class DatesOfAnAct {
       List<FirstAndLastDay> firstAndLast,
       DayOfProvisionalApplication provisional,
       ProvisionalInPart provisionalInPart,
+      TheDatesTheOriginalTextShows originalText,
       Citations citations) {
     this.dateForAPart = dateForAPart;
     this.wholeAct = PluginRegistry.of(wholeAct);
@@ -71,6 +73,7 @@ public class DatesOfAnAct {
     this.firstAndLast = PluginRegistry.of(firstAndLast);
     this.provisional = provisional;
     this.provisionalInPart = provisionalInPart;
+    this.originalText = originalText;
     this.citations = citations;
   }
 
@@ -168,26 +171,15 @@ public class DatesOfAnAct {
   }
 
   /**
-   * Returns whether {@code act} applies only in part from {@code day}: each of its own dates on
-   * that day is for a part. For example, 2024/1689 applies in part from 2 February 2025.
+   * Returns what {@code version} of {@code act} tells of the days from which the act applies
+   * ({@link TheDatesTheOriginalTextShows}). Empty if it tells nothing.
    */
-  public boolean inPartFrom(Act act, LocalDate day) {
-    return act.dates().own().stream()
-        .filter(date -> day.equals(date.date()))
-        .allMatch(ActDate::forPart);
-  }
-
-  /**
-   * Returns the day from which the whole of {@code act} applies, {@link WholeActAppliesFrom}, if
-   * that is after {@code day}. For example, 2024/1689 applies in part from 2 February 2025, and in
-   * full from 2 August 2026.
-   */
-  public Optional<LocalDate> inFullAfter(Act act, LocalDate day) {
-    return of(act, act.id())
-        .appliesFrom()
-        .from()
-        .map(ActDate::date)
-        .filter(from -> from.isAfter(day));
+  public Optional<TheDatesTheOriginalTextShows.Shown> originalTextShows(Act act, Version version) {
+    return originalText.answer(
+        new TheDatesTheOriginalTextShows.Facts(
+            version,
+            act.dates().own(),
+            of(act, act.id()).appliesFrom().from().map(ActDate::date).orElse(null)));
   }
 
   /**
