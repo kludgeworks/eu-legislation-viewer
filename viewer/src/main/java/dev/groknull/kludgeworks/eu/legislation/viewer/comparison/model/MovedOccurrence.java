@@ -85,17 +85,45 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
         Supplier<Words> words)
         implements Moved {}
 
-    /** Two occurrences with words found once in each text among those that pair with none. */
+    /**
+     * Two occurrences that pair with none and say the same, without their num and their headings.
+     *
+     * @param was an occurrence of the earlier text with these words
+     * @param is an occurrence of the later text with these words
+     * @param length how many characters the words have
+     * @param earlierWithTheWords how many occurrences of the earlier text that pair with none have
+     *     these words
+     * @param laterWithTheWords the same for the later text
+     * @param wasAt where {@code was} is
+     * @param isAt where {@code is} is
+     * @param holdersPair whether the numbered occurrences that hold the two pair with each other
+     * @param sameCitation whether their numbers cite the same provision ({@link
+     *     LocalNumberRefersToItsProvision})
+     * @param sameKind whether the two have the same kind
+     */
     record SameWords(
         Occurrence was,
         Occurrence is,
         int length,
-        boolean sameNumberOrListPosition,
+        int earlierWithTheWords,
+        int laterWithTheWords,
+        Place wasAt,
+        Place isAt,
+        boolean holdersPair,
         boolean sameCitation,
-        boolean hasNumber,
-        boolean sameNumberedHolders,
         boolean sameKind)
         implements Moved {}
+
+    /**
+     * Where an occurrence is, as the comparison reads it.
+     *
+     * @param num what its num says. Empty if it has no num.
+     * @param listKind the kind of the list that it is an item of. Null if it is in no list.
+     * @param holderNum what the num of the nearest numbered occurrence that holds it says. Null if
+     *     no numbered occurrence holds it.
+     * @param position its position in that occurrence. -1 if no numbered occurrence holds it.
+     */
+    record Place(String num, @Nullable String listKind, @Nullable String holderNum, int position) {}
   }
 
   /**
@@ -171,22 +199,37 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
    * By words: two occurrences pair if their words have at least 30 characters and occur once on
    * each side among the occurrences without a pair. An unnumbered occurrence has to be in a
    * provision with the same number in both texts, unless it is a definition. A list item can keep
-   * its position when the list changes from letters to Roman numerals.
+   * its position when the list changes from letters to Roman numerals: its holders pair, and it has
+   * the same position in them. For example, point 2.5.10 (e) of Annex II of 692/2008 of 31 July
+   * 2008 is point (v) on 19 June 2011.
    */
   @Order(30)
   final class MovedByWords implements MovedOccurrence {
     @Override
     public List<Pair> answer(Moved moved) {
       var same = (Moved.SameWords) moved;
-      return same.length() >= 30
-              && same.sameNumberOrListPosition()
+      var was = same.wasAt();
+      var is = same.isAt();
+      return same.earlierWithTheWords() == 1
+              && same.laterWithTheWords() == 1
+              && same.length() >= 30
+              && (was.num().equals(is.num()) || keepsItsPosition(same))
               && same.sameCitation()
-              && (same.hasNumber()
-                  || same.sameNumberedHolders()
+              && (!is.num().isEmpty()
+                  || (was.holderNum() != null && was.holderNum().equals(is.holderNum()))
                   || "definition".equals(same.is().element().attribute("kind")))
               && same.sameKind()
           ? List.of(new Pair(same.was(), same.is()))
           : List.of();
+    }
+
+    /** Returns whether a list of letters became Roman numerals, and the item kept its position. */
+    private static boolean keepsItsPosition(Moved.SameWords same) {
+      return "alpha".equals(same.wasAt().listKind())
+          && "roman".equals(same.isAt().listKind())
+          && same.holdersPair()
+          && same.wasAt().position() >= 0
+          && same.wasAt().position() == same.isAt().position();
     }
   }
 

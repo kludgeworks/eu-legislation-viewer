@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tabl
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableRow;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Edits.Edited;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.ACellGetsOrLosesItsValue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ final class Tables {
   private final Wording wording;
   private final WordsOfAText words;
   private final Pieces pieces;
+  private final ACellGetsOrLosesItsValue value;
 
   /**
    * Makes the editor of tables.
@@ -42,12 +44,19 @@ final class Tables {
    * @param wording the reader of blocks
    * @param words the rules about what the comparison reads
    * @param pieces the matcher of rows and cells
+   * @param value the rule a-cell-gets-or-loses-its-value
    */
-  Tables(Edits edits, Wording wording, WordsOfAText words, Pieces pieces) {
+  Tables(
+      Edits edits,
+      Wording wording,
+      WordsOfAText words,
+      Pieces pieces,
+      ACellGetsOrLosesItsValue value) {
     this.edits = edits;
     this.wording = wording;
     this.words = words;
     this.pieces = pieces;
+    this.value = value;
   }
 
   /** Compares {@code was} and {@code is}, stamping cell coordinates for both texts. */
@@ -472,13 +481,12 @@ final class Tables {
               withAttr(rawEdited.element(), "cell", cellId),
               rawEdited.inserted(),
               rawEdited.deleted()));
-      boolean wasBlank = wording.matched(was).isBlank();
-      boolean isBlank = wording.matched(is).isBlank();
       rowCells.add(
           new TableCell(
               new Difference.Index(lc, ec, -1),
               Kind.CHANGED,
-              wasBlank != isBlank ? CellChange.VALUE : CellChange.CELL,
+              value.answer(
+                  new ACellGetsOrLosesItsValue.Facts(wording.matched(was), wording.matched(is))),
               laterHeaders.column(rLater, lc),
               ownTags(is),
               ownTags(was)));

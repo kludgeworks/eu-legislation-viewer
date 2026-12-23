@@ -536,6 +536,28 @@ public class MadeBySteps {
         .containsOnly(CellChange.WHOLE_ROW);
   }
 
+  @Then("the cell in row {int}, column {int} gets or loses its value")
+  public void cellGetsOrLosesItsValue(int row, int column) {
+    assertThat(changedCell(row, column).change()).isEqualTo(CellChange.VALUE);
+  }
+
+  @Then("the cell in row {int}, column {int} has a change of its words")
+  public void cellWordsChange(int row, int column) {
+    assertThat(changedCell(row, column).change()).isEqualTo(CellChange.CELL);
+  }
+
+  /** The changed cell in {@code row} and {@code column} of the first table of the difference. */
+  private Difference.TableCell changedCell(int row, int column) {
+    var found = Objects.requireNonNull(difference, "no difference given");
+    return found.tables().getFirst().rows().stream()
+        .filter(each -> each.index().later() == row - 1)
+        .flatMap(each -> each.cells().stream())
+        .filter(each -> each.kind() == Kind.CHANGED && each.index().later() == column - 1)
+        .findFirst()
+        .orElseThrow(
+            () -> new AssertionError("No changed cell in row " + row + ", column " + column));
+  }
+
   private Attributed attributed() {
     return Objects.requireNonNull(attributed, "no cells attributed");
   }

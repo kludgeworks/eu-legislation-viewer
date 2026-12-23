@@ -147,10 +147,18 @@ Feature: How the occurrences of two texts pair
     alike pair. So a changed block pairs with the block that it was, not with a block inserted
     before it.
 
+    Then the blocks of the same type that do not pair yet pair in their order. So a number pairs
+    with the number that it was, also if the two are not alike.
+
     Example: Two blocks inserted before a changed block
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
       When the reader examines the difference at the changed point 9.1.3.1
       Then its blocks show, in order: "the same, inserted, inserted, changed"
+
+    Example: A number that is not alike pairs in order with the number that it was
+      Given the texts of the Council Resolution on a Model Agreement for a Joint Investigation Team of 28 January 2022 and of 29 April 2026
+      When the reader reads the difference at the changed point 13
+      Then it inserts "13" immediately after "12"
 
   Rule: table-row-by-row · A table compares row by row
     A table is not one run of words. It compares row by row, so a row inserted or deleted whole
