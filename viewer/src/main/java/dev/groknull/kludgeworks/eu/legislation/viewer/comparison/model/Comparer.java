@@ -24,12 +24,18 @@ import org.jspecify.annotations.Nullable;
  *
  * @param rules the rules about what a difference is
  * @param edits the editor of texts
+ * @param tags the rules of the tags of an occurrence
  * @param before the occurrences of the earlier text
  * @param after the occurrences of the later text
  * @param pairs which occurrence of the later text is which occurrence of the earlier text
  */
 record Comparer(
-    EditsOfAnOccurrence rules, Edits edits, Occurrences before, Occurrences after, Pairing pairs) {
+    EditsOfAnOccurrence rules,
+    Edits edits,
+    TagsOfAnOccurrence tags,
+    Occurrences before,
+    Occurrences after,
+    Pairing pairs) {
 
   /** Makes a comparer with the services of the rule book of the comparison. */
   Comparer(Occurrences before, Occurrences after, Pairing pairs) {
@@ -39,6 +45,19 @@ record Comparer(
         before,
         after,
         pairs);
+  }
+
+  /**
+   * Makes a comparer with {@code rules} and {@code edits}, and the tags of the rule book of the
+   * comparison.
+   */
+  Comparer(
+      EditsOfAnOccurrence rules,
+      Edits edits,
+      Occurrences before,
+      Occurrences after,
+      Pairing pairs) {
+    this(rules, edits, ComparisonRuleBook.seam(TagsOfAnOccurrence.class), before, after, pairs);
   }
 
   /**
@@ -113,7 +132,7 @@ record Comparer(
                 occurrence.list(),
                 deletedSection(occurrence, in),
                 stands),
-            new Difference.Tags(Tags.deleted(occurrence, after, in), Tags.of(occurrence, before)));
+            new Difference.Tags(tags.deleted(occurrence, after, in), tags.of(occurrence, before)));
     return ComparedOccurrence.of(occurrence, true, difference, null, List.of());
   }
 
@@ -175,7 +194,7 @@ record Comparer(
             Kind.INSERTED,
             new Difference.Where(
                 occurrence.parent(), occurrence.list(), occurrence.section(), null),
-            new Difference.Tags(Tags.of(occurrence, after), List.of()));
+            new Difference.Tags(tags.of(occurrence, after), List.of()));
     return ComparedOccurrence.of(occurrence, false, difference, null, List.of());
   }
 
@@ -220,8 +239,8 @@ record Comparer(
             .where(new Difference.Where(is.parent(), is.list(), is.section(), null))
             .tags(
                 new Difference.Tags(
-                    Tags.of(is, after, !editing.tables().isEmpty()),
-                    Tags.of(was, before, !editing.tables().isEmpty())))
+                    tags.of(is, after, !editing.tables().isEmpty()),
+                    tags.of(was, before, !editing.tables().isEmpty())))
             .tables(editing.tables());
     var node = ComparedOccurrence.of(is, false, difference, editing, occurrences);
     difference.shown(ShownOccurrence.of(node, false));
@@ -231,14 +250,14 @@ record Comparer(
   /**
    * Returns {@code occurrence} of {@code occurrences} as a whole difference, with every word in it
    * shown inserted or deleted, by its {@code kind}. The occurrence is {@code where} in the later
-   * text, and has the {@code tags}.
+   * text, and has the {@code tagged}.
    */
   private DifferenceBuilder whole(
       Occurrence occurrence,
       Occurrences occurrences,
       Kind kind,
       Difference.Where where,
-      Difference.Tags tags) {
+      Difference.Tags tagged) {
     var inserted = kind == Kind.INSERTED;
     var edited = edits(occurrence.element(), inserted);
     var shown = edited.element();
@@ -261,7 +280,7 @@ record Comparer(
         .inserted(insertedWords)
         .deleted(deletedWords)
         .where(where)
-        .tags(tags)
+        .tags(tagged)
         .tables(List.of());
   }
 

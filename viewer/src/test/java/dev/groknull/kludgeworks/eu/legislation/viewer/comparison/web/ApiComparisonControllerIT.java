@@ -207,7 +207,7 @@ class ApiComparisonControllerIT {
                       TextTags.of(Outline.empty(), Tagging.none()),
                       versions.language()),
                   List.of(
-                      Attributed.of(
+                      WHO.attributed(
                           act,
                           versions.included(),
                           from,
@@ -215,7 +215,6 @@ class ApiComparisonControllerIT {
                           difference,
                           List.of(),
                           List.of(),
-                          WHO,
                           DATES))));
         });
   }
@@ -492,7 +491,7 @@ class ApiComparisonControllerIT {
                           versions.language()),
                       both.differences().stream()
                           .map(each ->
-                              Attributed.of(
+                              WHO.attributed(
                                   act,
                                   versions.included(),
                                   from,
@@ -500,7 +499,6 @@ class ApiComparisonControllerIT {
                                   each,
                                   List.of(),
                                   List.of(),
-                                  WHO,
                                   DATES))
                           .toList()));
             })
@@ -619,7 +617,7 @@ class ApiComparisonControllerIT {
                           TextTags.of(Outline.empty(), Tagging.none()),
                           versions.language()),
                       List.of(
-                          Attributed.of(
+                          WHO.attributed(
                               act,
                               versions.included(),
                               from,
@@ -627,7 +625,6 @@ class ApiComparisonControllerIT {
                               tableDiff,
                               List.of(),
                               List.of(),
-                              WHO,
                               DATES))));
             })
         .when(attributions)

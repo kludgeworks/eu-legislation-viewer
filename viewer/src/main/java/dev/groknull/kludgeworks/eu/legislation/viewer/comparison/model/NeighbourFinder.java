@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -14,7 +15,7 @@ import java.util.Set;
  * is an occurrence near a difference that is the same in both texts.
  *
  * <p>Each neighbour is the occurrence as the later text has it, with its tags, found as for each
- * occurrence ({@link Tags#of}).
+ * occurrence ({@link TagsOfAnOccurrence#of(Occurrences.Occurrence, Occurrences)}).
  */
 public final class NeighbourFinder {
   private NeighbourFinder() {}
@@ -62,9 +63,13 @@ public final class NeighbourFinder {
     for (var eId : eIds) {
       var occurrence = occurrences.get(eId);
       if (occurrence != null) {
-        found.put(eId, new Neighbour(occurrence.element(), Tags.of(occurrence, occurrences)));
+        found.put(eId, new Neighbour(occurrence.element(), Seam.TAGS.of(occurrence, occurrences)));
       }
     }
     return found;
+  }
+
+  private static final class Seam {
+    static final TagsOfAnOccurrence TAGS = ComparisonRuleBook.seam(TagsOfAnOccurrence.class);
   }
 }

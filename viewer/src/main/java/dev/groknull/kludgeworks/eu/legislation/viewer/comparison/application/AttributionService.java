@@ -34,7 +34,7 @@ import org.springframework.stereotype.Service;
 /**
  * Finds who made each difference of a comparison. The comparison comes from {@link Comparisons},
  * the outlines of its texts from the content module, and the acts and their dates from the
- * catalogue's {@link Act}. The rules are the domain's: {@link Attributed#of}.
+ * catalogue's {@link Act}. The rules are the domain's: {@link WhoMadeIt#attributed}.
  */
 @Service
 class AttributionService implements Attributions {
@@ -95,7 +95,7 @@ class AttributionService implements Attributions {
     var found = new ArrayList<Attributed>();
     for (var difference : comparison.orElseThrow().differences()) {
       found.add(
-          Attributed.of(
+          who.attributed(
               act,
               included,
               from,
@@ -104,7 +104,6 @@ class AttributionService implements Attributions {
               who.amendmentsOf(amended, difference, laterTags, included, from, to),
               Attribution.removalsOf(amended, difference),
               tableSteps,
-              who,
               dates));
     }
     var unattributed =

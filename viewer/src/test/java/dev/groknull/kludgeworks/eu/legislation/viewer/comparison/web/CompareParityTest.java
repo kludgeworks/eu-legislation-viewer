@@ -337,7 +337,7 @@ class CompareParityTest {
                                     List.of(new Tag(act.celex(), Modification.REPLACED, null)),
                                     List.of())))))));
     var attributed =
-        Attributed.of(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of(), WHO, DATES);
+        WHO.attributed(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of(), DATES);
     var given = DifferenceSummary.of(AVSEC, attributed, NONE, CITATIONS);
 
     assertThat(given.cells()).hasSameSizeAs(attributed.cells());
@@ -388,7 +388,7 @@ class CompareParityTest {
       var first = true;
       for (var act : between) {
         var attributed =
-            Attributed.of(
+            WHO.attributed(
                 AVSEC,
                 LISTED,
                 from,
@@ -396,7 +396,6 @@ class CompareParityTest {
                 changed("art_" + made.size(), new Tag(act.celex(), Modification.REPLACED, null)),
                 List.of(),
                 List.of(),
-                WHO,
                 DATES);
         made.add(
             new Made(
@@ -406,16 +405,8 @@ class CompareParityTest {
         first = false;
       }
       var untagged =
-          Attributed.of(
-              AVSEC,
-              LISTED,
-              from,
-              to,
-              changed("art_" + made.size()),
-              List.of(),
-              List.of(),
-              WHO,
-              DATES);
+          WHO.attributed(
+              AVSEC, LISTED, from, to, changed("art_" + made.size()), List.of(), List.of(), DATES);
       made.add(
           new Made(
               from,

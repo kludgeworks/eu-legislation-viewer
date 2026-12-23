@@ -24,7 +24,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
@@ -196,7 +195,7 @@ class ApiSlashCelexComparisonControllerIT {
                       TextTags.of(Outline.empty(), Tagging.none()),
                       shown.language()),
                   List.of(
-                      Attributed.of(
+                      WHO.attributed(
                           act,
                           shown.included(),
                           from,
@@ -204,7 +203,6 @@ class ApiSlashCelexComparisonControllerIT {
                           difference,
                           List.of(),
                           List.of(),
-                          WHO,
                           DATES))));
         });
   }

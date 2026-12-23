@@ -35,7 +35,8 @@ public class ComparisonRuleBook {
 
   /**
    * The rules and the domain services of the package {@code comparison.model}, which need no other
-   * module. It has no stereotype, so that the scan of the application does not find it.
+   * module, and the rules outside it that it asks. It has no stereotype, so that the scan of the
+   * application does not find it.
    */
   @ComponentScan(
       basePackageClasses = Differ.class,
@@ -44,6 +45,11 @@ public class ComparisonRuleBook {
         @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = Rule.class),
         @Filter(type = FilterType.ANNOTATION, classes = Service.class)
       })
+  @ComponentScan(
+      basePackageClasses = ComparisonRuleBook.class,
+      useDefaultFilters = false,
+      includeFilters =
+          @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = WhoDeletedAnOccurrence.class))
   static class ModelOnly {}
 
   private static final class Seam {

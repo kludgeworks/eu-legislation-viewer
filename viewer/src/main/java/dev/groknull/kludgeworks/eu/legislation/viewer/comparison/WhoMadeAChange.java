@@ -29,14 +29,10 @@ import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "Who made a change": one function or one class for each of its rules. A rule reads
- * facts and gives one new fact: the tags of an occurrence, Cellar's amendments of it, the acts that
- * each text includes, or a fact that an earlier rule gave. It does not call another rule.
- *
- * <ul>
- *   <li>{@link WhoMadeIt} applies the rules that tell who made a difference.
- *   <li>The differ applies the rules of the tags when it reads the two texts.
- * </ul>
+ * Rules of the feature "Who made a change" that are alone at their question, and the types that its
+ * rules read. A rule reads facts and gives one new fact: the tags of an occurrence, Cellar's
+ * amendments of it, the acts that each text includes, or a fact that an earlier rule gave. It does
+ * not call another rule. {@link WhoMadeIt} asks the rules that tell who made a difference.
  */
 public final class WhoMadeAChange {
 
@@ -64,48 +60,6 @@ public final class WhoMadeAChange {
     public Boolean answer(OnlyActsBetweenTheTexts.Facts facts) {
       return facts.betweenTheTexts() || facts.namedForAPart();
     }
-  }
-
-  /**
-   * The later text does not have a deleted occurrence, so the occurrence has no tags of its own
-   * that tell which act deleted it. Other tags can tell it:
-   *
-   * <ul>
-   *   <li>the tag of the kept deletion, if the later text keeps the occurrence
-   *   <li>else the tag of an act that replaced the whole occurrence around it: the nearest such
-   *       occurrence
-   * </ul>
-   *
-   * <p>If none of the two applies, no tag names the act.
-   *
-   * <p>The same applies to a deleted row or cell of a table. The earlier text tags it with the acts
-   * that made it, not with the act that deleted it. The tags of its table in the later text tell
-   * which act deleted it, else the tags of the occurrence that holds the table.
-   *
-   * @param ofTheKeptDeletion the tags of the kept deletion. Null if the later text does not keep
-   *     the occurrence.
-   * @param ofReplacementsAround the tags that say that an act replaced an occurrence around it
-   *     whole, for each such occurrence, the nearest first. Empty for a row or a cell.
-   * @param ofTheTable for a row or a cell: the tags of its table in the later text. Empty for an
-   *     occurrence, and for a table that the later text does not have.
-   * @param ofTheOccurrence for a row or a cell: the tags of the occurrence that holds its table, in
-   *     the later text. Empty for an occurrence.
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "who-deleted-an-occurrence")
-  public static List<Tag> whoDeletedAnOccurrence(
-      @Nullable List<Tag> ofTheKeptDeletion,
-      List<List<Tag>> ofReplacementsAround,
-      List<Tag> ofTheTable,
-      List<Tag> ofTheOccurrence) {
-    if (ofTheKeptDeletion != null) {
-      return ofTheKeptDeletion;
-    }
-    for (var tags : ofReplacementsAround) {
-      if (!tags.isEmpty()) {
-        return tags;
-      }
-    }
-    return ofTheTable.isEmpty() ? ofTheOccurrence : ofTheTable;
   }
 
   /**
@@ -521,75 +475,55 @@ public final class WhoMadeAChange {
   public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
 
   /**
-   * Returns the tags of a cell or a row of a table that the later text has. The own tags of a cell
-   * are the tags in the cell. The own tags of a row are the tags on the row. A row without tags on
-   * it takes its cells' tags if all tagged cells have the same tags. A cell or a row without tags
-   * gets those of the nearest part around it that has some: its row, its table, and then the
-   * occurrence that holds the table. The tags of that occurrence are those of its words outside its
-   * tables.
-   *
-   * @param cell the tags in the cell. Empty for a row.
-   * @param row the tags on the row
-   * @param cells for a row: the tags in each of its cells, in order. Empty for a cell.
-   * @param table the tags on its table
-   * @param occurrence the tags of the occurrence that holds the table, outside its tables
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-a-cell-and-a-row")
-  public static List<Tag> tagsOfACellAndARow(
-      List<Tag> cell, List<Tag> row, List<List<Tag>> cells, List<Tag> table, List<Tag> occurrence) {
-    var tagged = cells.stream().filter(tags -> !tags.isEmpty()).distinct().toList();
-    var common = tagged.size() == 1 ? tagged.getFirst() : List.<Tag>of();
-    for (var tags : List.of(cell, row, common, table)) {
-      if (!tags.isEmpty()) {
-        return tags;
-      }
-    }
-    return occurrence;
-  }
-
-  /** Returns the distinct tags of the tagged cells of {@code row}, in the order of the cells. */
-  public static List<List<Tag>> cellTagsOf(Difference.TableRow row) {
-    return row.cells().stream()
-        .map(Difference.TableCell::tags)
-        .filter(tags -> !tags.isEmpty())
-        .distinct()
-        .toList();
-  }
-
-  /**
    * Finds the same cell or row of a table in each step from a text to the next text, between the
    * two texts of the comparison. A row keeps its place: the rows that a step inserted or deleted
    * before it do not count. A cell keeps its column while its row has the same number of cells,
    * also if the words of the column change. A cell that a step inserted in its row has no steps
    * before that step. If the two texts of the comparison have no text between them, the cell or the
-   * row has one step: the comparison.
-   *
-   * @param eId the eId of the occurrence that holds the table
-   * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
-   * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
-   * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
-   *     {@code -1} for a whole row.
-   * @param deleted whether the later text of the comparison does not have the cell or the row
-   * @param steps the differing tables of each step between texts with no text between them, oldest
-   *     first. Empty if the two texts of the comparison have no text between them.
-   * @param inTheComparison the cell or the row in the comparison of the two texts
-   * @return the steps that changed, inserted or deleted the cell or the row, oldest first
+   * row has one step: the comparison. The answer is the steps that changed, inserted or deleted the
+   * cell or the row, oldest first.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-same-cell-in-each-text")
-  public static List<CellInAStep> tableCellSteps(
-      String eId,
-      int tableIndex,
-      int rowIndex,
-      int cellIndex,
-      boolean deleted,
-      List<StepTables> steps,
-      CellInAStep inTheComparison) {
-    if (steps.isEmpty()) {
-      return List.of(inTheComparison);
+  static final class TheSameCellInEachText
+      implements Rule<TheSameCellInEachText.Facts, List<CellInAStep>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param eId the eId of the occurrence that holds the table
+     * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
+     * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
+     * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
+     *     {@code -1} for a whole row.
+     * @param deleted whether the later text of the comparison does not have the cell or the row
+     * @param steps the differing tables of each step between texts with no text between them,
+     *     oldest first. Empty if the two texts of the comparison have no text between them.
+     * @param inTheComparison the cell or the row in the comparison of the two texts
+     */
+    record Facts(
+        String eId,
+        int tableIndex,
+        int rowIndex,
+        int cellIndex,
+        boolean deleted,
+        List<StepTables> steps,
+        CellInAStep inTheComparison) {
+      Facts {
+        steps = List.copyOf(steps);
+      }
     }
-    return deleted
-        ? traceForward(eId, tableIndex, rowIndex, cellIndex, steps)
-        : traceBackward(eId, tableIndex, rowIndex, cellIndex, steps);
+
+    @Override
+    public List<CellInAStep> answer(TheSameCellInEachText.Facts facts) {
+      if (facts.steps().isEmpty()) {
+        return List.of(facts.inTheComparison());
+      }
+      return facts.deleted()
+          ? traceForward(
+              facts.eId(), facts.tableIndex(), facts.rowIndex(), facts.cellIndex(), facts.steps())
+          : traceBackward(
+              facts.eId(), facts.tableIndex(), facts.rowIndex(), facts.cellIndex(), facts.steps());
+    }
   }
 
   private static List<CellInAStep> traceBackward(
@@ -854,38 +788,5 @@ public final class WhoMadeAChange {
       }
     }
     return earlierCell + ins - del;
-  }
-
-  /**
-   * The tags of a cell or a row name the acts that made its change: in each step, the acts that its
-   * tags in the later text of the step name. Cellar gives no act as the act that made the change of
-   * a cell or a row: Cellar records an amendment for an occurrence, not for a cell. If no tag names
-   * an act, Cellar's acts for the occurrence are the acts of which one made the change. If Cellar
-   * names no act, and the cell changed in one step, the acts of which one made that step are those
-   * of the cell. Else no act is named, and the change first appears in the text of the first step.
-   *
-   * @param ofEachStep what the tags of the cell or the row name in each step, by the version of the
-   *     later text of the step, oldest first. These name no act from Cellar.
-   * @param byCellar the acts that Cellar's amendments of the occurrence name, if they are between
-   *     the two texts
-   * @return who made the cell or the row, and the text where its change first appears if nothing
-   *     names an act
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-name-the-acts-of-a-cell")
-  public static CellAttributionResult tagsNameTheActsOfACell(
-      List<Map.Entry<Version, Attribution>> ofEachStep, List<ActIdentifier> byCellar) {
-    var named = ofEachStep.stream().flatMap(step -> step.getValue().steps().stream()).toList();
-    if (!named.isEmpty()) {
-      return new CellAttributionResult(Attribution.inSteps(named), null);
-    }
-    if (!byCellar.isEmpty()) {
-      return new CellAttributionResult(Attribution.oneOf(byCellar), null);
-    }
-    if (ofEachStep.size() == 1 && !ofEachStep.getFirst().getValue().candidates().isEmpty()) {
-      return new CellAttributionResult(
-          Attribution.oneOf(ofEachStep.getFirst().getValue().candidates()), null);
-    }
-    return new CellAttributionResult(
-        Attribution.NONE, ofEachStep.isEmpty() ? null : ofEachStep.getFirst().getKey());
   }
 }

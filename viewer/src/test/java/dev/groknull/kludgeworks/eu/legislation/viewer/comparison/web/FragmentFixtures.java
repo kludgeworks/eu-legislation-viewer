@@ -17,7 +17,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
@@ -209,16 +208,16 @@ final class FragmentFixtures {
             Outline.empty(),
             new Amended(Map.of(), 0),
             List.of(
-                Attributed.of(
-                    OneActCellar.ACT,
-                    versions.included(),
-                    from,
-                    to,
-                    difference,
-                    List.of(),
-                    List.of(),
-                    RuleBooks.comparison(WhoMadeIt.class),
-                    RuleBooks.catalogue(DatesOfAnAct.class)))));
+                RuleBooks.comparison(WhoMadeIt.class)
+                    .attributed(
+                        OneActCellar.ACT,
+                        versions.included(),
+                        from,
+                        to,
+                        difference,
+                        List.of(),
+                        List.of(),
+                        RuleBooks.catalogue(DatesOfAnAct.class)))));
   }
 
   /** Links to an act, as the catalogue gives them. */

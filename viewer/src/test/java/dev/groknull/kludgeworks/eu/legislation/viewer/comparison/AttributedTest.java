@@ -33,8 +33,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests who made a difference in 2015/1998, and from when each change applies ({@link
- * Attributed#of}). There are two sources. The first is the tags that the converter keeps on the
- * occurrences of the consolidations of 2015/1998. The second is Cellar's amendments of those
+ * WhoMadeIt#attributed}). There are two sources. The first is the tags that the converter keeps on
+ * the occurrences of the consolidations of 2015/1998. The second is Cellar's amendments of those
  * occurrences. The versions, dates and amendments are Cellar's, recorded.
  */
 class AttributedTest {
@@ -72,9 +72,9 @@ class AttributedTest {
     var from = version("02015R1998-20260322");
     var to = version("02015R1998-20261001");
 
-    var listed = Attributed.of(AVSEC, LISTED, from, to, c, List.of(), List.of(), WHO, DATES);
+    var listed = WHO.attributed(AVSEC, LISTED, from, to, c, List.of(), List.of(), DATES);
     var included =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             new Inclusions(
                 AVSEC.timeline(),
@@ -84,7 +84,6 @@ class AttributedTest {
             c,
             List.of(),
             List.of(),
-            WHO,
             DATES);
 
     assertThat(listed.made().attribution().acts()).doesNotContain(tagged);
@@ -122,13 +121,13 @@ class AttributedTest {
             List.of(new Tag("32019R0103", Modification.REPLACED, null)),
             List.of());
 
-    var named = Attributed.of(AVSEC, included, from, to, newTag, List.of(), List.of(), WHO, DATES);
+    var named = WHO.attributed(AVSEC, included, from, to, newTag, List.of(), List.of(), DATES);
 
     assertThat(steps(named)).containsExactly("replaced 2026/449");
     assertThat(named.made().applies().getFirst().toString()).contains("2026-10-01");
     // No part of 2019/103 applies in the step: its tag is old, not new.
     assertThat(
-            Attributed.of(AVSEC, included, from, to, noPart, List.of(), List.of(), WHO, DATES)
+            WHO.attributed(AVSEC, included, from, to, noPart, List.of(), List.of(), DATES)
                 .made()
                 .attribution()
                 .acts())
@@ -659,7 +658,7 @@ class AttributedTest {
             List.of(endpointTable));
 
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             s0,
@@ -668,7 +667,6 @@ class AttributedTest {
             amendmentsAt("AN CHA 3 APP 3-B TXT"),
             List.of(),
             List.of(step1, step2),
-            WHO,
             DATES);
 
     assertThat(attributed.cells()).hasSize(3);
@@ -703,7 +701,7 @@ class AttributedTest {
             .toList();
 
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             version("02015R1998-20260101"),
@@ -712,7 +710,6 @@ class AttributedTest {
             between,
             List.of(),
             List.of(),
-            WHO,
             DATES);
 
     var line = attributed.cells().getFirst().made().attribution();
@@ -724,7 +721,7 @@ class AttributedTest {
   void anInsertedRowWhoseCellsNameDifferentActsHasALineForEachTaggedCell() {
     var table = tableWithAnInsertedRowOfCellsThatNameDifferentActs();
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             version("02015R1998-20200702"),
@@ -733,7 +730,6 @@ class AttributedTest {
             List.of(),
             List.of(),
             List.of(),
-            WHO,
             DATES);
 
     assertThat(attributed.cells())
@@ -796,7 +792,7 @@ class AttributedTest {
     var step2 = new WhoMadeAChange.StepTables(s1, s2, Map.of());
 
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             s0,
@@ -806,7 +802,6 @@ class AttributedTest {
             List.of(),
             List.of(),
             List.of(step1, step2),
-            WHO,
             DATES);
 
     var line =
@@ -845,7 +840,7 @@ class AttributedTest {
     var step2 = new WhoMadeAChange.StepTables(s1, s2, Map.of());
 
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             s0,
@@ -854,7 +849,6 @@ class AttributedTest {
             List.of(),
             List.of(),
             List.of(step1, step2),
-            WHO,
             DATES);
 
     assertThat(attributed.cells().getFirst().made().attribution().acts())
@@ -881,7 +875,7 @@ class AttributedTest {
     var step2 = new WhoMadeAChange.StepTables(s1, s2, Map.of());
 
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             s0,
@@ -890,7 +884,6 @@ class AttributedTest {
             List.of(),
             List.of(),
             List.of(step1, step2),
-            WHO,
             DATES);
 
     assertThat(attributed.cells())
@@ -912,19 +905,10 @@ class AttributedTest {
     var table = new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
     var difference = tableDifference(List.of(), table);
     var direct =
-        Attributed.of(
-            AVSEC,
-            LISTED,
-            from,
-            insertedIn,
-            difference,
-            List.of(),
-            List.of(),
-            List.of(),
-            WHO,
-            DATES);
+        WHO.attributed(
+            AVSEC, LISTED, from, insertedIn, difference, List.of(), List.of(), List.of(), DATES);
     var acrossSteps =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             from,
@@ -935,7 +919,6 @@ class AttributedTest {
             List.of(
                 stepOf(from, insertedIn, table),
                 new WhoMadeAChange.StepTables(insertedIn, to, Map.of())),
-            WHO,
             DATES);
 
     for (var attributed : List.of(direct, acrossSteps)) {
@@ -962,7 +945,7 @@ class AttributedTest {
                 insertedCell(1, "Limit", List.of())));
 
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             version("02015R1998-20200702"),
@@ -972,7 +955,6 @@ class AttributedTest {
             List.of(),
             List.of(),
             List.of(),
-            WHO,
             DATES);
 
     assertThat(attributed.cells())
@@ -1008,7 +990,7 @@ class AttributedTest {
                     List.of())));
 
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             version("02015R1998-20210701"),
@@ -1019,7 +1001,6 @@ class AttributedTest {
             List.of(),
             List.of(),
             List.of(),
-            WHO,
             DATES);
 
     // The cells name 2019/1583 first. The version lists 2019/103 first: the step says what
@@ -1044,7 +1025,7 @@ class AttributedTest {
             List.of(row));
 
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             version("02015R1998-20200702"),
@@ -1053,7 +1034,6 @@ class AttributedTest {
             List.of(),
             List.of(),
             List.of(),
-            WHO,
             DATES);
 
     assertThat(attributed.cells().getFirst().made().attribution().acts())
@@ -1100,7 +1080,7 @@ class AttributedTest {
                     1, insertedCell(0, "Substance", later), insertedCell(1, "Limit", later))));
 
     var attributed =
-        Attributed.of(
+        WHO.attributed(
             AVSEC,
             LISTED,
             s0,
@@ -1109,7 +1089,6 @@ class AttributedTest {
             List.of(),
             List.of(),
             List.of(stepOf(s0, s1, made), stepOf(s1, s2, edited)),
-            WHO,
             DATES);
 
     assertThat(attributed.cells())
@@ -1180,8 +1159,8 @@ class AttributedTest {
 
   private static Attributed of(
       String from, String to, Difference difference, List<Amendment> amendments) {
-    return Attributed.of(
-        AVSEC, LISTED, version(from), version(to), difference, amendments, List.of(), WHO, DATES);
+    return WHO.attributed(
+        AVSEC, LISTED, version(from), version(to), difference, amendments, List.of(), DATES);
   }
 
   /** Returns the steps of {@code attributed} as words: the modification, then the acts. */

@@ -158,13 +158,7 @@ public class MadeBySteps {
             .filter(each -> each.index().later() == row - 1)
             .findFirst()
             .orElseThrow(() -> new AssertionError("Row " + row + " does not differ"));
-    rowTags =
-        WhoMadeAChange.tagsOfACellAndARow(
-            List.of(),
-            tr.tags(),
-            tr.cells().stream().map(Difference.TableCell::tags).toList(),
-            table.tags(),
-            found.tags().later());
+    rowTags = who.tagsOfACellOrARow(null, tr, table.tags(), found.tags().later());
   }
 
   /**
@@ -382,7 +376,7 @@ public class MadeBySteps {
   public void whoMadeEachCell() {
     var found = Objects.requireNonNull(difference, "no difference given");
     attributed =
-        Attributed.of(
+        who.attributed(
             comparing.act(),
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),
@@ -391,7 +385,6 @@ public class MadeBySteps {
             amendments,
             removals,
             tableSteps(),
-            who,
             dates);
   }
 

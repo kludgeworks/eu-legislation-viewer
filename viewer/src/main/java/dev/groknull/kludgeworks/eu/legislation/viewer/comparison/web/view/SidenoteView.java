@@ -35,11 +35,12 @@ import org.jspecify.annotations.Nullable;
 /**
  * The sidenote of a difference. It shows beside the difference and says who made the difference.
  *
- * <p>The rules are the domain's: {@link Attributed#of} finds the acts that made the difference, in
- * their steps, and from when each act's change applies ({@link Applicability}). This class puts
- * them into words. Where no act is named, the sidenote does not guess: if the acts between the two
- * versions are all of one version, it says that one of them made the difference, but not which. If
- * not, it says that no act is named.
+ * <p>The rules are the domain's: {@link
+ * dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt#attributed} finds the acts
+ * that made the difference, in their steps, and from when each act's change applies ({@link
+ * Applicability}). This class puts them into words. Where no act is named, the sidenote does not
+ * guess: if the acts between the two versions are all of one version, it says that one of them made
+ * the difference, but not which. If not, it says that no act is named.
  *
  * @param made who made the difference. For example, "Inserted by 2019/103, then replaced by
  *     2021/255", or "The data does not say which act amended this. It was 2019/103 or 2019/1583."
@@ -129,7 +130,7 @@ public record SidenoteView(
 
   /**
    * Returns the sidenote of {@code attributed}, a difference with who made it ({@link
-   * Attributed#of}).
+   * dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt#attributed}).
    *
    * @param only the act whose changes the comparison is limited to, if any
    * @param today the day of the page. It gives the tense of a change that does not apply yet.

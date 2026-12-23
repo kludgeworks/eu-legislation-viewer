@@ -216,6 +216,7 @@ genrule(
     srcs = glob([JAVA + "comparison/model/*.java"]) + [
         JAVA + "comparison/ComparisonRuleBook.java",
         JAVA + "comparison/Difference.java",
+        JAVA + "comparison/WhoDeletedAnOccurrence.java",
         JAVA + "comparison/WhoMadeAChange.java",
         JAVA + "content/Modification.java",
         JAVA + "content/Tag.java",

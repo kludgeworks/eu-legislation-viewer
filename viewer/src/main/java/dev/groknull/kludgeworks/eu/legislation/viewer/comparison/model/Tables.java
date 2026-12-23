@@ -432,8 +432,7 @@ final class Tables {
     /**
      * Compares the cells of two rows that have the same number of cells, cell by cell in their
      * order. A cell keeps its column, also when its words change completely: a column that an act
-     * gives new words keeps its earlier changes ({@link
-     * dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange#tableCellSteps}).
+     * gives new words keeps its earlier changes ({@code the-same-cell-in-each-text}).
      */
     private Edited changedCellsInPlace(Element wasRow, Element isRow, int rEarlier, int rLater) {
       var before = wasRow.children();

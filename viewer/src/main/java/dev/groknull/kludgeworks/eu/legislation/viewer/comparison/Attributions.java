@@ -19,7 +19,7 @@ public interface Attributions {
 
   /**
    * Returns the comparison of the version {@code from} of {@code act} with the version {@code to},
-   * each difference with who made it ({@link Attributed#of}). The two versions are of {@code
+   * each difference with who made it ({@link WhoMadeIt#attributed}). The two versions are of {@code
    * versions}, the versions of {@code act} in a language.
    *
    * <ul>
