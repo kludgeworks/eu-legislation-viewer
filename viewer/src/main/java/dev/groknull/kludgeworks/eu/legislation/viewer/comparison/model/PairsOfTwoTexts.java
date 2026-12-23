@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import org.jmolecules.ddd.annotation.Service;
 import org.springframework.plugin.core.PluginRegistry;
+import org.springframework.stereotype.Service;
 
 /**
  * Asks the rules about which occurrences of two texts pair. It gives the facts to the rules. It

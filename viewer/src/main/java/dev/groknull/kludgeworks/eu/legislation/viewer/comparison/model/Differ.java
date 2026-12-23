@@ -9,8 +9,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Service;
 
 /**
  * Finds how one text differs from another, as the Differences view shows it. It works in four

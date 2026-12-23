@@ -19,12 +19,12 @@ public interface Attributions {
 
   /**
    * Returns the comparison of the version {@code from} of {@code act} with the version {@code to},
-   * each difference with who made it ({@link WhoMadeIt#attributed}). The two versions are of {@code
+   * each difference with who made it ({@code WhoMadeIt.attributed}). The two versions are of {@code
    * versions}, the versions of {@code act} in a language.
    *
    * <ul>
    *   <li>Cellar's amendments of the occurrences of the two texts give the acts, with the tags of
-   *       the later text ({@link WhoMadeIt#amendmentsOf}).
+   *       the later text ({@code WhoMadeIt.amendmentsOf}).
    *   <li>Where no act is named, the difference names the text where the change first appears
    *       ({@link Comparisons#appeared}).
    *   <li>With {@code day}, the later day of the comparison, a difference has the change that does

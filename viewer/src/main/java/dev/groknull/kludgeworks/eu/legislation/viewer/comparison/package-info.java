@@ -18,7 +18,8 @@
  * <ul>
  *   <li>The root package is the API of the module and part of its domain ring. It holds {@link
  *       Comparisons} and a {@link Comparison} with its differences. The {@code model} package holds
- *       the rules that find the differences.
+ *       the rules that find the differences. The {@code attribution} package holds the rules that
+ *       run when a page is read: who made a change and from when it applies.
  *   <li>The {@code application} package is the application ring. It compares two stored texts and
  *       keeps the comparison.
  *   <li>The infrastructure keeps the comparisons in Postgres. It also serves the comparison page,

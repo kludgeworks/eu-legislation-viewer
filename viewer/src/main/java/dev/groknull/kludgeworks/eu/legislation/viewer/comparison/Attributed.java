@@ -36,7 +36,7 @@ public record Attributed(
    * Who made a difference, or the change of a cell or a row of a table, and from when the change of
    * each act applies.
    *
-   * @param by who made it ({@link WhoMadeIt#attributed})
+   * @param by who made it ({@code WhoMadeIt.attributed})
    * @param notApplying the act whose change does not apply on the later day of the comparison yet,
    *     a prospective amendment. Null where each change applies.
    */

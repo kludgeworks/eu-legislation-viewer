@@ -2,15 +2,14 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoDeletedAnOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Tags.TheLineOfAnOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
 import java.util.List;
-import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
+import org.springframework.stereotype.Service;
 
 /**
  * Asks the rules of the tags of an occurrence, as a difference names them: the tags on the line of

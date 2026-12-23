@@ -6,8 +6,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the differences that a page shows have in them, for its summary and its legend ({@link
- * TheChangesOfAnAct#summary}).
+ * What the differences that a page shows have in them, for its summary and its legend ({@code
+ * TheChangesOfAnAct.summary}).
  *
  * <ul>
  *   <li>The legend names only the edits that the page shows: inserted words, deleted words, and the

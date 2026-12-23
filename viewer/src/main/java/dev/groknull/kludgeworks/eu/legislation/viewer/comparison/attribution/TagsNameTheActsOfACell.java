@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CellAttributionResult;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.CellAttributionResult;
 import java.util.List;
 import java.util.Map;
 import org.springframework.core.annotation.Order;

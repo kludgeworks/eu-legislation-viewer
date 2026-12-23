@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
@@ -9,12 +9,18 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts.AtAPlace;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct.OneActHasNoDayOfTheLaw;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct.TheLaterTextOfAnAmendingAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhatThePageShows.ActThatMadeEachDifference;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhatThePageShows.LegendNamesTheEditsShown;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhatThePageShows.LegendNamesTheEditsShown.Shown;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfOneAct.OneActHasNoDayOfTheLaw;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfOneAct.TheLaterTextOfAnAmendingAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhatThePageShows.ActThatMadeEachDifference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhatThePageShows.LegendNamesTheEditsShown;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhatThePageShows.LegendNamesTheEditsShown.Shown;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -23,9 +29,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
-import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
+import org.springframework.stereotype.Service;
 
 /**
  * Asks the rules of the changes of one act and of what the page says in its summary: the two ends

@@ -572,9 +572,9 @@ public record SidenoteView(
   /**
    * Returns the history of a provision that is the same in both texts, as the Synopsis shows it
    * beside the provision: what last made it as it is, {@code last} ({@link
-   * dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies#lastChange}), in words.
-   * The date line does not name the act, because the line before names it already. For example,
-   * "Last changed by 2019/103 (replaced) · applies from 1 February 2019".
+   * dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies#lastChange}),
+   * in words. The date line does not name the act, because the line before names it already. For
+   * example, "Last changed by 2019/103 (replaced) · applies from 1 February 2019".
    *
    * @param cite how a page of {@code act} cites each act that it names
    */

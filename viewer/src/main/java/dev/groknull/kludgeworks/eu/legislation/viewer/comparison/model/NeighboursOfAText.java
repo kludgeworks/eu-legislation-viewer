@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.jmolecules.ddd.annotation.Service;
+import org.springframework.stereotype.Service;
 
 /**
  * Finds the neighbours of the differences of a comparison, as the Synopsis shows them. A neighbour

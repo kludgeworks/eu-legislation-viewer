@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tabl
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableCell;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableRow;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.TheSameCellInEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Edits.Edited;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.ACellGetsOrLosesItsValue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -19,8 +18,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Service;
 
 /**
  * Compares tables row by row and cell by cell, stamps shared-text cell coordinates ({@code

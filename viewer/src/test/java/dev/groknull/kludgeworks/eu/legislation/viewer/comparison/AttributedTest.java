@@ -19,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
@@ -613,7 +614,7 @@ class AttributedTest {
                             List.of())))));
 
     var step1 =
-        new WhoMadeAChange.StepTables(
+        new StepTables(
             s0,
             s1,
             Map.of(
@@ -642,7 +643,7 @@ class AttributedTest {
                                                 new Tag("32019R0413", Modification.REPLACED, null)),
                                             List.of())))))))));
     var step2 =
-        new WhoMadeAChange.StepTables(
+        new StepTables(
             s1,
             s2,
             Map.of(
@@ -844,14 +845,14 @@ class AttributedTest {
             List.of(),
             List.of(changedRow(2, cell(-1, 1, Kind.DELETED, List.of()))));
     var step1 =
-        new WhoMadeAChange.StepTables(
+        new StepTables(
             s0,
             s1,
             Map.of(
                 "anx_I",
                 new Difference.OccurrenceTables(
                     "anx_I", Kind.CHANGED, replaced, List.of(inserted, moved))));
-    var step2 = new WhoMadeAChange.StepTables(s1, s2, Map.of());
+    var step2 = new StepTables(s1, s2, Map.of());
 
     var attributed =
         WHO.attributed(
@@ -892,13 +893,13 @@ class AttributedTest {
             List.of(),
             List.of(changedRow(2, cell(-1, 1, Kind.DELETED, made))));
     var step1 =
-        new WhoMadeAChange.StepTables(
+        new StepTables(
             s0,
             s1,
             Map.of(
                 "anx_I",
                 new Difference.OccurrenceTables("anx_I", Kind.CHANGED, deleted, List.of(table))));
-    var step2 = new WhoMadeAChange.StepTables(s1, s2, Map.of());
+    var step2 = new StepTables(s1, s2, Map.of());
 
     var attributed =
         WHO.attributed(
@@ -926,13 +927,13 @@ class AttributedTest {
         insertedRow(1, insertedCell(0, "Substance", inserted), insertedCell(1, "Limit", List.of()));
     var table = new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
     var step1 =
-        new WhoMadeAChange.StepTables(
+        new StepTables(
             s0,
             s1,
             Map.of(
                 "anx_I",
                 new Difference.OccurrenceTables("anx_I", Kind.CHANGED, List.of(), List.of(table))));
-    var step2 = new WhoMadeAChange.StepTables(s1, s2, Map.of());
+    var step2 = new StepTables(s1, s2, Map.of());
 
     var attributed =
         WHO.attributed(
@@ -975,9 +976,7 @@ class AttributedTest {
             difference,
             List.of(),
             List.of(),
-            List.of(
-                stepOf(from, insertedIn, table),
-                new WhoMadeAChange.StepTables(insertedIn, to, Map.of())));
+            List.of(stepOf(from, insertedIn, table), new StepTables(insertedIn, to, Map.of())));
 
     for (var attributed : List.of(direct, acrossSteps)) {
       assertThat(attributed.cells())
@@ -1156,8 +1155,8 @@ class AttributedTest {
         .containsExactly("2020/910", "2023/566");
   }
 
-  private static WhoMadeAChange.StepTables stepOf(Version from, Version to, Table table) {
-    return new WhoMadeAChange.StepTables(
+  private static StepTables stepOf(Version from, Version to, Table table) {
+    return new StepTables(
         from,
         to,
         Map.of(

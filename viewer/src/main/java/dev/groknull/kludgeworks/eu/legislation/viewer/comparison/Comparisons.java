@@ -32,7 +32,7 @@ public interface Comparisons {
 
   /**
    * Returns the version whose text first has each change of {@code changes}, by the identity of its
-   * difference, from the kept comparisons of the neighbouring versions ({@link
+   * difference, from the kept comparisons of the neighbouring versions ({@code
    * WhoMadeAChange.FirstTextWithTheChange}). The comparison of {@code from} with {@code to} has
    * these changes. {@code texts} are the texts of the versions, as their preparation has them: a
    * pair whose texts are not both ready is passed over.
@@ -49,7 +49,7 @@ public interface Comparisons {
    * from} and {@code to}, in chronological order. Pairs whose stored comparison has not been worked
    * out yet are worked out and kept. Pairs where either text is missing are omitted.
    */
-  default List<WhoMadeAChange.StepTables> tableSteps(
+  default List<StepTables> tableSteps(
       Timeline timeline, Map<Version, Text> texts, Version from, Version to) {
     return List.of();
   }
