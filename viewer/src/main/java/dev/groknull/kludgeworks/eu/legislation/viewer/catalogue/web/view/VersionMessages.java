@@ -180,7 +180,7 @@ final class VersionMessages {
           var last = after.date().minusDays(1);
           parts.add(Message.of("text.until").with(TENSE, Tense.of(last, today)).with(DAY, last));
         });
-    label(versions, version, today).ifPresent(parts::add);
+    label(versions, version).ifPresent(parts::add);
     return parts;
   }
 
@@ -225,7 +225,7 @@ final class VersionMessages {
                   })
               .orElseGet(() -> Message.of("text.period.from").with(FROM, version.date())));
     }
-    label(versions, version, today).ifPresent(parts::add);
+    label(versions, version).ifPresent(parts::add);
     return parts;
   }
 
@@ -274,16 +274,11 @@ final class VersionMessages {
    * Returns the label of the version: "current text" for the version that applies today, "next
    * text" for the version after the current one, if its date is after today. Empty for any other.
    */
-  private static Optional<Message> label(InTheLanguage versions, Version version, LocalDate today) {
-    var timeline = versions.versions();
-    var current = Optional.ofNullable(versions.today());
-    if (current.equals(Optional.of(version))) {
+  private static Optional<Message> label(InTheLanguage versions, Version version) {
+    if (version.equals(versions.today())) {
       return Optional.of(Message.of("text.label.current"));
     }
-    if (version.date().isAfter(today)
-        && current
-            .flatMap(c -> timeline.flatMap(t -> t.successor(c)))
-            .equals(Optional.of(version))) {
+    if (version.equals(versions.next())) {
       return Optional.of(Message.of("text.label.next"));
     }
     return Optional.empty();

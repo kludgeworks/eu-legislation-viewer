@@ -405,15 +405,15 @@ public class TheHistory {
 
   /**
    * Returns {@code history} as the history of two days: {@code first} and the day of the history.
-   * It has the amending acts between the two days, in the order of the amending acts: the table of
-   * the page has one order for all its rows.
+   * It has the amending acts between the two days, in the order that the rule gives them.
    *
    * @param lawOverTime the text and the law of the act over time, in the language
    */
   public History between(History history, LocalDate first, LawOverTime lawOverTime) {
     var amendingActs = history.amendingActs();
     var found = amendingActsBetween(lawOverTime, history.overTime(), first, history.day(), null);
-    var between = found.map(Set::copyOf).orElseGet(Set::of);
+    var byAct = new HashMap<ActIdentifier, History.AmendingAct>();
+    amendingActs.forEach(each -> byAct.putIfAbsent(each.act(), each));
     return new History(
         history.act(),
         history.reference(),
@@ -428,7 +428,7 @@ public class TheHistory {
         amendingActs,
         new History.Between(
             found.isPresent(),
-            amendingActs.stream().filter(each -> between.contains(each.act())).toList()),
+            found.orElseGet(List::of).stream().map(byAct::get).filter(Objects::nonNull).toList()),
         history.corrigenda(),
         history.overTime());
   }

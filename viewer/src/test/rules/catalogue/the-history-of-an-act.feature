@@ -115,8 +115,7 @@ Feature: The history of an act
     A corrigendum belongs to the act that it corrects: the act itself, or an amending act. A
     corrigendum is in only the languages that it corrects. So a corrigendum does not count if its
     publication has no title in the language. A corrigendum counts only if the versions in the
-    language integrate it, or if Cellar annotates amendments of it. If no version is in the
-    language, all its versions count.
+    language integrate it, or if Cellar annotates amendments of it.
 
     Example: A corrigendum of the act itself
       Given the act 767/2008 as Cellar has it

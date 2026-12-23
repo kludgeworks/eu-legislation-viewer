@@ -12,8 +12,11 @@ import org.jspecify.annotations.Nullable;
  *
  * @param timeline the versions in the language, or null if no version is in it
  * @param today the version of {@code timeline} that applies today, or null if none does
+ * @param next the version of {@code timeline} after {@code today}, if it starts after today. Null
+ *     if not.
  */
-public record InTheLanguage(@Nullable Timeline timeline, @Nullable Version today) {
+public record InTheLanguage(
+    @Nullable Timeline timeline, @Nullable Version today, @Nullable Version next) {
 
   /** Returns the versions in the language, or empty if no version is in it. */
   public Optional<Timeline> versions() {

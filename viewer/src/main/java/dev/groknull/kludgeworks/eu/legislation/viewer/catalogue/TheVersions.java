@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -146,6 +147,17 @@ public class TheVersions {
   }
 
   /**
+   * Returns the version of {@code timeline} after the version that applies on {@code day}, if it
+   * starts after {@code day}. Empty if no version applies on {@code day}, or if no version comes
+   * after it.
+   */
+  public Optional<Version> nextAfter(Timeline timeline, LocalDate day) {
+    return applicableOn(timeline, day)
+        .flatMap(timeline::successor)
+        .filter(next -> next.date().isAfter(day));
+  }
+
+  /**
    * Returns the languages that the versions of {@code timeline} that apply on {@code day} have.
    * Returns none before the first version applies.
    */
@@ -186,6 +198,24 @@ public class TheVersions {
   /** Returns the versions of {@code act} in {@code language}, the oldest first, or none. */
   public List<Version> versions(Act act, Language language) {
     return in(act, language).map(Timeline::versions).orElseGet(List::of);
+  }
+
+  /**
+   * Returns the acts that Cellar lists for {@code version} of {@code act} and for the versions
+   * before it, in the order of the versions. The versions are those in {@code language} if {@code
+   * version} is one of them, else all the versions of the act.
+   */
+  public SequencedSet<ActIdentifier> listedUpTo(Act act, Language language, Version version) {
+    var versions =
+        in(act, language)
+            .map(Timeline::versions)
+            .filter(those -> those.contains(version))
+            .orElseGet(() -> act.timeline().versions());
+    var listed = new LinkedHashSet<ActIdentifier>();
+    versions.stream()
+        .filter(each -> !each.date().isAfter(version.date()))
+        .forEach(each -> listed.addAll(each.integrates()));
+    return listed;
   }
 
   /**
