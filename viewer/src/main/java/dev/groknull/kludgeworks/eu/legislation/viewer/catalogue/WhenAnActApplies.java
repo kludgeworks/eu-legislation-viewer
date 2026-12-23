@@ -71,35 +71,6 @@ public final class WhenAnActApplies {
     }
   }
 
-  /** What the Member States do by a day of transposition of a directive, as Cellar tells it. */
-  public enum Transposition {
-    /** They apply their measures from the day. */
-    APPLY,
-    /** They adopt their measures by the day. */
-    ADOPT,
-    /** Cellar does not tell. */
-    NOT_TOLD
-  }
-
-  /**
-   * Of the days of transposition of a directive, only a day from which the Member States apply
-   * their measures is a date of the directive. For example, they apply 2019/2034 from 26 March 2020
-   * and 26 June 2021. The day by which they adopt their measures is not a date of the directive,
-   * and nor is a day whose purpose Cellar does not tell. The facts are what the Member States do by
-   * the day. The answer is whether the day is a date of the directive.
-   */
-  @Kludgement(
-      group = RuleGroup.WHEN_AN_ACT_APPLIES,
-      name = "a-day-the-member-states-apply-a-directive")
-  public static final class ADayTheMemberStatesApplyADirective
-      implements Rule<Transposition, Boolean> {
-
-    @Override
-    public Boolean answer(Transposition day) {
-      return day == Transposition.APPLY;
-    }
-  }
-
   /**
    * When the check against the text corrects a date of an act, the amendments of the act that
    * Cellar dates from the day of that date apply from the corrected day. If the dates of the act on

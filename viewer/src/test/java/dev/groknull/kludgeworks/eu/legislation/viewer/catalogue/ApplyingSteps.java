@@ -302,7 +302,9 @@ public class ApplyingSteps {
 
   @Then("the change of {act} at {place} applies from {day}")
   public void changeAtAPlaceAppliesFrom(ActIdentifier act, Place place, LocalDate day) {
-    appliesFromADay(applying(act, ActDates.days(the.change(act, place))), day);
+    var days = ActDates.days(the.change(act, place));
+    appliesFromADay(applying(act, days), day);
+    assertThat(dates.changeAppliesFrom(the.act().dates(), act, days)).hasValue(day);
   }
 
   @Then("the date of the change of {act} at {place} has no clause")

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAComparisonShows.ChangesThatDoNotApplyYet;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAComparisonShows.TheTextForADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.APlaceDateTheActCanApplyFrom;
@@ -115,12 +116,13 @@ public class TheLawOfAnAct {
     var language = law.language();
     var version = versions.applicableOn(act.timeline(), day, language);
     var deferredOnTheDay = law.deferred();
+    var state = dates.state(dates.of(act, act.id()), act).on(day);
     var notTheLawOnTheDay =
         notTheLaw.answer(
             new WhereTheTextOfADayIsNotTheLaw.Facts(
                 deferredOnTheDay != null && deferredOnTheDay.on(day)
                     ? new DeferredApplication(
-                        deferredOnTheDay.inFull(), act.dates().appliesInPartOn(act.id(), day))
+                        deferredOnTheDay.inFull(), state instanceof LegalState.InPart)
                     : null,
                 law.divergences(),
                 day));
@@ -141,7 +143,7 @@ public class TheLawOfAnAct {
                     notTheLawOnTheDay.divergences()))
             .orElse(null),
         notTheLawOnTheDay,
-        dates.provisionallyOn(dates.of(act, act.id()), act, day).orElse(null));
+        state instanceof LegalState.AppliesProvisionally provisional ? provisional : null);
   }
 
   /**

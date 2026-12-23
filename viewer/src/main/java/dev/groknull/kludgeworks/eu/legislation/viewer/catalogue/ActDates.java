@@ -79,16 +79,6 @@ public record ActDates(
   }
 
   /**
-   * Returns whether {@code act} applies in part on {@code day}: a date for a part of it falls on or
-   * before that day. {@code act} is the act, an act that its versions integrate or an act that
-   * amends it.
-   */
-  public boolean appliesInPartOn(ActIdentifier act, LocalDate day) {
-    return datesOf(act).stream()
-        .anyMatch(date -> date.forPart() && date.date() != null && !date.date().isAfter(day));
-  }
-
-  /**
    * Returns the provisions that set a day from which the act applies, where Cellar does not know
    * the day. For example, a day that an article sets by an event.
    */

@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -18,8 +19,10 @@ import org.springframework.core.annotation.Order;
  * The rule point "the original text of an act". The original text of an act is its first version.
  * It starts on the entry into force of the act. If the whole act applies provisionally before it
  * enters into force, it starts on the first day from which the act applies provisionally: from that
- * day, the act binds the parties. For example, 22021A0430(01) from 1 January 2021. The first rule
- * that applies gives the answer: the original text as a version, or empty if the act has none.
+ * day, the act binds the parties. For example, 22021A0430(01) from 1 January 2021. If no date of
+ * the act gives a day for its entry into force, the earliest day that Cellar lists as its entry
+ * into force counts, else its date of document. For example, 22026A00184 from 1 May 2026. The first
+ * rule that applies gives the answer: the original text as a version, or empty if the act has none.
  */
 @Kludgement(group = RuleGroup.THE_VERSIONS_OF_AN_ACT, name = "the-original-text-of-an-act")
 interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Optional<Version>> {
@@ -28,8 +31,9 @@ interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Opti
    * The facts that the rules read.
    *
    * @param id the act
-   * @param entryIntoForce the day from which the original text starts, if the act does not apply
-   *     provisionally before it
+   * @param entryIntoForce the entry into force that the dates of the act give, or null
+   * @param listed the days that Cellar lists as the entry into force of the act, with no
+   *     placeholder
    * @param provisionallyFrom the first day from which the whole act applies provisionally, or null
    *     if it does not
    * @param dateOfDocument the date of the document. Null if Cellar does not give it.
@@ -38,12 +42,14 @@ interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Opti
    */
   record Facts(
       ActIdentifier id,
-      LocalDate entryIntoForce,
+      @Nullable LocalDate entryIntoForce,
+      List<LocalDate> listed,
       @Nullable LocalDate provisionallyFrom,
       @Nullable LocalDate dateOfDocument,
       List<Version> consolidations,
       Map<Language, Version.Formex> texts) {
     public Facts {
+      listed = List.copyOf(listed);
       consolidations = List.copyOf(consolidations);
     }
   }
@@ -108,11 +114,21 @@ interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Opti
     }
   }
 
-  /** Returns the entry into force, or the first day of provisional application if it is earlier. */
+  /**
+   * Returns the entry into force, or the first day of provisional application if it is earlier. The
+   * entry into force comes from the dates of the act, else from the days that Cellar lists, else it
+   * is the date of document.
+   *
+   * @throws IllegalArgumentException if Cellar gives none of them
+   */
   private static LocalDate from(Facts facts) {
+    var entry =
+        Optional.ofNullable(facts.entryIntoForce())
+            .or(() -> facts.listed().stream().min(Comparator.naturalOrder()))
+            .or(() -> Optional.ofNullable(facts.dateOfDocument()))
+            .orElseThrow(() ->
+                new IllegalArgumentException("neither an entry into force nor a date of document"));
     var provisionally = facts.provisionallyFrom();
-    return provisionally != null && provisionally.isBefore(facts.entryIntoForce())
-        ? provisionally
-        : facts.entryIntoForce();
+    return provisionally != null && provisionally.isBefore(entry) ? provisionally : entry;
   }
 }

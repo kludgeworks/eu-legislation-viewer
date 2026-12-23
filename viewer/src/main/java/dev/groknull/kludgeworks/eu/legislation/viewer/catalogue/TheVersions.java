@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.DayOfProvisionalApplication;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.EarliestEntryIntoForce;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.TheTextOfADayIsAVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersionsOfAnAct.NoOtherLanguageReplacesIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersionsOfAnAct.TodayIsTheDayInBrussels;
@@ -32,6 +34,9 @@ import org.springframework.plugin.core.PluginRegistry;
 @Service
 public class TheVersions {
 
+  private final DateForAPart dateForAPart;
+  private final EarliestEntryIntoForce entryIntoForce;
+  private final DayOfProvisionalApplication provisional;
   private final PluginRegistry<TheOriginalTextOfAnAct, TheOriginalTextOfAnAct.Facts> original;
   private final TheTextOfADayIsAVersion ofADay;
   private final OneVersionADayInEachLanguage oneADay;
@@ -43,6 +48,9 @@ public class TheVersions {
   private final TodayIsTheDayInBrussels today;
 
   TheVersions(
+      DateForAPart dateForAPart,
+      EarliestEntryIntoForce entryIntoForce,
+      DayOfProvisionalApplication provisional,
       List<TheOriginalTextOfAnAct> original,
       TheTextOfADayIsAVersion ofADay,
       OneVersionADayInEachLanguage oneADay,
@@ -52,6 +60,9 @@ public class TheVersions {
       TheActsBetweenTwoVersions between,
       OneActBetweenTheVersions oneBetween,
       TodayIsTheDayInBrussels today) {
+    this.dateForAPart = dateForAPart;
+    this.entryIntoForce = entryIntoForce;
+    this.provisional = provisional;
     this.original = PluginRegistry.of(original);
     this.ofADay = ofADay;
     this.oneADay = oneADay;
@@ -64,26 +75,40 @@ public class TheVersions {
   }
 
   /**
-   * Returns the original text of an act as a version, or empty if the act has none.
+   * Returns the original text of an act as a version, or empty if the act has none. It asks the
+   * entry into force and the day of provisional application of the act on its own.
    *
    * @param id the act
-   * @param entryIntoForce the entry into force of the act
-   * @param provisionallyFrom the first day from which the whole act applies provisionally, or null
-   *     if it does not
+   * @param dates the dates of the act
+   * @param listed the days that Cellar lists as the entry into force of the act, with no
+   *     placeholder
    * @param dateOfDocument the date of the document. Null if Cellar does not give it.
    * @param consolidations the consolidated versions of the act, in the order of their dates
    * @param texts the Formex of the act as published, by language
    */
   public Optional<Version> originalText(
       ActIdentifier id,
-      LocalDate entryIntoForce,
-      @Nullable LocalDate provisionallyFrom,
+      List<ActDate> dates,
+      List<LocalDate> listed,
       @Nullable LocalDate dateOfDocument,
       List<Version> consolidations,
       Map<Language, Version.Formex> texts) {
+    var provisionallyFrom =
+        provisional
+            .answer(
+                new DayOfProvisionalApplication.Facts(
+                    dates, dateForAPart.answer(dates), null, true))
+            .map(ActDate::date)
+            .orElse(null);
     var facts =
         new TheOriginalTextOfAnAct.Facts(
-            id, entryIntoForce, provisionallyFrom, dateOfDocument, consolidations, texts);
+            id,
+            entryIntoForce.answer(dates).orElse(null),
+            listed,
+            provisionallyFrom,
+            dateOfDocument,
+            consolidations,
+            texts);
     return original.getRequiredPluginFor(facts).answer(facts);
   }
 

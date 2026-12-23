@@ -6,7 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DateForAPart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
@@ -33,7 +32,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -71,17 +69,12 @@ class CellarActAssembler {
 
   private final CellarDates cellarDates;
   private final CellarAmendments cellarAmendments;
-  private final DateForAPart dateForAPart;
   private final TheVersions theVersions;
 
   CellarActAssembler(
-      CellarDates cellarDates,
-      CellarAmendments cellarAmendments,
-      DateForAPart dateForAPart,
-      TheVersions theVersions) {
+      CellarDates cellarDates, CellarAmendments cellarAmendments, TheVersions theVersions) {
     this.cellarDates = cellarDates;
     this.cellarAmendments = cellarAmendments;
-    this.dateForAPart = dateForAPart;
     this.theVersions = theVersions;
   }
 
@@ -218,34 +211,22 @@ class CellarActAssembler {
     if (elis.size() > 1) {
       throw new IllegalArgumentException("several ELIs: " + elis);
     }
-    var checkedEntryIntoForce =
-        dates.getOrDefault(id, List.of()).stream()
-            .filter(d -> d.kind() == ActDate.Kind.ENTRY_INTO_FORCE && d.date() != null)
-            .map(ActDate::date)
-            .min(Comparator.naturalOrder());
-    var rawEntryIntoForce =
-        dates(work, "entryIntoForce").stream()
-            .filter(d -> !d.equals(UNKNOWN))
-            .min(Comparator.naturalOrder());
+    var listedEntryIntoForce =
+        dates(work, "entryIntoForce").stream().filter(d -> !d.equals(UNKNOWN)).toList();
     var endOfValidity =
         dates(work, "endOfValidity").stream()
             .filter(d -> !d.equals(OPEN))
             .min(Comparator.naturalOrder());
     var dateOfDocument = row.find("dateOfDocument").map(LocalDate::parse).orElse(null);
     var type = ResourceType.ofUri(types.getFirst());
-    var originalFrom = checkedEntryIntoForce.or(() -> rawEntryIntoForce).orElse(dateOfDocument);
-    if (originalFrom == null) {
-      throw new IllegalArgumentException("neither an entry into force nor a date of document");
-    }
-    var provisionallyFrom =
-        dateForAPart.answer(dates.getOrDefault(id, List.of())).stream()
-            .filter(ActDate::provisional)
-            .map(ActDate::date)
-            .filter(Objects::nonNull)
-            .min(Comparator.naturalOrder())
-            .orElse(null);
     var timeline =
-        timeline(id, originalFrom, provisionallyFrom, dateOfDocument, consolidations, formex);
+        timeline(
+            id,
+            dates.getOrDefault(id, List.of()),
+            listedEntryIntoForce,
+            dateOfDocument,
+            consolidations,
+            formex);
     // The acts that the versions integrate, and the acts that amend the act. An act that amends it
     // can be in no version yet.
     var amending = new HashSet<ActIdentifier>();
@@ -282,42 +263,20 @@ class CellarActAssembler {
         published);
   }
 
-  private record AmbiguousDay(ActIdentifier act, LocalDate day) {}
-
+  /**
+   * Moves the day of each amendment to the day that {@code corrections} gives for the act and the
+   * day ({@link CellarDates.CheckedDates#corrections}).
+   */
   private List<Amendment> reconcileAmendments(
-      List<Amendment> rawAmendments,
-      Map<ActIdentifier, Map<LocalDate, Optional<LocalDate>>> corrections) {
-    if (corrections.isEmpty() || rawAmendments.isEmpty()) {
-      return rawAmendments;
-    }
-    var reconciled = new ArrayList<Amendment>(rawAmendments.size());
-    var leftUnchanged = new LinkedHashMap<AmbiguousDay, Integer>();
-    for (var amendment : rawAmendments) {
-      var from = amendment.from();
-      if (from == null) {
-        reconciled.add(amendment);
-        continue;
-      }
-      var mapping = corrections.get(amendment.act());
-      if (mapping == null || !mapping.containsKey(from)) {
-        reconciled.add(amendment);
-        continue;
-      }
-      var corrected = mapping.get(from);
-      if (corrected.isEmpty()) {
-        leftUnchanged.merge(new AmbiguousDay(amendment.act(), from), 1, Integer::sum);
-        reconciled.add(amendment);
-      } else {
-        reconciled.add(amendment.withFrom(corrected.orElseThrow()));
-      }
-    }
-    leftUnchanged.forEach((ambiguous, count) ->
-        LOG.info(
-            "{}: leaving {} amendment(s) from {} unchanged (ambiguous date correction)",
-            ambiguous.act(),
-            count,
-            ambiguous.day()));
-    return reconciled;
+      List<Amendment> rawAmendments, Map<ActIdentifier, Map<LocalDate, LocalDate>> corrections) {
+    return rawAmendments.stream()
+        .map(amendment -> {
+          var from = amendment.from();
+          var corrected =
+              from == null ? null : corrections.getOrDefault(amendment.act(), Map.of()).get(from);
+          return corrected == null ? amendment : amendment.withFrom(corrected);
+        })
+        .toList();
   }
 
   /**
@@ -339,8 +298,8 @@ class CellarActAssembler {
    */
   Timeline timeline(
       ActIdentifier id,
-      LocalDate originalFrom,
-      @Nullable LocalDate provisionallyFrom,
+      List<ActDate> own,
+      List<LocalDate> listedEntryIntoForce,
       @Nullable LocalDate dateOfDocument,
       SparqlResult consolidations,
       Map<String, Map<Language, Version.Formex>> formex) {
@@ -373,8 +332,8 @@ class CellarActAssembler {
     theVersions
         .originalText(
             id,
-            originalFrom,
-            provisionallyFrom,
+            own,
+            listedEntryIntoForce,
             dateOfDocument,
             versions,
             formex.getOrDefault(id.celex(), Map.of()))

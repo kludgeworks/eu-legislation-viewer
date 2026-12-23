@@ -147,12 +147,6 @@ class ActDatesTest {
   }
 
   @Test
-  void anActAppliesInPartFromItsFirstDateForAPart() {
-    assertThat(ACT.dates().appliesInPartOn(SUPPLEMENT, LocalDate.of(2009, 5, 31))).isFalse();
-    assertThat(ACT.dates().appliesInPartOn(SUPPLEMENT, LocalDate.of(2009, 6, 1))).isTrue();
-  }
-
-  @Test
   void anActWithOneDateForTheWholeActAppliesFromIt() {
     assertThat(DATES.applying(DATES.of(ACT, RECENT), Set.of()))
         .get()

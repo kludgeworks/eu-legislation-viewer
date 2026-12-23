@@ -15,6 +15,10 @@ Feature: The versions of an act
     the original text starts on its date of document, if that day is before the consolidation. So
     the reader can compare the act as published with the corrected text.
 
+    The dates of the act can give no day for its entry into force. Then the original text starts
+    on the earliest day that Cellar lists as the entry into force of the work. If Cellar lists no
+    such day, the original text starts on the date of document.
+
     Example: An act with a first consolidation that comes after its entry into force
       Given the act 2015/1998 as Cellar has it
       Then in English, the first version is the original text of 15 November 2015
@@ -29,6 +33,13 @@ Feature: The versions of an act
       Given the act 22021A0430(01) as Cellar has it
       Then in English, the first version is the original text of 1 January 2021
       And the next version is the consolidation of 1 December 2021
+
+    # Cellar lists 1 May 2026 as the entry into force of the work. The date of document is 17
+    # January 2026.
+    Example: An agreement with no day for its entry into force in its dates
+      Given the act 22026A00184 as Cellar has it
+      Then the entry into force of 22026A00184 is a placeholder
+      And in English, the first version is the original text of 1 May 2026
 
   # Reason: each language version of an act is authentic by itself. So the text in one language is
   # not the text in another language.
