@@ -384,6 +384,10 @@ Feature: The state on a day
       Then 22026A00184 applies provisionally from 1 May 2026
       And on 1 May 2026, 22026A00184 applies provisionally
 
+    Example: An act on its own with two dates of provisional application for the whole act
+      Given the act 22005A0210(01) as Cellar has it
+      Then 22005A0210(01) applies provisionally from 1 May 2004
+
     Example: An act on its own with a date of provisional application for a part only
       Given the act 22002A1230(01) as Cellar has it
       Then a part of 22002A1230(01) applies provisionally from 1 February 2003

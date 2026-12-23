@@ -100,29 +100,18 @@ class TimelineTest {
 
   @Test
   void allowsSameDayOriginalAndConsolidationWithDisjointLanguages() {
-    var sameDayOriginal =
-        Version.original(FIRST.date(), ACT, EnumSet.of(Language.ENG, Language.FRA), Map.of());
-    var sameDayConsolidated =
-        new Version(
-            Version.Kind.CONSOLIDATED,
-            FIRST.date(),
-            "02015R1998-X",
-            false,
-            List.of(),
-            EnumSet.of(Language.DEU, Language.FIN),
-            Map.of());
+    // 295/2008: the original text and the consolidation of 29 April 2008, in Czech only.
+    var timeline = RecordedActs.act(new ActIdentifier("32008R0295")).timeline();
+    var day = LocalDate.of(2008, 4, 29);
+    var sameDay = timeline.versions().stream().filter(v -> v.date().equals(day)).toList();
 
-    var timeline = new Timeline(List.of(sameDayConsolidated, sameDayOriginal));
-
-    assertThat(timeline.versions()).containsExactly(sameDayOriginal, sameDayConsolidated);
-
-    var english = VERSIONS.in(timeline, Language.ENG).orElseThrow();
-    assertThat(english.versions()).containsExactly(sameDayOriginal);
-
-    var german = VERSIONS.in(timeline, Language.DEU).orElseThrow();
-    assertThat(german.versions()).containsExactly(sameDayConsolidated);
-
-    assertThat(VERSIONS.in(timeline, Language.ITA)).isEmpty();
+    assertThat(sameDay)
+        .extracting(Version::kind)
+        .containsExactly(Version.Kind.ORIGINAL, Version.Kind.CONSOLIDATED);
+    assertThat(sameDay.getFirst().languages())
+        .doesNotContainAnyElementsOf(sameDay.get(1).languages());
+    assertThat(VERSIONS.startingOn(timeline, day, Language.ENG)).hasValue(sameDay.getFirst());
+    assertThat(VERSIONS.startingOn(timeline, day, Language.CES)).hasValue(sameDay.get(1));
   }
 
   @Test
