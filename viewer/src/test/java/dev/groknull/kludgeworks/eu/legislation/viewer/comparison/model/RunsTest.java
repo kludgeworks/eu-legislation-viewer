@@ -6,6 +6,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.descendants;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,7 @@ class RunsTest {
 
   @Test
   void keepsTheTextsStructureAroundItsEdits() {
-    var edited = Edits.between(p(MARCH), p(OCTOBER)).element();
+    var edited = RuleBooks.comparison(Edits.class).compared(p(MARCH), p(OCTOBER)).element();
 
     assertThat(edited.name()).isEqualTo("p");
     assertThat(edited.children()).extracting(Element::name).contains("t", "diff:ins");
@@ -31,7 +32,7 @@ class RunsTest {
   }
 
   private static Element p(Element text) {
-    return Objects.requireNonNull(Occurrences.of(text).get("anx/pnt_8.1.2.3/pnt_c"))
+    return Objects.requireNonNull(Comparing.occurrences(text).get("anx/pnt_8.1.2.3/pnt_c"))
         .blocks()
         .stream()
         .filter(block -> block.name().equals("p"))

@@ -55,11 +55,11 @@ import org.jspecify.annotations.Nullable;
  * the issue's number, such as {@code @ISS-270}, the page links to the issue: Notion opens a page by
  * its prefixed unique id at {@code https://www.notion.so/ISS-270}.
  *
- * <p>Under each rule, a page names the methods or the classes that apply it ({@code @Kludgement},
- * saved beside each run in {@value RulesApplied#FILE}), each linked to its source on GitHub at the
- * commit, or on main. Classes are in the sequence of their {@code @Order}. A rule of a point with
- * more than one rule tells its place in the point and the form of the point. A rule whose examples
- * are all known bugs has no such method yet.
+ * <p>Under each rule, a page names the classes that apply it ({@code @Kludgement}, saved beside
+ * each run in {@value RulesApplied#FILE}), each linked to its source on GitHub at the commit, or on
+ * main. Classes are in the sequence of their {@code @Order}. A rule of a point with more than one
+ * rule tells its place in the point and the form of the point. A rule whose examples are all known
+ * bugs has no such class yet.
  *
  * <pre>{@code
  * RulesWiki --out DIR [--released DIR --version v2026.11.17] [--commit SHA] RUN.ndjson...
@@ -515,14 +515,14 @@ public final class RulesWiki {
   }
 
   /**
-   * Writes the methods that apply a rule, each linked to its source. A rule whose examples are all
-   * known bugs says that no method applies it yet.
+   * Writes the classes that apply a rule, each linked to its source. A rule whose examples are all
+   * known bugs says that no class applies it yet.
    */
   private static void appliedBy(
       StringBuilder md, List<RulesApplied.Applied> applied, Rule rule, @Nullable String commit) {
     if (applied.isEmpty()) {
       if (RulesApplied.onlyKnownBugs(rule)) {
-        md.append("_Applied by no method yet: its examples are known bugs._\n\n");
+        md.append("_Applied by no class yet: its examples are known bugs._\n\n");
       }
       return;
     }
@@ -535,7 +535,7 @@ public final class RulesWiki {
                     .sorted(IN_ORDER)
                     .map(each ->
                         "[`"
-                            + each.method()
+                            + each.shown()
                             + "`]("
                             + GITHUB
                             + ref
@@ -547,11 +547,11 @@ public final class RulesWiki {
         .append("\n\n");
   }
 
-  /** Classes in the sequence of their {@code @Order}, then methods. */
+  /** Classes in the sequence of their {@code @Order}, then by name. */
   private static final Comparator<RulesApplied.Applied> IN_ORDER =
       Comparator.comparing(
               RulesApplied.Applied::order, Comparator.nullsLast(Comparator.naturalOrder()))
-          .thenComparing(RulesApplied.Applied::method);
+          .thenComparing(RulesApplied.Applied::shown);
 
   /**
    * Writes the place of a rule in its point, and the form of the point, if the point has more than

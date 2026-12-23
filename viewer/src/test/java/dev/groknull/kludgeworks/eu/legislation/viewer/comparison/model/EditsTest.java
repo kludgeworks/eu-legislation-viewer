@@ -8,6 +8,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -20,12 +21,14 @@ import org.junit.jupiter.api.Test;
  * with a row inserted before it.
  */
 class EditsTest {
+  private static final Edits EDITS = RuleBooks.comparison(Edits.class);
 
   @Test
   void comparesATableRowByRowAndCellByCell() {
     // As 2018/2019 of 23 June 2025: a list inserted in the cell of Alnus.
     var edited =
-        Edits.between(
+        EDITS
+            .compared(
                 tableOf(text("02018R2019-20250220"), "anx/level_1/pnt_1"),
                 tableOf(text("02018R2019-20250623"), "anx/level_1/pnt_1"))
             .element();
@@ -43,7 +46,7 @@ class EditsTest {
   @Test
   void showsARowDeletedFromATableAsARowWhereItStood() {
     var edited =
-        Edits.between(
+        EDITS.compared(
             table(row("A", "1"), row("B", "2"), row("C", "3")),
             table(row("A", "1"), row("C", "3")));
     assertThat(edited.element().children())
@@ -55,7 +58,7 @@ class EditsTest {
   @Test
   void pairsAChangedRowWithTheRowItWasNotWithARowInsertedBeforeIt() {
     var edited =
-        Edits.between(
+        EDITS.compared(
             table(
                 row("Acacia", "all third countries"),
                 row("Alnus", "all third countries"),
@@ -77,7 +80,7 @@ class EditsTest {
   @Test
   void comparesAChangedCellWithTheCellAboveIt() {
     var edited =
-        Edits.between(table(row("A", "1"), row("B", "2")), table(row("A", "1"), row("B", "20")));
+        EDITS.compared(table(row("A", "1"), row("B", "2")), table(row("A", "1"), row("B", "20")));
     assertThat(edited.element().children().get(1).children())
         .extracting(BuiltTexts::said)
         .containsExactly("B", "[-2][+20]");
@@ -85,7 +88,7 @@ class EditsTest {
 
   /** The table in the own blocks of the occurrence {@code eId} of {@code text}. */
   private static Element tableOf(Element text, String eId) {
-    return Objects.requireNonNull(Occurrences.of(text).get(eId), eId).blocks().stream()
+    return Objects.requireNonNull(Comparing.occurrences(text).get(eId), eId).blocks().stream()
         .flatMap(block -> Stream.concat(Stream.of(block), descendants(block).stream()))
         .filter(each -> each.name().equals("table"))
         .findFirst()

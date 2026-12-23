@@ -12,7 +12,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
@@ -29,8 +28,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.ActModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.AppliesModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.ComparisonModel;
@@ -68,7 +67,8 @@ import org.junit.jupiter.api.Test;
 class CompareParityTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
-  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
+  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+  private static final TheChangesOfAnAct CHANGES = RuleBooks.comparison(TheChangesOfAnAct.class);
 
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
@@ -131,7 +131,7 @@ class CompareParityTest {
           .as("%s", made)
           .isEqualTo(
               attribution.acts().isEmpty()
-                  ? made.attributed().difference().modificationWithoutAnAct().word()
+                  ? WHO.modificationWithoutAnAct(made.attributed().difference().kind()).word()
                   : null);
     }
   }
@@ -254,10 +254,12 @@ class CompareParityTest {
           new ApiComparisonAddress(
               AVSEC.id(), from.date(), to.date(), Language.ENG, null, to.date().plusDays(1));
 
+      var summary = CHANGES.summary(each);
       var given =
           ComparisonModel.of(
               address,
-              Ends.of(
+              CHANGES
+                  .ends(
                       AVSEC,
                       Language.ENG,
                       from.date(),
@@ -272,9 +274,7 @@ class CompareParityTest {
                           List.of(),
                           0),
                       Map.of(),
-                      null,
-                      HISTORY,
-                      VERSIONS)
+                      null)
                   .orElseThrow(),
               new Attributions.Compared(
                   new Comparison(new TextId(1), new TextId(2), List.of(), List.of(), null),
@@ -284,14 +284,15 @@ class CompareParityTest {
                   NONE,
                   each),
               between,
-              CITATIONS);
+              CITATIONS,
+              summary);
 
       assertThat(given.fromDay()).isEqualTo(from.date());
       assertThat(given.toDay()).isEqualTo(to.date().plusDays(1));
       assertThat(given.amendingActs())
           .as("%s to %s", from.date(), to.date())
           .isEqualTo(acts(between));
-      var by = Summary.of(each).by();
+      var by = summary.by();
       assertThat(given.madeBy()).isEqualTo(by == null ? null : by.celex());
       named += by == null ? 0 : 1;
     }
@@ -334,9 +335,10 @@ class CompareParityTest {
                                     "Ethephon",
                                     List.of(new Tag(act.celex(), Modification.REPLACED, null)),
                                     List.of())))))));
-    var attributed =
-        Attributed.of(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of(), VERSIONS, DATES);
-    var given = DifferenceSummary.of(AVSEC, attributed, NONE, CITATIONS);
+    var attributed = WHO.attributed(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of());
+    var given =
+        DifferenceSummary.of(
+            AVSEC, attributed, WHO.amendmentsAroundAndIn(NONE, tableDiff), CITATIONS);
 
     assertThat(given.cells()).hasSameSizeAs(attributed.cells());
     var cell = given.cells().getFirst();
@@ -349,7 +351,9 @@ class CompareParityTest {
   }
 
   private static DifferenceSummary model(Made made) {
-    return DifferenceSummary.of(AVSEC, made.attributed(), NONE, CITATIONS);
+    var attributed = made.attributed();
+    return DifferenceSummary.of(
+        AVSEC, attributed, WHO.amendmentsAroundAndIn(NONE, attributed.difference()), CITATIONS);
   }
 
   /** Returns the acts as the API names them, with what the page says of each. */
@@ -386,16 +390,14 @@ class CompareParityTest {
       var first = true;
       for (var act : between) {
         var attributed =
-            Attributed.of(
+            WHO.attributed(
                 AVSEC,
                 LISTED,
                 from,
                 to,
                 changed("art_" + made.size(), new Tag(act.celex(), Modification.REPLACED, null)),
                 List.of(),
-                List.of(),
-                VERSIONS,
-                DATES);
+                List.of());
         made.add(
             new Made(
                 from,
@@ -404,23 +406,9 @@ class CompareParityTest {
         first = false;
       }
       var untagged =
-          Attributed.of(
-              AVSEC,
-              LISTED,
-              from,
-              to,
-              changed("art_" + made.size()),
-              List.of(),
-              List.of(),
-              VERSIONS,
-              DATES);
-      made.add(
-          new Made(
-              from,
-              to,
-              untagged.made().attribution().unattributed()
-                  ? untagged.appearedIn(to, LISTED)
-                  : untagged));
+          WHO.attributed(
+              AVSEC, LISTED, from, to, changed("art_" + made.size()), List.of(), List.of());
+      made.add(new Made(from, to, WHO.appearedIn(untagged, to, LISTED)));
     }
     return List.copyOf(made);
   }

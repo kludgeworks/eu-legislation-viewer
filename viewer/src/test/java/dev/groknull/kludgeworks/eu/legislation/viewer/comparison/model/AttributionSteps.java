@@ -8,6 +8,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Cited;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import java.util.List;
@@ -22,10 +24,17 @@ import org.jspecify.annotations.Nullable;
 public class AttributionSteps {
   private Attribution attribution = Attribution.NONE;
   private @Nullable Summary summary;
+  private final WhoMadeIt who;
+  private final TheChangesOfAnAct changes;
+
+  public AttributionSteps(WhoMadeIt who, TheChangesOfAnAct changes) {
+    this.who = who;
+    this.changes = changes;
+  }
 
   @Given("a difference made by {string}")
   public void aDifferenceMadeBy(String acts) {
-    attribution = Attribution.madeBy(Cited.acts(acts));
+    attribution = who.withCorrection(Attribution.madeBy(Cited.acts(acts)));
   }
 
   @Then("the difference is a correction")
@@ -40,7 +49,7 @@ public class AttributionSteps {
 
   @Given("the page shows these differences")
   public void thePageShows(List<Attributed> shown) {
-    summary = Summary.of(shown);
+    summary = changes.summary(shown);
   }
 
   @Then("the summary names {act}")

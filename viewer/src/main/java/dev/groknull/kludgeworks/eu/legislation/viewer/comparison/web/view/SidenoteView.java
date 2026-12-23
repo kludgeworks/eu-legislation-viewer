@@ -11,7 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Alternatives;
@@ -35,11 +35,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * The sidenote of a difference. It shows beside the difference and says who made the difference.
  *
- * <p>The rules are the domain's: {@link Attributed#of} finds the acts that made the difference, in
- * their steps, and from when each act's change applies ({@link Applicability}). This class puts
- * them into words. Where no act is named, the sidenote does not guess: if the acts between the two
- * versions are all of one version, it says that one of them made the difference, but not which. If
- * not, it says that no act is named.
+ * <p>The answer is the domain's ({@link MadeBy}): the acts that made the difference, in their
+ * steps, the acts of which one made it, the text where it first appears, or nothing. This class
+ * puts the answer into words, with from when each act's change applies ({@link Applicability}).
  *
  * @param made who made the difference. For example, "Inserted by 2019/103, then replaced by
  *     2021/255", or "The data does not say which act amended this. It was 2019/103 or 2019/1583."
@@ -128,8 +126,7 @@ public record SidenoteView(
   }
 
   /**
-   * Returns the sidenote of {@code attributed}, a difference with who made it ({@link
-   * Attributed#of}).
+   * Returns the sidenote of {@code attributed}, a difference with who made it ({@link MadeBy}).
    *
    * @param only the act whose changes the comparison is limited to, if any
    * @param today the day of the page. It gives the tense of a change that does not apply yet.
@@ -153,7 +150,7 @@ public record SidenoteView(
       LocalDate today,
       Language language) {
     var cells = cellNotes(act, attributed, only, today, language);
-    if (!cells.isEmpty() && !attributed.difference().proseEdited()) {
+    if (attributed.byCells()) {
       // The cell lines say which change does not apply yet. The top line says it only where no
       // cell line does.
       var notApplying = attributed.made().notApplying();
@@ -164,22 +161,12 @@ public record SidenoteView(
       return new SidenoteView(
           null, attributed.made().attribution(), List.of(), null, prospective, cells);
     }
-    var entry =
-        entry(
-            act,
-            attributed.made().attribution(),
-            attributed.made().applies(),
-            attributed.made().appeared(),
-            attributed.difference().modificationWithoutAnAct(),
-            only,
-            language,
-            Form.VERBOSE,
-            true);
+    var entry = entry(act, attributed.made().by(), only, language, Form.VERBOSE, true);
     var notApplying = attributed.made().notApplying();
     var prospective = notApplying == null ? null : prospectiveMessage(act, notApplying, today);
     return new SidenoteView(
         entry.made(),
-        attributed.made().appeared() != null ? Attribution.NONE : entry.attribution(),
+        attributed.made().attribution(),
         entry.dates(),
         entry.published(),
         prospective,
@@ -222,9 +209,9 @@ public record SidenoteView(
       // A plain line names only the acts. So the same acts in the same steps say the same thing,
       // whatever each act did. A line with no act known says what happened: all of it must match.
       Object who =
-          cell.made().attribution().steps().isEmpty() || cell.made().appeared() != null
-              ? entry.made()
-              : cell.made().attribution().steps().stream().map(Attribution.Step::acts).toList();
+          cell.made().by() instanceof MadeBy.BySteps steps
+              ? steps.attribution().steps().stream().map(Attribution.Step::acts).toList()
+              : entry.made();
       lines
           .computeIfAbsent(
               new Line(who, entry.dates(), entry.published(), prospective),
@@ -256,16 +243,7 @@ public record SidenoteView(
       @Nullable ActIdentifier only,
       Language language,
       boolean capitalized) {
-    return entry(
-        act,
-        cell.made().attribution(),
-        cell.made().applies(),
-        cell.made().appeared(),
-        WhoMadeAChange.modificationWithoutAnAct(cell.kind()),
-        only,
-        language,
-        Form.PLAIN,
-        capitalized);
+    return entry(act, cell.made().by(), only, language, Form.PLAIN, capitalized);
   }
 
   /**
@@ -328,29 +306,40 @@ public record SidenoteView(
   /** What a line counts: rows or cells, and what happened to them. */
   private record Counted(Difference.Kind kind, boolean row) {}
 
-  private record Entry(
-      Message made, Attribution attribution, List<Message> dates, @Nullable String published) {}
+  private record Entry(Message made, List<Message> dates, @Nullable String published) {}
 
   private static Entry entry(
       Naming act,
-      Attribution attribution,
-      List<Applicability> appliesList,
-      Attributed.@Nullable Appeared appeared,
-      Modification modificationWithoutAct,
+      MadeBy made,
       @Nullable ActIdentifier only,
       Language language,
       Form form,
       boolean capitalized) {
-    if (appeared != null) {
-      return appearedEntry(act, appeared, modificationWithoutAct, language, form, capitalized);
-    }
     var dates =
-        appliesList.stream()
+        made.applies().stream()
             .map(applicability -> applies(act, applicability, language, true))
             .toList();
-    if (attribution.steps().isEmpty()) {
-      return unknownEntry(act, attribution, dates, modificationWithoutAct, language, form);
-    }
+    return switch (made) {
+      case MadeBy.Appeared appeared -> appearedEntry(act, appeared, language, form, capitalized);
+      case MadeBy.BySteps steps ->
+          stepsEntry(act, steps.attribution(), dates, only, language, form);
+      case MadeBy.ByCandidates candidates ->
+          candidatesEntry(act, candidates, dates, language, form);
+      case MadeBy.NotSaid notSaid ->
+          new Entry(
+              Message.of("sidenote.unsaid").with(DID, did(notSaid.modification())),
+              List.of(),
+              null);
+    };
+  }
+
+  private static Entry stepsEntry(
+      Naming act,
+      Attribution attribution,
+      List<Message> dates,
+      @Nullable ActIdentifier only,
+      Language language,
+      Form form) {
     Message chain = null;
     for (var step : attribution.steps()) {
       var did =
@@ -363,10 +352,7 @@ public record SidenoteView(
               : Message.of("sidenote.then").with("before", chain).with("next", made);
     }
     return new Entry(
-        Objects.requireNonNull(chain),
-        attribution,
-        dates,
-        act.citations(attribution.acts(), language));
+        Objects.requireNonNull(chain), dates, act.citations(attribution.acts(), language));
   }
 
   /**
@@ -396,40 +382,31 @@ public record SidenoteView(
     return Message.of("sidenote.made.together").with(FORM, form).with(DID, did).with(ACTS, cited);
   }
 
-  private static Entry unknownEntry(
-      Naming act,
-      Attribution attribution,
-      List<Message> dates,
-      Modification modificationWithoutAct,
-      Language language,
-      Form form) {
-    var did = Message.of("modification").with("modification", modificationWithoutAct);
-    var candidates = attribution.candidates();
-    if (candidates.isEmpty()) {
-      return new Entry(
-          Message.of("sidenote.unsaid").with(DID, did), Attribution.NONE, List.of(), null);
-    }
+  /** Returns what happened, where no act is known to have done it. For example, "amended". */
+  private static Message did(Modification modification) {
+    return Message.of("modification").with("modification", modification);
+  }
+
+  private static Entry candidatesEntry(
+      Naming act, MadeBy.ByCandidates made, List<Message> dates, Language language, Form form) {
+    var candidates = made.candidates();
     var alt =
         form == Form.PLAIN
             ? new Alternatives(links(act, candidates, language))
             : new Alternatives(names(act, candidates));
     return new Entry(
-        Message.of("sidenote.unsaid.candidates").with(DID, did).with(ACTS, alt),
-        attribution,
+        Message.of("sidenote.unsaid.candidates")
+            .with(DID, did(made.modification()))
+            .with(ACTS, alt),
         dates,
         act.citations(candidates, language));
   }
 
   private static Entry appearedEntry(
-      Naming act,
-      Attributed.Appeared appeared,
-      Modification modificationWithoutAct,
-      Language language,
-      Form form,
-      boolean capitalized) {
+      Naming act, MadeBy.Appeared appeared, Language language, Form form, boolean capitalized) {
     var did =
         Message.of(capitalized ? "modification.first" : "modification")
-            .with("modification", modificationWithoutAct);
+            .with("modification", appeared.modification());
     var consolidates = appeared.consolidates();
     var day = appeared.version().date();
     var made =
@@ -443,7 +420,7 @@ public record SidenoteView(
                     form == Form.PLAIN
                         ? links(act, consolidates, language)
                         : names(act, consolidates));
-    return new Entry(made, Attribution.NONE, List.of(), null);
+    return new Entry(made, List.of(), null);
   }
 
   /** Returns link arguments to EUR-Lex for each act, in order. */
@@ -610,9 +587,10 @@ public record SidenoteView(
 
   /**
    * Returns the history of a provision that is the same in both texts, as the Synopsis shows it
-   * beside the provision: what last made it as it is, {@code last} ({@link LastChange#of}), in
-   * words. The date line does not name the act, because the line before names it already. For
-   * example, "Last changed by 2019/103 (replaced) · applies from 1 February 2019".
+   * beside the provision: what last made it as it is, {@code last} ({@link
+   * dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies#lastChange}), in words.
+   * The date line does not name the act, because the line before names it already. For example,
+   * "Last changed by 2019/103 (replaced) · applies from 1 February 2019".
    *
    * @param cite how a page of {@code act} cites each act that it names
    */

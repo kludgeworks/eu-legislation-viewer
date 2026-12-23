@@ -12,6 +12,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.Test;
  * in it that the same act deleted, and an occurrence in it that an act renumbered.
  */
 class ComparedOccurrenceTest {
+  private static final EditsOfAnOccurrence RULES = RuleBooks.comparison(EditsOfAnOccurrence.class);
 
   @Test
   void showsAChangedOccurrenceWholeWithTheOccurrencesInItThatTheSameActsChangedOrDeleted() {
@@ -37,7 +39,7 @@ class ComparedOccurrenceTest {
 
     var one = find(compared(earlier, later), "1", false);
 
-    assertThat(WhatCountsAsADifference.sameActsOneDifference(one)).isTrue();
+    assertThat(RULES.sameActsOneDifference(one)).isTrue();
     var shown = ShownOccurrence.of(one, true);
     assertThat(descendants(shown))
         .filteredOn(each -> each.name().equals("occurrence"))
@@ -68,7 +70,7 @@ class ComparedOccurrenceTest {
 
     var one = find(compared(earlier, later), "1", false);
 
-    assertThat(WhatCountsAsADifference.sameActsOneDifference(one)).isTrue();
+    assertThat(RULES.sameActsOneDifference(one)).isTrue();
     assertThat(one.inserted()).isPositive();
     assertThat(one.deleted()).isPositive();
     assertThat(said(ShownOccurrence.of(one, true))).contains("[-Point a text]");
@@ -78,7 +80,7 @@ class ComparedOccurrenceTest {
   void showsADeletedPointInTheRenumberedArticleThatTheSameActReplaced() {
     var article = find(compared(articlesWithPoint(), articlesRenumbered("ActX")), "art_6", false);
 
-    assertThat(WhatCountsAsADifference.sameActsOneDifference(article)).isTrue();
+    assertThat(RULES.sameActsOneDifference(article)).isTrue();
     assertThat(said(ShownOccurrence.of(article, true)))
         .contains("[-Deleted point on inspection requirements.]");
   }
@@ -88,6 +90,6 @@ class ComparedOccurrenceTest {
     Element later = articlesRenumbered("ActY");
     var article = find(compared(articlesWithPoint(), later), "art_6", false);
 
-    assertThat(WhatCountsAsADifference.sameActsOneDifference(article)).isFalse();
+    assertThat(RULES.sameActsOneDifference(article)).isFalse();
   }
 }

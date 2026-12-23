@@ -213,14 +213,12 @@ alias(
 # texts again (model.Tags applies who-deleted-an-occurrence of WhoMadeAChange).
 genrule(
     name = "differ_version",
-    srcs = glob([JAVA + "comparison/model/*.java"]) + [
-        JAVA + "comparison/ComparisonRuleBook.java",
-        JAVA + "comparison/Difference.java",
-        JAVA + "comparison/WhoMadeAChange.java",
-        JAVA + "content/Modification.java",
-        JAVA + "content/Tag.java",
-        JAVA + "content/Tagging.java",
-    ],
+    srcs = glob([
+        JAVA + "comparison/*.java",
+        JAVA + "comparison/application/*.java",
+        JAVA + "comparison/model/*.java",
+        JAVA + "content/*.java",
+    ]),
     outs = [JAVA + "comparison/model/DifferVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
@@ -230,14 +228,10 @@ genrule(
 # again.
 genrule(
     name = "outlines_version",
-    srcs = [
-        JAVA + "content/Modification.java",
-        JAVA + "content/Outline.java",
-        JAVA + "content/Tag.java",
-        JAVA + "content/Tagging.java",
-        JAVA + "content/model/Outlines.java",
-        JAVA + "content/model/RunningText.java",
-    ],
+    srcs = glob([
+        JAVA + "content/*.java",
+        JAVA + "content/model/*.java",
+    ]),
     outs = [JAVA + "content/model/OutlinesVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
@@ -247,10 +241,10 @@ genrule(
 # images again.
 genrule(
     name = "recipe_version",
-    srcs = [
-        JAVA + "image/infra/TiffWebpRenderer.java",
-        JAVA + "image/model/ImageLimits.java",
-    ],
+    srcs = glob([
+        JAVA + "image/infra/*.java",
+        JAVA + "image/model/*.java",
+    ]),
     outs = [JAVA + "image/model/RecipeVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.image.model RecipeVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
@@ -310,7 +304,10 @@ js_library(
 # The tests of the stylesheets read these files to find the classes that a page writes.
 js_library(
     name = "views-sources",
-    srcs = glob(["src/main/kotlin/**/*.kt"]) + [JAVA + "legaltext/Rows.java"],
+    srcs = glob([
+        "src/main/kotlin/**/*.kt",
+        JAVA + "legaltext/*.java",
+    ]),
 )
 
 # The tests have a target for each file. A *Test is small, and a *IT starts a Spring context or a
@@ -568,7 +565,7 @@ filegroup(
 java_junit5_test(
     name = "RulesCheckTest",
     size = "small",
-    srcs = ["src/test/rules/RulesCheckTest.java"],
+    srcs = glob(["src/test/rules/*.java"]),
     data = [":features"],
     test_class = "rules.RulesCheckTest",
     runtime_deps = [

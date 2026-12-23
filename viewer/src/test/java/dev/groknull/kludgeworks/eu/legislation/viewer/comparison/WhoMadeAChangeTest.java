@@ -12,7 +12,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -28,11 +27,13 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests which acts can have changed an occurrence while the law had it ({@link
- * WhoMadeAChange#actChangesOnlyWhatTheLawHas}), and the amendments that {@link
- * Attribution#amendmentsOf} keeps.
+ * WhoMadeAChange.ActChangesOnlyWhatTheLawHas}), and the amendments that {@link
+ * WhoMadeIt#amendmentsOf} keeps.
  */
 class WhoMadeAChangeTest {
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+  private static final WhoMadeAChange.ActChangesOnlyWhatTheLawHas WHILE_THE_LAW_HAS_IT =
+      RuleBooks.comparison(WhoMadeAChange.ActChangesOnlyWhatTheLawHas.class);
   private static final LocalDate FIRST_INCLUDED = LocalDate.of(2019, 2, 1);
 
   @Test
@@ -58,7 +59,7 @@ class WhoMadeAChangeTest {
   @Test
   void anActThatATagNamesAfterTheRemovalDidNotChangeTheOccurrence() {
     assertThat(
-            WhoMadeAChange.actChangesOnlyWhatTheLawHas(
+            law(
                 new WhoMadeAChange.NamedBy.Tagged(),
                 FIRST_INCLUDED,
                 List.of(FIRST_INCLUDED.minusDays(1)),
@@ -72,13 +73,8 @@ class WhoMadeAChangeTest {
         new WhoMadeAChange.NamedBy.Cellar(
             Role.ADDITION, true, List.of(FIRST_INCLUDED.plusDays(1)), false, false);
 
-    assertThat(
-            WhoMadeAChange.actChangesOnlyWhatTheLawHas(
-                cellar, FIRST_INCLUDED, List.of(), Kind.INSERTED))
-        .isFalse();
-    assertThat(
-            WhoMadeAChange.actChangesOnlyWhatTheLawHas(
-                new WhoMadeAChange.NamedBy.Tagged(), FIRST_INCLUDED, List.of(), Kind.INSERTED))
+    assertThat(law(cellar, FIRST_INCLUDED, List.of(), Kind.INSERTED)).isFalse();
+    assertThat(law(new WhoMadeAChange.NamedBy.Tagged(), FIRST_INCLUDED, List.of(), Kind.INSERTED))
         .isTrue();
   }
 
@@ -106,7 +102,7 @@ class WhoMadeAChangeTest {
     var versions = act.timeline().versions();
 
     var result =
-        Attribution.amendmentsOf(
+        WHO.amendmentsOf(
             amended,
             difference(eId, Kind.CHANGED),
             later,
@@ -156,12 +152,11 @@ class WhoMadeAChangeTest {
     var included = Inclusions.listed(timeline);
     var difference = difference(eId, Kind.INSERTED);
 
-    var amendments = Attribution.amendmentsOf(amended, difference, later, included, from, to);
+    var amendments = WHO.amendmentsOf(amended, difference, later, included, from, to);
 
     assertThat(amendments).extracting(Amendment::role).containsExactly(Role.ADDITION);
     var attribution =
-        Attribution.of(
-            act, included, from, to, difference.kind(), List.of(), amendments, List.of(), VERSIONS);
+        WHO.of(act, included, from, to, difference.kind(), List.of(), amendments, List.of());
     assertThat(attribution.steps())
         .containsExactly(
             new Attribution.Step(
@@ -173,12 +168,22 @@ class WhoMadeAChangeTest {
   }
 
   private static boolean rule(Kind kind, boolean atTheNumber, boolean deletedTheKeptProvision) {
-    return WhoMadeAChange.actChangesOnlyWhatTheLawHas(
+    return law(
         new WhoMadeAChange.NamedBy.Cellar(
             Role.DELETION, true, List.of(), atTheNumber, deletedTheKeptProvision),
         FIRST_INCLUDED,
         List.of(),
         kind);
+  }
+
+  private static boolean law(
+      WhoMadeAChange.NamedBy namedBy,
+      LocalDate firstIncluded,
+      List<LocalDate> removalsFirstIncluded,
+      Kind kind) {
+    return WHILE_THE_LAW_HAS_IT.answer(
+        new WhoMadeAChange.ActChangesOnlyWhatTheLawHas.Facts(
+            namedBy, firstIncluded, removalsFirstIncluded, kind));
   }
 
   private static Amendment amendment(ActIdentifier act, Role role) {

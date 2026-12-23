@@ -125,7 +125,7 @@ class WholeWrittenTest {
             Tags.none(),
             null,
             List.of());
-    return new Shown(number, difference, DifferencesView.label(difference));
+    return new Shown(number, difference, ComponentFixtures.label(difference));
   }
 
   private static Element occurrence(String eId, Element... children) {

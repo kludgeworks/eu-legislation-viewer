@@ -20,7 +20,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -36,7 +38,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The steps of the rules about the changes of one act, and about the differences that one of
  * several acts made. The differences are those that the Differ finds between the converter's sample
- * texts of the comparison ({@link Comparing}), each with who made it ({@link Attribution#of}). The
+ * texts of the comparison ({@link Comparing}), each with who made it ({@link WhoMadeIt#of}). The
  * steps reach the domain only.
  */
 public class OneActSteps {
@@ -46,6 +48,9 @@ public class OneActSteps {
   private final Comparing comparing;
   private final TheVersions versions;
   private final Citations citations;
+  private final WhoMadeIt who;
+  private final TheChangesOfAnAct theChanges;
+  private final Differ differ;
 
   private @Nullable Act history;
   private boolean samples;
@@ -92,7 +97,7 @@ public class OneActSteps {
     return HISTORY
         .firstTextOf(selected, included, versions)
         .map(start ->
-            AmendmentTexts.of(
+            theChanges.texts(
                 start,
                 versions.stream()
                     .filter(version ->
@@ -108,10 +113,19 @@ public class OneActSteps {
   private List<Attributed> unnamed = List.of();
   private List<Difference> changes = List.of();
 
-  public OneActSteps(Comparing comparing, TheVersions versions, Citations citations) {
+  public OneActSteps(
+      Comparing comparing,
+      TheVersions versions,
+      Citations citations,
+      WhoMadeIt who,
+      TheChangesOfAnAct theChanges,
+      Differ differ) {
     this.comparing = comparing;
     this.versions = versions;
     this.citations = citations;
+    this.who = who;
+    this.theChanges = theChanges;
+    this.differ = differ;
   }
 
   @When("the reader asks which acts made the differences that the data names no act for")
@@ -130,6 +144,11 @@ public class OneActSteps {
             assertThat(each.made().attribution().candidates()).containsExactlyElementsOf(acts));
   }
 
+  /** Returns the differences that the data names no act for, as the reader asked for them. */
+  List<Attributed> unnamedDifferences() {
+    return unnamed;
+  }
+
   @Then("the sidenote names no act for each of them")
   public void namesNoActForAny() {
     assertThat(unnamed)
@@ -141,23 +160,31 @@ public class OneActSteps {
   public void changesAt(ActIdentifier act, Place place) {
     var found = inclusion(act);
     var attributed = attributed(Objects.requireNonNull(found.earlier()), found.later());
-    var later = Occurrences.of(Comparing.text(found.later()));
+    var later = Comparing.occurrences(Comparing.text(found.later()));
     var at =
         PLACES
             .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(later.byEId().keySet())))
             .orElseThrow(() -> new AssertionError("The text has no " + place.words()));
     assertThat(at.eIds()).as(place.words()).hasSize(1);
     var differences = attributed.stream().map(Attributed::difference).toList();
-    assertThat(TheChangesOfOneAct.differencesAtAPlace(differences, at.eIds()))
+    assertThat(theChanges.at(differences, at.eIds(), null, Optional::empty))
         .as("%s has no difference of its own", place.words())
-        .isEmpty();
-    changes = TheChangesOfOneAct.chapterTheAnnexKeepsFlat(attributed, at.eIds(), act);
+        .hasValueSatisfying(none -> assertThat(none.differences()).isEmpty());
+    changes =
+        theChanges
+            .at(differences, at.eIds(), act, () -> Optional.of(attributed))
+            .orElseThrow()
+            .differences();
   }
 
   @When("the reader asks for the differences at {place}")
   public void differencesAt(Place place) {
-    var differences = Differ.differences(comparing.earlier(), comparing.later()).differences();
-    changes = TheChangesOfOneAct.differencesAtAPlace(differences, List.of(eId(place)));
+    var differences = differ.differences(comparing.earlier(), comparing.later()).differences();
+    changes =
+        theChanges
+            .at(differences, List.of(eId(place)), null, Optional::empty)
+            .orElseThrow()
+            .differences();
   }
 
   @Then("they are the difference at {place}")
@@ -174,7 +201,7 @@ public class OneActSteps {
 
   /** Returns the eId of the occurrence that {@code place} names in the later text. */
   private String eId(Place place) {
-    var later = Occurrences.of(comparing.later());
+    var later = Comparing.occurrences(comparing.later());
     var found =
         PLACES
             .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(later.byEId().keySet())))
@@ -201,7 +228,7 @@ public class OneActSteps {
             timeline.versions().stream()
                 .filter(version -> !version.date().isAfter(comparing.to().date()))
                 .toList())
-        .map(start -> AmendmentTexts.of(start, List.of(), (from, to) -> false))
+        .map(start -> theChanges.texts(start, List.of(), (from, to) -> false))
         .orElseThrow(() -> new AssertionError("No text includes " + citations.cited(act)));
   }
 
@@ -217,22 +244,23 @@ public class OneActSteps {
     var amended =
         HISTORY.amended(
             act, from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
-    return Differ.differences(earlier, later).differences().stream()
+    return differ.differences(earlier, later).differences().stream()
         .map(difference ->
             new Attributed(
                 difference,
                 Attributed.Made.by(
-                    Attribution.of(
-                        act,
-                        included,
-                        from,
-                        to,
-                        difference.kind(),
-                        difference.tags().later(),
-                        Attribution.amendmentsOf(
-                            amended, difference, Comparing.tags(later), included, from, to),
-                        Attribution.removalsOf(amended, difference),
-                        versions)),
+                    new MadeBy.BySteps(
+                        who.of(
+                            act,
+                            included,
+                            from,
+                            to,
+                            difference.kind(),
+                            difference.tags().later(),
+                            who.amendmentsOf(
+                                amended, difference, Comparing.tags(later), included, from, to),
+                            Attribution.removalsOf(amended, difference)),
+                        List.of())),
                 List.of()))
         .toList();
   }

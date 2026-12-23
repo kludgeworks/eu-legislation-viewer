@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.RowFolds;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Shown;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -43,7 +42,7 @@ class RowFoldLinksTest {
     var occurrence = new Element("occurrence", Map.of("eId", eId), List.of(table()), "");
     var list = new Element("list", Map.of(), List.of(), "");
     var shown =
-        Shown.alone(
+        ComponentFixtures.alone(
             new Difference(
                 eId,
                 Kind.CHANGED,

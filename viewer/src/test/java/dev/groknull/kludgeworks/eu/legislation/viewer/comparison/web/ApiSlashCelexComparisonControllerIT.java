@@ -24,12 +24,15 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
@@ -73,6 +76,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ApiSlashCelexComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
   private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
@@ -115,6 +119,26 @@ class ApiSlashCelexComparisonControllerIT {
     @Bean
     DatesOfAnAct datesOfAnAct() {
       return DATES;
+    }
+
+    @Bean
+    WhenItApplies whenItApplies() {
+      return RuleBooks.comparison(WhenItApplies.class);
+    }
+
+    @Bean
+    TheChangesOfAnAct theChangesOfAnAct() {
+      return RuleBooks.comparison(TheChangesOfAnAct.class);
+    }
+
+    @Bean
+    NeighboursOfAText neighboursOfAText() {
+      return RuleBooks.comparison(NeighboursOfAText.class);
+    }
+
+    @Bean
+    WhoMadeIt whoMadeIt() {
+      return RuleBooks.comparison(WhoMadeIt.class);
     }
 
     @Bean
@@ -194,16 +218,8 @@ class ApiSlashCelexComparisonControllerIT {
                       TextTags.of(Outline.empty(), Tagging.none()),
                       shown.language()),
                   List.of(
-                      Attributed.of(
-                          act,
-                          shown.included(),
-                          from,
-                          to,
-                          difference,
-                          List.of(),
-                          List.of(),
-                          VERSIONS,
-                          DATES))));
+                      WHO.attributed(
+                          act, shown.included(), from, to, difference, List.of(), List.of()))));
         });
   }
 

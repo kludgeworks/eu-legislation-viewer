@@ -621,3 +621,38 @@ Feature: Who made a change, and from when
       And row 8 shows these steps
         | text of        | modification | acts     |
         | 1 January 2016 | inserted     | 2016/427 |
+
+  # The decisions of the viewer
+
+  Rule: cells-and-rows-name-the-acts · The cells and the rows name the acts of a difference
+    An occurrence that the two texts have can change only in the cells and the rows of its tables.
+    Then the sidenote has no line for the occurrence. The acts of the difference are the acts of
+    its cells and rows, in one step for each text.
+
+    Example: Two acts replaced cells of a table, and the words of the point did not change
+      Given the comparison of the texts of 2018/2019 of 20 February 2025 and of 23 June 2025
+      And the difference at the changed annex point 1
+      When the reader asks which acts made each cell and row
+      Then the sidenote has no line for the occurrence
+      And the acts of the difference are in these steps
+        | text of      | modification | acts                    |
+        | 23 June 2025 | replaced     | 2025/1088 and 2025/1091 |
+
+  Rule: the-acts-before-the-first-text · The acts come before the first text
+    The sidenote names the first text that has a change only if it names no act for the change. If
+    it names the acts of which one made the change, it does not name the first text.
+
+    Example: The sidenote names the acts of which one made a change, and not its first text
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
+      When the reader asks which acts made the differences that the data names no act for
+      Then one of 2017/815 and 2017/837 made 1 difference, and the data does not identify the act
+      When the reader asks what the sidenote says of each of them
+      Then the sidenote names the acts of which one made it, and no first text
+
+    Example: The sidenote names the first text of a change if it names no act
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the difference at the changed annex XIII point 3.4
+      When the reader asks which acts made the change
+      And the reader asks where the change first appears
+      And the reader asks what the sidenote says
+      Then the sidenote names the text of 19 June 2011

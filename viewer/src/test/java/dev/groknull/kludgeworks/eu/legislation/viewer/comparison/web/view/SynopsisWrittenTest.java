@@ -150,7 +150,7 @@ class SynopsisWrittenTest {
 
   private static Shown shown(int number, Kind kind) {
     var difference = ComponentFixtures.difference(kind, "Point words");
-    return new Shown(number, difference, DifferencesView.label(difference));
+    return new Shown(number, difference, ComponentFixtures.label(difference));
   }
 
   private static Sibling point(String letter) {

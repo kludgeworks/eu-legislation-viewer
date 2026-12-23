@@ -2,8 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.ArrayList;
@@ -47,17 +45,26 @@ public record OutlineView(List<Branch> entries) {
   }
 
   /**
-   * Returns {@code outline} with {@code differences} counted. The differences are numbered from 1,
-   * as in the Differences view.
+   * What the nums of a difference say, as the comparison reads them.
+   *
+   * @param num the num of its occurrence. Empty if it has none.
+   * @param lead the num of the occurrence that it opens with. Empty if it has none.
    */
-  public static OutlineView of(Outline outline, List<Difference> differences) {
+  public record Said(String num, String lead) {}
+
+  /**
+   * Returns {@code outline} with {@code differences} counted. The differences are numbered from 1,
+   * as in the Differences view. {@code said} has what the nums of each difference say, in the same
+   * order.
+   */
+  public static OutlineView of(Outline outline, List<Difference> differences, List<Said> said) {
     var bySection = new HashMap<String, List<Numbered>>();
     for (var i = 0; i < differences.size(); i++) {
       var difference = differences.get(i);
       if (difference.where().section() != null) {
         bySection
             .computeIfAbsent(difference.where().section(), section -> new ArrayList<>())
-            .add(new Numbered(i + 1, difference));
+            .add(new Numbered(i + 1, difference, row(difference, said.get(i))));
       }
     }
     return new OutlineView(branches(outline.entries(), bySection, differences.size()));
@@ -78,7 +85,7 @@ public record OutlineView(List<Branch> entries) {
       var rows = new ArrayList<Row>();
       for (var numbered : own) {
         if (!numbered.difference().eId().equals(entry.eId())) {
-          rows.add(new Row(row(numbered.difference()), numbered.number()));
+          rows.add(new Row(numbered.row(), numbered.number()));
         }
       }
       var label = (entry.num() + " " + entry.heading()).strip();
@@ -104,29 +111,15 @@ public record OutlineView(List<Branch> entries) {
    * num, it is the num of the occurrence it opens with, if any. Without either, it is the
    * occurrence's position, short: "Art. 9, 2nd subpara.". Empty if it has none of these.
    */
-  private static Message row(Difference difference) {
-    var num = num(difference.shown());
-    var lead = difference.before().lead();
-    var label = num.isEmpty() && lead != null ? num(lead) : num;
+  private static Message row(Difference difference, Said said) {
+    var label = said.num().isEmpty() ? said.lead() : said.num();
     var own = Message.of("outline.row.num").with("num", label);
     return label.isEmpty()
         ? Positions.row(difference.eId(), difference.occurrence().kind()).orElse(own)
         : own;
   }
 
-  /**
-   * Returns the num of {@code occurrence} as the text has it, for example "(c)". Empty if it has
-   * none.
-   */
-  private static String num(Element occurrence) {
-    return occurrence.children().stream()
-        .filter(child -> child.name().equals("num"))
-        .findFirst()
-        .map(Wording::of)
-        .orElse("");
-  }
-
-  private record Numbered(int number, Difference difference) {}
+  private record Numbered(int number, Difference difference, Message row) {}
 
   /**
    * An occurrence in the outline.

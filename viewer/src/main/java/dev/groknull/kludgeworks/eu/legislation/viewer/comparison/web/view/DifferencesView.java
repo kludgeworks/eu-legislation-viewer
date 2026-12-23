@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Cont
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -82,8 +83,11 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
    *   <li>An occurrence is folded once, with its occurrences.
    *   <li>An occurrence that holds a difference shows only its opening.
    * </ul>
+   *
+   * @param whatHappened what happened to the occurrence of each difference, in order, where the
+   *     data names no act for it
    */
-  public static DifferencesView of(Comparison comparison) {
+  public static DifferencesView of(Comparison comparison, List<Modification> whatHappened) {
     var differences = comparison.differences();
     var passages = new ArrayList<Passage>();
     var numbers = new ArrayList<Integer>();
@@ -95,7 +99,7 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
       next.fold();
       var number = numbers.size() + 1;
       numbers.add(number);
-      passages.add(new Shown(number, difference, label(difference)));
+      passages.add(new Shown(number, difference, label(whatHappened.get(number - 1))));
       opened.add(difference.eId());
     }
     place(comparison.closing(), differences, next, opened);
@@ -194,12 +198,11 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
   }
 
   /**
-   * Returns what happened to {@code difference}: "Inserted", "Deleted" or "Amended". The sidenote
-   * shows it only when no act is known to have made it; the line of the act says it otherwise.
+   * Returns what happened to a difference: "Inserted", "Deleted" or "Amended". The sidenote shows
+   * it only when no act is known to have made it; the line of the act says it otherwise.
    */
-  static Message label(Difference difference) {
-    return Message.of("modification.first")
-        .with("modification", difference.modificationWithoutAnAct());
+  static Message label(Modification whatHappened) {
+    return Message.of("modification.first").with("modification", whatHappened);
   }
 
   /**
@@ -519,9 +522,13 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
    */
   public record Shown(int number, Difference difference, Message label) implements Passage {
 
-    /** Returns {@code difference} as it shows without the others, with no number. */
-    public static Shown alone(Difference difference) {
-      return new Shown(0, difference, DifferencesView.label(difference));
+    /**
+     * Returns {@code difference} as it shows without the others, with no number.
+     *
+     * @param whatHappened what happened to its occurrence, where the data names no act for it
+     */
+    public static Shown alone(Difference difference, Modification whatHappened) {
+      return new Shown(0, difference, DifferencesView.label(whatHappened));
     }
 
     /** Returns its kind, as its CSS class has it: inserted, deleted or changed. */

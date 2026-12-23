@@ -21,11 +21,22 @@ import org.jspecify.annotations.Nullable;
 /**
  * Compares the occurrences of two texts.
  *
+ * @param rules the rules about what a difference is
+ * @param edits the editor of texts
+ * @param tags the rules of the tags of an occurrence
+ * @param wording the reader of blocks
  * @param before the occurrences of the earlier text
  * @param after the occurrences of the later text
  * @param pairs which occurrence of the later text is which occurrence of the earlier text
  */
-record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
+record Comparer(
+    EditsOfAnOccurrence rules,
+    Edits edits,
+    TagsOfAnOccurrence tags,
+    Wording wording,
+    Occurrences before,
+    Occurrences after,
+    Pairing pairs) {
 
   /**
    * Returns the occurrences in the occurrence {@code is} of the later text, compared with the
@@ -52,11 +63,9 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     }
     for (var i = 0; i < earlier.size(); i++) {
       var occurrence = earlier.get(i);
-      var kind =
-          WhatCountsAsADifference.oneDifferenceForEachOccurrence(
-              true, pairs.is(occurrence) != null, false, null, null);
+      var kind = rules.kind(true, pairs.is(occurrence) != null, false, null, null);
       if (kind.equals(Optional.of(Kind.DELETED))) {
-        var place = WhatCountsAsADifference.deletedTextStandsWhereItWas(laterOf, i);
+        var place = rules.deletedTextStands(laterOf, i);
         deleted.get(place).add(deleted(occurrence, is, standing(later, place, is)));
       }
     }
@@ -78,10 +87,8 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     if (was == null) {
       return inserted(is, earlierHolder, laterHolder);
     }
-    var editing = OccurrenceEdits.of(was, is);
-    var kind =
-        WhatCountsAsADifference.oneDifferenceForEachOccurrence(
-            true, true, editing != null, null, firstParagraph(was, is).orElse(null));
+    var editing = edits.occurrence(was, is);
+    var kind = rules.kind(true, true, editing != null, null, firstParagraph(was, is).orElse(null));
     return editing != null && kind.equals(Optional.of(Kind.CHANGED))
         ? changed(was, is, editing)
         : ComparedOccurrence.of(is, false, null, null, occurrences(was, is));
@@ -103,7 +110,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
                 occurrence.list(),
                 deletedSection(occurrence, in),
                 stands),
-            new Difference.Tags(Tags.deleted(occurrence, after, in), Tags.of(occurrence, before)));
+            new Difference.Tags(tags.deleted(occurrence, after, in), tags.of(occurrence, before)));
     return ComparedOccurrence.of(occurrence, true, difference, null, List.of());
   }
 
@@ -155,9 +162,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     var opening =
         firstParagraph(earlierHolder, laterHolder)
             .filter(facts -> facts.first().occurrence().equals(occurrence));
-    if (WhatCountsAsADifference.oneDifferenceForEachOccurrence(
-            false, true, false, insertion, opening.orElse(null))
-        .isEmpty()) {
+    if (rules.kind(false, true, false, insertion, opening.orElse(null)).isEmpty()) {
       return ComparedOccurrence.of(occurrence, false, null, null, occurrences(null, occurrence));
     }
     var difference =
@@ -167,7 +172,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
             Kind.INSERTED,
             new Difference.Where(
                 occurrence.parent(), occurrence.list(), occurrence.section(), null),
-            new Difference.Tags(Tags.of(occurrence, after), List.of()));
+            new Difference.Tags(tags.of(occurrence, after), List.of()));
     return ComparedOccurrence.of(occurrence, false, difference, null, List.of());
   }
 
@@ -179,9 +184,10 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     return Optional.ofNullable(after.get(is.occurrences().getFirst()))
         .map(first ->
             new Opening(
-                new ReadOccurrence(was, was.keys(), was.footnoteKeys()),
-                new ReadOccurrence(is, is.keys(), is.footnoteKeys()),
-                new ReadOccurrence(first, first.keys(), first.footnoteKeys()),
+                new ReadOccurrence(was, wording.keys(was.blocks()), wording.keys(was.footnotes())),
+                new ReadOccurrence(is, wording.keys(is.blocks()), wording.keys(is.footnotes())),
+                new ReadOccurrence(
+                    first, wording.keys(first.blocks()), wording.keys(first.footnotes())),
                 pairs.was(first) != null,
                 childrenPair(first)));
   }
@@ -190,9 +196,9 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     return in(after, occurrence).stream().map(child -> pairs.was(child) != null).toList();
   }
 
-  private static List<WordsOfBlock> words(Occurrence occurrence) {
+  private List<WordsOfBlock> words(Occurrence occurrence) {
     return occurrence.blocks().stream()
-        .map(block -> new WordsOfBlock(block.name(), Wording.key(block)))
+        .map(block -> new WordsOfBlock(block.name(), wording.matched(block)))
         .toList();
   }
 
@@ -206,14 +212,14 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
         DifferenceBuilder.builder()
             .eId(is.eId())
             .kind(Kind.CHANGED)
-            .occurrence(sibling(is))
+            .occurrence(sibling(wording, is))
             .inserted(editing.blocks().inserted())
             .deleted(editing.blocks().deleted())
             .where(new Difference.Where(is.parent(), is.list(), is.section(), null))
             .tags(
                 new Difference.Tags(
-                    Tags.of(is, after, !editing.tables().isEmpty()),
-                    Tags.of(was, before, !editing.tables().isEmpty())))
+                    tags.of(is, after, !editing.tables().isEmpty()),
+                    tags.of(was, before, !editing.tables().isEmpty())))
             .tables(editing.tables());
     var node = ComparedOccurrence.of(is, false, difference, editing, occurrences);
     difference.shown(ShownOccurrence.of(node, false));
@@ -223,14 +229,14 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
   /**
    * Returns {@code occurrence} of {@code occurrences} as a whole difference, with every word in it
    * shown inserted or deleted, by its {@code kind}. The occurrence is {@code where} in the later
-   * text, and has the {@code tags}.
+   * text, and has the {@code tagged}.
    */
-  private static DifferenceBuilder whole(
+  private DifferenceBuilder whole(
       Occurrence occurrence,
       Occurrences occurrences,
       Kind kind,
       Difference.Where where,
-      Difference.Tags tags) {
+      Difference.Tags tagged) {
     var inserted = kind == Kind.INSERTED;
     var edited = edits(occurrence.element(), inserted);
     var shown = edited.element();
@@ -248,18 +254,18 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     return DifferenceBuilder.builder()
         .eId(occurrence.eId())
         .kind(kind)
-        .occurrence(sibling(occurrence))
+        .occurrence(sibling(wording, occurrence))
         .shown(shown)
         .inserted(insertedWords)
         .deleted(deletedWords)
         .where(where)
-        .tags(tags)
+        .tags(tagged)
         .tables(List.of());
   }
 
   /** Returns {@code element} with every word in it shown inserted, or shown deleted. */
-  private static Edited edits(Element element, boolean inserted) {
-    return inserted ? Edits.show(null, element) : Edits.show(element, null);
+  private Edited edits(Element element, boolean inserted) {
+    return inserted ? edits.shown(null, element) : edits.shown(element, null);
   }
 
   /**
@@ -277,13 +283,16 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     return found;
   }
 
-  /** Returns {@code occurrence} as a difference or a fold cites it: its eId, kind and num. */
-  static Sibling sibling(Occurrence occurrence) {
+  /**
+   * Returns {@code occurrence} as a difference or a fold cites it: its eId, kind and num, as {@code
+   * wording} reads it.
+   */
+  static Sibling sibling(Wording wording, Occurrence occurrence) {
     var num =
         occurrence.blocks().stream()
             .filter(block -> block.name().equals("num"))
             .findFirst()
-            .map(Wording::of)
+            .map(wording::joined)
             .orElse("");
     var kind = occurrence.element().attribute("kind");
     return new Sibling(occurrence.eId(), kind == null ? "" : kind, num);

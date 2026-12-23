@@ -16,7 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -43,6 +43,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class Comparing {
   private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
+  private static final TheTagsOfAText TAGGING = RuleBooks.content(TheTagsOfAText.class);
 
   private final Citations citations;
   private final TheVersions versions;
@@ -121,7 +122,12 @@ public class Comparing {
    * its tags.
    */
   static TextTags tags(Element text) {
-    return TextTags.of(Outlines.of(text), Tagging.of(text));
+    return TextTags.of(Outlines.of(text), TAGGING.of(text));
+  }
+
+  /** The occurrences of {@code text}, with its tags. */
+  static Occurrences occurrences(Element text) {
+    return Occurrences.of(text, TAGGING.of(text));
   }
 
   /** Returns the eId of the one occurrence of {@code text} that is {@code place}. */

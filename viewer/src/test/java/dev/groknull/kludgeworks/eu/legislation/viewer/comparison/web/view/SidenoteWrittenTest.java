@@ -155,7 +155,7 @@ class SidenoteWrittenTest {
             annex.tags(),
             null,
             List.of());
-    return new DifferencesView.Shown(3, difference, DifferencesView.label(difference));
+    return new DifferencesView.Shown(3, difference, ComponentFixtures.label(difference));
   }
 
   private static Element plain(SidenoteView note) {

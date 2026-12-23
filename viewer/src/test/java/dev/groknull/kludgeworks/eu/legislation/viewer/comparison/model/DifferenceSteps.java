@@ -30,14 +30,16 @@ import org.jspecify.annotations.Nullable;
  */
 public class DifferenceSteps {
   private final Comparing comparing;
+  private final Differ differ;
   private Differ.@Nullable Compared compared;
   private @Nullable Difference difference;
 
   /** The words that the last step "it deletes" gave. */
   private @Nullable String deleted;
 
-  public DifferenceSteps(Comparing comparing) {
+  public DifferenceSteps(Comparing comparing, Differ differ) {
     this.comparing = comparing;
+    this.differ = differ;
   }
 
   @Given("the texts of {act} of {day} and of {day}")
@@ -52,7 +54,7 @@ public class DifferenceSteps {
 
   @Then("{place} is not different")
   public void doesNotDiffer(Place place) {
-    var eId = Comparing.eId(place, Occurrences.of(comparing.later()));
+    var eId = Comparing.eId(place, Comparing.occurrences(comparing.later()));
     assertThat(compared().differences()).extracting(Difference::eId).doesNotContain(eId);
   }
 
@@ -74,7 +76,8 @@ public class DifferenceSteps {
     var eId =
         Comparing.eId(
             place,
-            Occurrences.of(expected == Kind.DELETED ? comparing.earlier() : comparing.later()));
+            Comparing.occurrences(
+                expected == Kind.DELETED ? comparing.earlier() : comparing.later()));
     readsOccurrence(kind, eId);
   }
 
@@ -173,10 +176,10 @@ public class DifferenceSteps {
   @Then("its footnote is footnote {int} in the earlier text and footnote {int} in the later text")
   public void footnoteNumbers(int before, int after) {
     var place = Objects.requireNonNull(shownAt, "no place given");
-    assertThat(markers(Occurrences.of(comparing.earlier()), place))
+    assertThat(markers(Comparing.occurrences(comparing.earlier()), place))
         .as("in the earlier text")
         .containsExactly(String.valueOf(before));
-    assertThat(markers(Occurrences.of(comparing.later()), place))
+    assertThat(markers(Comparing.occurrences(comparing.later()), place))
         .as("in the later text")
         .containsExactly(String.valueOf(after));
   }
@@ -217,7 +220,7 @@ public class DifferenceSteps {
       "the Differences view places each occurrence of the later text one time, in the order of"
           + " the text")
   public void placedOnce() {
-    var occurrences = Occurrences.of(comparing.later());
+    var occurrences = Comparing.occurrences(comparing.later());
     var placed = new ArrayList<String>();
     for (var each : compared().differences()) {
       placed(each.before().context(), occurrences, placed);
@@ -234,7 +237,7 @@ public class DifferenceSteps {
 
   @Then("the Differences view places {place} as a difference")
   public void placedAsADifference(Place place) {
-    var eId = Comparing.eId(place, Occurrences.of(comparing.later()));
+    var eId = Comparing.eId(place, Comparing.occurrences(comparing.later()));
     assertThat(compared().differences())
         .filteredOn(each -> each.kind() != Kind.DELETED)
         .extracting(Difference::eId)
@@ -244,13 +247,13 @@ public class DifferenceSteps {
   @Then("the Differences view places {place} as the opening of an occurrence")
   public void placedAsAnOpening(Place place) {
     assertThat(placedIn(context -> context.opening() != null))
-        .contains(Comparing.eId(place, Occurrences.of(comparing.later())));
+        .contains(Comparing.eId(place, Comparing.occurrences(comparing.later())));
   }
 
   @Then("the Differences view places {place} in a fold")
   public void placedInAFold(Place place) {
     assertThat(placedIn(context -> context.opening() == null))
-        .contains(Comparing.eId(place, Occurrences.of(comparing.later())));
+        .contains(Comparing.eId(place, Comparing.occurrences(comparing.later())));
   }
 
   /** Returns the eIds of the occurrences that the contexts of the comparison that match hold. */
@@ -597,7 +600,7 @@ public class DifferenceSteps {
   public void standsFirstIn(Place place) {
     var stands =
         Objects.requireNonNull(difference().where().stands(), "it stands at the end of the text");
-    var later = Occurrences.of(comparing.later());
+    var later = Comparing.occurrences(comparing.later());
     assertThat(stands.after()).as("before the first occurrence in it").isFalse();
     assertThat(Objects.requireNonNull(later.byEId().get(stands.eId())).parent())
         .as(stands.eId())
@@ -610,7 +613,8 @@ public class DifferenceSteps {
         Objects.requireNonNull(difference().where().stands(), "it stands at the end of the text");
     assertThat(stands)
         .isEqualTo(
-            new Difference.Standing(Comparing.eId(place, Occurrences.of(comparing.later())), true));
+            new Difference.Standing(
+                Comparing.eId(place, Comparing.occurrences(comparing.later())), true));
   }
 
   @Then("the next difference is an inserted occurrence in {place}")
@@ -622,7 +626,7 @@ public class DifferenceSteps {
     assertThat(after.kind()).as(after.eId()).isEqualTo(Kind.INSERTED);
     assertThat(after.where().parent())
         .as(after.eId())
-        .isEqualTo(Comparing.eId(place, Occurrences.of(comparing.later())));
+        .isEqualTo(Comparing.eId(place, Comparing.occurrences(comparing.later())));
   }
 
   /**
@@ -721,7 +725,7 @@ public class DifferenceSteps {
 
   private Differ.Compared compared() {
     if (compared == null) {
-      compared = Differ.differences(comparing.earlier(), comparing.later());
+      compared = differ.differences(comparing.earlier(), comparing.later());
     }
     return Objects.requireNonNull(compared);
   }

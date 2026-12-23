@@ -5,9 +5,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -45,9 +47,39 @@ import org.jspecify.annotations.Nullable;
  *       occurrence does not differ. For example, "11.3" to "11.3.".
  * </ul>
  */
+@Service
 public final class Differ {
+  private final EditsOfAnOccurrence rules;
+  private final Edits edits;
+  private final TagsOfAnOccurrence tags;
+  private final PairsOfTwoTexts pairs;
+  private final Wording wording;
+  private final TheTagsOfAText tagging;
 
-  private Differ() {}
+  /**
+   * Makes the comparer of texts.
+   *
+   * @param rules the rules about what a difference is and how it shows
+   * @param edits the editor of texts
+   * @param tags the rules of the tags of an occurrence
+   * @param pairs the rules that pair the occurrences of two texts
+   * @param wording the reader of blocks
+   * @param tagging the reader of the tags of a text
+   */
+  Differ(
+      EditsOfAnOccurrence rules,
+      Edits edits,
+      TagsOfAnOccurrence tags,
+      PairsOfTwoTexts pairs,
+      Wording wording,
+      TheTagsOfAText tagging) {
+    this.rules = rules;
+    this.edits = edits;
+    this.tags = tags;
+    this.pairs = pairs;
+    this.wording = wording;
+    this.tagging = tagging;
+  }
 
   /**
    * The differences of a later text from an earlier one, and what the later text has after the last
@@ -73,14 +105,19 @@ public final class Differ {
    * deleted occurrence is where it stood, before the occurrences inserted in its place. If only one
    * text has a preamble, the preamble is not compared: the rule preamble-of-one-text.
    */
-  public static Compared differences(Element from, Element to) {
+  public Compared differences(Element from, Element to) {
     @Nullable Side withoutPreamble =
-        WhatCountsAsADifference.preambleOfOneText(preamble(from), preamble(to)).orElse(null);
-    var before = Occurrences.of(withoutPreamble == Side.LATER ? withoutPreamble(from) : from);
-    var after = Occurrences.of(withoutPreamble == Side.EARLIER ? withoutPreamble(to) : to);
-    var show =
-        Ordering.of(new Comparer(before, after, Pairing.of(before, after)).occurrences(null, null));
+        rules.withoutPreamble(preamble(from), preamble(to)).orElse(null);
+    var before = occurrences(withoutPreamble == Side.LATER ? withoutPreamble(from) : from);
+    var after = occurrences(withoutPreamble == Side.EARLIER ? withoutPreamble(to) : to);
+    var comparer =
+        new Comparer(rules, edits, tags, wording, before, after, pairs.pairing(before, after));
+    var show = Ordering.of(rules, wording, comparer.occurrences(null, null));
     return new Compared(show.placed(), show.closing(), withoutPreamble);
+  }
+
+  private Occurrences occurrences(Element text) {
+    return Occurrences.of(text, tagging.of(text));
   }
 
   /**

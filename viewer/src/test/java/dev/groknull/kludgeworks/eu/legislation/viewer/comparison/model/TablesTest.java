@@ -8,6 +8,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.table;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -20,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 class TablesTest {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+  private static final Wording WORDING = RuleBooks.comparison(Wording.class);
 
   @Test
   void stampsLaterTextCoordinatesAndResolvesMultiRowColspanHeaders() {
@@ -51,7 +54,7 @@ class TablesTest {
 
     var from = legalText(occurrence("anx_I", beforeTable));
     var to = legalText(occurrence("anx_I", afterTable));
-    var difference = Differ.differences(from, to).differences().getFirst();
+    var difference = DIFFER.differences(from, to).differences().getFirst();
 
     assertThat(difference.proseEdited()).isFalse();
     assertThat(difference.tables()).hasSize(1);
@@ -95,7 +98,8 @@ class TablesTest {
         table(headerRow(headerCell("Code", 1, 1), headerCell("Ethephon", 1, 1)), row("010", "0,5"));
 
     var diff =
-        Differ.differences(
+        DIFFER
+            .differences(
                 legalText(occurrence("anx_I", beforeTable)),
                 legalText(occurrence("anx_I", afterTable)))
             .differences()
@@ -111,7 +115,7 @@ class TablesTest {
     var from = legalText(occurrence("anx_I", block("p", "Old note."), table(row("A", "1"))));
     var to = legalText(occurrence("anx_I", block("p", "New note."), table(row("A", "2"))));
 
-    var diff = Differ.differences(from, to).differences().getFirst();
+    var diff = DIFFER.differences(from, to).differences().getFirst();
     assertThat(diff.proseEdited()).isTrue();
     assertThat(diff.tables()).hasSize(1);
   }
@@ -127,7 +131,8 @@ class TablesTest {
 
     for (var after : List.of(captionOnly, withACell)) {
       var difference =
-          Differ.differences(
+          DIFFER
+              .differences(
                   legalText(occurrence("anx_I", before)), legalText(occurrence("anx_I", after)))
               .differences()
               .getFirst();
@@ -145,7 +150,8 @@ class TablesTest {
     var after = table(row("Limits"), row("A", "2"));
 
     var difference =
-        Differ.differences(
+        DIFFER
+            .differences(
                 legalText(occurrence("anx_I", before)), legalText(occurrence("anx_I", after)))
             .differences()
             .getFirst();
@@ -161,7 +167,8 @@ class TablesTest {
   void aSpanWiderThanTheTableDoesNotStopTheComparison() {
     var header = headerRow(headerCell("Code", 1, 1), headerCell("Limit", Integer.MAX_VALUE, 1));
     var difference =
-        Differ.differences(
+        DIFFER
+            .differences(
                 legalText(occurrence("anx_I", table(header, row("010", "1")))),
                 legalText(occurrence("anx_I", table(header, row("010", "2")))))
             .differences()
@@ -178,7 +185,8 @@ class TablesTest {
     var after = new Element("tr", Map.of(), List.of(wide("x", 4), wide("y", 4), cell("2")), "");
 
     var difference =
-        Differ.differences(
+        DIFFER
+            .differences(
                 legalText(occurrence("anx_I", table(header, before))),
                 legalText(occurrence("anx_I", table(header, after))))
             .differences()
@@ -198,13 +206,42 @@ class TablesTest {
     var after = occurrence("anx_I", table(tag, row("A", "2")), table(row("B", "2")));
 
     var difference =
-        Differ.differences(legalText(before), legalText(after)).differences().getFirst();
+        DIFFER.differences(legalText(before), legalText(after)).differences().getFirst();
 
     assertThat(difference.tags().later()).isEmpty();
     assertThat(difference.tables())
         .extracting(Difference.Table::tags)
         .containsExactly(
             List.of(new Difference.Tag("32026R0742", Modification.REPLACED, null)), List.of());
+  }
+
+  /** Constructed: no consolidation in the corpus changes a word of a table in a cell. */
+  @Test
+  void comparesATableInACellOfATableRowByRow() {
+    var before = table(row("A", "1"), holding(table(row("x", "1"))));
+    var after = table(row("A", "1"), holding(table(row("x", "2"))));
+
+    var diffed = RuleBooks.comparison(Tables.class).diff(0, 0, before, after);
+
+    assertThat(diffed.table().rows()).hasSize(1);
+    var edits =
+        descendants(diffed.edited().element()).stream()
+            .filter(element -> element.name().startsWith("diff:"))
+            .toList();
+    assertThat(edits)
+        .extracting(edit -> edit.name() + " " + WORDING.joined(edit))
+        .containsExactly("diff:del 1", "diff:ins 2");
+    var inner =
+        descendants(diffed.edited().element()).stream()
+            .filter(element -> element.name().equals("table"))
+            .toList();
+    assertThat(inner).hasSize(1);
+  }
+
+  /** Returns a row with one cell that holds {@code table}. */
+  private static Element holding(Element table) {
+    return new Element(
+        "tr", Map.of(), List.of(new Element("td", Map.of(), List.of(table), "")), "");
   }
 
   private static Element wide(String text, int colspan) {

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.FigureComparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Read;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,7 +14,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.ObjectProvider;
 
 /**
  * Shows the edits of a comparison in legal-text: its insertions and deletions. Inserted words go in
@@ -29,6 +34,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The rule replaced-phrase aligns the tokens of two blocks.
  */
+@Service
 final class Edits {
   static final String INSERTED = "diff:ins";
   static final String DELETED = "diff:del";
@@ -41,7 +47,145 @@ final class Edits {
    */
   static final String ONLY = "diff";
 
-  private Edits() {}
+  private final Wording wording;
+  private final WordsOfAText words;
+  private final ObjectProvider<Tables> tables;
+  private final EditsOfAnOccurrence rules;
+  private final Pieces pieces;
+
+  /**
+   * Makes the editor of texts.
+   *
+   * @param wording the reader of blocks
+   * @param words the rules about what the comparison reads
+   * @param tables the editor of tables. A table can be in a cell of a table, so the editor of
+   *     tables and this editor use each other: this one gets it when it compares a table.
+   * @param rules the rules about what a difference is and how its edits show
+   * @param pieces the matcher of pieces
+   */
+  Edits(
+      Wording wording,
+      WordsOfAText words,
+      ObjectProvider<Tables> tables,
+      EditsOfAnOccurrence rules,
+      Pieces pieces) {
+    this.wording = wording;
+    this.words = words;
+    this.tables = tables;
+    this.rules = rules;
+    this.pieces = pieces;
+  }
+
+  /**
+   * Returns how {@code to} differs from {@code from}. Returns null if the two occurrences say the
+   * same.
+   */
+  @Nullable OccurrenceEdits occurrence(Occurrence from, Occurrence to) {
+    // What the two occurrences say is worked out from their own blocks and footnotes alone. Most
+    // occurrences of
+    // two versions have the same ones, which say the same without working it out.
+    if ((from.blocks().equals(to.blocks()) && from.footnotes().equals(to.footnotes()))
+        || numbered(from).equals(numbered(to))) {
+      return null;
+    }
+    var blocks = new Pieces.Shown();
+    var tables = new ArrayList<Table>();
+    var before = from.blocks();
+    var after = to.blocks();
+    var differing = pieces.differing(before, after, wording.keys(before), wording.keys(after));
+    var editor = this.tables.getObject();
+    var grouped = Tables.groupByAt(differing);
+    var changes = grouped.changes();
+    var inserts = grouped.inserts();
+    var deletes = grouped.deletes();
+    int earlierTable = 0;
+    int laterTable = 0;
+    int b = 0;
+    for (int a = 0; a <= after.size(); a++) {
+      for (var _ : deletes.getOrDefault(a, List.of())) {
+        var was = before.get(b++);
+        if ("table".equals(was.name())) {
+          var diffed = editor.deleted(earlierTable++, laterTable, was);
+          blocks.delete(a, diffed.edited());
+          tables.add(diffed.table());
+        } else {
+          blocks.delete(a, shown(was, null));
+        }
+      }
+      if (a == after.size()) {
+        break;
+      }
+      var is = after.get(a);
+      var ch = changes.get(a);
+      var ins = inserts.get(a);
+      if (ins != null) {
+        if ("table".equals(is.name())) {
+          var diffed = editor.inserted(laterTable++, is);
+          blocks.replace(a, diffed.edited());
+          tables.add(diffed.table());
+        } else {
+          blocks.replace(a, shown(null, is));
+        }
+      } else if (ch != null) {
+        var was = before.get(b++);
+        if ("table".equals(was.name()) && "table".equals(is.name())) {
+          var diffed = editor.diff(laterTable++, earlierTable++, was, is);
+          blocks.replace(a, diffed.edited());
+          tables.add(diffed.table());
+        } else if ("table".equals(was.name()) || "table".equals(is.name())) {
+          if ("table".equals(was.name())) {
+            var d = editor.deleted(earlierTable++, laterTable, was);
+            blocks.delete(a, d.edited());
+          } else {
+            blocks.delete(a, shown(was, null));
+          }
+          if ("table".equals(is.name())) {
+            var d = editor.inserted(laterTable++, is);
+            blocks.replace(a, d.edited());
+            tables.add(d.table());
+          } else {
+            blocks.replace(a, shown(null, is));
+          }
+        } else if (rules.figure(was, is) == FigureComparison.BEFORE_AND_AFTER) {
+          blocks.delete(a, shown(was, null));
+          blocks.replace(a, shown(null, is));
+        } else {
+          blocks.replace(a, shown(was, is));
+        }
+      } else {
+        var was = before.get(b++);
+        if ("table".equals(was.name())) {
+          earlierTable++;
+        }
+        if ("table".equals(is.name())) {
+          laterTable++;
+        }
+      }
+    }
+    @Nullable Element footnotes = null;
+    if (rules.footnotesDiffer(wording.keys(from.footnotes()), wording.keys(to.footnotes()))) {
+      var edited = shown(Differ.footnotes(from.footnotes()), Differ.footnotes(to.footnotes()));
+      footnotes = edited.element();
+      blocks.count(edited);
+    }
+    return new OccurrenceEdits(blocks, footnotes, tables);
+  }
+
+  /**
+   * Returns what the own blocks of {@code occurrence} say, and what the footnotes that they refer
+   * to say, as the comparison matches them. Its num is as the rule
+   * full-stop-after-a-number-is-no-change reads it. An occurrence whose footnote an act changed
+   * differs.
+   */
+  private List<String> numbered(Occurrence occurrence) {
+    var said = new ArrayList<String>();
+    for (var block : occurrence.blocks()) {
+      var matched = wording.matched(block);
+      said.add(block.name().equals("num") ? words.num(matched) : matched);
+    }
+    occurrence.footnotes().forEach(footnote -> said.add("footnote:" + wording.matched(footnote)));
+    return said;
+  }
 
   /**
    * Returns the text with its edits, as the rule what-the-edits-show decides.
@@ -49,11 +193,11 @@ final class Edits {
    * @param was the text as the earlier text has it. Null if only the later text has it.
    * @param is the text as the later text has it. Null if only the earlier text has it.
    */
-  static Edited show(@Nullable Element was, @Nullable Element is) {
-    return switch (WhatCountsAsADifference.whatTheEditsShow(was != null, is != null)) {
-      case ALL_INSERTED -> all(Objects.requireNonNull(is), INSERTED);
-      case ALL_DELETED -> all(Objects.requireNonNull(was), DELETED);
-      case EDITS_BETWEEN -> between(Objects.requireNonNull(was), Objects.requireNonNull(is));
+  Edited shown(@Nullable Element was, @Nullable Element is) {
+    return switch (rules.shown(was != null, is != null)) {
+      case ALL_INSERTED -> whole(Objects.requireNonNull(is), INSERTED);
+      case ALL_DELETED -> whole(Objects.requireNonNull(was), DELETED);
+      case EDITS_BETWEEN -> compared(Objects.requireNonNull(was), Objects.requireNonNull(is));
     };
   }
 
@@ -62,12 +206,11 @@ final class Edits {
    * not have are shown inserted. The words of {@code from} that {@code to} does not have are added
    * as deleted. Each deleted run goes before the token of {@code to} that it stood before.
    *
-   * <p>A table is compared by its pieces: the rule table-row-by-row.
+   * <p>A table, a figure with the same image and a block with a figure are compared by their pieces
+   * ({@link EditsOfAnOccurrence#byPieces}).
    */
-  static Edited between(Element from, Element to) {
-    if (HowTwoTextsPair.tableRowByRow(from, to)
-        || WhatCountsAsADifference.imageShowsBeforeAndAfter(from, to) == FigureComparison.BY_PIECES
-        || WhatCountsAsADifference.blockWithAFigureComparesByItsPieces(from, to)) {
+  Edited compared(Element from, Element to) {
+    if (rules.byPieces(from, to)) {
       return pieces(from, to);
     }
     return words(from, to);
@@ -79,35 +222,35 @@ final class Edits {
    * <ul>
    *   <li>The pieces match by name and by what they say, and those that differ pair if they are
    *       alike. See {@link Pieces}.
-   *   <li>A piece that is in both texts and differs gets its edits from {@link #between}.
+   *   <li>A piece that is in both texts and differs gets its edits from {@link #compared}.
    *   <li>A piece that is only in {@code to} is shown inserted whole.
    *   <li>A piece that is only in {@code from} is shown deleted whole, where it stood.
    * </ul>
    */
-  private static Edited pieces(Element from, Element to) {
+  private Edited pieces(Element from, Element to) {
     if ("table".equals(from.name()) && "table".equals(to.name())) {
-      return Tables.diff(0, 0, from, to).edited();
+      // The editor of tables also uses this editor: get it here, not in the constructor.
+      return tables.getObject().diff(0, 0, from, to).edited();
     }
     var before = from.children();
     var after = to.children();
-    var differing = Pieces.differing(before, after, keys(before), keys(after));
+    var differing = pieces.differing(before, after, keys(before), keys(after));
     var shown = new Pieces.Shown();
     for (var each : differing) {
       switch (each) {
         case Pieces.Changed(int at, Element was, Element is) -> {
           if (was.name().equals(is.name())
-              && WhatCountsAsADifference.imageShowsBeforeAndAfter(was, is)
-                  != FigureComparison.BEFORE_AND_AFTER) {
-            shown.replace(at, show(was, is));
+              && rules.figure(was, is) != FigureComparison.BEFORE_AND_AFTER) {
+            shown.replace(at, shown(was, is));
           } else {
-            shown.delete(at, show(was, null));
-            shown.replace(at, show(null, is));
+            shown.delete(at, shown(was, null));
+            shown.replace(at, shown(null, is));
           }
         }
-        case Pieces.Inserted(int at, Element is) -> shown.replace(at, show(null, is));
+        case Pieces.Inserted(int at, Element is) -> shown.replace(at, shown(null, is));
         case Pieces.Deleted(int at, Element was) -> {
-          if (!WhatCountsAsADifference.keptDeletionIsNotWords(was)) {
-            shown.delete(at, show(was, null));
+          if (!words.keptDeletion(was)) {
+            shown.delete(at, shown(was, null));
           }
         }
       }
@@ -115,33 +258,35 @@ final class Edits {
     return new Edited(Differ.copy(to, shown.of(after)), shown.inserted(), shown.deleted());
   }
 
-  /** Returns what each of {@code pieces} is matched on: its name and its {@link Wording#key}. */
-  private static List<String> keys(List<Element> pieces) {
-    return pieces.stream().map(piece -> piece.name() + ":" + Wording.key(piece)).toList();
+  /**
+   * Returns what each of {@code pieces} is matched on: its name and its {@link Wording#matched}.
+   */
+  private List<String> keys(List<Element> pieces) {
+    return pieces.stream().map(piece -> piece.name() + ":" + wording.matched(piece)).toList();
   }
 
   /**
    * Returns {@code to}, edited against {@code from} word by word. The rule replaced-phrase aligns
-   * the tokens. A change of spaces alone is not a change.
+   * the tokens. A change of spaces alone is not an edit: the rule spaces-are-no-change.
    */
-  private static Edited words(Element from, Element to) {
+  private Edited words(Element from, Element to) {
     var before = new ArrayList<String>();
     var beforePieces = new ArrayList<Element>();
-    Wording.collect(from, before, beforePieces);
+    wording.collect(from, before, beforePieces);
     var after = new ArrayList<String>();
     var afterPieces = new ArrayList<Element>();
-    Wording.collect(to, after, afterPieces);
-    var beforeSaid = Wording.said(before);
-    var afterSaid = Wording.said(after);
+    wording.collect(to, after, afterPieces);
+    var beforeSaid = wording.said(before);
+    var afterSaid = wording.said(after);
     var edited = new boolean[after.size()];
     var deletedAt = new HashMap<Integer, List<Element>>();
     var inserted = 0;
     var deleted = 0;
-    var deltas = WhatCountsAsADifference.replacedPhrase(beforeSaid, afterSaid);
+    var deltas = rules.replacedPhrase(beforeSaid, afterSaid);
     for (var delta : deltas) {
       var source = delta.getSource();
       var target = delta.getTarget();
-      if (spaces(source.getLines()) && spaces(target.getLines())) {
+      if (noChange(source.getLines()) && noChange(target.getLines())) {
         continue;
       }
       for (var i = 0; i < target.size(); i++) {
@@ -162,20 +307,20 @@ final class Edits {
                 source.getPosition() + source.size());
       }
     }
-    return new Edited(Runs.edited(to, INSERTED, edited, deletedAt), inserted, deleted);
+    return new Edited(new Runs(wording, INSERTED, edited, deletedAt).shown(to), inserted, deleted);
   }
 
   /** Returns how many words {@code tokens[from..to)} hold, counting each figure by its rule. */
-  private static int words(List<String> tokens, List<Element> pieces, int from, int to) {
+  private int words(List<String> tokens, List<Element> pieces, int from, int to) {
     var count = 0;
     for (var i = from; i < to; i++) {
       var piece = pieces.get(i);
       if (piece.name().equals("figure")) {
         count +=
-            WhatCountsAsADifference.wordsOfAFigure(
+            words.wordsOfAFigure(
                 WhatCountsAsADifference.figureHasFile(piece),
                 wordsOfItsCaptionAndDescription(piece));
-      } else if (WhatCountsAsADifference.whatAWordIs(tokens.get(i))) {
+      } else if (words.word(tokens.get(i))) {
         count++;
       }
     }
@@ -186,11 +331,11 @@ final class Edits {
    * Returns {@code element} with every word in it edited {@code edit}, which is {@link #INSERTED}
    * or {@link #DELETED}.
    */
-  static Edited all(Element element, String edit) {
+  Edited whole(Element element, String edit) {
     var tokens = new ArrayList<String>();
     var pieces = new ArrayList<Element>();
-    Wording.collect(element, tokens, pieces);
-    var words = words(Wording.said(tokens), pieces, 0, tokens.size());
+    wording.collect(element, tokens, pieces);
+    var words = words(wording.said(tokens), pieces, 0, tokens.size());
     var marker = edit.equals(INSERTED) ? "ins" : "del";
     if (element.name().equals("figure")) {
       var wrapped = Runs.wrap(edit, only(element, marker));
@@ -198,7 +343,7 @@ final class Edits {
     }
     var edited = new boolean[tokens.size()];
     Arrays.fill(edited, true);
-    var shown = only(Runs.edited(element, edit, edited, Map.of()), marker);
+    var shown = only(new Runs(wording, edit, edited, Map.of()).shown(element), marker);
     return edit.equals(INSERTED) ? new Edited(shown, words, 0) : new Edited(shown, 0, words);
   }
 
@@ -257,20 +402,21 @@ final class Edits {
    */
   record Edited(Element element, int inserted, int deleted) {}
 
-  private static boolean spaces(List<String> tokens) {
-    return tokens.stream().allMatch(String::isBlank);
+  /** Returns whether the rules read {@code tokens}, one side of a change, as empty. */
+  private boolean noChange(List<String> tokens) {
+    return words.read(new Read.Change(String.join("", tokens))).isEmpty();
   }
 
   /** Returns how many words the caption and the description of {@code figure} have. */
-  private static int wordsOfItsCaptionAndDescription(Element figure) {
-    var words = 0;
+  private int wordsOfItsCaptionAndDescription(Element figure) {
+    var count = 0;
     for (var child : figure.children()) {
-      for (var token : Wording.said(Wording.tokens(child))) {
-        if (WhatCountsAsADifference.whatAWordIs(token)) {
-          words++;
+      for (var token : wording.said(wording.tokens(child))) {
+        if (words.word(token)) {
+          count++;
         }
       }
     }
-    return words;
+    return count;
   }
 }

@@ -6,6 +6,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -27,7 +28,7 @@ class OrderingTest {
     var c = ORDERED.placed().getFirst();
     assertThat(c.where().parent()).isEqualTo("anx/pnt_8.1.2.3");
     assertThat(Objects.requireNonNull(c.before().lead()).children())
-        .extracting(Wording::of)
+        .extracting(RuleBooks.comparison(Wording.class)::joined)
         .containsExactly(
             "8.1.2.3",
             "The following means or method of screening, either individually or in combination,"
@@ -70,9 +71,9 @@ class OrderingTest {
 
   /** The differences of {@code later} from {@code earlier}, in order. */
   private static Ordering ordered(Element earlier, Element later) {
-    var before = Occurrences.of(earlier);
-    var after = Occurrences.of(later);
     return Ordering.of(
-        new Comparer(before, after, Pairing.of(before, after)).occurrences(null, null));
+        RuleBooks.comparison(EditsOfAnOccurrence.class),
+        RuleBooks.comparison(Wording.class),
+        BuiltTexts.comparer(earlier, later).occurrences(null, null));
   }
 }

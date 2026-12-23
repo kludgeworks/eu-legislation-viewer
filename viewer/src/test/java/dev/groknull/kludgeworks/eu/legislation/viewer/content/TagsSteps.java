@@ -21,11 +21,12 @@ import org.jspecify.annotations.Nullable;
 /**
  * The steps of the rule about the tags of an occurrence, on the consolidated versions of the
  * converter's samples, as the content module stores them and reads them back. The tags are those
- * that {@link Tagging#of} reads. A step names a place as the pages do, and an act by its number
- * ({@link ContentTypes}).
+ * that {@link TheTagsOfAText#of} reads. A step names a place as the pages do, and an act by its
+ * number ({@link ContentTypes}).
  */
 public class TagsSteps {
   private final PlacesOfAText places;
+  private final TheTagsOfAText tagsOfAText;
   private @Nullable Tagging tagging;
   private List<String> eIds = List.of();
   private List<Found> tags = List.of();
@@ -37,14 +38,15 @@ public class TagsSteps {
    */
   private record Found(String act, Modification modification, @Nullable String takenFrom) {}
 
-  public TagsSteps(PlacesOfAText places) {
+  public TagsSteps(PlacesOfAText places, TheTagsOfAText tagsOfAText) {
     this.places = places;
+    this.tagsOfAText = tagsOfAText;
   }
 
   @Given("the consolidated version of {act} of {day}")
   public void consolidatedVersion(ActIdentifier act, LocalDate day) {
     var element = LegalTexts.consolidated(act.celex(), day);
-    tagging = Tagging.of(element);
+    tagging = tagsOfAText.of(element);
     eIds = Outlines.of(element).eIds();
   }
 

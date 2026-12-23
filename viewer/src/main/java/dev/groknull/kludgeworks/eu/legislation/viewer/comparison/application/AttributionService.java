@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -10,7 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -19,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
@@ -34,7 +33,7 @@ import org.springframework.stereotype.Service;
 /**
  * Finds who made each difference of a comparison. The comparison comes from {@link Comparisons},
  * the outlines of its texts from the content module, and the acts and their dates from the
- * catalogue's {@link Act}. The rules are the domain's: {@link Attributed#of}.
+ * catalogue's {@link Act}. The rules are the domain's: {@link WhoMadeIt#attributed}.
  */
 @Service
 class AttributionService implements Attributions {
@@ -43,8 +42,7 @@ class AttributionService implements Attributions {
   private final Texts texts;
   private final Laws laws;
   private final TheHistory history;
-  private final TheVersions theVersions;
-  private final DatesOfAnAct dates;
+  private final WhoMadeIt who;
   private final TheLawOfAnAct law;
 
   AttributionService(
@@ -53,16 +51,14 @@ class AttributionService implements Attributions {
       Texts texts,
       Laws laws,
       TheHistory history,
-      TheVersions theVersions,
-      DatesOfAnAct dates,
+      WhoMadeIt who,
       TheLawOfAnAct law) {
     this.comparisons = comparisons;
     this.content = content;
     this.texts = texts;
     this.laws = laws;
     this.history = history;
-    this.theVersions = theVersions;
-    this.dates = dates;
+    this.who = who;
     this.law = law;
   }
 
@@ -95,21 +91,19 @@ class AttributionService implements Attributions {
     var found = new ArrayList<Attributed>();
     for (var difference : comparison.orElseThrow().differences()) {
       found.add(
-          Attributed.of(
+          who.attributed(
               act,
               included,
               from,
               to,
               difference,
-              Attribution.amendmentsOf(amended, difference, laterTags, included, from, to),
+              who.amendmentsOf(amended, difference, laterTags, included, from, to),
               Attribution.removalsOf(amended, difference),
-              tableSteps,
-              theVersions,
-              dates));
+              tableSteps));
     }
     var unattributed =
         found.stream()
-            .filter(each -> each.made().attribution().unattributed())
+            .filter(who::namesNoAct)
             .map(each -> DifferenceId.of(each.difference()))
             .collect(Collectors.toSet());
     var appeared =
@@ -121,11 +115,8 @@ class AttributionService implements Attributions {
                 laws.of(act, language, texts.tags(preparation)), to, day);
     var each = new ArrayList<Attributed>();
     for (var attributed : found) {
-      var version =
-          attributed.made().attribution().unattributed()
-              ? appeared.get(DifferenceId.of(attributed.difference()))
-              : null;
-      var placed = version == null ? attributed : attributed.appearedIn(version, included);
+      var version = appeared.get(DifferenceId.of(attributed.difference()));
+      var placed = version == null ? attributed : who.appearedIn(attributed, version, included);
       each.add(prospective == null ? placed : notApplying(placed, prospective));
     }
     return Optional.of(

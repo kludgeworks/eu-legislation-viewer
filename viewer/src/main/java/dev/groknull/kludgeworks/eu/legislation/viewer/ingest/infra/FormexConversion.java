@@ -6,7 +6,7 @@ import static net.sf.saxon.s9api.streams.Steps.child;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.application.Conversions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.MisfiledFormexException;
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.TheTextOfAVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.TheFormexOfADifferentDocument;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -39,17 +39,22 @@ class FormexConversion implements Conversions {
 
   private final FormexSource source;
   private final FormexConverter converter;
+  private final TheFormexOfADifferentDocument differentDocument;
 
-  FormexConversion(FormexSource source, FormexConverter converter) {
+  FormexConversion(
+      FormexSource source,
+      FormexConverter converter,
+      TheFormexOfADifferentDocument differentDocument) {
     this.source = source;
     this.converter = converter;
+    this.differentDocument = differentDocument;
   }
 
   /**
    * Returns the legal-text XML and image sources of a document. For example, {@code celex} is
    * 32015R1998 or 02015R1998-20260322. After the conversion, it reads from the result what the
    * document is: its kind, and the date on which a consolidated text starts. It refuses the Formex
-   * of a different document ({@link TheTextOfAVersion#theFormexOfADifferentDocument}).
+   * of a different document ({@link TheFormexOfADifferentDocument}).
    *
    * @throws MisfiledFormexException if the Formex that Cellar files under {@code celex} is that of
    *     a different document. The message gives the number and what the document is.
@@ -78,7 +83,8 @@ class FormexConversion implements Conversions {
     var kind = Objects.requireNonNull(text.attribute("kind"), "legalText/@kind");
     var version = text.attribute("version");
     var starts = version == null ? null : LocalDate.parse(version);
-    if (TheTextOfAVersion.theFormexOfADifferentDocument(celex, CONSOLIDATED.equals(kind), starts)) {
+    if (differentDocument.answer(
+        new TheFormexOfADifferentDocument.Facts(celex, CONSOLIDATED.equals(kind), starts))) {
       throw new MisfiledFormexException(
           "Cellar files under "
               + celex

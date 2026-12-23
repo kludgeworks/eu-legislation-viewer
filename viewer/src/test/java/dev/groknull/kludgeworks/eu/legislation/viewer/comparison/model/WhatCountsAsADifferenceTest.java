@@ -5,6 +5,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.footnote;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Opening;
@@ -57,11 +58,12 @@ class WhatCountsAsADifferenceTest {
             read(occurrence("art_5/unp_1", opening), List.of("Opening.")),
             false,
             List.of());
-    return WhatCountsAsADifference.oneDifferenceForEachOccurrence(true, true, true, null, read);
+    return RuleBooks.comparison(EditsOfAnOccurrence.class).kind(true, true, true, null, read);
   }
 
   private static ReadOccurrence read(Occurrence occurrence, List<String> words) {
-    return new ReadOccurrence(occurrence, words, occurrence.footnoteKeys());
+    return new ReadOccurrence(
+        occurrence, words, RuleBooks.comparison(Wording.class).keys(occurrence.footnotes()));
   }
 
   /** An article, whose own blocks refer to {@code footnotes}. */

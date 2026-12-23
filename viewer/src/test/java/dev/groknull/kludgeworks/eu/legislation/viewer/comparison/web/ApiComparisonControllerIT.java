@@ -29,7 +29,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
@@ -38,8 +37,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -93,6 +97,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ApiComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
   private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
@@ -112,6 +117,26 @@ class ApiComparisonControllerIT {
     @Bean
     DatesOfAnAct datesOfAnAct() {
       return DATES;
+    }
+
+    @Bean
+    WhenItApplies whenItApplies() {
+      return RuleBooks.comparison(WhenItApplies.class);
+    }
+
+    @Bean
+    TheChangesOfAnAct theChangesOfAnAct() {
+      return RuleBooks.comparison(TheChangesOfAnAct.class);
+    }
+
+    @Bean
+    NeighboursOfAText neighboursOfAText() {
+      return RuleBooks.comparison(NeighboursOfAText.class);
+    }
+
+    @Bean
+    WhoMadeIt whoMadeIt() {
+      return WHO;
     }
 
     @Bean
@@ -205,16 +230,8 @@ class ApiComparisonControllerIT {
                       TextTags.of(Outline.empty(), Tagging.none()),
                       versions.language()),
                   List.of(
-                      Attributed.of(
-                          act,
-                          versions.included(),
-                          from,
-                          to,
-                          difference,
-                          List.of(),
-                          List.of(),
-                          VERSIONS,
-                          DATES))));
+                      WHO.attributed(
+                          act, versions.included(), from, to, difference, List.of(), List.of()))));
         });
   }
 
@@ -490,16 +507,8 @@ class ApiComparisonControllerIT {
                           versions.language()),
                       both.differences().stream()
                           .map(each ->
-                              Attributed.of(
-                                  act,
-                                  versions.included(),
-                                  from,
-                                  to,
-                                  each,
-                                  List.of(),
-                                  List.of(),
-                                  VERSIONS,
-                                  DATES))
+                              WHO.attributed(
+                                  act, versions.included(), from, to, each, List.of(), List.of()))
                           .toList()));
             })
         .when(attributions)
@@ -532,7 +541,7 @@ class ApiComparisonControllerIT {
             null,
             Difference.CellChange.WHOLE_ROW,
             Kind.INSERTED,
-            new Attributed.Made(Attribution.NONE, List.of(), null, null));
+            Attributed.Made.by(new MadeBy.NotSaid(Modification.INSERTED)));
 
     var model =
         ApiComparisonController.CellAttributionModel.of(
@@ -617,16 +626,14 @@ class ApiComparisonControllerIT {
                           TextTags.of(Outline.empty(), Tagging.none()),
                           versions.language()),
                       List.of(
-                          Attributed.of(
+                          WHO.attributed(
                               act,
                               versions.included(),
                               from,
                               to,
                               tableDiff,
                               List.of(),
-                              List.of(),
-                              VERSIONS,
-                              DATES))));
+                              List.of()))));
             })
         .when(attributions)
         .of(any(), any(), any(), any(), any());

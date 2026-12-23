@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
@@ -33,8 +34,10 @@ import org.junit.jupiter.api.Test;
  * as the converter writes them.
  */
 class DifferencesViewTest {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+
   static final DifferencesView MARCH_TO_OCTOBER =
-      DifferencesView.of(comparison("02015R1998-20260322", "02015R1998-20261001"));
+      ComponentFixtures.view(comparison("02015R1998-20260322", "02015R1998-20261001"));
 
   @Test
   void leadsEachOccurrencesDifferencesOnceWithEveryOtherOccurrenceFolded() {
@@ -181,15 +184,15 @@ class DifferencesViewTest {
         new Comparison(
             compared.from(), compared.to(), compared.differences(), compared.closing(), Side.LATER);
 
-    assertThat(DifferencesView.of(without).passages())
-        .containsExactlyElementsOf(DifferencesView.of(compared).passages());
+    assertThat(ComponentFixtures.view(without).passages())
+        .containsExactlyElementsOf(ComponentFixtures.view(compared).passages());
   }
 
   @Test
   void givesEachOfTwoDifferencesAtOneEIdTheAddressOfItsOwnFragment() {
     // From 15 November 2015 to 1 January 2026, the later text keeps point 6.1.3, which 2019/103
     // deleted, and has the point 6.1.3 that 2022/1174 inserted.
-    var compared = Differ.differences(sample("32015R1998"), sample("02015R1998-20260101"));
+    var compared = DIFFER.differences(sample("32015R1998"), sample("02015R1998-20260101"));
     var page =
         CompareAddress.ofFragment(
             "/eli/reg_impl/2015/1998/eng/compare/differences",
@@ -200,7 +203,8 @@ class DifferencesViewTest {
 
     assertThat(compared.differences())
         .filteredOn(difference -> difference.eId().equals("anx/pnt_6.1.3"))
-        .extracting(difference -> difference.kind() + " " + Shown.alone(difference).fragment(page))
+        .extracting(difference ->
+            difference.kind() + " " + ComponentFixtures.alone(difference).fragment(page))
         .containsExactly(
             "DELETED /eli/reg_impl/2015/1998/eng/compare/difference?from=2015-11-15&to=2026-01-01"
                 + "&eId=anx%2Fpnt_6.1.3&deleted=true",
@@ -237,7 +241,7 @@ class DifferencesViewTest {
   }
 
   private static Comparison comparison(String from, String to) {
-    var compared = Differ.differences(text(from), text(to));
+    var compared = DIFFER.differences(text(from), text(to));
     return new Comparison(
         new TextId(1),
         new TextId(1),

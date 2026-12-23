@@ -3,18 +3,24 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests which differences of a comparison are at a place ({@link
- * TheChangesOfOneAct#differencesAtAPlace}). The eIds are from 2018/1862, as 2022/1190 changed it.
+ * Tests which differences of a comparison are at a place ({@link TheChangesOfAnAct#at}). The eIds
+ * are from 2018/1862, as 2022/1190 changed it.
  */
 class TheChangesOfOneActTest {
+  private static final TheChangesOfAnAct CHANGES = RuleBooks.comparison(TheChangesOfAnAct.class);
+  private static final ActIdentifier ONLY = new ActIdentifier("32022R1190");
+
   private static final List<Difference> DIFFERENCES =
       List.of(
           difference("art_3/pnt_8", Kind.CHANGED),
@@ -52,8 +58,36 @@ class TheChangesOfOneActTest {
     assertThat(eIds(List.of("art_2"))).isEmpty();
   }
 
+  @Test
+  void theChangesOfTheActAtAPlaceWithADifferenceDoNotAskWhoMadeIt() {
+    var at =
+        CHANGES.at(
+            DIFFERENCES,
+            List.of("art_3/pnt_8"),
+            ONLY,
+            () -> {
+              throw new AssertionError("The rules asked who made each difference.");
+            });
+    assertThat(at)
+        .hasValueSatisfying(found -> {
+          assertThat(found.differences())
+              .extracting(Difference::eId)
+              .containsExactly("art_3/pnt_8");
+          assertThat(found.taggedBy()).isNull();
+        });
+  }
+
+  @Test
+  void theChangesOfTheActAtAPlaceWithNoDifferenceAreNotKnownWithoutWhoMadeThem() {
+    assertThat(CHANGES.at(DIFFERENCES, List.of("art_4"), ONLY, Optional::empty)).isEmpty();
+  }
+
   private static List<String> eIds(List<String> place) {
-    return TheChangesOfOneAct.differencesAtAPlace(DIFFERENCES, place).stream()
+    return CHANGES
+        .at(DIFFERENCES, place, null, Optional::empty)
+        .orElseThrow()
+        .differences()
+        .stream()
         .map(Difference::eId)
         .toList();
   }

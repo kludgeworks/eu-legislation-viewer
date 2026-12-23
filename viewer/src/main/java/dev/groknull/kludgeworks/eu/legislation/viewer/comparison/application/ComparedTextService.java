@@ -6,7 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
@@ -16,7 +15,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
@@ -25,10 +23,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -46,7 +44,7 @@ import org.springframework.stereotype.Service;
 /**
  * Gives what the fragments of a comparison and the API show. It gets what the rules need and that a
  * request does not have: the act, the preparation of its texts, the comparison and the texts. The
- * rules are the domain's: {@link Ends#of}, {@link Attribution} and {@link LastChange}.
+ * rules are the domain's: {@link TheChangesOfAnAct}, {@link Attribution} and {@link WhenItApplies}.
  */
 @Service
 public class ComparedTextService implements ComparedTexts {
@@ -59,8 +57,9 @@ public class ComparedTextService implements ComparedTexts {
   private final Histories histories;
   private final TheHistory history;
   private final TheLawOfAnAct law;
-  private final TheVersions theVersions;
-  private final DatesOfAnAct dates;
+  private final WhenItApplies whenItApplies;
+  private final TheChangesOfAnAct changes;
+  private final NeighboursOfAText neighbours;
 
   public ComparedTextService(
       Acts acts,
@@ -72,8 +71,9 @@ public class ComparedTextService implements ComparedTexts {
       Histories histories,
       TheHistory history,
       TheLawOfAnAct law,
-      TheVersions theVersions,
-      DatesOfAnAct dates) {
+      WhenItApplies whenItApplies,
+      TheChangesOfAnAct changes,
+      NeighboursOfAText neighbours) {
     this.acts = acts;
     this.texts = texts;
     this.comparisons = comparisons;
@@ -83,8 +83,9 @@ public class ComparedTextService implements ComparedTexts {
     this.histories = histories;
     this.history = history;
     this.law = law;
-    this.theVersions = theVersions;
-    this.dates = dates;
+    this.whenItApplies = whenItApplies;
+    this.changes = changes;
+    this.neighbours = neighbours;
   }
 
   @Override
@@ -118,17 +119,8 @@ public class ComparedTextService implements ComparedTexts {
       @Nullable String only,
       Preparation preparation,
       Ends.@Nullable ResolveAmendmentTexts resolve) {
-    return Ends.of(
-        act,
-        language,
-        from,
-        to,
-        only,
-        preparation,
-        texts.tags(preparation),
-        resolve,
-        history,
-        theVersions);
+    return changes.ends(
+        act, language, from, to, only, preparation, texts.tags(preparation), resolve);
   }
 
   private Ends.ResolveAmendmentTexts resolver(Act act) {
@@ -182,7 +174,7 @@ public class ComparedTextService implements ComparedTexts {
   /** Returns the two texts of the selected act through the last possible text. */
   private AmendmentTexts amendmentTexts(
       Act act, Versions versions, ActIdentifier selected, AmendmentStart start, Version through) {
-    return AmendmentTexts.of(
+    return changes.texts(
         start,
         AmendmentTexts.builtFrom(versions, start.first(), through),
         (from, to) ->
@@ -205,17 +197,11 @@ public class ComparedTextService implements ComparedTexts {
     if (comparison.isEmpty()) {
       return Optional.empty();
     }
-    var found =
-        TheChangesOfOneAct.differencesAtAPlace(comparison.orElseThrow().differences(), eIds);
-    var only = ends.only();
-    if (!found.isEmpty() || only == null) {
-      return Optional.of(new AtAPlace(found, null));
-    }
-    // A chapter that the annex keeps flat has no difference of its own.
-    return attributed(ends, null)
-        .map(attributed ->
-            TheChangesOfOneAct.chapterTheAnnexKeepsFlat(attributed.each(), eIds, only))
-        .map(made -> new AtAPlace(made, made.isEmpty() ? null : only));
+    return changes.at(
+        comparison.orElseThrow().differences(),
+        eIds,
+        ends.only(),
+        () -> attributed(ends, null).map(Attributions.Compared::each));
   }
 
   @Override
@@ -251,7 +237,7 @@ public class ComparedTextService implements ComparedTexts {
   }
 
   private List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {
-    var found = NeighbourFinder.of(text, Set.copyOf(eIds));
+    var found = neighbours.of(text, Set.copyOf(eIds));
     var unchanged = new ArrayList<Unchanged>();
     for (var eId : eIds) {
       var neighbour = found.get(eId);
@@ -260,7 +246,8 @@ public class ComparedTextService implements ComparedTexts {
             new Unchanged(
                 eId,
                 neighbour.occurrence(),
-                LastChange.of(ends.act(), ends.included(), ends.to(), neighbour.tags(), dates)));
+                whenItApplies.lastChange(
+                    ends.act(), ends.included(), ends.to(), neighbour.tags())));
       }
     }
     return unchanged;

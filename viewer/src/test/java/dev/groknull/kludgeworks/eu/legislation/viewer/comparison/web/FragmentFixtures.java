@@ -17,15 +17,19 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
@@ -135,6 +139,36 @@ final class FragmentFixtures {
       return RuleBooks.catalogue(DatesOfAnAct.class);
     }
 
+    /** From when a change applies, from the rule books of the comparison. */
+    @Bean
+    WhenItApplies whenItApplies() {
+      return RuleBooks.comparison(WhenItApplies.class);
+    }
+
+    /** Who made a difference, from the rule books of the comparison. */
+    @Bean
+    WhoMadeIt whoMadeIt() {
+      return RuleBooks.comparison(WhoMadeIt.class);
+    }
+
+    /** The changes of one act, from the rule books of the comparison. */
+    @Bean
+    TheChangesOfAnAct theChangesOfAnAct() {
+      return RuleBooks.comparison(TheChangesOfAnAct.class);
+    }
+
+    /** The neighbours of the differences, from the rule books of the comparison. */
+    @Bean
+    NeighboursOfAText neighboursOfAText() {
+      return RuleBooks.comparison(NeighboursOfAText.class);
+    }
+
+    /** The reader of blocks, from the rule books of the comparison. */
+    @Bean
+    Wording wording() {
+      return RuleBooks.comparison(Wording.class);
+    }
+
     /** The text and the law of an act, from the rule book of the catalogue. */
     @Bean
     TheLawOfAnAct theLawOfAnAct() {
@@ -208,16 +242,15 @@ final class FragmentFixtures {
             Outline.empty(),
             new Amended(Map.of(), 0),
             List.of(
-                Attributed.of(
-                    OneActCellar.ACT,
-                    versions.included(),
-                    from,
-                    to,
-                    difference,
-                    List.of(),
-                    List.of(),
-                    RuleBooks.catalogue(TheVersions.class),
-                    RuleBooks.catalogue(DatesOfAnAct.class)))));
+                RuleBooks.comparison(WhoMadeIt.class)
+                    .attributed(
+                        OneActCellar.ACT,
+                        versions.included(),
+                        from,
+                        to,
+                        difference,
+                        List.of(),
+                        List.of()))));
   }
 
   /** Links to an act, as the catalogue gives them. */

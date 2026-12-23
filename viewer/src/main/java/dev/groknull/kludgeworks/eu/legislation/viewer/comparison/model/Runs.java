@@ -12,15 +12,18 @@ import org.jspecify.annotations.Nullable;
  * Writes the edits of an element as runs: each run of inserted words in {@code diff:ins}, and each
  * run of deleted words in {@code diff:del}, where it stood. It is a walk of the tokens of the
  * element ({@link Wording}). It wraps the tokens in {@code edited} in {@code edit}. It puts the
- * words deleted before a token, from {@code deletedAt}, in {@code diff:del}.
+ * words deleted before a token, from {@code deletedAt}, in {@code diff:del}. {@link Edits} makes
+ * one for each element that it edits.
  */
 final class Runs implements Wording.Sink {
+  private final Wording wording;
   private final String edit;
   private final boolean[] edited;
   private final Map<Integer, List<Element>> deletedAt;
   private int next;
 
-  private Runs(String edit, boolean[] edited, Map<Integer, List<Element>> deletedAt) {
+  Runs(Wording wording, String edit, boolean[] edited, Map<Integer, List<Element>> deletedAt) {
+    this.wording = wording;
     this.edit = edit;
     this.edited = edited;
     this.deletedAt = deletedAt;
@@ -144,18 +147,16 @@ final class Runs implements Wording.Sink {
 
   /**
    * Returns {@code element} with the tokens in {@code edited} wrapped in {@code edit}, and the
-   * deleted words added.
+   * deleted words added. Call it one time for each of these runs.
    */
-  static Element edited(
-      Element element, String edit, boolean[] edited, Map<Integer, List<Element>> deletedAt) {
-    var editing = new Runs(edit, edited, deletedAt);
-    var walked = Wording.walk(element, editing);
+  Element shown(Element element) {
+    var walked = wording.walk(element, this);
     // The element is the last in its place. A walk can put something before it, for example the
     // words deleted before the opening quotation mark of a quote. Keep these in the element.
     var shown = walked.getLast();
     var children = new ArrayList<>(walked.subList(0, walked.size() - 1));
     children.addAll(shown.children());
-    children.addAll(editing.deleted());
+    children.addAll(deleted());
     return Differ.copy(shown, children);
   }
 }

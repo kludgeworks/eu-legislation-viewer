@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 /** No sample text shows the first case, in which other acts change the text in between. */
 class AmendmentTextsTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheChangesOfAnAct CHANGES = RuleBooks.comparison(TheChangesOfAnAct.class);
 
   private static final ActIdentifier SELECTED = new ActIdentifier("32021R0255");
   private static final Version EARLIER = version("2020-07-02");
@@ -33,7 +34,7 @@ class AmendmentTextsTest {
   void findsTheLastChangeAcrossChangesOfOtherActs() {
     var withChanges = Set.of(FIRST, JULY, MARCH);
     assertThat(
-            AmendmentTexts.of(
+            CHANGES.texts(
                 HISTORY.firstTextOf(SELECTED, INCLUDED, VERSIONS).orElseThrow(),
                 VERSIONS,
                 (from, to) -> withChanges.contains(to)))
@@ -43,7 +44,7 @@ class AmendmentTextsTest {
   @Test
   void usesTheFirstTextWhenNoLaterTextHasAChangeOfTheAct() {
     assertThat(
-            AmendmentTexts.of(
+            CHANGES.texts(
                 HISTORY.firstTextOf(SELECTED, INCLUDED, VERSIONS).orElseThrow(),
                 List.of(FIRST, JULY, DECEMBER, MARCH),
                 (from, to) -> false))

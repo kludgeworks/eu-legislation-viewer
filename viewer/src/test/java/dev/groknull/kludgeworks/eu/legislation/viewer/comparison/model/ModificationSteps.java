@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules about the modification of a step. They reach the domain only: {@link
- * Modification} applies the rules.
+ * WhoMadeIt} asks the rules.
  */
 public class ModificationSteps {
   /** An amending act. */
@@ -29,6 +29,12 @@ public class ModificationSteps {
   private ActIdentifier by = ACT;
   private Modification tagged = Modification.AMENDED;
   private @Nullable Modification found;
+
+  private final WhoMadeIt who;
+
+  public ModificationSteps(WhoMadeIt who) {
+    this.who = who;
+  }
 
   @Given("a difference where the later text {word} the occurrence")
   public void difference(String kind) {
@@ -56,18 +62,18 @@ public class ModificationSteps {
   public void position(String position) {
     var first = position.equals("first") || position.equals("only");
     var last = position.equals("last") || position.equals("only");
-    found = WhoMadeAChange.modificationOfEachStep(kind(), first, last, by, tagged);
+    found = who.modificationOf(kind(), first, last, by, tagged);
   }
 
   @When("the data names no act for the difference")
   public void noAct() {
-    found = WhoMadeAChange.modificationWithoutAnAct(kind());
+    found = who.modificationWithoutAnAct(kind());
   }
 
   @When("Cellar types the amendment with the code {word}")
   public void cellar(String code) {
     found =
-        WhoMadeAChange.modificationFromCellar(
+        who.modificationOf(
             Amendment.Role.of(code)
                 .orElseThrow(() -> new IllegalArgumentException("Not a code of Cellar: " + code)));
   }

@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
@@ -18,26 +19,19 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "Who made a change": one function for each of its rules. A rule reads facts and gives
- * one new fact: the tags of an occurrence, Cellar's amendments of it, the acts that each text
- * includes, or a fact that an earlier rule gave. It does not call another rule.
- *
- * <ul>
- *   <li>{@link Attribution#of} applies the rules that tell who made a difference.
- *   <li>The differ applies the rules of the tags when it reads the two texts.
- * </ul>
+ * Rules of the feature "Who made a change" that are alone at their question, and the types that its
+ * rules read. A rule reads facts and gives one new fact: the tags of an occurrence, Cellar's
+ * amendments of it, the acts that each text includes, or a fact that an earlier rule gave. It does
+ * not call another rule. {@link WhoMadeIt} asks the rules that tell who made a difference.
  */
 public final class WhoMadeAChange {
 
@@ -47,84 +41,24 @@ public final class WhoMadeAChange {
    * A sidenote can name only the acts between the two texts: the acts that the texts after the
    * earlier text include, to the later text. A tag or an amendment can name an act that the earlier
    * text includes. The sidenote names that act only for a part of it that starts to apply between
-   * the two texts ({@link #actNamedForAPart}).
-   *
-   * @param betweenTheTexts whether the act is between the two texts
-   * @param namedForAPart whether the act is named for a part that applies between the two texts
-   * @return whether a sidenote can name the act
+   * the two texts ({@link ActNamedForAPart}). The answer is whether a sidenote can name the act.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "only-acts-between-the-texts")
-  public static boolean onlyActsBetweenTheTexts(boolean betweenTheTexts, boolean namedForAPart) {
-    return betweenTheTexts || namedForAPart;
-  }
+  static final class OnlyActsBetweenTheTexts
+      implements Rule<OnlyActsBetweenTheTexts.Facts, Boolean> {
 
-  /**
-   * The later text does not have a deleted occurrence, so the occurrence has no tags of its own
-   * that tell which act deleted it. Other tags can tell it:
-   *
-   * <ul>
-   *   <li>the tag of the kept deletion, if the later text keeps the occurrence
-   *   <li>else the tag of an act that replaced the whole occurrence around it: the nearest such
-   *       occurrence
-   * </ul>
-   *
-   * <p>If none of the two applies, no tag names the act.
-   *
-   * <p>The same applies to a deleted row or cell of a table. The earlier text tags it with the acts
-   * that made it, not with the act that deleted it. The tags of its table in the later text tell
-   * which act deleted it, else the tags of the occurrence that holds the table.
-   *
-   * @param ofTheKeptDeletion the tags of the kept deletion. Null if the later text does not keep
-   *     the occurrence.
-   * @param ofReplacementsAround the tags that say that an act replaced an occurrence around it
-   *     whole, for each such occurrence, the nearest first. Empty for a row or a cell.
-   * @param ofTheTable for a row or a cell: the tags of its table in the later text. Empty for an
-   *     occurrence, and for a table that the later text does not have.
-   * @param ofTheOccurrence for a row or a cell: the tags of the occurrence that holds its table, in
-   *     the later text. Empty for an occurrence.
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "who-deleted-an-occurrence")
-  public static List<Tag> whoDeletedAnOccurrence(
-      @Nullable List<Tag> ofTheKeptDeletion,
-      List<List<Tag>> ofReplacementsAround,
-      List<Tag> ofTheTable,
-      List<Tag> ofTheOccurrence) {
-    if (ofTheKeptDeletion != null) {
-      return ofTheKeptDeletion;
-    }
-    for (var tags : ofReplacementsAround) {
-      if (!tags.isEmpty()) {
-        return tags;
-      }
-    }
-    return ofTheTable.isEmpty() ? ofTheOccurrence : ofTheTable;
-  }
+    /**
+     * The facts that the rule reads.
+     *
+     * @param betweenTheTexts whether the act is between the two texts
+     * @param namedForAPart whether the act is named for a part that applies between the two texts
+     */
+    record Facts(boolean betweenTheTexts, boolean namedForAPart) {}
 
-  /**
-   * For each text, the tags decide which acts the sidenote names. Cellar names the acts of a text
-   * only if no tag names an act of that text.
-   *
-   * @param byTags the acts that the tags name, each with its modification, in order
-   * @param byCellar the acts that Cellar's amendments name, each with its modification, in order
-   * @param textOf the first text that has each act, for each act that a text between the two texts
-   *     has
-   * @return the acts that the sidenote names: those of the tags, then those that only Cellar names
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-else-cellar")
-  public static Map<ActIdentifier, Modification> tagsElseCellar(
-      Map<ActIdentifier, Modification> byTags,
-      Map<ActIdentifier, Modification> byCellar,
-      Map<ActIdentifier, Version> textOf) {
-    var tagged = new LinkedHashSet<Version>();
-    byTags.keySet().stream().map(textOf::get).filter(Objects::nonNull).forEach(tagged::add);
-    var named = new LinkedHashMap<>(byTags);
-    byCellar.forEach((act, modification) -> {
-      var text = textOf.get(act);
-      if (!named.containsKey(act) && (text == null || !tagged.contains(text))) {
-        named.put(act, modification);
-      }
-    });
-    return named;
+    @Override
+    public Boolean answer(OnlyActsBetweenTheTexts.Facts facts) {
+      return facts.betweenTheTexts() || facts.namedForAPart();
+    }
   }
 
   /**
@@ -132,243 +66,241 @@ public final class WhoMadeAChange {
    * can be the occurrence itself or an occurrence around it. If one act replaced the occurrence
    * after the other, only its own tag would be there.
    *
-   * @param tags the tags of the occurrence
-   * @param between the acts between the two texts
-   * @return the acts that changed the occurrence together. Each set has two or more acts.
+   * <p>The answer is the acts that changed the occurrence together. Each set has two or more acts.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "acts-changed-together")
-  public static List<Set<ActIdentifier>> actsChangedTogether(
-      List<Tag> tags, Collection<ActIdentifier> between) {
-    var byOccurrence = new LinkedHashMap<Optional<String>, Set<ActIdentifier>>();
-    for (var tag : tags) {
-      var each = new ActIdentifier(tag.act());
-      if (tag.modification() == Modification.REPLACED && between.contains(each)) {
-        byOccurrence
-            .computeIfAbsent(Optional.ofNullable(tag.in()), in -> new LinkedHashSet<>())
-            .add(each);
+  static final class ActsChangedTogether
+      implements Rule<ActsChangedTogether.Facts, List<Set<ActIdentifier>>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param tags the tags of the occurrence
+     * @param between the acts between the two texts
+     */
+    record Facts(List<Tag> tags, Collection<ActIdentifier> between) {
+      Facts {
+        tags = List.copyOf(tags);
+        between = Set.copyOf(between);
       }
     }
-    return byOccurrence.values().stream().filter(acts -> acts.size() > 1).toList();
-  }
 
-  /**
-   * If no tag and no amendment in Cellar names an act for a difference, the sidenote does not guess
-   * the act. It names the acts of which one made the change if two or more acts that are not
-   * corrigenda are between the two texts, and one text is the first text that includes each of
-   * them.
-   *
-   * @param between the acts between the two texts, in the order of the texts
-   * @param included the acts that each text includes
-   * @param from the version of the earlier text
-   * @param to the version of the later text
-   * @return the acts of which one made the change, in the order of the text that first includes
-   *     them. Empty if the conditions are not true: the sidenote then names no act, and names the
-   *     first text that has the change ({@link #firstTextWithTheChange}).
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "no-act-named")
-  public static List<ActIdentifier> noActNamed(
-      List<ActIdentifier> between, Inclusions included, Version from, Version to) {
-    var candidates = between.stream().filter(each -> !each.corrigendum()).toList();
-    var texts =
-        candidates.stream()
-            .map(each -> Applicability.firstIncluding(included, from, to, each))
-            .flatMap(Optional::stream)
-            .distinct()
-            .toList();
-    if (candidates.size() < 2 || texts.size() != 1) {
-      return List.of();
+    @Override
+    public List<Set<ActIdentifier>> answer(ActsChangedTogether.Facts facts) {
+      var byOccurrence = new LinkedHashMap<Optional<String>, Set<ActIdentifier>>();
+      for (var tag : facts.tags()) {
+        var each = new ActIdentifier(tag.act());
+        if (tag.modification() == Modification.REPLACED && facts.between().contains(each)) {
+          byOccurrence
+              .computeIfAbsent(Optional.ofNullable(tag.in()), in -> new LinkedHashSet<>())
+              .add(each);
+        }
+      }
+      return byOccurrence.values().stream().filter(acts -> acts.size() > 1).toList();
     }
-    return included.of(texts.getFirst()).stream().filter(candidates::contains).toList();
   }
 
   /**
-   * If the sidenote names no act for a difference ({@link #noActNamed}), it names the first text
-   * that has the change. That text is the later text of the first pair of neighbouring texts, after
-   * the earlier text and up to the later text, whose comparison has a difference with the same
-   * identity: a deletion of the occurrence, or another change of the occurrence of the later text
-   * ({@link DifferenceId}). A pair whose texts are not both built is passed over.
+   * If the sidenote names no act for a difference ({@link WhoMadeADifference.NoActNamed}), it names
+   * the first text that has the change. That text is the later text of the first pair of
+   * neighbouring texts, after the earlier text and up to the later text, whose comparison has a
+   * difference with the same identity: a deletion of the occurrence, or another change of the
+   * occurrence of the later text ({@link DifferenceId}). A pair whose texts are not both built is
+   * passed over.
    *
-   * @param timeline the versions of the act in the language
-   * @param from the version of the earlier text
-   * @param to the version of the later text
-   * @param changes the identities of the differences of the changes
-   * @param differing for a version, the identities of the differences between the text of the
-   *     version before it and its own text, or empty if the two texts are not both built
-   * @return the version whose text first has each change, by the identity of its difference. A
-   *     change that no pair has is not in the result.
+   * <p>The answer is the version whose text first has each change, by the identity of its
+   * difference, and the next version whose pair the rule must read. A change that no pair has is
+   * not in the answer.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "first-text-with-the-change")
-  public static Map<DifferenceId, Version> firstTextWithTheChange(
-      Timeline timeline,
-      Version from,
-      Version to,
-      Set<DifferenceId> changes,
-      Function<Version, Optional<Set<DifferenceId>>> differing) {
-    var found = new HashMap<DifferenceId, Version>();
-    if (changes.isEmpty()) {
-      return found;
-    }
-    // The comparison itself is the only pair: each of its changes appears in the later text.
-    if (timeline.predecessor(to).equals(Optional.of(from))) {
-      changes.forEach(change -> found.put(change, to));
-      return found;
-    }
-    for (var version : timeline.versions()) {
-      if (!version.date().isAfter(from.date()) || version.date().isAfter(to.date())) {
-        continue;
+  static final class FirstTextWithTheChange
+      implements Rule<FirstTextWithTheChange.Facts, FirstTextWithTheChange.Found> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param timeline the versions of the act in the language
+     * @param from the version of the earlier text
+     * @param to the version of the later text
+     * @param changes the identities of the differences of the changes
+     * @param first what the rule found from the pairs that it read before: the version whose text
+     *     first has each change, by the identity of its difference
+     * @param read the version whose pair the rule asked for last. Null if the rule asked for none.
+     * @param differing the identities of the differences between the text of the version before
+     *     {@code read} and its own text. Null if the two texts are not both built.
+     */
+    record Facts(
+        Timeline timeline,
+        Version from,
+        Version to,
+        Set<DifferenceId> changes,
+        Map<DifferenceId, Version> first,
+        @Nullable Version read,
+        @Nullable Set<DifferenceId> differing) {
+      Facts {
+        changes = Set.copyOf(changes);
+        first = Map.copyOf(first);
+        differing = differing == null ? null : Set.copyOf(differing);
       }
-      differing.apply(version).stream()
-          .flatMap(Set::stream)
-          .filter(changes::contains)
-          .forEach(change -> found.putIfAbsent(change, version));
+    }
+
+    /**
+     * What the rule found from the pairs that it read.
+     *
+     * @param first the version whose text first has each change, by the identity of its difference
+     * @param next the version whose pair the rule must read next. Null if the answer is complete.
+     */
+    record Found(Map<DifferenceId, Version> first, @Nullable Version next) {
+      Found {
+        first = Map.copyOf(first);
+      }
+    }
+
+    @Override
+    public Found answer(FirstTextWithTheChange.Facts facts) {
+      var changes = facts.changes();
+      if (changes.isEmpty()) {
+        return new Found(Map.of(), null);
+      }
+      var timeline = facts.timeline();
+      var read = facts.read();
+      if (read == null) {
+        var to = facts.to();
+        // The comparison itself is the only pair: each of its changes appears in the later text.
+        if (timeline.predecessor(to).equals(Optional.of(facts.from()))) {
+          var found = new HashMap<DifferenceId, Version>();
+          changes.forEach(change -> found.put(change, to));
+          return new Found(found, null);
+        }
+        return next(facts, timeline.firstAfter(facts.from().date()).orElse(null), Map.of());
+      }
+      var found = new HashMap<>(facts.first());
+      var differing = facts.differing();
+      if (differing != null) {
+        differing.stream()
+            .filter(changes::contains)
+            .forEach(change -> found.putIfAbsent(change, read));
+      }
       if (found.size() == changes.size()) {
-        break;
+        return new Found(found, null);
       }
+      return next(facts, timeline.successor(read).orElse(null), found);
     }
-    return found;
+
+    /** Returns {@code found}, with {@code version} next if its text is up to the later text. */
+    private static Found next(
+        FirstTextWithTheChange.Facts facts,
+        @Nullable Version version,
+        Map<DifferenceId, Version> found) {
+      return new Found(
+          found, version == null || version.date().isAfter(facts.to().date()) ? null : version);
+    }
   }
 
   /**
    * The amendments of an occurrence in Cellar include those of an occurrence around it. If the
    * comparison shows the whole occurrence as inserted or deleted, they also include those of the
    * occurrences in it. A point numbered under a point, which the text keeps beside it, counts as in
-   * it ({@link Amended#of}).
-   *
-   * @param amended Cellar's amendments that count, by occurrence
-   * @param difference the difference of the occurrence
+   * it ({@link Amended#of}). The answer is the amendments that can name an act for the occurrence.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "amendments-around-and-in-an-occurrence")
-  public static List<Amendment> amendmentsAroundAndInside(Amended amended, Difference difference) {
-    return amended.of(difference.eId(), difference.kind() != Kind.CHANGED);
+  static final class AmendmentsAroundAndInAnOccurrence
+      implements Rule<AmendmentsAroundAndInAnOccurrence.Facts, List<Amendment>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param amended Cellar's amendments that count, by occurrence
+     * @param difference the difference of the occurrence
+     */
+    record Facts(Amended amended, Difference difference) {}
+
+    @Override
+    public List<Amendment> answer(AmendmentsAroundAndInAnOccurrence.Facts facts) {
+      var difference = facts.difference();
+      return facts.amended().of(difference.eId(), difference.kind() != Kind.CHANGED);
+    }
   }
 
   /**
    * A difference that only corrigenda made is a correction, not an amendment. A difference that an
    * amending act made, alone or together with a corrigendum, is not a correction. Nor is a
-   * difference that no known act made.
-   *
-   * @param acts the acts that made the difference
-   * @return whether the difference is a correction
+   * difference that no known act made. The facts are the acts that made the difference. The answer
+   * is whether the difference is a correction.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "corrigendum-corrects")
-  public static boolean corrigendumCorrects(List<ActIdentifier> acts) {
-    return !acts.isEmpty() && acts.stream().allMatch(ActIdentifier::corrigendum);
+  static final class CorrigendumCorrects implements Rule<List<ActIdentifier>, Boolean> {
+    @Override
+    public Boolean answer(List<ActIdentifier> acts) {
+      return !acts.isEmpty() && acts.stream().allMatch(ActIdentifier::corrigendum);
+    }
   }
 
   /**
    * The acts are in steps, one step for each text that first includes them, oldest first. Each step
    * has its acts in the order that its text lists them. An act that is named for a part and that
-   * its text does not list comes after them.
-   *
-   * @param textsBetween the versions after the earlier text, up to the later text, in order
-   * @param textOf the text of the step of each act
-   * @param included the acts that each text includes
-   * @param forPart the acts that are named for a part, in order
-   * @return the steps: each text that has acts, with its acts
+   * its text does not list comes after them. The answer is the steps: each text that has acts, with
+   * its acts.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "one-step-for-each-text")
-  public static List<Map.Entry<Version, List<ActIdentifier>>> oneStepForEachText(
-      List<Version> textsBetween,
-      Map<ActIdentifier, Version> textOf,
-      Inclusions included,
-      List<ActIdentifier> forPart) {
-    var steps = new ArrayList<Map.Entry<Version, List<ActIdentifier>>>();
-    for (var version : textsBetween) {
-      var step = new ArrayList<ActIdentifier>();
-      included.of(version).stream()
-          .filter(each -> version.equals(textOf.get(each)))
-          .forEach(step::add);
-      forPart.stream()
-          .filter(each -> version.equals(textOf.get(each)) && !step.contains(each))
-          .forEach(step::add);
-      if (!step.isEmpty()) {
-        steps.add(Map.entry(version, List.copyOf(step)));
+  static final class OneStepForEachText
+      implements Rule<OneStepForEachText.Facts, List<Map.Entry<Version, List<ActIdentifier>>>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param textsBetween the versions after the earlier text, up to the later text, in order
+     * @param textOf the text of the step of each act
+     * @param included the acts that each text includes
+     * @param forPart the acts that are named for a part, in order
+     */
+    record Facts(
+        List<Version> textsBetween,
+        Map<ActIdentifier, Version> textOf,
+        Inclusions included,
+        List<ActIdentifier> forPart) {
+      Facts {
+        textsBetween = List.copyOf(textsBetween);
+        textOf = Map.copyOf(textOf);
+        forPart = List.copyOf(forPart);
       }
     }
-    return steps;
-  }
 
-  /**
-   * The act that the tags name was the last act to change the occurrence. So its step is in no text
-   * before the texts of the acts that only Cellar names, even if an earlier text includes it. If it
-   * changed the occurrence together with other acts, its step is in the first such text that has
-   * all of them.
-   *
-   * @param act the act that the tags name
-   * @param together the acts that changed the occurrence together with it, with the act itself
-   * @param lastTextOfCellarsActs the date of the last text of the acts that only Cellar names. Null
-   *     if Cellar names no other act.
-   * @param textsBetween the versions after the earlier text, up to the later text, in order
-   * @param included the acts that each text includes
-   * @return the text of the step of the act, or empty if no text between the two texts has it
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tagged-act-was-last")
-  public static Optional<Version> taggedActWasLast(
-      ActIdentifier act,
-      Set<ActIdentifier> together,
-      @Nullable LocalDate lastTextOfCellarsActs,
-      List<Version> textsBetween,
-      Inclusions included) {
-    var after =
-        textsBetween.stream()
-            .filter(v -> lastTextOfCellarsActs == null || !v.date().isBefore(lastTextOfCellarsActs))
-            .toList();
-    return after.stream()
-        .filter(v -> new HashSet<>(included.of(v)).containsAll(together))
-        .findFirst()
-        .or(() -> after.stream().filter(v -> included.includes(v, act)).findFirst())
-        .or(() -> textsBetween.stream().filter(v -> included.includes(v, act)).findFirst());
-  }
-
-  /**
-   * A sidenote names each act with what the act did to the occurrence in its step. The first item
-   * that applies to the step gives its modification:
-   *
-   * <ol>
-   *   <li>corrected: the step of a corrigendum
-   *   <li>inserted: the first step of an inserted occurrence
-   *   <li>deleted: the last step of a deleted occurrence
-   *   <li>replaced or renumbered: another step, as the act's tag says
-   *   <li>amended: another step. The act inserted words in an occurrence that is still there, or
-   *       deleted words from it.
-   * </ol>
-   *
-   * @param kind the kind of the difference
-   * @param first whether the step is the first step
-   * @param last whether the step is the last step
-   * @param act the first act of the step
-   * @param tagged the modification that the act's tag, or Cellar, gives
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-of-each-step")
-  public static Modification modificationOfEachStep(
-      Kind kind, boolean first, boolean last, ActIdentifier act, Modification tagged) {
-    if (act.corrigendum()) {
-      return Modification.CORRECTED;
+    @Override
+    public List<Map.Entry<Version, List<ActIdentifier>>> answer(OneStepForEachText.Facts facts) {
+      var steps = new ArrayList<Map.Entry<Version, List<ActIdentifier>>>();
+      var textOf = facts.textOf();
+      for (var version : facts.textsBetween()) {
+        var step = new ArrayList<ActIdentifier>();
+        facts.included().of(version).stream()
+            .filter(each -> version.equals(textOf.get(each)))
+            .forEach(step::add);
+        facts.forPart().stream()
+            .filter(each -> version.equals(textOf.get(each)) && !step.contains(each))
+            .forEach(step::add);
+        if (!step.isEmpty()) {
+          steps.add(Map.entry(version, List.copyOf(step)));
+        }
+      }
+      return steps;
     }
-    if (first && kind == Kind.INSERTED) {
-      return Modification.INSERTED;
-    }
-    if (last && kind == Kind.DELETED) {
-      return Modification.DELETED;
-    }
-    return tagged == Modification.REPLACED || tagged == Modification.RENUMBERED
-        ? tagged
-        : Modification.AMENDED;
   }
 
   /**
    * If the data names no act for a difference, the modification tells what happened to the
    * occurrence: inserted, deleted, or amended for an occurrence in both texts with different words.
-   *
-   * @param kind the kind of the difference
+   * The facts are the kind of the difference.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-without-an-act")
-  public static Modification modificationWithoutAnAct(Kind kind) {
-    return switch (kind) {
-      case INSERTED -> Modification.INSERTED;
-      case DELETED -> Modification.DELETED;
-      case CHANGED -> Modification.AMENDED;
-    };
+  static final class ModificationWithoutAnAct implements Rule<Kind, Modification> {
+    @Override
+    public Modification answer(Kind kind) {
+      return switch (kind) {
+        case INSERTED -> Modification.INSERTED;
+        case DELETED -> Modification.DELETED;
+        case CHANGED -> Modification.AMENDED;
+      };
+    }
   }
 
   /**
@@ -380,18 +312,43 @@ public final class WhoMadeAChange {
    *
    * <p>A tag can also be new only because the earlier text has no tags. The date tells these apart.
    *
-   * @param datesBetweenTheTexts the days of the dates of the act after the earlier day, up to and
-   *     on the later day
-   * @param textsBetween the versions after the earlier text, up to the later text, in order
-   * @return the text that takes the part in: the first text from the first of those days. Empty if
-   *     the act has no such date.
+   * <p>Only a tag names an act for a part, and only an act that the earlier text includes. The
+   * answer is the text that takes the part in: the first text from the first of those days. It is
+   * empty if the act has no such date.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-named-for-a-part")
-  public static Optional<Version> actNamedForAPart(
-      Set<LocalDate> datesBetweenTheTexts, List<Version> textsBetween) {
-    return datesBetweenTheTexts.stream()
-        .min(Comparator.naturalOrder())
-        .flatMap(day -> textsBetween.stream().filter(v -> !v.date().isBefore(day)).findFirst());
+  static final class ActNamedForAPart implements Rule<ActNamedForAPart.Facts, Optional<Version>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param tagged whether a tag of the occurrence names the act
+     * @param betweenTheTexts whether the act is between the two texts
+     * @param datesBetweenTheTexts the days of the dates of the act after the earlier day, up to and
+     *     on the later day
+     * @param textsBetween the versions after the earlier text, up to the later text, in order
+     */
+    record Facts(
+        boolean tagged,
+        boolean betweenTheTexts,
+        Set<LocalDate> datesBetweenTheTexts,
+        List<Version> textsBetween) {
+      Facts {
+        datesBetweenTheTexts = Set.copyOf(datesBetweenTheTexts);
+        textsBetween = List.copyOf(textsBetween);
+      }
+    }
+
+    @Override
+    public Optional<Version> answer(ActNamedForAPart.Facts facts) {
+      if (!facts.tagged() || facts.betweenTheTexts()) {
+        return Optional.empty();
+      }
+      return facts.datesBetweenTheTexts().stream()
+          .min(Comparator.naturalOrder())
+          .flatMap(day ->
+              facts.textsBetween().stream().filter(v -> !v.date().isBefore(day)).findFirst());
+    }
   }
 
   /**
@@ -401,25 +358,27 @@ public final class WhoMadeAChange {
    *
    * <p>A role that changes when the words apply, not the words (an extension, a suspension, a
    * deferral), or that Cellar does not type, gives no modification of the words. Such an amendment
-   * never reaches a sidenote: only the amendments that change the words count.
-   *
-   * @param role the role of the amendment
-   * @throws IllegalArgumentException for a role that does not change the words
+   * never reaches a sidenote: only the amendments that change the words count. The facts are the
+   * role of the amendment. For a role that does not change the words, the rule throws {@link
+   * IllegalArgumentException}.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-from-cellar")
-  public static Modification modificationFromCellar(Amendment.Role role) {
-    return switch (role) {
-      case REPLACEMENT -> Modification.REPLACED;
-      case DELETION, REPEAL -> Modification.DELETED;
-      case AMENDMENT -> Modification.AMENDED;
-      case ADDITION -> Modification.INSERTED;
-      case EXTENSION, SUSPENSION, DEFERRAL, OTHER ->
-          throw new IllegalArgumentException(
-              "A "
-                  + role
-                  + " does not change the words, so it has no modification: only an amendment that"
-                  + " changes the words reaches a sidenote");
-    };
+  static final class ModificationFromCellar implements Rule<Amendment.Role, Modification> {
+    @Override
+    public Modification answer(Amendment.Role role) {
+      return switch (role) {
+        case REPLACEMENT -> Modification.REPLACED;
+        case DELETION, REPEAL -> Modification.DELETED;
+        case AMENDMENT -> Modification.AMENDED;
+        case ADDITION -> Modification.INSERTED;
+        case EXTENSION, SUSPENSION, DEFERRAL, OTHER ->
+            throw new IllegalArgumentException(
+                "A "
+                    + role
+                    + " does not change the words, so it has no modification: only an amendment"
+                    + " that changes the words reaches a sidenote");
+      };
+    }
   }
 
   /** What names an act as one that changed an occurrence. */
@@ -467,42 +426,89 @@ public final class WhoMadeAChange {
    * Cellar names a change at a number, which can be that of the kept provision. A tag of the live
    * provision is on the live provision.
    *
-   * @param namedBy what names the act: a tag, or Cellar's amendment with the facts of the kept
-   *     provision
-   * @param firstIncluded the date of the first text between the two texts that includes the act.
-   *     Null if none does.
-   * @param removalsFirstIncluded the same date for each act that took the occurrence out of the law
-   * @param kind the kind of the difference of the occurrence
-   * @return whether the act can have changed the occurrence
+   * <p>The answer is whether the act can have changed the occurrence.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-changes-only-what-the-law-has")
-  public static boolean actChangesOnlyWhatTheLawHas(
-      NamedBy namedBy,
-      @Nullable LocalDate firstIncluded,
-      List<LocalDate> removalsFirstIncluded,
-      Kind kind) {
-    var live = kind != Kind.DELETED;
-    var inserted = Optional.<LocalDate>empty();
-    if (namedBy instanceof NamedBy.Cellar cellar) {
-      // Article 3 of 2020/466 shows the result because the insertion tag excludes the deleting act.
-      // Only the test shaped like Article 11c of 329/2007 needs this check. A later replacement
-      // hides the insertion tag in that test.
-      if (live
-          && cellar.role().removes()
-          && cellar.atTheNumber()
-          && cellar.deletedTheKeptProvision()) {
-        return false;
-      }
-      if (live && cellar.laterKeepsADeletionWithItsNumber()) {
-        inserted = cellar.insertionsFirstIncluded().stream().min(Comparator.naturalOrder());
+  static final class ActChangesOnlyWhatTheLawHas
+      implements Rule<ActChangesOnlyWhatTheLawHas.Facts, Boolean> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param namedBy what names the act: a tag, or Cellar's amendment with the facts of the kept
+     *     provision
+     * @param firstIncluded the date of the first text between the two texts that includes the act.
+     *     Null if none does.
+     * @param removalsFirstIncluded the same date for each act that took the occurrence out of the
+     *     law
+     * @param kind the kind of the difference of the occurrence
+     */
+    record Facts(
+        NamedBy namedBy,
+        @Nullable LocalDate firstIncluded,
+        List<LocalDate> removalsFirstIncluded,
+        Kind kind) {
+      Facts {
+        removalsFirstIncluded = List.copyOf(removalsFirstIncluded);
       }
     }
-    if (firstIncluded == null) {
-      return true;
+
+    @Override
+    public Boolean answer(ActChangesOnlyWhatTheLawHas.Facts facts) {
+      var live = facts.kind() != Kind.DELETED;
+      var inserted = Optional.<LocalDate>empty();
+      if (facts.namedBy() instanceof NamedBy.Cellar cellar) {
+        // Article 3 of 2020/466 shows the result because the insertion tag excludes the deleting
+        // act. Only the test shaped like Article 11c of 329/2007 needs this check. A later
+        // replacement hides the insertion tag in that test.
+        if (live
+            && cellar.role().removes()
+            && cellar.atTheNumber()
+            && cellar.deletedTheKeptProvision()) {
+          return false;
+        }
+        if (live && cellar.laterKeepsADeletionWithItsNumber()) {
+          inserted = cellar.insertionsFirstIncluded().stream().min(Comparator.naturalOrder());
+        }
+      }
+      var firstIncluded = facts.firstIncluded();
+      if (firstIncluded == null) {
+        return true;
+      }
+      var removed = facts.removalsFirstIncluded().stream().min(Comparator.naturalOrder());
+      return (removed.isEmpty() || !firstIncluded.isAfter(removed.orElseThrow()))
+          && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.orElseThrow()));
     }
-    var removed = removalsFirstIncluded.stream().min(Comparator.naturalOrder());
-    return (removed.isEmpty() || !firstIncluded.isAfter(removed.orElseThrow()))
-        && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.orElseThrow()));
+  }
+
+  /**
+   * An occurrence can change only in the cells and the rows of its tables. Then its cells and rows
+   * name the acts of the difference, and the difference has no line of its own. An occurrence that
+   * the two texts have, whose own words changed, has a line of its own. The answer is whether the
+   * cells and the rows name the acts: only for an occurrence that the two texts have and that has
+   * tables.
+   */
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "cells-and-rows-name-the-acts")
+  static final class CellsAndRowsNameTheActs implements Rule<Difference, Boolean> {
+    @Override
+    public Boolean answer(Difference difference) {
+      return difference.kind() == Kind.CHANGED
+          && !difference.tables().isEmpty()
+          && !difference.proseEdited();
+    }
+  }
+
+  /**
+   * The sidenote names the first text that has a change ({@link FirstTextWithTheChange}) only if it
+   * names no act for the change: no act in a step, and no acts of which one made it. The answer is
+   * whether the sidenote can name the first text.
+   */
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-acts-before-the-first-text")
+  static final class TheActsBeforeTheFirstText implements Rule<Attribution, Boolean> {
+    @Override
+    public Boolean answer(Attribution attribution) {
+      return attribution.unattributed();
+    }
   }
 
   /**
@@ -541,75 +547,55 @@ public final class WhoMadeAChange {
   public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
 
   /**
-   * Returns the tags of a cell or a row of a table that the later text has. The own tags of a cell
-   * are the tags in the cell. The own tags of a row are the tags on the row. A row without tags on
-   * it takes its cells' tags if all tagged cells have the same tags. A cell or a row without tags
-   * gets those of the nearest part around it that has some: its row, its table, and then the
-   * occurrence that holds the table. The tags of that occurrence are those of its words outside its
-   * tables.
-   *
-   * @param cell the tags in the cell. Empty for a row.
-   * @param row the tags on the row
-   * @param cells for a row: the tags in each of its cells, in order. Empty for a cell.
-   * @param table the tags on its table
-   * @param occurrence the tags of the occurrence that holds the table, outside its tables
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-of-a-cell-and-a-row")
-  public static List<Tag> tagsOfACellAndARow(
-      List<Tag> cell, List<Tag> row, List<List<Tag>> cells, List<Tag> table, List<Tag> occurrence) {
-    var tagged = cells.stream().filter(tags -> !tags.isEmpty()).distinct().toList();
-    var common = tagged.size() == 1 ? tagged.getFirst() : List.<Tag>of();
-    for (var tags : List.of(cell, row, common, table)) {
-      if (!tags.isEmpty()) {
-        return tags;
-      }
-    }
-    return occurrence;
-  }
-
-  /** Returns the distinct tags of the tagged cells of {@code row}, in the order of the cells. */
-  public static List<List<Tag>> cellTagsOf(Difference.TableRow row) {
-    return row.cells().stream()
-        .map(Difference.TableCell::tags)
-        .filter(tags -> !tags.isEmpty())
-        .distinct()
-        .toList();
-  }
-
-  /**
    * Finds the same cell or row of a table in each step from a text to the next text, between the
    * two texts of the comparison. A row keeps its place: the rows that a step inserted or deleted
    * before it do not count. A cell keeps its column while its row has the same number of cells,
    * also if the words of the column change. A cell that a step inserted in its row has no steps
    * before that step. If the two texts of the comparison have no text between them, the cell or the
-   * row has one step: the comparison.
-   *
-   * @param eId the eId of the occurrence that holds the table
-   * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
-   * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
-   * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
-   *     {@code -1} for a whole row.
-   * @param deleted whether the later text of the comparison does not have the cell or the row
-   * @param steps the differing tables of each step between texts with no text between them, oldest
-   *     first. Empty if the two texts of the comparison have no text between them.
-   * @param inTheComparison the cell or the row in the comparison of the two texts
-   * @return the steps that changed, inserted or deleted the cell or the row, oldest first
+   * row has one step: the comparison. The answer is the steps that changed, inserted or deleted the
+   * cell or the row, oldest first.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-same-cell-in-each-text")
-  public static List<CellInAStep> tableCellSteps(
-      String eId,
-      int tableIndex,
-      int rowIndex,
-      int cellIndex,
-      boolean deleted,
-      List<StepTables> steps,
-      CellInAStep inTheComparison) {
-    if (steps.isEmpty()) {
-      return List.of(inTheComparison);
+  static final class TheSameCellInEachText
+      implements Rule<TheSameCellInEachText.Facts, List<CellInAStep>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param eId the eId of the occurrence that holds the table
+     * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
+     * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
+     * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
+     *     {@code -1} for a whole row.
+     * @param deleted whether the later text of the comparison does not have the cell or the row
+     * @param steps the differing tables of each step between texts with no text between them,
+     *     oldest first. Empty if the two texts of the comparison have no text between them.
+     * @param inTheComparison the cell or the row in the comparison of the two texts
+     */
+    record Facts(
+        String eId,
+        int tableIndex,
+        int rowIndex,
+        int cellIndex,
+        boolean deleted,
+        List<StepTables> steps,
+        CellInAStep inTheComparison) {
+      Facts {
+        steps = List.copyOf(steps);
+      }
     }
-    return deleted
-        ? traceForward(eId, tableIndex, rowIndex, cellIndex, steps)
-        : traceBackward(eId, tableIndex, rowIndex, cellIndex, steps);
+
+    @Override
+    public List<CellInAStep> answer(TheSameCellInEachText.Facts facts) {
+      if (facts.steps().isEmpty()) {
+        return List.of(facts.inTheComparison());
+      }
+      return facts.deleted()
+          ? traceForward(
+              facts.eId(), facts.tableIndex(), facts.rowIndex(), facts.cellIndex(), facts.steps())
+          : traceBackward(
+              facts.eId(), facts.tableIndex(), facts.rowIndex(), facts.cellIndex(), facts.steps());
+    }
   }
 
   private static List<CellInAStep> traceBackward(
@@ -874,38 +860,5 @@ public final class WhoMadeAChange {
       }
     }
     return earlierCell + ins - del;
-  }
-
-  /**
-   * The tags of a cell or a row name the acts that made its change: in each step, the acts that its
-   * tags in the later text of the step name. Cellar gives no act as the act that made the change of
-   * a cell or a row: Cellar records an amendment for an occurrence, not for a cell. If no tag names
-   * an act, Cellar's acts for the occurrence are the acts of which one made the change. If Cellar
-   * names no act, and the cell changed in one step, the acts of which one made that step are those
-   * of the cell. Else no act is named, and the change first appears in the text of the first step.
-   *
-   * @param ofEachStep what the tags of the cell or the row name in each step, by the version of the
-   *     later text of the step, oldest first. These name no act from Cellar.
-   * @param byCellar the acts that Cellar's amendments of the occurrence name, if they are between
-   *     the two texts
-   * @return who made the cell or the row, and the text where its change first appears if nothing
-   *     names an act
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "tags-name-the-acts-of-a-cell")
-  public static CellAttributionResult tagsNameTheActsOfACell(
-      List<Map.Entry<Version, Attribution>> ofEachStep, List<ActIdentifier> byCellar) {
-    var named = ofEachStep.stream().flatMap(step -> step.getValue().steps().stream()).toList();
-    if (!named.isEmpty()) {
-      return new CellAttributionResult(Attribution.inSteps(named), null);
-    }
-    if (!byCellar.isEmpty()) {
-      return new CellAttributionResult(Attribution.oneOf(byCellar), null);
-    }
-    if (ofEachStep.size() == 1 && !ofEachStep.getFirst().getValue().candidates().isEmpty()) {
-      return new CellAttributionResult(
-          Attribution.oneOf(ofEachStep.getFirst().getValue().candidates()), null);
-    }
-    return new CellAttributionResult(
-        Attribution.NONE, ofEachStep.isEmpty() ? null : ofEachStep.getFirst().getKey());
   }
 }

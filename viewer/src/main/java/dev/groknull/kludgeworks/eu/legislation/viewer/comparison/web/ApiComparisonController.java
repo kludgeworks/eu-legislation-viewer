@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
@@ -19,9 +18,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.net.URI;
@@ -313,10 +312,11 @@ class ApiComparisonController {
         Ends ends,
         Attributions.Compared attributed,
         List<ActIdentifier> between,
-        CitedActs cited) {
+        CitedActs cited,
+        Summary summary) {
       var only = ends.only();
       var without = attributed.comparison().withoutPreamble();
-      var by = Summary.of(attributed.each()).by();
+      var by = summary.by();
       return new ComparisonModel(
           address.from(),
           address.to(),
@@ -404,7 +404,14 @@ class ApiComparisonController {
       cells = List.copyOf(cells);
     }
 
-    static DifferenceSummary of(Act act, Attributed attributed, Amended amended, CitedActs cited) {
+    /**
+     * Returns the summary of {@code attributed}.
+     *
+     * @param amendments Cellar's amendments around the occurrence and in it ({@link
+     *     WhoMadeIt#amendmentsAroundAndIn})
+     */
+    static DifferenceSummary of(
+        Act act, Attributed attributed, List<Amendment> amendments, CitedActs cited) {
       var difference = attributed.difference();
       var appeared = attributed.made().appeared();
       var notApplying = attributed.made().notApplying();
@@ -419,10 +426,8 @@ class ApiComparisonController {
           difference.where().section(),
           difference.tags().later().stream().map(TagModel::of).toList(),
           difference.tags().earlier().stream().map(TagModel::of).toList(),
-          amended.of(difference.eId(), difference.kind() != Difference.Kind.CHANGED).stream()
-              .map(amendment -> AmendmentModel.of(amendment, cited))
-              .toList(),
-          AttributionModel.of(act, attributed.made().attribution(), difference, cited),
+          amendments.stream().map(amendment -> AmendmentModel.of(amendment, cited)).toList(),
+          AttributionModel.of(act, attributed.made().by(), cited),
           attributed.made().applies().stream().map(ApplicabilityModel::of).toList(),
           appeared == null ? null : AppearedModel.of(act, appeared, cited),
           notApplying == null
@@ -457,22 +462,21 @@ class ApiComparisonController {
       steps = List.copyOf(steps);
     }
 
-    static AttributionModel of(
-        Act act, Attribution attribution, Difference difference, CitedActs cited) {
-      return of(act, attribution, difference.modificationWithoutAnAct(), cited);
-    }
-
-    /**
-     * Returns who made a change, where {@code withoutAnAct} is what happened if no act is named
-     * ({@link WhoMadeAChange#modificationWithoutAnAct}).
-     */
-    static AttributionModel of(
-        Act act, Attribution attribution, Modification withoutAnAct, CitedActs cited) {
+    /** Returns who made a change ({@link MadeBy}). */
+    static AttributionModel of(Act act, MadeBy made, CitedActs cited) {
+      var attribution = made.attribution();
+      var withoutAnAct =
+          switch (made) {
+            case MadeBy.BySteps _ -> null;
+            case MadeBy.ByCandidates candidates -> candidates.modification();
+            case MadeBy.Appeared appeared -> appeared.modification();
+            case MadeBy.NotSaid notSaid -> notSaid.modification();
+          };
       return new AttributionModel(
           attribution.acts().stream().map(each -> ActModel.of(act, each, cited)).toList(),
           attribution.candidates().stream().map(each -> ActModel.of(act, each, cited)).toList(),
           attribution.steps().stream().map(StepModel::of).toList(),
-          attribution.acts().isEmpty() ? withoutAnAct.word() : null);
+          withoutAnAct == null ? null : withoutAnAct.word());
     }
   }
 
@@ -664,7 +668,7 @@ class ApiComparisonController {
       consolidates = List.copyOf(consolidates);
     }
 
-    static AppearedModel of(Act act, Attributed.Appeared appeared, CitedActs cited) {
+    static AppearedModel of(Act act, MadeBy.Appeared appeared, CitedActs cited) {
       return new AppearedModel(
           appeared.version().date(),
           appeared.consolidates().stream().map(each -> ActModel.of(act, each, cited)).toList());
@@ -719,11 +723,7 @@ class ApiComparisonController {
           cell.cellId(),
           cell.column(),
           changeWord,
-          AttributionModel.of(
-              act,
-              cell.made().attribution(),
-              WhoMadeAChange.modificationWithoutAnAct(cell.kind()),
-              cited),
+          AttributionModel.of(act, cell.made().by(), cited),
           cell.made().applies().stream().map(ApplicabilityModel::of).toList(),
           appeared == null ? null : AppearedModel.of(act, appeared, cited),
           notApplying == null

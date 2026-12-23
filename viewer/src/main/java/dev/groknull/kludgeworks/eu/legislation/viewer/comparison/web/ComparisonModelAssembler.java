@@ -8,6 +8,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.ComparisonModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceSummary;
 import java.util.List;
@@ -24,10 +26,15 @@ class ComparisonModelAssembler {
 
   private final ComparisonLinks links;
   private final Citations citations;
+  private final WhoMadeIt who;
+  private final TheChangesOfAnAct changes;
 
-  ComparisonModelAssembler(ComparisonLinks links, Citations citations) {
+  ComparisonModelAssembler(
+      ComparisonLinks links, Citations citations, WhoMadeIt who, TheChangesOfAnAct changes) {
     this.links = links;
     this.citations = citations;
+    this.who = who;
+    this.changes = changes;
   }
 
   /**
@@ -47,12 +54,18 @@ class ComparisonModelAssembler {
     var cited =
         citations.of(
             ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
-    return HalModelBuilder.halModelOf(ComparisonModel.of(address, ends, attributed, between, cited))
+    return HalModelBuilder.halModelOf(
+            ComparisonModel.of(
+                address, ends, attributed, between, cited, changes.summary(attributed.each())))
         .embed(
             attributed.each().stream()
                 .map(each ->
                     EntityModel.of(
-                            DifferenceSummary.of(ends.act(), each, attributed.amended(), cited))
+                            DifferenceSummary.of(
+                                ends.act(),
+                                each,
+                                who.amendmentsAroundAndIn(attributed.amended(), each.difference()),
+                                cited))
                         .add(
                             Link.of(
                                 ComparisonLinks.differenceHref(

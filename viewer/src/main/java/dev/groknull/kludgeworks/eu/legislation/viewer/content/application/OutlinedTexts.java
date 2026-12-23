@@ -3,8 +3,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content.application;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.OutlinesVersion;
@@ -34,10 +34,12 @@ class OutlinedTexts {
 
   private final TextStore store;
   private final ObservationRegistry observations;
+  private final TheTagsOfAText tags;
 
-  OutlinedTexts(TextStore store, ObservationRegistry observations) {
+  OutlinedTexts(TextStore store, ObservationRegistry observations, TheTagsOfAText tags) {
     this.store = store;
     this.observations = observations;
+    this.tags = tags;
   }
 
   /** Returns the outline and the tags of the text. Returns none if no such text is stored. */
@@ -67,7 +69,7 @@ class OutlinedTexts {
     return store
         .json(text)
         .map(json -> {
-          var outlined = OutlinedTexts.outline(Decoder.element(json));
+          var outlined = outline(Decoder.element(json));
           store.outline(text, outlined, OutlinesVersion.value());
           LOG.info(
               "Outlined text {} again, by the outline rules {}: {} occurrences tagged, {} deleted"
@@ -82,12 +84,13 @@ class OutlinedTexts {
   }
 
   /**
-   * Returns the outline and the tags of {@code text} ({@link Outlines#of}, {@link Tagging#of}).
+   * Returns the outline and the tags of {@code text} ({@link Outlines#of}, {@link
+   * TheTagsOfAText#of}).
    *
    * @param text the element of a text, {@code legalText}
    */
-  static Outlined outline(Element text) {
-    return new Outlined(Outlines.of(text), Tagging.of(text));
+  Outlined outline(Element text) {
+    return new Outlined(Outlines.of(text), tags.of(text));
   }
 
   private static long millis(long since) {

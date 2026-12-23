@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -24,16 +25,35 @@ import org.jspecify.annotations.Nullable;
  * t{table}-r{row}-c{col}} and {@code del-t{table}-r{row}-c{col}}) onto edited elements, and records
  * compact per-row and per-cell diffs with resolved column headers and local markers.
  */
+@Service
 final class Tables {
 
   record Diffed(Edited edited, Table table) {}
 
-  private Tables() {}
+  private final Edits edits;
+  private final Wording wording;
+  private final WordsOfAText words;
+  private final Pieces pieces;
+
+  /**
+   * Makes the editor of tables.
+   *
+   * @param edits the editor of what is in a table
+   * @param wording the reader of blocks
+   * @param words the rules about what the comparison reads
+   * @param pieces the matcher of rows and cells
+   */
+  Tables(Edits edits, Wording wording, WordsOfAText words, Pieces pieces) {
+    this.edits = edits;
+    this.wording = wording;
+    this.words = words;
+    this.pieces = pieces;
+  }
 
   /** Compares {@code was} and {@code is}, stamping cell coordinates for both texts. */
-  static Diffed diff(int tableIndex, int earlierTableIndex, Element was, Element is) {
-    var earlierHeaders = HeaderGrid.resolve(was);
-    var laterHeaders = HeaderGrid.resolve(is);
+  Diffed diff(int tableIndex, int earlierTableIndex, Element was, Element is) {
+    var earlierHeaders = HeaderGrid.resolve(was, wording);
+    var laterHeaders = HeaderGrid.resolve(is, wording);
     var walker = new DiffWalker(tableIndex, earlierTableIndex, earlierHeaders, laterHeaders);
     var edited = walker.diffContainer(was, is);
     var table =
@@ -45,21 +65,21 @@ final class Tables {
   }
 
   /** Marks an inserted whole table in {@code is}, recording all non-header rows as inserted. */
-  static Diffed inserted(int tableIndex, Element is) {
-    var headers = HeaderGrid.resolve(is);
+  Diffed inserted(int tableIndex, Element is) {
+    var headers = HeaderGrid.resolve(is, wording);
     var rows = new ArrayList<TableRow>();
     var stamped = stampWholeTable(is, tableIndex, false, -1, headers, rows);
-    var edited = Edits.show(null, stamped);
+    var edited = edits.shown(null, stamped);
     return new Diffed(
         edited, new Table(new Difference.Index(tableIndex, -1, -1), tableTags(is), rows));
   }
 
   /** Marks a deleted whole table in {@code was}, recording all non-header rows as deleted. */
-  static Diffed deleted(int earlierTableIndex, int standingBefore, Element was) {
-    var headers = HeaderGrid.resolve(was);
+  Diffed deleted(int earlierTableIndex, int standingBefore, Element was) {
+    var headers = HeaderGrid.resolve(was, wording);
     var rows = new ArrayList<TableRow>();
     var stamped = stampWholeTable(was, earlierTableIndex, true, standingBefore, headers, rows);
-    var edited = Edits.show(stamped, null);
+    var edited = edits.shown(stamped, null);
     return new Diffed(
         edited,
         new Table(
@@ -152,7 +172,7 @@ final class Tables {
     return Differ.copy(container, out);
   }
 
-  private static final class DiffWalker {
+  private final class DiffWalker {
     private final int tableIndex;
     private final int earlierTableIndex;
     private final HeaderGrid earlierHeaders;
@@ -172,7 +192,7 @@ final class Tables {
     Edited diffContainer(Element from, Element to) {
       var before = from.children();
       var after = to.children();
-      var differing = Pieces.differing(before, after, keys(before), keys(after));
+      var differing = pieces.differing(before, after, keys(before), keys(after));
       var byAt = groupByAt(differing);
       var shown = new Pieces.Shown();
       int b = 0;
@@ -183,8 +203,8 @@ final class Tables {
             shown.delete(a, deletedRow(was));
           } else if ("rowGroup".equals(was.name())) {
             shown.delete(a, deletedRowGroup(was));
-          } else if (!WhatCountsAsADifference.keptDeletionIsNotWords(was)) {
-            shown.delete(a, Edits.show(was, null));
+          } else if (!words.keptDeletion(was)) {
+            shown.delete(a, edits.shown(was, null));
           }
         }
         if (a == after.size()) {
@@ -199,7 +219,7 @@ final class Tables {
           } else if ("rowGroup".equals(is.name())) {
             shown.replace(a, insertedRowGroup(is));
           } else {
-            shown.replace(a, Edits.show(null, is));
+            shown.replace(a, edits.shown(null, is));
           }
         } else if (ch != null) {
           var was = before.get(b++);
@@ -214,14 +234,14 @@ final class Tables {
             } else if ("rowGroup".equals(was.name())) {
               shown.delete(a, deletedRowGroup(was));
             } else {
-              shown.delete(a, Edits.show(was, null));
+              shown.delete(a, edits.shown(was, null));
             }
             if ("tr".equals(is.name())) {
               shown.replace(a, insertedRow(is));
             } else if ("rowGroup".equals(is.name())) {
               shown.replace(a, insertedRowGroup(is));
             } else {
-              shown.replace(a, Edits.show(null, is));
+              shown.replace(a, edits.shown(null, is));
             }
           }
         } else {
@@ -259,7 +279,7 @@ final class Tables {
       rows.add(
           new TableRow(
               new Difference.Index(r, -1, -1), Kind.INSERTED, directTags(isRow), List.of(), cells));
-      return Edits.show(null, withAttr(Differ.copy(isRow, children), "cell", rowId));
+      return edits.shown(null, withAttr(Differ.copy(isRow, children), "cell", rowId));
     }
 
     private Edited deletedRow(Element wasRow) {
@@ -291,7 +311,7 @@ final class Tables {
               directTags(wasRow),
               List.of(),
               cells));
-      return Edits.show(withAttr(Differ.copy(wasRow, children), "cell", rowId), null);
+      return edits.shown(withAttr(Differ.copy(wasRow, children), "cell", rowId), null);
     }
 
     private Edited insertedRowGroup(Element isGroup) {
@@ -303,7 +323,7 @@ final class Tables {
           children.add(e.element());
           insWords += e.inserted();
         } else {
-          var e = Edits.show(null, child);
+          var e = edits.shown(null, child);
           children.add(e.element());
           insWords += e.inserted();
         }
@@ -319,8 +339,8 @@ final class Tables {
           var e = deletedRow(child);
           children.add(e.element());
           delWords += e.deleted();
-        } else if (!WhatCountsAsADifference.keptDeletionIsNotWords(child)) {
-          var e = Edits.show(child, null);
+        } else if (!words.keptDeletion(child)) {
+          var e = edits.shown(child, null);
           children.add(e.element());
           delWords += e.deleted();
         }
@@ -336,7 +356,7 @@ final class Tables {
       if (countCells(before, 0, before.size()) == countCells(after, 0, after.size())) {
         return changedCellsInPlace(wasRow, isRow, rEarlier, rLater);
       }
-      var differing = Pieces.differing(before, after, keys(before), keys(after));
+      var differing = pieces.differing(before, after, keys(before), keys(after));
       var byAt = groupByAt(differing);
       var shown = new Pieces.Shown();
       var rowCells = new ArrayList<TableCell>();
@@ -352,7 +372,7 @@ final class Tables {
           if (isCell(was)) {
             int ec = beforeCellIdx[bi];
             String cellId = "del-t" + earlierTableIndex + "-r" + rEarlier + "-c" + ec;
-            var edited = Edits.show(withAttr(was, "cell", cellId), null);
+            var edited = edits.shown(withAttr(was, "cell", cellId), null);
             shown.delete(a, edited);
             int standingCell =
                 (a < afterCellIdx.length && afterCellIdx[a] >= 0)
@@ -366,8 +386,8 @@ final class Tables {
                     earlierHeaders.column(rEarlier, ec),
                     ownTags(was),
                     List.of()));
-          } else if (!WhatCountsAsADifference.keptDeletionIsNotWords(was)) {
-            shown.delete(a, Edits.show(was, null));
+          } else if (!words.keptDeletion(was)) {
+            shown.delete(a, edits.shown(was, null));
           }
         }
         if (a == after.size()) {
@@ -380,7 +400,7 @@ final class Tables {
           if (isCell(is)) {
             int lc = afterCellIdx[a];
             String cellId = "t" + tableIndex + "-r" + rLater + "-c" + lc;
-            var edited = Edits.show(null, withAttr(is, "cell", cellId));
+            var edited = edits.shown(null, withAttr(is, "cell", cellId));
             shown.replace(a, edited);
             rowCells.add(
                 new TableCell(
@@ -391,7 +411,7 @@ final class Tables {
                     ownTags(is),
                     List.of()));
           } else {
-            shown.replace(a, Edits.show(null, is));
+            shown.replace(a, edits.shown(null, is));
           }
         } else if (ch != null) {
           int bi = b++;
@@ -399,8 +419,8 @@ final class Tables {
           if (isCell(was) && isCell(is)) {
             changedCell(was, is, beforeCellIdx[bi], afterCellIdx[a], rLater, a, shown, rowCells);
           } else {
-            shown.delete(a, Edits.show(was, null));
-            shown.replace(a, Edits.show(null, is));
+            shown.delete(a, edits.shown(was, null));
+            shown.replace(a, edits.shown(null, is));
           }
         } else {
           b++;
@@ -412,8 +432,7 @@ final class Tables {
     /**
      * Compares the cells of two rows that have the same number of cells, cell by cell in their
      * order. A cell keeps its column, also when its words change completely: a column that an act
-     * gives new words keeps its earlier changes ({@link
-     * dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange#tableCellSteps}).
+     * gives new words keeps its earlier changes ({@code the-same-cell-in-each-text}).
      */
     private Edited changedCellsInPlace(Element wasRow, Element isRow, int rEarlier, int rLater) {
       var before = wasRow.children();
@@ -429,7 +448,7 @@ final class Tables {
         }
         int lc = c++;
         var was = wasCells.get(lc);
-        if (!Wording.key(was).equals(Wording.key(is))) {
+        if (!wording.matched(was).equals(wording.matched(is))) {
           changedCell(was, is, lc, lc, rLater, a, shown, rowCells);
         }
       }
@@ -446,15 +465,15 @@ final class Tables {
         Pieces.Shown shown,
         List<TableCell> rowCells) {
       String cellId = "t" + tableIndex + "-r" + rLater + "-c" + lc;
-      var rawEdited = Edits.show(was, is);
+      var rawEdited = edits.shown(was, is);
       shown.replace(
           at,
           new Edited(
               withAttr(rawEdited.element(), "cell", cellId),
               rawEdited.inserted(),
               rawEdited.deleted()));
-      boolean wasBlank = Wording.key(was).isBlank();
-      boolean isBlank = Wording.key(is).isBlank();
+      boolean wasBlank = wording.matched(was).isBlank();
+      boolean isBlank = wording.matched(is).isBlank();
       rowCells.add(
           new TableCell(
               new Difference.Index(lc, ec, -1),
@@ -539,11 +558,13 @@ final class Tables {
   }
 
   /**
-   * Returns what each of {@code elements} is matched on: its name and its {@link Wording#key}. A
-   * caption and a row with the same words are not the same part of a table.
+   * Returns what each of {@code elements} is matched on: its name and its {@link Wording#matched}.
+   * A caption and a row with the same words are not the same part of a table.
    */
-  private static List<String> keys(List<Element> elements) {
-    return elements.stream().map(element -> element.name() + ":" + Wording.key(element)).toList();
+  private List<String> keys(List<Element> elements) {
+    return elements.stream()
+        .map(element -> element.name() + ":" + wording.matched(element))
+        .toList();
   }
 
   private static boolean isCell(Element el) {
@@ -632,7 +653,7 @@ final class Tables {
       return cellHeaders.get(key(row, cellIndex));
     }
 
-    static HeaderGrid resolve(Element table) {
+    static HeaderGrid resolve(Element table, Wording wording) {
       var trs = new ArrayList<Element>();
       collectRows(table, trs);
       var result = new HashMap<Long, String>();
@@ -664,7 +685,7 @@ final class Tables {
           long end = column + span(child.attribute("colspan"));
           int rowspan = span(child.attribute("rowspan"));
           if (isHeaderRow) {
-            var text = cleanHeader(child);
+            var text = cleanHeader(child, wording);
             if (text != null) {
               headers.add(new Columns(column, end, r, text));
             }
@@ -739,8 +760,8 @@ final class Tables {
       }
     }
 
-    private static @Nullable String cleanHeader(Element cell) {
-      var text = Wording.of(cell).replaceAll("\\s+", " ").strip();
+    private static @Nullable String cleanHeader(Element cell, Wording wording) {
+      var text = wording.joined(cell).replaceAll("\\s+", " ").strip();
       return text.isEmpty() ? null : text;
     }
 

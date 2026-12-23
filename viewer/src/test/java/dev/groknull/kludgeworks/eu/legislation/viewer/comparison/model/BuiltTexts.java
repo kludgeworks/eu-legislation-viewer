@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
@@ -363,11 +364,23 @@ final class BuiltTexts {
 
   /** The occurrences of {@code earlier} and {@code later}, compared, each with those in it. */
   static List<ComparedOccurrence> compared(Element earlier, Element later) {
-    var before = Occurrences.of(earlier);
-    var after = Occurrences.of(later);
     var all = new ArrayList<ComparedOccurrence>();
-    add(new Comparer(before, after, Pairing.of(before, after)).occurrences(null, null), all);
+    add(comparer(earlier, later).occurrences(null, null), all);
     return all;
+  }
+
+  /** The comparer of {@code earlier} and {@code later}, with the services of the rule books. */
+  static Comparer comparer(Element earlier, Element later) {
+    var before = Comparing.occurrences(earlier);
+    var after = Comparing.occurrences(later);
+    return new Comparer(
+        RuleBooks.comparison(EditsOfAnOccurrence.class),
+        RuleBooks.comparison(Edits.class),
+        RuleBooks.comparison(TagsOfAnOccurrence.class),
+        RuleBooks.comparison(Wording.class),
+        before,
+        after,
+        RuleBooks.comparison(PairsOfTwoTexts.class).pairing(before, after));
   }
 
   private static void add(List<ComparedOccurrence> occurrences, List<ComparedOccurrence> all) {

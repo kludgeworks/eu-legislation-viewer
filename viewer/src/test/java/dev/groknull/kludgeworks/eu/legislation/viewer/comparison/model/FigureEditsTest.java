@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.descendants;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
@@ -16,13 +17,14 @@ import org.junit.jupiter.api.Test;
  * diff.
  */
 class FigureEditsTest {
+  private static final Edits EDITS = RuleBooks.comparison(Edits.class);
 
   @Test
   void replacedFigureInOccurrenceEmitsOldInDelAndNewInIns() {
     var before = occurrence(figure("old.tif", "Diagram"));
     var after = occurrence(figure("new.tif", "Diagram"));
 
-    var edited = OccurrenceEdits.of(before, after);
+    var edited = EDITS.occurrence(before, after);
 
     assertThat(edited).isNotNull();
     var rendered = edited.blocks().of(after.blocks());
@@ -38,7 +40,7 @@ class FigureEditsTest {
     var before = figure("same.tif", "Diagram 1");
     var after = figure("same.tif", "Diagram 2");
 
-    var edited = Edits.between(before, after).element();
+    var edited = EDITS.compared(before, after).element();
 
     assertThat(edited.name()).isEqualTo("figure");
     assertThat(edited.attribute("src")).isEqualTo("same.tif");
@@ -55,7 +57,7 @@ class FigureEditsTest {
     var before = new Element("p", Map.of(), List.of(img("a.tif")), "");
     var after = new Element("p", Map.of(), List.of(img("b.tif")), "");
 
-    var edited = Edits.between(before, after).element();
+    var edited = EDITS.compared(before, after).element();
 
     var dels = descendants(edited).stream().filter(el -> el.name().equals("diff:del")).toList();
     var inss = descendants(edited).stream().filter(el -> el.name().equals("diff:ins")).toList();
@@ -72,7 +74,7 @@ class FigureEditsTest {
     var after =
         new Element("quotedStructure", Map.of(), List.of(figure("new.tif", "Diagram 2")), "");
 
-    var edited = Edits.between(before, after).element();
+    var edited = EDITS.compared(before, after).element();
 
     assertThat(edited.children()).hasSize(2);
     assertThat(edited.children().getFirst().name()).isEqualTo("diff:del");
@@ -99,7 +101,7 @@ class FigureEditsTest {
   @Test
   void replacedFigureCountsWordsInCaptionAndDescription() {
     var edited =
-        OccurrenceEdits.of(
+        EDITS.occurrence(
             occurrence(figureWithDescription("old.tif", "Old diagram", "Three deleted words")),
             occurrence(figure("new.tif", "New diagram")));
 
@@ -113,10 +115,10 @@ class FigureEditsTest {
     var before = figureWithDescription("old.tif", "Old diagram", "Three deleted words");
     var after = figure("new.tif", "New diagram");
 
-    // Differing block names bypass block-with-a-figure-compares-by-its-pieces so Edits.between
+    // Differing block names bypass block-with-a-figure-compares-by-its-pieces so Edits.compared
     // runs Edits.words with a figure token.
     var inParagraph =
-        Edits.between(
+        EDITS.compared(
             new Element("p", Map.of(), List.of(before), ""),
             new Element("div", Map.of(), List.of(after), ""));
     assertThat(inParagraph.deleted()).isEqualTo(6);
@@ -142,7 +144,7 @@ class FigureEditsTest {
                             "")),
                     "")),
             "");
-    assertThat(Edits.all(figureWithoutSrc, Edits.INSERTED).inserted()).isEqualTo(4);
+    assertThat(EDITS.whole(figureWithoutSrc, Edits.INSERTED).inserted()).isEqualTo(4);
   }
 
   @Test
@@ -152,7 +154,7 @@ class FigureEditsTest {
     var after =
         new Element("quotedStructure", Map.of(), List.of(figure("same.tif", "Diagram 2")), "");
 
-    var edited = Edits.between(before, after).element();
+    var edited = EDITS.compared(before, after).element();
 
     assertThat(edited.children()).hasSize(1);
     var figure = edited.children().getFirst();
@@ -170,7 +172,7 @@ class FigureEditsTest {
     var occ =
         new Element("occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(block), "");
     var root = new Element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(occ), "");
-    return Objects.requireNonNull(Occurrences.of(root).byEId().get("art_1"));
+    return Objects.requireNonNull(Comparing.occurrences(root).byEId().get("art_1"));
   }
 
   private static Element figure(String src, String captionText) {

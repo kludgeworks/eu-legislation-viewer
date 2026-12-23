@@ -18,6 +18,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ControlsComponents;
@@ -29,6 +31,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -44,6 +47,8 @@ import org.jspecify.annotations.Nullable;
  * Today is 23 November 2026 for each fixture.
  */
 final class ComponentFixtures {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+
   private static final String MODULE = "comparison";
   private static final String SIDENOTE = "sidenote";
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 23);
@@ -59,14 +64,35 @@ final class ComponentFixtures {
           null,
           null);
 
+  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+
   private ComponentFixtures() {}
+
+  /** Returns the Differences view of {@code comparison}. */
+  static DifferencesView view(Comparison comparison) {
+    return DifferencesView.of(
+        comparison,
+        comparison.differences().stream()
+            .map(each -> WHO.modificationWithoutAnAct(each.kind()))
+            .toList());
+  }
+
+  /** Returns what happened to {@code difference}, as its label says it. */
+  static Message label(Difference difference) {
+    return DifferencesView.label(WHO.modificationWithoutAnAct(difference.kind()));
+  }
+
+  /** Returns {@code difference} as it shows without the others. */
+  static DifferencesView.Shown alone(Difference difference) {
+    return DifferencesView.Shown.alone(difference, WHO.modificationWithoutAnAct(difference.kind()));
+  }
 
   /** Returns the fixtures, in the order of a review. */
   static List<Fixture> all() {
-    var differences = DifferencesView.of(comparison("02015R1998-20260322", "02015R1998-20261001"));
+    var differences = view(comparison("02015R1998-20260322", "02015R1998-20261001"));
     var replaced = step(Modification.REPLACED);
     var applies = from(LocalDate.of(2026, 3, 22));
-    var annex = DifferencesView.Shown.alone(annex());
+    var annex = alone(annex());
     return List.of(
         controls(
             "The Differences view, where one act made every difference",
@@ -80,7 +106,7 @@ final class ComponentFixtures {
             new ControlsView.Legend(true, true, true, null)),
         controls(
             "A comparison with no edits to show",
-            new DifferencesView(DifferencesView.of(same()).count(), List.of(), List.of()),
+            new DifferencesView(view(same()).count(), List.of(), List.of()),
             ComparisonView.WHOLE,
             new ControlsView.Legend(false, false, false, null)),
         sidenote(
@@ -98,7 +124,9 @@ final class ComponentFixtures {
         sidenote(
             "A change that the data names no act for",
             new Attributed(
-                difference(Kind.CHANGED), Attributed.Made.by(Attribution.NONE), List.of()),
+                difference(Kind.CHANGED),
+                Attributed.Made.by(new MadeBy.NotSaid(Modification.AMENDED)),
+                List.of()),
             true),
         sidenote(
             "In the Synopsis, which names the occurrence in its own column",
@@ -151,7 +179,8 @@ final class ComponentFixtures {
             List.of());
     return new Attributed(
         diff,
-        new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(applies), null, null),
+        Attributed.Made.by(
+            new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of(applies))),
         List.of(
             new Attributed.CellAttribution(
                 "t0-r2",
@@ -159,15 +188,17 @@ final class ComponentFixtures {
                 "Ethephon",
                 Difference.CellChange.CELL,
                 Kind.CHANGED,
-                new Attributed.Made(
-                    Attribution.inSteps(List.of(step)), List.of(applies), null, null)),
+                Attributed.Made.by(
+                    new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of(applies)))),
             new Attributed.CellAttribution(
                 "t0-r3",
                 "t0-r3",
                 null,
                 Difference.CellChange.WHOLE_ROW,
                 Kind.INSERTED,
-                new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(), null, null))));
+                Attributed.Made.by(
+                    new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of())))),
+        !withProse);
   }
 
   private static Fixture controls(
@@ -184,7 +215,7 @@ final class ComponentFixtures {
   private static Fixture sidenote(String name, Attributed attributed, boolean named) {
     var input = new HashMap<String, @Nullable Object>();
     var difference = attributed.difference();
-    var shown = new DifferencesView.Shown(3, difference, DifferencesView.label(difference));
+    var shown = new DifferencesView.Shown(3, difference, label(difference));
     var view = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE);
     input.put("shown", shown);
     input.put("sidenote", view);
@@ -200,7 +231,8 @@ final class ComponentFixtures {
   private static Attributed attributed(Kind kind, Attribution.Step step, Applicability applies) {
     return new Attributed(
         difference(kind),
-        new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(applies), null, null),
+        Attributed.Made.by(
+            new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of(applies))),
         List.of());
   }
 
@@ -280,7 +312,7 @@ final class ComponentFixtures {
   }
 
   private static Comparison comparison(String from, String to) {
-    var compared = Differ.differences(text(from), text(to));
+    var compared = DIFFER.differences(text(from), text(to));
     return new Comparison(
         new TextId(1),
         new TextId(1),

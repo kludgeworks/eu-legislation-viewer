@@ -3,11 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.DifferencesWrittenComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Passage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Shown;
@@ -60,7 +62,11 @@ class DifferencesWrittenTest {
     var section =
         Jsoup.parse(
                 DifferencesWrittenComponents.difference(
-                    WORDS, Shown.alone(ComponentFixtures.annex()), null, PAGE, text("Annex text")))
+                    WORDS,
+                    ComponentFixtures.alone(ComponentFixtures.annex()),
+                    null,
+                    PAGE,
+                    text("Annex text")))
             .expectFirst("section.difference");
 
     assertThat(section.select("> div.annex-fold")).hasSize(1);
@@ -87,7 +93,7 @@ class DifferencesWrittenTest {
   @Test
   void aDeletedDifferenceIsWritten() {
     var deleted = ComponentFixtures.difference(Kind.DELETED, "Deleted words");
-    var shown = new Shown(1, deleted, DifferencesView.label(deleted));
+    var shown = new Shown(1, deleted, ComponentFixtures.label(deleted));
 
     var section = view(shown).expectFirst("div.book > section.difference[data-kind=deleted]");
     assertThat(section.id()).isEqualTo("difference-1");
@@ -96,14 +102,19 @@ class DifferencesWrittenTest {
 
   private static org.jsoup.nodes.Element written(@Nullable SidenoteView sidenote) {
     var changed = ComponentFixtures.difference(Kind.CHANGED, "Changed words");
-    var shown = new Shown(3, changed, DifferencesView.label(changed));
+    var shown = new Shown(3, changed, ComponentFixtures.label(changed));
     return Jsoup.parse(
             DifferencesWrittenComponents.difference(WORDS, shown, sidenote, PAGE, changed.shown()))
         .expectFirst("section.difference");
   }
 
   private static SidenoteView sidenote(List<ActIdentifier> acts) {
-    return new SidenoteView(null, Attribution.madeBy(acts), List.of(), null, null);
+    return new SidenoteView(
+        null,
+        RuleBooks.comparison(WhoMadeIt.class).withCorrection(Attribution.madeBy(acts)),
+        List.of(),
+        null,
+        null);
   }
 
   private static Document view(Passage passage) {

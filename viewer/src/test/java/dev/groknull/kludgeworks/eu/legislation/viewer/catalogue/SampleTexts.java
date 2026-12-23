@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
@@ -17,6 +18,8 @@ import org.jspecify.annotations.Nullable;
  * a version whose text the viewer has not built yet.
  */
 public final class SampleTexts {
+  private static final TheTagsOfAText TAGGING = RuleBooks.content(TheTagsOfAText.class);
+
   private SampleTexts() {}
 
   /**
@@ -35,7 +38,7 @@ public final class SampleTexts {
           .findFirst()
           .ifPresent(sample -> {
             var text = Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
-            texts.put(version, TextTags.of(Outlines.of(text), Tagging.of(text)));
+            texts.put(version, TextTags.of(Outlines.of(text), TAGGING.of(text)));
           });
     }
     return texts;

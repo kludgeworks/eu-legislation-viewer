@@ -9,7 +9,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.RowFolds;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
@@ -74,6 +75,7 @@ class DifferenceController {
   private final Content content;
   private final Fragments fragments;
   private final Citations citations;
+  private final WhoMadeIt who;
 
   DifferenceController(
       ComparedTexts compared,
@@ -81,9 +83,11 @@ class DifferenceController {
       Content content,
       LegalImages images,
       Release release,
-      Citations citations) {
+      Citations citations,
+      WhoMadeIt who) {
     this.compared = compared;
     this.citations = citations;
+    this.who = who;
     this.comparisons = comparisons;
     this.content = content;
     this.fragments = new Fragments(compared, release, images);
@@ -156,7 +160,12 @@ class DifferenceController {
     var deleted = difference.kind() == Kind.DELETED;
     if (table == null && rows == null) {
       var html =
-          fragments.render(DifferencesView.Shown.alone(difference).folded(page), pair, deleted);
+          fragments.render(
+              DifferencesView.Shown.alone(
+                      difference, who.modificationWithoutAnAct(difference.kind()))
+                  .folded(page),
+              pair,
+              deleted);
       LOG.info(
           "Difference of {} from {} to {} in {}{} at {}, in {} ms",
           ends.act().id(),
@@ -195,9 +204,8 @@ class DifferenceController {
 
   /**
    * Returns the differences at the occurrences {@code eIds} of the comparison, as the views show
-   * them ({@link TheChangesOfOneAct#differencesAtAPlace}). The page of an amending act loads the
-   * wording of one of its changes from here. If the occurrences are the same in both texts, it says
-   * so.
+   * them ({@link TheChangesOfAnAct#at}). The page of an amending act loads the wording of one of
+   * its changes from here. If the occurrences are the same in both texts, it says so.
    *
    * <p>With {@code sides}, it returns the wording on each of the two days of the Compare page, side
    * by side. The Compare page of one provision loads it. {@code fromDay} and {@code toDay} are the
@@ -241,7 +249,11 @@ class DifferenceController {
     var taggedBy = found.taggedBy();
     var lead =
         taggedBy == null ? null : Message.of("place.tagged").with("act", citations.cited(taggedBy));
-    var shown = found.differences().stream().map(DifferencesView.Shown::alone).toList();
+    var shown =
+        found.differences().stream()
+            .map(each ->
+                DifferencesView.Shown.alone(each, who.modificationWithoutAnAct(each.kind())))
+            .toList();
     var images = fragments.images(pair);
     var rendered =
         sides

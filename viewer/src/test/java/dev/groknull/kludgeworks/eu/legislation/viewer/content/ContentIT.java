@@ -41,6 +41,7 @@ class ContentIT {
   @Autowired Content content;
   @Autowired JdbcClient jdbc;
   @Autowired TransactionTemplate transactions;
+  @Autowired TheTagsOfAText tagsOfAText;
 
   @Test
   void storesATextWholeAndReadsItAsTheConverterWroteIt() {
@@ -148,7 +149,7 @@ class ContentIT {
     var id = content.store(CELEX, Language.ENG, "test", text);
 
     var tags = content.tags(id).orElseThrow();
-    assertThat(tags).isEqualTo(Tagging.of(LegalTexts.element(text)));
+    assertThat(tags).isEqualTo(tagsOfAText.of(LegalTexts.element(text)));
     assertThat(tags.occurrences())
         .hasSize(435)
         .containsEntry(
@@ -245,7 +246,7 @@ class ContentIT {
         .update();
 
     assertThat(content.outline(id)).hasValue(Outlines.of(LegalTexts.element(text)));
-    assertThat(content.tags(id)).hasValue(Tagging.of(LegalTexts.element(text)));
+    assertThat(content.tags(id)).hasValue(tagsOfAText.of(LegalTexts.element(text)));
     assertThat(
             jdbc.sql("select outline ->> 'rules' from text where id = ?")
                 .param(id.value())

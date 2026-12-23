@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
@@ -21,7 +20,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Cell
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
@@ -42,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  * The steps of the rules about which acts made a difference, and in which steps. The difference is
  * the one that the Differ finds between the converter's sample texts of the comparison ({@link
  * Comparing}), with Cellar's recorded amendments of its occurrence. The steps reach the domain
- * only: {@link Attribution}, {@link Differ} and the catalogue's acts.
+ * only: {@link Attribution}, {@link WhoMadeIt}, {@link Differ} and the catalogue's acts.
  */
 public class MadeBySteps {
   private final Comparing comparing;
@@ -50,7 +52,9 @@ public class MadeBySteps {
   private final Citations citations;
   private final TheHistory history;
   private final TheVersions versions;
-  private final DatesOfAnAct dates;
+  private final WhoMadeIt who;
+  private final WhenItApplies whenItApplies;
+  private final Differ differ;
 
   private @Nullable Difference difference;
   private @Nullable Set<LocalDate> built;
@@ -60,6 +64,7 @@ public class MadeBySteps {
   private Attribution attribution = Attribution.NONE;
   private @Nullable Attributed attributed;
   private List<Difference.Tag> rowTags = List.of();
+  private List<MadeBy> said = List.of();
 
   public MadeBySteps(
       Comparing comparing,
@@ -67,13 +72,17 @@ public class MadeBySteps {
       Citations citations,
       TheHistory history,
       TheVersions versions,
-      DatesOfAnAct dates) {
+      WhoMadeIt who,
+      WhenItApplies whenItApplies,
+      Differ differ) {
     this.comparing = comparing;
     this.oneActSteps = oneActSteps;
     this.citations = citations;
     this.history = history;
     this.versions = versions;
-    this.dates = dates;
+    this.who = who;
+    this.whenItApplies = whenItApplies;
+    this.differ = differ;
   }
 
   @Then("one of {acts} made {int} difference, and the data does not identify the act")
@@ -83,8 +92,8 @@ public class MadeBySteps {
 
   @Given("the difference at the {word} {place}")
   public void difference(String kind, Place place) {
-    var earlier = Occurrences.of(comparing.earlier());
-    var later = Occurrences.of(comparing.later());
+    var earlier = Comparing.occurrences(comparing.earlier());
+    var later = Comparing.occurrences(comparing.later());
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var eId = Comparing.eId(place, expected == Kind.DELETED ? earlier : later);
     differenceAtOccurrence(kind, eId);
@@ -94,7 +103,7 @@ public class MadeBySteps {
   public void differenceAtOccurrence(String kind, String eId) {
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var found =
-        Differ.differences(comparing.earlier(), comparing.later()).differences().stream()
+        differ.differences(comparing.earlier(), comparing.later()).differences().stream()
             .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
             .orElseThrow(() -> new AssertionError("No " + kind + " difference at " + eId));
@@ -108,7 +117,7 @@ public class MadeBySteps {
             Comparing.tags(comparing.later()),
             Language.ENG);
     amendments =
-        Attribution.amendmentsOf(
+        who.amendmentsOf(
             amended,
             found,
             Comparing.tags(comparing.later()),
@@ -122,7 +131,7 @@ public class MadeBySteps {
   public void whoMadeIt() {
     var found = Objects.requireNonNull(difference, "no difference given");
     attribution =
-        Attribution.of(
+        who.of(
             comparing.act(),
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),
@@ -130,8 +139,7 @@ public class MadeBySteps {
             found.kind(),
             found.tags().later(),
             amendments,
-            removals,
-            versions);
+            removals);
   }
 
   @Then("the tags of the difference are")
@@ -155,13 +163,7 @@ public class MadeBySteps {
             .filter(each -> each.index().later() == row - 1)
             .findFirst()
             .orElseThrow(() -> new AssertionError("Row " + row + " does not differ"));
-    rowTags =
-        WhoMadeAChange.tagsOfACellAndARow(
-            List.of(),
-            tr.tags(),
-            tr.cells().stream().map(Difference.TableCell::tags).toList(),
-            table.tags(),
-            found.tags().later());
+    rowTags = who.tagsOfACellOrARow(null, tr, table.tags(), found.tags().later());
   }
 
   /**
@@ -176,7 +178,7 @@ public class MadeBySteps {
 
   /** Returns the tags of {@code rows}. A place that a tag was taken from is in the later text. */
   private List<Difference.Tag> tags(List<Types.TagRow> rows) {
-    var later = Occurrences.of(comparing.later());
+    var later = Comparing.occurrences(comparing.later());
     return rows.stream()
         .map(row ->
             new Difference.Tag(
@@ -212,7 +214,7 @@ public class MadeBySteps {
   public void whereItAppears() {
     var id = DifferenceId.of(Objects.requireNonNull(difference, "no difference given"));
     appeared =
-        WhoMadeAChange.firstTextWithTheChange(
+        who.firstTexts(
                 versions.in(comparing.act(), Language.ENG).orElseThrow(),
                 comparing.from(),
                 comparing.to(),
@@ -225,13 +227,7 @@ public class MadeBySteps {
   public void noActIsNamed() {
     assertThat(attribution.steps()).isEmpty();
     var included = Inclusions.listed(comparing.act().timeline());
-    assertThat(
-            WhoMadeAChange.noActNamed(
-                List.copyOf(versions.between(included, comparing.from(), comparing.to())),
-                included,
-                comparing.from(),
-                comparing.to()))
-        .isEmpty();
+    assertThat(who.oneOf(included, comparing.from(), comparing.to())).isEmpty();
   }
 
   @Then("it first appears in the text of {day}, which consolidates {acts}")
@@ -245,9 +241,64 @@ public class MadeBySteps {
         .containsExactlyElementsOf(acts.stream().map(citations::cited).toList());
   }
 
+  @When("the reader asks what the sidenote says")
+  public void whatTheSidenoteSays() {
+    var found = Objects.requireNonNull(difference, "no difference given");
+    said = List.of(madeBy(attribution, appeared, found.kind()));
+  }
+
+  /**
+   * Asks what the sidenote says of each difference that the data names no act for. Each of them has
+   * a first text, so only the rule the-acts-before-the-first-text keeps the sidenote from naming
+   * it.
+   */
+  @When("the reader asks what the sidenote says of each of them")
+  public void whatTheSidenoteSaysOfEach() {
+    var unnamed = oneActSteps.unnamedDifferences();
+    var firsts =
+        who.firstTexts(
+            versions.in(comparing.act(), Language.ENG).orElseThrow(),
+            comparing.from(),
+            comparing.to(),
+            unnamed.stream()
+                .map(each -> DifferenceId.of(each.difference()))
+                .collect(Collectors.toSet()),
+            this::differing);
+    said =
+        unnamed.stream()
+            .map(each -> {
+              var first = firsts.get(DifferenceId.of(each.difference()));
+              assertThat(first).as("the first text of %s", each.difference().eId()).isNotNull();
+              return madeBy(each.made().attribution(), first, each.difference().kind());
+            })
+            .toList();
+  }
+
+  private MadeBy madeBy(Attribution attribution, @Nullable Version first, Kind kind) {
+    var included = Inclusions.listed(comparing.act().timeline());
+    return who.madeBy(attribution, List.of(), first, included, who.modificationWithoutAnAct(kind));
+  }
+
+  @Then("the sidenote names the text of {day}")
+  public void namesTheText(LocalDate day) {
+    assertThat(said)
+        .singleElement()
+        .isInstanceOfSatisfying(
+            MadeBy.Appeared.class, made -> assertThat(made.version().date()).isEqualTo(day));
+  }
+
+  @Then("the sidenote names the acts of which one made it, and no first text")
+  public void namesTheCandidates() {
+    assertThat(said)
+        .isNotEmpty()
+        .allSatisfy(made -> assertThat(made).isInstanceOf(MadeBy.ByCandidates.class));
+  }
+
   @Then("the sidenote gives the word {modification} for the change")
   public void saysTheChangeIs(Modification modification) {
-    assertThat(Objects.requireNonNull(difference, "no difference given").modificationWithoutAnAct())
+    assertThat(
+            who.modificationWithoutAnAct(
+                Objects.requireNonNull(difference, "no difference given").kind()))
         .isEqualTo(modification);
   }
 
@@ -264,7 +315,8 @@ public class MadeBySteps {
         .filter(this::isBuilt)
         .filter(before -> isBuilt(version))
         .map(before ->
-            Differ.differences(Comparing.text(before), Comparing.text(version))
+            differ
+                .differences(Comparing.text(before), Comparing.text(version))
                 .differences()
                 .stream()
                 .map(DifferenceId::of)
@@ -287,7 +339,7 @@ public class MadeBySteps {
    */
   @Then("{act} deleted each of these levels, by its tag on the level around it")
   public void deletedByTheLevelAround(ActIdentifier act, List<String> levels) {
-    var differences = Differ.differences(comparing.earlier(), comparing.later()).differences();
+    var differences = differ.differences(comparing.earlier(), comparing.later()).differences();
     var amended =
         history.amended(
             comparing.act(),
@@ -313,22 +365,21 @@ public class MadeBySteps {
             assertThat(eId).startsWith(Objects.requireNonNull(tag.in()) + "/");
           });
       var made =
-          Attribution.of(
+          who.of(
               comparing.act(),
               included,
               comparing.from(),
               comparing.to(),
               found.kind(),
               found.tags().later(),
-              Attribution.amendmentsOf(
+              who.amendmentsOf(
                   amended,
                   found,
                   Comparing.tags(comparing.later()),
                   included,
                   comparing.from(),
                   comparing.to()),
-              Attribution.removalsOf(amended, found),
-              versions);
+              Attribution.removalsOf(amended, found));
       assertThat(made.acts()).as(level).containsExactly(act);
       assertThat(made.candidates()).as(level).isEmpty();
     }
@@ -363,15 +414,15 @@ public class MadeBySteps {
             .orElseThrow(() -> new AssertionError(citations.cited(act) + " is not named"));
     assertThat(step.forPart()).contains(act);
     var applicability =
-        Applicability.of(
+        whenItApplies
+            .of(
                 comparing.act(),
                 Inclusions.listed(comparing.act().timeline()),
                 comparing.from(),
                 comparing.to(),
                 act,
                 amendments,
-                true,
-                dates)
+                true)
             .orElseThrow();
     assertThat(applicability)
         .isInstanceOfSatisfying(
@@ -386,7 +437,7 @@ public class MadeBySteps {
   public void whoMadeEachCell() {
     var found = Objects.requireNonNull(difference, "no difference given");
     attributed =
-        Attributed.of(
+        who.attributed(
             comparing.act(),
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),
@@ -394,13 +445,21 @@ public class MadeBySteps {
             found,
             amendments,
             removals,
-            tableSteps(),
-            versions,
-            dates);
+            tableSteps());
   }
 
   @Then("the line of the occurrence shows these steps")
   public void occurrenceLine(List<Types.StepRow> rows) {
+    assertStepRows(attributed().made().attribution(), rows);
+  }
+
+  @Then("the sidenote has no line for the occurrence")
+  public void noOccurrenceLine() {
+    assertThat(attributed().byCells()).isTrue();
+  }
+
+  @Then("the acts of the difference are in these steps")
+  public void actsOfTheDifference(List<Types.StepRow> rows) {
     assertStepRows(attributed().made().attribution(), rows);
   }
 
@@ -448,7 +507,7 @@ public class MadeBySteps {
 
   @Then("the line of row {int} says {modification}")
   public void rowSays(int row, Modification modification) {
-    assertThat(WhoMadeAChange.modificationWithoutAnAct(line("t0-r" + (row - 1)).kind()))
+    assertThat(who.modificationWithoutAnAct(line("t0-r" + (row - 1)).kind()))
         .isEqualTo(modification);
   }
 
@@ -460,9 +519,7 @@ public class MadeBySteps {
 
   @Then("the line of the cell in row {int}, column {int} says {modification}")
   public void cellSays(int row, int column, Modification modification) {
-    assertThat(
-            WhoMadeAChange.modificationWithoutAnAct(
-                line("t0-r" + (row - 1) + "-c" + (column - 1)).kind()))
+    assertThat(who.modificationWithoutAnAct(line("t0-r" + (row - 1) + "-c" + (column - 1)).kind()))
         .isEqualTo(modification);
   }
 
@@ -515,7 +572,8 @@ public class MadeBySteps {
         continue;
       }
       var byEId =
-          Differ.differences(Comparing.text(previous), Comparing.text(version))
+          differ
+              .differences(Comparing.text(previous), Comparing.text(version))
               .differences()
               .stream()
               .filter(each -> !each.tables().isEmpty())

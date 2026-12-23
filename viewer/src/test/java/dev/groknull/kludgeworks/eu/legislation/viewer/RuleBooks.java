@@ -2,7 +2,9 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueRuleBook;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.ContentRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.application.IngestRuleBook;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 /**
@@ -17,9 +19,24 @@ public final class RuleBooks {
     return Catalogue.CONTEXT.getBean(service);
   }
 
-  /** Returns the bean of type {@code service} from the rule book of the comparison. */
+  /**
+   * Returns the bean of type {@code service} from the rule books of the comparison, the catalogue
+   * and the content.
+   */
   public static <S> S comparison(Class<S> service) {
     return Comparison.CONTEXT.getBean(service);
+  }
+
+  /**
+   * Returns the bean of type {@code service} from the rule books of the content and the catalogue.
+   */
+  public static <S> S content(Class<S> service) {
+    return Content.CONTEXT.getBean(service);
+  }
+
+  /** Returns the bean of type {@code service} from the rule book of the ingest. */
+  public static <S> S ingest(Class<S> service) {
+    return Ingest.CONTEXT.getBean(service);
   }
 
   private static final class Catalogue {
@@ -29,6 +46,17 @@ public final class RuleBooks {
 
   private static final class Comparison {
     static final AnnotationConfigApplicationContext CONTEXT =
-        new AnnotationConfigApplicationContext(ComparisonRuleBook.class);
+        new AnnotationConfigApplicationContext(
+            ComparisonRuleBook.class, CatalogueRuleBook.class, ContentRuleBook.class);
+  }
+
+  private static final class Content {
+    static final AnnotationConfigApplicationContext CONTEXT =
+        new AnnotationConfigApplicationContext(ContentRuleBook.class, CatalogueRuleBook.class);
+  }
+
+  private static final class Ingest {
+    static final AnnotationConfigApplicationContext CONTEXT =
+        new AnnotationConfigApplicationContext(IngestRuleBook.class);
   }
 }

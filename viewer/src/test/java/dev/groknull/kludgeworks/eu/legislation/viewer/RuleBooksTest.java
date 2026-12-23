@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueRuleBook;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonRuleBook;
 import org.junit.jupiter.api.Test;
 
 class RuleBooksTest {
