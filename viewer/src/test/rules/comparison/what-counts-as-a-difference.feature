@@ -177,7 +177,7 @@ Feature: What counts as a difference, and how its edits show
   Rule: preamble-of-one-text · The comparison does not compare a preamble that only one text has
     The Publications Office publishes some consolidated texts without the preamble, though no act
     deleted it. So if only one text has a preamble, the comparison does not compare its citations
-    and recitals.
+    and recitals. A preamble without citations and recitals is no preamble.
 
     Example: A consolidated text without the preamble
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
@@ -190,6 +190,11 @@ Feature: What counts as a difference, and how its edits show
     Example: No recital of a preamble that only the earlier text has is different
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
       Then no recital is different
+
+    # The preamble of the later text has only its two formulas: the parties and "HAVE AGREED".
+    Example: A later text with a preamble that has no citations and no recitals
+      Given the texts of 22004A1204(01) of 31 January 2014 and of 1 January 2026
+      Then the later text has no preamble
 
   Rule: what-a-word-is · A word has a letter or a digit
     Spaces and punctuation alone are not words. A difference counts only its words.

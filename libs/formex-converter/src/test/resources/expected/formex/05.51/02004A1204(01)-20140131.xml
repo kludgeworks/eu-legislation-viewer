@@ -1,0 +1,2017 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<legalText xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           act="22004A1204(01)"
+           kind="consolidated"
+           xsi:schemaLocation="https://kludgeworks.groknull.dev/ns/legal-text/1 https://kludgeworks.groknull.dev/schema/legal-text/1.0/legal-text.xsd"
+           version="2014-01-31"
+           xml:lang="en"
+           formexVersion="05.51"
+           converter="1.0.0">
+   <source celex="02004A1204(01)-20140131">
+      <publication series="L" number="359" date="2004-12-04" page="33"/>
+   </source>
+   <lifecycle produced="2015-11-25" sequence="001.001.0">
+      <eventRef type="amendment"
+                act="22014X0111(04)"
+                date="2014-01-11"
+                label="M1">
+         <publication series="L" number="8" date="2014-01-11" page="10"/>
+         <longTitle>
+            <p>
+               <t v="Letter of notification by the European Union to the Principality of Andorra of technical amendment, by reason of the accession of Bulgaria and Romania on "/>
+               <date date="2007-01-01">
+                  <t v="1 January 2007"/>
+               </date>
+               <t v=" and of Croatia on "/>
+               <date date="2013-07-01">
+                  <t v="1 July 2013"/>
+               </date>
+               <t v=", to Annex I to the Agreement between the European Community and the Principality of Andorra providing for measures equivalent to those laid down in Council Directive 2003/48/EC of "/>
+               <date date="2003-06-03">
+                  <t v="3 June 2003"/>
+               </date>
+               <t v=" on taxation of savings income in the form of interest payments"/>
+            </p>
+         </longTitle>
+      </eventRef>
+   </lifecycle>
+   <preface>
+      <longTitle>
+         <p>
+            <docType>
+               <emphasis kind="uc">
+                  <t v="Agreement"/>
+               </emphasis>
+            </docType>
+            <docNumber/>
+         </p>
+         <p>
+            <t v="between the European Community and the Principality of Andorra providing for measures equivalent to those laid down in Council Directive 2003/48/EC on taxation of savings income in the form of interest payments"/>
+         </p>
+      </longTitle>
+   </preface>
+   <preamble eId="pbl_1">
+      <formula name="actingEntity">
+         <p>
+            <t v="THE EUROPEAN COMMUNITY,"/>
+         </p>
+         <p>
+            <t v="and"/>
+         </p>
+         <p>
+            <t v="THE PRINCIPALITY OF ANDORRA,"/>
+         </p>
+         <p>
+            <t v="hereinafter referred to as "/>
+            <quote startQuote="‘" endQuote="’">
+               <t v="Contracting Party"/>
+            </quote>
+            <t v=" or "/>
+            <quote startQuote="‘" endQuote="’">
+               <t v="Contracting Parties"/>
+            </quote>
+            <t v=" as the context may require,"/>
+         </p>
+      </formula>
+      <citations>
+         <occurrence eId="pbl_1/cit_1" kind="citation">
+            <p>
+               <t v="With a view to introducing measures equivalent to those laid down in Council Directive 2003/48/EC of "/>
+               <date date="2003-06-03">
+                  <t v="3 June 2003"/>
+               </date>
+               <t v=" on taxation of savings income in the form of interest payments, hereinafter referred to as "/>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="the Directive"/>
+               </quote>
+               <t v=", within a framework of cooperation which takes account of the legitimate interests of both Contracting Parties and in a context where other third countries in a situation similar to that of the Principality of Andorra will also be applying measures equivalent to the Directive,"/>
+            </p>
+         </occurrence>
+      </citations>
+      <formula name="enactingFormula">
+         <p>
+            <t v="HAVE AGREED AS FOLLOWS:"/>
+         </p>
+      </formula>
+   </preamble>
+   <body>
+      <occurrence eId="art_1" kind="article" rank="1">
+         <num>
+            <t v="Article 1"/>
+         </num>
+         <heading>
+            <t v="Aim"/>
+         </heading>
+         <occurrence eId="art_1/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <occurrence eId="art_1/par_1/sub_1" kind="subparagraph">
+               <p>
+                  <t v="Within a framework of cooperation between the European Community and the Principality of Andorra savings income in the form of interest payments made in the Principality of Andorra to beneficial owners who are individuals identified as residents of a Member State of the European Community in accordance with the procedures laid down in Article 3 shall be subject to a withholding tax to be levied by paying agents established on the territory of the Principality of Andorra under the conditions laid down in Article 7."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_1/par_1/sub_2" kind="subparagraph">
+               <p>
+                  <t v="This withholding tax shall be levied unless the voluntary disclosure measures are applied in accordance with the rules set out in Article 9. The income corresponding to the amount of withholding tax levied in accordance with Articles 7 and 9 shall be shared between the Member States of the European Community and the Principality of Andorra according to the rules set out in Article 8."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_1/par_1/sub_3" kind="subparagraph">
+               <p>
+                  <t v="To ensure that this Agreement is equivalent to the Directive, these measures shall be supplemented by rules on the exchange of information on request set out in Article 12 and by the consultation and review procedures described in Article 13."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_1/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="The Contracting Parties shall take the necessary measures to implement this Agreement. The Principality of Andorra shall in particular take the necessary measures to ensure the tasks required to implement this Agreement are carried out, irrespective of the place of establishment of the debtor of the debt claim which produces the interest, by the paying agents established on its territory, and shall expressly provide for provisions on procedures and penalties."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_2" kind="article" rank="1">
+         <num>
+            <t v="Article 2"/>
+         </num>
+         <heading>
+            <t v="Definition of beneficial owner"/>
+         </heading>
+         <occurrence eId="art_2/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="For the purposes of this Agreement, "/>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="beneficial owner"/>
+               </quote>
+               <t v=" means any individual who receives an interest payment or any individual for whom an interest payment is secured, unless he provides proof that this payment has not been made or secured on his own account, where:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="art_2/par_1/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="he acts as a paying agent within the meaning of Article 4; or"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_2/par_1/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="he acts on behalf of a legal person, an entity whose profits are taxed under the general arrangements for business taxation, an undertaking for collective investment in transferable securities established in a Member State of the European Community or in the Principality of Andorra; or"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_2/par_1/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="he acts on behalf of another individual who is the beneficial owner and informs the paying agent of the identity of this beneficial owner in accordance with Article 3(1)."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="art_2/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="Where a paying agent possesses information suggesting the individual receiving an interest payment or for whom an interest payment is secured may not be the beneficial owner, it must take reasonable measures to establish the identity of the beneficial owner in accordance with Article 3(1). If the paying agent is not able to identify the beneficial owner, it shall treat the individual in question as the beneficial owner."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_3" kind="article" rank="1">
+         <num>
+            <t v="Article 3"/>
+         </num>
+         <heading>
+            <t v="Identity and residence of beneficial owners"/>
+         </heading>
+         <occurrence eId="art_3/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="The paying agent shall establish the identity of the beneficial owner in the form of his name, forename and address according to the anti-money-laundering provisions applying in the Principality of Andorra."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_3/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="The paying agent shall establish the residence of the beneficial owner on the basis of rules which may vary according to the time at which the relations between the paying agent and the beneficial owner of the interest are entered into. Subject to the conditions set out below residence shall be considered to be in the country where the beneficial owner has his permanent address:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="art_3/par_2/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="for contractual relations entered into before "/>
+                     <date date="2004-01-01">
+                        <t v="1 January 2004"/>
+                     </date>
+                     <t v=", the paying agent shall establish the residence of the beneficial owner according to the anti-money-laundering provisions applying in the Principality of Andorra;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_3/par_2/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="for contractual relations entered into, or transactions carried out in the absence of contractual relations, on or after "/>
+                     <date date="2004-01-01">
+                        <t v="1 January 2004"/>
+                     </date>
+                     <t v=", the paying agent shall establish the residence of the beneficial owner on the basis of the address mentioned in the official identity document or, if necessary, on the basis of any documentary proof presented by the beneficial owner and according to the following procedure: for individuals presenting an official identity document issued by a Member State of the European Community who declare that they are resident in a State which is not a Member of the European Community, residence shall be established by means of a residence certificate or a document authorising residence issued by the competent authority of that third country in which the individual declares he is resident. If such a certificate of residence or document authorising residence cannot be provided, residence shall be considered to be in the Member State of the European Community which issued the official identity document."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_4" kind="article" rank="1">
+         <num>
+            <t v="Article 4"/>
+         </num>
+         <heading>
+            <t v="Definition of paying agent"/>
+         </heading>
+         <p>
+            <t v="For the purposes of this Agreement, "/>
+            <quote startQuote="‘" endQuote="’">
+               <t v="paying agent"/>
+            </quote>
+            <t v=" means any economic operator established in the Principality of Andorra who pays interest to, or secures the payment of interest for the immediate benefit of, the beneficial owner, whether the operator is the debtor of the debt claim which produces the interest or the operator charged by the debtor or the beneficial owner with paying interest or securing payment of the interest."/>
+         </p>
+      </occurrence>
+      <occurrence eId="art_5" kind="article" rank="1">
+         <num>
+            <t v="Article 5"/>
+         </num>
+         <heading>
+            <t v="Definition of competent authority"/>
+         </heading>
+         <occurrence eId="art_5/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="For the purposes of this Agreement the "/>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="competent authorities"/>
+               </quote>
+               <t v=" of the Contracting Parties means those listed in Annex I."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_5/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="For third countries, the competent authority is that defined for the purposes of bilateral or multilateral tax conventions or, failing that, such other authority as is competent to issue certificates of residence for tax purposes."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_6" kind="article" rank="1">
+         <num>
+            <t v="Article 6"/>
+         </num>
+         <heading>
+            <t v="Definition of interest payment"/>
+         </heading>
+         <occurrence eId="art_6/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <occurrence eId="art_6/par_1/sub_1" kind="subparagraph">
+               <p>
+                  <t v="For the purposes of this Agreement, "/>
+                  <quote startQuote="‘" endQuote="’">
+                     <t v="interest payment"/>
+                  </quote>
+                  <t v=" means:"/>
+               </p>
+               <list kind="alpha">
+                  <occurrence eId="art_6/par_1/sub_1/pnt_a" kind="point" numbered="true">
+                     <num>
+                        <t v="(a)"/>
+                     </num>
+                     <p>
+                        <t v="interest paid or credited to an account relating to debt claims of any kind, whether or not secured by mortgage and whether or not carrying a right to participate in the debtor's profits, and in particular, income from government securities and income from bonds or debentures, including premiums and prizes attaching to such securities, bonds or debentures; penalty charges for late payment shall not be regarded as interest payments;"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_6/par_1/sub_1/pnt_b" kind="point" numbered="true">
+                     <num>
+                        <t v="(b)"/>
+                     </num>
+                     <p>
+                        <t v="interest accrued or capitalised on the sale, refund or redemption of the debt claims referred to in (a);"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_6/par_1/sub_1/pnt_c" kind="point" numbered="true">
+                     <num>
+                        <t v="(c)"/>
+                     </num>
+                     <p>
+                        <t v="income deriving from interest payments, either directly or through an entity referred to in Article 4(2) of the Directive distributed by:"/>
+                     </p>
+                     <list kind="roman">
+                        <occurrence eId="art_6/par_1/sub_1/pnt_c/pnt_i" kind="point" numbered="true">
+                           <num>
+                              <t v="(i)"/>
+                           </num>
+                           <p>
+                              <t v="undertakings for collective investment established in a Member State of the European Community or in the Principality of Andorra;"/>
+                           </p>
+                        </occurrence>
+                        <occurrence eId="art_6/par_1/sub_1/pnt_c/pnt_ii" kind="point" numbered="true">
+                           <num>
+                              <t v="(ii)"/>
+                           </num>
+                           <p>
+                              <t v="entities which qualify for the option under Article 4(3) of the Directive;"/>
+                           </p>
+                        </occurrence>
+                        <occurrence eId="art_6/par_1/sub_1/pnt_c/pnt_iii" kind="point" numbered="true">
+                           <num>
+                              <t v="(iii)"/>
+                           </num>
+                           <p>
+                              <t v="undertakings for collective investment established outside the territory referred to in Article 17;"/>
+                           </p>
+                        </occurrence>
+                     </list>
+                  </occurrence>
+                  <occurrence eId="art_6/par_1/sub_1/pnt_d" kind="point" numbered="true">
+                     <num>
+                        <t v="(d)"/>
+                     </num>
+                     <p>
+                        <t v="income realised on the sale, refund or redemption of shares or units in the following undertakings and entities, if they invest directly or indirectly via other undertakings for collective investment or entities referred to below, more than 40 % of their assets in debt claims as referred to in (a):"/>
+                     </p>
+                     <list kind="roman">
+                        <occurrence eId="art_6/par_1/sub_1/pnt_d/pnt_i" kind="point" numbered="true">
+                           <num>
+                              <t v="(i)"/>
+                           </num>
+                           <p>
+                              <t v="undertakings for collective investment established in a Member State of the European Community or in the Principality of Andorra;"/>
+                           </p>
+                        </occurrence>
+                        <occurrence eId="art_6/par_1/sub_1/pnt_d/pnt_ii" kind="point" numbered="true">
+                           <num>
+                              <t v="(ii)"/>
+                           </num>
+                           <p>
+                              <t v="entities which qualify for the option under Article 4(3) of the Directive;"/>
+                           </p>
+                        </occurrence>
+                        <occurrence eId="art_6/par_1/sub_1/pnt_d/pnt_iii" kind="point" numbered="true">
+                           <num>
+                              <t v="(iii)"/>
+                           </num>
+                           <p>
+                              <t v="undertakings for collective investment established outside the territory referred to in Article 17."/>
+                           </p>
+                        </occurrence>
+                     </list>
+                  </occurrence>
+               </list>
+            </occurrence>
+            <occurrence eId="art_6/par_1/sub_2" kind="subparagraph">
+               <p>
+                  <t v="However, the Principality of Andorra shall have the option of including income mentioned under (d) in the definition of interest payment only to the extent that such income corresponds to gains directly or indirectly deriving from interest payments within the meaning of (a) and (b)."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_6/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="As regards paragraph 1(c) and (d), when a paying agent possesses no information concerning the proportion of the income which derives from interest payments, the total amount of the income shall be considered to be an interest payment."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_6/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="As regards paragraph 1(d), when a paying agent possesses no information concerning the percentage of the assets invested in debt claims or in shares or units defined in that paragraph, that percentage shall be considered to be more than 40 %. Where it cannot determine the amount of income realised by the beneficial owner, the income shall be deemed to correspond to the proceeds of the sale, refund or redemption of the shares or units."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_6/par_4" kind="paragraph">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="As regards paragraph 1(b) and (d), the Principality of Andorra shall have the option of requiring paying agents in its territory to annualise the interest over a period of time which may not exceed one year, and treating such annualised interest as an interest payment even if no sale, redemption or refund occurs during this period."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_6/par_5" kind="paragraph">
+            <num>
+               <t v="5."/>
+            </num>
+            <p>
+               <t v="Income derived from undertakings or entities that have invested up to 15 % of their assets in debt-claims within the meaning of paragraph 1(a) are not considered as a payment of interest within the meaning of paragraph 1(c) and (d)."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_6/par_6" kind="paragraph">
+            <num>
+               <t v="6."/>
+            </num>
+            <p>
+               <t v="From "/>
+               <date date="2011-01-01">
+                  <t v="1 January 2011"/>
+               </date>
+               <t v=", the percentage referred to in paragraph 1(d) and paragraph 3 shall be 25 %."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_6/par_7" kind="paragraph">
+            <num>
+               <t v="7."/>
+            </num>
+            <p>
+               <t v="The percentages referred to in paragraph 1(d) and paragraph 5 shall be determined by reference to the investment policy laid down in the fund rules or instruments of incorporation of the undertakings or entities concerned and failing that, by reference to the actual composition of the assets of the undertakings or entities concerned."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_7" kind="article" rank="1">
+         <num>
+            <t v="Article 7"/>
+         </num>
+         <heading>
+            <t v="Withholding tax"/>
+         </heading>
+         <occurrence eId="art_7/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="Where the beneficial owner of the interest is resident in a Member State of the European Community, the Principality of Andorra shall levy a withholding tax at a rate of 15 % in the first three years of application of this Agreement, 20 % in the subsequent three years and 35 % thereafter."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_7/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="The paying agent shall levy withholding tax as follows:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="art_7/par_2/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="in the case of an interest payment within the meaning of Article 6(1)(a): on the amount of interest paid or credited;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_7/par_2/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="in the case of an interest payment within the meaning of Article 6(1)(b) or (d): on the amount of interest or income referred to in those paragraphs or by means of a levy of equivalent effect to be borne by the recipient on the full amount of the proceeds of the sale, redemption or refund;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_7/par_2/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="in the case of an interest payment within the meaning of Article 6(1)(c): on the amount of income referred to in that paragraph;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_7/par_2/pnt_d" kind="point" numbered="true">
+                  <num>
+                     <t v="(d)"/>
+                  </num>
+                  <p>
+                     <t v="where the Principality of Andorra exercises the option under Article 6(4): on the amount of annualised interest."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="art_7/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="For the purposes of points (a) and (b) of paragraph 2, withholding tax shall be levied pro rata to the period of holding of the debt claim by the beneficial owner. When the paying agent is unable to determine the period of holding on the basis of information in its possession, it shall treat the beneficial owner as having held the debt claim throughout its period of existence unless he provides evidence of the date of acquisition."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_7/par_4" kind="paragraph">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="Tax imposed on and tax withheld on an interest payment other than the withholding tax provided for under this Agreement shall be deducted from the withholding tax calculated in accordance with paragraphs 1 to 3 on the same interest payment."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_7/par_5" kind="paragraph">
+            <num>
+               <t v="5."/>
+            </num>
+            <occurrence eId="art_7/par_5/sub_1" kind="subparagraph">
+               <p>
+                  <t v="Subject to the provisions of Article 10, the levying of withholding tax by a paying agent established in the Principality of Andorra shall not preclude the Member State of the European Community of residence for tax purposes of the beneficial owner from taxing the income in accordance with its national law."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_7/par_5/sub_2" kind="subparagraph">
+               <p>
+                  <t v="Where a taxpayer declares income from interest paid by a paying agent established in the Principality of Andorra to the tax authorities of the Member State of the European Community where he resides, this income shall be taxed at the same rate as that applying to interest earned in this Member State."/>
+               </p>
+            </occurrence>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_8" kind="article" rank="1">
+         <num>
+            <t v="Article 8"/>
+         </num>
+         <heading>
+            <t v="Revenue sharing"/>
+         </heading>
+         <occurrence eId="art_8/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="The Principality of Andorra shall retain 25 % of its revenue from the withholding tax referred to in Article 7 and transfer 75 % to the Member State of the European Community of residence of the beneficial owner."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_8/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <occurrence eId="art_8/par_2/sub_1" kind="subparagraph">
+               <p>
+                  <t v="Such transfers shall take place in one single operation for each Member State for each calendar year at the latest within a period of six months following the end of the calendar year in which the tax was levied."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_8/par_2/sub_2" kind="subparagraph">
+               <p>
+                  <t v="The Principality of Andorra shall take the necessary measures to ensure the proper functioning of the revenue-sharing system."/>
+               </p>
+            </occurrence>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_9" kind="article" rank="1">
+         <num>
+            <t v="Article 9"/>
+         </num>
+         <heading>
+            <t v="Voluntary disclosure"/>
+         </heading>
+         <occurrence eId="art_9/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="The Principality of Andorra shall provide for a procedure allowing beneficial owners not to bear the withholding tax referred to Article 7 where the beneficial owner provides his paying agent with a certificate drawn up in his name by the competent authority of his Member State of residence in accordance with paragraph 2 of this Article."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_9/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <occurrence eId="art_9/par_2/sub_1" kind="subparagraph">
+               <p>
+                  <t v="At the request of the beneficial owner, the competent authority of his Member State of residence shall issue a certificate containing the following information:"/>
+               </p>
+               <list kind="alpha">
+                  <occurrence eId="art_9/par_2/sub_1/pnt_a" kind="point" numbered="true">
+                     <num>
+                        <t v="(a)"/>
+                     </num>
+                     <p>
+                        <t v="the name, forename, address and tax identification number or, failing such, the date and place of birth of the beneficial owner;"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_9/par_2/sub_1/pnt_b" kind="point" numbered="true">
+                     <num>
+                        <t v="(b)"/>
+                     </num>
+                     <p>
+                        <t v="the name and address of the paying agent;"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_9/par_2/sub_1/pnt_c" kind="point" numbered="true">
+                     <num>
+                        <t v="(c)"/>
+                     </num>
+                     <p>
+                        <t v="the account number of the beneficial owner or, where there is none, the identification of the security."/>
+                     </p>
+                  </occurrence>
+               </list>
+            </occurrence>
+            <occurrence eId="art_9/par_2/sub_2" kind="subparagraph">
+               <p>
+                  <t v="This certificate shall be valid for a period not exceeding three years. It shall be issued to any beneficial owner who requests it within two months of the date of submission of the request."/>
+               </p>
+            </occurrence>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_10" kind="article" rank="1">
+         <num>
+            <t v="Article 10"/>
+         </num>
+         <heading>
+            <t v="Elimination of double taxation"/>
+         </heading>
+         <occurrence eId="art_10/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="The Member State of the European Community of residence for tax purposes of the beneficial owner shall ensure the elimination of any double taxation which might result from the imposition of the withholding tax referred to in Article 7, in accordance with paragraphs 2 and 3 of this Article."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_10/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="If interest received by a beneficial owner has been subject to the withholding tax referred to in Article 7 in the Principality of Andorra, the Member State of the European Community of residence for tax purposes of the beneficial owner shall grant him, in accordance with its national law, a tax credit equal to the amount of tax withheld. Where this amount exceeds the amount of tax due in accordance with its national law on the total amount of interest subject to withholding tax, the Member State of residence for tax purposes shall repay the excess amount of tax withheld to the beneficial owner."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_10/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="If, in addition to the withholding tax referred to in Article 7, interest received by a beneficial owner has been subject to any other type of withholding tax and the Member State of the European Community of residence for tax purposes grants a tax credit for such withholding tax in accordance with its national law or double taxation conventions, such other withholding tax shall be credited before the procedure in paragraph 2 is applied."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_10/par_4" kind="paragraph">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="The Member State of the European Community of residence for tax purposes of the beneficial owner may replace the tax credit mechanism referred to in paragraphs 2 and 3 by a refund of the withholding tax referred to in Article 7."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_11" kind="article" rank="1">
+         <num>
+            <t v="Article 11"/>
+         </num>
+         <heading>
+            <t v="Negotiable debt securities"/>
+         </heading>
+         <occurrence eId="art_11/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="From the date of application of this Agreement and as long as the Principality of Andorra imposes the withholding tax referred to in Article 7, and at least one Member State of the European Community applies a similar withholding tax, but until "/>
+               <date date="2010-12-31">
+                  <t v="31 December 2010"/>
+               </date>
+               <t v=" at the latest, domestic and international bonds and other negotiable debt securities which were first issued before "/>
+               <date date="2001-03-01">
+                  <t v="1 March 2001"/>
+               </date>
+               <t v=" or for which the original issuing prospectuses were approved before that date by the competent authorities within the meaning of Council Directive 80/390/EEC, or by the responsible authorities in the Principality of Andorra, or by the responsible authorities in third countries shall not be considered to be debt claims within the meaning of Article 6(1)(a), provided that no further issues of such negotiable debt securities are made after "/>
+               <date date="2002-03-01">
+                  <t v="1 March 2002"/>
+               </date>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_11/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <occurrence eId="art_11/par_2/sub_1" kind="subparagraph">
+               <p>
+                  <t v="However, as long as at least one of the Member States of the European Community also applies similar measures, the provisions of this Article shall continue to apply beyond "/>
+                  <date date="2010-12-31">
+                     <t v="31 December 2010"/>
+                  </date>
+                  <t v=" in respect of negotiable debt securities:"/>
+               </p>
+               <list kind="dash">
+                  <occurrence eId="art_11/par_2/sub_1/idt_1" kind="indent">
+                     <p>
+                        <t v="which contain gross-up and early redemption clauses, and"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_11/par_2/sub_1/idt_2" kind="indent">
+                     <p>
+                        <t v="where the paying agent defined in Article 4 is established in the Principality of Andorra, and"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_11/par_2/sub_1/idt_3" kind="indent">
+                     <p>
+                        <t v="where the paying agent pays interest to, or secures the payment of interest for the immediate benefit of, a beneficial owner resident in a Member State of the European Community."/>
+                     </p>
+                  </occurrence>
+               </list>
+            </occurrence>
+            <occurrence eId="art_11/par_2/sub_2" kind="subparagraph">
+               <p>
+                  <t v="If and where all Member States of the European Community cease to apply similar provisions, the provisions of this Article shall continue to apply solely in respect of negotiable debt securities:"/>
+               </p>
+               <list kind="dash">
+                  <occurrence eId="art_11/par_2/sub_2/idt_1" kind="indent">
+                     <p>
+                        <t v="which contain gross-up and early redemption clauses, and"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_11/par_2/sub_2/idt_2" kind="indent">
+                     <p>
+                        <t v="where the paying agent of the issuer is established in the Principality of Andorra, and"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_11/par_2/sub_2/idt_3" kind="indent">
+                     <p>
+                        <t v="where that paying agent pays interest to, or secures the payment of interest for the immediate benefit of, a beneficial owner resident in a Member State of the European Community."/>
+                     </p>
+                  </occurrence>
+               </list>
+            </occurrence>
+            <occurrence eId="art_11/par_2/sub_3" kind="subparagraph">
+               <p>
+                  <t v="If a further issue is made on or after "/>
+                  <date date="2002-03-01">
+                     <t v="1 March 2002"/>
+                  </date>
+                  <t v=" of an abovementioned negotiable debt security issued by a government or a related entity acting as a public authority or whose role is recognised by an international Treaty, the entire issue of such security, consisting of the original issue and any further issue, shall be considered a debt claim within the meaning of Article 6(1)(a)."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_11/par_2/sub_4" kind="subparagraph">
+               <p>
+                  <t v="If a further issue is made on or after "/>
+                  <date date="2002-03-01">
+                     <t v="1 March 2002"/>
+                  </date>
+                  <t v=" of an abovementioned negotiable debt security issued by any other issuer not covered by the preceding subparagraph, such further issue shall be considered a debt claim within the meaning of Article 6(1)(a)."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_11/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="This Article shall not prevent Member States of the European Community and the Principality of Andorra from taxing the income from the negotiable debt securities referred to in paragraph 1 in accordance with their national laws."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_12" kind="article" rank="1">
+         <num>
+            <t v="Article 12"/>
+         </num>
+         <heading>
+            <t v="Exchange of information on request"/>
+         </heading>
+         <occurrence eId="art_12/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <occurrence eId="art_12/par_1/sub_1" kind="subparagraph">
+               <p>
+                  <t v="The competent authorities of the Principality of Andorra and the Member States of the European Community shall exchange information concerning the income covered by this Agreement on conduct constituting a crime of tax fraud under the laws of the requested State or the like. The like includes only an offence with the same level of wrongfulness as conduct constituting a crime of tax fraud under the laws of the requested State."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_12/par_1/sub_2" kind="subparagraph">
+               <p>
+                  <t v="Until it introduces the concept of the crime of tax fraud in its internal law, the Principality of Andorra shall undertake, where it is the requested State, to treat as tax fraud for the purposes of the first subparagraph, conduct which, as a result of deception, damages the financial interests of the tax authorities of the requesting State and constitutes under the laws of the Principality of Andorra the crime of fraud."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_12/par_1/sub_3" kind="subparagraph">
+               <p>
+                  <t v="In response to a duly justified request, the requested State shall provide information concerning matters mentioned above in this Article which are subject to, or likely to be subject to, an investigation by the requesting State on a non-criminal or criminal basis."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_12/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="In order to determine whether information may be provided in response to a request, the requested State shall apply the statute of limitations under the law of the requesting State instead of the statute of limitations applicable under the law of the requested State."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_12/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="The requested State shall provide information where the requesting State has reasonable grounds for suspecting that such conduct constitutes the crime of tax fraud or the like. Where the Principality of Andorra is the requested State, the acceptability of the request must be determined within a time limit of two months, by the judicial authorities of the Principality of Andorra in relation to the conditions laid down in this Article."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_12/par_4" kind="paragraph">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="The requesting State's grounds for suspecting that an offence may have been committed may be based on:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="art_12/par_4/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="documents, whether authenticated or not, including books of accounts or accounting documents or documents relating to bank accounts;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_12/par_4/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="statements by the taxpayer;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_12/par_4/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="information obtained from an informant or third person that has been independently corroborated or otherwise appears credible; or"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_12/par_4/pnt_d" kind="point" numbered="true">
+                  <num>
+                     <t v="(d)"/>
+                  </num>
+                  <p>
+                     <t v="circumstantial indirect evidence."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="art_12/par_5" kind="paragraph">
+            <num>
+               <t v="5."/>
+            </num>
+            <occurrence eId="art_12/par_5/sub_1" kind="subparagraph">
+               <p>
+                  <t v="Any information exchanged in this way shall be treated as confidential and may be disclosed only to persons or the competent authorities of the Contracting Party with competence for taxation of the interest payments referred to in Article 1, either as regards withholding tax, and the revenue deriving therefrom referred to in Articles 7 and 8, or as regards the voluntary disclosure arrangements referred to in Article 9. Those persons or authorities may disclose the information received in public court proceedings or in judicial decisions concerning such taxation."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_12/par_5/sub_2" kind="subparagraph">
+               <p>
+                  <t v="Information may be communicated to another person or authority only with the written and prior agreement of the competent authority of the party providing the information."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_12/par_6" kind="paragraph">
+            <num>
+               <t v="6."/>
+            </num>
+            <p>
+               <t v="The Principality of Andorra will agree to enter into bilateral negotiations with any Member State wishing to do so, in order to define the individual categories of cases falling under "/>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="the like"/>
+               </quote>
+               <t v=" in accordance with the procedure applied by that State."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_13" kind="article" rank="1">
+         <num>
+            <t v="Article 13"/>
+         </num>
+         <heading>
+            <t v="Consultation and review"/>
+         </heading>
+         <occurrence eId="art_13/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <occurrence eId="art_13/par_1/sub_1" kind="subparagraph">
+               <p>
+                  <t v="The Contracting Parties shall consult each other at least every three years or at the request of either Contracting Party with a view to examining, and — if they consider it necessary — improving the technical functioning of this Agreement and assessing international developments. Consultations shall be held within one month of the request or as soon as possible in urgent cases."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_13/par_1/sub_2" kind="subparagraph">
+               <p>
+                  <t v="On the basis of such an assessment, the Contracting Parties may consult each other in order to examine whether changes to the Agreement are necessary in the light of international developments."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_13/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="Once they have acquired sufficient experience of the full implementation of Article 7(1) of the Agreement, the Contracting Parties shall consult each other in order to examine whether changes to this Agreement are necessary in the light of international developments."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_13/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="For the purposes of the consultations referred to in paragraphs 1 and 2, the Contracting Parties shall inform each other of any developments which could affect the proper functioning of this Agreement. This shall also include any relevant agreement between one of the Contracting Parties and a third country."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_13/par_4" kind="paragraph">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="In the event of disagreement between the competent authorities of the Principality of Andorra and one or more of the other competent authorities of the Member States of the European Community in accordance with Article 5 of this Agreement on the interpretation or application of the Agreement, they shall endeavour to resolve their differences amicably. They shall immediately notify the Commission of the European Communities and the competent authorities of the other Member States of the European Community of the results of their consultations. The Commission of the European Communities may take part in the consultations at the request of any of the competent authority on issues of interpretation."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_14" kind="article" rank="1">
+         <num>
+            <t v="Article 14"/>
+         </num>
+         <heading>
+            <t v="Application"/>
+         </heading>
+         <occurrence eId="art_14/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="Application of this Agreement is conditional on the adoption and implementation by the dependent or associated territories of Member States mentioned in the report from the Council (Economic and Financial Affairs) to the European Council of Santa Maria de Feira of "/>
+               <date date="2000-06-19">
+                  <t v="19"/>
+               </date>
+               <t v=" and "/>
+               <date date="2000-06-20">
+                  <t v="20 June 2000"/>
+               </date>
+               <t v=", and by the United States of America, Monaco, Liechtenstein, Switzerland and San Marino of measures which are respectively identical or equivalent to those laid down in the Directive or in this Agreement and providing for the same dates of implementation."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_14/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="The Contracting Parties shall decide by mutual consent, at least six months before the date referred to in paragraph 6, whether the condition set out in paragraph 1 is satisfied as regards the dates of entry into force of the relevant measures in third countries and the dependent or associated territories concerned. If the Contracting Parties do not decide that this condition is met, they shall fix by mutual consent a new date for the purposes of paragraph 6."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_14/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="Notwithstanding its institutional arrangements, the Principality of Andorra shall implement this Agreement from the date referred to in paragraph 6 and shall notify it to the European Community."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_14/par_4" kind="paragraph">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="Implementation of this Agreement or parts thereof may be suspended by either Contracting Party with immediate effect by means of notification addressed to the other party where the Directive or a part thereof ceases to be applicable either temporarily or permanently in accordance with European Community law, or where one of the Member States of the European Community suspends the application of its implementing legislation."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_14/par_5" kind="paragraph">
+            <num>
+               <t v="5."/>
+            </num>
+            <p>
+               <t v="Each Contracting Party may also suspend implementation of this Agreement by notifying the other if one of the five third countries referred to above (United States of America, Monaco, Liechtenstein, Switzerland or San Marino) or one of the dependent or associated territories of the Member States of the European Community referred to in paragraph 1 subsequently cease applying measures identical or equivalent to those of the directive. Suspension of implementation shall not come into effect until two months after notification. The Agreement shall begin applying again once measures have been reincorporated."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_14/par_6" kind="paragraph">
+            <num>
+               <t v="6."/>
+            </num>
+            <p>
+               <t v="The Contracting Parties shall adopt the laws, regulations and administrative provisions necessary to comply with this Agreement by "/>
+               <date date="2005-07-01">
+                  <t v="1 July 2005"/>
+               </date>
+               <t v=" at the latest."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_15" kind="article" rank="1">
+         <num>
+            <t v="Article 15"/>
+         </num>
+         <heading>
+            <t v="Signing, entry into force and termination"/>
+         </heading>
+         <occurrence eId="art_15/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="This Agreement shall be ratified or approved by the Contracting Parties in accordance with their internal procedures. The Contracting Parties shall notify each other when these procedures have been completed. This Agreement shall enter into force on the first day of the second month following the last notification."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_15/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="Either Contracting Party may terminate this Agreement by giving notice addressed to the other. In such a case, the Agreement shall cease to have effect twelve months after the serving of said notice."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_16" kind="article" rank="1">
+         <num>
+            <t v="Article 16"/>
+         </num>
+         <heading>
+            <t v="Claims and final account"/>
+         </heading>
+         <occurrence eId="art_16/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="Termination or the total or partial suspension of this Agreement shall not affect claims by individuals."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_16/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="In such a case, the Principality of Andorra shall draw up a final account before this Agreement ceases to apply and make a final payment to the Member States of the European Community."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_17" kind="article" rank="1">
+         <num>
+            <t v="Article 17"/>
+         </num>
+         <heading>
+            <t v="Territorial scope"/>
+         </heading>
+         <p>
+            <t v="This Agreement shall apply, on the one hand, to the territories where the Treaty establishing the European Community applies, and under the conditions provided in the said Treaty, and on the other hand, to the territory of the Principality of Andorra."/>
+         </p>
+      </occurrence>
+      <occurrence eId="art_18" kind="article" rank="1">
+         <num>
+            <t v="Article 18"/>
+         </num>
+         <heading>
+            <t v="Annexes"/>
+         </heading>
+         <occurrence eId="art_18/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="The two Annexes shall form an integral part of this Agreement."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_18/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <occurrence eId="art_18/par_2/sub_1" kind="subparagraph">
+               <p>
+                  <t v="The list of competent authorities featured in Annex I may be modified by a simple notification to the other Contracting Party by the Principality of Andorra in so far as it concerns the authority identified in point (a) of the said Annex, and by the European Community insofar as it concerns the other authorities."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_18/par_2/sub_2" kind="subparagraph">
+               <p>
+                  <t v="The list of related entities featured in Annex II may be amended by common accord."/>
+               </p>
+            </occurrence>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_19" kind="article" rank="1">
+         <num>
+            <t v="Article 19"/>
+         </num>
+         <heading>
+            <t v="Languages"/>
+         </heading>
+         <occurrence eId="art_19/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="This Agreement is drafted in duplicate in the following languages: Catalan, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Polish, Portuguese, Slovak, Slovenian, Spanish and Swedish; the texts in each language being equally authentic."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_19/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <occurrence eId="art_19/par_2/sub_1" kind="subparagraph">
+               <p>
+                  <t v="The Maltese language version shall be authenticated by the Contracting Parties on the basis of an Exchange of Letters. They shall also be authentic, in the same way as for the languages referred to in paragraph 1."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_19/par_2/sub_2" kind="subparagraph">
+               <p>
+                  <t v="IN WITNESS WHEREOF, the undersigned plenipotentiaries, have signed the present Agreement."/>
+               </p>
+            </occurrence>
+         </occurrence>
+      </occurrence>
+   </body>
+   <conclusions>
+      <signature>
+         <placeAndDate>
+            <t v="Hecho en Bruselas, el quince de noviembre del dos mil cuatro."/>
+            <eol/>
+            <t v="V Bruselu dne patnáctého listopadu dva tisíce čtyři."/>
+            <eol/>
+            <t v="Udfærdiget i Bruxelles den femtende november to tusind og fire."/>
+            <eol/>
+            <t v="Geschehen zu Brüssel am fünfzehnten November zweitausendundvier."/>
+            <eol/>
+            <t v="Kahe tuhande neljanda aasta novembrikuu viieteistkümnendal päeval Brüsselis."/>
+            <eol/>
+            <t v="Έγινε στις Βρυξέλλες, στις δέκα πέντε Νοεμβρίου δύο χιλιάδες τέσσερα."/>
+            <eol/>
+            <t v="Done at Brussels on the fifteenth day of November in the year two thousand and four."/>
+            <eol/>
+            <t v="Fait à Bruxelles, le quinze novembre deux mille quatre."/>
+            <eol/>
+            <t v="Fatto a Bruxelles, addì quindici novembre duemilaquattro."/>
+            <eol/>
+            <t v="Briselē, divi tūkstoši ceturtā gada piecpadsmitajā novembrī."/>
+            <eol/>
+            <t v="Pasirašyta du tūkstančiai ketvirtų metų lapkričio penkioliktą dieną Briuselyje."/>
+            <eol/>
+            <t v="Kelt Brüsszelben, a kétezer-negyedik év november havának tizenötödik napján."/>
+            <eol/>
+            <t v="Magħmul fi Brussel fil-ħmistax il-jum ta' Novembru tas-sena elfejn u erbgħa."/>
+            <eol/>
+            <t v="Gedaan te Brussel, de vijftiende november tweeduizendvier."/>
+            <eol/>
+            <t v="Sporządzono w Brukseli w dniu piętnastego października roku dwutysięcznego czwartego."/>
+            <eol/>
+            <t v="Feito em Bruxelas, em quinze de Novembro de dois mil e quatro."/>
+            <eol/>
+            <t v="V Bruseli pätnásteho novembra dvetisícštyri."/>
+            <eol/>
+            <t v="V Bruslju, petnajstega novembra leta dva tisoč štiri."/>
+            <eol/>
+            <t v="Tehty Brysselissä viidentenätoista päivänä marraskuuta vuonna kaksituhattaneljä."/>
+            <eol/>
+            <t v="Som skedde i Bryssel den femtonde november tjugohundrafyra."/>
+            <eol/>
+            <t v="Fet a Brussel les el dia quinze de novembre de l'any dos mil quatre."/>
+         </placeAndDate>
+         <signatory>
+            <organization>
+               <t v="Por la Comunidad Europea"/>
+            </organization>
+            <role>
+               <t v="Za Evropské společenství"/>
+               <eol/>
+               <t v="For Det Europæiske Fællesskab"/>
+               <eol/>
+               <t v="Für die Europäische Gemeinschaft"/>
+               <eol/>
+               <t v="Euroopa Ühenduse nimel"/>
+               <eol/>
+               <t v="Για την Ευρωπαϊκή Κοινότητα"/>
+               <eol/>
+               <t v="For the European Community"/>
+               <eol/>
+               <t v="Pour la Communauté européenne"/>
+               <eol/>
+               <t v="Per la Comunità europea"/>
+               <eol/>
+               <t v="Eiropas Kopienas vārdā"/>
+               <eol/>
+               <t v="Europos bendrijos vardu"/>
+               <eol/>
+               <t v="az Európai Közösség részéről"/>
+               <eol/>
+               <t v="Għall-Komunità Ewropea"/>
+               <eol/>
+               <t v="Voor de Europese Gemeenschap"/>
+               <eol/>
+               <t v="W imieniu Wspólnoty Europejskiej"/>
+               <eol/>
+               <t v="Pela Comunidade Europeia"/>
+               <eol/>
+               <t v="Za Európske spoločenstvo"/>
+               <eol/>
+               <t v="za Evropsko skupnost"/>
+               <eol/>
+               <t v="Euroopan yhteisön puolesta"/>
+               <eol/>
+               <t v="På Europeiska gemenskapens vägnar"/>
+               <eol/>
+               <t v="Per la Comunitat Europea"/>
+               <eol/>
+               <img src="L_2004359EN.01004101.tif" content="signature"/>
+               <eol/>
+               <t v="Pel Principat d’Andorra"/>
+            </role>
+            <person>
+               <img src="L_2004359EN.01004102.tif" content="signature"/>
+            </person>
+         </signatory>
+      </signature>
+   </conclusions>
+   <annexes>
+      <occurrence eId="anx_I" kind="annex" eurlexAnchor="1" rank="1">
+         <num>
+            <t v="ANNEX I"/>
+         </num>
+         <occurrence eId="anx_I/level_1" kind="level" depth="1" rank="2">
+            <heading>
+               <t v="LIST OF COMPETENT AUTHORITIES OF THE CONTRACTING PARTIES"/>
+            </heading>
+            <p>
+               <t v="The competent authorities for the purposes of this Agreement are:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="anx_I/level_1/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="in the Principality of Andorra: El Ministre eucarregat de les Finances or an authorised representative; however, for the application of Article 3 the competent authority is el Ministre eucarregat de l'Interior or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="in the Kingdom of Belgium: De Minister van Financiën/Le Ministre des Finances or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="in the Czech Republic: Ministr financí or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_d" kind="point" numbered="true">
+                  <num>
+                     <t v="(d)"/>
+                  </num>
+                  <p>
+                     <t v="in the Kingdom of Denmark: Skatteministeren, or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_e" kind="point" numbered="true">
+                  <num>
+                     <t v="(e)"/>
+                  </num>
+                  <p>
+                     <t v="in the Federal Republic of Germany: Der Bundesminister der Finanzen or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_f" kind="point" numbered="true">
+                  <num>
+                     <t v="(f)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Estonia: Rahandusminister or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_g" kind="point" numbered="true">
+                  <num>
+                     <t v="(g)"/>
+                  </num>
+                  <p>
+                     <t v="in the Hellenic Republic: Ο Υπουργός Οικονομίας και Οικονομικών or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_h" kind="point" numbered="true">
+                  <num>
+                     <t v="(h)"/>
+                  </num>
+                  <p>
+                     <t v="in the Kingdom of Spain: El Ministro de Economía y Hacienda or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_i" kind="point" numbered="true">
+                  <num>
+                     <t v="(i)"/>
+                  </num>
+                  <p>
+                     <t v="in the French Republic: Le Ministre chargé du budget or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_j" kind="point" numbered="true">
+                  <num>
+                     <t v="(j)"/>
+                  </num>
+                  <p>
+                     <t v="in Ireland: The Revenue Commissioners, or their authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_k" kind="point" numbered="true">
+                  <num>
+                     <t v="(k)"/>
+                  </num>
+                  <p>
+                     <t v="in the Italian Republic: Il Capo del Dipartimento per le Politiche Fiscali or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_l" kind="point" numbered="true">
+                  <num>
+                     <t v="(l)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Cyprus: Υπουργός Οικονομικών, or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_m" kind="point" numbered="true">
+                  <num>
+                     <t v="(m)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Latvia: Finanšu ministrs or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_n" kind="point" numbered="true">
+                  <num>
+                     <t v="(n)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Lithuania: Finansų ministras or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_o" kind="point" numbered="true">
+                  <num>
+                     <t v="(o)"/>
+                  </num>
+                  <p>
+                     <t v="in the Grand Duchy of Luxembourg: Le Ministre des Finances or an authorised representative; however, for the purposes of Article 12, the competent authority shall be the Procureur Général d'Etat luxembourgeois,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_p" kind="point" numbered="true">
+                  <num>
+                     <t v="(p)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Hungary: A pénzügyminiszter or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_q" kind="point" numbered="true">
+                  <num>
+                     <t v="(q)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Malta: Il-Ministru responsabbli għall-Finanzi or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_r" kind="point" numbered="true">
+                  <num>
+                     <t v="(r)"/>
+                  </num>
+                  <p>
+                     <t v="in the Kingdom of the Netherlands: De Minister van Financiën or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_s" kind="point" numbered="true">
+                  <num>
+                     <t v="(s)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Austria: Der Bundesminister für Finanzen or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_t" kind="point" numbered="true">
+                  <num>
+                     <t v="(t)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Poland: Minister Finansów or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_u" kind="point" numbered="true">
+                  <num>
+                     <t v="(u)"/>
+                  </num>
+                  <p>
+                     <t v="in the Portuguese Republic: O Ministro das Finanças or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_v" kind="point" numbered="true">
+                  <num>
+                     <t v="(v)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Slovenia: Minister za financií or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_w" kind="point" numbered="true">
+                  <num>
+                     <t v="(w)"/>
+                  </num>
+                  <p>
+                     <t v="in the Slovak Republic: Minister financií or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_x" kind="point" numbered="true">
+                  <num>
+                     <t v="(x)"/>
+                  </num>
+                  <p>
+                     <t v="in the Republic of Finland: Valtiovarainministeriö/Finansministeriet or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_y" kind="point" numbered="true">
+                  <num>
+                     <t v="(y)"/>
+                  </num>
+                  <p>
+                     <t v="in the Kingdom of Sweden: Chefen för Finansdepartementet or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_z" kind="point" numbered="true">
+                  <num>
+                     <t v="(z)"/>
+                  </num>
+                  <p>
+                     <t v="in the United Kingdom of Great Britain and Northern Ireland and in the European territories for whose external relations the United Kingdom is responsible: the Commissioners of Inland Revenue or their authorised representative and the competent authority in Gibraltar, which the United Kingdom shall designate in accordance with the Agreed Arrangements relating to the competent authority in Gibraltar with the EU and EC instruments and relevant Treaties, notified to the Member States and institutions of the European Union on "/>
+                     <date date="2000-04-19">
+                        <t v="19 April 2000"/>
+                     </date>
+                     <t v=", of which a copy shall be notified to the Principality of Andorra by the Secretary-General of the Council of the European Union, and which shall apply to this Agreement"/>
+                     <changed amendingAct="22014X0111(04)"
+                              modification="replaced"
+                              location="LT"
+                              tagId="O001001M002000">
+                        <t v=","/>
+                     </changed>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_aa" kind="point" numbered="true">
+                  <tag amendingAct="22014X0111(04)"
+                       modification="inserted"
+                       location="LT"
+                       tagId="O001001M001000"/>
+                  <num>
+                     <t v="(aa)"/>
+                  </num>
+                  <p>
+                     <t v="in Bulgaria: Изпълнителният директор на Националната агенция за приходите or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_ab" kind="point" numbered="true">
+                  <tag amendingAct="22014X0111(04)"
+                       modification="inserted"
+                       location="LT"
+                       tagId="O001001M001000"/>
+                  <num>
+                     <t v="(ab)"/>
+                  </num>
+                  <p>
+                     <t v="in Romania: Președintele Agenției Naționale de Administrare Fiscală or an authorised representative,"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_I/level_1/pnt_ac" kind="point" numbered="true">
+                  <tag amendingAct="22014X0111(04)"
+                       modification="inserted"
+                       location="LT"
+                       tagId="O001001M001000"/>
+                  <num>
+                     <t v="(ac)"/>
+                  </num>
+                  <p>
+                     <t v="in Croatia: Ministar financija or an authorised representative."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="anx_II" kind="annex" eurlexAnchor="1" rank="1">
+         <num>
+            <t v="ANNEX II"/>
+         </num>
+         <occurrence eId="anx_II/level_1" kind="level" depth="1" rank="2">
+            <heading>
+               <t v="LIST OF RELATED ENTITIES"/>
+            </heading>
+            <p>
+               <t v="For the purposes of Article 11 of this Agreement, the following entities shall be considered as "/>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="related entity acting as a public authority or whose role is recognised by an international Treaty"/>
+               </quote>
+               <t v=":"/>
+            </p>
+         </occurrence>
+         <occurrence eId="anx_II/level_1/level_1" kind="level" depth="2" rank="3">
+            <heading>
+               <t v="ENTITIES WITHIN THE EUROPEAN UNION:"/>
+            </heading>
+            <list kind="none">
+               <occurrence eId="anx_II/level_1/level_1/idt_1" kind="indent">
+                  <p>
+                     <t v="Belgium"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="anx_II/level_1/level_1/idt_1/idt_1" kind="indent">
+                        <p>
+                           <t v="Région flamande (Vlaams Gewest)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_1/idt_2" kind="indent">
+                        <p>
+                           <t v="Région wallonne"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_1/idt_3" kind="indent">
+                        <p>
+                           <t v="Région bruxelloise (Brussels Gewest)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_1/idt_4" kind="indent">
+                        <p>
+                           <t v="Communauté française"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_1/idt_5" kind="indent">
+                        <p>
+                           <t v="Communauté flamande (Vlaamse Gemeenschap)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_1/idt_6" kind="indent">
+                        <p>
+                           <t v="Communauté germanophone (Deutschsprachige Gemeinschaft)"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_1/idt_2" kind="indent">
+                  <p>
+                     <t v="Spain"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_1" kind="indent">
+                        <p>
+                           <t v="Xunta de Galicia (Government of the Autonomous Community of Galicia)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_2" kind="indent">
+                        <p>
+                           <t v="Junta de Andalucía (Government of the Autonomous Community of Andalucia)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_3" kind="indent">
+                        <p>
+                           <t v="Junta de Extremadura (Government of the Autonomous Community of Extremadura)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_4" kind="indent">
+                        <p>
+                           <t v="Junta de Castilla-La Mancha (Government of the Autonomous Community of Castilla-La-Mancha)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_5" kind="indent">
+                        <p>
+                           <t v="Junta de Castilla-León (Government of the Autonomous Community of Castilla-León)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_6" kind="indent">
+                        <p>
+                           <t v="Gobierno Foral de Navarra (Government of the Autonomous Community of Navarra)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_7" kind="indent">
+                        <p>
+                           <t v="Govern de les Illes Balears (Government of the Autonomous Community of the Balearic Islands)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_8" kind="indent">
+                        <p>
+                           <t v="Generalitat de Catalunya (Government of the Autonomous Community of Catalunya)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_9" kind="indent">
+                        <p>
+                           <t v="Generalitat de Valencia (Government of the Autonomous Community of Valencia)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_10" kind="indent">
+                        <p>
+                           <t v="Diputación General de Aragón (Government of the Autonomous Community of Aragon)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_11" kind="indent">
+                        <p>
+                           <t v="Gobierno de las Islas Canarias (Government of the Autonomous Community of the Canary Islands)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_12" kind="indent">
+                        <p>
+                           <t v="Gobierno de Murcia (Government of the Autonomous Community of Murcia)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_13" kind="indent">
+                        <p>
+                           <t v="Gobierno de Madrid (Government of the Autonomous Community of Madrid)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_14" kind="indent">
+                        <p>
+                           <t v="Gobierno de la Comunidad Autónoma del País Vasco/Euzkadi (Government of the Autonomous Community of the Basque country)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_15" kind="indent">
+                        <p>
+                           <t v="Diputación Foral de Guipúzcoa (Provincial Council of Guipúzcoa)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_16" kind="indent">
+                        <p>
+                           <t v="Diputación Foral de Vizcaya/Bizkaia (Provincial Council of Vizcaya)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_17" kind="indent">
+                        <p>
+                           <t v="Diputación Foral de Alava (Provincial Council of Alava)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_18" kind="indent">
+                        <p>
+                           <t v="Ayuntamiento de Madrid (Commune of Madrid)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_19" kind="indent">
+                        <p>
+                           <t v="Ayuntamiento de Barcelona (Commune of Barcelona)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_20" kind="indent">
+                        <p>
+                           <t v="Cabildo Insular de Gran Canaria (Council of the Island of Grand Canaria)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_21" kind="indent">
+                        <p>
+                           <t v="Cabildo Insular de Tenerife (Council of the Island of Tenerife)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_22" kind="indent">
+                        <p>
+                           <t v="Instituto de Crédito Oficial (State Credit Office)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_23" kind="indent">
+                        <p>
+                           <t v="Instituto Catalán de Finanzas (Catalan Finance Institute)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_2/idt_24" kind="indent">
+                        <p>
+                           <t v="Instituto Valenciano de Finanzas (Finance Institute of Valencia)"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_1/idt_3" kind="indent">
+                  <p>
+                     <t v="Greece"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="anx_II/level_1/level_1/idt_3/idt_1" kind="indent">
+                        <p>
+                           <t v="Оργανισμός Тηλεπικοινωνιών Ελλάδος (Greek Telecommunications Organisation)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_3/idt_2" kind="indent">
+                        <p>
+                           <t v="Оργανισμός Σιδηροδρόμων Ελλάδος (Greek Railways Organisation)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_3/idt_3" kind="indent">
+                        <p>
+                           <t v="Δημόσια Επιχείρηση Ηλεκτρισμού (Public Electricity Company)"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_1/idt_4" kind="indent">
+                  <p>
+                     <t v="France"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="anx_II/level_1/level_1/idt_4/idt_1" kind="indent">
+                        <p>
+                           <t v="La Caisse d'amortissement de la dette sociale (CADES)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_4/idt_2" kind="indent">
+                        <p>
+                           <t v="L'Agence française de développement (AFD)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_4/idt_3" kind="indent">
+                        <p>
+                           <t v="Réseau Ferré de France (RFF)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_4/idt_4" kind="indent">
+                        <p>
+                           <t v="Caisse Nationale des Autoroutes (CNA)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_4/idt_5" kind="indent">
+                        <p>
+                           <t v="Assistance publique Hôpitaux de Paris (APHP)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_4/idt_6" kind="indent">
+                        <p>
+                           <t v="Charbonnages de France (CDF)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_4/idt_7" kind="indent">
+                        <p>
+                           <t v="Entreprise minière et chimique (EMC)"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_1/idt_5" kind="indent">
+                  <p>
+                     <t v="Italy"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="anx_II/level_1/level_1/idt_5/idt_1" kind="indent">
+                        <p>
+                           <t v="Regions"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_5/idt_2" kind="indent">
+                        <p>
+                           <t v="Provinces"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_5/idt_3" kind="indent">
+                        <p>
+                           <t v="Communes"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_5/idt_4" kind="indent">
+                        <p>
+                           <t v="Cassa Depositi e Prestiti (Savings bank for deposits and loans)"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_1/idt_6" kind="indent">
+                  <p>
+                     <t v="Latvia"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="anx_II/level_1/level_1/idt_6/idt_1" kind="indent">
+                        <p>
+                           <t v="Pašvaldības (local Governments)"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_1/idt_7" kind="indent">
+                  <p>
+                     <t v="Poland"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="anx_II/level_1/level_1/idt_7/idt_1" kind="indent">
+                        <p>
+                           <t v="gminy (communes)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_7/idt_2" kind="indent">
+                        <p>
+                           <t v="powiaty (districts)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_7/idt_3" kind="indent">
+                        <p>
+                           <t v="województwa (provinces)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_7/idt_4" kind="indent">
+                        <p>
+                           <t v="związki gmin (associations of communes)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_7/idt_5" kind="indent">
+                        <p>
+                           <t v="związki powiatów (associations of districts)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_7/idt_6" kind="indent">
+                        <p>
+                           <t v="związki województw (associations of provinces)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_7/idt_7" kind="indent">
+                        <p>
+                           <t v="miasto stołeczne Warszawa (Warsaw capital)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_7/idt_8" kind="indent">
+                        <p>
+                           <t v="Agencja Restrukturyzacji i Modernizacji Rolnictwa (Agency for the restructuring and the modernisation of agriculture)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_7/idt_9" kind="indent">
+                        <p>
+                           <t v="Agencja Nieruchomości Rolnych (Agency for agricultural property)"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_1/idt_8" kind="indent">
+                  <p>
+                     <t v="Portugal"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="anx_II/level_1/level_1/idt_8/idt_1" kind="indent">
+                        <p>
+                           <t v="Região Autónoma da Madeira (Autonomous Region of Madeira)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_8/idt_2" kind="indent">
+                        <p>
+                           <t v="Região Autónoma dos Açores (Autonomous Region of Azores)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_8/idt_3" kind="indent">
+                        <p>
+                           <t v="Municipalities"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_1/idt_9" kind="indent">
+                  <p>
+                     <t v="Slovakia"/>
+                  </p>
+                  <list kind="dash">
+                     <occurrence eId="anx_II/level_1/level_1/idt_9/idt_1" kind="indent">
+                        <p>
+                           <t v="mestá a obce (municipalities)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_9/idt_2" kind="indent">
+                        <p>
+                           <t v="Železnice Slovenskej republiky (Slovak Railway Company)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_9/idt_3" kind="indent">
+                        <p>
+                           <t v="Štátny fond cestného hospodárstva (State Road Management Fund)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_9/idt_4" kind="indent">
+                        <p>
+                           <t v="Slovenské elektrárne (Slovak Power Plants)"/>
+                        </p>
+                     </occurrence>
+                     <occurrence eId="anx_II/level_1/level_1/idt_9/idt_5" kind="indent">
+                        <p>
+                           <t v="Vodohospodárska výstavba (Water Economy Building Company)"/>
+                        </p>
+                     </occurrence>
+                  </list>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="anx_II/level_1/level_2" kind="level" depth="2" rank="3">
+            <heading>
+               <t v="INTERNATIONAL ENTITIES:"/>
+            </heading>
+            <list kind="dash">
+               <occurrence eId="anx_II/level_1/level_2/idt_1" kind="indent">
+                  <p>
+                     <t v="European Bank for Reconstruction and Development"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_2" kind="indent">
+                  <p>
+                     <t v="European Investment Bank"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_3" kind="indent">
+                  <p>
+                     <t v="Asian Development Bank"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_4" kind="indent">
+                  <p>
+                     <t v="African Development Bank"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_5" kind="indent">
+                  <p>
+                     <t v="World Bank/IBRD/IMF"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_6" kind="indent">
+                  <p>
+                     <t v="International Finance Corporation"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_7" kind="indent">
+                  <p>
+                     <t v="Interamerican Development Bank"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_8" kind="indent">
+                  <p>
+                     <t v="Council of Europe Social Development Fund"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_9" kind="indent">
+                  <p>
+                     <t v="EURATOM"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_10" kind="indent">
+                  <p>
+                     <t v="European Community"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_11" kind="indent">
+                  <p>
+                     <t v="Andean Development Corporation"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_12" kind="indent">
+                  <p>
+                     <t v="Eurofima"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_13" kind="indent">
+                  <p>
+                     <t v="European Coal and Steel Community"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_14" kind="indent">
+                  <p>
+                     <t v="Nordic Investment Bank"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_2/idt_15" kind="indent">
+                  <p>
+                     <t v="Caribbean Development Bank"/>
+                  </p>
+               </occurrence>
+            </list>
+            <p>
+               <t v="The provisions of Article 11 are without prejudice to any international obligations that the Contracting Parties may have entered into in respect of the abovementioned international entities."/>
+            </p>
+         </occurrence>
+         <occurrence eId="anx_II/level_1/level_3" kind="level" depth="2" rank="3">
+            <heading>
+               <t v="ENTITIES IN THIRD COUNTRIES:"/>
+            </heading>
+            <p>
+               <t v="Entities satisfying the following criteria:"/>
+            </p>
+            <list kind="arabic">
+               <occurrence eId="anx_II/level_1/level_3/pnt_1" kind="point" numbered="true">
+                  <num>
+                     <t v="1."/>
+                  </num>
+                  <p>
+                     <t v="the entity is considered to be a public entity according to national criteria;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_3/pnt_2" kind="point" numbered="true">
+                  <num>
+                     <t v="2."/>
+                  </num>
+                  <p>
+                     <t v="this public entity is a non-market producer which administers and finances a group of activities, principally non-market goods or services intended for the benefit of the Community, and which is effectively controlled by public administration;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_3/pnt_3" kind="point" numbered="true">
+                  <num>
+                     <t v="3."/>
+                  </num>
+                  <p>
+                     <t v="this public entity is a large and regular issuer of debt securities;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/level_3/pnt_4" kind="point" numbered="true">
+                  <num>
+                     <t v="4."/>
+                  </num>
+                  <p>
+                     <t v="the State concerned is able to guarantee that this public entity will not exercise early redemption in the event of gross-up clauses."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+      </occurrence>
+   </annexes>
+</legalText>
+

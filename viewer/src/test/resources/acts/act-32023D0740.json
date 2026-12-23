@@ -1,0 +1,4 @@
+
+{ "head": { "link": [], "vars": ["eli", "type", "dateOfDocument", "inForce", "entryIntoForce", "endOfValidity", "endComment", "repealedBy"] },
+  "results": { "distinct": false, "ordered": true, "bindings": [
+    { "eli": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#anyURI", "value": "http://data.europa.eu/eli/dec_impl/2023/740/oj" }	, "type": { "type": "uri", "value": "http://publications.europa.eu/resource/authority/resource-type/DEC_IMPL" }	, "dateOfDocument": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "2023-04-04" }	, "inForce": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#boolean", "value": "1" }	, "entryIntoForce": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "2023-04-05" }	, "endOfValidity": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "9999-12-31" }} ] } }

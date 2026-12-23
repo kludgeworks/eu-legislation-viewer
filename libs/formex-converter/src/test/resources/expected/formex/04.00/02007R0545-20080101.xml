@@ -1,0 +1,1507 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<legalText xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           act="32007R0545"
+           kind="consolidated"
+           xsi:schemaLocation="https://kludgeworks.groknull.dev/ns/legal-text/1 https://kludgeworks.groknull.dev/schema/legal-text/1.0/legal-text.xsd"
+           version="2008-01-01"
+           xml:lang="en"
+           formexVersion="04.00"
+           converter="1.0.0">
+   <source celex="02007R0545-20080101">
+      <publication series="L" number="129" date="2007-05-17" page="14"/>
+   </source>
+   <lifecycle produced="2008-03-21" sequence="001.001.0">
+      <eventRef type="amendment" act="32008R0098" date="2008-02-01" label="M1">
+         <publication series="L" number="29" date="2008-02-02" page="5"/>
+         <longTitle>
+            <p>
+               <docType>
+                  <emphasis kind="uc">
+                     <t v="Commission Regulation"/>
+                  </emphasis>
+               </docType>
+               <t v=" "/>
+               <docNumber>
+                  <t v="(EC) No 98/2008"/>
+               </docNumber>
+            </p>
+            <p>
+               <t v="of "/>
+               <docDate date="2008-02-01">
+                  <t v="1 February 2008"/>
+               </docDate>
+            </p>
+            <p>
+               <docPurpose>
+                  <t v="amending several regulations as regards the combined nomenclature codes for certain beef and veal products"/>
+               </docPurpose>
+            </p>
+         </longTitle>
+      </eventRef>
+   </lifecycle>
+   <preface>
+      <longTitle>
+         <p>
+            <docType>
+               <emphasis kind="uc">
+                  <t v="Commission Regulation"/>
+               </emphasis>
+            </docType>
+            <t v=" "/>
+            <docNumber>
+               <t v="(EC) No 545/2007"/>
+            </docNumber>
+         </p>
+         <p>
+            <t v="of "/>
+            <docDate date="2007-05-16">
+               <t v="16 May 2007"/>
+            </docDate>
+         </p>
+         <p>
+            <docPurpose>
+               <t v="opening and providing for the administration of an import tariff quota for frozen beef intended for processing ("/>
+               <date date="2007-07-01">
+                  <t v="1 July 2007"/>
+               </date>
+               <t v=" to "/>
+               <date date="2008-06-30">
+                  <t v="30 June 2008"/>
+               </date>
+               <t v=")"/>
+            </docPurpose>
+         </p>
+      </longTitle>
+   </preface>
+   <preamble eId="pbl_1">
+      <formula name="actingEntity">
+         <p>
+            <t v="THE COMMISSION OF THE EUROPEAN COMMUNITIES,"/>
+         </p>
+      </formula>
+      <citations>
+         <occurrence eId="pbl_1/cit_1" kind="citation">
+            <p>
+               <t v="Having regard to the Treaty establishing the European Community,"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/cit_2" kind="citation">
+            <p>
+               <t v="Having regard to Council Regulation (EC) No 1254/1999 of "/>
+               <date date="1999-05-17">
+                  <t v="17 May 1999"/>
+               </date>
+               <t v=" on the common organisation of the market in beef and veal"/>
+               <footnoteRef href="#note_1" marker="1"/>
+               <t v=", and in particular Article 32(1) thereof,"/>
+            </p>
+         </occurrence>
+      </citations>
+      <recitals>
+         <intro>
+            <p>
+               <t v="Whereas:"/>
+            </p>
+         </intro>
+         <occurrence eId="pbl_1/rct_1" kind="recital">
+            <num>
+               <t v="(1)"/>
+            </num>
+            <p>
+               <t v="The WTO schedule CXL requires the Community to open an annual import tariff quota of "/>
+               <number v="50700"/>
+               <t v=" tonnes of frozen beef intended for processing. Moreover, as a result of the negotiations which led to the Agreement in the form of an Exchange of Letters between the European Community and Australia pursuant to Article XXIV:6 and Article XXVIII of the General Agreement on Tariffs and Trade (GATT) 1994 relating to the modification of concessions in the schedules of the Czech Republic, the Republic of Estonia, the Republic of Cyprus, the Republic of Latvia, the Republic of Lithuania, the Republic of Hungary, the Republic of Malta, the Republic of Poland, the Republic of Slovenia and the Slovak Republic in the course of their accession to the European Union"/>
+               <footnoteRef href="#note_2" marker="2"/>
+               <t v=", approved by Council Decision 2006/106/EC"/>
+               <footnoteRef href="#note_3" marker="3"/>
+               <t v=", the Community undertook to incorporate in its schedule for all Member States an increase of "/>
+               <number v="4003"/>
+               <t v=" tonnes of that import tariff quota as of "/>
+               <date date="2006-07-01">
+                  <t v="1 July 2006"/>
+               </date>
+               <t v=".&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_2" kind="recital">
+            <num>
+               <t v="(2)"/>
+            </num>
+            <p>
+               <t v="Implementing rules should be laid down for the quota year 2007/2008, starting on "/>
+               <date date="2007-07-01">
+                  <t v="1 July 2007"/>
+               </date>
+               <t v=".&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_3" kind="recital">
+            <num>
+               <t v="(3)"/>
+            </num>
+            <p>
+               <t v="The import of frozen beef under the tariff quota is subject to customs import duties and to the conditions laid down under order number 13 of Annex 7 to Part three of Annex I to Council Regulation (EEC) No 2658/87 of "/>
+               <date date="1987-07-23">
+                  <t v="23 July 1987"/>
+               </date>
+               <t v=" on the tariff and statistical nomenclature and on the Common Customs Tariff"/>
+               <footnoteRef href="#note_4" marker="4"/>
+               <t v=".&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_4" kind="recital">
+            <num>
+               <t v="(4)"/>
+            </num>
+            <p>
+               <t v="Imports into the Community under the tariff quota are subject to presentation of an import licence in accordance with the first subparagraph of Article 29(1) of Regulation (EC) No 1254/1999. The provisions of Commission Regulation (EC) No 1445/95 of "/>
+               <date date="1995-06-26">
+                  <t v="26 June 1995"/>
+               </date>
+               <t v=" on rules of application for import and export licences in the beef and veal sector and repealing Regulation (EEC) No 2377/80"/>
+               <footnoteRef href="#note_5" marker="5"/>
+               <t v=" and of Commission Regulation (EC) No 1291/2000 of "/>
+               <date date="2000-06-09">
+                  <t v="9 June 2000"/>
+               </date>
+               <t v=" laying down common detailed rules for the application of the system of import and export licences and advance fixing certificates for agricultural products"/>
+               <footnoteRef href="#note_6" marker="6"/>
+               <t v=" should apply to import licences issued under this Regulation, without prejudice to additional conditions laid down in this Regulation.&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_5" kind="recital">
+            <num>
+               <t v="(5)"/>
+            </num>
+            <p>
+               <t v="Commission Regulation (EC) No 1301/2006 of "/>
+               <date date="2006-08-31">
+                  <t v="31 August 2006"/>
+               </date>
+               <t v=" laying down common rules for the administration of import tariff quotas for agricultural products managed by a system of import licences"/>
+               <footnoteRef href="#note_7" marker="7"/>
+               <t v=" lays down in particular detailed provisions on applications for import rights, the status of applicants and the issue of import licences. The provisions of Regulation (EC) No 1301/2006 should apply, from "/>
+               <date date="2007-07-01">
+                  <t v="1 July 2007"/>
+               </date>
+               <t v=", to imports licences issued pursuant to this Regulation, without prejudice to additional conditions laid down in this Regulation.&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_6" kind="recital">
+            <num>
+               <t v="(6)"/>
+            </num>
+            <p>
+               <t v="It is appropriate to manage this import tariff quota by attributing import rights as a first step and issuing import licences as a second, as provided for in Article 6(3) of Regulation (EC) No 1301/2006. In this way, operators that have obtained import rights should be able to decide, during the course of the quota period, the moment when they wish to apply for import licences, in view of their actual trade flows. It should be possible to issue licences following allocations of import rights on the basis of applications from eligible processors. In any case, the Regulation (EC) No 1301/2006 limits the period of validity of licences to the last day of the import tariff quota period.&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_7" kind="recital">
+            <num>
+               <t v="(7)"/>
+            </num>
+            <p>
+               <t v="So as to avoid speculation, access to the quota should be allowed only to active processors carrying out processing in a processing establishment approved in accordance with Article 4 of Regulation (EC) No 853/2004 of the European Parliament and of the Council of "/>
+               <date date="2004-04-29">
+                  <t v="29 April 2004"/>
+               </date>
+               <t v=" laying down specific hygiene rules for food of animal origin"/>
+               <footnoteRef href="#note_8" marker="8"/>
+               <t v=", or to processing establishments in Bulgaria and Romania who had been approved for export into the Community of processed meat products in accordance with Article 12 of Regulation (EC) No 854/2004 of the European Parliament and of the Council of "/>
+               <date date="2004-04-29">
+                  <t v="29 April 2004"/>
+               </date>
+               <t v=" laying down specific rules for the organisation of official controls on products of animal origin intended for human consumption"/>
+               <footnoteRef href="#note_9" marker="9"/>
+               <t v=" prior to the accession of those countries to the European Union on "/>
+               <date date="2007-01-01">
+                  <t v="1 January 2007"/>
+               </date>
+               <t v=".&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_8" kind="recital">
+            <num>
+               <t v="(8)"/>
+            </num>
+            <p>
+               <t v="In order to prevent speculation, import licences should be issued to processors solely for the quantities for which they have been allocated import rights. Moreover, for the same reason, security should be lodged together with the application for import rights. The application for import licences corresponding to the allocated rights should be a primary requirement within the meaning of Commission Regulation (EEC) No 2220/85 of "/>
+               <date date="1985-07-22">
+                  <t v="22 July 1985"/>
+               </date>
+               <t v=" laying down common detailed rules for the application of the system of securities for agricultural products"/>
+               <footnoteRef href="#note_10" marker="10"/>
+               <t v=".&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_9" kind="recital">
+            <num>
+               <t v="(9)"/>
+            </num>
+            <p>
+               <t v="The application of the tariff quota requires strict surveillance of imports and effective checks as to their use and destination. The processing should therefore be authorised only in the establishment referred to in the import licence.&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_10" kind="recital">
+            <num>
+               <t v="(10)"/>
+            </num>
+            <p>
+               <t v="A security should be lodged in order to ensure that the imported meat is used according to the tariff quota specifications. The amount of that security should be fixed taking into account the difference between the customs duties applicable within and outside the quota.&#xA;"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_11" kind="recital">
+            <num>
+               <t v="(11)"/>
+            </num>
+            <p>
+               <t v="The measures provided for in this Regulation are in accordance with the opinion of the Management Committee for Beef and Veal,&#xA;"/>
+            </p>
+         </occurrence>
+      </recitals>
+      <formula name="enactingFormula">
+         <p>
+            <t v="HAS ADOPTED THIS REGULATION:"/>
+         </p>
+      </formula>
+   </preamble>
+   <body>
+      <occurrence eId="art_1" kind="article" rank="1">
+         <num>
+            <t v="Article 1"/>
+         </num>
+         <p>
+            <t v="An import tariff quota of "/>
+            <number v="54703"/>
+            <t v=" tonnes, bone-in equivalent of frozen beef falling within CN code "/>
+            <t v="02022030"/>
+            <t v=", "/>
+            <t v="02023010"/>
+            <t v=", "/>
+            <t v="02023050"/>
+            <t v=", "/>
+            <t v="02023090"/>
+            <t v=" or "/>
+            <t v="02062991"/>
+            <t v=" and intended for processing in the Community (hereinafter referred to as "/>
+            <quote startQuote="‘" endQuote="’">
+               <t v="the quota"/>
+            </quote>
+            <t v=") is hereby opened for the period from "/>
+            <date date="2007-07-01">
+               <t v="1 July 2007"/>
+            </date>
+            <t v=" to "/>
+            <date date="2008-06-30">
+               <t v="30 June 2008"/>
+            </date>
+            <t v=" subject to the conditions laid down in this Regulation."/>
+         </p>
+      </occurrence>
+      <occurrence eId="art_2" kind="article" rank="1">
+         <num>
+            <t v="Article 2"/>
+         </num>
+         <occurrence eId="art_2/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <occurrence eId="art_2/par_1/sub_1" kind="subparagraph">
+               <p>
+                  <tag amendingAct="32008R0098"
+                       modification="replaced"
+                       location="AR:3"
+                       tagId="O001001M001000"/>
+                  <t v="For the purposes of this Regulation, an A-product shall mean a processed product falling within CN code "/>
+                  <t v="160210"/>
+                  <t v=", "/>
+                  <t v="16025031"/>
+                  <t v=" or "/>
+                  <t v="16025095"/>
+                  <t v=", not containing meat other than that of animals of the bovine species, with a collagen/protein ratio of no more than 0,45 and containing by weight at least 20 % of lean meat, excluding offal and fat, with meat and jelly accounting for at least 85 % of the total net weight."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_2/par_1/sub_2" kind="subparagraph">
+               <p>
+                  <t v="The collagen content shall be considered to be the hydroxyproline content multiplied by the factor 8. The hydroxyproline content shall be determined according to ISO method 3496-1994."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_2/par_1/sub_3" kind="subparagraph">
+               <p>
+                  <t v="The lean bovine meat content excluding fat shall be determined in accordance with the procedure laid down in the Annex to Commission Regulation (EEC) No 2429/86"/>
+                  <footnoteRef href="#note_11" marker="11"/>
+                  <t v="."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_2/par_1/sub_4" kind="subparagraph">
+               <p>
+                  <t v="Offal includes the following: heads and cuts thereof (including ears), feet, tails, hearts, udders, livers, kidneys, sweetbreads (thymus glands), pancreas, brains, lungs, throats, thick skirts, spleens, tongues, caul, spinal cords, edible skin, reproductive organs (i.e. uteri, ovaries and testes), thyroid glands, pituitary glands."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_2/par_1/sub_5" kind="subparagraph">
+               <p>
+                  <t v="The product shall be subjected to a heat treatment sufficient to ensure the coagulation of meat proteins in the whole of the product which may not show any traces of a pinkish liquid on the cut surface when the product is cut along a line passing through its thickest part."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_2/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <occurrence eId="art_2/par_2/sub_1" kind="subparagraph">
+               <p>
+                  <t v="For the purposes of this Regulation, a B-product shall mean a processed product containing beef, other than:"/>
+               </p>
+               <list kind="alpha">
+                  <occurrence eId="art_2/par_2/sub_1/pnt_a" kind="point" numbered="true">
+                     <num>
+                        <t v="(a)"/>
+                     </num>
+                     <p>
+                        <t v="the products specified in Article 1(1)(a) of Regulation (EC) No 1254/1999; or&#xA;"/>
+                     </p>
+                  </occurrence>
+                  <occurrence eId="art_2/par_2/sub_1/pnt_b" kind="point" numbered="true">
+                     <num>
+                        <t v="(b)"/>
+                     </num>
+                     <p>
+                        <t v="the products referred to under paragraph 1 of this Article."/>
+                     </p>
+                  </occurrence>
+               </list>
+            </occurrence>
+            <occurrence eId="art_2/par_2/sub_2" kind="subparagraph">
+               <p>
+                  <t v="However, a processed product falling within CN code "/>
+                  <t v="02102090"/>
+                  <t v=" which has been dried or smoked so that the colour and consistency of the fresh meat has totally disappeared and with a water/protein ratio not exceeding 3:2 shall be considered to be a B-product."/>
+               </p>
+            </occurrence>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_3" kind="article" rank="1">
+         <num>
+            <t v="Article 3"/>
+         </num>
+         <occurrence eId="art_3/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="The overall quantity referred to in Article 1 shall be divided into two quantities:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="art_3/par_1/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <number v="43000"/>
+                     <t v=" tonnes of frozen beef intended for the manufacture of A-products;&#xA;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_3/par_1/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <number v="11703"/>
+                     <t v=" tonnes of frozen beef intended for the manufacture of B-products."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="art_3/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="The quota shall bear the following order numbers:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="art_3/par_2/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="09.4057 for the quantities referred to in paragraph 1(a);&#xA;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_3/par_2/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="09.4058 for the quantities referred to in paragraph 1(b)."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="art_3/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="The customs import duties to apply on frozen beef under the quota are set out in Annex I."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_4" kind="article" rank="1">
+         <num>
+            <t v="Article 4"/>
+         </num>
+         <occurrence eId="art_4/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="The quota shall be managed by attributing import rights as a first step and issuing import licences as a second."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_4/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="Regulations (EC) No 1445/95, (EC) No 1291/2000 and (EC) No 1301/2006 shall apply, save as otherwise provided for in this Regulation."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_5" kind="article" rank="1">
+         <num>
+            <t v="Article 5"/>
+         </num>
+         <occurrence eId="art_5/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <occurrence eId="art_5/par_1/sub_1" kind="subparagraph">
+               <p>
+                  <t v="By way of derogation from Article 5 of Regulation (EC) No 1301/2006, instead of engagement in trade with third countries as referred to in that Article, the applicants for import rights shall prove that they are approved as processing establishments under Article 4 of Regulation (EC) No 853/2004 and shall demonstrate that they have been active in production of processed products containing beef during each of the two reference periods referred to in Article 5 of Regulation (EC) No 1301/2006."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_5/par_1/sub_2" kind="subparagraph">
+               <p>
+                  <t v="Processing establishments in Bulgaria and Romania that were approved under Article 12 of Regulation (EC) No 854/2004 to export to the Community before "/>
+                  <date date="2006-12-31">
+                     <t v="31 December 2006"/>
+                  </date>
+                  <t v=" and which have been active in production of processed products containing beef during each of the two reference periods referred to in Article 5 of Regulation (EC) No 1301/2006 may apply for import rights under the quota."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_5/par_1/sub_3" kind="subparagraph">
+               <p>
+                  <t v="An application for import rights may not exceed 10 % of each quantity referred to in Article 3(1)."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_5/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <occurrence eId="art_5/par_2/sub_1" kind="subparagraph">
+               <p>
+                  <t v="The evidence of compliance with the conditions laid down in paragraph 1 shall be submitted together with the application for import rights."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_5/par_2/sub_2" kind="subparagraph">
+               <p>
+                  <t v="By way of derogation from the second paragraph of Article 5 of Regulation (EC) No 1301/2006, the competent national authority shall decide what is acceptable documentary evidence of compliance with those conditions."/>
+               </p>
+            </occurrence>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_6" kind="article" rank="1">
+         <num>
+            <t v="Article 6"/>
+         </num>
+         <occurrence eId="art_6/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <occurrence eId="art_6/par_1/sub_1" kind="subparagraph">
+               <p>
+                  <t v="Each application for import rights for production of A-products or B-products shall be expressed in bone-in equivalence."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_6/par_1/sub_2" kind="subparagraph">
+               <p>
+                  <t v="For the purpose of this paragraph 100 kilograms of bone-in beef equals 77 kilograms of boneless beef."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_6/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="Applications for import rights for production of either A-products or B-products shall be lodged no later than 13.00, Brussels time, on "/>
+               <date date="2007-06-08">
+                  <t v="8 June 2007"/>
+               </date>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_6/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="A security of EUR 6 per 100 kg shall be lodged together with the application for import rights."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_6/par_4" kind="paragraph">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="No later than 13.00, Brussels time, on the second Friday following the end of the period for the submission of applications referred to in paragraph 2, Member States shall notify the Commission of the total quantities applied for under each of the two categories of products."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_7" kind="article" rank="1">
+         <num>
+            <t v="Article 7"/>
+         </num>
+         <occurrence eId="art_7/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="Import rights shall be awarded as from the 7th and no later than the 16th working day following the end of the period for the notifications referred to in Article 6(4)."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_7/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="If application of the allocation coefficient referred to in Article 7(2) of Regulation (EC) No 1301/2006 results in fewer import rights to be allocated than had been applied for, the security lodged in accordance with Article 6(3) of this Regulation shall be released proportionally without delay."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_8" kind="article" rank="1">
+         <num>
+            <t v="Article 8"/>
+         </num>
+         <occurrence eId="art_8/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <p>
+               <t v="The release into free circulation of the quantities awarded under the quota is subject to the presentation of an import licence."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_8/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="Import licence applications shall cover the total quantity allocated. This obligation shall constitute a primary requirement within the meaning of Article 20(2) of Regulation (EEC) No 2220/85."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_9" kind="article" rank="1">
+         <num>
+            <t v="Article 9"/>
+         </num>
+         <occurrence eId="art_9/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <occurrence eId="art_9/par_1/sub_1" kind="subparagraph">
+               <p>
+                  <t v="Licence applications may be lodged solely in the Member State where the applicant has applied and obtained import rights under the quota."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_9/par_1/sub_2" kind="subparagraph">
+               <p>
+                  <t v="Each issuing of import licence shall result in a corresponding reduction of the import rights obtained and the security lodged in accordance with Article 6(3) shall be released proportionally without delay."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_9/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <p>
+               <t v="Import licences shall be issued in the name of the operator who has obtained the import rights."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_9/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="The licence application and the licence shall contain the following information:"/>
+            </p>
+            <list kind="alpha">
+               <occurrence eId="art_9/par_3/pnt_a" kind="point" numbered="true">
+                  <num>
+                     <t v="(a)"/>
+                  </num>
+                  <p>
+                     <t v="in box 8, the country of origin;&#xA;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_9/par_3/pnt_b" kind="point" numbered="true">
+                  <num>
+                     <t v="(b)"/>
+                  </num>
+                  <p>
+                     <t v="in box 16, one of the eligible CN codes referred to in Article 1;"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="art_9/par_3/pnt_c" kind="point" numbered="true">
+                  <num>
+                     <t v="(c)"/>
+                  </num>
+                  <p>
+                     <t v="in box 20, the order number of the quota, at least one of the entries listed in Annex II and the name and address of the processing establishment."/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+         <occurrence eId="art_9/par_4" kind="paragraph">
+            <num>
+               <t v="4."/>
+            </num>
+            <p>
+               <t v="Import licences shall be valid for 120 days from the actual date of issue within the meaning of Article 23(2) of Regulation (EC) No 1291/2000."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_10" kind="article" rank="1">
+         <num>
+            <t v="Article 10"/>
+         </num>
+         <occurrence eId="art_10/unp_1" kind="paragraph">
+            <p>
+               <t v="Member States shall set up a system of physical and documentary checks to ensure that, within three months of the date of import, all meat is processed in the processing establishment and into the category of product specified on the import licence concerned."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_10/unp_2" kind="paragraph">
+            <p>
+               <t v="The system shall include physical checks of quantity and quality at the start of the processing, during the processing and after the processing operation is completed. To this end, processors shall at any time be able to demonstrate the identity and use of the imported meat through appropriate production records."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_10/unp_3" kind="paragraph">
+            <p>
+               <t v="Technical verification of the production method by the competent authority may, to the extent necessary, make allowance for drip losses and trimmings."/>
+            </p>
+         </occurrence>
+         <occurrence eId="art_10/unp_4" kind="paragraph">
+            <p>
+               <t v="In order to verify the quality of the finished product and establish its conformity with the processor’s formula for the composition of the product, Member States shall take representative samples and analyse those products. The costs of such operations shall be borne by the processor concerned."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_11" kind="article" rank="1">
+         <num>
+            <t v="Article 11"/>
+         </num>
+         <occurrence eId="art_11/par_1" kind="paragraph">
+            <num>
+               <t v="1."/>
+            </num>
+            <occurrence eId="art_11/par_1/sub_1" kind="subparagraph">
+               <p>
+                  <t v="A security shall be lodged with the competent authority at the time of import ensuring that the processor having been allocated import rights processes the entire quantity of meat imported into the required finished products in his establishment specified in the licence application, within three months of the day of import."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_11/par_1/sub_2" kind="subparagraph">
+               <p>
+                  <t v="The amounts of the security are fixed in Annex III."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_11/par_2" kind="paragraph">
+            <num>
+               <t v="2."/>
+            </num>
+            <occurrence eId="art_11/par_2/sub_1" kind="subparagraph">
+               <p>
+                  <t v="The security referred to in paragraph 1 shall be released in proportion to the quantity for which, within seven months of the day of import, proof has been furnished to the satisfaction of the competent authority that all or part of the imported meat has been processed into the relevant products within three months following the day of import in the designated establishment."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_11/par_2/sub_2" kind="subparagraph">
+               <p>
+                  <t v="However, if processing took place after the three-month time limit referred to in the first subparagraph, the security shall be released minus a 15 % reduction plus 2 % of the remaining amount for each day by which the time limit has been exceeded."/>
+               </p>
+            </occurrence>
+            <occurrence eId="art_11/par_2/sub_3" kind="subparagraph">
+               <p>
+                  <t v="If proof of processing is established within the seven-month time limit referred to in the first subparagraph and produced within 18 months following those seven months, the amount forfeited, less 15 % of the security amount, shall be repaid."/>
+               </p>
+            </occurrence>
+         </occurrence>
+         <occurrence eId="art_11/par_3" kind="paragraph">
+            <num>
+               <t v="3."/>
+            </num>
+            <p>
+               <t v="The amount not released of the security referred to in paragraph 1 shall be forfeited."/>
+            </p>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="art_12" kind="article" rank="1">
+         <num>
+            <t v="Article 12"/>
+         </num>
+         <p>
+            <t v="This Regulation shall enter into force on the third day following its publication in the "/>
+            <emphasis kind="i">
+               <t v="Official Journal of the European Union"/>
+            </emphasis>
+            <t v="."/>
+         </p>
+      </occurrence>
+   </body>
+   <conclusions>
+      <p>
+         <t v="This Regulation shall be binding in its entirety and directly applicable in all Member States."/>
+      </p>
+   </conclusions>
+   <annexes>
+      <occurrence eId="anx_I" kind="annex" eurlexAnchor="1" rank="1">
+         <num>
+            <t v="ANNEX I"/>
+         </num>
+         <table cols="3">
+            <caption>
+               <p>
+                  <t v="Import duties"/>
+               </p>
+            </caption>
+            <tr header="true">
+               <td header="true">
+                  <p>
+                     <t v="Product"/>
+                  </p>
+                  <p>
+                     <t v="(CN code)"/>
+                  </p>
+               </td>
+               <td header="true">
+                  <p>
+                     <t v="For manufacture of A products"/>
+                  </p>
+               </td>
+               <td header="true">
+                  <p>
+                     <t v="For manufacture of B products"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02022030"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="20"/>
+                     <t v=" %"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <t v="20 % + 994,5 EUR/"/>
+                     <number v="1000"/>
+                     <t v=" kg/net"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02023010"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="20"/>
+                     <t v=" %"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <t v="20 % + "/>
+                     <t v="1554,3"/>
+                     <t v=" EUR/"/>
+                     <number v="1000"/>
+                     <t v=" kg/net"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02023050"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="20"/>
+                     <t v=" %"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <t v="20 % + "/>
+                     <t v="1554,3"/>
+                     <t v=" EUR/"/>
+                     <number v="1000"/>
+                     <t v=" kg/net"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02023090"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="20"/>
+                     <t v=" %"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <t v="20 % + "/>
+                     <t v="2138,4"/>
+                     <t v=" EUR/"/>
+                     <number v="1000"/>
+                     <t v=" kg/net"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02062991"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="20"/>
+                     <t v=" %"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <t v="20 % + "/>
+                     <t v="2138,4"/>
+                     <t v=" EUR/"/>
+                     <number v="1000"/>
+                     <t v=" kg/net"/>
+                  </p>
+               </td>
+            </tr>
+         </table>
+      </occurrence>
+      <occurrence eId="anx_II" kind="annex" eurlexAnchor="2" rank="1">
+         <num>
+            <t v="ANNEX II"/>
+         </num>
+         <occurrence eId="anx_II/level_1" kind="level" depth="1" rank="2">
+            <heading>
+               <t v="Entries referred to in Article 9(3)(c)"/>
+            </heading>
+            <list kind="definition" separator=":">
+               <occurrence eId="anx_II/level_1/def_1" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Bulgarian"/>
+                  </heading>
+                  <p>
+                     <t v="Лицензия, валидна в … (държава-членка издател)_/месо, предназначено за преработка в … [продукти А] [продукти Б] (ненужното се зачертава) в … (точно наименование и номер на одобрението на предприятието, където ще се извърши преработката) / Регламент (ЕО) № 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_2" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Spanish"/>
+                  </heading>
+                  <p>
+                     <t v="Certificado válido en … (Estado miembro expedidor)/carne destinada a la transformación … [productos A] [productos B] (táchese lo que no proceda) en … (designación exacta y número de registro del establecimiento en el que vaya a procederse a la transformación)/Reglamento (CE) n"/>
+                     <emphasis kind="sup">
+                        <t v="o"/>
+                     </emphasis>
+                     <t v=" 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_3" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Czech"/>
+                  </heading>
+                  <p>
+                     <t v="Licence platná v … (vydávající členský stát) / Maso určené ke zpracování … [výrobky A] [výrobky B] (nehodící se škrtněte) v (přesné určení a číslo schválení zpracovatelského zařízení, v němž se má zpracování uskutečnit)/ nařízení (ES) č. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_4" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Danish"/>
+                  </heading>
+                  <p>
+                     <t v="Licens gyldig i … (udstedende medlemsstat) / Kød bestemt til forarbejdning til (A-produkter) (B-produkter) (det ikke gældende overstreges) i … (nøjagtig betegnelse for den virksomhed, hvor forarbejdningen sker) / forordning (EF) nr. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_5" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in German"/>
+                  </heading>
+                  <p>
+                     <t v="In … (ausstellender Mitgliedstaat) gültige Lizenz / Fleisch für die Verarbeitung zu [A-Erzeugnissen] [B-Erzeugnissen] (Unzutreffendes bitte streichen) in … (genaue Bezeichnung des Betriebs, in dem die Verarbeitung erfolgen soll) / Verordnung (EG) Nr. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_6" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Estonian"/>
+                  </heading>
+                  <p>
+                     <t v="Litsents on kehtiv … (välja andev liikmesriik) / Liha töötlemiseks … [A toode] [B toode] (kustuta mittevajalik) … (ettevötte asukoht ja loanumber, kus toimub töötlemine / määrus (EÜ) nr. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_7" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Greek"/>
+                  </heading>
+                  <p>
+                     <t v="Η άδεια ισχύει … (κράτος μέλος έκδοσης) / Κρέας που προορίζεται για μεταποίηση … [προϊόντα Α] [προϊόντα Β] (διαγράφεται η περιττή ένδειξη) … (ακριβής περιγραφή και αριθμός έγκρισης της εγκατάστασης όπου πρόκειται να πραγματοποιηθεί η μεταποίηση) / Κανονισμός (ΕΚ) αριθ. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_8" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in English"/>
+                  </heading>
+                  <p>
+                     <t v="Licence valid in … (issuing Member State) / Meat intended for processing … [A-products] [B-products] (delete as appropriate) at … (exact designation and approval No of the establishment where the processing is to take place) / Regulation (EC) No. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_9" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in French"/>
+                  </heading>
+                  <p>
+                     <t v="Certificat valable … (État membre émetteur) / viande destinée à la transformation de … [produits A] [produits B] (rayer la mention inutile) dans … (désignation exacte et numéro d’agrément de l’établissement dans lequel la transformation doit avoir lieu) / règlement (CE) n"/>
+                     <emphasis kind="sup">
+                        <t v="o"/>
+                     </emphasis>
+                     <t v=" 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_10" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Italian"/>
+                  </heading>
+                  <p>
+                     <t v="Titolo valido in … (Stato membro di rilascio) / Carni destinate alla trasformazione … [prodotti A] [prodotti B] (depennare la voce inutile) presso … (esatta designazione e numero di riconoscimento dello stabilimento nel quale è prevista la trasformazione) / Regolamento (CE) n. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_11" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Latvian"/>
+                  </heading>
+                  <p>
+                     <t v="Atļauja derīga … (dalībvalsts, kas izsniedz ievešanas atļauju) / pārstrādei paredzēta gaļa … [A produktu] [B produktu] ražošanai (nevajadzīgo nosvītrot) … (precīzs tā uzņēmuma apzīmējums un apstiprinājuma numurs, kurā notiks pārstrāde) / Regula (EK) Nr. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_12" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Lithuanian"/>
+                  </heading>
+                  <p>
+                     <t v="Licencija galioja … (išdavusioji valstybė narė) / Mėsa skirta perdirbimui … [produktai A] [produktai B] (ištrinti nereikalingą) … (tikslus įmonės, kurioje bus perdirbama, pavadinimas ir registracijos Nr.) / Reglamentas (EB) Nr. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_13" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Hungarian"/>
+                  </heading>
+                  <p>
+                     <t v="Az engedély … (kibocsátó tagállam) területén érvényes. / Feldolgozásra szánt hús … [A-termék] [B-termék] (a nem kívánt törlendő) … (pontos rendeltetési hely és a feldolgozást végző létesítmény engedélyezési száma) 545/2007/EK rendelet"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_14" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Maltese"/>
+                  </heading>
+                  <p>
+                     <t v="Liċenzja valida fi … (Stat Membru tal-ħruġ) / Laħam maħsub għall- ipproċessar … [Prodotti-A] [Prodotti-B] (ħassar skond kif ikun xieraq) fi … (deżinjazzjoni eżatta u Nru. ta' l-istabbiliment fejn se jsir l-ipproċessar) / Ir-Regolament (KE) Nru 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_15" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Dutch"/>
+                  </heading>
+                  <p>
+                     <t v="Certificaat geldig in … (lidstaat van afgifte) / Vlees bestemd voor verwerking tot [A-producten] [B-producten] (doorhalen wat niet van toepassing is) in … (nauwkeurige aanduiding en toelatingsnummer van het bedrijf waar de verwerking zal plaatsvinden) / Verordening (EG) nr. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_16" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Polish"/>
+                  </heading>
+                  <p>
+                     <t v="Pozwolenie ważne w … (wystawiające Państwo Członkowskie) / Mięso przeznaczone do przetworzenia … [produkty A] [produkty B] (niepotrzebne skreślić) w … (dokładne miejsce przeznaczenia i nr zatwierdzenia zakładu, w któreym ma mieć miejsce przetwarzanie) / rozporządzenie (WE) nr 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_17" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Portuguese"/>
+                  </heading>
+                  <p>
+                     <t v="Certificado válido em … (Estado-Membro emissor) / carne destinada à transformação … [produtos A] [produtos B] (riscar o que não interessa) em … (designação exacta e número de aprovação do estabelecimento em que a transformação será efectuada) / Regulamento (CE) n."/>
+                     <emphasis kind="sup">
+                        <t v="o"/>
+                     </emphasis>
+                     <t v=" 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_18" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Romanian"/>
+                  </heading>
+                  <p>
+                     <t v="Licență valabilă în … (statul membru emitent) / Carne destinată procesării … [produse-A] [produse-B] (se șterge unde este cazul) la … (desemnarea exactă și nr. de aprobare al stabilimentului unde va avea loc procesarea) / Regulamentul (CE) nr. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_19" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Slovak"/>
+                  </heading>
+                  <p>
+                     <t v="Licencia platná v … (vydávajúci členský štát) / Mäso určené na spracovanie … [výrobky A] [výrobky B] (nehodiace sa prečiarknite) v … (presné určenie a číslo schválenia zariadenia, v ktorom spracovanie prebehne) / nariadenie (ES) č. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_20" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Slovenian"/>
+                  </heading>
+                  <p>
+                     <t v="Dovoljenje velja v … (država članica, ki ga je izdala) / Meso namenjeno predelavi … [proizvodi A] [proizvodi B] (črtaj neustrezno) v … (točno namembno območje in št. odobritve obrata, kjer bo predelava potekala) / Uredba (ES) št. 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_21" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Finnish"/>
+                  </heading>
+                  <p>
+                     <t v="Todistus on voimassa … (myöntäjäjäsenvaltio) / Liha on tarkoitettu [A-luokan tuotteet] [B-luokan tuotteet] (tarpeeton poistettava) jalostukseen …:ssa (tarkka ilmoitus laitoksesta, jossa jalostus suoritetaan, hyväksyntänumero mukaan lukien) / Asetus (EY) N:o 545/2007"/>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx_II/level_1/def_22" kind="definition">
+                  <num>
+                     <t v="—"/>
+                  </num>
+                  <heading>
+                     <t v="in Swedish"/>
+                  </heading>
+                  <p>
+                     <t v="Licensen är giltig i … (utfärdande medlemsstat) / Kött avsett för bearbetning … [A-produkter] [B-produkter] (stryk det som inte gäller) vid … (exakt angivelse av och godkännandenummer för anläggningen där bearbetningen skall ske) / Förordning (EG) nr 545/2007"/>
+                  </p>
+               </occurrence>
+            </list>
+         </occurrence>
+      </occurrence>
+      <occurrence eId="anx_III" kind="annex" eurlexAnchor="3" rank="1">
+         <num>
+            <t v="ANNEX III"/>
+         </num>
+         <table cols="3">
+            <caption>
+               <p>
+                  <t v="Amounts of security"/>
+                  <footnoteRef href="#note_12" marker="1"/>
+               </p>
+            </caption>
+            <tr>
+               <td colspan="3">
+                  <p>
+                     <t v="(in EUR/"/>
+                     <number v="1000"/>
+                     <t v=" kg net)"/>
+                  </p>
+               </td>
+            </tr>
+            <tr header="true">
+               <td header="true">
+                  <p>
+                     <t v="Product"/>
+                  </p>
+                  <p>
+                     <t v="(CN code)"/>
+                  </p>
+               </td>
+               <td header="true">
+                  <p>
+                     <t v="For manufacture of A products"/>
+                  </p>
+               </td>
+               <td header="true">
+                  <p>
+                     <t v="For manufacture of B products"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02022030"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="1414"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="420"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02023010"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="2211"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="657"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02023050"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="2211"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="657"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02023090"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="3041"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="903"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="02062991"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="3041"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="903"/>
+                  </p>
+               </td>
+            </tr>
+            <footnotes>
+               <footnote eId="note_12" marker="1" kind="table">
+                  <p>
+                     <t v="The exchange rate to be applied shall be the exchange rate on the day preceding the lodging of the security."/>
+                  </p>
+               </footnote>
+            </footnotes>
+         </table>
+      </occurrence>
+   </annexes>
+   <footnotes>
+      <footnote eId="note_1" marker="1" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="160"
+                 date="1999-06-26"
+                 page="21">
+               <t v="OJ L 160, 26.6.1999, p. 21"/>
+            </ref>
+            <t v=". Regulation as last amended by Regulation (EC) No 1913/2005 ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="307"
+                 date="2005-11-25"
+                 page="2">
+               <t v="OJ L 307, 25.11.2005, p. 2"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_2" marker="2" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="47"
+                 date="2006-02-17"
+                 page="54">
+               <t v="OJ L 47, 17.2.2006, p. 54"/>
+            </ref>
+            <t v="."/>
+         </p>
+      </footnote>
+      <footnote eId="note_3" marker="3" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="47"
+                 date="2006-02-17"
+                 page="52">
+               <t v="OJ L 47, 17.2.2006, p. 52"/>
+            </ref>
+            <t v="."/>
+         </p>
+      </footnote>
+      <footnote eId="note_4" marker="4" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="256"
+                 date="1987-09-07"
+                 page="1">
+               <t v="OJ L 256, 7.9.1987, p. 1"/>
+            </ref>
+            <t v=". Regulation as last amended by Regulation (EC) No 301/2007 ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="81"
+                 date="2007-03-22"
+                 page="11">
+               <t v="OJ L 81, 22.3.2007, p. 11"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_5" marker="5" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="143"
+                 date="1995-06-27"
+                 page="35">
+               <t v="OJ L 143, 27.6.1995, p. 35"/>
+            </ref>
+            <t v=". Regulation as last amended by Regulation (EC) No 1965/2006 ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="408"
+                 date="2006-12-30"
+                 page="26">
+               <t v="OJ L 408, 30.12.2006, p. 26"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_6" marker="6" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="152"
+                 date="2000-06-24"
+                 page="1">
+               <t v="OJ L 152, 24.6.2000, p. 1"/>
+            </ref>
+            <t v=". Regulation as last amended by Regulation (EC) No 1913/2006 ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="365"
+                 date="2006-12-21"
+                 page="52">
+               <t v="OJ L 365, 21.12.2006, p. 52"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_7" marker="7" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="238"
+                 date="2006-09-01"
+                 page="13">
+               <t v="OJ L 238, 1.9.2006, p. 13"/>
+            </ref>
+            <t v=". Regulation as amended by Regulation (EC) No 289/2007 ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="78"
+                 date="2007-03-17"
+                 page="17">
+               <t v="OJ L 78, 17.3.2007, p. 17"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_8" marker="8" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="139"
+                 date="2004-04-30"
+                 page="55">
+               <t v="OJ L 139, 30.4.2004, p. 55"/>
+            </ref>
+            <t v=" (corrected version in "/>
+            <ref kind="oj"
+                 series="L"
+                 number="226"
+                 date="2004-06-25"
+                 page="22">
+               <t v="OJ L 226, 25.6.2004, p. 22"/>
+            </ref>
+            <t v="). Regulation as last amended by Regulation (EC) No 1791/2006 ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="363"
+                 date="2006-12-20"
+                 page="1">
+               <t v="OJ L 363, 20.12.2006, p. 1"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_9" marker="9" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="139"
+                 date="2004-04-30"
+                 page="206">
+               <t v="OJ L 139, 30.4.2004, p. 206"/>
+            </ref>
+            <t v=" (corrected version in "/>
+            <ref kind="oj"
+                 series="L"
+                 number="226"
+                 date="2004-06-25"
+                 page="83">
+               <t v="OJ L 226, 25.6.2004, p. 83"/>
+            </ref>
+            <t v="). Regulation as last amended by Council Regulation (EC) No 1791/2006."/>
+         </p>
+      </footnote>
+      <footnote eId="note_10" marker="10" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="205"
+                 date="1985-08-03"
+                 page="5">
+               <t v="OJ L 205, 3.8.1985, p. 5"/>
+            </ref>
+            <t v=". Regulation as last amended by Regulation (EC) No 1913/2006."/>
+         </p>
+      </footnote>
+      <footnote eId="note_11" marker="11" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="210"
+                 date="1986-08-01"
+                 page="39">
+               <t v="OJ L 210, 1.8.1986, p. 39"/>
+            </ref>
+            <t v="."/>
+         </p>
+      </footnote>
+   </footnotes>
+</legalText>
+

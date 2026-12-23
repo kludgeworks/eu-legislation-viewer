@@ -687,7 +687,8 @@ Feature: Who made a change, and from when
 
   Rule: a-line-for-a-cell-of-an-inserted-row · A line for a cell of an inserted row
     A row that the later text inserted whole has a line. A cell of the row without its own tags has
-    no line of its own, also if different acts made the cell and the row.
+    no line of its own, also if different acts made the cell and the row. A cell of the row with its
+    own tags has a line of its own if different acts made the cell and the row.
 
     Example: The cells of an inserted row name the act of the row
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
@@ -703,6 +704,19 @@ Feature: Who made a change, and from when
       And the difference at the changed annex I appendix 6 point 1
       When the reader asks which acts made each cell and row
       Then row 30 has no line for a cell
+
+    # The text of 16 December 2025 tags row 3a of the annex with 2025/2519, and the cell of the
+    # standard with Corrigendum 1 to 2025/2519.
+    Example: A cell with its own tags, and different acts made the cell and its row
+      Given the comparison of the texts of Decision 2023/740 of 5 April 2023 and of 16 December 2025
+      And the changed difference with eId "anx"
+      When the reader asks which acts made each cell and row
+      Then row 5 shows these steps
+        | text of          | modification | acts               |
+        | 16 December 2025 | inserted     | Decision 2025/2519 |
+      And the cell in row 5, column 2 shows these steps
+        | text of          | modification | acts                             |
+        | 16 December 2025 | corrected    | Corrigendum 1 to Decision 2025/2519 |
 
   Rule: the-acts-before-the-first-text · The acts come before the first text
     The sidenote names the first text that has a change only if it names no act for the change. If

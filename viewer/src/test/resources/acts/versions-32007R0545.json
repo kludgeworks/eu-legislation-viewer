@@ -1,0 +1,6 @@
+
+{ "head": { "link": [], "vars": ["version", "date", "pdf", "listed"] },
+  "results": { "distinct": false, "ordered": true, "bindings": [
+    { "version": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "02007R0545-20080101" }	, "date": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "2008-01-01" }	, "pdf": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#integer", "value": "1" }	, "listed": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "32007R0545" }},
+    { "version": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "02007R0545-20080101" }	, "date": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "2008-01-01" }	, "pdf": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#integer", "value": "1" }	, "listed": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "32008R0098" }},
+    { "version": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "02007R0545-20080801" }	, "date": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "2008-08-01" }	, "pdf": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#integer", "value": "1" }} ] } }

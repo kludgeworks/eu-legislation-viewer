@@ -100,6 +100,12 @@ Feature: When an act applies
       Then Cellar says that Directive 1973/358 is in force
       And Directive 1973/358 has no end of validity
 
+    # Cellar gives the end 21 May 2024 with REMPLPART: Directive 2024/1260 replaces a part.
+    Example: An act in force with an end for a replaced part
+      Given the act Decision 2007/845 as Cellar has it
+      Then Cellar says that Decision 2007/845 is in force
+      And Decision 2007/845 has no end of validity
+
   # The decisions of the viewer
 
   # A directive with only its entry into force: the Member States apply it through their own

@@ -294,3 +294,20 @@ versions-, languages-, dates-, titles-, amendments- and publications-<celex>.jso
   an-end-for-a-part uses it.
 - 31968R5759: a work with the English title "See 31968R0759". Its date of document is the
   placeholder 1003-03-03. Cellar gives no dates, versions or Formex of it. No rule uses it yet.
+
+32007D0845: Council Decision 2007/845/JHA. Recorded 2026-12-23 with the seven queries above. Cellar
+says that it is in force and gives two ends of validity: 21 May 2024, with the comment REMPLPART
+(V 32024L1260 ART 36.1), and 9999-12-31. It has no consolidations. The rule an-end-for-a-part uses
+it.
+
+Two acts for the reading card and for the rules of who made a change. Recorded
+2026-12-23 with the seven queries above (act-, versions-, languages-, dates-, titles-, amendments-
+and publications-<celex>.json).
+- 32007R0545: Regulation (EC) No 545/2007. Cellar lists no act for its consolidation of 1 August
+  2008. The text of that consolidation lists 98/2008 and 749/2008, and the text of 1 January 2008
+  lists 98/2008 only. Both texts are converter samples (04.00/02007R0545-20080101 and
+  04.00/02007R0545-20080801). VersionControllerIT uses it.
+- 32023D0740: Implementing Decision (EU) 2023/740. Its text as adopted and its consolidation of 16
+  December 2025 are converter samples (05.59/32023D0740 and 06.02.1/02023D0740-20251216). The text
+  of 2025 tags row 3a of the annex with 2025/2519, and a cell of that row with Corrigendum 1 to
+  2025/2519. The rule a-line-for-a-cell-of-an-inserted-row uses it.
