@@ -213,13 +213,27 @@ alias(
 # texts again (the rules of a page are not in the kept comparison, so they are not here).
 genrule(
     name = "differ_version",
-    srcs = glob([
-        JAVA + "comparison/*.java",
-        JAVA + "comparison/application/*.java",
-        JAVA + "comparison/model/*.java",
-        JAVA + "content/*.java",
-        JAVA + "content/model/*.java",
-    ]),
+    srcs = glob(
+        [
+            JAVA + "comparison/*.java",
+            JAVA + "comparison/application/*.java",
+            JAVA + "comparison/model/*.java",
+            JAVA + "content/*.java",
+            JAVA + "content/model/*.java",
+        ],
+        exclude = [
+            # Differ.differences does not reach these files, so they are not in the digest.
+            JAVA + "content/model/" + name + ".java"
+            for name in [
+                "Decoder",
+                "Encoder",
+                "LegalText",
+                "Outlines",
+                "PublicTexts",
+                "RunningText",
+            ]
+        ],
+    ),
     outs = [JAVA + "comparison/model/DifferVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
