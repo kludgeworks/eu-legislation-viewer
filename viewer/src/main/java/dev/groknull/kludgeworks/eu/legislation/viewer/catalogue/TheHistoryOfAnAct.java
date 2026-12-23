@@ -8,8 +8,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
@@ -279,10 +280,18 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * The amending acts between two days are those that the text of the later day includes and the
-   * text of the earlier day does not, in the order of the amending acts. For one provision, they
-   * are those of them that are in the history of the provision. The answer is empty if one of the
-   * days is before the first version of the act.
+   * The amending acts between two days are the acts that some versions include ({@link
+   * TheVersions#inclusions}). These versions start after the version of the earlier day, and the
+   * last of them is the version of the later day. An act that an earlier version includes is also
+   * between the two days if a later part of it starts to apply on the first day of one of these
+   * versions ({@link TheDaysOfChange}). The acts are in the order of the versions. Only amending
+   * acts count: a corrigendum is not one. For one provision, they are those of them that are in the
+   * history of the provision. The answer is empty if one of the days is before the first version of
+   * the act.
+   *
+   * <p>For example, the text of 767/2008 of 29 December 2017 tags 2017/2226, and Cellar lists it
+   * only from the version of 11 June 2019. 2024/1619 is between the texts of 2013/36 of 17 January
+   * 2025 and of 11 January 2026: a part of it applies from 11 January 2026.
    */
   @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-amending-acts-between-two-days")
   static final class TheAmendingActsBetweenTwoDays
@@ -291,91 +300,46 @@ public final class TheHistoryOfAnAct {
     /**
      * The facts that the rule reads.
      *
-     * @param included the acts that the versions after the version of the earlier day, up to and
-     *     including the version of the later day, include. Null if one of the days is before the
-     *     first version of the act: the act has no text on that day.
-     * @param amendingActs the amending acts of the act, oldest first
+     * @param included the acts that each version includes
+     * @param earlier the version of the earlier day. Null if the act has no text on that day.
+     * @param later the version of the later day. Null if the act has no text on that day.
+     * @param daysOfChange the days on which an amending act changes the act, each with its acts
+     * @param amendingActs the amending acts of the act
      * @param provision the history of the one provision, or null for the whole act
      */
     record Facts(
-        @Nullable Collection<ActIdentifier> included,
+        Inclusions included,
+        @Nullable Version earlier,
+        @Nullable Version later,
+        SortedMap<LocalDate, List<ActIdentifier>> daysOfChange,
         List<ActIdentifier> amendingActs,
         @Nullable ProvisionHistory provision) {}
 
     @Override
     public Optional<List<ActIdentifier>> answer(TheAmendingActsBetweenTwoDays.Facts facts) {
-      var included = facts.included();
-      if (included == null) {
+      var earlier = facts.earlier();
+      var later = facts.later();
+      if (earlier == null || later == null) {
         return Optional.empty();
+      }
+      var before = new HashSet<ActIdentifier>();
+      var between = new LinkedHashSet<ActIdentifier>();
+      for (var version : facts.included().timeline().versions()) {
+        var acts = facts.included().of(version);
+        if (version.date().isAfter(earlier.date()) && !version.date().isAfter(later.date())) {
+          between.addAll(acts);
+          facts.daysOfChange().getOrDefault(version.date(), List.of()).stream()
+              .filter(before::contains)
+              .forEach(between::add);
+        }
+        before.addAll(acts);
       }
       var changed = facts.provision() == null ? null : Set.copyOf(facts.provision().acts());
       return Optional.of(
-          facts.amendingActs().stream()
-              .filter(included::contains)
+          between.stream()
+              .filter(facts.amendingActs()::contains)
               .filter(each -> changed == null || changed.contains(each))
               .toList());
-    }
-  }
-
-  /**
-   * In the history of an act, the acts between two days are the acts that Cellar lists for some
-   * versions. These versions start after the version of the earlier day, and the last of them is
-   * the version of the later day. A tag of a text does not count. For example, the text of 767/2008
-   * of 29 December 2017 tags 2017/2226, but Cellar lists it only from the version of 11 June 2019.
-   * The answer is empty if a day has no version.
-   */
-  @Kludgement(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-history-between-two-days-reads-cellars-lists")
-  static final class TheHistoryBetweenTwoDaysReadsCellarsLists
-      implements Rule<
-          TheHistoryBetweenTwoDaysReadsCellarsLists.Facts, Optional<Collection<ActIdentifier>>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param act the act
-     * @param earlier the version of the earlier day. Null if the act has no text on that day.
-     * @param later the version of the later day. Null if the act has no text on that day.
-     */
-    record Facts(Act act, @Nullable Version earlier, @Nullable Version later) {}
-
-    @Override
-    public Optional<Collection<ActIdentifier>> answer(
-        TheHistoryBetweenTwoDaysReadsCellarsLists.Facts facts) {
-      var earlier = facts.earlier();
-      var later = facts.later();
-      return earlier == null || later == null
-          ? Optional.empty()
-          : Optional.of(facts.act().integratedBetween(earlier, later));
-    }
-  }
-
-  /**
-   * A comparison of two whole texts covers the amending acts that some versions include. These
-   * versions start after the earlier version, and the last of them is the later version. The acts
-   * are in the order of the versions. A corrigendum is not such an act. For example, 2017/2226
-   * between the versions of 767/2008 of 18 October 2013 and of 29 December 2017, and not
-   * Corrigendum 5 to 767/2008.
-   */
-  @Kludgement(
-      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
-      name = "the-amending-acts-a-comparison-covers")
-  static final class TheAmendingActsAComparisonCovers
-      implements Rule<TheAmendingActsAComparisonCovers.Facts, List<ActIdentifier>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param included the acts that the versions between the two texts include, in the order of the
-     *     versions
-     * @param amendingActs the amending acts of the act
-     */
-    record Facts(Collection<ActIdentifier> included, List<ActIdentifier> amendingActs) {}
-
-    @Override
-    public List<ActIdentifier> answer(TheAmendingActsAComparisonCovers.Facts facts) {
-      return facts.included().stream().filter(facts.amendingActs()::contains).toList();
     }
   }
 

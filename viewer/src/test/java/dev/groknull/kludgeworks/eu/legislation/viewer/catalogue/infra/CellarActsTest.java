@@ -69,7 +69,15 @@ class CellarActsTest {
     var act = act(AVSEC);
     // The act itself, the acts its versions integrate, corrigenda included, and 2026/2338, which
     // amends it and is in no version. No consolidation.
-    assertThat(act.publications()).hasSize(act.integratedBetween(first(act), last(act)).size() + 2);
+    var integrated =
+        act.timeline().versions().stream()
+            .filter(version ->
+                version.date().isAfter(first(act).date())
+                    && !version.date().isAfter(last(act).date()))
+            .flatMap(version -> version.integrates().stream())
+            .distinct()
+            .count();
+    assertThat(act.publications()).hasSize((int) integrated + 2);
     assertThat(reference(act, "32026R2338")).isPresent();
     assertThat(act.publication(new ActIdentifier("32026R0449")))
         .hasValueSatisfying(published -> {

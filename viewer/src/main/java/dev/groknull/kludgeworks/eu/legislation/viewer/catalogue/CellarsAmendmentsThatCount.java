@@ -26,8 +26,9 @@ public interface CellarsAmendmentsThatCount
    * The facts that the rules read.
    *
    * @param amendment the amendment
-   * @param madeBetweenTheTexts whether a version after the earlier text, up to and including the
-   *     later text, integrates the act of the amendment
+   * @param madeBetweenTheTexts whether the act of the amendment is between the two texts ({@link
+   *     TheHistory#madeBetween}): a version after the earlier text, up to and including the later
+   *     text, includes it, or it is an amending act between the two days
    * @param language the language of the two texts
    * @param later the date of the later text
    * @param inTheEarlierText where the location of the amendment is in the earlier text. Null if

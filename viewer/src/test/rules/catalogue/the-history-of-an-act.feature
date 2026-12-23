@@ -350,19 +350,50 @@ Feature: The history of an act
       And in the text of 29 December 2017, the title of the act has no history
 
   Rule: the-amending-acts-between-two-days · The amending acts between two days
-    They are the amending acts that the text of the later day includes and the text of the earlier
-    day does not. They are in the order of the amending acts. An act that no version includes is
-    not between two days. If a day is before the first version of the act, there are none: the act
-    has no text on that day. For one provision, they are those of them that are in the history of
-    the provision.
+    The amending acts between two days are the acts that some versions include
+    (the-acts-a-version-includes). These versions start after the version of the earlier day. The
+    last of them is the version of the later day. An earlier version can include an act. A later
+    part of the act can then start to apply on the first day of one of these versions
+    (the-days-of-change). Then the act is also between the two days.
+
+    The acts are in the order of the versions. A corrigendum is not an amending act. If a day is
+    before the first version of the act, there are none: the act has no text on that day. For one
+    provision, they are those of them that are in the history of the provision. A comparison of two
+    whole texts covers the same acts.
 
     Example: Two acts between two days
       Given the act 2015/1998 as Cellar has it
       Then the amending acts between 2 July 2020 and 15 March 2021 are 2019/413, 2021/255
 
+    Example: The acts of two versions, in the order of the versions
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the amending acts between 1 April 2020 and 15 March 2021 are 2020/910, 2019/413, 2021/255
+      And a comparison of the texts of 1 April 2020 and of 15 March 2021 covers 2020/910, 2019/413, 2021/255
+
     Example: An act that no version includes is not between two days
       Given the act 2018/1862 as Cellar has it
       Then the amending acts between 3 August 2021 and 1 August 2022 are 2022/1190
+
+    Example: An act that the text tags before Cellar lists it, and a corrigendum
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar lists Corrigendum 5 to 767/2008 for the version of 29 December 2017
+      And the version of 29 December 2017 includes Corrigendum 5 to 767/2008, 2017/2226
+      And the amending acts between 18 October 2013 and 29 December 2017 are 2017/2226
+      And a comparison of the texts of 18 October 2013 and of 29 December 2017 covers 2017/2226
+
+    Example: An act that Cellar lists again when a later part of it applies
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the amending acts between 27 December 2023 and 12 October 2025 are 2017/2226
+
+    Example: A later part of an act that an earlier version includes
+      Given the act Directive 2013/36 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Directive 2024/1619 changes the act on 29 July 2024, 11 January 2026, 11 July 2026 and 11 January 2027
+      And the amending acts between 17 January 2025 and 11 January 2026 are Directive 2024/1619
+      And a comparison of the texts of 17 January 2025 and of 11 January 2026 covers Directive 2024/1619
 
     Example: A day before the first version
       Given the act 2015/1998 as Cellar has it
@@ -446,34 +477,6 @@ Feature: The history of an act
       Then the viewer finds Cellar's repeal of 2021/255 at annex point 6.8.5.5 in point 6.8.5.5 of the later text
 
   # The decisions of the viewer
-
-  Rule: the-history-between-two-days-reads-cellars-lists · The history between two days reads Cellar's lists
-    In the history of an act, the acts between two days are the acts that Cellar lists for some
-    versions. These versions start after the version of the earlier day, and the last of them is
-    the version of the later day. A tag of a text does not count.
-
-    Example: An act that the text tags before Cellar lists it
-      Given the act 767/2008 as Cellar has it
-      And the viewer makes its texts where the converter has a sample
-      Then the version of 29 December 2017 includes Corrigendum 5 to 767/2008, 2017/2226
-      But the amending acts between 18 October 2013 and 29 December 2017 do not include 2017/2226
-
-  Rule: the-amending-acts-a-comparison-covers · The amending acts that a comparison of two whole texts covers
-    A comparison of two whole texts covers the amending acts that some versions include. These
-    versions start after the earlier version, and the last of them is the later version. The acts
-    are in the order of the versions. A corrigendum is not such an act.
-
-    Example: The acts of two versions, in the order of the versions
-      Given the act 2015/1998 as Cellar has it
-      And the viewer makes its texts where the converter has a sample
-      Then a comparison of the texts of 1 April 2020 and of 15 March 2021 covers 2020/910, 2019/413, 2021/255
-
-    Example: An act that the text tags, and a corrigendum
-      Given the act 767/2008 as Cellar has it
-      And the viewer makes its texts where the converter has a sample
-      Then the acts between the versions of 18 October 2013 and of 29 December 2017 include Corrigendum 5 to 767/2008
-      And a comparison of the texts of 18 October 2013 and of 29 December 2017 covers 2017/2226
-      But a comparison of the texts of 18 October 2013 and of 29 December 2017 does not cover Corrigendum 5 to 767/2008
 
   Rule: the-parts-of-an-amending-act · The parts of an amending act
     The parts of an amending act are its changes, grouped by the day from which they apply. The

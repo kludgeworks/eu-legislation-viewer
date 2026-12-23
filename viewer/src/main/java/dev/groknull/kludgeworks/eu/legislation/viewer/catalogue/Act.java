@@ -4,11 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
 import java.time.LocalDate;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.SequencedSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -135,19 +133,5 @@ public record Act(
    */
   public URI eurLex(ActIdentifier each, Language language, ActDate.Provision provision) {
     return EurLex.at(eurLex(each, language), provision);
-  }
-
-  /**
-   * Returns the acts that the versions after {@code from}, up to and including {@code to},
-   * integrate, in the order of the versions. The acts include their corrigenda.
-   */
-  public SequencedSet<ActIdentifier> integratedBetween(Version from, Version to) {
-    var between = new LinkedHashSet<ActIdentifier>();
-    for (var version : timeline.versions()) {
-      if (version.date().isAfter(from.date()) && !version.date().isAfter(to.date())) {
-        between.addAll(version.integrates());
-      }
-    }
-    return between;
   }
 }

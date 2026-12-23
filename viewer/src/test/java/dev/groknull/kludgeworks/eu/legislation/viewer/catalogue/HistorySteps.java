@@ -457,7 +457,16 @@ public class HistorySteps {
 
   @Then("{act} is between the two texts")
   public void betweenTheTexts(ActIdentifier act) {
-    assertThat(the.act().integratedBetween(version(from()), version(to()))).contains(act);
+    assertThat(
+            the.history()
+                .madeBetween(
+                    the.act(),
+                    version(from()),
+                    version(to()),
+                    text(from()),
+                    text(to()),
+                    Language.ENG))
+        .contains(act);
   }
 
   @Then("the act has no amending acts between {day} and {day}")

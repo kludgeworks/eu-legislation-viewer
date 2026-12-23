@@ -138,9 +138,6 @@ public class TheAct {
    */
   public Optional<List<ActIdentifier>> between(
       LocalDate from, LocalDate to, @Nullable ProvisionHistory provision) {
-    return history.amendingActsBetween(
-        history.historyBetween(act(), from, to, lawOverTime()).orElse(null),
-        amendingActs(Language.ENG),
-        provision);
+    return history.amendingActsBetween(lawOverTime(), overTime(Language.ENG), from, to, provision);
   }
 }
