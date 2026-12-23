@@ -38,7 +38,7 @@ py_test(
     main = "upgrade_dependencies_test.py",
 )
 
-# The reader of the advisory scan, on a real scan of lint:deps
+# The reader of an osv-scanner JSON scan, on a real scan of the Maven SBOM and two lock files
 py_test(
     name = "dependency_advisories_test",
     size = "small",

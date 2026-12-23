@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
-"""Tests of dependency_advisories.py, on a real scan of lint:deps with an empty config."""
+"""Tests of dependency_advisories.py, on a real osv-scanner JSON scan with an empty config."""
 
+import copy
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 
@@ -18,15 +20,19 @@ def module(name):
 advisories = module("dependency_advisories")
 numbers = module("upgrade_dependencies").numbers
 
-SCAN = advisories.load(HERE / "testdata" / "advisory-scan.json")
+SCAN = json.loads((HERE / "testdata" / "advisory-scan.json").read_text())
+ROOT = "/home/runner/work/eu.legislation.cli/eu.legislation.cli"
 SEMGREP = ("mise", "pipx:semgrep", "1.188.0")
 GUAVA = ("bazel", "com.google.guava:guava", "33.6.0-jre")
 WCMATCH_LOCK = ".mise/locks/pipx-semgrep/1.188.0/uv.lock"
+WCMATCH_PIN = ("mise", "pipx:wcmatch", "8.5.2")
 
 
-def found(package, advisory):
+def found(package, advisory, scan=SCAN):
     return next(
-        o for o in advisories.occurrences(SCAN) if o["package"] == package and advisory in o["ids"]
+        o
+        for o in advisories.occurrences(scan, ROOT)
+        if o["package"] == package and advisory in o["ids"]
     )
 
 
@@ -35,35 +41,41 @@ def as_pin(occurrence):
     return occurrence | {"source": ".mise/locks/pipx-wcmatch/8.5.2/uv.lock"}
 
 
-WCMATCH_PIN = ("mise", "pipx:wcmatch", "8.5.2")
-
-
 class OccurrenceTests(unittest.TestCase):
     def test_each_group_is_one_occurrence_with_the_aliases_of_its_records(self):
-        ids = sorted(o["ids"] for o in advisories.occurrences(SCAN))
         self.assertEqual(
             [
-                ["CVE-2026-102554", "GHSA-xxph-c9ww-hj94"],
-                ["CVE-2026-132276", "GHSA-53pm-wgxf-c6qf"],
-                ["CVE-2026-141598", "GHSA-5fhc-4v76-7q52"],
+                (
+                    ["CVE-2026-102554", "GHSA-xxph-c9ww-hj94"],
+                    "com.google.guava:guava",
+                    "33.6.0-jre",
+                    "Maven",
+                    "tools/build/maven_install.cdx.json",
+                ),
+                (
+                    ["CVE-2026-132276", "GHSA-53pm-wgxf-c6qf"],
+                    "wcmatch",
+                    "8.5.2",
+                    "PyPI",
+                    WCMATCH_LOCK,
+                ),
+                (
+                    ["CVE-2026-141598", "GHSA-5fhc-4v76-7q52"],
+                    "wcmatch",
+                    "8.5.2",
+                    "PyPI",
+                    WCMATCH_LOCK,
+                ),
             ],
-            ids,
-        )
-        wcmatch = found("wcmatch", "GHSA-5fhc-4v76-7q52")
-        self.assertEqual(
-            ("8.5.2", "PyPI", WCMATCH_LOCK),
-            (wcmatch["version"], wcmatch["ecosystem"], wcmatch["source"]),
-        )
-        self.assertEqual("13.0.0", wcmatch["fixed"])
-        self.assertEqual(
-            "33.7.2-android", found("com.google.guava:guava", "GHSA-xxph-c9ww-hj94")["fixed"]
+            sorted(
+                (o["ids"], o["package"], o["version"], o["ecosystem"], o["source"])
+                for o in advisories.occurrences(SCAN, ROOT)
+            ),
         )
 
-    def test_the_alias_that_only_a_record_has_is_present(self):
-        group = SCAN["results"][0]["packages"][0]["groups"]
-        self.assertNotIn("CVE-2026-141598", [i for g in group for i in g["ids"]])
-        occurrences = advisories.occurrences(SCAN)
-        self.assertIn("CVE-2026-141598", advisories.report(occurrences, [])["present"])
+    def test_a_source_outside_the_root_stays_as_it_is(self):
+        (occurrence, *_) = advisories.occurrences(SCAN, "/elsewhere")
+        self.assertTrue(occurrence["source"].startswith(ROOT))
 
 
 class StillAffectedTests(unittest.TestCase):
@@ -107,13 +119,10 @@ class StillAffectedTests(unittest.TestCase):
             self.assertIsNone(advisories.still_affected("1.0", occurrence, numbers))
 
 
-class ClassifyTests(unittest.TestCase):
-    def classify(self, selected, offered, pins, occurrences=None):
-        occurrences = occurrences or advisories.occurrences(SCAN)
-        return advisories.classify(occurrences, selected, offered, pins, numbers)
-
-    def why(self, unfixed):
-        return {(o["package"], o["ids"][-1]): o["why"] for o in unfixed}
+class SecurityFixTests(unittest.TestCase):
+    def fixes(self, changes, pins, occurrences=None):
+        occurrences = occurrences or advisories.occurrences(SCAN, ROOT)
+        return advisories.security_fixes(occurrences, changes, pins, numbers)
 
     def test_pins_are_only_direct_versions_and_the_tools_own_package(self):
         wcmatch = found("wcmatch", "GHSA-5fhc-4v76-7q52")
@@ -132,84 +141,62 @@ class ClassifyTests(unittest.TestCase):
             ("npm", "vite", "7.0.0"), advisories.pin_of(npm, {("npm", "vite", "7.0.0")})
         )
 
-    def test_a_transitive_guava_and_a_held_pin(self):
-        _, unfixed = self.classify([], [], {SEMGREP})
-        self.assertEqual(
-            {
-                (
-                    "wcmatch",
-                    "GHSA-53pm-wgxf-c6qf",
-                ): "a dependency of pipx:semgrep, not a pinned version",
-                (
-                    "wcmatch",
-                    "GHSA-5fhc-4v76-7q52",
-                ): "a dependency of pipx:semgrep, not a pinned version",
-                (
-                    "com.google.guava:guava",
-                    "GHSA-xxph-c9ww-hj94",
-                ): "a dependency of tools/build/maven_install.json, not a pinned version",
-            },
-            self.why(unfixed),
-        )
-        _, unfixed = self.classify([], [], {SEMGREP, GUAVA})
-        self.assertEqual(
-            "no update is offered (fixed version: 33.7.2-android)",
-            self.why(unfixed)[("com.google.guava:guava", "GHSA-xxph-c9ww-hj94")],
-        )
-        published = found("wcmatch", "GHSA-5fhc-4v76-7q52") | {"fixed": None}
-        _, unfixed = self.classify([], [], {WCMATCH_PIN}, [as_pin(published)])
-        self.assertEqual(
-            ["no update is offered (fixed version: none published)"], [o["why"] for o in unfixed]
-        )
+    def test_a_transitive_guava_is_no_pin_and_marks_nothing(self):
+        guava = found("com.google.guava:guava", "GHSA-xxph-c9ww-hj94")
+        self.assertIsNone(advisories.pin_of(guava, {SEMGREP}))
+        self.assertEqual({}, self.fixes([[*GUAVA[:2], "33.6.0-jre", "33.7.2"]], {SEMGREP}))
 
     def test_only_the_major_that_fixes_is_marked(self):
         pinned = [as_pin(found("wcmatch", "GHSA-5fhc-4v76-7q52"))]
         minor, major = [*WCMATCH_PIN, "9.0"], [*WCMATCH_PIN, "13.0.0"]
-        security, unfixed = self.classify([minor, major], [minor, major], {WCMATCH_PIN}, pinned)
-        self.assertEqual({tuple(major): ["CVE-2026-141598", "GHSA-5fhc-4v76-7q52"]}, security)
-        self.assertEqual([], unfixed)
-
-    def test_a_fix_that_is_not_selected_waits_for_a_slot(self):
-        pinned = [as_pin(found("wcmatch", "GHSA-5fhc-4v76-7q52"))]
-        minor, major = [*WCMATCH_PIN, "9.0"], [*WCMATCH_PIN, "13.0.0"]
-        security, unfixed = self.classify([minor], [minor, major], {WCMATCH_PIN}, pinned)
-        self.assertEqual({}, security)
         self.assertEqual(
-            ["a fix is offered (pipx:wcmatch 13.0.0), waiting for a free major update slot"],
-            [o["why"] for o in unfixed],
+            {tuple(major): ["CVE-2026-141598", "GHSA-5fhc-4v76-7q52"]},
+            self.fixes([minor, major], {WCMATCH_PIN}, pinned),
         )
 
-    def test_an_offered_update_that_is_affected_or_unknown(self):
-        pinned = [as_pin(found("wcmatch", "GHSA-5fhc-4v76-7q52"))]
-        for target, why in (
-            ("12.0.4", "the offered update 12.0.4 is still affected"),
-            ("13.0.0rc1", "cannot confirm that the offered update 13.0.0rc1 is fixed"),
-        ):
-            change = [*WCMATCH_PIN, target]
-            _, unfixed = self.classify([change], [change], {WCMATCH_PIN}, pinned)
-            self.assertEqual([why], [o["why"] for o in unfixed])
-
-
-class ReportTests(unittest.TestCase):
-    def test_one_advisory_in_two_lock_files_is_one_advisory(self):
-        wcmatch = found("wcmatch", "GHSA-5fhc-4v76-7q52")
-        other = wcmatch | {
-            "source": ".mise/locks/pipx-other/1.0.0/uv.lock",
-            "ids": ["GHSA-5fhc-4v76-7q52"],
+    def test_a_later_range_that_affects_the_target_is_not_a_fix(self):
+        later = {  # constructed
+            "type": "ECOSYSTEM",
+            "events": [{"introduced": "13.0.0"}, {"fixed": "13.1.0"}],
         }
-        occurrences = [wcmatch, other]
-        _, unfixed = advisories.classify(occurrences, [], [], set(), numbers)
-        result = advisories.report(occurrences, list(reversed(unfixed)))
-        (advisory,) = result["unfixed"]
-        self.assertEqual(["GHSA-5fhc-4v76-7q52", "CVE-2026-141598"], advisory["ids"])
-        self.assertEqual(
-            [other["source"], WCMATCH_LOCK], [o["source"] for o in advisory["occurrences"]]
-        )
-        self.assertEqual("13.0.0", advisory["occurrences"][0]["fixed"])
-        self.assertTrue(result["scanned"])
+        occurrence = as_pin(found("wcmatch", "GHSA-5fhc-4v76-7q52"))
+        occurrence["affected"] = [*occurrence["affected"], {"ranges": [later]}]
+        self.assertEqual({}, self.fixes([[*WCMATCH_PIN, "13.0.0"]], {WCMATCH_PIN}, [occurrence]))
 
-    def test_not_scanned(self):
-        self.assertEqual({"scanned": False, "present": [], "unfixed": []}, advisories.not_scanned())
+    def test_a_version_that_cannot_be_compared_is_not_marked(self):
+        guava = [*GUAVA, "33.7.2-jre"]
+        pinned = [as_pin(found("wcmatch", "GHSA-5fhc-4v76-7q52"))]
+        self.assertEqual({}, self.fixes([guava], {GUAVA}))
+        self.assertEqual({}, self.fixes([[*WCMATCH_PIN, "13.0.0rc1"]], {WCMATCH_PIN}, pinned))
+
+    def test_the_cve_record_with_only_git_ranges_does_not_decide(self):
+        scan = copy.deepcopy(SCAN)
+        (wcmatch,) = scan["results"][0]["packages"]
+        cve = {  # constructed in the shape of the CVE records of OSV.dev
+            "id": "CVE-2026-141598",
+            "aliases": ["GHSA-5fhc-4v76-7q52"],
+            "affected": [
+                {
+                    "ranges": [
+                        {
+                            "type": "GIT",
+                            "repo": "https://github.com/facelessuser/wcmatch",
+                            "events": [{"introduced": "0"}],
+                        }
+                    ]
+                }
+            ],
+        }
+        ghsa = next(r for r in wcmatch["vulnerabilities"] if r["id"] == "GHSA-5fhc-4v76-7q52")
+        major = (*WCMATCH_PIN, "13.0.0")
+        for records, expected in (
+            ([cve], {}),
+            ([cve, ghsa], {major: ["CVE-2026-141598", "GHSA-5fhc-4v76-7q52"]}),
+        ):
+            wcmatch["vulnerabilities"] = records
+            wcmatch["groups"] = [{"ids": [r["id"] for r in records]}]
+            pinned = [as_pin(found("wcmatch", "CVE-2026-141598", scan))]
+            self.assertEqual(expected, self.fixes([major], {WCMATCH_PIN}, pinned))
 
 
 if __name__ == "__main__":
