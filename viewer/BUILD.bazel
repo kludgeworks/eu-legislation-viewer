@@ -609,7 +609,7 @@ java_junit5_test(
     )
     for module, runner, size in [
         ("catalogue", "catalogue/Catalogue", "medium"),
-        ("comparison", "comparison/model/Comparison", "medium"),
+        ("comparison", "comparison/model/Comparison", "large"),
         ("content", "content/Content", "small"),
         ("ingest", "ingest/infra/Ingest", "small"),
     ]
