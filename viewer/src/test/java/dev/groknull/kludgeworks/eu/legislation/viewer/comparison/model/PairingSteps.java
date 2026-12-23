@@ -57,16 +57,16 @@ public class PairingSteps {
 
   @Then("the occurrence {string} pairs with {string}")
   public void occurrencePairs(String later, String earlier) {
-    var before = Occurrences.of(comparing.earlier());
-    var after = Occurrences.of(comparing.later());
+    var before = Comparing.occurrences(comparing.earlier());
+    var after = Comparing.occurrences(comparing.later());
     assertThat(pairs.pairing(before, after).was(Objects.requireNonNull(after.get(later))))
         .isEqualTo(before.get(earlier));
   }
 
   @Then("the occurrence {string} of the second text has no pair")
   public void occurrenceHasNoPair(String later) {
-    var before = Occurrences.of(comparing.earlier());
-    var after = Occurrences.of(comparing.later());
+    var before = Comparing.occurrences(comparing.earlier());
+    var after = Comparing.occurrences(comparing.later());
     assertThat(pairs.pairing(before, after).was(Objects.requireNonNull(after.get(later)))).isNull();
   }
 
@@ -74,8 +74,8 @@ public class PairingSteps {
       "the unnumbered occurrences {string} and {string} have the same words in provisions with"
           + " different numbers")
   public void sameWordsInDifferentProvisions(String earlier, String later) {
-    var before = Occurrences.of(comparing.earlier());
-    var after = Occurrences.of(comparing.later());
+    var before = Comparing.occurrences(comparing.earlier());
+    var after = Comparing.occurrences(comparing.later());
     var was = Objects.requireNonNull(before.get(earlier));
     var is = Objects.requireNonNull(after.get(later));
     assertThat(List.of(Comparer.sibling(wording, was).num(), Comparer.sibling(wording, is).num()))
@@ -91,8 +91,8 @@ public class PairingSteps {
 
   @Then("the unique words {string} pair occurrences {string} and {string}")
   public void uniqueWordsPair(String words, String earlier, String later) {
-    var before = Occurrences.of(comparing.earlier());
-    var after = Occurrences.of(comparing.later());
+    var before = Comparing.occurrences(comparing.earlier());
+    var after = Comparing.occurrences(comparing.later());
     assertThat(words.length()).isGreaterThanOrEqualTo(30);
     assertThat(before.byEId().values())
         .filteredOn(occurrence -> HowTwoTextsPair.substantive(occurrence).equals(words))
@@ -107,8 +107,8 @@ public class PairingSteps {
 
   @Then("{place} of the later text pairs with {place} of the earlier text")
   public void pairs(Place is, Place was) {
-    var before = Occurrences.of(comparing.earlier());
-    var after = Occurrences.of(comparing.later());
+    var before = Comparing.occurrences(comparing.earlier());
+    var after = Comparing.occurrences(comparing.later());
     var paired =
         pairs
             .pairing(before, after)
@@ -121,8 +121,8 @@ public class PairingSteps {
 
   @Then("{place} of the later text has no pair in the earlier text")
   public void pairsWithNone(Place is) {
-    var before = Occurrences.of(comparing.earlier());
-    var after = Occurrences.of(comparing.later());
+    var before = Comparing.occurrences(comparing.earlier());
+    var after = Comparing.occurrences(comparing.later());
     assertThat(
             pairs
                 .pairing(before, after)
@@ -133,8 +133,8 @@ public class PairingSteps {
 
   @Then("{place} of the earlier text has no pair in the later text")
   public void earlierPairsWithNone(Place was) {
-    var before = Occurrences.of(comparing.earlier());
-    var after = Occurrences.of(comparing.later());
+    var before = Comparing.occurrences(comparing.earlier());
+    var after = Comparing.occurrences(comparing.later());
     assertThat(
             pairs
                 .pairing(before, after)
@@ -145,7 +145,7 @@ public class PairingSteps {
 
   @Then("the later text keeps {place}, deleted by {act}")
   public void keeps(Place place, ActIdentifier act) {
-    var after = Occurrences.of(comparing.later());
+    var after = Comparing.occurrences(comparing.later());
     assertThat(after.tags().deletedOccurrences().get(Comparing.eId(place, after)))
         .extracting(Tag::act)
         .containsExactly(act.celex());
@@ -153,28 +153,29 @@ public class PairingSteps {
 
   @Then("the later text also has a live {place}")
   public void hasLive(Place place) {
-    var after = Occurrences.of(comparing.later());
+    var after = Comparing.occurrences(comparing.later());
     assertThat(after.get(Comparing.eId(place, after))).as(place.words()).isNotNull();
   }
 
   @Then("{place} of the earlier text pairs with the kept deletion")
   public void pairsWithTheKeptDeletion(Place was) {
-    var before = Occurrences.of(comparing.earlier());
-    assertThat(pairs.keptDeletionPairsFirst(before, Occurrences.of(comparing.later())))
+    var before = Comparing.occurrences(comparing.earlier());
+    assertThat(pairs.keptDeletionPairsFirst(before, Comparing.occurrences(comparing.later())))
         .contains(Comparing.eId(was, before));
   }
 
   @Then("{place} of the earlier text does not pair with the kept deletion")
   public void doesNotPairWithTheKeptDeletion(Place was) {
-    var before = Occurrences.of(comparing.earlier());
-    assertThat(pairs.keptDeletionPairsFirst(before, Occurrences.of(comparing.later())))
+    var before = Comparing.occurrences(comparing.earlier());
+    assertThat(pairs.keptDeletionPairsFirst(before, Comparing.occurrences(comparing.later())))
         .doesNotContain(Comparing.eId(was, before));
   }
 
   @When("the reader examines the difference at the {word} {place}")
   public void difference(String kind, Place place) {
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
-    var text = Occurrences.of(expected == Kind.DELETED ? comparing.earlier() : comparing.later());
+    var text =
+        Comparing.occurrences(expected == Kind.DELETED ? comparing.earlier() : comparing.later());
     var eId = Comparing.eId(place, text);
     difference =
         differ.differences(comparing.earlier(), comparing.later()).differences().stream()
@@ -187,7 +188,9 @@ public class PairingSteps {
   @Then("the point has the same place in the two texts")
   public void sameEId() {
     var shown = Objects.requireNonNull(difference, "no difference given");
-    assertThat(Occurrences.of(comparing.earlier()).get(shown.eId())).as(shown.eId()).isNotNull();
+    assertThat(Comparing.occurrences(comparing.earlier()).get(shown.eId()))
+        .as(shown.eId())
+        .isNotNull();
   }
 
   @Then("its {word} show, in order: {string}")

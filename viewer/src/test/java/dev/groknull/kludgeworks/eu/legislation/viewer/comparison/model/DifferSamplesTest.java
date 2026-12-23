@@ -96,8 +96,8 @@ class DifferSamplesTest {
     for (var pair : PAIRS) {
       var from = text(pair.getFirst());
       var to = text(pair.get(1));
-      var before = Occurrences.of(from);
-      var after = Occurrences.of(to);
+      var before = Comparing.occurrences(from);
+      var after = Comparing.occurrences(to);
       var pairs = RuleBooks.comparison(PairsOfTwoTexts.class).pairing(before, after);
       var was = new HashMap<String, Occurrence>();
       for (var occurrence : after.byEId().values()) {

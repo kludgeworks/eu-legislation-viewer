@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +54,7 @@ public final class Differ {
   private final TagsOfAnOccurrence tags;
   private final PairsOfTwoTexts pairs;
   private final Wording wording;
+  private final TheTagsOfAText tagging;
 
   /**
    * Makes the comparer of texts.
@@ -62,18 +64,21 @@ public final class Differ {
    * @param tags the rules of the tags of an occurrence
    * @param pairs the rules that pair the occurrences of two texts
    * @param wording the reader of blocks
+   * @param tagging the reader of the tags of a text
    */
   Differ(
       EditsOfAnOccurrence rules,
       Edits edits,
       TagsOfAnOccurrence tags,
       PairsOfTwoTexts pairs,
-      Wording wording) {
+      Wording wording,
+      TheTagsOfAText tagging) {
     this.rules = rules;
     this.edits = edits;
     this.tags = tags;
     this.pairs = pairs;
     this.wording = wording;
+    this.tagging = tagging;
   }
 
   /**
@@ -103,12 +108,16 @@ public final class Differ {
   public Compared differences(Element from, Element to) {
     @Nullable Side withoutPreamble =
         rules.withoutPreamble(preamble(from), preamble(to)).orElse(null);
-    var before = Occurrences.of(withoutPreamble == Side.LATER ? withoutPreamble(from) : from);
-    var after = Occurrences.of(withoutPreamble == Side.EARLIER ? withoutPreamble(to) : to);
+    var before = occurrences(withoutPreamble == Side.LATER ? withoutPreamble(from) : from);
+    var after = occurrences(withoutPreamble == Side.EARLIER ? withoutPreamble(to) : to);
     var comparer =
         new Comparer(rules, edits, tags, wording, before, after, pairs.pairing(before, after));
     var show = Ordering.of(rules, wording, comparer.occurrences(null, null));
     return new Compared(show.placed(), show.closing(), withoutPreamble);
+  }
+
+  private Occurrences occurrences(Element text) {
+    return Occurrences.of(text, tagging.of(text));
   }
 
   /**

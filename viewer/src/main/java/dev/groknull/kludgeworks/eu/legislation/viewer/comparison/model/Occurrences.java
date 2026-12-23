@@ -72,13 +72,18 @@ public record Occurrences(
           "docDate",
           "docPurpose");
 
-  /** Returns the occurrences of {@code text}. */
-  public static Occurrences of(Element text) {
+  /**
+   * Returns the occurrences of {@code text}.
+   *
+   * @param text the element of a text, {@code legalText}
+   * @param tags the tags of that element, as the content module reads them
+   */
+  public static Occurrences of(Element text, Tagging tags) {
     var occurrences = new LinkedHashMap<String, Occurrence>();
     var outermost = new ArrayList<String>();
     var footnotes = footnotes(text);
     collect(text, null, null, outermost, occurrences, new ArrayDeque<>(), footnotes);
-    return new Occurrences(occurrences, outermost, Tagging.of(text), footnotes);
+    return new Occurrences(occurrences, outermost, tags, footnotes);
   }
 
   /**

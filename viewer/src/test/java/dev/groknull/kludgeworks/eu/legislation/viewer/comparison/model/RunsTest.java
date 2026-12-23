@@ -32,7 +32,7 @@ class RunsTest {
   }
 
   private static Element p(Element text) {
-    return Objects.requireNonNull(Occurrences.of(text).get("anx/pnt_8.1.2.3/pnt_c"))
+    return Objects.requireNonNull(Comparing.occurrences(text).get("anx/pnt_8.1.2.3/pnt_c"))
         .blocks()
         .stream()
         .filter(block -> block.name().equals("p"))

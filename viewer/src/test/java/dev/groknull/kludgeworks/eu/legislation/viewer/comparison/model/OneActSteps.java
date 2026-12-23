@@ -155,7 +155,7 @@ public class OneActSteps {
   public void changesAt(ActIdentifier act, Place place) {
     var found = inclusion(act);
     var attributed = attributed(Objects.requireNonNull(found.earlier()), found.later());
-    var later = Occurrences.of(Comparing.text(found.later()));
+    var later = Comparing.occurrences(Comparing.text(found.later()));
     var at =
         PLACES
             .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(later.byEId().keySet())))
@@ -196,7 +196,7 @@ public class OneActSteps {
 
   /** Returns the eId of the occurrence that {@code place} names in the later text. */
   private String eId(Place place) {
-    var later = Occurrences.of(comparing.later());
+    var later = Comparing.occurrences(comparing.later());
     var found =
         PLACES
             .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(later.byEId().keySet())))

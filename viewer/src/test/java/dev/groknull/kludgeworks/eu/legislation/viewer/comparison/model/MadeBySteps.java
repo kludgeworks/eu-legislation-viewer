@@ -90,8 +90,8 @@ public class MadeBySteps {
 
   @Given("the difference at the {word} {place}")
   public void difference(String kind, Place place) {
-    var earlier = Occurrences.of(comparing.earlier());
-    var later = Occurrences.of(comparing.later());
+    var earlier = Comparing.occurrences(comparing.earlier());
+    var later = Comparing.occurrences(comparing.later());
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var eId = Comparing.eId(place, expected == Kind.DELETED ? earlier : later);
     differenceAtOccurrence(kind, eId);
@@ -176,7 +176,7 @@ public class MadeBySteps {
 
   /** Returns the tags of {@code rows}. A place that a tag was taken from is in the later text. */
   private List<Difference.Tag> tags(List<Types.TagRow> rows) {
-    var later = Occurrences.of(comparing.later());
+    var later = Comparing.occurrences(comparing.later());
     return rows.stream()
         .map(row ->
             new Difference.Tag(

@@ -6,6 +6,8 @@ import static net.sf.saxon.s9api.streams.Predicates.isElement;
 import static net.sf.saxon.s9api.streams.Steps.child;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.TheFormexOfADifferentDocument;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.SaxonApiException;
@@ -23,7 +25,11 @@ class FormexConversionTest {
   static final Processor SAXON = new Processor(false);
 
   final FormexFixtures source = new FormexFixtures();
-  final FormexConversion conversion = new FormexConversion(source, new FormexConverter(SAXON));
+  final FormexConversion conversion =
+      new FormexConversion(
+          source,
+          new FormexConverter(SAXON),
+          RuleBooks.ingest(TheFormexOfADifferentDocument.class));
 
   @Test
   void convertsTheDocumentsFormex() {

@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,6 +23,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /** Checks how {@link Tagging} reads the tags of the converter's samples. */
 class TaggingTest {
+  private static final TheTagsOfAText TAGGING = RuleBooks.content(TheTagsOfAText.class);
 
   @Test
   void aKeptDeletionIsTheDeletedOccurrenceOnlyAndNotAPartOfTheOccurrenceAroundIt() {
@@ -141,7 +143,7 @@ class TaggingTest {
       expected.keptDeletion((XdmNode) item);
     }
 
-    var tagging = Tagging.of(LegalTexts.element(text));
+    var tagging = TAGGING.of(LegalTexts.element(text));
     assertThat(sets(tagging.occurrences()))
         .containsExactlyInAnyOrderEntriesOf(expected.occurrences);
     assertThat(sets(tagging.deletedOccurrences()))
@@ -267,7 +269,7 @@ class TaggingTest {
   }
 
   private static Tagging tagging(String sample) {
-    return Tagging.of(LegalTexts.element(LegalTexts.sample(sample)));
+    return TAGGING.of(LegalTexts.element(LegalTexts.sample(sample)));
   }
 
   private static Tag whole(String act, Modification modification) {

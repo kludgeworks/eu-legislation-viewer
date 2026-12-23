@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,14 +21,17 @@ import org.jmolecules.ddd.annotation.Service;
 @Service
 public final class NeighboursOfAText {
   private final TagsOfAnOccurrence tags;
+  private final TheTagsOfAText tagging;
 
   /**
    * Makes the finder of neighbours.
    *
    * @param tags the rules of the tags of an occurrence
+   * @param tagging the reader of the tags of a text
    */
-  NeighboursOfAText(TagsOfAnOccurrence tags) {
+  NeighboursOfAText(TagsOfAnOccurrence tags, TheTagsOfAText tagging) {
     this.tags = tags;
+    this.tagging = tagging;
   }
 
   /**
@@ -68,7 +72,7 @@ public final class NeighboursOfAText {
    * does not have is not in the result.
    */
   public Map<String, Neighbour> of(Element later, Set<String> eIds) {
-    var occurrences = Occurrences.of(later);
+    var occurrences = Occurrences.of(later, tagging.of(later));
     var found = new HashMap<String, Neighbour>();
     for (var eId : eIds) {
       var occurrence = occurrences.get(eId);

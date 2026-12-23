@@ -371,8 +371,8 @@ final class BuiltTexts {
 
   /** The comparer of {@code earlier} and {@code later}, with the services of the rule books. */
   static Comparer comparer(Element earlier, Element later) {
-    var before = Occurrences.of(earlier);
-    var after = Occurrences.of(later);
+    var before = Comparing.occurrences(earlier);
+    var after = Comparing.occurrences(later);
     return new Comparer(
         RuleBooks.comparison(EditsOfAnOccurrence.class),
         RuleBooks.comparison(Edits.class),

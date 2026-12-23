@@ -109,6 +109,6 @@ class OccurrenceEditsTest {
   }
 
   private static Occurrence at(Element text, String eId) {
-    return Objects.requireNonNull(Occurrences.of(text).get(eId), eId);
+    return Objects.requireNonNull(Comparing.occurrences(text).get(eId), eId);
   }
 }

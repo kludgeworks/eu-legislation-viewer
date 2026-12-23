@@ -88,7 +88,7 @@ class EditsTest {
 
   /** The table in the own blocks of the occurrence {@code eId} of {@code text}. */
   private static Element tableOf(Element text, String eId) {
-    return Objects.requireNonNull(Occurrences.of(text).get(eId), eId).blocks().stream()
+    return Objects.requireNonNull(Comparing.occurrences(text).get(eId), eId).blocks().stream()
         .flatMap(block -> Stream.concat(Stream.of(block), descendants(block).stream()))
         .filter(each -> each.name().equals("table"))
         .findFirst()

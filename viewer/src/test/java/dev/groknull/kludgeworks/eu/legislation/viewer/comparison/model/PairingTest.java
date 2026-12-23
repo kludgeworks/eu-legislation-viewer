@@ -496,8 +496,8 @@ class PairingTest {
    * pairs with.
    */
   private static Optional<String> was(Element earlier, Element later, String eId) {
-    var before = Occurrences.of(earlier);
-    var after = Occurrences.of(later);
+    var before = Comparing.occurrences(earlier);
+    var after = Comparing.occurrences(later);
     return Optional.ofNullable(
             PAIRS.pairing(before, after).was(Objects.requireNonNull(after.get(eId), eId)))
         .map(Occurrence::eId);
@@ -508,8 +508,8 @@ class PairingTest {
    * pairs with.
    */
   private static Optional<String> is(Element earlier, Element later, String eId) {
-    var before = Occurrences.of(earlier);
-    var after = Occurrences.of(later);
+    var before = Comparing.occurrences(earlier);
+    var after = Comparing.occurrences(later);
     return Optional.ofNullable(
             PAIRS.pairing(before, after).is(Objects.requireNonNull(before.get(eId), eId)))
         .map(Occurrence::eId);

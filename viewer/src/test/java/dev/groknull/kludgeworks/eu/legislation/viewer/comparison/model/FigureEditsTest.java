@@ -172,7 +172,7 @@ class FigureEditsTest {
     var occ =
         new Element("occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(block), "");
     var root = new Element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(occ), "");
-    return Objects.requireNonNull(Occurrences.of(root).byEId().get("art_1"));
+    return Objects.requireNonNull(Comparing.occurrences(root).byEId().get("art_1"));
   }
 
   private static Element figure(String src, String captionText) {

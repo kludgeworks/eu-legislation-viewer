@@ -1,14 +1,22 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.TheTextOfAVersion.theFormexOfADifferentDocument;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import java.time.LocalDate;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /** The rule the-formex-of-a-different-document, on the numbers of real documents. */
 class TheTextOfAVersionTest {
+  private static final TheFormexOfADifferentDocument RULE =
+      RuleBooks.ingest(TheFormexOfADifferentDocument.class);
+
+  private static boolean theFormexOfADifferentDocument(
+      String filedUnder, boolean consolidated, @Nullable LocalDate starts) {
+    return RULE.answer(new TheFormexOfADifferentDocument.Facts(filedUnder, consolidated, starts));
+  }
 
   @Test
   void refusesADifferentVersionOfTheConsolidation() {

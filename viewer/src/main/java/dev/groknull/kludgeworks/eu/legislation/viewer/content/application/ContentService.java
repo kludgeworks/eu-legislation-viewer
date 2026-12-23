@@ -89,10 +89,9 @@ class ContentService implements Content {
           millis(start));
       return kept.orElseThrow().id();
     }
-    var outlined = OutlinedTexts.outline(Decoder.element(json));
+    var made = outlined.outline(Decoder.element(json));
     kept.ifPresent(old -> store.remove(old.id()));
-    var added =
-        store.add(celex, language, converter, digest, outlined, OutlinesVersion.value(), json);
+    var added = store.add(celex, language, converter, digest, made, OutlinesVersion.value(), json);
     events.publishEvent(
         kept.isPresent()
             ? new TextReplaced(kept.orElseThrow().id(), added.id(), celex, language)
