@@ -15,6 +15,7 @@ package(default_visibility = ["//visibility:public"])
 exports_files([
     "defs.bzl",
     "dependency-issue.bash",
+    "dependency_advisories.py",
     "dependency-skips.toml",
     "plan-dependency-prs.bash",
     "pmd.xml",
@@ -35,6 +36,19 @@ py_test(
     ],
     data = ["dependency-skips.toml"],
     main = "upgrade_dependencies_test.py",
+)
+
+# The reader of the advisory scan, on a real scan of lint:deps
+py_test(
+    name = "dependency_advisories_test",
+    size = "small",
+    srcs = [
+        "dependency_advisories.py",
+        "dependency_advisories_test.py",
+        "upgrade_dependencies.py",
+    ],
+    data = ["testdata/advisory-scan.json"],
+    main = "dependency_advisories_test.py",
 )
 
 # PMD and CPD (ISS-82)
