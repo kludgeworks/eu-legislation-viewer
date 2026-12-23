@@ -22,8 +22,8 @@ on:
       - 'tools/build/dependency-skips.toml'
       - 'tools/build/upgrade_dependencies.py'
       - 'tools/build/verify_dependency_patch.py'
-      - 'tools/tasks/lint/deps.bash'
-      - 'tools/tasks/lint/deps.usage.kdl'
+      - 'tools/tasks/lint/maven-sbom.jq'
+      - 'tools/build/dependency_advisories.py'
       - 'tools/build/osv-scanner.toml'
   schedule:
     - cron: '17 4 * * *'
@@ -55,48 +55,51 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Read the mise version from mise.toml
-        id: mise-version
+      - name: Write the SBOMs of the Maven locks
         run: |
-          version=$(yq -er '.min_version' mise.toml)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: ${{ steps.mise-version.outputs.version }}
-          install_args: osv-scanner taplo jq
-          cache_key_prefix: mise-scan
+          for name in maven_install pmd_maven_install; do
+            jq -f tools/tasks/lint/maven-sbom.jq "tools/build/$name.json" > "tools/build/$name.cdx.json"
+            echo "tools/build/$name.cdx.json: $(jq '.components | length' "tools/build/$name.cdx.json") components"
+          done
+          mkdir -p osv
 
       - name: Scan
-        env:
-          # only the tools of the scan are installed: no install of the others, and no pnpm for viewer/
-          MISE_TASK_RUN_AUTO_INSTALL: "false"
-        run: mise run --no-deps lint:deps -- --json osv-results/results.json
+        id: scan
+        continue-on-error: true
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+        with:
+          scan-args: |-
+            --format=json
+            --output=osv/results.json
+            --config=tools/build/osv-scanner.toml
+            --no-resolve
+            --recursive
+            ./
 
-      # lint:deps writes results.json only when the scan completed, also when it then fails
+      # The reporter reads a missing scan as an empty one.
+      - name: Check that the scan completed
+        id: completed
+        run: |
+          if [[ ! -s osv/results.json ]]; then
+            echo "::error::The scan did not complete: osv/results.json is missing or empty"
+            exit 1
+          fi
+          echo "Scan completed: $(jq '[.results[]?.packages[]?] | length' osv/results.json) packages with advisories"
+
       - name: Write the SARIF report
-        if: ${{ !cancelled() && hashFiles('osv-results/results.json') != '' }}
         uses: google/osv-scanner-action/osv-reporter-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
-            --new=osv-results/results.json
-            --output-files=sarif:osv-results/results.sarif
+            --new=osv/results.json
+            --output-files=sarif:osv/results.sarif
             --fail-on-vuln=true
 
       - name: Upload to code scanning
-        if: ${{ !cancelled() && hashFiles('osv-results/results.json') != '' }}
+        if: ${{ !cancelled() && steps.completed.outcome == 'success' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          sarif_file: osv-results/results.sarif
+          sarif_file: osv/results.sarif
           category: osv-scanner
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() && hashFiles('osv-results/results.json') != '' }}
-        with:
-          name: advisory-scan
-          path: osv-results/results.json
-          retention-days: 1
-          if-no-files-found: error
 
   plan:
     needs: scan
