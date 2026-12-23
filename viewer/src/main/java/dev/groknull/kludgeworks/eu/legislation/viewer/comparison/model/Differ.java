@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -88,6 +89,7 @@ public final class Differ {
    * @param withoutPreamble the text without a preamble, if the other text has one. The preamble is
    *     then not compared. Null if both texts have one, or if neither has one.
    */
+  @ValueObject
   public record Compared(
       List<Difference> differences, List<Context> closing, @Nullable Side withoutPreamble) {
     public Compared {

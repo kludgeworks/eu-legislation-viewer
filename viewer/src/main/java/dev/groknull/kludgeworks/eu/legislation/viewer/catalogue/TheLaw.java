@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -43,6 +44,7 @@ public record TheLaw(
    * @param application the deferred application
    * @param languages the languages in which the reader gets a text on the day
    */
+  @ValueObject
   public record Deferred(DeferredApplication application, List<Language> languages) {
     public Deferred {
       languages = List.copyOf(languages);
@@ -55,6 +57,7 @@ public record TheLaw(
    * @param divergence the divergence
    * @param languages the languages whose text differs
    */
+  @ValueObject
   public record Diverged(Divergence divergence, List<Language> languages) {
     public Diverged {
       languages = List.copyOf(languages);

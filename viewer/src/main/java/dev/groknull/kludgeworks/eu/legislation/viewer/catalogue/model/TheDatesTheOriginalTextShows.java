@@ -11,6 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,6 +35,7 @@ public final class TheDatesTheOriginalTextShows
    * @param dates the own dates of the act
    * @param wholeAct the day from which the whole act applies, or null if the dates do not give it
    */
+  @ValueObject
   record Facts(Version version, List<ActDate> dates, @Nullable LocalDate wholeAct) {
     Facts {
       dates = List.copyOf(dates);
@@ -47,6 +49,7 @@ public final class TheDatesTheOriginalTextShows
    * @param inPart whether it applies only in part from {@code from}
    * @param inFull the day from which the whole act applies, if that is after {@code from}, or null
    */
+  @ValueObject
   public record Shown(LocalDate from, boolean inPart, @Nullable LocalDate inFull) {}
 
   @Override

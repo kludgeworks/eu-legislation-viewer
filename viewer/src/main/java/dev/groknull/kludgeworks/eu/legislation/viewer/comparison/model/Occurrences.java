@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.OccurrenceAround;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.SequencedMap;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -41,11 +43,18 @@ import org.jspecify.annotations.Nullable;
  *     deleted an occurrence are those of the deleted occurrence, not of the occurrence around it.
  * @param footnotes the footnotes of the text, at its end, by eId
  */
+@ValueObject
 public record Occurrences(
     SequencedMap<String, Occurrence> byEId,
     List<String> outermost,
     Tagging tags,
     Map<String, Element> footnotes) {
+
+  public Occurrences {
+    byEId = Collections.unmodifiableSequencedMap(new LinkedHashMap<>(byEId));
+    outermost = List.copyOf(outermost);
+    footnotes = Map.copyOf(footnotes);
+  }
 
   /**
    * The elements of legal-text that hold only running text or MathML: a paragraph, a num, a formula
@@ -262,6 +271,7 @@ public record Occurrences(
   }
 
   /** An occurrence with a rank that is still open for the occurrences after it. */
+  @ValueObject
   private record Ranked(String eId, int rank, @Nullable String parent) {}
 
   /**
@@ -330,6 +340,7 @@ public record Occurrences(
    * @param list the list that it is an item of, without its items. The list keeps its kind, for
    *     example alpha or dash. Null if it is in no list.
    */
+  @ValueObject
   public record Occurrence(
       String eId,
       @Nullable String parent,

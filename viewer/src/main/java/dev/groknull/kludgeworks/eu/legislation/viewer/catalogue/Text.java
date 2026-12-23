@@ -35,6 +35,7 @@ public sealed interface Text {
    *
    * @param text the text in the content module
    */
+  @ValueObject
   record Ready(TextId text) implements Text {
     @Override
     public @Nullable Failure failure() {
@@ -48,6 +49,7 @@ public sealed interface Text {
    *
    * @param attempt the last attempt that failed. It is 0 if none was made yet.
    */
+  @ValueObject
   record Waiting(int attempt) implements Text {
     @Override
     public @Nullable Failure failure() {
@@ -60,6 +62,7 @@ public sealed interface Text {
    *
    * @param attempt which attempt this is, from 1
    */
+  @ValueObject
   record Converting(int attempt) implements Text {
     @Override
     public @Nullable Failure failure() {
@@ -73,6 +76,7 @@ public sealed interface Text {
    *
    * @param trace the trace id of the attempt that failed. It is null if no trace was recorded.
    */
+  @ValueObject
   record Failed(Failure failure, @Nullable String trace) implements Text {
     @Override
     public @NonNull Failure failure() {

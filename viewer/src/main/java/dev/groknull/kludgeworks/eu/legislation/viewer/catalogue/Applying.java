@@ -23,6 +23,7 @@ public sealed interface Applying {
    * @param dates its dates on that day, or the dates that tell it. Empty if Cellar has no dates of
    *     the act: then the day is the day for the change at its place.
    */
+  @ValueObject
   record From(LocalDate day, boolean entryIntoForce, List<ActDate> dates) implements Applying {
     public From {
       dates = List.copyOf(dates);
@@ -37,6 +38,7 @@ public sealed interface Applying {
    *     a part applies from it only if no later day is for the whole act.
    * @param dates its dates that have a day
    */
+  @ValueObject
   record FromMoreThanOneDay(List<Start> starts, LocalDate first, List<ActDate> dates)
       implements Applying {
     public FromMoreThanOneDay {
@@ -52,6 +54,7 @@ public sealed interface Applying {
    * @param entryIntoForce whether the day is only its entry into force
    * @param forPart whether each of its dates on that day is for a part
    */
+  @ValueObject
   record Start(LocalDate day, boolean entryIntoForce, boolean forPart) {}
 
   /**
@@ -60,6 +63,7 @@ public sealed interface Applying {
    *
    * @param dates its dates without a day
    */
+  @ValueObject
   record SetBy(List<ActDate> dates) implements Applying {
     public SetBy {
       dates = List.copyOf(dates);
@@ -73,6 +77,7 @@ public sealed interface Applying {
    * @param day its entry into force
    * @param dates its dates
    */
+  @ValueObject
   record InForce(LocalDate day, List<ActDate> dates) implements Applying {
     public InForce {
       dates = List.copyOf(dates);

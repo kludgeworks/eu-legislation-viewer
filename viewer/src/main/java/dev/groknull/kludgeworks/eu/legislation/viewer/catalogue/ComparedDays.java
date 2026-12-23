@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
  * @param provision the history of the provision on the later day. Null if the comparison is of the
  *     whole text, or if the later text is not built.
  */
+@ValueObject
 public record ComparedDays(
     ActOverTime overTime, List<ActIdentifier> acts, @Nullable ProvisionOnADay provision) {
 

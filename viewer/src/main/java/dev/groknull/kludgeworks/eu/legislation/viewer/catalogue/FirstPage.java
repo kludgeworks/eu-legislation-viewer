@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.time.LocalDate;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * The page that the address of an act without a page opens. {@link Readings#first} tells which.
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 public sealed interface FirstPage {
 
   /** The history of the act. */
+  @ValueObject
   record History() implements FirstPage {}
 
   /**
@@ -22,5 +24,6 @@ public sealed interface FirstPage {
    *
    * @param day the day: the day that the reader gave, or today
    */
+  @ValueObject
   record Read(LocalDate day) implements FirstPage {}
 }

@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -46,6 +47,7 @@ public final class TheStateOnADay {
    *     not tell if the change applies provisionally: the first day from which the act applies
    *     provisionally. Else null.
    */
+  @ValueObject
   public record Days(
       @Nullable LocalDate entryIntoForce,
       @Nullable LocalDate endOfValidity,
@@ -78,6 +80,7 @@ public final class TheStateOnADay {
    * @param from the first day, or null if each earlier day is in it
    * @param until the first day after it, or null if each later day is in it
    */
+  @ValueObject
   public record Span(@Nullable LocalDate from, @Nullable LocalDate until) {
 
     /** Returns the days from {@code from} to the day before {@code until}, or empty if none. */
@@ -391,7 +394,12 @@ public final class TheStateOnADay {
      * @param changes the states of each change of the act, from the days that Cellar gives for its
      *     place. Empty if Cellar lists no changed place.
      */
-    record Facts(Periods<LegalState> whole, List<Periods<LegalState>> changes) {}
+    @ValueObject
+    record Facts(Periods<LegalState> whole, List<Periods<LegalState>> changes) {
+      Facts {
+        changes = List.copyOf(changes);
+      }
+    }
 
     @Override
     public List<Periods<LegalState>> answer(AnActWithNoChangedPlaceIsOneChange.Facts facts) {

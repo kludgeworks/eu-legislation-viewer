@@ -5,6 +5,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,6 +35,7 @@ import org.jspecify.annotations.Nullable;
  *     versions as its days.
  * @param toDay the later day of the page. Null as {@code fromDay}.
  */
+@ValueObject
 public record CompareAddress(
     String path,
     LocalDate from,

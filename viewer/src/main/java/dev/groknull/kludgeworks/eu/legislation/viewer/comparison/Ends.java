@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -75,13 +76,16 @@ public record Ends(
    * @param before the earlier text
    * @param after the later text
    */
+  @ValueObject
   public record Built(Version earlier, Version later, TextId before, TextId after)
       implements TwoTexts {}
 
   /** A text is not built yet, and no text failed. */
+  @ValueObject
   public record NotBuiltYet() implements TwoTexts {}
 
   /** The viewer could not build a text, or the preparation does not have one. */
+  @ValueObject
   public record Failed() implements TwoTexts {}
 
   /** Returns the two texts that the comparison compares, as the preparation has them. */

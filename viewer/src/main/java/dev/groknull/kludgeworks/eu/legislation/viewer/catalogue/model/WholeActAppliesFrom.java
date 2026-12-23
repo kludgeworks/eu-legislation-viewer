@@ -12,6 +12,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -42,6 +43,7 @@ public interface WholeActAppliesFrom extends Rule<WholeActAppliesFrom.Facts, Who
    * @param forTheWholeAct the dates of the act that are for the whole act
    * @param directive whether the act is a directive
    */
+  @ValueObject
   record Facts(List<ActDate> forTheWholeAct, boolean directive) {
     public Facts {
       forTheWholeAct = List.copyOf(forTheWholeAct);

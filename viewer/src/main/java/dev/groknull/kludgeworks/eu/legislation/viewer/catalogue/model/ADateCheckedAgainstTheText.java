@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhenAnActA
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.function.Supplier;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -29,6 +30,7 @@ public interface ADateCheckedAgainstTheText
    * @param published the day of publication in the Official Journal, if known
    * @param enacted what the enacted text states about the date. Only a contradicted date reads it.
    */
+  @ValueObject
   record Facts(ActDate date, @Nullable LocalDate published, Supplier<EnactedDate> enacted) {
 
     /**

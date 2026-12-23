@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.soabase.recordbuilder.core.RecordBuilder;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -47,6 +48,7 @@ public record IngestJob(
    * @param failure the kind of failure
    * @param detail what the failure says, for the log and the page
    */
+  @ValueObject
   public record Failed(Failure failure, String detail) {}
 
   public IngestProgress ingestProgress() {

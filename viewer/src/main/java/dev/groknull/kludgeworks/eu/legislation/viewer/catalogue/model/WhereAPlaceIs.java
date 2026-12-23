@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -37,6 +38,7 @@ public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
    * @param live whether the text has a live provision with an eId ({@link TextTags#live}). It is
    *     asked only for an eId of {@code deletedByItsAct}.
    */
+  @ValueObject
   record Facts(
       Walk walk,
       Amendment.Role role,
@@ -95,6 +97,7 @@ public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
        * @param within whether the location is finer than the occurrence: it ends in a part that the
        *     text does not number, for example a sentence
        */
+      @ValueObject
       record Reached(List<String> eIds, boolean within) implements Walk {
         public Reached {
           eIds = List.copyOf(eIds);
@@ -111,6 +114,7 @@ public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
        * @param number the number that found no occurrence. Null for a code that the viewer does not
        *     know, and for a range of points.
        */
+      @ValueObject
       record Missing(String at, @Nullable String outer, List<String> names, @Nullable String number)
           implements Walk {
         public Missing {
@@ -119,6 +123,7 @@ public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
       }
 
       /** A code found several occurrences, or nothing that a place can be in. */
+      @ValueObject
       record DeadEnd() implements Walk {}
     }
 

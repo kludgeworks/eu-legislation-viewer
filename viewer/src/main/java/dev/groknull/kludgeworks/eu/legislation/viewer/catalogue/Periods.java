@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.TreeMap;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,6 +18,7 @@ import org.jspecify.annotations.Nullable;
  * @param periods the periods, in order. The first has no start, and the last has no end.
  * @param <T> what is true in a period
  */
+@ValueObject
 public record Periods<T>(List<Period<T>> periods) {
 
   public Periods {
@@ -33,6 +35,7 @@ public record Periods<T>(List<Period<T>> periods) {
    * @param until the first day of the next period, or null if it has no end
    * @param value what is true in it
    */
+  @ValueObject
   public record Period<T>(@Nullable LocalDate from, @Nullable LocalDate until, T value) {}
 
   /** Returns what is true on {@code day}. */

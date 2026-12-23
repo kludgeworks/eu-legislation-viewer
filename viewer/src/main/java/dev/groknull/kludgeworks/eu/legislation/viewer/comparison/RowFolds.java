@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -246,6 +247,7 @@ public final class RowFolds {
   /**
    * Rows that a cell spans, kept or folded together: {@code start} to {@code end}, of their run.
    */
+  @ValueObject
   private record Block(int start, int end) {}
 
   /** Returns how many columns the widest of {@code rows} spans, each cell its colspan. */

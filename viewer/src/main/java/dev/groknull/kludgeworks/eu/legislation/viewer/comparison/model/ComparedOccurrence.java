@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuild
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -20,6 +21,7 @@ import org.jspecify.annotations.Nullable;
  *     an inserted or deleted occurrence, which is one difference with its occurrences.
  * @param differs whether the occurrence differs, or an occurrence in it does
  */
+@ValueObject
 record ComparedOccurrence(
     Occurrence occurrence,
     boolean earlier,
@@ -27,6 +29,10 @@ record ComparedOccurrence(
     @Nullable OccurrenceEdits editing,
     List<ComparedOccurrence> occurrences,
     boolean differs) {
+
+  ComparedOccurrence {
+    occurrences = List.copyOf(occurrences);
+  }
 
   static ComparedOccurrence of(
       Occurrence occurrence,

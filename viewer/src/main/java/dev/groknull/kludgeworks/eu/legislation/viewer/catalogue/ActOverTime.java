@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -67,6 +68,7 @@ public record ActOverTime(
    * @param applying when it applies, as its dates tell. Null if Cellar has no dates of it.
    * @param changes its changes to the text in the language
    */
+  @ValueObject
   public record Amending(
       ActIdentifier act,
       History.Reference reference,
@@ -84,6 +86,7 @@ public record ActOverTime(
   }
 
   /** The first text that includes an amending act, and its earlier text: the text before it. */
+  @ValueObject
   public record AmendmentStart(@Nullable Version earlier, Version first) {}
 
   /**

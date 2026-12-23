@@ -51,11 +51,12 @@ record Comparer(
   List<ComparedOccurrence> occurrences(@Nullable Occurrence was, @Nullable Occurrence is) {
     var earlier = in(before, was);
     var later = in(after, is);
-    var laterOf = new ArrayList<Integer>();
+    var positions = new ArrayList<Integer>();
     for (var occurrence : earlier) {
       var now = pairs.is(occurrence);
-      laterOf.add(now == null ? -1 : later.indexOf(now));
+      positions.add(now == null ? -1 : later.indexOf(now));
     }
+    var laterOf = List.copyOf(positions);
     // The deleted occurrences that stand before each later occurrence, then those that stand last.
     var deleted = new ArrayList<List<ComparedOccurrence>>();
     for (var j = 0; j <= later.size(); j++) {

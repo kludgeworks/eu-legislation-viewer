@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.CellAttributionResult;
 import java.util.List;
 import java.util.Map;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -29,6 +30,7 @@ interface TagsNameTheActsOfACell extends Rule<TagsNameTheActsOfACell.Facts, Cell
    * @param byCellar the acts that Cellar's amendments of the occurrence name, if they are between
    *     the two texts
    */
+  @ValueObject
   record Facts(List<Map.Entry<Version, Attribution>> ofEachStep, List<ActIdentifier> byCellar) {
     public Facts {
       ofEachStep = List.copyOf(ofEachStep);

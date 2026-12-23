@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * The act and the language that the address of a page names, as an ELI has them: {@code
@@ -14,4 +15,5 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
  * @param eli the ELI of the act
  * @param language the language
  */
+@ValueObject
 public record ActAddress(Eli eli, Language language) {}

@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * The cells of two rows pair by column while the two rows have the same number of cells. Else they
@@ -18,6 +19,7 @@ public final class TheSameCellInEachText implements Rule<TheSameCellInEachText.F
    * @param earlierCells how many cells the row of the earlier text has
    * @param laterCells how many cells the row of the later text has
    */
+  @ValueObject
   public record Facts(int earlierCells, int laterCells) {}
 
   @Override

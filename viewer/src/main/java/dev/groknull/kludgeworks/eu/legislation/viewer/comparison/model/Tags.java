@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrenc
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,6 +37,7 @@ final class Tags {
      * @param occurrences the occurrences of its text
      * @param outsideTables whether the tags in its tables are not its own
      */
+    @ValueObject
     record Facts(Occurrence occurrence, Occurrences occurrences, boolean outsideTables) {}
 
     @Override

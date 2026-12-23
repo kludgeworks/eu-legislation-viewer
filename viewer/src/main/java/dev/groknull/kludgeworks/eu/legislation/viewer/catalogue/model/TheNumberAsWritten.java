@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WrittenNumber;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -24,6 +25,7 @@ public interface TheNumberAsWritten extends Rule<TheNumberAsWritten.Facts, Writt
    * @param numbered the year, the type and the number of the act, from its CELEX number
    * @param title its English title, as the Official Journal gives it. Empty if there is none.
    */
+  @ValueObject
   record Facts(ActIdentifier.Numbered numbered, String title) {}
 
   /**

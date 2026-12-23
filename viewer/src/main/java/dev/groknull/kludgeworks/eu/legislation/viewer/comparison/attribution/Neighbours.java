@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,9 +43,11 @@ public final class Neighbours {
        *
        * @param tag the tag of the act
        */
+      @ValueObject
       record ByTag(Tag tag) implements Last {}
 
       /** The original act: the neighbour is as in it. */
+      @ValueObject
       record AsAdopted() implements Last {}
     }
 
@@ -55,6 +58,7 @@ public final class Neighbours {
      * @param firstIncluded for each act of the tags, the day of the first text up to the later text
      *     that includes it. An act that no such text includes has no day.
      */
+    @ValueObject
     record Facts(List<Tag> tags, Map<ActIdentifier, LocalDate> firstIncluded) {
       Facts {
         tags = List.copyOf(tags);

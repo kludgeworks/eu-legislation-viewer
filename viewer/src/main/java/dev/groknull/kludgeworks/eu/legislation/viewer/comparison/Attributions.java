@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,6 +47,7 @@ public interface Attributions {
    * @param amended Cellar's amendments between the two versions, at the occurrences of their texts
    * @param each each difference with who made it, in the order of the comparison
    */
+  @ValueObject
   record Compared(
       Comparison comparison,
       TextId later,

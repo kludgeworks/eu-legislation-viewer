@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -25,6 +26,7 @@ interface TagsOfACellAndARow extends Rule<TagsOfACellAndARow.Facts, List<Tag>> {
    * @param table the tags on its table
    * @param occurrence the tags of the occurrence that holds the table, outside its tables
    */
+  @ValueObject
   record Facts(
       List<Tag> cell, List<Tag> row, List<List<Tag>> cells, List<Tag> table, List<Tag> occurrence) {
     public Facts {

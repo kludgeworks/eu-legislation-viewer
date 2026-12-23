@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,6 +35,7 @@ final class TheChangesOfOneAct {
      * @param withChanges the texts after the first text with a difference that the act made since
      *     the text before, in date order
      */
+    @ValueObject
     record Facts(Version first, List<Version> withChanges) {
       Facts {
         withChanges = List.copyOf(withChanges);
@@ -61,6 +63,7 @@ final class TheChangesOfOneAct {
      * @param only the act that the comparison is limited to, or null
      * @param later the later day of the law that the address of the comparison gives
      */
+    @ValueObject
     record Facts(@Nullable ActIdentifier only, LocalDate later) {}
 
     @Override

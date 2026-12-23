@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -43,6 +44,7 @@ public interface TheHistoryOfAProvision
    * @param included the acts that the text includes
    * @param order the order of the amending acts, the oldest first
    */
+  @ValueObject
   record Facts(
       ActIdentifier act,
       Language language,
@@ -51,7 +53,12 @@ public interface TheHistoryOfAProvision
       Supplier<List<PlacedChange>> places,
       List<Amendment> amendments,
       Set<ActIdentifier> included,
-      Comparator<ActIdentifier> order) {}
+      Comparator<ActIdentifier> order) {
+    public Facts {
+      amendments = List.copyOf(amendments);
+      included = Set.copyOf(included);
+    }
+  }
 
   /**
    * The title of the act has a history: the changes that Cellar names at the title, and the acts

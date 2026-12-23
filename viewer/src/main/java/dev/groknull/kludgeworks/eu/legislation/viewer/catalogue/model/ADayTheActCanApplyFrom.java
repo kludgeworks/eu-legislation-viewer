@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * A provision applies only from a day that the act can apply from: one of its dates. Its entry into
@@ -30,6 +31,7 @@ public final class ADayTheActCanApplyFrom
    * @param dates the dates of the act
    * @param whole from which day the whole act applies
    */
+  @ValueObject
   public record Facts(List<ActDate> dates, WholeAct whole) {
     public Facts {
       dates = List.copyOf(dates);

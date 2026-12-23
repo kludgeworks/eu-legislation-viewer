@@ -48,6 +48,7 @@ public sealed interface ProvisionId {
    *
    * @param eId the eId of the occurrence. For example, {@code art_6/par_2}.
    */
+  @ValueObject
   record Occurrence(String eId) implements ProvisionId {
     @Override
     public String path() {
@@ -60,6 +61,7 @@ public sealed interface ProvisionId {
    *
    * @param eId the eId of the deleted occurrence. For example, {@code art_2}.
    */
+  @ValueObject
   record Deleted(String eId) implements ProvisionId {
     @Override
     public String path() {
@@ -68,6 +70,7 @@ public sealed interface ProvisionId {
   }
 
   /** The title of the act. */
+  @ValueObject
   record Title() implements ProvisionId {
     @Override
     public String path() {
