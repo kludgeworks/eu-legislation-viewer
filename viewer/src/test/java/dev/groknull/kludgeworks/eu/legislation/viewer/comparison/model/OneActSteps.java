@@ -23,6 +23,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -206,7 +207,11 @@ public class OneActSteps {
   @Then("the comparison says that the change of {act} at {place} does not apply yet")
   public void notApplyingYet(ActIdentifier act, Place place) {
     var eId = eId(place);
-    assertThat(prospective(null).flatMap(found -> LAW.changeThatDoesNotApplyYet(found, eId)))
+    var law = LAW.of(comparing.act(), Language.ENG, SampleTexts.of(comparing.act(), null));
+    assertThat(
+            prospective(null)
+                .flatMap(found ->
+                    LAW.notApplyingYet(law, comparing.to(), found.day(), List.of(eId)).at(eId)))
         .as("the change at %s", place.words())
         .hasValue(act);
   }
@@ -283,6 +288,7 @@ public class OneActSteps {
                             included,
                             from,
                             to,
+                            Asking.between(included, from, to),
                             difference.kind(),
                             difference.tags().later(),
                             who.amendmentsOf(

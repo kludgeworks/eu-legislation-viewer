@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import io.cucumber.java.en.Then;
@@ -45,7 +46,8 @@ public class LastChangeSteps {
         Objects.requireNonNull(
             Comparing.neighbours(neighbours, text, Set.of(eId)).get(eId), place.words());
     last =
-        whenItApplies.lastChange(
+        Asking.lastChange(
+            whenItApplies,
             comparing.act(),
             Inclusions.listed(comparing.act().timeline()),
             comparing.to(),

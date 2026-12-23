@@ -2,13 +2,14 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
@@ -23,6 +24,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -32,7 +35,8 @@ import org.springframework.stereotype.Service;
 /**
  * Finds who made each difference of a comparison. The comparison comes from {@link Comparisons},
  * the outlines of its texts from the content module, and the acts and their dates from the
- * catalogue's {@link Act}. The rules are the domain's: {@link WhoMadeIt#attributed}.
+ * catalogue's {@link Histories} and {@link Laws}, which it asks one time for each question of the
+ * comparison. The rules are the domain's: {@link WhoMadeIt#attributed}.
  */
 @Service
 class AttributionService implements Attributions {
@@ -40,25 +44,22 @@ class AttributionService implements Attributions {
   private final Content content;
   private final Texts texts;
   private final Laws laws;
-  private final TheHistory history;
+  private final Histories histories;
   private final WhoMadeIt who;
-  private final TheLawOfAnAct law;
 
   AttributionService(
       Comparisons comparisons,
       Content content,
       Texts texts,
       Laws laws,
-      TheHistory history,
-      WhoMadeIt who,
-      TheLawOfAnAct law) {
+      Histories histories,
+      WhoMadeIt who) {
     this.comparisons = comparisons;
     this.content = content;
     this.texts = texts;
     this.laws = laws;
-    this.history = history;
+    this.histories = histories;
     this.who = who;
-    this.law = law;
   }
 
   @Override
@@ -80,25 +81,42 @@ class AttributionService implements Attributions {
     var before = earlierOutlined.outline();
     var outline = laterOutlined.outline();
     var laterTags = TextTags.of(laterOutlined);
-    var amended = history.amended(act, from, to, TextTags.of(earlierOutlined), laterTags, language);
+    var amended =
+        histories.amended(act, from, to, TextTags.of(earlierOutlined), laterTags, language);
     var anyTables =
         comparison.orElseThrow().differences().stream().anyMatch(d -> !d.tables().isEmpty());
     var tableSteps =
         anyTables
             ? comparisons.tableSteps(versions.timeline(), preparation.texts(), from, to)
             : List.<StepTables>of();
+    var pairs = new LinkedHashSet<TwoVersions>();
+    pairs.add(new TwoVersions(from, to));
+    tableSteps.forEach(step -> pairs.add(new TwoVersions(step.from(), step.to())));
+    var between = histories.actsBetween(included, pairs);
     var found = new ArrayList<Attributed>();
+    var amendments = new ArrayList<List<Amendment>>();
     for (var difference : comparison.orElseThrow().differences()) {
+      var ofTheOccurrence = who.amendmentsOf(amended, difference, laterTags, included, from, to);
+      amendments.add(ofTheOccurrence);
       found.add(
           who.attributed(
               act,
               included,
               from,
               to,
+              between,
               difference,
-              who.amendmentsOf(amended, difference, laterTags, included, from, to),
+              ofTheOccurrence,
               who.atAndAround(amended, difference),
               tableSteps));
+    }
+    var asks = new HashSet<ChangeOfAnAct>();
+    for (var i = 0; i < found.size(); i++) {
+      asks.addAll(who.asks(act, from, to, found.get(i), amendments.get(i)));
+    }
+    var applying = laws.applying(act, asks);
+    for (var i = 0; i < found.size(); i++) {
+      found.set(i, who.applied(act, included, from, to, found.get(i), amendments.get(i), applying));
     }
     var unattributed =
         found.stream()
@@ -107,31 +125,29 @@ class AttributionService implements Attributions {
             .collect(Collectors.toSet());
     var appeared =
         comparisons.appeared(versions.timeline(), preparation.texts(), from, to, unattributed);
-    var prospective =
+    // A change that the later text includes before its act applies does not apply on the day yet.
+    var notApplying =
         day == null
             ? null
-            : law.changesThatDoNotApplyYet(
-                laws.of(act, language, texts.tags(preparation)), to, day);
+            : laws.notApplyingYet(
+                laws.of(act, language, texts.tags(preparation)),
+                to,
+                day,
+                found.stream().map(each -> each.difference().eId()).toList());
     var each = new ArrayList<Attributed>();
     for (var attributed : found) {
       var version = appeared.get(DifferenceId.of(attributed.difference()));
       var placed = version == null ? attributed : who.appearedIn(attributed, version, included);
-      each.add(prospective == null ? placed : notApplying(placed, prospective));
+      each.add(
+          notApplying == null
+              ? placed
+              : notApplying
+                  .at(placed.difference().eId())
+                  .map(prospective -> placed.notApplyingYet(prospective, notApplying.day()))
+                  .orElse(placed));
     }
     return Optional.of(
         new Compared(comparison.orElseThrow(), later.text(), before, outline, amended, each));
-  }
-
-  /**
-   * Returns {@code attributed} with the change at its occurrence that does not apply on the day of
-   * {@code prospective} yet, if there is one ({@link TheLawOfAnAct#changeThatDoesNotApplyYet}): a
-   * change that the later text includes before its act applies. Returns {@code attributed} if each
-   * change there applies.
-   */
-  private Attributed notApplying(Attributed attributed, Prospective prospective) {
-    return law.changeThatDoesNotApplyYet(prospective, attributed.difference().eId())
-        .map(act -> attributed.notApplyingYet(act, prospective.day()))
-        .orElse(attributed);
   }
 
   /** Returns the outline and the tags of a text that is not stored: none. */
