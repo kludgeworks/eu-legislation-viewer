@@ -140,13 +140,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      # only pack is installed here: the task needs nothing else
+      # Only pack is installed here: the task needs nothing else. --no-deps, here and in discard:
+      # mise run would first run pnpm ([deps.pnpm] in mise.toml), which is not installed.
       - env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
           VERSION: ${{ needs.prepare.outputs.version }}
           TAG: ${{ needs.prepare.outputs.version }}-${{ matrix.tag }}
           PLATFORM: ${{ matrix.platform }}
-        run: mise run release:image "$VERSION" --tag "$TAG" --platform "$PLATFORM" --publish
+        run: mise run --no-deps release:image "$VERSION" --tag "$TAG" --platform "$PLATFORM" --publish
 
   # The multi-architecture image under the version's tag, and its provenance. The attestation also
   # records where the image is stored (artifact-metadata), for the organisation's Linked Artifacts.
@@ -291,4 +292,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.prepare.outputs.version }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
-        run: mise run release:discard "$VERSION"
+        run: mise run --no-deps release:discard "$VERSION"
