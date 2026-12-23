@@ -41,3 +41,31 @@ build --javacopt=-XepOpt:NullAway:CustomInitializerAnnotations=org.junit.jupiter
 # It writes <target>.errorprone.sarif for each Java target of the strict configuration.
 build:errorprone --aspects=//tools/bzl/rules:errorprone.bzl%errorprone
 build:errorprone --output_groups=errorprone_diagnostics
+
+# Remote execution (--config=remote): every action runs on the Linux amd64 workers of a Remote
+# Execution API service, for local builds only; CI does not use it. Set the service and your client
+# certificate (mTLS) in your own ~/.bazelrc:
+#   common:remote --remote_executor=grpcs://<host>:<port>
+#   common:remote --tls_client_certificate=<certificate file>
+#   common:remote --tls_client_key=<PKCS#8 key file>
+common:remote --remote_instance_name=main
+common:remote --remote_timeout=600
+# Linux is the target and the execution platform, so tests run on the workers too.
+common:remote --platforms=//tools/platforms:remote_linux_amd64
+common:remote --extra_execution_platforms=//tools/platforms:remote_linux_amd64
+# C and C++ actions (Bazel's own tools, zlib) need a Zig that runs on Linux: MODULE.bazel declares
+# it with zig.exec_platform.
+common:remote --extra_toolchains=@zig_sdk//toolchain/linux-amd64:linux_amd64_gnu.2.31
+# Only the workers write the shared action cache.
+common:remote --noremote_upload_local_results
+# Download only the outputs a command needs, and no runfiles trees: building those locally is the
+# limit when several worktrees build at once.
+common:remote --remote_download_minimal
+common:remote --nobuild_runfile_links
+common:remote --jobs=48
+# The workers provide the tools that the shell tests take from the machine (tools/test/tasks) on
+# this PATH.
+common:remote --action_env=PATH=/opt/tools/bin:/usr/local/bin:/usr/bin:/bin
+common:remote --test_env=PATH=/opt/tools/bin:/usr/local/bin:/usr/bin:/bin
+# The Testcontainers tests (tag requires-docker) use a Docker daemon on the worker at this address.
+common:remote --test_env=DOCKER_HOST=tcp://127.0.0.1:2375
