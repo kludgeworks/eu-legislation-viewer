@@ -12,6 +12,7 @@ import operator
 import os
 import re
 import subprocess
+import sys
 import time
 from fnmatch import fnmatchcase
 from functools import cache
@@ -441,7 +442,7 @@ def discover():
         pinned = [numbers(v) for _, n, v in pins if n == entry["artifact"] and RELEASE.fullmatch(v)]
         skipped.extend(skip_notes(entry, banned_seen.get(id(entry), []), pinned))
     report_skipped(skipped)
-    return minor, majors
+    return minor, majors, pins
 
 
 def major_branch(ecosystem, name):
@@ -468,7 +469,7 @@ def minor_branch(source):
     return f"{MINOR_PREFIX}{source}"
 
 
-def pr_body(changes):
+def pr_body(changes, security=None):
     if not changes:
         return "All proposed updates are already resolved on `main`."
     rows = [
@@ -483,6 +484,11 @@ def pr_body(changes):
             if before != after
         )
         rows.append(f"| {source} | `{name}` | `{old}` | `{new}` | {level} |")
+    for change in map(tuple, changes):
+        if ids := (security or {}).get(change):
+            ordered = sorted(ids, key=lambda i: (not i.startswith("GHSA-"), i))
+            _, name, old, new = change
+            rows.extend(["", f"security: {', '.join(ordered)} (`{name}` `{old}` → `{new}`)"])
     if any(kind == "bazel" for kind, *_ in changes):
         rows.extend(
             [
@@ -508,7 +514,7 @@ def pr_body(changes):
     return "\n".join(rows)
 
 
-def matrix(minor, majors, open_branches):
+def matrix(minor, majors, open_branches, fixes=(), security_of=None):
     candidates = {}
     for (ecosystem, name), change in sorted(majors.items()):
         branch = major_branch(ecosystem, name)
@@ -524,6 +530,7 @@ def matrix(minor, majors, open_branches):
         for b in active
     ]
     new = [pr for b, pr in candidates.items() if b not in active]
+    new.sort(key=lambda pr: tuple(pr["changes"][0]) not in fixes)
     selected.extend(new[: max(0, 3 - len(active))])
 
     by_source = {}
@@ -552,9 +559,42 @@ def matrix(minor, majors, open_branches):
         if b not in active_minor:
             selected.append(pr)
 
+    security = security_of([c for job in selected for c in job["changes"]]) if security_of else {}
     for job in selected:
-        job["body"] = pr_body(job["changes"])
+        job["body"] = pr_body(job["changes"], security)
     return {"include": selected}
+
+
+def read_scan(path):
+    """Return an osv-scanner JSON scan, or an empty scan with one stderr line when it is unusable."""
+    cause = "no scan given"
+    if path:
+        try:
+            scan = json.loads(Path(path).read_text())
+            if isinstance(scan, dict) and isinstance(scan.get("results", []), list):
+                return scan
+            cause = f"{path} is not an osv-scanner JSON scan"
+        except (OSError, ValueError) as error:
+            cause = f"cannot read {path}: {error}"
+    print(f"{cause}: no update is marked as a security fix", file=sys.stderr)
+    return {}
+
+
+def plan(open_branches, scan_path=None):
+    import dependency_advisories as advisories  # beside this file
+
+    minor, majors, pins = discover()
+    found = advisories.occurrences(read_scan(scan_path), os.getcwd())
+
+    def security_of(changes):
+        return advisories.security_fixes(found, changes, pins, numbers) if found else {}
+
+    fixes = security_of([*minor, *majors.values()])
+    planned = matrix(minor, majors, open_branches, fixes, security_of)
+    selected = [c for job in planned["include"] for c in job["changes"]]
+    fixed = sum(1 for o in found if advisories.security_fixes([o], selected, pins, numbers))
+    print(f"{len(found)} advisories on main: {fixed} fixed by a selected update", file=sys.stderr)
+    return planned
 
 
 def updated_module(source, targets):
@@ -663,9 +703,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "input_json", help="Open PR branch names for plan, or selected changes for apply"
     )
+    parser.add_argument("--scan", help="osv-scanner JSON scan of this checkout, for plan")
     args = parser.parse_args()
     data = json.loads(args.input_json)
     if args.operation == "plan":
-        print(json.dumps(matrix(*discover(), set(data))))
+        print(json.dumps(plan(set(data), args.scan)))
     else:
         apply(data)

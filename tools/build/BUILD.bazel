@@ -31,10 +31,14 @@ py_test(
     name = "upgrade_dependencies_test",
     size = "small",
     srcs = [
+        "dependency_advisories.py",
         "upgrade_dependencies.py",
         "upgrade_dependencies_test.py",
     ],
-    data = ["dependency-skips.toml"],
+    data = [
+        "dependency-skips.toml",
+        "testdata/advisory-scan.json",
+    ],
     main = "upgrade_dependencies_test.py",
 )
 
