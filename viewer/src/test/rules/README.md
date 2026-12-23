@@ -64,3 +64,7 @@ A rule point is one question about one subject. Its rules are classes. A service
    names the rule book of a different module. The readers of Cellar are not in a
    rule book: their tests add them by name. No test has a rule point or Spring as its subject.
 10. **No change by form.** Keep a branch that no example reaches.
+
+`RulesCheckTest` proves two things: a mark is only on a rule class or a rule point, and each rule of
+a feature has a class. It does not prove that no caller of a point makes a decision about the law
+without a rule. A review of the code finds such a decision.

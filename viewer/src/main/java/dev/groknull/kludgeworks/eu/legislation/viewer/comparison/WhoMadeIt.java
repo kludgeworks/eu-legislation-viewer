@@ -30,6 +30,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.OneStepForEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.OnlyActsBetweenTheTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.StepTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.TheActsBeforeTheFirstText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.TheSameCellInEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.util.ArrayList;
@@ -77,6 +78,7 @@ public class WhoMadeIt {
       modificationOfEachStep;
   private final TheSameCellInEachText sameCell;
   private final CellsAndRowsNameTheActs cellsAndRows;
+  private final TheActsBeforeTheFirstText actsBeforeFirstText;
   private final PluginRegistry<WhoDeletedAnOccurrence, WhoDeletedAnOccurrence.Facts> deletedBy;
   private final PluginRegistry<TagsOfACellAndARow, TagsOfACellAndARow.Facts> tagsOfACellAndARow;
   private final PluginRegistry<TagsNameTheActsOfACell, TagsNameTheActsOfACell.Facts> actsOfACell;
@@ -99,6 +101,7 @@ public class WhoMadeIt {
       List<ModificationOfEachStep> modificationOfEachStep,
       TheSameCellInEachText sameCell,
       CellsAndRowsNameTheActs cellsAndRows,
+      TheActsBeforeTheFirstText actsBeforeFirstText,
       List<WhoDeletedAnOccurrence> deletedBy,
       List<TagsOfACellAndARow> tagsOfACellAndARow,
       List<TagsNameTheActsOfACell> actsOfACell) {
@@ -119,6 +122,7 @@ public class WhoMadeIt {
     this.modificationOfEachStep = PluginRegistry.of(modificationOfEachStep);
     this.sameCell = sameCell;
     this.cellsAndRows = cellsAndRows;
+    this.actsBeforeFirstText = actsBeforeFirstText;
     this.deletedBy = PluginRegistry.of(deletedBy);
     this.tagsOfACellAndARow = PluginRegistry.of(tagsOfACellAndARow);
     this.actsOfACell = PluginRegistry.of(actsOfACell);
@@ -573,20 +577,20 @@ public class WhoMadeIt {
   }
 
   /**
-   * Returns who made a change, as the sidenote and the API say it. Where no act is named, the text
-   * where the change first appears tells it. Else the steps tell it, else the candidates. Else
-   * nothing tells it.
+   * Returns who made a change, as the sidenote and the API say it. The text where the change first
+   * appears tells it if the rule the-acts-before-the-first-text lets it. Else the steps tell it,
+   * else the candidates. Else nothing tells it.
    *
    * @param appeared the version whose text first has the change. Null where nothing shows it.
    * @param withoutAnAct what happened to the occurrence, the cell or the row
    */
-  private static MadeBy madeBy(
+  public MadeBy madeBy(
       Attribution attribution,
       List<Applicability> applies,
       @Nullable Version appeared,
       Inclusions included,
       Modification withoutAnAct) {
-    if (appeared != null && attribution.unattributed()) {
+    if (appeared != null && actsBeforeFirstText.answer(attribution)) {
       return new MadeBy.Appeared(appeared, included.of(appeared), withoutAnAct);
     }
     if (!attribution.steps().isEmpty()) {
@@ -599,11 +603,11 @@ public class WhoMadeIt {
   }
 
   /**
-   * Returns whether {@code attributed} names no act: neither an act that made it, nor acts of which
-   * one did. The text where its change first appears can then say where it appeared.
+   * Returns whether the sidenote of {@code attributed} can name the first text that has its change
+   * (the-acts-before-the-first-text).
    */
   public boolean namesNoAct(Attributed attributed) {
-    return attributed.made().attribution().unattributed();
+    return actsBeforeFirstText.answer(attributed.made().attribution());
   }
 
   /**

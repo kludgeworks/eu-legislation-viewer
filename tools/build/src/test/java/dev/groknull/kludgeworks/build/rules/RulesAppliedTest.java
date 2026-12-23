@@ -19,7 +19,7 @@ class RulesAppliedTest {
   private static final String WHO = "WHO_MADE_A_CHANGE";
 
   @Test
-  void findsARuleWithoutAMethodAndAMarkWithoutARule() {
+  void findsARuleWithoutAClassAndAMarkWithoutARule() {
     var documents =
         documents(
             """
@@ -44,42 +44,26 @@ class RulesAppliedTest {
     var scan =
         new RulesApplied.Scan(
             List.of(
-                new RulesApplied.Applied(
-                    WHO, "amendments-around-and-in-an-occurrence", ATTRIBUTION, "amendmentsOf"),
-                new RulesApplied.Applied(WHO, "tags-else-cellar", ATTRIBUTION, "of"),
-                new RulesApplied.Applied(WHO, "no-such-rule", ATTRIBUTION + "$Step", "of")),
+                applied("amendments-around-and-in-an-occurrence", ATTRIBUTION),
+                applied("tags-else-cellar", ATTRIBUTION + "$Tags"),
+                applied("no-such-rule", ATTRIBUTION + "$Step")),
             List.of());
 
     assertThat(RulesApplied.check(documents, scan))
         .containsExactly(
-            "a-corrigendum-corrects (Who made a change) has no method that applies it: put"
+            "a-corrigendum-corrects (Who made a change) has no class that applies it: put"
                 + " @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name ="
-                + " \"a-corrigendum-corrects\") on the method that does",
-            "@Kludgement names WHO_MADE_A_CHANGE/no-such-rule on Attribution.Step.of, but no"
+                + " \"a-corrigendum-corrects\") on the rule class that does",
+            "@Kludgement names WHO_MADE_A_CHANGE/no-such-rule on Attribution.Step, but no"
                 + " feature has that rule");
   }
 
   @Test
-  void findsARuleWithTwoMethods() {
-    var documents =
-        documents(
-            """
-            Feature: Who made a change
-              Rule: tags-else-cellar · The tags, else Cellar, name the acts
-                Example: One
-                  Then it is told
-            """);
-    var scan =
-        new RulesApplied.Scan(
-            List.of(
-                new RulesApplied.Applied(WHO, "tags-else-cellar", ATTRIBUTION, "of"),
-                new RulesApplied.Applied(WHO, "tags-else-cellar", ATTRIBUTION + "$Step", "named")),
-            List.of());
-
-    assertThat(RulesApplied.check(documents, scan))
+  void findsAMarkOutsideARuleClass() {
+    assertThat(problems("Outside"))
         .containsExactly(
-            "tags-else-cellar has 2 methods that apply it: Attribution.of, Attribution.Step.named:"
-                + " one rule has one method: keep the mark on one of them");
+            "CallFixtures.Outside.Plain has @Kludgement, but it is not a Rule: a stated decision is"
+                + " outside a rule class: move it into a class that implements Rule");
   }
 
   @Test
@@ -87,16 +71,20 @@ class RulesAppliedTest {
     var file = Files.createTempFile("rules-applied", ".json");
     var applied =
         List.of(
+            applied("amendments-around-and-in-an-occurrence", ATTRIBUTION),
             new RulesApplied.Applied(
-                WHO, "amendments-around-and-in-an-occurrence", ATTRIBUTION, "amendmentsOf"),
-            new RulesApplied.Applied(
-                "THE_CHANGES_OF_ONE_ACT", "one-act-is-one-step", ATTRIBUTION + "$Step", "of"));
+                "THE_CHANGES_OF_ONE_ACT",
+                "one-act-is-one-step",
+                ATTRIBUTION + "$Step",
+                ATTRIBUTION + "$Step",
+                null,
+                "FIRST"));
 
     RulesApplied.write(file, applied);
 
     assertThat(file).content(UTF_8).doesNotContain("revision");
     assertThat(RulesApplied.read(file)).containsExactlyElementsOf(applied);
-    assertThat(applied.get(1).method()).isEqualTo("Attribution.Step.of");
+    assertThat(applied.get(1).shown()).isEqualTo("Attribution.Step");
     assertThat(applied.get(1).rule()).isEqualTo("THE_CHANGES_OF_ONE_ACT/one-act-is-one-step");
     assertThat(applied.get(1).source())
         .isEqualTo("dev/groknull/kludgeworks/eu/legislation/viewer/comparison/Attribution.java");
@@ -178,9 +166,9 @@ class RulesAppliedTest {
     assertThat(scan.applied())
         .containsExactly(
             new RulesApplied.Applied(
-                "G", "second", point.replace("Shared", "Second"), null, point, 20, "FIRST"),
+                "G", "second", point.replace("Shared", "Second"), point, 20, "FIRST"),
             new RulesApplied.Applied(
-                "H", "first", point.replace("Shared", "First"), null, point, 10, "FIRST"));
+                "H", "first", point.replace("Shared", "First"), point, 10, "FIRST"));
   }
 
   @Test
@@ -199,8 +187,7 @@ class RulesAppliedTest {
     assertThat(scan.applied()).hasSize(2);
     assertThat(RulesApplied.check(documents, scan)).isEmpty();
 
-    var other =
-        new RulesApplied.Applied("G", "cases", ATTRIBUTION, null, ATTRIBUTION, null, "FIRST");
+    var other = new RulesApplied.Applied("G", "cases", ATTRIBUTION, ATTRIBUTION, null, "FIRST");
     var mixed =
         new RulesApplied.Scan(List.of(scan.applied().getFirst(), other), List.of(), List.of());
     assertThat(RulesApplied.check(documents, mixed))
@@ -212,8 +199,13 @@ class RulesAppliedTest {
   @Test
   void takesTheBridgeOfAGenericPointAsNoMark() {
     assertThat(scan("Bridge").applied())
-        .extracting(RulesApplied.Applied::method)
+        .extracting(RulesApplied.Applied::shown)
         .containsExactly("CallFixtures.Bridge.Length");
+  }
+
+  /** Returns a rule class of who made a change that is its own point. */
+  private static RulesApplied.Applied applied(String name, String type) {
+    return new RulesApplied.Applied(WHO, name, type, type, null, "FIRST");
   }
 
   private static RulesApplied.Scan scan(String fixture) {

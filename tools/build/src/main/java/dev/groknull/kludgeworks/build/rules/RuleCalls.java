@@ -3,8 +3,6 @@ package dev.groknull.kludgeworks.build.rules;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.classfile.AnnotationValue;
-import java.lang.classfile.Attributes;
 import java.lang.classfile.ClassFile;
 import java.lang.classfile.ClassModel;
 import java.lang.classfile.CodeElement;
@@ -29,13 +27,13 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Finds where a method that applies a rule reaches another such method. The rule of the owner: a
- * rule's method reaches no other rule's method, directly or through any type. It can take a
- * function as a parameter and call it.
+ * Finds where a method of a rule reaches a method of another rule. The rule of the owner: a rule's
+ * method reaches no other rule's method, directly or through any type. It can take a function as a
+ * parameter and call it.
  *
- * <p>The methods of a rule are a marked method, and {@code supports} and {@code answer} of a rule
- * class, not its bridges. The cases of one point are one rule. A rule method that reaches a call of
- * the registry ({@link RulesApplied.Names#registry}) asks a rule point: a finding.
+ * <p>The methods of a rule are {@code supports} and {@code answer} of a rule class, not its
+ * bridges. The cases of one point are one rule. A rule method that reaches a call of the registry
+ * ({@link RulesApplied.Names#registry}) asks a rule point: a finding.
  *
  * <p>The scan reads the class files of the viewer ({@link RulesApplied#PACKAGE}) with {@code
  * java.lang.classfile}, and makes a graph of the calls:
@@ -68,7 +66,7 @@ public final class RuleCalls {
    *
    * @param caller the mark of the method that calls
    * @param callerMethod the method that calls, as {@code Class.method}
-   * @param direct whether the called method has a mark itself
+   * @param direct whether the called method is a rule method itself
    * @param reached the mark of the rule method that the call reaches
    * @param reachedMethod the rule method that the call reaches
    * @param path the methods from the caller to the reached method, both included
@@ -169,13 +167,13 @@ public final class RuleCalls {
     return scan(loader, RulesApplied.VIEWER);
   }
 
-  /** Scans the classes and reads the mark, the rule classes and the registry by {@code names}. */
+  /** Scans the classes and reads the rule classes and the registry by {@code names}. */
   static Scan scan(ClassLoader loader, RulesApplied.Names names) {
     var classes = new HashMap<String, RulesApplied.Applied>();
     RulesApplied.scan(loader, names).applied().stream()
         .filter(each -> each.point() != null)
         .forEach(each -> classes.put(each.type().replace('.', '/'), each));
-    return new Graph(descriptor(names.mark()), classes, registry(loader, names.registry()))
+    return new Graph(classes, registry(loader, names.registry()))
         .read(loader, names.prefix())
         .calls();
   }
@@ -226,10 +224,6 @@ public final class RuleCalls {
     scan.asks().forEach(each -> LOG.log(System.Logger.Level.INFO, each.describe()));
   }
 
-  private static String descriptor(String binaryName) {
-    return "L" + binaryName.replace('.', '/') + ";";
-  }
-
   /** A method: its class (an internal name), its name and its descriptor. */
   private record Method(String owner, String name, String descriptor) {
     String signature() {
@@ -255,7 +249,6 @@ public final class RuleCalls {
 
   /** The graph of calls between the methods of the scanned classes. */
   private static final class Graph {
-    private final String mark;
     private final Map<String, RulesApplied.Applied> classes;
     private final Predicate<String> registry;
     private final Map<Method, String> asks = new HashMap<>();
@@ -266,8 +259,7 @@ public final class RuleCalls {
     private final Map<Method, RulesApplied.Applied> marked = new LinkedHashMap<>();
     private final List<String> unread = new ArrayList<>();
 
-    Graph(String mark, Map<String, RulesApplied.Applied> classes, Predicate<String> registry) {
-      this.mark = mark;
+    Graph(Map<String, RulesApplied.Applied> classes, Predicate<String> registry) {
       this.classes = classes;
       this.registry = registry;
     }
@@ -304,16 +296,12 @@ public final class RuleCalls {
         var each =
             new Method(name, method.methodName().stringValue(), method.methodType().stringValue());
         declared.put(each.signature(), each);
-        // A bridge method of a generic rule point has a copy of the mark. It is not a rule.
-        if (!method.flags().has(AccessFlag.BRIDGE)) {
-          method
-              .findAttribute(Attributes.runtimeVisibleAnnotations())
-              .flatMap(attribute -> mark(attribute.annotations(), name, each.name()))
-              .ifPresent(found -> marked.put(each, found));
-          var rule = classes.get(name);
-          if (rule != null && (each.name().equals("supports") || each.name().equals("answer"))) {
-            marked.put(each, rule);
-          }
+        // A bridge method of a generic rule point only calls the rule method. It is not a rule.
+        var rule = classes.get(name);
+        if (rule != null
+            && !method.flags().has(AccessFlag.BRIDGE)
+            && (each.name().equals("supports") || each.name().equals("answer"))) {
+          marked.put(each, rule);
         }
         var calls = new ArrayList<Site>();
         method.code().ifPresent(code -> code.forEach(element -> site(element, calls)));
@@ -372,39 +360,6 @@ public final class RuleCalls {
               owner.substring(1, owner.length() - 1),
               target.methodName(),
               target.lookupDescriptor()));
-    }
-
-    /** Returns the mark in {@code annotations}, if they have it. */
-    private Optional<RulesApplied.Applied> mark(
-        List<java.lang.classfile.Annotation> annotations, String type, String member) {
-      return annotations.stream()
-          .filter(annotation -> annotation.classSymbol().descriptorString().equals(mark))
-          .findFirst()
-          .map(annotation -> applied(annotation, type, member));
-    }
-
-    private static RulesApplied.Applied applied(
-        java.lang.classfile.Annotation annotation, String type, String member) {
-      var group = "";
-      var name = "";
-      for (var element : annotation.elements()) {
-        switch (element.value()) {
-          case AnnotationValue.OfEnum value when element.name().equalsString("group") ->
-              group = value.constantName().stringValue();
-          case AnnotationValue.OfArray value when element.name().equalsString("group") ->
-              group =
-                  String.join(
-                      ",",
-                      value.values().stream()
-                          .filter(AnnotationValue.OfEnum.class::isInstance)
-                          .map(one -> ((AnnotationValue.OfEnum) one).constantName().stringValue())
-                          .toList());
-          case AnnotationValue.OfString value when element.name().equalsString("name") ->
-              name = value.stringValue();
-          default -> {}
-        }
-      }
-      return new RulesApplied.Applied(group, name, type.replace('/', '.'), member);
     }
 
     /** Returns the methods of the scan that a call can run. */

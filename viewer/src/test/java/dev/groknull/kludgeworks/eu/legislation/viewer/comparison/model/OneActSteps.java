@@ -144,6 +144,11 @@ public class OneActSteps {
             assertThat(each.made().attribution().candidates()).containsExactlyElementsOf(acts));
   }
 
+  /** Returns the differences that the data names no act for, as the reader asked for them. */
+  List<Attributed> unnamedDifferences() {
+    return unnamed;
+  }
+
   @Then("the sidenote names no act for each of them")
   public void namesNoActForAny() {
     assertThat(unnamed)

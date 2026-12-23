@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.FigureComparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Read;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -285,7 +286,7 @@ final class Edits {
     for (var delta : deltas) {
       var source = delta.getSource();
       var target = delta.getTarget();
-      if (spaces(source.getLines()) && spaces(target.getLines())) {
+      if (noChange(source.getLines()) && noChange(target.getLines())) {
         continue;
       }
       for (var i = 0; i < target.size(); i++) {
@@ -401,8 +402,9 @@ final class Edits {
    */
   record Edited(Element element, int inserted, int deleted) {}
 
-  private static boolean spaces(List<String> tokens) {
-    return tokens.stream().allMatch(String::isBlank);
+  /** Returns whether the rules read {@code tokens}, one side of a change, as empty. */
+  private boolean noChange(List<String> tokens) {
+    return words.read(new Read.Change(String.join("", tokens))).isEmpty();
   }
 
   /** Returns how many words the caption and the description of {@code figure} have. */

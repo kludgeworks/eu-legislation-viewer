@@ -8,7 +8,6 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URI;
 import java.nio.file.Files;
@@ -34,30 +33,35 @@ import java.util.zip.ZipEntry;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Ties the business rules to the code that applies them. A method of the viewer that applies a rule
- * has {@code @Kludgement(group = ..., name = ...)}. A class that implements {@code Rule} gets its
- * group and its name from its own mark, else from the nearest interface that it implements, and its
- * rule point is the nearest marked interface that extends {@code Rule}. The group is the rule's
- * feature, and the name starts the rule's title ({@code Rule: tags-else-cellar · ...}).
+ * Ties the business rules to the classes that apply them. A class that implements {@code Rule} gets
+ * its group and its name from its own mark ({@code @Kludgement(group = ..., name = ...)}), else
+ * from the nearest interface that it implements, and its rule point is the nearest marked interface
+ * that extends {@code Rule}. The group is the rule's feature, and the name starts the rule's title
+ * ({@code Rule: tags-else-cellar · ...}).
  *
  * <p>This class finds those marks on the classpath, checks them against the rules of the features
  * in both directions, checks the order and the default of each rule point, and saves the marks for
  * the wiki ({@value #FILE}, next to the run's messages). It reads the marks and {@code @Order} by
  * their names, so the tools do not depend on the viewer.
  *
+ * <p>The check proves two things: a mark is only on a rule class or a rule point, and each rule of
+ * a feature has a class. It does not prove that no caller of a rule point makes a decision about
+ * the law that no rule states. A review of the code finds such a decision.
+ *
  * <p>A rule's method reaches no other rule's method, directly or through another type. It can only
  * take a function as a parameter. {@link RuleCalls} finds where a method breaks this, from the
  * class files. Each such place fails the check.
  */
 public final class RulesApplied {
-  /** The mark on a method that applies a rule. */
+  /** The mark on a rule class or a rule point. */
   static final String MARK = "dev.groknull.kludgeworks.eu.legislation.rules.Kludgement";
 
-  /** The JSON file, next to a run's messages, that gives the methods that apply each rule. */
+  /** The JSON file, next to a run's messages, that gives the classes that apply each rule. */
   public static final String FILE = "rules-applied.json";
 
   /** The packages whose classes are read: the viewer's. */
@@ -73,7 +77,10 @@ public final class RulesApplied {
           "org.springframework.plugin.core.PluginRegistry");
 
   private static final JsonMapper MAPPER =
-      JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
+      JsonMapper.builder()
+          .enable(SerializationFeature.INDENT_OUTPUT)
+          .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+          .build();
 
   private static final TypeReference<List<Applied>> APPLIED_LIST = new TypeReference<>() {};
 
@@ -83,7 +90,7 @@ public final class RulesApplied {
    * The names that a scan reads, as binary names.
    *
    * @param prefix the start of the names of the classes that it reads
-   * @param mark the mark of the code that applies a rule
+   * @param mark the mark of a rule class or a rule point
    * @param rule the contract that each rule class implements
    * @param order the annotation that gives the place of a class in its point
    * @param registry the registry of rule points, which a rule does not ask
@@ -91,38 +98,32 @@ public final class RulesApplied {
   public record Names(String prefix, String mark, String rule, String order, String registry) {}
 
   /**
-   * A method or a class that applies a rule.
+   * A class that applies a rule. A file of an earlier release can also have a method, with no point
+   * and no form: it reads as its class.
    *
    * @param group the rule's group, as the enum names it: {@code WHO_MADE_A_CHANGE}
    * @param name the rule's name in its group: {@code tags-else-cellar}
-   * @param type the binary name of the class, for example {@code ...comparison.Attribution}
-   * @param member the name of the method, or null for a rule class
-   * @param point the binary name of the rule point of a rule class, or null for a method
-   * @param order the number of {@code @Order} on a rule class, or null if it has none
-   * @param form the form of the rule point, as the enum names it, or null for a method
+   * @param type the binary name of the class, for example {@code ...comparison.WhoMadeAChange$Step}
+   * @param point the binary name of the rule point of the class. Null only in an earlier file.
+   * @param order the number of {@code @Order} on the class, or null if it has none
+   * @param form the form of the rule point, as the enum names it. Null only in an earlier file.
    */
   public record Applied(
       String group,
       String name,
       String type,
-      @Nullable String member,
       @Nullable String point,
       @Nullable Integer order,
       @Nullable String form) {
-
-    /** A method that applies a rule. */
-    public Applied(String group, String name, String type, String member) {
-      this(group, name, type, member, null, null, null);
-    }
 
     /** Returns the rule that it applies: its group and its name. */
     public String rule() {
       return key(group, name);
     }
 
-    /** Returns how the wiki names it: the class without its package, and the method if any. */
-    public String method() {
-      return simple(type) + (member == null ? "" : "." + member);
+    /** Returns how the wiki and the check name it: the class without its package. */
+    public String shown() {
+      return simple(type);
     }
 
     /** Returns the path of its source file, from the root of the sources. */
@@ -175,17 +176,17 @@ public final class RulesApplied {
     for (var name : classes(names.prefix())) {
       try {
         var type = Class.forName(name, false, loader);
-        for (var method : type.getDeclaredMethods()) {
-          // A bridge method of a generic rule point has a copy of the mark. It is not a rule.
-          if (method.isBridge()) {
-            continue;
-          }
-          mark(method, name, names.mark(), applied);
+        if (annotation(type, names.mark()) != null
+            && (rule == null || !rule.isAssignableFrom(type))) {
+          problems.add(
+              simple(name)
+                  + " has @Kludgement, but it is not a Rule: a stated decision is outside a rule"
+                  + " class: move it into a class that implements Rule");
         }
         if (rule != null && isRuleClass(type, rule)) {
           applied.add(ruleClass(type, rule, names, problems));
           if (Arrays.stream(type.getDeclaredMethods())
-              .noneMatch(each -> !each.isBridge() && each.getName().equals("supports"))) {
+              .noneMatch(each -> each.getName().equals("supports"))) {
             defaults.add(name);
           }
         }
@@ -193,7 +194,7 @@ public final class RulesApplied {
         unread.add(name + ": " + e);
       }
     }
-    applied.sort(Comparator.comparing(Applied::rule).thenComparing(Applied::method));
+    applied.sort(Comparator.comparing(Applied::rule).thenComparing(Applied::shown));
     problems.addAll(points(applied, defaults));
     return new Scan(List.copyOf(applied), List.copyOf(unread), List.copyOf(problems));
   }
@@ -262,7 +263,7 @@ public final class RulesApplied {
     var form = pointMark == null ? "FIRST" : ((Enum<?>) value(pointMark, "form")).name();
     var orderMark = annotation(type, names.order());
     var order = orderMark == null ? null : (Integer) value(orderMark, "value");
-    return new Applied(group, name, type.getName(), null, point.getName(), order, form);
+    return new Applied(group, name, type.getName(), point.getName(), order, form);
   }
 
   /** Returns the class, then its supertypes by their distance from it. */
@@ -379,10 +380,10 @@ public final class RulesApplied {
                     + " has "
                     + classes.size()
                     + " classes, and "
-                    + one.method()
+                    + one.shown()
                     + " has no @Order: give each class of a point @Order(n): 10, 20, 30");
           } else {
-            numbers.computeIfAbsent(one.order(), key -> new ArrayList<>()).add(one.method());
+            numbers.computeIfAbsent(one.order(), key -> new ArrayList<>()).add(one.shown());
           }
         }
         numbers.forEach((number, same) -> {
@@ -409,7 +410,7 @@ public final class RulesApplied {
                     + (fallbacks.isEmpty()
                         ? ""
                         : " ("
-                            + String.join(", ", fallbacks.stream().map(Applied::method).toList())
+                            + String.join(", ", fallbacks.stream().map(Applied::shown).toList())
                             + ")")
                     + ": exactly one class does not declare supports, and it has the largest"
                     + " @Order");
@@ -426,7 +427,7 @@ public final class RulesApplied {
               && largest.orElseThrow() > fallback.order()) {
             problems.add(
                 "the default "
-                    + fallback.method()
+                    + fallback.shown()
                     + " of "
                     + point
                     + " does not have the largest @Order: give it a number larger than "
@@ -436,7 +437,7 @@ public final class RulesApplied {
         case "FIRST_OR_NONE" ->
             fallbacks.forEach(one ->
                 problems.add(
-                    one.method()
+                    one.shown()
                         + " of "
                         + point
                         + " does not declare supports, but a FIRST_OR_NONE point has no"
@@ -449,9 +450,9 @@ public final class RulesApplied {
 
   /**
    * Checks the marks against the rules of {@code documents}, in both directions. Each rule has a
-   * method that applies it, unless all its examples are known bugs: the domain does not apply such
-   * a rule yet. Each mark names a rule that a feature has. The marks of one rule are one method, or
-   * the classes of one point. The problems of the rule classes and points fail also.
+   * class that applies it, unless all its examples are known bugs: the domain does not apply such a
+   * rule yet. Each mark names a rule that a feature has. The classes of one rule are in one point.
+   * The problems of the rule classes and points fail also.
    */
   public static List<String> check(List<GherkinDocument> documents, Scan scan) {
     var errors = new ArrayList<String>();
@@ -470,45 +471,35 @@ public final class RulesApplied {
               text.id()
                   + " ("
                   + text.feature()
-                  + ") has no method that applies it: put @Kludgement(group = RuleGroup."
+                  + ") has no class that applies it: put @Kludgement(group = RuleGroup."
                   + text.group()
                   + ", name = \""
                   + text.id()
-                  + "\") on the method that does");
+                  + "\") on the rule class that does");
         }
         continue;
       }
       var points = marks.stream().map(Applied::point).distinct().toList();
-      if (marks.size() > 1 && !points.contains(null) && points.size() > 1) {
+      if (points.size() > 1) {
         errors.add(
             text.id()
                 + " has classes in "
                 + points.size()
                 + " rule points: "
-                + String.join(", ", marks.stream().map(Applied::method).toList())
+                + String.join(", ", marks.stream().map(Applied::shown).toList())
                 + ": the classes of one rule are in one point");
-      } else if (marks.size() > 1 && points.contains(null)) {
-        errors.add(
-            text.id()
-                + " has "
-                + marks.size()
-                + " methods that apply it: "
-                + String.join(", ", marks.stream().map(Applied::method).toList())
-                + ": one rule has one method: keep the mark on one of them");
       }
     }
     for (var each : marked.entrySet()) {
       // A class with no group or no name is a problem of the scan already.
       var blank =
-          each.getValue().stream()
-              .anyMatch(
-                  one -> one.point() != null && (one.group().isEmpty() || one.name().isEmpty()));
+          each.getValue().stream().anyMatch(one -> one.group().isEmpty() || one.name().isEmpty());
       if (!blank && !rules.containsKey(each.getKey())) {
         errors.add(
             "@Kludgement names "
                 + each.getKey()
                 + " on "
-                + String.join(", ", each.getValue().stream().map(Applied::method).toList())
+                + String.join(", ", each.getValue().stream().map(Applied::shown).toList())
                 + ", but no feature has that rule");
       }
     }
@@ -550,7 +541,7 @@ public final class RulesApplied {
     }
   }
 
-  /** Returns the methods that apply each rule, by {@link #key}, each once. */
+  /** Returns the classes that apply each rule, by {@link #key}, each once. */
   static Map<String, List<Applied>> byRule(Collection<Applied> applied) {
     var byRule = new LinkedHashMap<String, Set<Applied>>();
     applied.forEach(
@@ -558,20 +549,6 @@ public final class RulesApplied {
     var result = new LinkedHashMap<String, List<Applied>>();
     byRule.forEach((rule, each) -> result.put(rule, List.copyOf(each)));
     return result;
-  }
-
-  /** Adds the mark on {@code method}, if it has one. */
-  private static void mark(Method method, String type, String mark, List<Applied> applied) {
-    for (Annotation annotation : method.getDeclaredAnnotations()) {
-      if (annotation.annotationType().getName().equals(mark)) {
-        applied.add(applied(annotation, type, method.getName()));
-      }
-    }
-  }
-
-  private static Applied applied(Annotation mark, String type, String member) {
-    return new Applied(
-        String.join(",", names(value(mark, "group"))), (String) value(mark, "name"), type, member);
   }
 
   private static Object value(Annotation annotation, String element) {

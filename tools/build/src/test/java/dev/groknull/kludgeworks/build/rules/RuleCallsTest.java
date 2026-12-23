@@ -21,9 +21,9 @@ class RuleCallsTest {
     assertThat(scan.calls())
         .extracting(RuleCalls.Call::describe)
         .containsExactly(
-            "G/caller (CallFixtures.Direct.caller) reaches H/reached"
-                + " (CallFixtures.Direct.reached), direct: CallFixtures.Direct.caller ->"
-                + " CallFixtures.Direct.reached");
+            "G/caller (CallFixtures.Direct.Caller.answer) reaches H/reached"
+                + " (CallFixtures.Direct.Reached.answer), direct: CallFixtures.Direct.Caller.answer"
+                + " -> CallFixtures.Direct.Reached.answer");
     assertThat(scan.direct()).isEqualTo(1);
     assertThat(scan.indirect()).isZero();
     assertThat(scan.calls().getFirst().reached().rule()).isEqualTo("H/reached");
@@ -33,36 +33,39 @@ class RuleCallsTest {
   void findsACallThroughAHelperOfAnotherType() {
     assertThat(describe("Indirect"))
         .containsExactly(
-            "G/caller (CallFixtures.Indirect.caller) reaches G/reached"
-                + " (CallFixtures.Indirect.reached), indirect: CallFixtures.Indirect.caller ->"
-                + " CallFixtures.Indirect.Helper.help -> CallFixtures.Indirect.reached");
+            "G/caller (CallFixtures.Indirect.Caller.answer) reaches G/reached"
+                + " (CallFixtures.Indirect.Reached.answer), indirect:"
+                + " CallFixtures.Indirect.Caller.answer -> CallFixtures.Indirect.Helper.help ->"
+                + " CallFixtures.Indirect.Reached.answer");
   }
 
   @Test
   void findsACallInTheBodyOfALambda() {
     assertThat(describe("Lambda"))
         .containsExactly(
-            "G/caller (CallFixtures.Lambda.caller) reaches G/reached"
-                + " (CallFixtures.Lambda.reached), indirect: CallFixtures.Lambda.caller ->"
-                + " CallFixtures.Lambda.lambda$caller$0 -> CallFixtures.Lambda.reached");
+            "G/caller (CallFixtures.Lambda.Caller.answer) reaches G/reached"
+                + " (CallFixtures.Lambda.Reached.answer), indirect:"
+                + " CallFixtures.Lambda.Caller.answer -> CallFixtures.Lambda.Caller.lambda$answer$0"
+                + " -> CallFixtures.Lambda.Reached.answer");
   }
 
   @Test
   void findsAMethodReference() {
     assertThat(describe("Reference"))
         .containsExactly(
-            "G/caller (CallFixtures.Reference.caller) reaches G/reached"
-                + " (CallFixtures.Reference.reached), direct: CallFixtures.Reference.caller ->"
-                + " CallFixtures.Reference.reached");
+            "G/caller (CallFixtures.Reference.Caller.answer) reaches G/reached"
+                + " (CallFixtures.Reference.Reached.answer), direct:"
+                + " CallFixtures.Reference.Caller.answer -> CallFixtures.Reference.Reached.answer");
   }
 
   @Test
   void findsACallThroughAnInterfaceInEachImplementation() {
     assertThat(describe("Interfaces"))
         .containsExactly(
-            "G/caller (CallFixtures.Interfaces.caller) reaches G/reached"
-                + " (CallFixtures.Interfaces.reached), indirect: CallFixtures.Interfaces.caller ->"
-                + " CallFixtures.Interfaces.Circle.area -> CallFixtures.Interfaces.reached");
+            "G/caller (CallFixtures.Interfaces.Caller.answer) reaches G/reached"
+                + " (CallFixtures.Interfaces.Reached.answer), indirect:"
+                + " CallFixtures.Interfaces.Caller.answer -> CallFixtures.Interfaces.Circle.area ->"
+                + " CallFixtures.Interfaces.Reached.answer");
   }
 
   @Test
@@ -74,9 +77,10 @@ class RuleCallsTest {
   void endsOnRecursionAndOnCycles() {
     assertThat(describe("Cycles"))
         .containsExactly(
-            "G/caller (CallFixtures.Cycles.caller) reaches G/reached"
-                + " (CallFixtures.Cycles.reached), indirect: CallFixtures.Cycles.caller ->"
-                + " CallFixtures.Cycles.loop -> CallFixtures.Cycles.reached");
+            "G/caller (CallFixtures.Cycles.Caller.answer) reaches G/reached"
+                + " (CallFixtures.Cycles.Reached.answer), indirect:"
+                + " CallFixtures.Cycles.Caller.answer -> CallFixtures.Cycles.loop ->"
+                + " CallFixtures.Cycles.Reached.answer");
   }
 
   @Test
@@ -118,9 +122,10 @@ class RuleCallsTest {
     assertThat(lines)
         .containsExactly(
             "INFO Rule methods that reach another rule method: 0 direct, 1 indirect",
-            "INFO G/caller (CallFixtures.Indirect.caller) reaches G/reached"
-                + " (CallFixtures.Indirect.reached), indirect: CallFixtures.Indirect.caller ->"
-                + " CallFixtures.Indirect.Helper.help -> CallFixtures.Indirect.reached");
+            "INFO G/caller (CallFixtures.Indirect.Caller.answer) reaches G/reached"
+                + " (CallFixtures.Indirect.Reached.answer), indirect:"
+                + " CallFixtures.Indirect.Caller.answer -> CallFixtures.Indirect.Helper.help ->"
+                + " CallFixtures.Indirect.Reached.answer");
   }
 
   @Test

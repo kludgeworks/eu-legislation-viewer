@@ -165,9 +165,9 @@ Feature: How the occurrences of two texts pair
 
   Rule: local-number-refers-to-its-provision · A local number refers to the provision that contains it
     An occurrence that moved to a different place pairs by number only if the two numbers cite the
-    same provision. A local number refers to the provision that contains it. So the numbered
-    provisions around the two must have the same numbers, until two of them pair. A dotted number,
-    for example 6.8.3.6, is not local. The provisions around a definition do not count.
+    same provision. So the numbered provisions around the two must have the same numbers, until two
+    of them pair. A dotted number, for example 6.8.3.6, is not local. The provisions around a
+    definition do not count.
 
     Example: A point (b) in a point with a different number
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017

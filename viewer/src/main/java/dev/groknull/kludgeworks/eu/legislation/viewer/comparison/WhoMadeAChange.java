@@ -466,6 +466,19 @@ public final class WhoMadeAChange {
   }
 
   /**
+   * The sidenote names the first text that has a change ({@link FirstTextWithTheChange}) only if it
+   * names no act for the change: no act in a step, and no acts of which one made it. The answer is
+   * whether the sidenote can name the first text.
+   */
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-acts-before-the-first-text")
+  static final class TheActsBeforeTheFirstText implements Rule<Attribution, Boolean> {
+    @Override
+    public Boolean answer(Attribution attribution) {
+      return attribution.unattributed();
+    }
+  }
+
+  /**
    * The differing tables of one consecutive version step {@code from -> to}, keyed by occurrence
    * {@code eId}.
    */

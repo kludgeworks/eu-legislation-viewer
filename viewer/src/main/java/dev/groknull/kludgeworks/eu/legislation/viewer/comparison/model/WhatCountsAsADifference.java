@@ -45,7 +45,7 @@ final class WhatCountsAsADifference {
 
   private WhatCountsAsADifference() {}
 
-  /** What the comparison reads: the wording of a block, or one token of it. */
+  /** What the comparison reads: the wording of a block, one token of it, or a change of tokens. */
   sealed interface Read {
 
     /** Returns the text. */
@@ -56,6 +56,7 @@ final class WhatCountsAsADifference {
       return switch (this) {
         case Block _ -> new Block(text);
         case Token _ -> new Token(text);
+        case Change _ -> new Change(text);
       };
     }
 
@@ -73,6 +74,14 @@ final class WhatCountsAsADifference {
      * @param text the token
      */
     record Token(String text) implements Read {}
+
+    /**
+     * The tokens of one side of a change in a changed occurrence, joined. A change whose two sides
+     * both read as empty is no edit.
+     *
+     * @param text the tokens
+     */
+    record Change(String text) implements Read {}
   }
 
   /**
@@ -317,13 +326,15 @@ final class WhatCountsAsADifference {
             token.text().codePoints().anyMatch(Character::isLetterOrDigit)
                 ? Wording.plain(token.text())
                 : token.text();
+        case Read.Change change -> change.text();
       };
     }
   }
 
   /**
    * Spaces are no change. A run of spaces, non-breaking spaces too, is one space as a token. The
-   * spaces of a block do not count: "DOB: 30 March 1977" and "DOB:30 March 1977" are the same.
+   * spaces of a block do not count: "DOB: 30 March 1977" and "DOB:30 March 1977" are the same. A
+   * change of spaces only reads as empty, so it is no edit.
    */
   @Order(20)
   @Kludgement(name = "spaces-are-no-change")
@@ -333,6 +344,7 @@ final class WhatCountsAsADifference {
       return switch (read) {
         case Read.Block block -> SPACE.matcher(block.text()).replaceAll("");
         case Read.Token token -> SPACE.matcher(token.text()).matches() ? " " : token.text();
+        case Read.Change change -> change.text().isBlank() ? "" : change.text();
       };
     }
   }

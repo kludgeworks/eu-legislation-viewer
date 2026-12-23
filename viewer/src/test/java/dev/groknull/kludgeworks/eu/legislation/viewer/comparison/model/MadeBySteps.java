@@ -20,6 +20,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Cell
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
@@ -63,6 +64,7 @@ public class MadeBySteps {
   private Attribution attribution = Attribution.NONE;
   private @Nullable Attributed attributed;
   private List<Difference.Tag> rowTags = List.of();
+  private List<MadeBy> said = List.of();
 
   public MadeBySteps(
       Comparing comparing,
@@ -237,6 +239,59 @@ public class MadeBySteps {
                 .map(citations::cited)
                 .toList())
         .containsExactlyElementsOf(acts.stream().map(citations::cited).toList());
+  }
+
+  @When("the reader asks what the sidenote says")
+  public void whatTheSidenoteSays() {
+    var found = Objects.requireNonNull(difference, "no difference given");
+    said = List.of(madeBy(attribution, appeared, found.kind()));
+  }
+
+  /**
+   * Asks what the sidenote says of each difference that the data names no act for. Each of them has
+   * a first text, so only the rule the-acts-before-the-first-text keeps the sidenote from naming
+   * it.
+   */
+  @When("the reader asks what the sidenote says of each of them")
+  public void whatTheSidenoteSaysOfEach() {
+    var unnamed = oneActSteps.unnamedDifferences();
+    var firsts =
+        who.firstTexts(
+            versions.in(comparing.act(), Language.ENG).orElseThrow(),
+            comparing.from(),
+            comparing.to(),
+            unnamed.stream()
+                .map(each -> DifferenceId.of(each.difference()))
+                .collect(Collectors.toSet()),
+            this::differing);
+    said =
+        unnamed.stream()
+            .map(each -> {
+              var first = firsts.get(DifferenceId.of(each.difference()));
+              assertThat(first).as("the first text of %s", each.difference().eId()).isNotNull();
+              return madeBy(each.made().attribution(), first, each.difference().kind());
+            })
+            .toList();
+  }
+
+  private MadeBy madeBy(Attribution attribution, @Nullable Version first, Kind kind) {
+    var included = Inclusions.listed(comparing.act().timeline());
+    return who.madeBy(attribution, List.of(), first, included, who.modificationWithoutAnAct(kind));
+  }
+
+  @Then("the sidenote names the text of {day}")
+  public void namesTheText(LocalDate day) {
+    assertThat(said)
+        .singleElement()
+        .isInstanceOfSatisfying(
+            MadeBy.Appeared.class, made -> assertThat(made.version().date()).isEqualTo(day));
+  }
+
+  @Then("the sidenote names the acts of which one made it, and no first text")
+  public void namesTheCandidates() {
+    assertThat(said)
+        .isNotEmpty()
+        .allSatisfy(made -> assertThat(made).isInstanceOf(MadeBy.ByCandidates.class));
   }
 
   @Then("the sidenote gives the word {modification} for the change")

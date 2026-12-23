@@ -73,13 +73,19 @@ final class CallFixtures {
     private Direct() {}
 
     @Mark(group = Group.G, name = "caller")
-    static int caller(int x) {
-      return reached(x) + 1;
+    static final class Caller implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return new Direct.Reached().answer(x) + 1;
+      }
     }
 
     @Mark(group = Group.H, name = "reached")
-    static int reached(int x) {
-      return x * 2;
+    static final class Reached implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x * 2;
+      }
     }
   }
 
@@ -88,20 +94,26 @@ final class CallFixtures {
     private Indirect() {}
 
     @Mark(group = Group.G, name = "caller")
-    static int caller(int x) {
-      return Helper.help(x);
+    static final class Caller implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return Helper.help(x);
+      }
     }
 
     @Mark(group = Group.G, name = "reached")
-    static int reached(int x) {
-      return x * 2;
+    static final class Reached implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x * 2;
+      }
     }
 
     static final class Helper {
       private Helper() {}
 
       static int help(int x) {
-        return reached(x + 1);
+        return new Indirect.Reached().answer(x + 1);
       }
     }
   }
@@ -111,14 +123,20 @@ final class CallFixtures {
     private Lambda() {}
 
     @Mark(group = Group.G, name = "caller")
-    static int caller(int x) {
-      IntSupplier later = () -> reached(x);
-      return later.getAsInt();
+    static final class Caller implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        IntSupplier later = () -> new Lambda.Reached().answer(x);
+        return later.getAsInt();
+      }
     }
 
     @Mark(group = Group.G, name = "reached")
-    static int reached(int x) {
-      return x * 2;
+    static final class Reached implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x * 2;
+      }
     }
   }
 
@@ -127,13 +145,19 @@ final class CallFixtures {
     private Reference() {}
 
     @Mark(group = Group.G, name = "caller")
-    static List<Integer> caller(List<Integer> xs) {
-      return xs.stream().map(Reference::reached).toList();
+    static final class Caller implements Rule<List<Integer>, List<Integer>> {
+      @Override
+      public List<Integer> answer(List<Integer> xs) {
+        return xs.stream().map(new Reference.Reached()::answer).toList();
+      }
     }
 
     @Mark(group = Group.G, name = "reached")
-    static int reached(int x) {
-      return x * 2;
+    static final class Reached implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x * 2;
+      }
     }
   }
 
@@ -155,18 +179,24 @@ final class CallFixtures {
     record Circle(int radius) implements Shape {
       @Override
       public int area() {
-        return reached(radius);
+        return new Interfaces.Reached().answer(radius);
       }
     }
 
     @Mark(group = Group.G, name = "caller")
-    static int caller(Shape shape) {
-      return shape.area();
+    static final class Caller implements Rule<Shape, Integer> {
+      @Override
+      public Integer answer(Shape shape) {
+        return shape.area();
+      }
     }
 
     @Mark(group = Group.G, name = "reached")
-    static int reached(int x) {
-      return 3 * x * x;
+    static final class Reached implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return 3 * x * x;
+      }
     }
   }
 
@@ -175,17 +205,23 @@ final class CallFixtures {
     private Parameter() {}
 
     @Mark(group = Group.G, name = "caller")
-    static int caller(Function<Integer, Integer> function, int x) {
-      return function.apply(x);
+    static final class Caller implements Rule<Function<Integer, Integer>, Integer> {
+      @Override
+      public Integer answer(Function<Integer, Integer> function) {
+        return function.apply(1);
+      }
     }
 
     @Mark(group = Group.G, name = "reached")
-    static int reached(int x) {
-      return x * 2;
+    static final class Reached implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x * 2;
+      }
     }
 
-    static int wire(int x) {
-      return caller(Parameter::reached, x);
+    static int wire() {
+      return new Parameter.Caller().answer(new Parameter.Reached()::answer);
     }
   }
 
@@ -194,8 +230,11 @@ final class CallFixtures {
     private Cycles() {}
 
     @Mark(group = Group.G, name = "recursive")
-    static int recursive(int x) {
-      return x <= 0 ? 0 : recursive(x - 1) + ping(x);
+    static final class Recursive implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x <= 0 ? 0 : answer(x - 1) + ping(x);
+      }
     }
 
     static int ping(int x) {
@@ -207,12 +246,15 @@ final class CallFixtures {
     }
 
     @Mark(group = Group.G, name = "caller")
-    static int caller(int x) {
-      return loop(x);
+    static final class Caller implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return loop(x);
+      }
     }
 
     static int loop(int x) {
-      return x <= 0 ? reached(x) : back(x - 1);
+      return x <= 0 ? new Cycles.Reached().answer(x) : back(x - 1);
     }
 
     static int back(int x) {
@@ -220,8 +262,11 @@ final class CallFixtures {
     }
 
     @Mark(group = Group.G, name = "reached")
-    static int reached(int x) {
-      return x * 2;
+    static final class Reached implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return x * 2;
+      }
     }
   }
 
@@ -230,13 +275,24 @@ final class CallFixtures {
     private Alone() {}
 
     @Mark(group = Group.G, name = "caller")
-    static int caller(int x) {
-      return plain(x);
+    static final class Caller implements Rule<Integer, Integer> {
+      @Override
+      public Integer answer(Integer x) {
+        return plain(x);
+      }
     }
 
     static int plain(int x) {
       return Math.abs(x);
     }
+  }
+
+  /** A mark on a class that is not a rule. */
+  static final class Outside {
+    private Outside() {}
+
+    @Mark(group = Group.G, name = "outside")
+    static final class Plain {}
   }
 
   /** A point of two classes with one number, and a class with no number. */

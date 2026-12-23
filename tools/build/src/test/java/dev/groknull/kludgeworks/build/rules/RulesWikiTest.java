@@ -13,6 +13,9 @@ import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
 class RulesWikiTest {
+  private static final String AROUND =
+      "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution";
+
   @Test
   void refusesARuleWithoutANameOrAnExampleAndAnExampleOutsideARule() {
     var errors =
@@ -161,8 +164,10 @@ class RulesWikiTest {
         new RulesApplied.Applied(
             "WHO_MADE_A_CHANGE",
             "amendments-around-and-in-an-occurrence",
-            "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
-            "amendmentsOf");
+            AROUND,
+            AROUND,
+            null,
+            "FIRST");
 
     var page =
         RulesWiki.page(
@@ -178,10 +183,10 @@ class RulesWikiTest {
             "## amendments-around-and-in-an-occurrence · Amendments of the occurrences around and"
                 + " inside")
         .contains(
-            "_Applied by_ [`Attribution.amendmentsOf`](https://github.com/kludgeworks/"
+            "_Applied by_ [`Attribution`](https://github.com/kludgeworks/"
                 + "eu-legislation-viewer/blob/2c55d943/viewer/src/main/java/dev/groknull/kludgeworks/"
                 + "eu/legislation/viewer/comparison/Attribution.java)")
-        .contains("_Applied by no method yet: its examples are known bugs._");
+        .contains("_Applied by no class yet: its examples are known bugs._");
   }
 
   @Test
@@ -202,8 +207,10 @@ class RulesWikiTest {
             new RulesApplied.Applied(
                 "WHO_MADE_A_CHANGE",
                 "amendments-around-and-in-an-occurrence",
-                "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
-                "amendmentsOf")));
+                AROUND,
+                AROUND,
+                null,
+                "FIRST")));
 
     var page =
         RulesWiki.page(
@@ -214,7 +221,7 @@ class RulesWikiTest {
             "2c55d943",
             RulesApplied.byRule(RulesApplied.read(folder.resolve(RulesApplied.FILE))));
 
-    assertThat(page.markdown()).contains("_Applied by_ [`Attribution.amendmentsOf`]");
+    assertThat(page.markdown()).contains("_Applied by_ [`Attribution`]");
   }
 
   @Test
@@ -232,13 +239,14 @@ class RulesWikiTest {
         """);
 
     var old = RulesApplied.read(file).getFirst();
+    assertThat(old.shown()).isEqualTo("Attribution");
     assertThat(old.point()).isNull();
     assertThat(old.order()).isNull();
     assertThat(old.form()).isNull();
 
     var point = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Point";
     var applied =
-        List.of(new RulesApplied.Applied("G", "cases", point + "$Large", null, point, 20, "EACH"));
+        List.of(new RulesApplied.Applied("G", "cases", point + "$Large", point, 20, "EACH"));
     RulesApplied.write(file, applied);
     assertThat(RulesApplied.read(file)).containsExactlyElementsOf(applied);
   }
@@ -261,12 +269,10 @@ class RulesWikiTest {
     var who = "WHO_MADE_A_CHANGE";
     var cases = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Cases";
     var point = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Point";
-    var large = new RulesApplied.Applied(who, "cases", cases + "$Large", null, cases, 20, "FIRST");
-    var small = new RulesApplied.Applied(who, "cases", cases + "$Small", null, cases, 10, "FIRST");
-    var first =
-        new RulesApplied.Applied(who, "first", point + "$First", null, point, 10, "IN_TURN");
-    var second =
-        new RulesApplied.Applied(who, "second", point + "$Second", null, point, 20, "IN_TURN");
+    var large = new RulesApplied.Applied(who, "cases", cases + "$Large", cases, 20, "FIRST");
+    var small = new RulesApplied.Applied(who, "cases", cases + "$Small", cases, 10, "FIRST");
+    var first = new RulesApplied.Applied(who, "first", point + "$First", point, 10, "IN_TURN");
+    var second = new RulesApplied.Applied(who, "second", point + "$Second", point, 20, "IN_TURN");
 
     var markdown =
         RulesWiki.page(
