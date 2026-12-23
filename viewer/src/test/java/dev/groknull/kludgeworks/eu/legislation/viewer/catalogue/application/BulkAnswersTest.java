@@ -8,14 +8,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -68,7 +68,6 @@ class BulkAnswersTest {
     var day = LocalDate.of(2022, 8, 1);
     var version = later.timeline().startingOn(day).orElseThrow();
     var eIds = Objects.requireNonNull(texts.get(version)).eIds();
-    var prospective = LAW.changesThatDoNotApplyYet(law, version, day);
 
     var notApplying = LAW.notApplyingYet(law, version, day, eIds);
 
@@ -76,7 +75,7 @@ class BulkAnswersTest {
     eIds.forEach(eId ->
         assertThat(notApplying.at(eId))
             .as(eId)
-            .isEqualTo(LAW.changeThatDoesNotApplyYet(prospective, eId)));
+            .isEqualTo(LAW.notApplyingYet(law, version, day, List.of(eId)).at(eId)));
     assertThat(eIds.stream().filter(eId -> !notApplying.acts().containsKey(eId)).findFirst())
         .hasValueSatisfying(eId -> assertThat(notApplying.at(eId)).isEmpty());
     assertThatIllegalArgumentException().isThrownBy(() -> notApplying.at("art_999"));

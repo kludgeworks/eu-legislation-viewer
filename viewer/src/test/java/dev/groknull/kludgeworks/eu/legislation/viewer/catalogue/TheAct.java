@@ -4,6 +4,14 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatedAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import java.time.LocalDate;

@@ -5,7 +5,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.DateModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiAmendmentsController.AmendmentModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiAmendmentsController.AmendmentsModel;

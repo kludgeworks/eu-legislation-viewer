@@ -3,8 +3,11 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Prospective;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
 import io.cucumber.java.en.Then;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -12,8 +15,8 @@ import java.util.Optional;
  * The steps of the rules of the text that a comparison shows: the version whose text a comparison
  * shows for a day ({@link LawOnADay#shown}), and the occurrences of a text with a change that does
  * not apply on a day yet ({@link TheLawOfAnAct#changesThatDoNotApplyYet}, {@link
- * TheLawOfAnAct#changeThatDoesNotApplyYet}). They read the act of the scenario and the texts of its
- * versions that are built ({@link TheAct}), in English.
+ * TheLawOfAnAct#notApplyingYet}). They read the act of the scenario and the texts of its versions
+ * that are built ({@link TheAct}), in English.
  */
 public class ComparedTextSteps {
   private final TheAct the;
@@ -65,7 +68,7 @@ public class ComparedTextSteps {
   }
 
   private Optional<ActIdentifier> changeAt(LocalDate day, LocalDate version, String eId) {
-    return the.law().changeThatDoesNotApplyYet(prospective(day, version), eId);
+    return the.law().notApplyingYet(the.lawOverTime(), version(version), day, List.of(eId)).at(eId);
   }
 
   /** Returns the eId of the occurrence that {@code place} names in the text of {@code version}. */

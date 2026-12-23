@@ -12,8 +12,8 @@ import org.junit.platform.suite.api.Suite;
 
 /**
  * Runs the business rules that the catalogue's domain applies: the features in {@code
- * rules/catalogue}, with the steps of this package. The run is saved as Cucumber's messages, for
- * the wiki.
+ * rules/catalogue}, with the steps of this package and of {@code model}. The run is saved as
+ * Cucumber's messages, for the wiki.
  *
  * <p>An example tagged {@code @known-bug} states what the domain should do, and a filed bug makes
  * it fail today. This run leaves such examples out; {@code CatalogueKnownBugs} runs them, and
@@ -24,7 +24,9 @@ import org.junit.platform.suite.api.Suite;
 @SelectPackages("rules.catalogue")
 @ConfigurationParameter(
     key = GLUE_PROPERTY_NAME,
-    value = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue")
+    value =
+        "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue,"
+            + "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model")
 @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "not @known-bug")
 @ConfigurationParameter(
     key = PLUGIN_PROPERTY_NAME,

@@ -15,7 +15,9 @@ class CatalogueKnownBugs {
   void eachKnownBugStillFails() {
     var result =
         KnownBugs.run(
-            "rules.catalogue", "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue");
+            "rules.catalogue",
+            "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue,"
+                + "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model");
 
     result.failing().forEach(System.out::println);
     assertThat(result.problems()).as("the known bugs").isEmpty();

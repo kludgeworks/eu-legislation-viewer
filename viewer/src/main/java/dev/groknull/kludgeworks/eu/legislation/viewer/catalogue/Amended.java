@@ -63,7 +63,7 @@ public record Amended(Map<String, List<Amendment>> byOccurrence, int unplaced) {
    * legal-text keeps beside it. For example, {@code anx/pnt_3.0.1} and its points are in {@code
    * anx/pnt_3}.
    */
-  static boolean in(String eId, String occurrence) {
+  public static boolean in(String eId, String occurrence) {
     if (eId.startsWith(occurrence + "/")) {
       return true;
     }

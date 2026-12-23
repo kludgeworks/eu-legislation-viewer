@@ -55,13 +55,17 @@ A rule point is one question about one subject. Its rules are classes. A service
    - `IN_TURN` (`getPlugins`): each rule reads the answer of the rule before it. The service asks
      `supports` of each rule in turn, with the facts as the rule before left them.
 6. **Names.** The rule's name in PascalCase, plus `Rule` on a clash. A case names its condition.
-7. **Service.** A jMolecules `@Service` in the domain package. Its constructor gets `List<Point>`
-   for each point and makes `PluginRegistry.of(list)`, and gets a rule that is alone by its class.
-   It builds the facts, asks the point and gives the answer to the next point. Only a service
-   reaches a rule. Records hold data and views get answers. Other beans inject the service.
+7. **Service.** A domain service has Spring `@Service`. It is in an internal package of its
+   module: `model`. In the comparison, `model` holds what runs when the viewer compares two texts,
+   and `attribution` holds what runs when a reader opens a page. Its constructor gets `List<Point>` for each
+   point and makes `PluginRegistry.of(list)`, and gets a rule that is alone by its class. It builds
+   the facts, asks the point and gives the answer to the next point. Only a service reaches a rule.
+   Records hold data and views get answers. Other beans of the module inject the service. Another
+   module asks the API of the module (its base package) and gets data.
 8. **Rule book.** Each module has one `@Configuration(proxyBeanMethods = false)` with a
    `@ComponentScan` of its base package, no default filters, and two include filters: assignable to
-   `Rule`, and jMolecules `@Service`. A rule class has no Spring stereotype.
+   `Rule`, and Spring `@Service`. It excludes `application`, because the application services have
+   the same annotation. A rule class has no Spring stereotype.
 9. **Tests.** Cucumber steps get the service by injection, a unit test from `RuleBooks`. Only a test
    names the rule book of a different module. The readers of Cellar are not in a
    rule book: their tests add them by name. No test has a rule point or Spring as its subject.
