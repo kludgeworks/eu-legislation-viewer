@@ -73,8 +73,9 @@ public final class WhenAnActApplies {
 
   /**
    * When the check against the text corrects a date of an act, the amendments of the act that
-   * Cellar dates from the day of that date apply from the corrected day. The answer is the day from
-   * which the amendments apply.
+   * Cellar dates from the day of that date apply from the corrected day. If the dates of the act on
+   * that day get different corrected days, the amendments keep Cellar's day: nothing tells which
+   * day is theirs. The answer is the day from which the amendments apply.
    */
   @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-corrected-date-moves-its-amendments")
   public static final class ACorrectedDateMovesItsAmendments
@@ -83,10 +84,11 @@ public final class WhenAnActApplies {
     /**
      * The facts that the rule reads.
      *
-     * @param checkedDays the days, after the check, of the act's dates that Cellar has on the day
-     *     from which it dates the amendments
+     * @param cellarDay the day from which Cellar dates the amendments
+     * @param checkedDays the days, after the check, of the act's dates that Cellar has on {@code
+     *     cellarDay}
      */
-    public record Facts(Set<LocalDate> checkedDays) {
+    public record Facts(LocalDate cellarDay, Set<LocalDate> checkedDays) {
       public Facts {
         checkedDays = Set.copyOf(checkedDays);
       }
@@ -94,7 +96,9 @@ public final class WhenAnActApplies {
 
     @Override
     public LocalDate answer(ACorrectedDateMovesItsAmendments.Facts facts) {
-      return facts.checkedDays().iterator().next();
+      return facts.checkedDays().size() == 1
+          ? facts.checkedDays().iterator().next()
+          : facts.cellarDay();
     }
   }
 

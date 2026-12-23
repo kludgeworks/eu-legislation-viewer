@@ -240,7 +240,8 @@ final class CellarDates {
     checked.put(act, list);
     var actCorrections = new LinkedHashMap<LocalDate, LocalDate>();
     targetsByRaw.forEach((rawDay, resolvedDays) -> {
-      var target = correctedDate.answer(new ACorrectedDateMovesItsAmendments.Facts(resolvedDays));
+      var target =
+          correctedDate.answer(new ACorrectedDateMovesItsAmendments.Facts(rawDay, resolvedDays));
       if (!resolvedDays.equals(Set.of(rawDay))) {
         LOG.info(
             "{}: Cellar's day {} checked as {}; its amendments apply from {}",
