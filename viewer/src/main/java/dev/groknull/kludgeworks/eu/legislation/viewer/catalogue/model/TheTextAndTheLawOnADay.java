@@ -96,7 +96,9 @@ public final class TheTextAndTheLawOnADay {
     @ValueObject
     record Facts(NavigableMap<LocalDate, List<Version>> byDate, LocalDate day) {
       Facts {
-        byDate = Collections.unmodifiableNavigableMap(new TreeMap<>(byDate));
+        var copy = new TreeMap<>(byDate);
+        copy.replaceAll((start, versions) -> List.copyOf(versions));
+        byDate = Collections.unmodifiableNavigableMap(copy);
       }
     }
 
