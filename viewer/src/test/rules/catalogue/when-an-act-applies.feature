@@ -25,15 +25,13 @@ Feature: When an act applies
   Rule: the-type-of-a-date · Cellar's code for a date tells its type
     The code that Cellar gives a date tells its type:
     - EV: the act enters into force on the day.
-    - MA: the act applies from the day.
+    - MA or APPLICATION: the act applies from the day.
     - /PART after the code: the date is for a part of the act only.
     - /PROV after the code: the act applies provisionally from the day, before it enters into
       force.
 
     Cellar's comment on the date can start with the code and /PART or /PROV. This has the same
     meaning as /PART or /PROV after the code.
-
-    A date with a different code, for example APPLICATION, is not a date of the act.
 
     Example: The entry into force and the application
       Given the act 2016/679 as Cellar has it
@@ -56,7 +54,8 @@ Feature: When an act applies
     Example: A date with the code APPLICATION
       Given the act 2017/894 as Cellar has it
       Then 2017/894 enters into force on 14 June 2017
-      But 2017/894 has no date on 1 January 2018
+      And 2017/894 has a date of application on 1 January 2018
+      And 2017/894 applies from 1 January 2018
 
   Rule: what-sets-a-date · The comment on a date tells what sets the date
     Cellar's comment on a date tells what sets the date:
@@ -89,6 +88,17 @@ Feature: When an act applies
     Example: A range of provisions
       Given the act 767/2008 as Cellar has it
       Then a date of 610/2013 names "Annex II"
+
+  # Cellar's comment on an end of validity marks an end for a part with a code of the authority
+  # table fd_330: FIN/VAL/PART ("Partial end of validity") or REMPLPART ("Partial replacement").
+  Rule: an-end-for-a-part · An end of validity for a part is not the end of an act in force
+    An end of validity for a part is not the end of an act that Cellar says is in force.
+
+    # Cellar gives three ends with FIN/VAL/PART: 29 July 1976, 1 January 1997 and 31 December 2005.
+    Example: An act in force with ends for a part
+      Given the act Directive 1973/358 as Cellar has it
+      Then Cellar says that Directive 1973/358 is in force
+      And Directive 1973/358 has no end of validity
 
   # The decisions of the viewer
 

@@ -222,6 +222,18 @@ public class ApplyingSteps {
         .isFalse();
   }
 
+  @Then("Cellar says that {act} is in force")
+  public void inForce(ActIdentifier act) {
+    assertThat(the.act().id()).isEqualTo(act);
+    assertThat(the.act().inForce()).as(citations.cited(act)).isTrue();
+  }
+
+  @Then("{act} has no end of validity")
+  public void noEnd(ActIdentifier act) {
+    assertThat(the.act().id()).isEqualTo(act);
+    assertThat(the.act().endOfValidity()).as(citations.cited(act)).isNull();
+  }
+
   @Then("{act} enters into force on {day}")
   public void entersIntoForce(ActIdentifier act, LocalDate day) {
     assertThat(the.act().dates().entryIntoForce(act)).as(citations.cited(act)).hasValue(day);

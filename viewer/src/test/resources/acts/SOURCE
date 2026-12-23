@@ -1,6 +1,8 @@
 Responses recorded from Cellar's SPARQL endpoint on 2026-10-30, byte for byte, for the tests of the
 acts module. Each response is the answer to a query of CellarActs
 (viewer/src/main/resources/…/acts/infra/*.rq) with the values below.
+Each act-<celex>.json was recorded again on 2026-12-23 with act.rq, which now gets Cellar's comment
+on each end of validity (endComment).
 
 act-32015R1998.json                 act.rq, celex 32015R1998. In force, with entry into force and
                                     application.
@@ -288,6 +290,7 @@ versions-, languages-, dates-, titles-, amendments- and publications-<celex>.jso
   it.
 - 31973L0358: Directive 73/358/EEC, which amends several directives. Cellar gives four ends of
   validity: 29 July 1976, 1 January 1997, 31 December 2005 and 9999-12-31, and says that it is in
-  force. No rule uses it yet.
+  force. Cellar's comment marks the first three as ends for a part (FIN/VAL/PART). The rule
+  an-end-for-a-part uses it.
 - 31968R5759: a work with the English title "See 31968R0759". Its date of document is the
   placeholder 1003-03-03. Cellar gives no dates, versions or Formex of it. No rule uses it yet.

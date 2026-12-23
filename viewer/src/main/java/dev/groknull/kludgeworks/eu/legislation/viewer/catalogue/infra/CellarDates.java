@@ -342,12 +342,12 @@ final class CellarDates {
   record DateType(Kind kind, boolean forPart, boolean provisional) {}
 
   /**
-   * Reads the type of a date. The known types are {@code EV}, {@code MA} and {@code PE}. After the
-   * type, {@code /PART} means that the date is for a part of the act. {@code /PROV} means that the
-   * act applies provisionally from it (the authority table {@code fd_335}: "Partial application",
-   * "Provisional application"). The comment can start with the second code: for example, the type
-   * {@code MA/PART} and the comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type,
-   * it gives none.
+   * Reads the type of a date. The known types are {@code EV}, {@code MA}, {@code APPLICATION} (the
+   * same label as {@code MA} in {@code fd_335}) and {@code PE}. After the type, {@code /PART} means
+   * that the date is for a part of the act. {@code /PROV} means that the act applies provisionally
+   * from it (the authority table {@code fd_335}: "Partial application", "Provisional application").
+   * The comment can start with the second code: for example, the type {@code MA/PART} and the
+   * comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type, it gives none.
    */
   @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date")
   static final class TheTypeOfADate implements Rule<TheTypeOfADate.Facts, Optional<DateType>> {
@@ -372,7 +372,7 @@ final class CellarDates {
       var kind =
           switch (split[0]) {
             case "EV" -> Kind.ENTRY_INTO_FORCE;
-            case "MA" -> Kind.APPLICATION;
+            case "MA", "APPLICATION" -> Kind.APPLICATION;
             case "PE" -> Kind.TAKING_EFFECT;
             default -> null;
           };

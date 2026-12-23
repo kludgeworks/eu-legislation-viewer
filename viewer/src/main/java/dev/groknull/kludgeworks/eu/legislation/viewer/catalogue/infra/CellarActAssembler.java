@@ -70,12 +70,17 @@ class CellarActAssembler {
   private final CellarDates cellarDates;
   private final CellarAmendments cellarAmendments;
   private final TheVersions theVersions;
+  private final AnEndForAPart partialEnd;
 
   CellarActAssembler(
-      CellarDates cellarDates, CellarAmendments cellarAmendments, TheVersions theVersions) {
+      CellarDates cellarDates,
+      CellarAmendments cellarAmendments,
+      TheVersions theVersions,
+      AnEndForAPart partialEnd) {
     this.cellarDates = cellarDates;
     this.cellarAmendments = cellarAmendments;
     this.theVersions = theVersions;
+    this.partialEnd = partialEnd;
   }
 
   /**
@@ -213,10 +218,8 @@ class CellarActAssembler {
     }
     var listedEntryIntoForce =
         dates(work, "entryIntoForce").stream().filter(d -> !d.equals(UNKNOWN)).toList();
-    var endOfValidity =
-        dates(work, "endOfValidity").stream()
-            .filter(d -> !d.equals(OPEN))
-            .min(Comparator.naturalOrder());
+    var inForce = row.find("inForce").filter(this::isTrue).isPresent();
+    var endOfValidity = partialEnd.answer(new AnEndForAPart.Facts(inForce, ends(work)));
     var dateOfDocument = row.find("dateOfDocument").map(cellarDates::day).orElse(null);
     var type = ResourceType.ofUri(types.getFirst());
     var timeline =
@@ -254,7 +257,7 @@ class CellarActAssembler {
         type,
         titles,
         dateOfDocument,
-        row.find("inForce").filter(this::isTrue).isPresent(),
+        inForce,
         endOfValidity.orElse(null),
         distinct(work, "repealedBy").stream().map(ActIdentifier::new).toList(),
         timeline,
@@ -417,6 +420,18 @@ class CellarActAssembler {
         .flatMap(r -> r.find(variable).stream())
         .distinct()
         .sorted()
+        .toList();
+  }
+
+  /** Returns the ends of validity in the answer to {@code act.rq}, without 9999-12-31. */
+  private List<AnEndForAPart.End> ends(SparqlResult work) {
+    return work.rows().stream()
+        .flatMap(r ->
+            r.find("endOfValidity").stream()
+                .map(day ->
+                    new AnEndForAPart.End(LocalDate.parse(day), r.find("endComment").orElse(""))))
+        .filter(end -> !end.day().equals(OPEN))
+        .distinct()
         .toList();
   }
 

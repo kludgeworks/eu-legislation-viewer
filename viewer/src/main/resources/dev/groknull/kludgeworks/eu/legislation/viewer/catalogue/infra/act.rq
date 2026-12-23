@@ -4,14 +4,18 @@
 # - whether the act is in force.
 # - the dates of entry into force. There can be several. Cellar types them with annotations, which
 #   this query does not read. The earliest date is the entry into force itself.
-# - the date of end of validity. It is 9999-12-31 while the act is open-ended.
+# - the dates of end of validity. It is 9999-12-31 while the act is open-ended. Cellar's comment
+#   on a date can mark a partial end: FIN/VAL/PART or REMPLPART (authority table fd_330).
 # - the acts that repeal it, by their CELEX number.
 # It gives one row per combination of values. CellarActs folds the rows.
 # {{celex}}: the CELEX number of a base act, for example 32015R1998. Sparql.fill escapes it.
 PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+PREFIX annotation: <http://publications.europa.eu/ontology/annotation#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-SELECT DISTINCT ?eli ?type ?dateOfDocument ?inForce ?entryIntoForce ?endOfValidity ?repealedBy
+SELECT DISTINCT ?eli ?type ?dateOfDocument ?inForce ?entryIntoForce ?endOfValidity ?endComment
+  ?repealedBy
 WHERE {
   ?work cdm:resource_legal_id_celex "{{celex}}"^^xsd:string .
   OPTIONAL { ?work cdm:resource_legal_eli ?eli }
@@ -19,7 +23,15 @@ WHERE {
   OPTIONAL { ?work cdm:work_date_document ?dateOfDocument }
   OPTIONAL { ?work cdm:resource_legal_in-force ?inForce }
   OPTIONAL { ?work cdm:resource_legal_date_entry-into-force ?entryIntoForce }
-  OPTIONAL { ?work cdm:resource_legal_date_end-of-validity ?endOfValidity }
+  OPTIONAL {
+    ?work cdm:resource_legal_date_end-of-validity ?endOfValidity .
+    OPTIONAL {
+      ?axiom owl:annotatedSource ?work ;
+           owl:annotatedProperty cdm:resource_legal_date_end-of-validity ;
+           owl:annotatedTarget ?endOfValidity ;
+           annotation:comment_on_date ?endComment .
+    }
+  }
   OPTIONAL {
     ?repealing cdm:resource_legal_repeals_resource_legal ?work ;
          cdm:resource_legal_id_celex ?repealedBy .
