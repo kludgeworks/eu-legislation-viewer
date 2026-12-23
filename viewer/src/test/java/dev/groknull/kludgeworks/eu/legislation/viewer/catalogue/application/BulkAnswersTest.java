@@ -35,6 +35,7 @@ class BulkAnswersTest {
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final ActIdentifier NOT_ASKED = new ActIdentifier("32010R0185");
+  private static final ActIdentifier REGULATION_2022_1190 = new ActIdentifier("32022R1190");
 
   private final Act act = RecordedActs.act(new ActIdentifier("32015R1998"));
   private final List<Version> all = VERSIONS.versions(act, Language.ENG);
@@ -61,7 +62,7 @@ class BulkAnswersTest {
   }
 
   @Test
-  void eachOccurrenceHasTheChangeThatDoesNotApplyYetAsInACallOfItsOwn() {
+  void eachOccurrenceAskedHasTheChangeThatDoesNotApplyYet() {
     var later = RecordedActs.act(new ActIdentifier("32018R1862"));
     var texts = SampleTexts.of(later, null);
     var law = LAW.of(later, Language.ENG, texts);
@@ -72,10 +73,9 @@ class BulkAnswersTest {
     var notApplying = LAW.notApplyingYet(law, version, day, eIds);
 
     assertThat(notApplying.acts()).isNotEmpty().hasSizeLessThan(eIds.size());
-    eIds.forEach(eId ->
-        assertThat(notApplying.at(eId))
-            .as(eId)
-            .isEqualTo(LAW.notApplyingYet(law, version, day, List.of(eId)).at(eId)));
+    // the-changes-of-one-act.feature: 2022/1190 changed Article 24(1), and it does not apply yet.
+    assertThat(notApplying.at("art_24/par_1")).hasValue(REGULATION_2022_1190);
+    assertThat(notApplying.acts().values()).containsOnly(REGULATION_2022_1190);
     assertThat(eIds.stream().filter(eId -> !notApplying.acts().containsKey(eId)).findFirst())
         .hasValueSatisfying(eId -> assertThat(notApplying.at(eId)).isEmpty());
     assertThatIllegalArgumentException().isThrownBy(() -> notApplying.at("art_999"));

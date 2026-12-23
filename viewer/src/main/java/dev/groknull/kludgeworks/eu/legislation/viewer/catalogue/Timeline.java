@@ -63,6 +63,7 @@ public final class Timeline {
     for (var v : sorted) {
       byDateMap.computeIfAbsent(v.date(), d -> new ArrayList<>()).add(v);
     }
+    byDateMap.replaceAll((day, onTheDay) -> List.copyOf(onTheDay));
     this.versions = List.copyOf(sorted);
     this.byDate = Collections.unmodifiableNavigableMap(byDateMap);
   }
