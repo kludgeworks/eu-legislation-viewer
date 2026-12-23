@@ -141,6 +141,7 @@ bats_test(
         "test_helper.bash",
         "//tools/lib:ui.bash",
         "//tools/tasks:lint/deps.bash",
+        "//tools/tasks:lint/maven-sbom.jq",
     ],
 )
 

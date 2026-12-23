@@ -6,7 +6,8 @@ bats_require_minimum_version 1.5.0
 
 setup() {
 	make_repo
-	write "tools/build/maven_install.json" '{"artifacts":{"com.example:demo":{"version":"1.2.3"}}}'
+	write "tools/build/maven_install.json" '{"version":"3","artifacts":{"com.example:demo":{"version":"1.2.3"}}}'
+	write "tools/build/pmd_maven_install.json" '{"version":"3","artifacts":{"net.sourceforge.pmd:pmd-java":{"version":"7.20.0"}}}'
 	write "tools/build/osv-scanner.toml" '[[IgnoredVulns]]
 id = "GHSA-1111-1111-1111"
 effectiveUntil = 2027-03-22
@@ -18,27 +19,15 @@ lint_deps() {
 	run env REPO_ROOT="$repo" "$project/tools/tasks/lint/deps.bash" "$@"
 }
 
-# An osv-scanner whose JSON scan (the one with --output-file) writes $1 there, with @REPO@ and
-# @POM@ replaced by the scanned tree and the Maven pom, and exits $2.
-stub_json_scan() {
-	stub osv-scanner 'out="" pom="" previous=""
+# An osv-scanner that copies the files of its -L flags to $BATS_TEST_TMPDIR/sboms.
+stub_sbom_scan() {
+	stub osv-scanner 'mkdir -p "'"$BATS_TEST_TMPDIR"'/sboms" && previous=""
 for arg in "$@"; do
-	case $previous in
-	--output-file) out=$arg ;;
-	-L) pom=$arg ;;
-	esac
+	[[ $previous != -L ]] || cp "$arg" "'"$BATS_TEST_TMPDIR"'/sboms/"
 	previous=$arg
 done
-if [[ -n "$out" ]]; then
-	payload='"'$1'"'
-	payload=${payload//@REPO@/$PWD}
-	printf "%s" "${payload//@POM@/$pom}" >"$out"
-	exit '"$2"'
-fi
-echo "{\"results\":[{\"packages\":[{\"vulnerabilities\":[{\"id\":\"GHSA-1111-1111-1111\"}]}]}]}"'
+echo "No issues found"'
 }
-
-findings='{"results":[{"source":{"path":"@REPO@/pnpm-lock.yaml","type":"lockfile"},"packages":[{"package":{"name":"a"},"vulnerabilities":[{"id":"GHSA-1111-1111-1111"},{"id":"GHSA-2222-2222-2222"}]}]},{"source":{"path":"@POM@","type":"lockfile"},"packages":[{"package":{"name":"b"},"vulnerabilities":[{"id":"GHSA-2222-2222-2222"}]},{"package":{"name":"c"},"vulnerabilities":[]}]}]}'
 
 stub_taplo() {
 	local payload=$1
@@ -159,105 +148,101 @@ echo "No issues found"'
 	[[ "$output" != *"Outdated exemptions"* ]] || false
 }
 
-@test "writes a valid scan for a clean tree" {
+@test "gives osv-scanner the two Maven locks as CycloneDX SBOMs" {
 	stub_taplo '{}'
-	stub_json_scan '{"results":[]}' 0
+	stub_sbom_scan
 
-	lint_deps --json "$BATS_TEST_TMPDIR/scan.json"
+	lint_deps
 
 	[ "$status" -eq 0 ]
-	jq -e '.results == []' "$BATS_TEST_TMPDIR/scan.json"
-	[[ "$output" = *"0 advisories in 0 packages"* ]] || false
+	[ "$(grep -A1 -xF -- -L "$BATS_TEST_TMPDIR/osv-scanner.args" | grep -vxF -- -L | xargs -n1 basename | tr '\n' ' ')" = "maven_install.cdx.json pmd_maven_install.cdx.json " ]
+	jq -e '.bomFormat == "CycloneDX" and .components[0].purl == "pkg:maven/com.example/demo@1.2.3"' "$BATS_TEST_TMPDIR/sboms/maven_install.cdx.json"
+	jq -e '.components[0].purl == "pkg:maven/net.sourceforge.pmd/pmd-java@7.20.0"' "$BATS_TEST_TMPDIR/sboms/pmd_maven_install.cdx.json"
 }
 
-@test "writes the scan with findings, exits 0, and makes its paths comparable" {
+@test "takes the group and the name of an artifact from the first two parts of its key" {
+	stub_taplo '{}'
+	stub_sbom_scan
+	write "tools/build/maven_install.json" '{"version":"3","artifacts":{"com.example:deps:pom":{"version":"2.0"}}}'
+
+	lint_deps
+
+	[ "$status" -eq 0 ]
+	jq -e '.components == [{"type":"library","group":"com.example","name":"deps","version":"2.0","purl":"pkg:maven/com.example/deps@2.0"}]' "$BATS_TEST_TMPDIR/sboms/maven_install.cdx.json"
+}
+
+@test "fails with its path when the PMD lock is missing" {
+	stub_taplo '{}'
+	stub_sbom_scan
+	rm "$repo/tools/build/pmd_maven_install.json"
+
+	lint_deps
+
+	[ "$status" -eq 1 ]
+	[[ "$output" = *"Maven lockfile not found path=tools/build/pmd_maven_install.json"* ]] || false
+	[ ! -e "$BATS_TEST_TMPDIR/osv-scanner.args" ]
+}
+
+@test "--exemptions-only passes on an advisory and runs no table scan" {
 	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-1111-1111-1111","effectiveUntil":"2027-03-22"}]}'
-	stub_json_scan "$findings" 1
+	stub osv-scanner 'if [[ "$*" != *"--format json"* ]]; then
+	touch "'"$BATS_TEST_TMPDIR"'/table-scan"
+	exit 1
+fi
+echo "{\"results\":[{\"packages\":[{\"vulnerabilities\":[{\"id\":\"GHSA-1111-1111-1111\"},{\"id\":\"GHSA-2222-2222-2222\"}]}]}]}"
+exit 1'
 
-	lint_deps --json "$BATS_TEST_TMPDIR/scan.json"
-
-	[ "$status" -eq 0 ]
-	[ "$(jq -c '[.results[].source.path]' "$BATS_TEST_TMPDIR/scan.json")" = '["pnpm-lock.yaml","tools/build/maven_install.json"]' ]
-	[[ "$output" = *"2 advisories in 2 packages"* ]] || false
-	[ -z "$(find "$BATS_TEST_TMPDIR" -maxdepth 1 -name '.osv-scan.*')" ]
-}
-
-@test "makes the folder of the scan file, relative to the caller's directory" {
-	stub_taplo '{}'
-	stub_json_scan '{"results":[]}' 0
-	mkdir -p "$BATS_TEST_TMPDIR/caller"
-
-	run env REPO_ROOT="$repo" MISE_ORIGINAL_CWD="$BATS_TEST_TMPDIR/caller" "$project/tools/tasks/lint/deps.bash" --json out/scan.json
+	lint_deps --exemptions-only
 
 	[ "$status" -eq 0 ]
-	[ -f "$BATS_TEST_TMPDIR/caller/out/scan.json" ]
+	[ ! -e "$BATS_TEST_TMPDIR/table-scan" ]
+	grep -qxF -- "-L" "$BATS_TEST_TMPDIR/osv-scanner.args"
 }
 
-@test "leaves no scan file when osv-scanner fails, also where an older one was" {
-	stub_taplo '{}'
-	stub_json_scan '{"results":[' 127
-	echo '{"results":[]}' >"$BATS_TEST_TMPDIR/scan.json"
+@test "--exemptions-only fails on an exemption without an expiry date" {
+	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-1111-1111-1111"}]}'
+	stub osv-scanner 'echo "{\"results\":[{\"packages\":[{\"vulnerabilities\":[{\"id\":\"GHSA-1111-1111-1111\"}]}]}]}"
+exit 1'
 
-	run -127 env REPO_ROOT="$repo" "$project/tools/tasks/lint/deps.bash" --json "$BATS_TEST_TMPDIR/scan.json"
-
-	[ ! -e "$BATS_TEST_TMPDIR/scan.json" ]
-	[[ "$output" = *"OSV-Scanner scan failed exit_code=127"* ]] || false
-}
-
-@test "leaves no scan file when the output is not the expected JSON" {
-	stub_taplo '{}'
-	stub_json_scan '{"unexpected":[]}' 0
-
-	lint_deps --json "$BATS_TEST_TMPDIR/scan.json"
+	lint_deps --exemptions-only
 
 	[ "$status" -eq 1 ]
-	[ ! -e "$BATS_TEST_TMPDIR/scan.json" ]
-	[[ "$output" = *"Unexpected OSV-Scanner JSON output format"* ]] || false
+	[[ "$output" = *"each exemption needs effectiveUntil ids=GHSA-1111-1111-1111"* ]] || false
 }
 
-@test "keeps the scan file when an exemption is unused" {
+@test "--exemptions-only fails on an unused exemption" {
 	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-0000-0000-0000","effectiveUntil":"2027-03-22"}]}'
-	stub_json_scan '{"results":[]}' 0
+	stub osv-scanner 'echo "{\"results\":[]}"'
 
-	lint_deps --json "$BATS_TEST_TMPDIR/scan.json"
+	lint_deps --exemptions-only
 
 	[ "$status" -eq 1 ]
-	[ -f "$BATS_TEST_TMPDIR/scan.json" ]
 	[[ "$output" = *"Outdated exemptions"*"ids=GHSA-0000-0000-0000"* ]] || false
 }
 
-@test "gives the config of --config to osv-scanner" {
-	stub_taplo '{}'
-	stub_json_scan '{"results":[]}' 0
-	write "other/osv.toml" ''
+@test "--exemptions-only keeps an error of osv-scanner" {
+	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-1111-1111-1111","effectiveUntil":"2027-03-22"}]}'
+	stub osv-scanner 'echo "bad flag" >&2; exit 2'
 
-	lint_deps --json "$BATS_TEST_TMPDIR/scan.json" --config "$repo/other/osv.toml"
+	lint_deps --exemptions-only
 
-	[ "$status" -eq 0 ]
-	grep -qxF -- "$repo/other/osv.toml" "$BATS_TEST_TMPDIR/osv-scanner.args"
-}
-
-@test "skips both exemption checks with --no-exemption-check" {
-	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-0000-0000-0000"}]}'
-	stub_json_scan '{"results":[]}' 0
-
-	lint_deps --json "$BATS_TEST_TMPDIR/scan.json" --no-exemption-check
-
-	[ "$status" -eq 0 ]
-	[ -f "$BATS_TEST_TMPDIR/scan.json" ]
-	[[ "$output" != *"Outdated exemptions"* ]] || false
-	[[ "$output" != *"effectiveUntil"* ]] || false
+	[ "$status" -ne 0 ]
+	[[ "$output" = *"OSV-Scanner JSON scan failed exit_code=2"* ]] || false
 }
 
 @test "scans without parent ignore files and skips the folders that git of the tree ignores" {
 	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-1111-1111-1111","effectiveUntil":"2027-03-22"}]}'
-	stub_json_scan '{"results":[]}' 0
+	stub osv-scanner 'if [[ "$*" == *"--format json"* ]]; then
+	echo "{\"results\":[{\"packages\":[{\"vulnerabilities\":[{\"id\":\"GHSA-1111-1111-1111\"}]}]}]}"
+	exit 1
+fi
+echo "No issues found"'
 	write ".gitignore" 'out/
 '
 	write "out/package-lock.json" '{}'
 	write "viewer/package-lock.json" '{}'
 
-	lint_deps --json "$BATS_TEST_TMPDIR/scan.json"
+	lint_deps
 
 	[ "$status" -eq 0 ]
 	grep -qxF -- "--no-ignore" "$BATS_TEST_TMPDIR/osv-scanner.args"

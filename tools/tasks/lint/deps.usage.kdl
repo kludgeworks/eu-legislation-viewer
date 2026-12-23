@@ -3,27 +3,18 @@
 // terminal but keeps its line breaks: a paragraph is one line.
 
 long_about """
-    Scan the dependencies for known vulnerabilities with OSV-Scanner: the lock files of the tree, and the Maven artifacts of tools/build/maven_install.json.
+    Scan the dependencies for known vulnerabilities with OSV-Scanner. The scan reads the lock files of the tree, and the Maven artifacts of tools/build/maven_install.json and tools/build/pmd_maven_install.json, each as a CycloneDX SBOM.
 
     The exemptions are in tools/build/osv-scanner.toml. Each exemption has an expiry date (effectiveUntil). After that date, OSV-Scanner reports the advisory again. The check fails on an exemption without an expiry date, and on an exemption whose advisory the scan does not find.
 
-    Without --json, it prints a table and fails on an advisory.
+    Without a flag, it prints a table and fails on an advisory.
 
-    With --json, it writes the scan as JSON to FILE, and an advisory does not fail the task. FILE exists only when the scan completed: a failed scan or output that is not OSV-Scanner's JSON leaves no FILE. An exemption check that fails after the scan keeps FILE.
-
-    In FILE, each source path is relative to the scanned tree, and the Maven artifacts have the path tools/build/maven_install.json. osv-reporter compares two scans by their source paths, and its SARIF uses that path as the place of the alert. Thus the path must be the same on each run and in each tree.
+    With --exemptions-only, it does not print the table, and an advisory does not fail the task. It runs only the two checks of the exemptions. The CI of a pull request uses it: there an advisory on main must not fail the check, but a wrong exemption must.
     """
 
-after_long_help "Exit codes: 0 no advisory (with --json: also with advisories), 1 an advisory or a failed exemption check, 127 an error of OSV-Scanner, 128 no packages found."
+after_long_help "Exit codes: 0 no advisory, 1 an advisory or a failed exemption check, 127 an error of OSV-Scanner, 128 no packages found."
 
-flag "--json <file>" help="Write the scan as JSON to this file, and do not fail on an advisory" {
-    long_help "Write the scan as JSON to this file, and do not fail on an advisory. A relative path starts at the directory of the caller. The task makes the file's directory."
-}
-flag "--config <path>" help="Use this OSV-Scanner config, not tools/build/osv-scanner.toml of the scanned tree" {
-    long_help "Use this OSV-Scanner config, not tools/build/osv-scanner.toml of the scanned tree. A relative path starts at the directory of the caller."
-}
-flag "--no-exemption-check" help="Do not check the exemptions: for the scan of a base tree, whose exemptions are not under test"
+flag "--exemptions-only" help="Check only the exemptions: an advisory does not fail the task"
 
 example "mise run lint:deps" header="Scan the dependencies" help="A table; fails on an advisory"
-example "mise run lint:deps --json build/osv.json" header="Write the scan as JSON" help="For osv-reporter"
-example "REPO_ROOT=../base tools/tasks/lint/deps.bash --json base.json --config tools/build/osv-scanner.toml --no-exemption-check" header="Scan a base tree" help="REPO_ROOT is the scanned tree; the config is the one of the tree under test"
+example "mise run lint:deps -- --exemptions-only" header="Check the exemptions" help="For the CI of a pull request"
