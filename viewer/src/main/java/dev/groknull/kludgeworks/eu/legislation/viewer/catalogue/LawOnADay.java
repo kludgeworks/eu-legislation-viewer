@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.NotTheLaw;
 import java.time.LocalDate;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The text that a reader gets on a day, and where it is not the law on that day, as the rules give
- * it. {@link TheLawOfAnAct#on} gives it. A page and the API show the same answer: each only puts it
+ * it. {@code TheLawOfAnAct.on} gives it. A page and the API show the same answer: each only puts it
  * into its own form.
  *
  * @param day the day
@@ -28,7 +27,7 @@ public record LawOnADay(
     List<ActIdentifier> madeBy,
     @Nullable Version shown,
     NotTheLaw notTheLaw,
-    TheStateOnADay.LegalState.@Nullable AppliesProvisionally provisional) {
+    LegalState.@Nullable AppliesProvisionally provisional) {
 
   public LawOnADay {
     madeBy = List.copyOf(madeBy);

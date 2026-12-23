@@ -3,8 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static java.util.function.Predicate.not;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
 import java.time.LocalDate;

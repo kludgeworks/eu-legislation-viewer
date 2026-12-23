@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 public interface Searches {
   /**
    * Returns the acts that {@code typed} names as the number of an act, in a citation ({@link
-   * Citation#read}, {@link Citations#named}). The acts with the number as typed come first. In each
+   * Citation#read}, {@code Citations.named}). The acts with the number as typed come first. In each
    * group, acts whose "No" agrees with the citation come first, then CELEX order. The list is empty
    * if no act has the number. Returns empty if {@code typed} is no citation, or if this search
    * cannot read numbers.

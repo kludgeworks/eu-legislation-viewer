@@ -9,8 +9,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DeferredApplicat
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ShortDay;

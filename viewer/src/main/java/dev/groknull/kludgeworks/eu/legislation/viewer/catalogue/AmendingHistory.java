@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.List;
@@ -10,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One amending act in the history of an act, on a day, as the rules give it: how it stands, when it
- * applies, and each of its changes with its state. {@link TheHistory#amendingHistory} gives it. The
+ * applies, and each of its changes with its state. {@code TheHistory.amendingHistory} gives it. The
  * page of the amending act puts it into words, and applies no rule.
  *
  * @param amending the act that amends the act

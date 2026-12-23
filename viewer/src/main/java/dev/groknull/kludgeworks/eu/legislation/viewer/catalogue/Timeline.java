@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  * <p>The version that applies on a date is the last one that starts on or before that date. Interim
  * versions are included once their date has passed. After a repeal, the last version applies.
  *
- * <p>{@link TheVersions} asks the rules about the versions: the version of a day, the versions in a
+ * <p>{@code TheVersions} asks the rules about the versions: the version of a day, the versions in a
  * language and the two versions of a comparison.
  */
 @ValueObject
@@ -87,11 +86,11 @@ public final class Timeline {
   }
 
   /**
-   * Returns the version that starts on {@code date}, or empty if no version does. {@link
-   * TheVersions#applicableOn(Timeline, LocalDate)} returns the version that applies.
+   * Returns the version that starts on {@code date}, or empty if no version does. {@code
+   * TheVersions.applicableOn(Timeline, LocalDate)} returns the version that applies.
    *
    * @throws IllegalStateException if this timeline mixes versions of different languages on a
-   *     shared day; use {@link TheVersions#startingOn} or {@link TheVersions#in(Timeline,
+   *     shared day; use {@code TheVersions.startingOn} or {@code TheVersions.in(Timeline,
    *     Language)}
    */
   public Optional<Version> startingOn(LocalDate date) {
@@ -138,7 +137,7 @@ public final class Timeline {
    * Returns the version before {@code version}, or empty for the first.
    *
    * @throws IllegalStateException if this timeline mixes versions of different languages on a
-   *     shared day; use {@link TheVersions#in(Timeline, Language)}
+   *     shared day; use {@code TheVersions.in(Timeline, Language)}
    */
   public Optional<Version> predecessor(Version version) {
     requireOneVersionADay();
@@ -150,7 +149,7 @@ public final class Timeline {
    * Returns the version after {@code version}, or empty for the latest.
    *
    * @throws IllegalStateException if this timeline mixes versions of different languages on a
-   *     shared day; use {@link TheVersions#in(Timeline, Language)}
+   *     shared day; use {@code TheVersions.in(Timeline, Language)}
    */
   public Optional<Version> successor(Version version) {
     requireOneVersionADay();

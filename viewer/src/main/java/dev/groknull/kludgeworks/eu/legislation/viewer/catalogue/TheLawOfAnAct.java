@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAComparisonShows.ChangesThatDoNotApplyYet;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAComparisonShows.TheTextForADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLawOnADay.APlaceDateTheActCanApplyFrom;

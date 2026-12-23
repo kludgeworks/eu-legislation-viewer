@@ -6,7 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence.Kind;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.WholeAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -59,37 +58,6 @@ public final class TheTextAndTheLawOnADay {
     /** Returns the divergence of {@code amending} at {@code places}. */
     Divergence divergence(ActIdentifier amending, List<Amendment> places) {
       return new Divergence(kind, amending, applies, included, from, until, places);
-    }
-  }
-
-  /**
-   * The period in which the application of an act is deferred.
-   *
-   * @param from its first day
-   * @param inFull the date from which the act applies in full: the day after its last day
-   */
-  public record Deferred(LocalDate from, ActDate inFull) {}
-
-  /**
-   * The acts for which the text of a day is not the law.
-   *
-   * @param deferred the deferred application of the act itself, or null if it has none on the day
-   * @param divergences the pending and the prospective amendments of the day, in the order of the
-   *     day on which they start
-   */
-  public record NotTheLaw(@Nullable DeferredApplication deferred, List<Divergence> divergences) {
-    public NotTheLaw {
-      divergences = List.copyOf(divergences);
-    }
-
-    /** Returns the acts: {@code itself} if its application is deferred, then the amending acts. */
-    public List<ActIdentifier> acts(ActIdentifier itself) {
-      var acts = new ArrayList<ActIdentifier>();
-      if (deferred != null) {
-        acts.add(itself);
-      }
-      divergences.forEach(each -> acts.add(each.act()));
-      return acts;
     }
   }
 
@@ -307,7 +275,7 @@ public final class TheTextAndTheLawOnADay {
       group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
       name = "deferred-application-of-the-act")
   static final class DeferredApplicationOfTheAct
-      implements Rule<DeferredApplicationOfTheAct.Facts, Optional<Deferred>> {
+      implements Rule<DeferredApplicationOfTheAct.Facts, Optional<DeferredApplicationPeriod>> {
 
     /**
      * The facts that the rule reads.
@@ -323,7 +291,7 @@ public final class TheTextAndTheLawOnADay {
         WholeAct appliesFrom) {}
 
     @Override
-    public Optional<Deferred> answer(DeferredApplicationOfTheAct.Facts facts) {
+    public Optional<DeferredApplicationPeriod> answer(DeferredApplicationOfTheAct.Facts facts) {
       var firstVersion = facts.firstVersion();
       var entryIntoForce = facts.entryIntoForce();
       if (firstVersion == null) {
@@ -337,7 +305,7 @@ public final class TheTextAndTheLawOnADay {
           .appliesFrom()
           .from()
           .filter(inFull -> inFull.date() != null && inFull.date().isAfter(from))
-          .map(inFull -> new Deferred(from, inFull));
+          .map(inFull -> new DeferredApplicationPeriod(from, inFull));
     }
   }
 
@@ -358,7 +326,7 @@ public final class TheTextAndTheLawOnADay {
      * @param day the day
      * @param state the state of the act on the day
      */
-    record Facts(@Nullable Deferred deferred, LocalDate day, LegalState state) {}
+    record Facts(@Nullable DeferredApplicationPeriod deferred, LocalDate day, LegalState state) {}
 
     @Override
     public Optional<DeferredApplication> answer(TheDeferredApplicationOfADay.Facts facts) {
