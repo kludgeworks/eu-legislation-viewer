@@ -408,6 +408,7 @@ java_library(
             "src/test/java/**/*KnownBugs.java",
             "src/test/java/**/*Rules.java",
             "src/test/java/**/*Test.java",
+            TEST + "comparison/model/ComparisonTiming.java",
             TEST + "content/model/VersionsRoundTrip.java",
         ],
     ),
@@ -546,6 +547,17 @@ java_junit5_test(
     jvm_flags = ["-Xmx8g"],
     tags = ["manual"],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.content.model.VersionsRoundTrip",
+    runtime_deps = TEST_RUNTIME_DEPS,
+    deps = TEST_DEPS + [":test-support"],
+)
+
+# Times the comparison of two texts of one large act. Run it with mise run perf:comparison-timing.
+java_junit5_test(
+    name = "comparison-timing",
+    size = "large",
+    srcs = [TEST + "comparison/model/ComparisonTiming.java"],
+    tags = ["manual"],
+    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.ComparisonTiming",
     runtime_deps = TEST_RUNTIME_DEPS,
     deps = TEST_DEPS + [":test-support"],
 )
