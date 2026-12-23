@@ -6,12 +6,17 @@ import static java.util.Objects.requireNonNullElse;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActsBetween;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
@@ -19,10 +24,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionsCompared;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -41,14 +50,24 @@ public class HistoryService implements Histories {
   private final Laws laws;
   private final Today today;
   private final TheHistory theHistory;
+  private final TheVersions versions;
+  private final Citations citations;
 
   public HistoryService(
-      Lookups lookups, Texts texts, Laws laws, Today today, TheHistory theHistory) {
+      Lookups lookups,
+      Texts texts,
+      Laws laws,
+      Today today,
+      TheHistory theHistory,
+      TheVersions versions,
+      Citations citations) {
     this.lookups = lookups;
     this.texts = texts;
     this.laws = laws;
     this.today = today;
     this.theHistory = theHistory;
+    this.versions = versions;
+    this.citations = citations;
   }
 
   @Override
@@ -152,6 +171,33 @@ public class HistoryService implements Histories {
         .map(each ->
             theHistory.amendingHistory(
                 act, each, language, requireNonNullElse(on, today), today, built(act, language)));
+  }
+
+  @Override
+  public Amended amended(
+      Act act, Version from, Version to, TextTags earlier, TextTags later, Language language) {
+    return theHistory.amended(act, from, to, earlier, later, language);
+  }
+
+  @Override
+  public CitedActs cited(Act act, Language language, Collection<ActIdentifier> more) {
+    return citations.of(act, language, more);
+  }
+
+  @Override
+  public Optional<VersionsCompared> versions(
+      Act act,
+      Language language,
+      LocalDate from,
+      LocalDate to,
+      @Nullable String only,
+      Map<Version, TextTags> texts) {
+    return theHistory.versionsCompared(act, language, from, to, only, texts);
+  }
+
+  @Override
+  public ActsBetween actsBetween(Inclusions included, Collection<Timeline.TwoVersions> pairs) {
+    return versions.between(included, pairs);
   }
 
   private LocalDate today() {
