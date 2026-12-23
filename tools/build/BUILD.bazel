@@ -14,6 +14,7 @@ package(default_visibility = ["//visibility:public"])
 
 exports_files([
     "defs.bzl",
+    "dependency-issue.bash",
     "dependency-skips.toml",
     "plan-dependency-prs.bash",
     "pmd.xml",

@@ -40,6 +40,8 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+    outputs:
+      smoke_test: ${{ steps.smoke-test.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,7 +75,6 @@ jobs:
         if: fromJSON(inputs.changes)[0] != null
         env:
           TITLE: ${{ inputs.title }}
-          BRANCH: ${{ inputs.branch }}
           BODY: ${{ inputs.body }}
         run: |
           if ! bazel build //... > "$RUNNER_TEMP/smoke-test.log" 2>&1; then
@@ -96,35 +97,8 @@ jobs:
               echo "</details>"
             } >> "$GITHUB_STEP_SUMMARY"
 
-            mkdir -p "$RUNNER_TEMP/smoke-test-failure"
-            tail -n 25 "$RUNNER_TEMP/smoke-test.log" > "$RUNNER_TEMP/smoke-test-failure/error_tail.txt"
-            {
-              echo "Automated dependency update **$TITLE** failed the build smoke test (\`bazel build //...\`)."
-              echo ""
-              echo "- **Target branch:** \`$BRANCH\`"
-              echo "- **Workflow run:** [$GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
-              echo ""
-              echo "### Proposed Updates"
-              echo "$BODY"
-              echo ""
-              echo "### Build Failure Output"
-              echo '```'
-              cat "$RUNNER_TEMP/smoke-test-failure/error_tail.txt"
-              echo '```'
-            } > "$RUNNER_TEMP/smoke-test-failure/issue_body.md"
-
             exit 1
           fi
-
-      - name: Upload smoke test failure details
-        if: failure() && steps.smoke-test.outcome == 'failure'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ inputs.artifact }}-failure
-          path: ${{ runner.temp }}/smoke-test-failure
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 1
 
       - name: Package the changes, including new and removed lockfiles
         run: |
@@ -143,7 +117,7 @@ jobs:
   # Isolated from apply so untrusted dependency builds never share a runner with app_private_key.
   report-failure:
     needs: apply
-    if: failure() && fromJSON(inputs.changes)[0] != null
+    if: ${{ failure() && needs.apply.outputs.smoke_test == 'failure' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     # The App's key is a secret of this environment, which only main may use: a workflow on another
@@ -152,24 +126,16 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Download smoke test failure details
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: ${{ inputs.artifact }}-failure
-          path: ${{ runner.temp }}/smoke-test-failure
-        continue-on-error: true
-
-      - name: Check whether smoke test failure details exist
-        id: check
-        run: |
-          if [ -f "$RUNNER_TEMP/smoke-test-failure/issue_body.md" ]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "found=false" >> "$GITHUB_OUTPUT"
-          fi
+          ref: ${{ inputs.base }}
+          sparse-checkout: |
+            tools/build/dependency-issue.bash
+            tools/lib
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
 
       - name: Mint Kludgebot token for smoke test failure issue
-        if: steps.check.outputs.found == 'true'
         id: issue-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
@@ -180,27 +146,30 @@ jobs:
           permission-issues: write
 
       - name: Open or update smoke test failure issue
-        if: steps.check.outputs.found == 'true'
         env:
           TITLE: ${{ inputs.title }}
+          BRANCH: ${{ inputs.branch }}
+          BODY: ${{ inputs.body }}
           GH_TOKEN: ${{ steps.issue-token.outputs.token }}
         run: |
-          issue_title="[Dependencies] Smoke test failed: $TITLE"
-          existing_issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$issue_title in:title" --json number --jq '.[0].number' 2>/dev/null || true)
-          error_tail=$(cat "$RUNNER_TEMP/smoke-test-failure/error_tail.txt")
-
-          if [ -n "$existing_issue" ]; then
-            comment_body=$(printf "Smoke test failed again in run [%s](%s/%s/actions/runs/%s):\n\n\`\`\`\n%s\n\`\`\`" "$GITHUB_RUN_ID" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$error_tail")
-            gh issue comment "$existing_issue" --repo "$GITHUB_REPOSITORY" --body "$comment_body" || true
-          else
-            gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "$issue_title" \
-              --body-file "$RUNNER_TEMP/smoke-test-failure/issue_body.md" \
-              --label "bug" 2>/dev/null || \
-            gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "$issue_title" \
-              --body-file "$RUNNER_TEMP/smoke-test-failure/issue_body.md" || true
-          fi
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          {
+            echo "Automated dependency update **$TITLE** failed the build smoke test (\`bazel build //...\`)."
+            echo ""
+            echo "- **Target branch:** \`$BRANCH\`"
+            echo "- **Workflow run:** [$GITHUB_RUN_ID]($run_url)"
+            echo ""
+            echo "The build log of the run has the failure."
+            echo ""
+            echo "### Proposed Updates"
+            echo "$BODY"
+          } > "$RUNNER_TEMP/issue_body.md"
+          echo "Smoke test failed again in run [$GITHUB_RUN_ID]($run_url)." > "$RUNNER_TEMP/issue_comment.md"
+          tools/build/dependency-issue.bash open --key "smoke-test $BRANCH" \
+            --title "[Dependencies] Smoke test failed: $TITLE" \
+            --body-file "$RUNNER_TEMP/issue_body.md" \
+            --comment-file "$RUNNER_TEMP/issue_comment.md" \
+            --label bug
 
   publish:
     needs: apply
@@ -211,6 +180,8 @@ jobs:
     environment: kludgebot
     permissions:
       contents: read
+    outputs:
+      published: ${{ steps.pull-request.outcome == 'success' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: checkout
@@ -279,6 +250,7 @@ jobs:
           fi
 
       - name: Open or refresh the pull request
+        id: pull-request
         if: steps.checkout.outputs.commit == inputs.base && fromJSON(inputs.changes)[0] != null
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
@@ -292,8 +264,28 @@ jobs:
           title: 'chore: ${{ inputs.title }}'
           body: ${{ inputs.body }}
 
-      - name: Mint Kludgebot token to close resolved smoke test failure issues
-        if: steps.checkout.outputs.commit == inputs.base && fromJSON(inputs.changes)[0] != null
+  close-failure-issue:
+    name: Close the resolved smoke test issue
+    needs: publish
+    if: needs.publish.outputs.published == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    # The App's key is a secret of this environment, which only main may use: a workflow on another
+    # branch cannot read it
+    environment: kludgebot
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base }}
+          sparse-checkout: |
+            tools/build/dependency-issue.bash
+            tools/lib
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Mint Kludgebot token to close the resolved smoke test issue
         id: issue-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
@@ -303,14 +295,10 @@ jobs:
           # Omit owner and repositories to scope the token to this repository.
           permission-issues: write
 
-      - name: Close resolved smoke test failure issues
-        if: steps.checkout.outputs.commit == inputs.base && fromJSON(inputs.changes)[0] != null
+      - name: Close the resolved smoke test issue
         env:
+          BRANCH: ${{ inputs.branch }}
           GH_TOKEN: ${{ steps.issue-token.outputs.token }}
-          TITLE: ${{ inputs.title }}
         run: |
-          issue_title="[Dependencies] Smoke test failed: $TITLE"
-          existing_issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$issue_title in:title" --json number --jq '.[0].number' 2>/dev/null || true)
-          if [ -n "$existing_issue" ]; then
-            gh issue close "$existing_issue" --repo "$GITHUB_REPOSITORY" --comment "Resolved: Smoke test passed in run [$GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) and the update PR was published." || true
-          fi
+          tools/build/dependency-issue.bash close --key "smoke-test $BRANCH" \
+            --comment "Resolved: Smoke test passed in run [$GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) and the update PR was published."

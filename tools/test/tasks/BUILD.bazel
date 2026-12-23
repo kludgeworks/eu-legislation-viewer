@@ -3,7 +3,7 @@ load("@bazel_lib//lib:bats.bzl", "bats_test")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 # The task scripts' tests: each runs its script in a throwaway git repository in its own
-# BATS_TEST_TMPDIR, with the tools the script calls (bazel, pack, osv-scanner, taplo) replaced
+# BATS_TEST_TMPDIR, with the tools the script calls (bazel, gh, pack, osv-scanner, taplo) replaced
 # by stubs, so the only tools they need from the machine are the ones in /usr/bin on Linux and
 # macOS: git, awk, find, grep, sed, perl, shasum, install, base64, jq, python3. Here, not beside
 # the scripts: mise takes any executable file below tools/tasks for a task.
@@ -108,6 +108,17 @@ bats_test(
         "//tools/build:plan-dependency-prs.bash",
         "//tools/build:upgrade_dependencies.py",
         "//tools/build:verify_dependency_patch.py",
+    ],
+)
+
+bats_test(
+    name = "dependency_issue",
+    size = "small",
+    srcs = ["dependency_issue.bats"],
+    data = [
+        "test_helper.bash",
+        "//tools/build:dependency-issue.bash",
+        "//tools/lib:ui.bash",
     ],
 )
 
