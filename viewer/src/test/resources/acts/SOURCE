@@ -293,7 +293,7 @@ versions-, languages-, dates-, titles-, amendments- and publications-<celex>.jso
   force. Cellar's comment marks the first three as ends for a part (FIN/VAL/PART). The rule
   an-end-for-a-part uses it.
 - 31968R5759: a work with the English title "See 31968R0759". Its date of document is the
-  placeholder 1003-03-03. Cellar gives no dates, versions or Formex of it. No rule uses it yet.
+  placeholder 1003-03-03. Cellar gives no dates, versions or Formex of it. CellarActsTest uses it.
 
 32007D0845: Council Decision 2007/845/JHA. Recorded 2026-12-23 with the seven queries above. Cellar
 says that it is in force and gives two ends of validity: 21 May 2024, with the comment REMPLPART

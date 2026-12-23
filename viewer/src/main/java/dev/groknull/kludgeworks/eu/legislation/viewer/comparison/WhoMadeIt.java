@@ -398,7 +398,7 @@ public class WhoMadeIt {
             onlyBetween.answer(
                 new OnlyActsBetweenTheTexts.Facts(
                     between.contains(each),
-                    forAPart(act, each, false, between, from, to, texts).isPresent())))
+                    forAPart(act, each, between, from, to, texts).isPresent())))
         .distinct()
         .toList();
   }
@@ -407,22 +407,20 @@ public class WhoMadeIt {
    * Returns the text that takes in the part of {@code each} that applies between the two texts, if
    * the act is named for a part ({@code act-named-for-a-part}).
    *
-   * @param tagged whether a tag of the occurrence names the act
    * @param between the acts between the two texts
    * @param texts the versions after the earlier text, up to the later text, in order
    */
   private Optional<Version> forAPart(
       Act act,
       ActIdentifier each,
-      boolean tagged,
       Set<ActIdentifier> between,
       Version from,
       Version to,
       List<Version> texts) {
     var betweenTheTexts = between.contains(each);
     Set<LocalDate> days =
-        tagged && !betweenTheTexts ? whenItApplies.daysOfAPart(act, each, from, to) : Set.of();
-    return forAPart.answer(new ActNamedForAPart.Facts(tagged, betweenTheTexts, days, texts));
+        betweenTheTexts ? Set.of() : whenItApplies.daysOfAPart(act, each, from, to);
+    return forAPart.answer(new ActNamedForAPart.Facts(betweenTheTexts, days, texts));
   }
 
   /**
@@ -465,7 +463,7 @@ public class WhoMadeIt {
     for (var tag : tags) {
       var each = new ActIdentifier(tag.act());
       if (!parts.containsKey(each)) {
-        forAPart(act, each, true, between, from, to, texts)
+        forAPart(act, each, between, from, to, texts)
             .ifPresent(version -> parts.put(each, version));
       }
     }
@@ -486,7 +484,7 @@ public class WhoMadeIt {
           && onlyBetween.answer(
               new OnlyActsBetweenTheTexts.Facts(
                   between.contains(each),
-                  forAPart(act, each, false, between, from, to, texts).isPresent()))) {
+                  forAPart(act, each, between, from, to, texts).isPresent()))) {
         byCellar.put(each, fromCellar.answer(amendment.role()));
       }
     }

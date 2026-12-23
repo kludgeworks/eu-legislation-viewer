@@ -132,20 +132,6 @@ final class Edits {
           var diffed = editor.diff(laterTable++, earlierTable++, was, is);
           blocks.replace(a, diffed.edited());
           tables.add(diffed.table());
-        } else if ("table".equals(was.name()) || "table".equals(is.name())) {
-          if ("table".equals(was.name())) {
-            var d = editor.deleted(earlierTable++, laterTable, was);
-            blocks.delete(a, d.edited());
-          } else {
-            blocks.delete(a, shown(was, null));
-          }
-          if ("table".equals(is.name())) {
-            var d = editor.inserted(laterTable++, is);
-            blocks.replace(a, d.edited());
-            tables.add(d.table());
-          } else {
-            blocks.replace(a, shown(null, is));
-          }
         } else if (rules.figure(was, is) == FigureComparison.BEFORE_AND_AFTER) {
           blocks.delete(a, shown(was, null));
           blocks.replace(a, shown(null, is));

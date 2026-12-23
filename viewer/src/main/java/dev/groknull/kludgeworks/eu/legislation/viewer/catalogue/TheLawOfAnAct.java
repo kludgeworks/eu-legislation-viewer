@@ -19,7 +19,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -156,14 +155,14 @@ public class TheLawOfAnAct {
    * ({@link PlacesOfAText#occurrences}). Empty if the text of {@code version} is not built.
    */
   public Prospective changesThatDoNotApplyYet(LawOverTime law, Version version, LocalDate day) {
-    var byOccurrence = new LinkedHashMap<String, ActIdentifier>();
+    var byOccurrence = new HashMap<String, ActIdentifier>();
     var text = law.texts().get(version);
     if (text != null) {
       for (var divergence : on(law, day).divergences()) {
         if (divergence.kind() == Divergence.Kind.PROSPECTIVE) {
           places
               .occurrences(divergence, text.eIds())
-              .forEach(occurrence -> byOccurrence.putIfAbsent(occurrence.eId(), divergence.act()));
+              .forEach(occurrence -> byOccurrence.put(occurrence.eId(), divergence.act()));
         }
       }
     }

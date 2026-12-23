@@ -198,11 +198,11 @@ class CellarActsTest {
 
   @Test
   void aPlaceholderIsNoDateOfDocument() {
-    // 31968R5759 has only the placeholder 1003-03-03 as its date of document, and no version. So
-    // it has no original text, and its timeline has no version.
+    // 31968R5759 has only the placeholder 1003-03-03 as its date of document, and no dates. So
+    // the viewer cannot find the first day of its original text.
     assertThatExceptionOfType(CellarException.class)
         .isThrownBy(() -> act(new ActIdentifier("31968R5759")))
-        .withMessageContaining("A timeline has at least the original text");
+        .withMessageContaining("neither an entry into force nor a date of document");
   }
 
   @Test

@@ -55,27 +55,10 @@ interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Opti
   }
 
   /**
-   * An act with neither an entry into force nor a date of document has no original text. For
-   * example, 31968R5759.
-   */
-  @Order(10)
-  final class NoFirstDay implements TheOriginalTextOfAnAct {
-    @Override
-    public boolean supports(Facts facts) {
-      return first(facts).isEmpty();
-    }
-
-    @Override
-    public Optional<Version> answer(Facts facts) {
-      return Optional.empty();
-    }
-  }
-
-  /**
    * A consolidation that starts on the day of the original text replaces it only in the languages
    * that the consolidation has: for the other languages, the act keeps its original text.
    */
-  @Order(20)
+  @Order(10)
   final class AConsolidationOnTheSameDay implements TheOriginalTextOfAnAct {
     @Override
     public boolean supports(Facts facts) {
@@ -103,7 +86,7 @@ interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Opti
    * if that is before the consolidation, so that a reader can compare the act as published with it.
    * If not, the act has no original text.
    */
-  @Order(30)
+  @Order(20)
   final class AConsolidationBefore implements TheOriginalTextOfAnAct {
     @Override
     public boolean supports(Facts facts) {
@@ -122,7 +105,7 @@ interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Opti
   }
 
   /** Else the original text starts on its first day. */
-  @Order(40)
+  @Order(30)
   final class FromTheFirstDay implements TheOriginalTextOfAnAct {
     @Override
     public Optional<Version> answer(Facts facts) {

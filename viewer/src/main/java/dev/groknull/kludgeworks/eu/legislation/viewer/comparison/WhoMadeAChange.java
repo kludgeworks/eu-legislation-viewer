@@ -319,16 +319,16 @@ public final class WhoMadeAChange {
 
   /**
    * An earlier text can include an act already. The act can change the text again when a later part
-   * of the act starts to apply. The sidenote names the act for the change if the occurrence has the
-   * tag of the act, and one of the dates of the act falls after the earlier day, up to and on the
-   * later day. For example, 2024/1619 on 2013/36 from 17 January 2025 to 11 January 2026: the act
-   * is included from July 2024, and a part of it applies from 11 January 2026.
+   * of the act starts to apply. The sidenote names the act for the change if one of the dates of
+   * the act falls after the earlier day, up to and on the later day. For example, 2024/1619 on
+   * 2013/36 from 17 January 2025 to 11 January 2026: the act is included from July 2024, and a part
+   * of it applies from 11 January 2026.
    *
    * <p>A tag can also be new only because the earlier text has no tags. The date tells these apart.
    *
-   * <p>Only a tag names an act for a part, and only an act that the earlier text includes. The
-   * answer is the text that takes the part in: the first text from the first of those days. It is
-   * empty if the act has no such date.
+   * <p>Only an act that the earlier text includes is named for a part. The answer is the text that
+   * takes the part in: the first text from the first of those days. It is empty if the act has no
+   * such date.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-named-for-a-part")
   static final class ActNamedForAPart implements Rule<ActNamedForAPart.Facts, Optional<Version>> {
@@ -336,17 +336,13 @@ public final class WhoMadeAChange {
     /**
      * The facts that the rule reads.
      *
-     * @param tagged whether a tag of the occurrence names the act
      * @param betweenTheTexts whether the act is between the two texts
      * @param datesBetweenTheTexts the days of the dates of the act after the earlier day, up to and
      *     on the later day
      * @param textsBetween the versions after the earlier text, up to the later text, in order
      */
     record Facts(
-        boolean tagged,
-        boolean betweenTheTexts,
-        Set<LocalDate> datesBetweenTheTexts,
-        List<Version> textsBetween) {
+        boolean betweenTheTexts, Set<LocalDate> datesBetweenTheTexts, List<Version> textsBetween) {
       Facts {
         datesBetweenTheTexts = Set.copyOf(datesBetweenTheTexts);
         textsBetween = List.copyOf(textsBetween);
@@ -355,7 +351,7 @@ public final class WhoMadeAChange {
 
     @Override
     public Optional<Version> answer(ActNamedForAPart.Facts facts) {
-      if (!facts.tagged() || facts.betweenTheTexts()) {
+      if (facts.betweenTheTexts()) {
         return Optional.empty();
       }
       return facts.datesBetweenTheTexts().stream()
@@ -513,9 +509,8 @@ public final class WhoMadeAChange {
    * <p>The acts of the difference are then the acts of the steps of its cells and rows, in one step
    * for each text, in the order that the text lists them. A step has the modification of its first
    * act. A step that inserted a cell or a row in the occurrence, or deleted one from it, amended
-   * the occurrence. If no cell or row names an act in a step, the acts of which one made a cell or
-   * a row are the acts of the difference. The first text with the change is the earliest of the
-   * first texts of its cells and rows.
+   * the occurrence. If no cell or row names an act, the first text with the change is the first
+   * text of its first cell or row that has one.
    *
    * <p>The answer is who made the difference, and its first text. It is empty if the difference has
    * a line of its own.
@@ -550,8 +545,8 @@ public final class WhoMadeAChange {
           facts.cells().stream()
               .map(cell -> cell.made().appeared())
               .filter(Objects::nonNull)
+              .findFirst()
               .map(MadeBy.Appeared::version)
-              .min(Comparator.comparing(Version::date))
               .orElse(null);
       return Optional.of(new CellAttributionResult(ofTheCells(facts), appeared));
     }
@@ -561,10 +556,8 @@ public final class WhoMadeAChange {
       var partsByVersion = new LinkedHashMap<Version, Set<ActIdentifier>>();
       var modsByVersion = new LinkedHashMap<Version, Map<ActIdentifier, Modification>>();
       var firstModByVersion = new LinkedHashMap<Version, Modification>();
-      var candidates = new LinkedHashSet<ActIdentifier>();
       for (var cell : facts.cells()) {
-        var a = cell.made().attribution();
-        for (var step : a.steps()) {
+        for (var step : cell.made().attribution().steps()) {
           byVersion.computeIfAbsent(step.version(), _ -> new LinkedHashSet<>()).addAll(step.acts());
           partsByVersion
               .computeIfAbsent(step.version(), _ -> new LinkedHashSet<>())
@@ -576,7 +569,6 @@ public final class WhoMadeAChange {
               .findFirst()
               .ifPresent(act -> ofEachAct.putIfAbsent(act, modification));
         }
-        candidates.addAll(a.candidates());
       }
       if (!byVersion.isEmpty()) {
         var merged = new ArrayList<Attribution.Step>();
@@ -600,9 +592,6 @@ public final class WhoMadeAChange {
                       Set.copyOf(partsByVersion.getOrDefault(version, Set.of()))));
             });
         return Attribution.inSteps(merged);
-      }
-      if (!candidates.isEmpty()) {
-        return Attribution.oneOf(List.copyOf(candidates));
       }
       return Attribution.NONE;
     }

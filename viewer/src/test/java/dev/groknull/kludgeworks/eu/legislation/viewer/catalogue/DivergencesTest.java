@@ -78,20 +78,6 @@ class DivergencesTest {
   }
 
   @Test
-  void anActThatNoVersionIncludesIsNoPendingAmendmentUntilEveryTextIsBuilt() {
-    application("2026-11-12");
-    place("2026-11-12");
-    version("2016-02-29", false);
-    version("2017-06-07", false);
-
-    var act = act();
-    var texts = new LinkedHashMap<>(texts(act));
-    texts.remove(act.timeline().versions().getLast());
-
-    assertThat(LAW.of(act, Language.ENG, texts).divergences()).isEmpty();
-  }
-
-  @Test
   void anActWhoseProvisionsNoVersionTagsIsComparedAsAWhole() {
     application("2017-06-01");
     place("2017-06-01");

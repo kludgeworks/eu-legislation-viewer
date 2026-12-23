@@ -543,10 +543,8 @@ Feature: Who made a change, and from when
 
   Rule: act-named-for-a-part · An act that an earlier text includes, named for a later part
     An earlier text can include an act. The act can change the text again when a later part of the
-    act starts to apply. The sidenote names the act for the change if the two conditions are
-    correct:
-    - The occurrence has the tag of the act.
-    - One of the dates of the act is after the earlier day and not after the later day.
+    act starts to apply. Then the sidenote names the act for the change. One of the dates of the
+    act must be after the earlier day and not after the later day.
 
     The change applies from that date.
 

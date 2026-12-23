@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.EnactedDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import io.cucumber.java.en.Given;
@@ -26,7 +25,6 @@ import org.jspecify.annotations.Nullable;
 public class ApplyingSteps {
   private final TheAct the;
   private final DatesOfAnAct dates;
-  private final ACorrectedDateMovesItsAmendments correctedDate;
   private final List<ADateCheckedAgainstTheText> checkedAgainstTheText;
   private final Citations citations;
   private @Nullable ActIdentifier changed;
@@ -34,19 +32,15 @@ public class ApplyingSteps {
   private @Nullable ActDate rawDate;
   private @Nullable LocalDate publishedDay;
   private @Nullable ActDate resolvedDate;
-  private @Nullable LocalDate amendmentsDay;
-  private List<LocalDate> checkedDays = List.of();
 
   public ApplyingSteps(
       TheAct the,
       DatesOfAnAct dates,
-      ACorrectedDateMovesItsAmendments correctedDate,
       List<ADateCheckedAgainstTheText> checkedAgainstTheText,
       Citations citations) {
     this.citations = citations;
     this.the = the;
     this.dates = dates;
-    this.correctedDate = correctedDate;
     this.checkedAgainstTheText = List.copyOf(checkedAgainstTheText);
   }
 
@@ -372,26 +366,6 @@ public class ApplyingSteps {
         .as("the changes of %s", citations.cited(act))
         .hasSize(count)
         .allMatch(each -> day.equals(each.from()));
-  }
-
-  @Given("Cellar dates the amendments of an act from {day}")
-  public void amendmentsFrom(LocalDate day) {
-    amendmentsDay = day;
-  }
-
-  @Given("the check against the text gives {days} for the dates of the act on that day")
-  public void checkedDays(List<LocalDate> days) {
-    checkedDays = days;
-  }
-
-  @Then("the amendments apply from {day}")
-  public void amendmentsApplyFrom(LocalDate day) {
-    assertThat(
-            correctedDate.answer(
-                new ACorrectedDateMovesItsAmendments.Facts(
-                    Objects.requireNonNull(amendmentsDay, "no day of the amendments given"),
-                    Set.copyOf(checkedDays))))
-        .isEqualTo(day);
   }
 
   @Given("Cellar gives {day} for {int} day(s) after publication on {day}")

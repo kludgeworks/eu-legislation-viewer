@@ -401,7 +401,7 @@ public final class TheTextAndTheLawOnADay {
   /**
    * The viewer compares an act as a whole if no provision of the act gives an answer. It compares
    * the day from which the whole act applies with the first version that includes the act. If no
-   * version includes it, the act is a pending amendment from that day, once every text is built.
+   * version includes it, the act is a pending amendment from that day.
    */
   @Kludgement(name = "an-act-compared-as-a-whole")
   @Order(10)
@@ -413,9 +413,7 @@ public final class TheTextAndTheLawOnADay {
         return false;
       }
       var first = facts.firstIncluding();
-      return first != null
-          ? day(applies.orElseThrow()).isBefore(first.date())
-          : facts.everyTextBuilt();
+      return first == null || day(applies.orElseThrow()).isBefore(first.date());
     }
 
     @Override

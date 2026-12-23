@@ -7,8 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** Tests the original text of an act where a consolidation starts on or before its first day. */
@@ -49,15 +47,5 @@ class TheOriginalTextOfAnActTest {
 
     assertThat(act.timeline().versions()).noneMatch(v -> v.kind() == Version.Kind.ORIGINAL);
     assertThat(act.timeline().first().date()).isEqualTo(LocalDate.of(2012, 12, 3));
-  }
-
-  @Test
-  void anActWithNeitherAnEntryIntoForceNorADateOfDocumentHasNoOriginalText() {
-    // 31968R5759 has no dates, no consolidations and no Formex. Its only date of document is the
-    // placeholder 1003-03-03, which is no day.
-    assertThat(
-            VERSIONS.originalText(
-                new ActIdentifier("31968R5759"), List.of(), List.of(), null, List.of(), Map.of()))
-        .isEmpty();
   }
 }

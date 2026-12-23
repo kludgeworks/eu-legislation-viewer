@@ -215,11 +215,9 @@ Feature: When an act applies
       Given the act Directive 2013/36 as Cellar has it
       Then the only date of Directive 2015/2366 is its entry into force, on 12 January 2016
 
-  # Different corrected days: nothing tells which day is the day of the amendments.
   Rule: a-corrected-date-moves-its-amendments · The amendments of an act move with its corrected date
     The check against the text can correct a date of an act. Then the amendments of the act that
-    Cellar dates from the day of that date apply from the corrected day. The dates of the act on
-    that day can get different corrected days. Then the amendments keep the day of Cellar.
+    Cellar dates from the day of that date apply from the corrected day.
 
     # Cellar gives 6 July 2020 for the entry into force of 2020/910, 1 day after its publication.
     # The Official Journal published it on 1 July 2020, and its Article 5 agrees with the clause.
@@ -228,11 +226,6 @@ Feature: When an act applies
       Then Cellar dates 10 changes of 2020/910 from 6 July 2020
       And 2020/910 enters into force on 2 July 2020
       And the 10 changes of 2020/910 apply from 2 July 2020
-
-    Example: Different corrected days
-      Given Cellar dates the amendments of an act from 6 July 2020
-      And the check against the text gives 2 July 2020 and 3 July 2020 for the dates of the act on that day
-      Then the amendments apply from 6 July 2020
 
   Rule: a-later-act-amended-or-set-the-date · Dates that a later act amended or set are current
     Cellar updates the dates of an act in two cases:

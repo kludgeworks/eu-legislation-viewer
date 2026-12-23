@@ -343,11 +343,7 @@ public class TheHistory {
     var texts = new HashMap<Version, TextTags>();
     texts.put(from, earlier);
     texts.put(to, later);
-    var included =
-        versions
-            .in(act, language)
-            .map(timeline -> versions.inclusions(timeline, texts))
-            .orElseGet(() -> Inclusions.listed(act.timeline()));
+    var included = versions.inclusions(versions.in(act, language).orElseThrow(), texts);
     var amending = amendingActsOf(act, language);
     var between = new HashSet<>(versions.between(included, from, to));
     amendingActsBetween(included, from, to, daysOfChange(act, amending), amending, null)
