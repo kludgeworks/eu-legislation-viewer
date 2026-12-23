@@ -123,7 +123,7 @@ jobs:
         with:
           scan-args: |-
             --format=json
-            --output=osv/old.json
+            --output-file=osv/old.json
             --config=osv/osv-scanner.toml
             --no-resolve
             --recursive
@@ -145,7 +145,7 @@ jobs:
         with:
           scan-args: |-
             --format=json
-            --output=osv/new.json
+            --output-file=osv/new.json
             --config=osv/osv-scanner.toml
             --no-resolve
             --recursive

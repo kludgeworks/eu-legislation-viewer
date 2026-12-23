@@ -212,7 +212,7 @@ maven.install(
         "org.testcontainers:testcontainers-grafana",
         # the build's own log (jooq_codegen)
         "org.slf4j:slf4j-simple",
-        # SpotBugs, plugins and logging (ISS-82)
+        # SpotBugs, plugins and logging
         "com.github.spotbugs:spotbugs:4.10.5",
         "com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0",
         "com.mebigfatguy.sb-contrib:sb-contrib:7.7.4",
@@ -241,7 +241,7 @@ maven.artifact(
     neverlink = True,
 )
 
-# PMD tooling isolated to its required Saxon 12 engine (ISS-82)
+# PMD tooling isolated to its required Saxon 12 engine
 maven.install(
     name = "pmd_maven",
     artifacts = [
@@ -254,7 +254,7 @@ maven.install(
 )
 use_repo(maven, "maven", "pmd_maven")
 
-# Linting via apple_rules_lint (ISS-82)
+# Linting via apple_rules_lint
 linter = use_extension("@apple_rules_lint//lint:extensions.bzl", "linter")
 linter.configure(
     name = "java-spotbugs",
