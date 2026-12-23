@@ -17,6 +17,7 @@ import time
 from fnmatch import fnmatchcase
 from functools import cache
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree  # nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
@@ -36,6 +37,7 @@ SOURCE_TITLES = {
     "actions": "GitHub Actions",
 }
 SKIPS_FILE = Path("tools/build/dependency-skips.toml")
+MAVEN_LOCK = Path("tools/build/maven_install.json")
 # mise finds its config and lock in the repository root
 MISE_CONFIG = "mise.toml"
 MISE_LOCK = "mise.lock"
@@ -255,6 +257,26 @@ def _released_before(timestamp, cutoff):
     )
 
 
+def maven_releases(name):
+    """Return the versions of the first repository of maven.install that has the artifact."""
+    group, artifact = name.split(":")
+    path = f"{group.replace('.', '/')}/{artifact}/maven-metadata.xml"
+    # The lock records the repositories in the order of maven.install.
+    for repository in json.loads(MAVEN_LOCK.read_text())["repositories"]:
+        url = f"{repository.rstrip('/')}/{path}"
+        try:
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+            with urlopen(url, timeout=30) as response:
+                # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
+                tree = ElementTree.parse(response)
+                return [v.text for v in tree.findall("versioning/versions/version")]
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+    print(f"{name}: no repository of {MAVEN_LOCK} has it: no update is offered", file=sys.stderr)
+    return []
+
+
 @cache
 def releases(ecosystem, name):
     if ecosystem == "action":
@@ -285,13 +307,7 @@ def releases(ecosystem, name):
             )
         ]
     if ":" in name:
-        group, artifact = name.split(":")
-        url = f"https://repo.maven.apache.org/maven2/{group.replace('.', '/')}/{artifact}"
-        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
-        with urlopen(f"{url}/maven-metadata.xml", timeout=30) as response:
-            # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
-            tree = ElementTree.parse(response)
-            return [v.text for v in tree.findall("versioning/versions/version")]
+        return maven_releases(name)
     # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
     with urlopen(f"https://bcr.bazel.build/modules/{name}/metadata.json", timeout=30) as response:
         metadata = json.load(response)

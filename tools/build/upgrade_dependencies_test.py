@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from urllib.error import HTTPError
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -111,6 +112,53 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual({}, majors)
         self.assertEqual({("bazel", "io.x:lib", "6.0.1")}, pins)
         self.assertEqual([("io.x:lib@6.1.0", "broken release")], reported)
+
+
+class MavenReleasesTests(unittest.TestCase):
+    REPOSITORIES = ("https://one.example/maven2/", "https://two.example/maven2/")
+    PATH = "androidx/compose/runtime/runtime-desktop/maven-metadata.xml"
+
+    def releases(self, answers):
+        """Ask two repositories in order; each answers with an HTTP status or a metadata file."""
+        asked = []
+
+        def urlopen(url, timeout):
+            asked.append(url)
+            answer = answers[len(asked) - 1]
+            if isinstance(answer, int):
+                raise HTTPError(url, answer, "status", None, None)
+            return io.BytesIO(answer.read_bytes())
+
+        stderr = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder:
+            lock = Path(folder) / "maven_install.json"
+            lock.write_text(
+                json.dumps({"repositories": {repository: [] for repository in self.REPOSITORIES}})
+            )
+            with (
+                mock.patch.object(updater, "MAVEN_LOCK", lock),
+                mock.patch.object(updater, "urlopen", urlopen),
+                contextlib.redirect_stderr(stderr),
+            ):
+                found = updater.maven_releases("androidx.compose.runtime:runtime-desktop")
+        self.assertEqual([r + self.PATH for r in self.REPOSITORIES], asked)
+        return found, stderr.getvalue()
+
+    def test_a_404_tries_the_next_repository(self):
+        found, stderr = self.releases([404, HERE / "testdata" / "maven-metadata.xml"])
+        self.assertIn("1.12.1", found)
+        self.assertEqual("1.14.0-alpha03", found[-1])
+        self.assertEqual("", stderr)
+
+    def test_an_artifact_that_no_repository_has_gives_no_releases_and_one_line(self):
+        found, stderr = self.releases([404, 404])
+        self.assertEqual([], found)
+        self.assertEqual(1, len(stderr.splitlines()))
+        self.assertIn("androidx.compose.runtime:runtime-desktop: no repository", stderr)
+
+    def test_another_error_status_fails(self):
+        with self.assertRaises(HTTPError):
+            self.releases([503])
 
 
 ROOT = "/home/runner/work/eu.legislation.cli/eu.legislation.cli"

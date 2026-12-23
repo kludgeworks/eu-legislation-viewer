@@ -38,6 +38,7 @@ py_test(
     data = [
         "dependency-skips.toml",
         "testdata/advisory-scan.json",
+        "testdata/maven-metadata.xml",
     ],
     main = "upgrade_dependencies_test.py",
 )
