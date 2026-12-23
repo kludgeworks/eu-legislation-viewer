@@ -266,7 +266,7 @@ final class Edits {
 
   /**
    * Returns {@code to}, edited against {@code from} word by word. The rule replaced-phrase aligns
-   * the tokens. A change of spaces alone is not a change.
+   * the tokens. A change of spaces alone is not an edit: the rule spaces-are-no-change.
    */
   private Edited words(Element from, Element to) {
     var before = new ArrayList<String>();

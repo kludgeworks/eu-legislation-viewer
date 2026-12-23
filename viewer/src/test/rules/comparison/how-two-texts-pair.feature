@@ -69,8 +69,8 @@ Feature: How the occurrences of two texts pair
     Those without numbers pair there if their words are alike.
 
     An occurrence can pair at a different place by number and alike words. It pairs with nothing
-    else. Without a number, it pairs there only if each occurrence around it pairs. A local number
-    refers to the provision that contains it. If two or more can pair, none pairs.
+    else. Without a number, it pairs there only if each occurrence around it pairs. If two or more
+    can pair, none pairs.
 
     Occurrences without a pair can pair by words of 30 or more characters that appear one time in
     them in each text. Type and number must agree.
@@ -160,3 +160,31 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020
       When the reader examines the difference at the changed appendix 6-C4 part 3
       Then its rows show, in order: "deleted, deleted, deleted, deleted, inserted, inserted, inserted"
+
+  # The decisions of the viewer
+
+  Rule: local-number-refers-to-its-provision · A local number refers to the provision that contains it
+    An occurrence that moved to a different place pairs by number only if the two numbers cite the
+    same provision. A local number refers to the provision that contains it. So the numbered
+    provisions around the two must have the same numbers, until two of them pair. A dotted number,
+    for example 6.8.3.6, is not local. The provisions around a definition do not count.
+
+    Example: A point (b) in a point with a different number
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
+      Then point 6.8.5.4 point (b) of the later text has no pair in the earlier text
+
+    Example: A point with a dotted number that moved to a different place
+      Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
+      Then point 6.8.3.6 of the later text pairs with point 6.8.3.6 of the earlier text
+
+    Example: A definition that moved into a point with a different number
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      Then the unique words "pressure in gaseous fuel tank after the operating cycle in pa;" pair occurrences "anx/anx_XII/pnt_3/pnt_3.3/qstr_1/list_2/def_11" and "anx/anx_XII/pnt_3/pnt_3.3/pnt_1.4.3/pnt_i/list_2/def_3"
+
+  Rule: unnumbered-occurrence-moves-by-its-eid · An occurrence without a number moves by its eId
+    At a different place, an occurrence without a number pairs by number only with an occurrence
+    that has the same last part of its eId.
+
+    Example: A level without a number moves into a level, and its eId ends the same
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      Then the occurrence "anx/level_ATTACHMENT-6-F/level_1/level_3" pairs with "anx/level_ATTACHMENT-6-F/level_3"

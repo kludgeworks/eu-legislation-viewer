@@ -5,7 +5,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTex
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.SiblingRule;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Siblings;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.Moved;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.UnnumberedOccurrenceMovesByItsEid;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +24,8 @@ final class PairsOfTwoTexts {
   private final KeptDeletionPairsFirst keptDeletion;
   private final List<SiblingRule> siblings;
   private final PluginRegistry<MovedOccurrence, Moved> moved;
+  private final LocalNumberRefersToItsProvision localNumber;
+  private final UnnumberedOccurrenceMovesByItsEid unnumbered;
   private final Wording wording;
   private final WordsOfAText words;
 
@@ -31,6 +35,8 @@ final class PairsOfTwoTexts {
    * @param keptDeletion the rule kept-deletion-pairs-first
    * @param siblings the sibling rules
    * @param moved the cases of moved-occurrence
+   * @param localNumber the rule local-number-refers-to-its-provision
+   * @param unnumbered the rule unnumbered-occurrence-moves-by-its-eid
    * @param wording the reader of blocks
    * @param words the rules about what the comparison reads
    */
@@ -38,11 +44,15 @@ final class PairsOfTwoTexts {
       KeptDeletionPairsFirst keptDeletion,
       List<SiblingRule> siblings,
       List<MovedOccurrence> moved,
+      LocalNumberRefersToItsProvision localNumber,
+      UnnumberedOccurrenceMovesByItsEid unnumbered,
       Wording wording,
       WordsOfAText words) {
     this.keptDeletion = keptDeletion;
     this.siblings = List.copyOf(siblings);
     this.moved = PluginRegistry.of(moved);
+    this.localNumber = localNumber;
+    this.unnumbered = unnumbered;
     this.wording = wording;
     this.words = words;
   }
@@ -78,6 +88,16 @@ final class PairsOfTwoTexts {
   /** Returns the pairs that the occurrences of {@code moved} make: the rule moved-occurrence. */
   List<Pair> moved(Moved moved) {
     return this.moved.getRequiredPluginFor(moved).answer(moved);
+  }
+
+  /** Returns whether the numbers of two occurrences cite the same provision. */
+  boolean sameCitation(LocalNumberRefersToItsProvision.Facts facts) {
+    return localNumber.answer(facts);
+  }
+
+  /** Returns what an occurrence with the num {@code num} and the eId {@code eId} moves by. */
+  String movesBy(String num, String eId) {
+    return unnumbered.answer(new UnnumberedOccurrenceMovesByItsEid.Facts(num, eId));
   }
 
   /** Returns what the num {@code block} says, as the comparison reads it. */

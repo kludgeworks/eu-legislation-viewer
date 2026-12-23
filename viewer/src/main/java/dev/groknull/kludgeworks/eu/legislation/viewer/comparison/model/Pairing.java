@@ -3,6 +3,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Siblings;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision.Around;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.Moved;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.ReadOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
@@ -330,7 +332,7 @@ final class Pairing {
                   nums.computeIfAbsent(was, pairing::num),
                   isNum,
                   eachAroundPairs,
-                  pairing.sameCitation(before, after, was, is, isNum),
+                  () -> pairing.sameCitation(before, after, was, is, isNum),
                   pairing.alone(before, after, was, is, from, segment.getValue()),
                   () -> HowTwoTextsPair.words(was, is));
           var pairs = pairing.rules.moved(further);
@@ -380,46 +382,39 @@ final class Pairing {
                 HowTwoTextsPair::substantive, LinkedHashMap::new, Collectors.toList()));
   }
 
-  /** A local label cites a provision within its closest numbered occurrence. */
+  /**
+   * Returns whether the num {@code num} of {@code is} cites the provision that the num of {@code
+   * was} cites: the rule local-number-refers-to-its-provision.
+   */
   private boolean sameCitation(
-      Occurrences before, Occurrences after, Occurrence was, Occurrence is, String label) {
-    if (dotted(label) || "definition".equals(is.element().attribute("kind"))) {
-      return true;
-    }
+      Occurrences before, Occurrences after, Occurrence was, Occurrence is, String num) {
+    return rules.sameCitation(
+        new LocalNumberRefersToItsProvision.Facts(
+            num,
+            "definition".equals(is.element().attribute("kind")),
+            () -> around(before, after, was, is)));
+  }
+
+  /**
+   * Returns the numbered occurrences around {@code was} and {@code is}, the nearest first, up to
+   * the step where one of the two has none ({@link Around}).
+   */
+  private List<Around> around(
+      Occurrences before, Occurrences after, Occurrence was, Occurrence is) {
+    var found = new ArrayList<Around>();
     var earlier = numberedHolder(before, was);
     var later = numberedHolder(after, is);
     while (earlier != null && later != null) {
-      if (Objects.equals(is(earlier), later)) {
-        return true;
-      }
-      var number = num(earlier);
-      if (!number.equals(num(later))) {
-        return false;
-      }
-      if (dotted(number)) {
-        return true;
-      }
+      found.add(new Around(num(earlier), num(later), Objects.equals(is(earlier), later)));
       earlier = numberedHolder(before, earlier);
       later = numberedHolder(after, later);
     }
-    return earlier == null && later == null;
-  }
-
-  private static boolean dotted(String label) {
-    boolean dot = false;
-    boolean digit = false;
-    for (int i = 0; i < label.length(); i++) {
-      char c = label.charAt(i);
-      if (c >= '0' && c <= '9') {
-        digit = true;
-      } else if (c == '.' && digit) {
-        dot = true;
-        digit = false;
-      } else {
-        return false;
-      }
+    if (earlier != null || later != null) {
+      found.add(
+          new Around(
+              earlier == null ? null : num(earlier), later == null ? null : num(later), false));
     }
-    return dot && digit;
+    return found;
   }
 
   /** A whole list can change its numbering style while keeping an item in the same position. */
@@ -493,16 +488,15 @@ final class Pairing {
   }
 
   /**
-   * Returns the occurrences of {@code occurrences} that pair with none, by the last segment of
-   * their eIds, in document order. {@code earlier} tells whether they are the occurrences of the
-   * earlier text.
+   * Returns the occurrences of {@code occurrences} that pair with none, by what they move by (the
+   * rule unnumbered-occurrence-moves-by-its-eid), in document order. {@code earlier} tells whether
+   * they are the occurrences of the earlier text.
    */
   private Map<String, List<Occurrence>> alone(Occurrences occurrences, boolean earlier) {
     var found = new LinkedHashMap<String, List<Occurrence>>();
     for (var occurrence : occurrences.byEId().values()) {
       if (earlier ? !paired(occurrence) : was(occurrence) == null) {
-        var label = num(occurrence);
-        var key = label.isEmpty() ? segment(occurrence.eId()) : "number:" + label;
+        var key = rules.movesBy(num(occurrence), occurrence.eId());
         found.computeIfAbsent(key, each -> new ArrayList<>()).add(occurrence);
       }
     }
@@ -526,11 +520,6 @@ final class Pairing {
       at = up == null ? null : up.parent();
     }
     return false;
-  }
-
-  /** Returns the last segment of {@code eId}. For example, pnt_3.2 for anx/pnt_3/pnt_3.2. */
-  private static String segment(String eId) {
-    return eId.substring(eId.lastIndexOf('/') + 1);
   }
 
   /**

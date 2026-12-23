@@ -90,11 +90,17 @@ Feature: What counts as a difference, and how its edits show
 
   Rule: spaces-are-no-change · Spaces are no change
     A run of spaces, non-breaking spaces too, counts as one space. An occurrence that has only a
-    change of its spaces is not different.
+    change of its spaces is not different. In a changed occurrence, a change of spaces only is not
+    an edit.
 
     Example: A point that has only a change of its spaces
       Given the texts of Decision 2022/2319 of 16 December 2024 and of 26 March 2025
       Then annex I point 1 is not different
+
+    Example: A space that only the later text has is not an edit
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      When the reader reads the difference at the changed annex XII point 2.3
+      Then it does not edit "hydrogen-carbon-oxygen ratio: fixed values"
 
   Rule: form-of-apostrophes-and-quotes · The form of apostrophes, quotation marks and form blanks is no change
     The Publications Office chooses the form of an apostrophe or a quotation mark when it sets a

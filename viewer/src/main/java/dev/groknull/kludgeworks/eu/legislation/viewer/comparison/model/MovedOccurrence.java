@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -64,6 +65,9 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      *     no num.
      * @param isNum the same for {@code is}
      * @param eachAroundPairs whether each occurrence that the two are in pairs
+     * @param sameCitation whether their numbers cite the same provision ({@link
+     *     LocalNumberRefersToItsProvision}). A function, because the rule asks it only for a pair
+     *     with the same number.
      * @param theOnlyOnes whether no other occurrence that pairs with none has that segment in the
      *     two occurrences that hold the two, the nearest that pair with each other
      * @param words what the two say in their own blocks without their num ({@link Words}). A
@@ -76,7 +80,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
         String wasNum,
         String isNum,
         boolean eachAroundPairs,
-        boolean sameCitation,
+        Supplier<Boolean> sameCitation,
         boolean theOnlyOnes,
         Supplier<Words> words)
         implements Moved {}
@@ -152,8 +156,8 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
       var further = (Moved.Further) moved;
       if (!further.theOnlyOnes()
           || !further.wasNum().equals(further.isNum())
-          || !further.sameCitation()
-          || (further.isNum().isEmpty() && !further.eachAroundPairs())) {
+          || (further.isNum().isEmpty() && !further.eachAroundPairs())
+          || !further.sameCitation().get()) {
         return List.of();
       }
       var words = further.words().get();
@@ -183,6 +187,102 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
               && same.sameKind()
           ? List.of(new Pair(same.was(), same.is()))
           : List.of();
+    }
+  }
+
+  /**
+   * A local number refers to the provision that contains it. So the numbers of two occurrences cite
+   * the same provision only if the numbered occurrences around them have the same numbers,
+   * outwards, up to two of them that pair or to a number that is not local. A dotted number, for
+   * example 6.8.3.6, is not local. The provisions around a definition do not count. For example,
+   * point 6.8.5.4 point (b) of 2015/1998 of 7 June 2017 does not cite a point (b) of 29 February
+   * 2016. The answer is whether the two numbers cite the same provision.
+   */
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "local-number-refers-to-its-provision")
+  final class LocalNumberRefersToItsProvision
+      implements Rule<LocalNumberRefersToItsProvision.Facts, Boolean> {
+
+    /**
+     * What the rule reads of two occurrences.
+     *
+     * @param num what the num of the later occurrence says, as the comparison reads it. Empty if it
+     *     has no num.
+     * @param definition whether the later occurrence is a definition
+     * @param around the numbered occurrences around the two, the nearest first, up to the step
+     *     where one of the two has none. A function, because the rule does not always read it.
+     */
+    record Facts(String num, boolean definition, Supplier<List<Around>> around) {}
+
+    /**
+     * Two numbered occurrences, one around each of two occurrences, at the same step outwards.
+     *
+     * @param earlierNum what the num of the one around the earlier occurrence says. Null if the
+     *     earlier occurrence has no more numbered occurrences around it.
+     * @param laterNum the same for the later occurrence
+     * @param pair whether the two pair with each other
+     */
+    record Around(@Nullable String earlierNum, @Nullable String laterNum, boolean pair) {}
+
+    @Override
+    public Boolean answer(LocalNumberRefersToItsProvision.Facts facts) {
+      if (dotted(facts.num()) || facts.definition()) {
+        return true;
+      }
+      for (var each : facts.around().get()) {
+        var earlier = each.earlierNum();
+        var later = each.laterNum();
+        if (earlier == null || later == null || (!each.pair() && !earlier.equals(later))) {
+          return false;
+        }
+        if (each.pair() || dotted(later)) {
+          return true;
+        }
+      }
+      return true;
+    }
+
+    /** Returns whether {@code num} has two or more runs of digits with a dot between each two. */
+    private static boolean dotted(String num) {
+      var dot = false;
+      var digit = false;
+      for (var i = 0; i < num.length(); i++) {
+        var c = num.charAt(i);
+        if (c >= '0' && c <= '9') {
+          digit = true;
+        } else if (c == '.' && digit) {
+          dot = true;
+          digit = false;
+        } else {
+          return false;
+        }
+      }
+      return dot && digit;
+    }
+  }
+
+  /**
+   * An occurrence without a number moves by its eId: at a different place, it pairs only with an
+   * occurrence whose eId ends the same. For example, level_3 of Attachment 6-F of 2015/1998. The
+   * facts are its num, as the comparison reads it, and its eId. The answer is what it pairs by: its
+   * num, else the last part of its eId.
+   */
+  @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "unnumbered-occurrence-moves-by-its-eid")
+  final class UnnumberedOccurrenceMovesByItsEid
+      implements Rule<UnnumberedOccurrenceMovesByItsEid.Facts, String> {
+
+    /**
+     * What the rule reads of an occurrence.
+     *
+     * @param num what its num says, as the comparison reads it. Empty if it has no num.
+     * @param eId its eId
+     */
+    record Facts(String num, String eId) {}
+
+    @Override
+    public String answer(UnnumberedOccurrenceMovesByItsEid.Facts facts) {
+      return facts.num().isEmpty()
+          ? facts.eId().substring(facts.eId().lastIndexOf('/') + 1)
+          : "number:" + facts.num();
     }
   }
 }
