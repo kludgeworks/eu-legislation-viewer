@@ -304,23 +304,6 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * The elements that a comparison reads as a sequence of pieces, not as one run of words. They are
-   * a table and what is in it: its caption, its rows and groups of rows, its cells, and the lists,
-   * occurrences and footnotes in a cell.
-   */
-  private static final Set<String> PIECES =
-      Set.of(
-          "table",
-          "caption",
-          "rowGroup",
-          "tr",
-          "td",
-          "list",
-          "occurrence",
-          "footnotes",
-          "footnote");
-
-  /**
    * A table compares row by row. It is not one run of words: the comparison reads a table, and what
    * is in it, piece by piece. Thus the words deleted from a cell stay in that cell, and a row
    * inserted or deleted whole shows as a row.
@@ -330,6 +313,23 @@ final class HowTwoTextsPair {
    */
   @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "table-row-by-row")
   static final class TableRowByRow implements Rule<TwoElements, Boolean> {
+    /**
+     * The elements that a comparison reads as a sequence of pieces, not as one run of words. They
+     * are a table and what is in it: its caption, its rows and groups of rows, its cells, and the
+     * lists, occurrences and footnotes in a cell.
+     */
+    private static final Set<String> PIECES =
+        Set.of(
+            "table",
+            "caption",
+            "rowGroup",
+            "tr",
+            "td",
+            "list",
+            "occurrence",
+            "footnotes",
+            "footnote");
+
     @Override
     public Boolean answer(TwoElements elements) {
       return elements.was().name().equals(elements.is().name())
