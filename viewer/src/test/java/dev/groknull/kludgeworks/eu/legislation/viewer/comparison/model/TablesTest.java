@@ -8,6 +8,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.table;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -205,6 +206,34 @@ class TablesTest {
         .extracting(Difference.Table::tags)
         .containsExactly(
             List.of(new Difference.Tag("32026R0742", Modification.REPLACED, null)), List.of());
+  }
+
+  @Test
+  void comparesATableInACellOfATableRowByRow() {
+    var before = table(row("A", "1"), holding(table(row("x", "1"))));
+    var after = table(row("A", "1"), holding(table(row("x", "2"))));
+
+    var diffed = RuleBooks.comparison(Tables.class).diff(0, 0, before, after);
+
+    assertThat(diffed.table().rows()).hasSize(1);
+    var edits =
+        descendants(diffed.edited().element()).stream()
+            .filter(element -> element.name().startsWith("diff:"))
+            .toList();
+    assertThat(edits)
+        .extracting(edit -> edit.name() + " " + Wording.of(edit))
+        .containsExactly("diff:del 1", "diff:ins 2");
+    var inner =
+        descendants(diffed.edited().element()).stream()
+            .filter(element -> element.name().equals("table"))
+            .toList();
+    assertThat(inner).hasSize(1);
+  }
+
+  /** Returns a row with one cell that holds {@code table}. */
+  private static Element holding(Element table) {
+    return new Element(
+        "tr", Map.of(), List.of(new Element("td", Map.of(), List.of(table), "")), "");
   }
 
   private static Element wide(String text, int colspan) {

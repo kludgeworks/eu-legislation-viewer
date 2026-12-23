@@ -25,7 +25,7 @@ public class ComparisonRuleBook {
 
   /**
    * Returns the domain service of type {@code service}, for the static code of the module that does
-   * not get it by injection yet. One context, made one time, holds the services.
+   * not get it by injection. One context, made one time, holds the services.
    */
   public static <S> S seam(Class<S> service) {
     return Seam.CONTEXT.getBean(service);

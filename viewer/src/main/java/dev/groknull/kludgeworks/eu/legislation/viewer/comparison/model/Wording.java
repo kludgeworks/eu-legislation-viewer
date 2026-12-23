@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.Token;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Read;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.text.BreakIterator;
@@ -10,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -35,21 +37,43 @@ import org.jspecify.annotations.Nullable;
  * them. {@link #of} joins the tokens. {@link Edits} compares the tokens of two blocks. {@link Runs}
  * writes the edits of a block with a walk.
  */
+@Service
 public final class Wording {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
 
-  private static final WordsOfAText WORDS = ComparisonRuleBook.seam(WordsOfAText.class);
+  private final WordsOfAText words;
 
-  private Wording() {}
+  /**
+   * Makes the reader of blocks.
+   *
+   * @param words the rules about what the comparison reads
+   */
+  Wording(WordsOfAText words) {
+    this.words = words;
+  }
+
+  /**
+   * Returns {@link #joined} of {@code block}, for code that does not get this bean by injection.
+   */
+  public static String of(Element block) {
+    return Seam.WORDING.joined(block);
+  }
+
+  /**
+   * Returns {@link #matched} of {@code block}, for code that does not get this bean by injection.
+   */
+  public static String key(Element block) {
+    return Seam.WORDING.matched(block);
+  }
 
   /**
    * Returns what {@code block} says: its tokens, joined. Each run of spacing, a non-breaking space
    * too, becomes one space. An image has a space before it and after it. For example, "The
    * following means … shall be applied:".
    */
-  public static String of(Element block) {
+  String joined(Element block) {
     var out = new StringBuilder();
-    walk(block, new Join(out));
+    walk(block, new Join(this, out));
     return SPACE.matcher(out).replaceAll(" ").strip();
   }
 
@@ -58,8 +82,8 @@ public final class Wording {
    * form-of-apostrophes-and-quotes and spaces-are-no-change read a block. Two blocks with the same
    * key do not differ. For example, "DOB: 30 March 1977" and "DOB:30 March 1977" match.
    */
-  public static String key(Element block) {
-    return WORDS.read(new Read.Block(of(block)));
+  String matched(Element block) {
+    return words.read(new Read.Block(joined(block)));
   }
 
   /**
@@ -104,7 +128,7 @@ public final class Wording {
   }
 
   /** Returns the tokens of {@code element}, in order. */
-  static List<String> tokens(Element element) {
+  List<String> tokens(Element element) {
     var tokens = new ArrayList<String>();
     collect(element, tokens, new ArrayList<>());
     return tokens;
@@ -115,16 +139,16 @@ public final class Wording {
    * in {@code pieces}. The element of a token is what shows of it if it is deleted: a {@code t}
    * with the word, or the element of the token, for example a formula.
    */
-  static void collect(Element element, List<String> tokens, List<Element> pieces) {
-    walk(element, new Collect(tokens, pieces));
+  void collect(Element element, List<String> tokens, List<Element> pieces) {
+    walk(element, new Collect(this, tokens, pieces));
   }
 
   /**
    * Returns what {@code tokens} say, as the comparison compares them: each token as the rules of
    * {@link WhatCountsAsADifference.ReadingRule} read a token.
    */
-  static List<String> said(List<String> tokens) {
-    return tokens.stream().map(token -> WORDS.read(new Read.Token(token))).toList();
+  List<String> said(List<String> tokens) {
+    return tokens.stream().map(token -> words.read(new Read.Token(token))).toList();
   }
 
   /**
@@ -132,7 +156,7 @@ public final class Wording {
    * result is what goes in the place of the element: one element, several elements or none. For
    * example, a {@code t} that is split at its edits gives several elements.
    */
-  static List<Element> walk(Element element, Sink sink) {
+  List<Element> walk(Element element, Sink sink) {
     var v = element.attributes().getOrDefault("v", "");
     switch (element.name()) {
       case "t" -> {
@@ -144,34 +168,34 @@ public final class Wording {
       case "eol" -> {
         return sink.token(element, " ", false);
       }
-      case "img" -> {
-        return sink.token(element, WhatCountsAsADifference.imageIsOnePiece(element), true);
-      }
       case "figure" -> {
         return sink.figure(element);
       }
-      case "math" -> {
-        return sink.token(element, WhatCountsAsADifference.formulaIsOnePiece(element), true);
-      }
       default -> {
-        if (WhatCountsAsADifference.keptDeletionIsNotWords(element)) {
-          return List.of(element);
-        }
-        if (!element.text().isEmpty()) {
-          // The MathML elements, for example mi and mo, hold text of their own. They are counted,
-          // without edits.
-          return sink.token(element, element.text(), false);
-        }
-        if (element.name().equals("quote")) {
-          return quote(element, sink);
-        }
-        var children = new ArrayList<Element>();
-        for (var child : element.children()) {
-          children.addAll(walk(child, sink));
-        }
-        return List.of(Differ.copy(element, children));
+        return switch (words.token(element)) {
+          case Token.Piece(var text) -> sink.token(element, text, true);
+          case Token.NotWords _ -> List.of(element);
+          case null -> inside(element, sink);
+        };
       }
     }
+  }
+
+  /** Returns {@code element}, which gives no token of its own rule, as {@code sink} rebuilds it. */
+  private List<Element> inside(Element element, Sink sink) {
+    if (!element.text().isEmpty()) {
+      // The MathML elements, for example mi and mo, hold text of their own. They are counted,
+      // without edits.
+      return sink.token(element, element.text(), false);
+    }
+    if (element.name().equals("quote")) {
+      return quote(element, sink);
+    }
+    var children = new ArrayList<Element>();
+    for (var child : element.children()) {
+      children.addAll(walk(child, sink));
+    }
+    return List.of(Differ.copy(element, children));
   }
 
   /**
@@ -180,7 +204,7 @@ public final class Wording {
    * quote, in its edit element, and the attribute is emptied. Thus it shows where it stands, edited
    * as any other text is.
    */
-  private static List<Element> quote(Element element, Sink sink) {
+  private List<Element> quote(Element element, Sink sink) {
     var attributes = new HashMap<>(element.attributes());
     var opening = sink.quotationMark(attributes.getOrDefault("startQuote", ""));
     var children = new ArrayList<Element>();
@@ -234,11 +258,13 @@ public final class Wording {
   /**
    * A walk that only lists the tokens. It changes nothing.
    *
+   * @param wording the reader of blocks
    * @param tokens the tokens, in order
    * @param pieces the element of each token, in order. It is what shows of the token if the token
    *     is deleted: a {@code t} with the word, or the element of the token, for example a formula.
    */
-  private record Collect(List<String> tokens, List<Element> pieces) implements Sink {
+  private record Collect(Wording wording, List<String> tokens, List<Element> pieces)
+      implements Sink {
     @Override
     public List<Element> words(Element t, List<String> words) {
       for (var word : words) {
@@ -257,7 +283,7 @@ public final class Wording {
 
     @Override
     public List<Element> figure(Element element) {
-      tokens.add(of(element));
+      tokens.add(wording.joined(element));
       pieces.add(element);
       return List.of(element);
     }
@@ -272,8 +298,8 @@ public final class Wording {
     }
   }
 
-  /** A walk that joins the tokens into {@code out}. It changes nothing. */
-  private record Join(StringBuilder out) implements Sink {
+  /** A walk of {@code wording} that joins the tokens into {@code out}. It changes nothing. */
+  private record Join(Wording wording, StringBuilder out) implements Sink {
     @Override
     public List<Element> words(Element t, List<String> words) {
       words.forEach(out::append);
@@ -293,13 +319,13 @@ public final class Wording {
     @Override
     public List<Element> figure(Element element) {
       if (WhatCountsAsADifference.figureHasFile(element)) {
-        out.append(' ').append(WhatCountsAsADifference.imageIsOnePiece(element)).append(' ');
+        out.append(' ').append(wording.words.image(element)).append(' ');
       }
       for (var child : element.children()) {
         if (!out.isEmpty()) {
           out.append(' ');
         }
-        walk(child, this);
+        wording.walk(child, this);
       }
       return List.of(element);
     }
@@ -309,5 +335,9 @@ public final class Wording {
       out.append(mark);
       return QuotationMark.NONE;
     }
+  }
+
+  private static final class Seam {
+    static final Wording WORDING = ComparisonRuleBook.seam(Wording.class);
   }
 }

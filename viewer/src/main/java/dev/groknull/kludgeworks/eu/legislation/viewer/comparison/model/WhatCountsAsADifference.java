@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
@@ -28,12 +29,13 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
 /**
- * The feature "What counts as a difference, and how its edits show": one function for each of its
- * rules about what the comparison reads. The rules that read a block or a token are the rule point
- * {@link ReadingRule}, which {@link WordsOfAText} asks. A rule reads facts and gives one new fact.
- * It does not call another rule. {@link Wording} applies the other rules about what the comparison
- * reads. {@link Differ}, {@link Comparer}, {@link Pieces}, {@link Edits} and {@link Ordering} apply
- * the rules about what a difference is and how it shows.
+ * The feature "What counts as a difference, and how its edits show": its rules about what the
+ * comparison reads. The rules that read a block or a token are the rule point {@link ReadingRule}.
+ * {@link WordsOfAText} asks them, the rules of {@link TokenOfAnElement} and the rule classes here
+ * that are alone at their question. A rule reads facts and gives one new fact. It does not call
+ * another rule. {@link Wording} applies the rules about what the comparison reads. {@link Differ},
+ * {@link Comparer}, {@link Pieces}, {@link Edits} and {@link Ordering} apply the rules about what a
+ * difference is and how it shows.
  */
 final class WhatCountsAsADifference {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
@@ -45,13 +47,6 @@ final class WhatCountsAsADifference {
    * in "Annex…", is not a blank.
    */
   private static final Pattern BLANK = Pattern.compile("(?<![\\p{L}\\p{N}])…(?![\\p{L}\\p{N}])");
-
-  private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
-
-  private static final Pattern FULL_STOP_AT_THE_END = Pattern.compile("\\.$");
-
-  /** The elements of a kept deletion. */
-  private static final Set<String> KEPT_DELETIONS = Set.of("deleted");
 
   private WhatCountsAsADifference() {}
 
@@ -332,16 +327,19 @@ final class WhatCountsAsADifference {
 
   /**
    * A full stop after a number is no change: "11.3" and "11.3." are the same number. The
-   * Publications Office sets the full stop, and no act changes it.
-   *
-   * @param num what the num of an occurrence says
-   * @return the num as the comparison reads it
+   * Publications Office sets the full stop, and no act changes it. The facts are what the num of an
+   * occurrence says. The answer is the num as the comparison reads it.
    */
   @Kludgement(
       group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
       name = "full-stop-after-a-number-is-no-change")
-  static String fullStopAfterANumberIsNoChange(String num) {
-    return FULL_STOP_AT_THE_END.matcher(num).replaceFirst("");
+  static final class FullStopAfterANumberIsNoChange implements Rule<String, String> {
+    private static final Pattern FULL_STOP_AT_THE_END = Pattern.compile("\\.$");
+
+    @Override
+    public String answer(String num) {
+      return FULL_STOP_AT_THE_END.matcher(num).replaceFirst("");
+    }
   }
 
   /**
@@ -390,78 +388,52 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * A kept deletion is not words of the law: the words that an act deleted, which a consolidated
-   * text keeps with the mark of a deletion.
-   *
-   * @param element an element of a text
-   * @return whether the element is a kept deletion, which the comparison does not read
+   * Returns whether {@code element} is a kept deletion, for code that does not get {@link
+   * WordsOfAText} by injection.
    */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "kept-deletion-is-not-words")
   static boolean keptDeletionIsNotWords(Element element) {
-    return KEPT_DELETIONS.contains(element.name());
+    return ComparisonRuleBook.seam(WordsOfAText.class).keptDeletion(element);
   }
 
   /**
    * A word has a letter or a digit. Spaces and punctuation alone are not words. A difference counts
-   * only its words.
-   *
-   * @param token a token of a block
-   * @return whether the token is a word
+   * only its words. The facts are a token of a block. The answer is whether the token is a word.
    */
   @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "what-a-word-is")
-  static boolean whatAWordIs(String token) {
-    return LETTER_OR_DIGIT.matcher(token).find();
+  static final class WhatAWordIs implements Rule<String, Boolean> {
+    private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
+
+    @Override
+    public Boolean answer(String token) {
+      return LETTER_OR_DIGIT.matcher(token).find();
+    }
   }
 
   /**
    * The words of a figure: an image counts as one word, and each word of its caption and its
-   * description counts as a word.
-   *
-   * @param hasImage whether the figure has an image
-   * @param wordsOfItsCaptionAndDescription how many words its caption and its description have
-   * @return how many words the figure has
+   * description counts as a word. The answer is how many words the figure has.
    */
   @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "words-of-a-figure")
-  static int wordsOfAFigure(boolean hasImage, int wordsOfItsCaptionAndDescription) {
-    return (hasImage ? 1 : 0) + wordsOfItsCaptionAndDescription;
+  static final class WordsOfAFigure implements Rule<WordsOfAFigure.Facts, Integer> {
+
+    /**
+     * What the rule reads of a figure.
+     *
+     * @param hasImage whether the figure has an image
+     * @param wordsOfItsCaptionAndDescription how many words its caption and its description have
+     */
+    record Facts(boolean hasImage, int wordsOfItsCaptionAndDescription) {}
+
+    @Override
+    public Integer answer(Facts figure) {
+      return (figure.hasImage() ? 1 : 0) + figure.wordsOfItsCaptionAndDescription();
+    }
   }
 
   /** Returns whether {@code figure} references an image file via a non-empty {@code src}. */
   static boolean figureHasFile(Element figure) {
     var src = figure.attribute("src");
     return src != null && !src.isEmpty();
-  }
-
-  /**
-   * A formula is one piece. The comparison reads it whole, as one token, not symbol by symbol: the
-   * elements of its MathML alone do not read. Thus a changed formula shows whole as deleted, then
-   * whole as inserted.
-   *
-   * @param math the formula
-   * @return the one token that the formula is: the text of its MathML elements, joined
-   */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "formula-is-one-piece")
-  static String formulaIsOnePiece(Element math) {
-    var out = new StringBuilder();
-    text(math, out);
-    return SPACE.matcher(out).replaceAll(" ").strip();
-  }
-
-  private static void text(Element element, StringBuilder out) {
-    out.append(element.text());
-    element.children().forEach(child -> text(child, out));
-  }
-
-  /**
-   * An image is one piece. The comparison reads it as one token, its file, not by anything in it.
-   * Thus a changed inline image shows whole as deleted, then whole as inserted.
-   *
-   * @param image the image
-   * @return the one token that the image is: {@code [image <src>]}
-   */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "image-is-one-piece")
-  static String imageIsOnePiece(Element image) {
-    return "[image " + image.attribute("src") + "]";
   }
 
   /** How two elements compare under the image difference rule. */

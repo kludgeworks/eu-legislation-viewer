@@ -47,6 +47,8 @@ import org.jspecify.annotations.Nullable;
 final class Pairing {
   private static final PairsOfTwoTexts PAIRS = ComparisonRuleBook.seam(PairsOfTwoTexts.class);
 
+  private static final WordsOfAText WORDS = ComparisonRuleBook.seam(WordsOfAText.class);
+
   private final Map<String, Occurrence> earlierOf;
   private final Map<String, Occurrence> laterOf;
   private final Set<String> withKeptDeletions;
@@ -299,7 +301,7 @@ final class Pairing {
     return occurrence.blocks().stream()
         .filter(block -> block.name().equals("num"))
         .findFirst()
-        .map(block -> WhatCountsAsADifference.fullStopAfterANumberIsNoChange(Wording.key(block)))
+        .map(block -> WORDS.num(Wording.key(block)))
         .orElse("");
   }
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.FigureComparison;
@@ -27,6 +28,7 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
    * same.
    */
   static @Nullable OccurrenceEdits of(Occurrence from, Occurrence to) {
+    var edits = Seam.EDITS;
     // What the two occurrences say is worked out from their own blocks and footnotes alone. Most
     // occurrences of
     // two versions have the same ones, which say the same without working it out.
@@ -50,11 +52,11 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
       for (var _ : deletes.getOrDefault(a, List.of())) {
         var was = before.get(b++);
         if ("table".equals(was.name())) {
-          var diffed = Tables.deleted(earlierTable++, laterTable, was);
+          var diffed = Seam.TABLES.deleted(earlierTable++, laterTable, was);
           blocks.delete(a, diffed.edited());
           tables.add(diffed.table());
         } else {
-          blocks.delete(a, Edits.show(was, null));
+          blocks.delete(a, edits.shown(was, null));
         }
       }
       if (a == after.size()) {
@@ -65,38 +67,38 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
       var ins = inserts.get(a);
       if (ins != null) {
         if ("table".equals(is.name())) {
-          var diffed = Tables.inserted(laterTable++, is);
+          var diffed = Seam.TABLES.inserted(laterTable++, is);
           blocks.replace(a, diffed.edited());
           tables.add(diffed.table());
         } else {
-          blocks.replace(a, Edits.show(null, is));
+          blocks.replace(a, edits.shown(null, is));
         }
       } else if (ch != null) {
         var was = before.get(b++);
         if ("table".equals(was.name()) && "table".equals(is.name())) {
-          var diffed = Tables.diff(laterTable++, earlierTable++, was, is);
+          var diffed = Seam.TABLES.diff(laterTable++, earlierTable++, was, is);
           blocks.replace(a, diffed.edited());
           tables.add(diffed.table());
         } else if ("table".equals(was.name()) || "table".equals(is.name())) {
           if ("table".equals(was.name())) {
-            var d = Tables.deleted(earlierTable++, laterTable, was);
+            var d = Seam.TABLES.deleted(earlierTable++, laterTable, was);
             blocks.delete(a, d.edited());
           } else {
-            blocks.delete(a, Edits.show(was, null));
+            blocks.delete(a, edits.shown(was, null));
           }
           if ("table".equals(is.name())) {
-            var d = Tables.inserted(laterTable++, is);
+            var d = Seam.TABLES.inserted(laterTable++, is);
             blocks.replace(a, d.edited());
             tables.add(d.table());
           } else {
-            blocks.replace(a, Edits.show(null, is));
+            blocks.replace(a, edits.shown(null, is));
           }
         } else if (WhatCountsAsADifference.imageShowsBeforeAndAfter(was, is)
             == FigureComparison.BEFORE_AND_AFTER) {
-          blocks.delete(a, Edits.show(was, null));
-          blocks.replace(a, Edits.show(null, is));
+          blocks.delete(a, edits.shown(was, null));
+          blocks.replace(a, edits.shown(null, is));
         } else {
-          blocks.replace(a, Edits.show(was, is));
+          blocks.replace(a, edits.shown(was, is));
         }
       } else {
         var was = before.get(b++);
@@ -111,7 +113,8 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
     @Nullable Element footnotes = null;
     if (WhatCountsAsADifference.footnotesBelongToTheirOccurrence(
         keys(from.footnotes()), keys(to.footnotes()))) {
-      var edited = Edits.show(Differ.footnotes(from.footnotes()), Differ.footnotes(to.footnotes()));
+      var edited =
+          edits.shown(Differ.footnotes(from.footnotes()), Differ.footnotes(to.footnotes()));
       footnotes = edited.element();
       blocks.count(edited);
     }
@@ -127,18 +130,24 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
   private static List<String> numbered(Occurrence occurrence) {
     var wording = new ArrayList<String>();
     for (var block : occurrence.blocks()) {
-      var said = Wording.key(block);
-      wording.add(
-          block.name().equals("num")
-              ? WhatCountsAsADifference.fullStopAfterANumberIsNoChange(said)
-              : said);
+      var said = Seam.WORDING.matched(block);
+      wording.add(block.name().equals("num") ? Seam.WORDS.num(said) : said);
     }
-    occurrence.footnotes().forEach(footnote -> wording.add("footnote:" + Wording.key(footnote)));
+    occurrence
+        .footnotes()
+        .forEach(footnote -> wording.add("footnote:" + Seam.WORDING.matched(footnote)));
     return wording;
   }
 
   /** Returns what each of {@code footnotes} says, as a comparison matches it. */
   private static List<String> keys(List<Element> footnotes) {
-    return footnotes.stream().map(Wording::key).toList();
+    return footnotes.stream().map(Seam.WORDING::matched).toList();
+  }
+
+  private static final class Seam {
+    static final Edits EDITS = ComparisonRuleBook.seam(Edits.class);
+    static final Tables TABLES = ComparisonRuleBook.seam(Tables.class);
+    static final Wording WORDING = ComparisonRuleBook.seam(Wording.class);
+    static final WordsOfAText WORDS = ComparisonRuleBook.seam(WordsOfAText.class);
   }
 }
