@@ -32,18 +32,23 @@ record Ordering(List<Difference> placed, List<Context> closing) {
   /**
    * Returns {@code outermost}, the outermost occurrences of the two texts, compared, as the
    * differences of the later text. The rule each-occurrence-one-time tells how each occurrence is
-   * placed.
+   * placed, and {@code rules} which occurrences show whole.
    */
-  static Ordering of(List<ComparedOccurrence> outermost) {
-    var walk = new Walk();
+  static Ordering of(EditsOfAnOccurrence rules, List<ComparedOccurrence> outermost) {
+    var walk = new Walk(rules);
     walk.occurrences(outermost, null);
     return new Ordering(walk.placed, walk.context);
   }
 
   /** One walk through the compared occurrences, with what it placed so far. */
   private static final class Walk {
+    private final EditsOfAnOccurrence rules;
     private final List<Difference> placed = new ArrayList<>();
     private List<Context> context = new ArrayList<>();
+
+    Walk(EditsOfAnOccurrence rules) {
+      this.rules = rules;
+    }
 
     /**
      * Places {@code nodes}, the occurrences in the occurrence {@code in} of the later text, in
@@ -78,7 +83,7 @@ record Ordering(List<Difference> placed, List<Context> closing) {
      */
     private void place(
         ComparedOccurrence node, DifferenceBuilder difference, @Nullable Occurrence in) {
-      var whole = WhatCountsAsADifference.sameActsOneDifference(node);
+      var whole = rules.sameActsOneDifference(node);
       if (whole) {
         var inserted = node.inserted();
         var deleted = node.deleted();

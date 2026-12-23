@@ -33,6 +33,7 @@ final class Tables {
   private final Edits edits;
   private final Wording wording;
   private final WordsOfAText words;
+  private final Pieces pieces;
 
   /**
    * Makes the editor of tables.
@@ -40,11 +41,13 @@ final class Tables {
    * @param edits the editor of what is in a table
    * @param wording the reader of blocks
    * @param words the rules about what the comparison reads
+   * @param pieces the matcher of rows and cells
    */
-  Tables(Edits edits, Wording wording, WordsOfAText words) {
+  Tables(Edits edits, Wording wording, WordsOfAText words, Pieces pieces) {
     this.edits = edits;
     this.wording = wording;
     this.words = words;
+    this.pieces = pieces;
   }
 
   /** Compares {@code was} and {@code is}, stamping cell coordinates for both texts. */
@@ -189,7 +192,7 @@ final class Tables {
     Edited diffContainer(Element from, Element to) {
       var before = from.children();
       var after = to.children();
-      var differing = Pieces.differing(before, after, keys(before), keys(after));
+      var differing = pieces.differing(before, after, keys(before), keys(after));
       var byAt = groupByAt(differing);
       var shown = new Pieces.Shown();
       int b = 0;
@@ -353,7 +356,7 @@ final class Tables {
       if (countCells(before, 0, before.size()) == countCells(after, 0, after.size())) {
         return changedCellsInPlace(wasRow, isRow, rEarlier, rLater);
       }
-      var differing = Pieces.differing(before, after, keys(before), keys(after));
+      var differing = pieces.differing(before, after, keys(before), keys(after));
       var byAt = groupByAt(differing);
       var shown = new Pieces.Shown();
       var rowCells = new ArrayList<TableCell>();

@@ -208,6 +208,7 @@ class TablesTest {
             List.of(new Difference.Tag("32026R0742", Modification.REPLACED, null)), List.of());
   }
 
+  /** Constructed: no consolidation in the corpus changes a word of a table in a cell. */
   @Test
   void comparesATableInACellOfATableRowByRow() {
     var before = table(row("A", "1"), holding(table(row("x", "1"))));

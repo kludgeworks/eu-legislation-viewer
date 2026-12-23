@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.FigureComparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
@@ -48,6 +47,8 @@ final class Edits {
   private final Wording wording;
   private final WordsOfAText words;
   private final ObjectProvider<Tables> tables;
+  private final EditsOfAnOccurrence rules;
+  private final Pieces pieces;
 
   /**
    * Makes the editor of texts.
@@ -56,26 +57,20 @@ final class Edits {
    * @param words the rules about what the comparison reads
    * @param tables the editor of tables. A table can be in a cell of a table, so the editor of
    *     tables and this editor use each other: this one gets it when it compares a table.
+   * @param rules the rules about what a difference is and how its edits show
+   * @param pieces the matcher of pieces
    */
-  Edits(Wording wording, WordsOfAText words, ObjectProvider<Tables> tables) {
+  Edits(
+      Wording wording,
+      WordsOfAText words,
+      ObjectProvider<Tables> tables,
+      EditsOfAnOccurrence rules,
+      Pieces pieces) {
     this.wording = wording;
     this.words = words;
     this.tables = tables;
-  }
-
-  /** Returns {@link #shown}, for code that does not get this bean by injection. */
-  static Edited show(@Nullable Element was, @Nullable Element is) {
-    return Seam.EDITS.shown(was, is);
-  }
-
-  /** Returns {@link #compared}, for code that does not get this bean by injection. */
-  static Edited between(Element from, Element to) {
-    return Seam.EDITS.compared(from, to);
-  }
-
-  /** Returns {@link #whole}, for code that does not get this bean by injection. */
-  static Edited all(Element element, String edit) {
-    return Seam.EDITS.whole(element, edit);
+    this.rules = rules;
+    this.pieces = pieces;
   }
 
   /**
@@ -85,7 +80,7 @@ final class Edits {
    * @param is the text as the later text has it. Null if only the earlier text has it.
    */
   Edited shown(@Nullable Element was, @Nullable Element is) {
-    return switch (WhatCountsAsADifference.whatTheEditsShow(was != null, is != null)) {
+    return switch (rules.shown(was != null, is != null)) {
       case ALL_INSERTED -> whole(Objects.requireNonNull(is), INSERTED);
       case ALL_DELETED -> whole(Objects.requireNonNull(was), DELETED);
       case EDITS_BETWEEN -> compared(Objects.requireNonNull(was), Objects.requireNonNull(is));
@@ -97,12 +92,11 @@ final class Edits {
    * not have are shown inserted. The words of {@code from} that {@code to} does not have are added
    * as deleted. Each deleted run goes before the token of {@code to} that it stood before.
    *
-   * <p>A table is compared by its pieces: the rule table-row-by-row.
+   * <p>A table, a figure with the same image and a block with a figure are compared by their pieces
+   * ({@link EditsOfAnOccurrence#byPieces}).
    */
   Edited compared(Element from, Element to) {
-    if (HowTwoTextsPair.tableRowByRow(from, to)
-        || WhatCountsAsADifference.imageShowsBeforeAndAfter(from, to) == FigureComparison.BY_PIECES
-        || WhatCountsAsADifference.blockWithAFigureComparesByItsPieces(from, to)) {
+    if (rules.byPieces(from, to)) {
       return pieces(from, to);
     }
     return words(from, to);
@@ -126,14 +120,13 @@ final class Edits {
     }
     var before = from.children();
     var after = to.children();
-    var differing = Pieces.differing(before, after, keys(before), keys(after));
+    var differing = pieces.differing(before, after, keys(before), keys(after));
     var shown = new Pieces.Shown();
     for (var each : differing) {
       switch (each) {
         case Pieces.Changed(int at, Element was, Element is) -> {
           if (was.name().equals(is.name())
-              && WhatCountsAsADifference.imageShowsBeforeAndAfter(was, is)
-                  != FigureComparison.BEFORE_AND_AFTER) {
+              && rules.figure(was, is) != FigureComparison.BEFORE_AND_AFTER) {
             shown.replace(at, shown(was, is));
           } else {
             shown.delete(at, shown(was, null));
@@ -173,7 +166,7 @@ final class Edits {
     var deletedAt = new HashMap<Integer, List<Element>>();
     var inserted = 0;
     var deleted = 0;
-    var deltas = WhatCountsAsADifference.replacedPhrase(beforeSaid, afterSaid);
+    var deltas = rules.replacedPhrase(beforeSaid, afterSaid);
     for (var delta : deltas) {
       var source = delta.getSource();
       var target = delta.getTarget();
@@ -308,9 +301,5 @@ final class Edits {
       }
     }
     return count;
-  }
-
-  private static final class Seam {
-    static final Edits EDITS = ComparisonRuleBook.seam(Edits.class);
   }
 }

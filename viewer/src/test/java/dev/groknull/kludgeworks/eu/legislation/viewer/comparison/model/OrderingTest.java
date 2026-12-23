@@ -6,6 +6,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -72,7 +73,11 @@ class OrderingTest {
   private static Ordering ordered(Element earlier, Element later) {
     var before = Occurrences.of(earlier);
     var after = Occurrences.of(later);
+    var rules = RuleBooks.comparison(EditsOfAnOccurrence.class);
+    var edits = RuleBooks.comparison(Edits.class);
     return Ordering.of(
-        new Comparer(before, after, Pairing.of(before, after)).occurrences(null, null));
+        rules,
+        new Comparer(rules, edits, before, after, Pairing.of(before, after))
+            .occurrences(null, null));
   }
 }

@@ -40,7 +40,7 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
     var tables = new ArrayList<Table>();
     var before = from.blocks();
     var after = to.blocks();
-    var differing = Pieces.differing(before, after, from.keys(), to.keys());
+    var differing = Seam.PIECES.differing(before, after, from.keys(), to.keys());
     var grouped = Tables.groupByAt(differing);
     var changes = grouped.changes();
     var inserts = grouped.inserts();
@@ -93,8 +93,7 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
           } else {
             blocks.replace(a, edits.shown(null, is));
           }
-        } else if (WhatCountsAsADifference.imageShowsBeforeAndAfter(was, is)
-            == FigureComparison.BEFORE_AND_AFTER) {
+        } else if (Seam.RULES.figure(was, is) == FigureComparison.BEFORE_AND_AFTER) {
           blocks.delete(a, edits.shown(was, null));
           blocks.replace(a, edits.shown(null, is));
         } else {
@@ -111,8 +110,7 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
       }
     }
     @Nullable Element footnotes = null;
-    if (WhatCountsAsADifference.footnotesBelongToTheirOccurrence(
-        keys(from.footnotes()), keys(to.footnotes()))) {
+    if (Seam.RULES.footnotesDiffer(keys(from.footnotes()), keys(to.footnotes()))) {
       var edited =
           edits.shown(Differ.footnotes(from.footnotes()), Differ.footnotes(to.footnotes()));
       footnotes = edited.element();
@@ -149,5 +147,7 @@ record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Ta
     static final Tables TABLES = ComparisonRuleBook.seam(Tables.class);
     static final Wording WORDING = ComparisonRuleBook.seam(Wording.class);
     static final WordsOfAText WORDS = ComparisonRuleBook.seam(WordsOfAText.class);
+    static final Pieces PIECES = ComparisonRuleBook.seam(Pieces.class);
+    static final EditsOfAnOccurrence RULES = ComparisonRuleBook.seam(EditsOfAnOccurrence.class);
   }
 }

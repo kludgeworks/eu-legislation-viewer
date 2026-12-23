@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.TwoElements;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,8 +25,8 @@ import org.springframework.core.annotation.Order;
  * occurrences. The rules that pair siblings are the rule point {@link SiblingRule}, which {@link
  * PairsOfTwoTexts} asks. A rule reads facts and gives one new fact: the pairs that it makes, or the
  * occurrences that pair with a kept deletion. It does not call another rule: {@link Pairing}
- * applies the rules about occurrences in order, and {@link Edits} the rule about tables. {@link
- * Pieces} applies the rule about blocks.
+ * applies the rules about occurrences in order, and {@link EditsOfAnOccurrence} the rule about
+ * tables. {@link Pieces} applies the rule about blocks.
  */
 final class HowTwoTextsPair {
   private static final Set<String> TITLES = Set.of("num", "heading", "subheading");
@@ -439,13 +440,16 @@ final class HowTwoTextsPair {
    * is in it, piece by piece. Thus the words deleted from a cell stay in that cell, and a row
    * inserted or deleted whole shows as a row.
    *
-   * @param from an element of the earlier text
-   * @param to the element of the later text that it pairs with
-   * @return whether the comparison reads the two piece by piece
+   * <p>The facts are an element of the earlier text and the element of the later text that it pairs
+   * with. The answer is whether the comparison reads the two piece by piece.
    */
   @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "table-row-by-row")
-  static boolean tableRowByRow(Element from, Element to) {
-    return from.name().equals(to.name()) && PIECES.contains(to.name());
+  static final class TableRowByRow implements Rule<TwoElements, Boolean> {
+    @Override
+    public Boolean answer(TwoElements elements) {
+      return elements.was().name().equals(elements.is().name())
+          && PIECES.contains(elements.is().name());
+    }
   }
 
   /** Returns what {@code earlier} and {@code later} say in their own blocks without the num. */

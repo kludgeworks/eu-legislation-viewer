@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.jmolecules.ddd.annotation.Service;
 
 /**
  * The pieces of one element against the pieces of the same element in the other text. The pieces
@@ -26,8 +27,18 @@ import java.util.Map;
  *       deleted-text-is-where-it-was puts it.
  * </ul>
  */
+@Service
 final class Pieces {
-  private Pieces() {}
+  private final EditsOfAnOccurrence rules;
+
+  /**
+   * Makes the matcher of pieces.
+   *
+   * @param rules the rules about what a difference is
+   */
+  Pieces(EditsOfAnOccurrence rules) {
+    this.rules = rules;
+  }
 
   /** A piece that differs. */
   sealed interface Differing {
@@ -53,7 +64,7 @@ final class Pieces {
    * fromKeys} and {@code toKeys}, one key for each piece. Within one stretch of pieces that differ,
    * the later pieces come first, in order, then the deleted pieces, in order.
    */
-  static List<Differing> differing(
+  List<Differing> differing(
       List<Element> from, List<Element> to, List<String> fromKeys, List<String> toKeys) {
     var found = new ArrayList<Differing>();
     for (var delta : DiffUtils.diff(fromKeys, toKeys).getDeltas()) {
@@ -80,7 +91,7 @@ final class Pieces {
       }
       for (var i = 0; i < earlier.size(); i++) {
         if (!paired[i]) {
-          var stands = WhatCountsAsADifference.deletedTextStandsWhereItWas(laterOf, i);
+          var stands = rules.deletedTextStands(laterOf, i);
           found.add(new Deleted(target.getPosition() + stands, earlier.get(i)));
         }
       }

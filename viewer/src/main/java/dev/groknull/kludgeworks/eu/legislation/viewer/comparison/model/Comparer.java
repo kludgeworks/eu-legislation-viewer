@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
@@ -21,11 +22,24 @@ import org.jspecify.annotations.Nullable;
 /**
  * Compares the occurrences of two texts.
  *
+ * @param rules the rules about what a difference is
+ * @param edits the editor of texts
  * @param before the occurrences of the earlier text
  * @param after the occurrences of the later text
  * @param pairs which occurrence of the later text is which occurrence of the earlier text
  */
-record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
+record Comparer(
+    EditsOfAnOccurrence rules, Edits edits, Occurrences before, Occurrences after, Pairing pairs) {
+
+  /** Makes a comparer with the services of the rule book of the comparison. */
+  Comparer(Occurrences before, Occurrences after, Pairing pairs) {
+    this(
+        ComparisonRuleBook.seam(EditsOfAnOccurrence.class),
+        ComparisonRuleBook.seam(Edits.class),
+        before,
+        after,
+        pairs);
+  }
 
   /**
    * Returns the occurrences in the occurrence {@code is} of the later text, compared with the
@@ -52,11 +66,9 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     }
     for (var i = 0; i < earlier.size(); i++) {
       var occurrence = earlier.get(i);
-      var kind =
-          WhatCountsAsADifference.oneDifferenceForEachOccurrence(
-              true, pairs.is(occurrence) != null, false, null, null);
+      var kind = rules.kind(true, pairs.is(occurrence) != null, false, null, null);
       if (kind.equals(Optional.of(Kind.DELETED))) {
-        var place = WhatCountsAsADifference.deletedTextStandsWhereItWas(laterOf, i);
+        var place = rules.deletedTextStands(laterOf, i);
         deleted.get(place).add(deleted(occurrence, is, standing(later, place, is)));
       }
     }
@@ -79,9 +91,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
       return inserted(is, earlierHolder, laterHolder);
     }
     var editing = OccurrenceEdits.of(was, is);
-    var kind =
-        WhatCountsAsADifference.oneDifferenceForEachOccurrence(
-            true, true, editing != null, null, firstParagraph(was, is).orElse(null));
+    var kind = rules.kind(true, true, editing != null, null, firstParagraph(was, is).orElse(null));
     return editing != null && kind.equals(Optional.of(Kind.CHANGED))
         ? changed(was, is, editing)
         : ComparedOccurrence.of(is, false, null, null, occurrences(was, is));
@@ -155,9 +165,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
     var opening =
         firstParagraph(earlierHolder, laterHolder)
             .filter(facts -> facts.first().occurrence().equals(occurrence));
-    if (WhatCountsAsADifference.oneDifferenceForEachOccurrence(
-            false, true, false, insertion, opening.orElse(null))
-        .isEmpty()) {
+    if (rules.kind(false, true, false, insertion, opening.orElse(null)).isEmpty()) {
       return ComparedOccurrence.of(occurrence, false, null, null, occurrences(null, occurrence));
     }
     var difference =
@@ -225,7 +233,7 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
    * shown inserted or deleted, by its {@code kind}. The occurrence is {@code where} in the later
    * text, and has the {@code tags}.
    */
-  private static DifferenceBuilder whole(
+  private DifferenceBuilder whole(
       Occurrence occurrence,
       Occurrences occurrences,
       Kind kind,
@@ -258,8 +266,8 @@ record Comparer(Occurrences before, Occurrences after, Pairing pairs) {
   }
 
   /** Returns {@code element} with every word in it shown inserted, or shown deleted. */
-  private static Edited edits(Element element, boolean inserted) {
-    return inserted ? Edits.show(null, element) : Edits.show(element, null);
+  private Edited edits(Element element, boolean inserted) {
+    return inserted ? edits.shown(null, element) : edits.shown(element, null);
   }
 
   /**

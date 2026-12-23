@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.MARCH;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.block;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.descendants;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.formula;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.only;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -48,6 +50,7 @@ class WordingTest {
     assertThat(p.children().get(2).children()).extracting(Element::name).containsExactly("math");
   }
 
+  /** Constructed: no sample text has a MathML leaf outside a formula. */
   @Test
   void readsAMathMlLeafOutsideAFormulaAsOneTokenWithoutEdits() {
     var from = leaf("x");
@@ -60,15 +63,20 @@ class WordingTest {
 
   @Test
   void readsTheQuotationMarksOfAQuoteAsTokens() {
+    // Point 1.2.4.1(c) of the annex to 2015/1998, text of 22 March 2026: "the word ‘crew’".
+    var point =
+        descendants(MARCH).stream()
+            .filter(element -> "anx/pnt_1.2.4.1/pnt_c".equals(element.attribute("eId")))
+            .findFirst()
+            .orElseThrow();
     var quote =
-        new Element(
-            "quote",
-            Map.of("startQuote", "‘", "endQuote", "’"),
-            List.of(new Element("t", Map.of("v", "group"), List.of(), "")),
-            "");
+        descendants(point).stream()
+            .filter(element -> element.name().equals("quote"))
+            .findFirst()
+            .orElseThrow();
 
-    assertThat(WORDING.tokens(quote)).containsExactly("‘", "group", "’");
-    assertThat(WORDING.joined(quote)).isEqualTo("‘group’");
+    assertThat(WORDING.tokens(quote)).containsExactly("‘", "crew", "’");
+    assertThat(WORDING.joined(quote)).isEqualTo("‘crew’");
   }
 
   /** Returns a block whose last element is the MathML leaf {@code mi} that says {@code symbol}. */
