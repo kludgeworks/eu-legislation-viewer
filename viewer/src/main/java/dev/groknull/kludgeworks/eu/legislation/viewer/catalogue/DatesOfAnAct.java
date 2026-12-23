@@ -165,13 +165,9 @@ public class DatesOfAnAct {
     return provisionallyOn(of(itself, itself.id()), itself, day);
   }
 
-  /**
-   * Returns whether {@code act} was adopted on or before {@code day}. It is false if Cellar does
-   * not give the date of adoption.
-   */
+  /** Returns whether {@code act} was adopted on or before {@code day}. */
   public boolean adoptedBy(Act act, LocalDate day) {
-    var adopted = act.dateOfDocument();
-    return adopted != null && !day.isBefore(adopted);
+    return !day.isBefore(Objects.requireNonNull(act.dateOfDocument()));
   }
 
   /**
