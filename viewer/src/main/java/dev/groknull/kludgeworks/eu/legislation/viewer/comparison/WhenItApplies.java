@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
+
+import static java.util.Comparator.naturalOrder;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Corrects;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Neighbours.LastChangeOfANeighbour;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenAChangeApplies.AStaleDayOfCellar;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenAChangeApplies.CorrigendumCorrectsFromTheStart;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenAChangeApplies.TheClauseOfTheDate;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.jmolecules.ddd.annotation.Service;
+
+/**
+ * Asks the rules of from when a change applies, and of what last made a neighbour as it is. It
+ * finds the facts that the rules read and gives each answer to the facts of the next rule. The
+ * dates of an act come from the catalogue ({@link DatesOfAnAct}).
+ */
+@Service
+public class WhenItApplies {
+
+  private final DatesOfAnAct dates;
+  private final AStaleDayOfCellar staleDay;
+  private final TheClauseOfTheDate clauseOfTheDate;
+  private final CorrigendumCorrectsFromTheStart fromTheStart;
+  private final LastChangeOfANeighbour lastChangeOfANeighbour;
+
+  WhenItApplies(
+      DatesOfAnAct dates,
+      AStaleDayOfCellar staleDay,
+      TheClauseOfTheDate clauseOfTheDate,
+      CorrigendumCorrectsFromTheStart fromTheStart,
+      LastChangeOfANeighbour lastChangeOfANeighbour) {
+    this.dates = dates;
+    this.staleDay = staleDay;
+    this.clauseOfTheDate = clauseOfTheDate;
+    this.fromTheStart = fromTheStart;
+    this.lastChangeOfANeighbour = lastChangeOfANeighbour;
+  }
+
+  /**
+   * Returns when the change that {@code each} made to a difference applies, in the comparison of
+   * {@code from} with {@code to}. A corrigendum corrects from the start. For an amending act, the
+   * days that may choose its date are those of {@link #daysBetween} if a part of it applies in the
+   * step ({@code part}), else those of {@link AStaleDayOfCellar}. Returns empty where nothing can
+   * be said.
+   *
+   * @param amendments Cellar's amendments of the occurrence of the difference
+   */
+  public Optional<Applicability> of(
+      Act act,
+      Inclusions included,
+      Version from,
+      Version to,
+      ActIdentifier each,
+      List<Amendment> amendments,
+      boolean part) {
+    if (each.corrigendum()) {
+      return Optional.of(corrects(act, included, from, to, each));
+    }
+    return of(
+        act,
+        each,
+        part
+            ? daysBetween(act, each, from, to)
+            : staleDay.answer(new AStaleDayOfCellar.Facts(amendments, each, from)));
+  }
+
+  /**
+   * Returns when {@code amending} applies, as its dates in {@code act} tell ({@link
+   * DatesOfAnAct#applying}), with the clause that sets the date ({@link TheClauseOfTheDate}).
+   * {@code days} are the days that Cellar gives for the place. Returns empty where Cellar has no
+   * dates of the act and no one day for the place, or where nothing can be said.
+   */
+  public Optional<Applicability> of(Act act, ActIdentifier amending, Set<LocalDate> days) {
+    return dates
+        .applying(dates.of(act, amending), days)
+        .flatMap(
+            applying -> clauseOfTheDate.answer(new TheClauseOfTheDate.Facts(amending, applying)));
+  }
+
+  /** Returns the days of {@code amending}'s dates after {@code from}, up to {@code to}. */
+  public Set<LocalDate> daysBetween(Act act, ActIdentifier amending, Version from, Version to) {
+    return act.dates().datesOf(amending).stream()
+        .map(ActDate::date)
+        .filter(Objects::nonNull)
+        .filter(day -> day.isAfter(from.date()) && !day.isAfter(to.date()))
+        .collect(Collectors.toSet());
+  }
+
+  /**
+   * Returns how {@code corrigendum} corrects its act ({@link CorrigendumCorrectsFromTheStart}),
+   * with the first text after {@code from}, up to {@code to}, that has it.
+   */
+  public Corrects corrects(
+      Act act, Inclusions included, Version from, Version to, ActIdentifier corrigendum) {
+    var corrected = corrigendum.corrected().orElseThrow();
+    return fromTheStart.answer(
+        new CorrigendumCorrectsFromTheStart.Facts(
+            corrigendum,
+            corrected,
+            act.dates().datesOf(corrected),
+            firstIncluding(included, from, to, corrigendum).map(Version::date).orElse(null)));
+  }
+
+  /**
+   * Returns the first version after {@code from}, up to {@code to}, that includes {@code amending}.
+   */
+  public Optional<Version> firstIncluding(
+      Inclusions included, Version from, Version to, ActIdentifier amending) {
+    return included.timeline().versions().stream()
+        .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
+        .filter(v -> included.includes(v, amending))
+        .findFirst();
+  }
+
+  /**
+   * Returns what last made the provision whose tags are {@code tags} as it is, in the texts of
+   * {@code act} up to {@code to} ({@link LastChangeOfANeighbour}), with from when that change
+   * applies.
+   */
+  public LastChange lastChange(Act act, Inclusions included, Version to, List<Tag> tags) {
+    var firstIncluded = new HashMap<ActIdentifier, LocalDate>();
+    for (var tag : tags) {
+      var each = new ActIdentifier(tag.act());
+      included.timeline().versions().stream()
+          .filter(version -> !version.date().isAfter(to.date()))
+          .filter(version -> included.includes(version, each))
+          .map(Version::date)
+          .min(naturalOrder())
+          .ifPresent(day -> firstIncluded.put(each, day));
+    }
+    return lastChangeOfANeighbour
+        .answer(new LastChangeOfANeighbour.Facts(tags, firstIncluded))
+        .<LastChange>map(last -> {
+          var each = new ActIdentifier(last.act());
+          return new LastChange.ByAct(
+              each, last.modification(), of(act, each, Set.of()).orElse(null));
+        })
+        .orElseGet(() -> new LastChange.Original(of(act, act.id(), Set.of()).orElse(null)));
+  }
+}

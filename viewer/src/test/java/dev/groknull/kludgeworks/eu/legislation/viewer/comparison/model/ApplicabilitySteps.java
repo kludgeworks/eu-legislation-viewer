@@ -8,11 +8,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -26,19 +26,19 @@ import org.jspecify.annotations.Nullable;
 /**
  * The steps of the rules about from when a change applies, on 2015/1998 as Cellar's recorded
  * answers make it ({@link Comparing}). A step can give an amending act dates of its own, for a case
- * that the recorded acts do not have. The steps reach the domain only: {@link Applicability} and
+ * that the recorded acts do not have. The steps reach the domain only: {@link WhenItApplies} and
  * the catalogue's acts.
  */
 public class ApplicabilitySteps {
   private final Comparing comparing;
-  private final DatesOfAnAct dates;
+  private final WhenItApplies whenItApplies;
   private final List<Amendment> amendments = new ArrayList<>();
 
   private @Nullable Applicability applicability;
 
-  public ApplicabilitySteps(Comparing comparing, DatesOfAnAct dates) {
+  public ApplicabilitySteps(Comparing comparing, WhenItApplies whenItApplies) {
     this.comparing = comparing;
-    this.dates = dates;
+    this.whenItApplies = whenItApplies;
   }
 
   @Given("Cellar dates the change of {act} at the occurrence from {day}")
@@ -57,15 +57,15 @@ public class ApplicabilitySteps {
   @When("the reader asks from when the change of {act} applies")
   public void when(ActIdentifier amending) {
     applicability =
-        Applicability.of(
+        whenItApplies
+            .of(
                 act(),
                 Inclusions.listed(act().timeline()),
                 comparing.from(),
                 comparing.to(),
                 amending,
                 amendments,
-                false,
-                dates)
+                false)
             .orElse(null);
   }
 

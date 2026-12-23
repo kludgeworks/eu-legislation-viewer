@@ -6,7 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
@@ -25,9 +24,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -46,7 +45,7 @@ import org.springframework.stereotype.Service;
 /**
  * Gives what the fragments of a comparison and the API show. It gets what the rules need and that a
  * request does not have: the act, the preparation of its texts, the comparison and the texts. The
- * rules are the domain's: {@link Ends#of}, {@link Attribution} and {@link LastChange}.
+ * rules are the domain's: {@link Ends#of}, {@link Attribution} and {@link WhenItApplies}.
  */
 @Service
 public class ComparedTextService implements ComparedTexts {
@@ -60,7 +59,7 @@ public class ComparedTextService implements ComparedTexts {
   private final TheHistory history;
   private final TheLawOfAnAct law;
   private final TheVersions theVersions;
-  private final DatesOfAnAct dates;
+  private final WhenItApplies whenItApplies;
 
   public ComparedTextService(
       Acts acts,
@@ -73,7 +72,7 @@ public class ComparedTextService implements ComparedTexts {
       TheHistory history,
       TheLawOfAnAct law,
       TheVersions theVersions,
-      DatesOfAnAct dates) {
+      WhenItApplies whenItApplies) {
     this.acts = acts;
     this.texts = texts;
     this.comparisons = comparisons;
@@ -84,7 +83,7 @@ public class ComparedTextService implements ComparedTexts {
     this.history = history;
     this.law = law;
     this.theVersions = theVersions;
-    this.dates = dates;
+    this.whenItApplies = whenItApplies;
   }
 
   @Override
@@ -260,7 +259,8 @@ public class ComparedTextService implements ComparedTexts {
             new Unchanged(
                 eId,
                 neighbour.occurrence(),
-                LastChange.of(ends.act(), ends.included(), ends.to(), neighbour.tags(), dates)));
+                whenItApplies.lastChange(
+                    ends.act(), ends.included(), ends.to(), neighbour.tags())));
       }
     }
     return unchanged;

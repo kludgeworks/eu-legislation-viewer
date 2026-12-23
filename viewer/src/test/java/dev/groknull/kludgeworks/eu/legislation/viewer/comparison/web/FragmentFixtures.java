@@ -24,6 +24,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -133,6 +134,12 @@ final class FragmentFixtures {
     @Bean
     DatesOfAnAct datesOfAnAct() {
       return RuleBooks.catalogue(DatesOfAnAct.class);
+    }
+
+    /** From when a change applies, from the rule books of the comparison. */
+    @Bean
+    WhenItApplies whenItApplies() {
+      return RuleBooks.comparison(WhenItApplies.class);
     }
 
     /** The text and the law of an act, from the rule book of the catalogue. */

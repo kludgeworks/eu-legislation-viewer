@@ -21,6 +21,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Cell
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -53,6 +54,7 @@ public class MadeBySteps {
   private final TheVersions versions;
   private final DatesOfAnAct dates;
   private final WhoMadeIt who;
+  private final WhenItApplies whenItApplies;
 
   private @Nullable Difference difference;
   private @Nullable Set<LocalDate> built;
@@ -70,7 +72,8 @@ public class MadeBySteps {
       TheHistory history,
       TheVersions versions,
       DatesOfAnAct dates,
-      WhoMadeIt who) {
+      WhoMadeIt who,
+      WhenItApplies whenItApplies) {
     this.comparing = comparing;
     this.oneActSteps = oneActSteps;
     this.citations = citations;
@@ -78,6 +81,7 @@ public class MadeBySteps {
     this.versions = versions;
     this.dates = dates;
     this.who = who;
+    this.whenItApplies = whenItApplies;
   }
 
   @Then("one of {acts} made {int} difference, and the data does not identify the act")
@@ -353,15 +357,15 @@ public class MadeBySteps {
             .orElseThrow(() -> new AssertionError(citations.cited(act) + " is not named"));
     assertThat(step.forPart()).contains(act);
     var applicability =
-        Applicability.of(
+        whenItApplies
+            .of(
                 comparing.act(),
                 Inclusions.listed(comparing.act().timeline()),
                 comparing.from(),
                 comparing.to(),
                 act,
                 amendments,
-                true,
-                dates)
+                true)
             .orElseThrow();
     assertThat(applicability)
         .isInstanceOfSatisfying(

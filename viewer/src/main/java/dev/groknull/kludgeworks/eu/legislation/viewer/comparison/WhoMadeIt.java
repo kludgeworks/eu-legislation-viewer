@@ -60,6 +60,7 @@ import org.springframework.plugin.core.PluginRegistry;
 public class WhoMadeIt {
 
   private final TheVersions versions;
+  private final WhenItApplies whenItApplies;
   private final AmendmentsAroundAndInAnOccurrence aroundAndIn;
   private final ActChangesOnlyWhatTheLawHas whileTheLawHasIt;
   private final OnlyActsBetweenTheTexts onlyBetween;
@@ -80,6 +81,7 @@ public class WhoMadeIt {
 
   WhoMadeIt(
       TheVersions versions,
+      WhenItApplies whenItApplies,
       AmendmentsAroundAndInAnOccurrence aroundAndIn,
       ActChangesOnlyWhatTheLawHas whileTheLawHasIt,
       OnlyActsBetweenTheTexts onlyBetween,
@@ -97,6 +99,7 @@ public class WhoMadeIt {
       List<TagsOfACellAndARow> tagsOfACellAndARow,
       List<TagsNameTheActsOfACell> actsOfACell) {
     this.versions = versions;
+    this.whenItApplies = whenItApplies;
     this.aroundAndIn = aroundAndIn;
     this.whileTheLawHasIt = whileTheLawHasIt;
     this.onlyBetween = onlyBetween;
@@ -190,15 +193,15 @@ public class WhoMadeIt {
    * @param included the acts that each version includes
    */
   public List<ActIdentifier> oneOf(Inclusions included, Version from, Version to) {
+    var between = versions.between(included, from, to);
     var facts =
         new WhoMadeADifference.Facts(
             Map.of(),
             Map.of(),
             Map.of(),
-            List.copyOf(versions.between(included, from, to)),
-            included,
-            from,
-            to);
+            List.copyOf(between),
+            firstIncluding(between, included, from, to),
+            included);
     return named.getRequiredPluginFor(facts).answer(facts).candidates();
   }
 
@@ -393,7 +396,7 @@ public class WhoMadeIt {
       if (!between.contains(each) && !parts.containsKey(each)) {
         forAPart
             .answer(
-                new ActNamedForAPart.Facts(Applicability.daysBetween(act, each, from, to), texts))
+                new ActNamedForAPart.Facts(whenItApplies.daysBetween(act, each, from, to), texts))
             .ifPresent(version -> parts.put(each, version));
       }
     }
@@ -428,8 +431,28 @@ public class WhoMadeIt {
     }
     var facts =
         new WhoMadeADifference.Facts(
-            byTags, byCellar, firstText, List.copyOf(between), included, from, to);
+            byTags,
+            byCellar,
+            firstText,
+            List.copyOf(between),
+            firstIncluding(between, included, from, to),
+            included);
     return new Found(named.getRequiredPluginFor(facts).answer(facts), byTags, parts, between);
+  }
+
+  /**
+   * Returns, for each act of {@code between}, the first version after {@code from}, up to {@code
+   * to}, that includes it.
+   */
+  private Map<ActIdentifier, Version> firstIncluding(
+      Set<ActIdentifier> between, Inclusions included, Version from, Version to) {
+    var first = new HashMap<ActIdentifier, Version>();
+    for (var each : between) {
+      whenItApplies
+          .firstIncluding(included, from, to, each)
+          .ifPresent(version -> first.put(each, version));
+    }
+    return first;
   }
 
   /**
@@ -475,7 +498,7 @@ public class WhoMadeIt {
         difference.tables().isEmpty()
             ? List.<CellAttribution>of()
             : resolveCells(
-                new CellFacts(act, included, from, to, difference, amendments, tableSteps, dates));
+                new CellFacts(act, included, from, to, difference, amendments, tableSteps));
 
     if (difference.tables().isEmpty() || difference.proseEdited()) {
       var attribution =
@@ -488,14 +511,14 @@ public class WhoMadeIt {
               difference.tags().later(),
               amendments,
               removals);
-      var applies = appliesFor(dates, act, included, from, to, attribution, amendments);
+      var applies = appliesFor(act, included, from, to, attribution, amendments);
       return new Attributed(
           difference, new Attributed.Made(attribution, applies, null, null), cells);
     }
 
     var aggregated = withCorrection(aggregateCellAttribution(cells, included, difference.kind()));
     if (!aggregated.steps().isEmpty() || !aggregated.candidates().isEmpty()) {
-      var applies = appliesFor(dates, act, included, from, to, aggregated, List.of());
+      var applies = appliesFor(act, included, from, to, aggregated, List.of());
       return new Attributed(
           difference, new Attributed.Made(aggregated, applies, null, null), cells);
     }
@@ -532,8 +555,7 @@ public class WhoMadeIt {
     return List.copyOf(ordered);
   }
 
-  private static List<Applicability> appliesFor(
-      DatesOfAnAct dates,
+  private List<Applicability> appliesFor(
       Act act,
       Inclusions included,
       Version from,
@@ -543,13 +565,13 @@ public class WhoMadeIt {
     var applies = new ArrayList<Applicability>();
     if (attribution.steps().isEmpty()) {
       for (var each : attribution.candidates()) {
-        Applicability.of(act, each, Set.of(), dates).ifPresent(applies::add);
+        whenItApplies.of(act, each, Set.of()).ifPresent(applies::add);
       }
     } else {
       for (var step : attribution.steps()) {
         for (var each : step.acts()) {
-          Applicability.of(
-                  act, included, from, to, each, amendments, step.forPart().contains(each), dates)
+          whenItApplies
+              .of(act, included, from, to, each, amendments, step.forPart().contains(each))
               .ifPresent(applies::add);
         }
       }
@@ -568,8 +590,7 @@ public class WhoMadeIt {
       Version to,
       Difference difference,
       List<Amendment> amendments,
-      List<StepTables> tableSteps,
-      DatesOfAnAct dates) {}
+      List<StepTables> tableSteps) {}
 
   private List<CellAttribution> resolveCells(CellFacts facts) {
     var difference = facts.difference();
@@ -790,14 +811,7 @@ public class WhoMadeIt {
     var result = actsOfACell.getRequiredPluginFor(cellFacts).answer(cellFacts);
     var attribution = withCorrection(result.attribution());
     var applies =
-        appliesFor(
-            facts.dates(),
-            facts.act(),
-            facts.included(),
-            facts.from(),
-            facts.to(),
-            attribution,
-            List.of());
+        appliesFor(facts.act(), facts.included(), facts.from(), facts.to(), attribution, List.of());
     Appeared appeared =
         result.appeared() == null
             ? null

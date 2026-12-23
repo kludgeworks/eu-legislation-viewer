@@ -14,7 +14,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -32,23 +31,23 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
    * @param textOf the first text that has each act, for each act that a text between the two texts
    *     has
    * @param between the acts between the two texts, in the order of the texts
+   * @param firstIncluding for each act between the two texts, the first text after the earlier
+   *     text, up to the later text, that includes it
    * @param included the acts that each text includes
-   * @param from the version of the earlier text
-   * @param to the version of the later text
    */
   record Facts(
       Map<ActIdentifier, Modification> byTags,
       Map<ActIdentifier, Modification> byCellar,
       Map<ActIdentifier, Version> textOf,
       List<ActIdentifier> between,
-      Inclusions included,
-      Version from,
-      Version to) {
+      Map<ActIdentifier, Version> firstIncluding,
+      Inclusions included) {
     public Facts {
       byTags = Collections.unmodifiableMap(new LinkedHashMap<>(byTags));
       byCellar = Collections.unmodifiableMap(new LinkedHashMap<>(byCellar));
       textOf = Map.copyOf(textOf);
       between = List.copyOf(between);
+      firstIncluding = Map.copyOf(firstIncluding);
     }
   }
 
@@ -116,9 +115,8 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
       var candidates = facts.between().stream().filter(each -> !each.corrigendum()).toList();
       var texts =
           candidates.stream()
-              .map(each ->
-                  Applicability.firstIncluding(facts.included(), facts.from(), facts.to(), each))
-              .flatMap(Optional::stream)
+              .map(facts.firstIncluding()::get)
+              .filter(Objects::nonNull)
               .distinct()
               .toList();
       if (candidates.size() < 2 || texts.size() != 1) {

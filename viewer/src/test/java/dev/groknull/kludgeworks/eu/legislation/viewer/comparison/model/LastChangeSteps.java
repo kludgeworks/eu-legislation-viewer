@@ -5,11 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -22,16 +22,16 @@ import org.jspecify.annotations.Nullable;
  * The steps of the rule about what last made a provision that is the same in both texts as it is,
  * as the Synopsis shows it beside a neighbour. The neighbour is an occurrence of the converter's
  * sample text of the later day ({@link Comparing}), with its tags ({@link NeighbourFinder}). The
- * steps reach the domain only: {@link LastChange} and the catalogue's acts.
+ * steps reach the domain only: {@link WhenItApplies} and the catalogue's acts.
  */
 public class LastChangeSteps {
   private final Comparing comparing;
-  private final DatesOfAnAct dates;
+  private final WhenItApplies whenItApplies;
   private @Nullable LastChange last;
 
-  public LastChangeSteps(Comparing comparing, DatesOfAnAct dates) {
+  public LastChangeSteps(Comparing comparing, WhenItApplies whenItApplies) {
     this.comparing = comparing;
-    this.dates = dates;
+    this.whenItApplies = whenItApplies;
   }
 
   @When("the reader asks what last changed the neighbour {place}")
@@ -41,12 +41,11 @@ public class LastChangeSteps {
     var neighbour =
         Objects.requireNonNull(NeighbourFinder.of(text, Set.of(eId)).get(eId), place.words());
     last =
-        LastChange.of(
+        whenItApplies.lastChange(
             comparing.act(),
             Inclusions.listed(comparing.act().timeline()),
             comparing.to(),
-            neighbour.tags(),
-            dates);
+            neighbour.tags());
   }
 
   @Then("{act} last changed it: {modification}, dated from {day}")

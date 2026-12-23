@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
@@ -12,10 +13,10 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "The neighbours of a difference": one function for each of its rules. A rule reads
- * facts and gives one new fact. It does not call another rule. A neighbour is an occurrence near a
- * difference that is the same in both texts. It has its tags as each occurrence does ({@link
- * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
+ * The rules of the feature "The neighbours of a difference". A rule reads facts and gives one new
+ * fact. It does not call another rule: {@link WhenItApplies} asks the rules. A neighbour is an
+ * occurrence near a difference that is the same in both texts. It has its tags as each occurrence
+ * does ({@link dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
  */
 public final class Neighbours {
 
@@ -27,25 +28,40 @@ public final class Neighbours {
    * change the act, so it does not count. If no text up to the later text includes such an act, the
    * neighbour is as in the original act.
    *
-   * @param tags the tags of the neighbour
-   * @param firstIncluded for each act of the tags, the day of the first text up to the later text
-   *     that includes it. An act that no such text includes has no day.
-   * @return the tag of the act that last changed the neighbour, or empty if it is as in the
-   *     original act
+   * <p>The answer is the tag of the act that last changed the neighbour, or empty if it is as in
+   * the original act.
    */
   @Kludgement(group = RuleGroup.NEIGHBOURS, name = "last-change-of-a-neighbour")
-  public static Optional<Tag> lastChangeOfANeighbour(
-      List<Tag> tags, Map<ActIdentifier, LocalDate> firstIncluded) {
-    @Nullable Tag last = null;
-    @Nullable LocalDate integrated = null;
-    for (var tag : tags) {
-      var each = new ActIdentifier(tag.act());
-      var on = firstIncluded.get(each);
-      if (!each.corrigendum() && on != null && (integrated == null || on.isAfter(integrated))) {
-        last = tag;
-        integrated = on;
+  static final class LastChangeOfANeighbour
+      implements Rule<LastChangeOfANeighbour.Facts, Optional<Tag>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param tags the tags of the neighbour
+     * @param firstIncluded for each act of the tags, the day of the first text up to the later text
+     *     that includes it. An act that no such text includes has no day.
+     */
+    record Facts(List<Tag> tags, Map<ActIdentifier, LocalDate> firstIncluded) {
+      Facts {
+        tags = List.copyOf(tags);
+        firstIncluded = Map.copyOf(firstIncluded);
       }
     }
-    return Optional.ofNullable(last);
+
+    @Override
+    public Optional<Tag> answer(LastChangeOfANeighbour.Facts facts) {
+      @Nullable Tag last = null;
+      @Nullable LocalDate integrated = null;
+      for (var tag : facts.tags()) {
+        var each = new ActIdentifier(tag.act());
+        var on = facts.firstIncluded().get(each);
+        if (!each.corrigendum() && on != null && (integrated == null || on.isAfter(integrated))) {
+          last = tag;
+          integrated = on;
+        }
+      }
+      return Optional.ofNullable(last);
+    }
   }
 }
