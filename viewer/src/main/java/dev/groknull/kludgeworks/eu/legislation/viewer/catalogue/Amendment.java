@@ -66,7 +66,10 @@ public record Amendment(
     DELETION(true, "DEL", "SU"),
     /** Repealed it, wholly or in part. Cellar's codes {@code A} and {@code AP}. */
     REPEAL(true, "A", "AP"),
-    /** Amended it. Cellar's code {@code M}. */
+    /**
+     * Amended it. Cellar's code {@code M}. Cellar's type {@code TXT} and a renumbering with no type
+     * are amendments also (rule an-unknown-type-changes-no-words).
+     */
     AMENDMENT(true, "M"),
     /**
      * Extended how long it applies. Cellar's codes {@code P} and {@code P/PART}, and {@code PI} for

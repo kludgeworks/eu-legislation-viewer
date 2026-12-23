@@ -59,16 +59,38 @@ final class CellarAmendments {
   }
 
   /**
-   * An amendment changes no words of the text if its type is not one of these: a replacement, an
-   * addition, a deletion, a repeal or an amendment; an extension, a suspension or a deferral. The
-   * answer is the role for Cellar's code, or {@link Role#OTHER}, which changes no words. For
-   * example, Cellar types the amendments of 173/2012 to the annex of 185/2010 as {@code TXT}.
+   * The type of an amendment tells whether it changes the words of the text. A replacement, an
+   * addition, a deletion, a repeal and an amendment change the words. An extension, a suspension
+   * and a deferral do not ({@link Role#wording()}). Cellar's type {@code TXT} changes the words: it
+   * is an amendment. For example, 173/2012 amends the annex of 185/2010 with the type {@code TXT}.
+   * An amendment with no type at a location that Cellar writes with {@code DEVIENT} changes the
+   * words: it is an amendment. For example, 1526/98 makes Article 2 of 752/93 Article 1(3). Any
+   * other type changes no words: it is {@link Role#OTHER}.
    */
   @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "an-unknown-type-changes-no-words")
-  static final class AnUnknownTypeChangesNoWords implements Rule<String, Role> {
+  static final class AnUnknownTypeChangesNoWords
+      implements Rule<AnUnknownTypeChangesNoWords.Facts, Role> {
+
+    /** The word with which Cellar writes a renumbering in a location. */
+    private static final String RENUMBERED = "DEVIENT";
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param code the type as Cellar writes it, for example {@code R} or {@code TXT}. Empty if
+     *     Cellar gives no type.
+     * @param location the location as Cellar writes it
+     */
+    record Facts(String code, String location) {}
+
     @Override
-    public Role answer(String code) {
-      return Role.of(code).orElse(Role.OTHER);
+    public Role answer(Facts facts) {
+      return Role.of(facts.code())
+          .orElseGet(() ->
+              "TXT".equals(facts.code())
+                      || facts.code().isEmpty() && facts.location().contains(RENUMBERED)
+                  ? Role.AMENDMENT
+                  : Role.OTHER);
     }
   }
 
@@ -86,7 +108,7 @@ final class CellarAmendments {
         continue;
       }
       var code = row.find("role").map(CellarAmendments::code).orElse("");
-      var role = types.answer(code);
+      var role = types.answer(new AnUnknownTypeChangesNoWords.Facts(code, row.get("location")));
       if (role == Role.OTHER) {
         unknown.add(code);
       }

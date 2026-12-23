@@ -537,12 +537,31 @@ Feature: The history of an act
 
   # Reason: the viewer cannot tell what an amendment of an unknown type did to the text.
   Rule: an-unknown-type-changes-no-words · An amendment of an unknown type changes no words
-    An amendment changes no words of the text if its type is not one of these:
-    - a replacement, an addition, a deletion, a repeal or an amendment
-    - an extension, a suspension or a deferral
+    Cellar's type of an amendment tells if the amendment changes the words of the text:
+    - A replacement, an addition, a deletion, a repeal or an amendment changes the words.
+    - An extension, a suspension or a deferral changes no words.
+    - The type "TXT" changes the words.
+    - An amendment with no type at a location with "DEVIENT" changes the words.
+    - Each other type changes no words.
 
-    # Cellar types this amendment as "TXT".
+    # Cellar types this amendment as "M".
+    Example: An amendment of the annex with the type of an amendment
+      Given the act 185/2010 as Cellar has it
+      Then Cellar's amendment of 1082/2012 at annex changes words in English
+
+    # Cellar types this amendment as "TXT". Its Article 1 amends the annex of 185/2010.
     Example: An amendment of the annex with the type "TXT"
       Given the act 185/2010 as Cellar has it
-      Then Cellar's amendment of 173/2012 at annex is of a type that the viewer does not know
-      And Cellar's amendment of 173/2012 at annex changes no words in English
+      Then Cellar's amendment of 173/2012 at annex changes words in English
+
+    # Cellar types this amendment as "TXT".
+    Example: An amendment of a point with the type "TXT" that the text tags
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar's amendment of 610/2013 at article 12 2.A.iv) changes words in English
+      And in the text of 3 August 2021, the acts that changed article 12 paragraph 2 point (a) point (iv) include 610/2013
+
+    # Cellar gives no type for these 3 amendments. 1526/1998 says "Article 2 shall become Article 1(3)".
+    Example: A renumbering with no type
+      Given the act 752/1993 as Cellar has it
+      Then Cellar's renumberings of 1526/1998 change words in English

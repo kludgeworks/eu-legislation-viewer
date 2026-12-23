@@ -283,11 +283,12 @@ Feature: The text and the law on a day
       And the viewer makes its texts where the converter has a sample
       Then 2021/1133 is an undated pending amendment from 2 August 2021
 
+    # 2017/837 corrects the Swedish and the Polish versions.
     Example: An act with amendments for other languages only
-      Given the act 767/2008 as Cellar has it
+      Given the act 2015/1998 as Cellar has it
       And the viewer makes its texts where the converter has a sample
-      Then each amendment of 610/2013 is for other languages only
-      And 610/2013 makes no divergence
+      Then each amendment of 2017/837 is for other languages only
+      And 2017/837 makes no divergence
 
   Rule: places-with-the-same-answer-are-one-divergence · Places with the same answer are one divergence
     The places of an amending act with the same type of divergence, from the same day until the same

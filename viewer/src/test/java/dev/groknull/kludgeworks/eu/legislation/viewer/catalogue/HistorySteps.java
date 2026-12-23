@@ -569,15 +569,20 @@ public class HistorySteps {
     assertThat(counting()).doesNotContainAnyElementsOf(at);
   }
 
-  @Then("Cellar's amendment of {act} at {place} is of a type that the viewer does not know")
-  public void unknownType(ActIdentifier act, Place place) {
+  @Then("Cellar's amendment of {act} at {place} changes words in {language}")
+  public void changesWords(ActIdentifier act, Place place, Language language) {
     assertThat(amendments(act, place))
-        .allSatisfy(each -> assertThat(each.role()).isEqualTo(Amendment.Role.OTHER));
+        .allSatisfy(each -> assertThat(each.changes(language)).isTrue());
   }
 
-  @Then("Cellar's amendment of {act} at {place} changes no words in {language}")
-  public void noWords(ActIdentifier act, Place place, Language language) {
-    assertThat(amendments(act, place)).noneMatch(each -> each.changes(language));
+  @Then("Cellar's renumberings of {act} change words in {language}")
+  public void renumberings(ActIdentifier act, Language language) {
+    var renumberings =
+        the.act().amendments().stream()
+            .filter(each -> each.act().equals(act) && each.location().code().contains("DEVIENT"))
+            .toList();
+    assertThat(renumberings).as("the renumberings of %s", citations.cited(act)).isNotEmpty();
+    assertThat(renumberings).allSatisfy(each -> assertThat(each.changes(language)).isTrue());
   }
 
   /** Returns Cellar's amendments of the act by {@code act} at {@code place}. One at least. */
