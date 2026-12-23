@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -153,7 +154,9 @@ public final class TheHistoryOfAnAct {
 
   /**
    * The corrigenda of an act that change its text in the language, in the order of their numbers. A
-   * corrigendum is published only in the languages that it corrects.
+   * corrigendum is published only in the languages that it corrects. A corrigendum counts only if
+   * the versions in the language integrate it, or if Cellar annotates amendments of it. If no
+   * version is in the language, all its versions count.
    */
   @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-corrigenda-of-an-act")
   static final class TheCorrigendaOfAnAct
@@ -163,22 +166,28 @@ public final class TheHistoryOfAnAct {
      * The facts that the rule reads.
      *
      * @param corrected the act that the corrigenda correct: the act itself or an amending act
-     * @param named the acts that Cellar names for the act in the language: the acts that its
-     *     versions in the language integrate, and the act of each amendment
+     * @param inTheLanguage the versions of the act in the language. Empty if no version is in the
+     *     language.
+     * @param versions all the versions of the act
      * @param amendments Cellar's amendments of the act, with the languages of each
      * @param publications how each act that Cellar names was published, with its titles
      * @param language the language of the text
      */
     record Facts(
         ActIdentifier corrected,
-        Collection<ActIdentifier> named,
+        List<Version> inTheLanguage,
+        List<Version> versions,
         List<Amendment> amendments,
         Map<ActIdentifier, Publication> publications,
         Language language) {}
 
     @Override
     public List<ActIdentifier> answer(TheCorrigendaOfAnAct.Facts facts) {
-      return facts.named().stream()
+      var named = new LinkedHashSet<ActIdentifier>();
+      (facts.inTheLanguage().isEmpty() ? facts.versions() : facts.inTheLanguage())
+          .forEach(each -> named.addAll(each.integrates()));
+      facts.amendments().forEach(each -> named.add(each.act()));
+      return named.stream()
           .filter(each -> each.corrected().equals(Optional.of(facts.corrected())))
           .filter(each -> inLanguage(facts.amendments(), each, facts.language()))
           .filter(each ->
@@ -305,6 +314,101 @@ public final class TheHistoryOfAnAct {
               .filter(included::contains)
               .filter(each -> changed == null || changed.contains(each))
               .toList());
+    }
+  }
+
+  /**
+   * In the history of an act, the acts between two days are the acts that Cellar lists for some
+   * versions. These versions start after the version of the earlier day, and the last of them is
+   * the version of the later day. A tag of a text does not count. For example, the text of 767/2008
+   * of 29 December 2017 tags 2017/2226, but Cellar lists it only from the version of 11 June 2019.
+   * The answer is empty if a day has no version.
+   */
+  @Kludgement(
+      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
+      name = "the-history-between-two-days-reads-cellars-lists")
+  static final class TheHistoryBetweenTwoDaysReadsCellarsLists
+      implements Rule<
+          TheHistoryBetweenTwoDaysReadsCellarsLists.Facts, Optional<Collection<ActIdentifier>>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param act the act
+     * @param earlier the version of the earlier day. Null if the act has no text on that day.
+     * @param later the version of the later day. Null if the act has no text on that day.
+     */
+    record Facts(Act act, @Nullable Version earlier, @Nullable Version later) {}
+
+    @Override
+    public Optional<Collection<ActIdentifier>> answer(
+        TheHistoryBetweenTwoDaysReadsCellarsLists.Facts facts) {
+      var earlier = facts.earlier();
+      var later = facts.later();
+      return earlier == null || later == null
+          ? Optional.empty()
+          : Optional.of(facts.act().integratedBetween(earlier, later));
+    }
+  }
+
+  /**
+   * A comparison of two whole texts covers the amending acts that some versions include. These
+   * versions start after the earlier version, and the last of them is the later version. The acts
+   * are in the order of the versions. A corrigendum is not such an act. For example, 2017/2226
+   * between the versions of 767/2008 of 18 October 2013 and of 29 December 2017, and not
+   * Corrigendum 5 to 767/2008.
+   */
+  @Kludgement(
+      group = RuleGroup.THE_HISTORY_OF_AN_ACT,
+      name = "the-amending-acts-a-comparison-covers")
+  static final class TheAmendingActsAComparisonCovers
+      implements Rule<TheAmendingActsAComparisonCovers.Facts, List<ActIdentifier>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param included the acts that the versions between the two texts include, in the order of the
+     *     versions
+     * @param amendingActs the amending acts of the act
+     */
+    record Facts(Collection<ActIdentifier> included, List<ActIdentifier> amendingActs) {}
+
+    @Override
+    public List<ActIdentifier> answer(TheAmendingActsAComparisonCovers.Facts facts) {
+      return facts.included().stream().filter(facts.amendingActs()::contains).toList();
+    }
+  }
+
+  /**
+   * The parts of an amending act are its changes, grouped by the day from which they apply, in the
+   * order of the days. The changes for which the data gives no one day are one part, and it is
+   * last. For example, 2021/255 on 2015/1998.
+   */
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-parts-of-an-amending-act")
+  static final class ThePartsOfAnAmendingAct
+      implements Rule<List<Optional<LocalDate>>, List<ThePartsOfAnAmendingAct.Part>> {
+
+    /**
+     * The changes that apply from one day.
+     *
+     * @param from the day. Null for the changes for which the data gives no one day.
+     * @param changes how many changes apply from it
+     */
+    record Part(@Nullable LocalDate from, int changes) {}
+
+    /**
+     * Returns the parts of an amending act, from the day from which each of its changes applies.
+     * The day of a change is empty if the data gives no one day.
+     */
+    @Override
+    public List<Part> answer(List<Optional<LocalDate>> days) {
+      var counts =
+          new TreeMap<Optional<LocalDate>, Integer>(
+              Comparator.comparing((Optional<LocalDate> each) -> each.orElse(LocalDate.MAX)));
+      days.forEach(day -> counts.merge(day, 1, Integer::sum));
+      return counts.entrySet().stream()
+          .map(each -> new Part(each.getKey().orElse(null), each.getValue()))
+          .toList();
     }
   }
 

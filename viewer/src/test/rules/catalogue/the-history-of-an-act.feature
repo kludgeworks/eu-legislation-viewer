@@ -114,7 +114,9 @@ Feature: The history of an act
   Rule: the-corrigenda-of-an-act · The corrigenda of an act
     A corrigendum belongs to the act that it corrects: the act itself, or an amending act. A
     corrigendum is in only the languages that it corrects. So a corrigendum does not count if its
-    publication has no title in the language.
+    publication has no title in the language. A corrigendum counts only if the versions in the
+    language integrate it, or if Cellar annotates amendments of it. If no version is in the
+    language, all its versions count.
 
     Example: A corrigendum of the act itself
       Given the act 767/2008 as Cellar has it
@@ -442,3 +444,90 @@ Feature: The history of an act
     Example: A repeal of a point that the earlier text does not have at this time
       Given the two texts of 15 November 2015 and of 15 March 2021
       Then the viewer finds Cellar's repeal of 2021/255 at annex point 6.8.5.5 in point 6.8.5.5 of the later text
+
+  # The decisions of the viewer
+
+  Rule: the-history-between-two-days-reads-cellars-lists · The history between two days reads Cellar's lists
+    In the history of an act, the acts between two days are the acts that Cellar lists for some
+    versions. These versions start after the version of the earlier day, and the last of them is
+    the version of the later day. A tag of a text does not count.
+
+    Example: An act that the text tags before Cellar lists it
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the version of 29 December 2017 includes Corrigendum 5 to 767/2008, 2017/2226
+      But the amending acts between 18 October 2013 and 29 December 2017 do not include 2017/2226
+
+  Rule: the-amending-acts-a-comparison-covers · The amending acts that a comparison of two whole texts covers
+    A comparison of two whole texts covers the amending acts that some versions include. These
+    versions start after the earlier version, and the last of them is the later version. The acts
+    are in the order of the versions. A corrigendum is not such an act.
+
+    Example: The acts of two versions, in the order of the versions
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then a comparison of the texts of 1 April 2020 and of 15 March 2021 covers 2020/910, 2019/413, 2021/255
+
+    Example: An act that the text tags, and a corrigendum
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the acts between the versions of 18 October 2013 and of 29 December 2017 include Corrigendum 5 to 767/2008
+      And a comparison of the texts of 18 October 2013 and of 29 December 2017 covers 2017/2226
+      But a comparison of the texts of 18 October 2013 and of 29 December 2017 does not cover Corrigendum 5 to 767/2008
+
+  Rule: the-parts-of-an-amending-act · The parts of an amending act
+    The parts of an amending act are its changes, grouped by the day from which they apply. The
+    parts are in the order of their days. The changes for which the data gives no one day are one
+    part, and it is last.
+
+    Example: An act that applies from more than one day
+      Given the act 2015/1998 as Cellar has it
+      Then 2021/255 changes the act on 11 March 2021, 15 March 2021, 1 July 2021 and 1 March 2022
+      And on 1 January 2026, the parts of 2021/255 are, by the day from which they apply:
+        | day           | changes |
+        | 11 March 2021 | 31      |
+        | 15 March 2021 | 2       |
+        | 1 July 2021   | 3       |
+        | 1 March 2022  | 3       |
+
+    Example: Changes for which the data gives no one day
+      Given the act 767/2008 as Cellar has it
+      Then a clause of 2021/1134 sets one more day that Cellar does not give
+      And 2021/1134 applies from more than one day: 2 August 2021, 3 August 2022 and 3 August 2023
+      And on 1 January 2026, the parts of 2021/1134 are, by the day from which they apply:
+        | day           | changes |
+        | 2 August 2021 | 16      |
+        | 3 August 2022 | 16      |
+        | 3 August 2023 | 2       |
+        | no one day    | 126     |
+
+  Rule: the-days-of-a-change-of-a-provision · The days that give the state of a change of a provision
+    The state of a change in the history of a provision comes from these days:
+    - A change that Cellar annotates: the days that Cellar gives for its place.
+    - A deletion that Cellar does not annotate at the deleted provision: the days that Cellar gives
+      for the changes of its act at the provisions that hold the deleted provision.
+    - An act that the text tags the provision with, with no change there: no day. It has the state
+      of the act as a whole.
+
+    Example: A change that Cellar annotates
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar gives 2 August 2021 for the change of 2021/1134 at article 45
+      And in the text of 12 October 2025, the acts that changed article 45 include 2021/1134
+      And in this history, the change of 2021/1134 at article 45 applies from 2 August 2021
+
+    Example: A deletion that Cellar does not annotate at the deleted provision
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 12 October 2025, the acts that changed the deleted article 4 point 1 point (b) are, newest first, 810/2009
+      And the text tags it with 810/2009, which deleted it
+      And Cellar names no change of 810/2009 there
+      And the deletion applies from 5 April 2010, the day of the change of 810/2009 at article 4.1
+
+    Example: An act that the text tags the provision with
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 12 October 2025, the acts that changed article 10 paragraph 1 point (k) include 2017/2226
+      And the text tags it with 2017/2226, which Cellar names no change of there
+      And on 1 January 2020, 2017/2226 has a state that is not known
+      And on 1 January 2020, the tag of 2017/2226 in this history has a state that is not known

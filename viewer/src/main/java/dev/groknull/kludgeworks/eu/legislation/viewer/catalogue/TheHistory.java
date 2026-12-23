@@ -3,14 +3,17 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static java.util.function.Predicate.not;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheAmendingActsAComparisonCovers;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheAmendingActsBetweenTwoDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheAmendingActsOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheChangesOfAnAmendingAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheCorrigendaOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheFirstTextOfAnAmendingAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheHistoryBetweenTwoDaysReadsCellarsLists;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOccurrencesOfAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOrderOfTheAmendingActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOtherActsOfItsVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.ThePartsOfAnAmendingAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -19,7 +22,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -50,11 +52,16 @@ public class TheHistory {
   private final TheOccurrencesOfAChange occurrences;
   private final TheOtherActsOfItsVersion otherActs;
   private final TheAmendingActsBetweenTwoDays betweenTwoDays;
+  private final TheHistoryBetweenTwoDaysReadsCellarsLists historyBetween;
+  private final TheAmendingActsAComparisonCovers comparisonCovers;
+  private final ThePartsOfAnAmendingAct partsOf;
   private final PluginRegistry<TheDaysOfChange, TheDaysOfChange.Facts> daysOfChange;
   private final PluginRegistry<CellarsAmendmentsThatCount, CellarsAmendmentsThatCount.Facts>
       counting;
   private final PluginRegistry<TheHistoryOfAProvision, TheHistoryOfAProvision.Facts>
       provisionHistory;
+  private final PluginRegistry<TheDaysOfAChangeOfAProvision, TheDaysOfAChangeOfAProvision.Facts>
+      provisionDays;
   private final DatesOfAnAct dates;
   private final PlacesOfAText places;
   private final TheLawOfAnAct law;
@@ -70,9 +77,13 @@ public class TheHistory {
       TheOccurrencesOfAChange occurrences,
       TheOtherActsOfItsVersion otherActs,
       TheAmendingActsBetweenTwoDays betweenTwoDays,
+      TheHistoryBetweenTwoDaysReadsCellarsLists historyBetween,
+      TheAmendingActsAComparisonCovers comparisonCovers,
+      ThePartsOfAnAmendingAct partsOf,
       List<TheDaysOfChange> daysOfChange,
       List<CellarsAmendmentsThatCount> counting,
       List<TheHistoryOfAProvision> provisionHistory,
+      List<TheDaysOfAChangeOfAProvision> provisionDays,
       DatesOfAnAct dates,
       PlacesOfAText places,
       TheLawOfAnAct law,
@@ -86,9 +97,13 @@ public class TheHistory {
     this.occurrences = occurrences;
     this.otherActs = otherActs;
     this.betweenTwoDays = betweenTwoDays;
+    this.historyBetween = historyBetween;
+    this.comparisonCovers = comparisonCovers;
+    this.partsOf = partsOf;
     this.daysOfChange = PluginRegistry.of(daysOfChange);
     this.counting = PluginRegistry.of(counting);
     this.provisionHistory = PluginRegistry.of(provisionHistory);
+    this.provisionDays = PluginRegistry.of(provisionDays);
     this.dates = dates;
     this.places = places;
     this.law = law;
@@ -173,14 +188,14 @@ public class TheHistory {
    * Returns the corrigenda of {@code corrected} in {@code language}, from what {@code act} holds.
    */
   public List<ActIdentifier> corrigendaOf(Act act, ActIdentifier corrected, Language language) {
-    var named = new LinkedHashSet<ActIdentifier>();
-    var inTheLanguage = this.versions.versions(act, language);
-    var versions = inTheLanguage.isEmpty() ? act.timeline().versions() : inTheLanguage;
-    versions.forEach(each -> named.addAll(each.integrates()));
-    act.amendments().forEach(each -> named.add(each.act()));
     return corrigenda.answer(
         new TheCorrigendaOfAnAct.Facts(
-            corrected, named, act.amendments(), act.publications(), language));
+            corrected,
+            versions.versions(act, language),
+            act.timeline().versions(),
+            act.amendments(),
+            act.publications(),
+            language));
   }
 
   /**
@@ -335,14 +350,10 @@ public class TheHistory {
    * @param overTime the text and the law of the act over time, in the language
    */
   public History between(History history, LocalDate first, LawOverTime overTime) {
-    var earlier = law.on(overTime, first).shown();
-    var later = law.on(overTime, history.day()).shown();
     var amendingActs = history.amendingActs();
     var found =
         amendingActsBetween(
-            earlier == null || later == null
-                ? null
-                : history.act().integratedBetween(earlier, later),
+            historyBetween(history.act(), first, history.day(), overTime).orElse(null),
             amendingActs.stream().map(History.AmendingAct::act).toList(),
             null);
     var between = found.map(Set::copyOf).orElseGet(Set::of);
@@ -366,6 +377,20 @@ public class TheHistory {
   }
 
   /**
+   * Returns the acts between {@code first} and {@code day} in the history of {@code act} ({@link
+   * TheHistoryBetweenTwoDaysReadsCellarsLists}), from the versions of the two days. Empty if a day
+   * has no version.
+   *
+   * @param overTime the text and the law of the act over time, in the language
+   */
+  public Optional<Collection<ActIdentifier>> historyBetween(
+      Act act, LocalDate first, LocalDate day, LawOverTime overTime) {
+    return historyBetween.answer(
+        new TheHistoryBetweenTwoDaysReadsCellarsLists.Facts(
+            act, law.on(overTime, first).shown(), law.on(overTime, day).shown()));
+  }
+
+  /**
    * Returns what the comparison of the texts of {@code from} and {@code to} covers.
    *
    * @param occurrence the eId of the provision that the comparison is limited to, or null
@@ -385,7 +410,9 @@ public class TheHistory {
     var text = occurrence == null ? null : texts.get(to);
     if (text == null || occurrence == null) {
       return new ComparedDays(
-          overTime, included.stream().filter(amending::contains).toList(), null);
+          overTime,
+          comparisonCovers.answer(new TheAmendingActsAComparisonCovers.Facts(included, amending)),
+          null);
     }
     var provision = provisionOn(overTime, to, new ProvisionId.Occurrence(occurrence), texts, toDay);
     return new ComparedDays(
@@ -414,21 +441,31 @@ public class TheHistory {
         history.changes().stream()
             .map(change ->
                 new ProvisionOnADay.Change(
-                    change, onTheDay(act, change.act(), ActDates.days(change), day)))
+                    change,
+                    onTheDay(
+                        act,
+                        change.act(),
+                        days(new TheDaysOfAChangeOfAProvision.Facts(change, null)),
+                        day)))
             .toList();
     var tagging =
         history.tagging().stream()
-            .map(each -> new ProvisionOnADay.Tagging(each, onTheDay(act, each, Set.of(), day)))
+            .map(each ->
+                new ProvisionOnADay.Tagging(
+                    each,
+                    onTheDay(
+                        act, each, days(new TheDaysOfAChangeOfAProvision.Facts(null, null)), day)))
             .toList();
     var deletions =
         history.deletions().stream()
-            .map(each -> {
-              var days =
-                  each.around().stream()
-                      .flatMap(change -> ActDates.days(change).stream())
-                      .collect(Collectors.toUnmodifiableSet());
-              return new ProvisionOnADay.Deletion(each.act(), onTheDay(act, each.act(), days, day));
-            })
+            .map(each ->
+                new ProvisionOnADay.Deletion(
+                    each.act(),
+                    onTheDay(
+                        act,
+                        each.act(),
+                        days(new TheDaysOfAChangeOfAProvision.Facts(null, each)),
+                        day)))
             .toList();
     return new ProvisionOnADay(
         overTime,
@@ -448,6 +485,11 @@ public class TheHistory {
                     .limit(1))
             .sorted(Comparator.comparing(Version::date))
             .toList());
+  }
+
+  /** Returns the days that give the state of a change of a provision. */
+  private Set<LocalDate> days(TheDaysOfAChangeOfAProvision.Facts facts) {
+    return provisionDays.getRequiredPluginFor(facts).answer(facts);
   }
 
   /**
@@ -621,17 +663,14 @@ public class TheHistory {
 
   private List<AmendingHistory.Part> parts(
       DatedAct dated, List<AmendingHistory.Change> changes, LocalDate day) {
-    var counts =
-        new TreeMap<Optional<LocalDate>, Integer>(
-            Comparator.comparing((Optional<LocalDate> each) -> each.orElse(LocalDate.MAX)));
-    changes.forEach(
-        change -> counts.merge(Optional.ofNullable(change.appliesFrom()), 1, Integer::sum));
-    return counts.entrySet().stream()
-        .map(each ->
-            new AmendingHistory.Part(
-                each.getKey().orElse(null),
-                each.getValue(),
-                each.getKey().map(from -> dates.state(dated, Set.of(from)).on(day)).orElse(null)))
+    return partsOf
+        .answer(changes.stream().map(change -> Optional.ofNullable(change.appliesFrom())).toList())
+        .stream()
+        .map(each -> {
+          var from = each.from();
+          return new AmendingHistory.Part(
+              from, each.changes(), from == null ? null : dates.state(dated, Set.of(from)).on(day));
+        })
         .toList();
   }
 

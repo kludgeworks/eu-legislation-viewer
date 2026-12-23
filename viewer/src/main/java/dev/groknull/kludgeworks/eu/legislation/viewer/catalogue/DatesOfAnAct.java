@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.F
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.OneMoreDay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.OnlyAnActOnItsOwnEnds;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.ProvisionalInPart;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.AnActWithNoChangedPlaceIsOneChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.StateRule;
@@ -44,6 +45,7 @@ public class DatesOfAnAct {
   private final DayOfProvisionalApplication provisional;
   private final ProvisionalInPart provisionalInPart;
   private final TheDatesTheOriginalTextShows originalText;
+  private final AnActWithNoChangedPlaceIsOneChange oneChange;
   private final Citations citations;
 
   DatesOfAnAct(
@@ -60,6 +62,7 @@ public class DatesOfAnAct {
       DayOfProvisionalApplication provisional,
       ProvisionalInPart provisionalInPart,
       TheDatesTheOriginalTextShows originalText,
+      AnActWithNoChangedPlaceIsOneChange oneChange,
       Citations citations) {
     this.dateForAPart = dateForAPart;
     this.wholeAct = PluginRegistry.of(wholeAct);
@@ -74,6 +77,7 @@ public class DatesOfAnAct {
     this.provisional = provisional;
     this.provisionalInPart = provisionalInPart;
     this.originalText = originalText;
+    this.oneChange = oneChange;
     this.citations = citations;
   }
 
@@ -184,21 +188,21 @@ public class DatesOfAnAct {
 
   /**
    * Returns {@code amending}, an act that amends {@code act}, for each day: when it applies, its
-   * changes to the text in {@code language}, and how it stands. It asks the state of each change.
-   * An act for which Cellar lists no changed place counts as one change, with the states of the
-   * whole act. On the day before the first start, and on each day that a state starts, it counts
-   * the states of the changes and asks the point {@link HowAnAmendingActStands}.
+   * changes to the text in {@code language}, and how it stands. It asks the state of each change,
+   * and which states count ({@link AnActWithNoChangedPlaceIsOneChange}). On the day before the
+   * first start, and on each day that a state starts, it counts the states of the changes and asks
+   * the point {@link HowAnAmendingActStands}.
    *
    * @param changes the changes of {@code amending} to the text in {@code language}
    */
   public ActOverTime.Amending amending(
       Act act, ActIdentifier amending, Language language, List<Amendment> changes) {
     var dated = of(act, amending);
-    var whole = state(dated, Set.of());
     var timelines =
-        changes.isEmpty()
-            ? List.of(whole)
-            : changes.stream().map(change -> state(dated, ActDates.days(change))).toList();
+        oneChange.answer(
+            new AnActWithNoChangedPlaceIsOneChange.Facts(
+                state(dated, Set.of()),
+                changes.stream().map(change -> state(dated, ActDates.days(change))).toList()));
     var starts = new TreeSet<LocalDate>();
     timelines.forEach(each -> starts.addAll(each.starts()));
     var first = starts.isEmpty() ? LocalDate.EPOCH : starts.first().minusDays(1);
