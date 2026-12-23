@@ -383,6 +383,10 @@ Feature: The history of an act
       Then the amending acts between 1 April 2020 and 15 March 2021 are 2020/910, 2019/413, 2021/255
       And a comparison of the texts of 1 April 2020 and of 15 March 2021 covers 2020/910, 2019/413, 2021/255
 
+    Example: The acts of many versions, in the order of the versions
+      Given the act 2015/1998 as Cellar has it
+      Then the amending acts between 1 January 2019 and 1 June 2021 are 2019/103, 2020/111, 2020/910, 2019/413, 2021/255
+
     Example: An act that no version includes is not between two days
       Given the act 2018/1862 as Cellar has it
       Then the amending acts between 3 August 2021 and 1 August 2022 are 2022/1190
