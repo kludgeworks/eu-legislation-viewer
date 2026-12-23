@@ -5,13 +5,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed.Appeared;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed.CellAttribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -168,9 +166,7 @@ public class WhoMadeIt {
             Attribution.removalsOf(amended, difference).stream().map(Amendment::act).toList(),
             firstIncluded);
     var atTheNumber = amended.byOccurrence().getOrDefault(eId, List.of());
-    return aroundAndIn
-        .answer(new AmendmentsAroundAndInAnOccurrence.Facts(amended, difference))
-        .stream()
+    return amendmentsAroundAndIn(amended, difference).stream()
         .filter(each ->
             whileTheLawHasIt.answer(
                 new ActChangesOnlyWhatTheLawHas.Facts(
@@ -465,7 +461,6 @@ public class WhoMadeIt {
    *     ({@link WhoMadeIt#amendmentsOf})
    * @param removals Cellar's amendments that take the occurrence out of the text ({@link
    *     Attribution#removalsOf})
-   * @param dates the rules of the dates of an act
    */
   public Attributed attributed(
       Act act,
@@ -474,9 +469,8 @@ public class WhoMadeIt {
       Version to,
       Difference difference,
       List<Amendment> amendments,
-      List<Amendment> removals,
-      DatesOfAnAct dates) {
-    return attributed(act, included, from, to, difference, amendments, removals, List.of(), dates);
+      List<Amendment> removals) {
+    return attributed(act, included, from, to, difference, amendments, removals, List.of());
   }
 
   /**
@@ -492,8 +486,8 @@ public class WhoMadeIt {
       Difference difference,
       List<Amendment> amendments,
       List<Amendment> removals,
-      List<StepTables> tableSteps,
-      DatesOfAnAct dates) {
+      List<StepTables> tableSteps) {
+    var withoutAnAct = WhoMadeAChange.modificationWithoutAnAct(difference.kind());
     var cells =
         difference.tables().isEmpty()
             ? List.<CellAttribution>of()
@@ -513,25 +507,97 @@ public class WhoMadeIt {
               removals);
       var applies = appliesFor(act, included, from, to, attribution, amendments);
       return new Attributed(
-          difference, new Attributed.Made(attribution, applies, null, null), cells);
+          difference,
+          Attributed.Made.by(madeBy(attribution, applies, null, included, withoutAnAct)),
+          cells);
     }
 
     var aggregated = withCorrection(aggregateCellAttribution(cells, included, difference.kind()));
-    if (!aggregated.steps().isEmpty() || !aggregated.candidates().isEmpty()) {
-      var applies = appliesFor(act, included, from, to, aggregated, List.of());
-      return new Attributed(
-          difference, new Attributed.Made(aggregated, applies, null, null), cells);
-    }
+    var applies =
+        aggregated.steps().isEmpty() && aggregated.candidates().isEmpty()
+            ? List.<Applicability>of()
+            : appliesFor(act, included, from, to, aggregated, List.of());
     var earliestAppeared =
         cells.stream()
             .map(cell -> cell.made().appeared())
             .filter(Objects::nonNull)
-            .min(Comparator.comparing(a -> a.version().date()))
+            .map(MadeBy.Appeared::version)
+            .min(Comparator.comparing(Version::date))
             .orElse(null);
     return new Attributed(
         difference,
-        new Attributed.Made(Attribution.NONE, List.of(), earliestAppeared, null),
-        cells);
+        Attributed.Made.by(madeBy(aggregated, applies, earliestAppeared, included, withoutAnAct)),
+        cells,
+        !cells.isEmpty());
+  }
+
+  /**
+   * Returns who made a change, as the sidenote and the API say it. Where no act is named, the text
+   * where the change first appears tells it. Else the steps tell it, else the candidates. Else
+   * nothing tells it.
+   *
+   * @param appeared the version whose text first has the change. Null where nothing shows it.
+   * @param withoutAnAct what happened to the occurrence, the cell or the row
+   */
+  private static MadeBy madeBy(
+      Attribution attribution,
+      List<Applicability> applies,
+      @Nullable Version appeared,
+      Inclusions included,
+      Modification withoutAnAct) {
+    if (appeared != null && attribution.unattributed()) {
+      return new MadeBy.Appeared(appeared, included.of(appeared), withoutAnAct);
+    }
+    if (!attribution.steps().isEmpty()) {
+      return new MadeBy.BySteps(attribution, applies);
+    }
+    if (!attribution.candidates().isEmpty()) {
+      return new MadeBy.ByCandidates(attribution.candidates(), applies, withoutAnAct);
+    }
+    return new MadeBy.NotSaid(withoutAnAct);
+  }
+
+  /**
+   * Returns whether {@code attributed} names no act: neither an act that made it, nor acts of which
+   * one did. The text where its change first appears can then say where it appeared.
+   */
+  public boolean namesNoAct(Attributed attributed) {
+    return attributed.made().attribution().unattributed();
+  }
+
+  /**
+   * Returns {@code attributed} as first appearing in the text of {@code version}, if it names no
+   * act ({@link #namesNoAct}). Returns {@code attributed} if it names an act.
+   *
+   * @param included the acts that each version includes
+   */
+  public Attributed appearedIn(Attributed attributed, Version version, Inclusions included) {
+    if (!namesNoAct(attributed)) {
+      return attributed;
+    }
+    var difference = attributed.difference();
+    var made =
+        madeBy(
+            Attribution.NONE,
+            List.of(),
+            version,
+            included,
+            WhoMadeAChange.modificationWithoutAnAct(difference.kind()));
+    return new Attributed(
+        difference,
+        new Attributed.Made(made, attributed.made().notApplying()),
+        attributed.cells(),
+        attributed.byCells());
+  }
+
+  /**
+   * Returns Cellar's amendments around the occurrence of {@code difference} and in it, before the
+   * rules choose those that can count ({@link #amendmentsOf}).
+   *
+   * @param amended Cellar's amendments that count, by occurrence
+   */
+  public List<Amendment> amendmentsAroundAndIn(Amended amended, Difference difference) {
+    return aroundAndIn.answer(new AmendmentsAroundAndInAnOccurrence.Facts(amended, difference));
   }
 
   /**
@@ -812,17 +878,19 @@ public class WhoMadeIt {
     var attribution = withCorrection(result.attribution());
     var applies =
         appliesFor(facts.act(), facts.included(), facts.from(), facts.to(), attribution, List.of());
-    Appeared appeared =
-        result.appeared() == null
-            ? null
-            : new Appeared(result.appeared(), facts.included().of(result.appeared()));
     return new CellAttribution(
         rowId,
         cellId,
         column,
         change,
         kind,
-        new Attributed.Made(attribution, applies, appeared, null));
+        Attributed.Made.by(
+            madeBy(
+                attribution,
+                applies,
+                result.appeared(),
+                facts.included(),
+                WhoMadeAChange.modificationWithoutAnAct(kind))));
   }
 
   /**

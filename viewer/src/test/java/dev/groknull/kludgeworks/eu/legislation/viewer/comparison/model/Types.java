@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -144,7 +145,9 @@ public class Types {
             Integer.parseInt(cell(row, "inserted words")),
             Integer.parseInt(cell(row, "deleted words"))),
         Attributed.Made.by(
-            who.withCorrection(Attribution.madeBy(Cited.acts(cell(row, "made by"))))),
+            new MadeBy.BySteps(
+                who.withCorrection(Attribution.madeBy(Cited.acts(cell(row, "made by")))),
+                List.of())),
         List.of());
   }
 

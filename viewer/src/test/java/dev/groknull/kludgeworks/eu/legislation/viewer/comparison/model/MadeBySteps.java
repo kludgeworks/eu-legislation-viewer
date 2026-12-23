@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
@@ -52,7 +51,6 @@ public class MadeBySteps {
   private final Citations citations;
   private final TheHistory history;
   private final TheVersions versions;
-  private final DatesOfAnAct dates;
   private final WhoMadeIt who;
   private final WhenItApplies whenItApplies;
 
@@ -71,7 +69,6 @@ public class MadeBySteps {
       Citations citations,
       TheHistory history,
       TheVersions versions,
-      DatesOfAnAct dates,
       WhoMadeIt who,
       WhenItApplies whenItApplies) {
     this.comparing = comparing;
@@ -79,7 +76,6 @@ public class MadeBySteps {
     this.citations = citations;
     this.history = history;
     this.versions = versions;
-    this.dates = dates;
     this.who = who;
     this.whenItApplies = whenItApplies;
   }
@@ -388,8 +384,7 @@ public class MadeBySteps {
             found,
             amendments,
             removals,
-            tableSteps(),
-            dates);
+            tableSteps());
   }
 
   @Then("the line of the occurrence shows these steps")

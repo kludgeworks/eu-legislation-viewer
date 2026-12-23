@@ -9,7 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
@@ -41,7 +40,6 @@ class AttributedTest {
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
   private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
-  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
   static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
 
@@ -72,7 +70,7 @@ class AttributedTest {
     var from = version("02015R1998-20260322");
     var to = version("02015R1998-20261001");
 
-    var listed = WHO.attributed(AVSEC, LISTED, from, to, c, List.of(), List.of(), DATES);
+    var listed = WHO.attributed(AVSEC, LISTED, from, to, c, List.of(), List.of());
     var included =
         WHO.attributed(
             AVSEC,
@@ -83,8 +81,7 @@ class AttributedTest {
             to,
             c,
             List.of(),
-            List.of(),
-            DATES);
+            List.of());
 
     assertThat(listed.made().attribution().acts()).doesNotContain(tagged);
     assertThat(included.made().attribution().acts()).containsExactly(tagged);
@@ -121,13 +118,13 @@ class AttributedTest {
             List.of(new Tag("32019R0103", Modification.REPLACED, null)),
             List.of());
 
-    var named = WHO.attributed(AVSEC, included, from, to, newTag, List.of(), List.of(), DATES);
+    var named = WHO.attributed(AVSEC, included, from, to, newTag, List.of(), List.of());
 
     assertThat(steps(named)).containsExactly("replaced 2026/449");
     assertThat(named.made().applies().getFirst().toString()).contains("2026-10-01");
     // No part of 2019/103 applies in the step: its tag is old, not new.
     assertThat(
-            WHO.attributed(AVSEC, included, from, to, noPart, List.of(), List.of(), DATES)
+            WHO.attributed(AVSEC, included, from, to, noPart, List.of(), List.of())
                 .made()
                 .attribution()
                 .acts())
@@ -486,8 +483,11 @@ class AttributedTest {
     var march = version("02015R1998-20260322");
 
     var attributed =
-        new Attributed(deleted, Attributed.Made.by(Attribution.NONE), List.of())
-            .appearedIn(march, LISTED);
+        WHO.appearedIn(
+            new Attributed(
+                deleted, Attributed.Made.by(new MadeBy.NotSaid(Modification.DELETED)), List.of()),
+            march,
+            LISTED);
 
     var appeared = Objects.requireNonNull(attributed.made().appeared());
     assertThat(appeared.version()).isEqualTo(march);
@@ -506,17 +506,17 @@ class AttributedTest {
     var at =
         new Attributed(
             untagged("art_10/par_1/pnt_da", Kind.INSERTED),
-            Attributed.Made.by(Attribution.NONE),
+            Attributed.Made.by(new MadeBy.NotSaid(Modification.INSERTED)),
             List.of());
     var in =
         new Attributed(
             untagged("art_10/par_1/pnt_da/sub_1", Kind.CHANGED),
-            Attributed.Made.by(Attribution.NONE),
+            Attributed.Made.by(new MadeBy.NotSaid(Modification.AMENDED)),
             List.of());
     var beside =
         new Attributed(
             untagged("art_10/par_1/pnt_db", Kind.CHANGED),
-            Attributed.Made.by(Attribution.NONE),
+            Attributed.Made.by(new MadeBy.NotSaid(Modification.AMENDED)),
             List.of());
 
     assertThat(notApplying(at, prospective).made().notApplying())
@@ -666,8 +666,7 @@ class AttributedTest {
             tableDiff,
             amendmentsAt("AN CHA 3 APP 3-B TXT"),
             List.of(),
-            List.of(step1, step2),
-            DATES);
+            List.of(step1, step2));
 
     assertThat(attributed.cells()).hasSize(3);
     var ethephon = attributed.cells().get(1);
@@ -709,8 +708,7 @@ class AttributedTest {
             tableDifference(List.of(), table),
             between,
             List.of(),
-            List.of(),
-            DATES);
+            List.of());
 
     var line = attributed.cells().getFirst().made().attribution();
     assertThat(line.steps()).isEmpty();
@@ -729,8 +727,7 @@ class AttributedTest {
             tableDifference(List.of(), table),
             List.of(),
             List.of(),
-            List.of(),
-            DATES);
+            List.of());
 
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
@@ -769,6 +766,29 @@ class AttributedTest {
   }
 
   @Test
+  void aRowThatNoTagNamesAnActForSaysWhatHappenedToTheRow() {
+    var table =
+        new Table(
+            new Difference.Index(0, 0, -1),
+            List.of(),
+            List.of(insertedRow(1, insertedCell(0, "Substance", List.of()))));
+
+    var row =
+        of(
+                "02015R1998-20200702",
+                "02015R1998-20211231",
+                tableDifference(List.of(), table),
+                List.of())
+            .cells()
+            .getFirst();
+
+    assertThat(row.made().by())
+        .isInstanceOf(MadeBy.Appeared.class)
+        .extracting("modification")
+        .isEqualTo(Modification.INSERTED);
+  }
+
+  @Test
   void aDeletedCellIsFoundByTheEarlierPlaceOfItsTable() {
     var s0 = version("02015R1998-20200702");
     var s1 = version("02015R1998-20210315");
@@ -801,8 +821,7 @@ class AttributedTest {
             tableDifference(List.of(), inserted, moved),
             List.of(),
             List.of(),
-            List.of(step1, step2),
-            DATES);
+            List.of(step1, step2));
 
     var line =
         attributed.cells().stream()
@@ -848,8 +867,7 @@ class AttributedTest {
             tableDifference(List.of(), table),
             List.of(),
             List.of(),
-            List.of(step1, step2),
-            DATES);
+            List.of(step1, step2));
 
     assertThat(attributed.cells().getFirst().made().attribution().acts())
         .extracting(CITATIONS::cited)
@@ -883,8 +901,7 @@ class AttributedTest {
             tableDifference(List.of(), table),
             List.of(),
             List.of(),
-            List.of(step1, step2),
-            DATES);
+            List.of(step1, step2));
 
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
@@ -906,7 +923,7 @@ class AttributedTest {
     var difference = tableDifference(List.of(), table);
     var direct =
         WHO.attributed(
-            AVSEC, LISTED, from, insertedIn, difference, List.of(), List.of(), List.of(), DATES);
+            AVSEC, LISTED, from, insertedIn, difference, List.of(), List.of(), List.of());
     var acrossSteps =
         WHO.attributed(
             AVSEC,
@@ -918,8 +935,7 @@ class AttributedTest {
             List.of(),
             List.of(
                 stepOf(from, insertedIn, table),
-                new WhoMadeAChange.StepTables(insertedIn, to, Map.of())),
-            DATES);
+                new WhoMadeAChange.StepTables(insertedIn, to, Map.of())));
 
     for (var attributed : List.of(direct, acrossSteps)) {
       assertThat(attributed.cells())
@@ -954,8 +970,7 @@ class AttributedTest {
                 List.of(), new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row))),
             List.of(),
             List.of(),
-            List.of(),
-            DATES);
+            List.of());
 
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
@@ -1000,8 +1015,7 @@ class AttributedTest {
                 new Table(new Difference.Index(0, 0, -1), List.of(), List.of(later, changed))),
             List.of(),
             List.of(),
-            List.of(),
-            DATES);
+            List.of());
 
     // The cells name 2019/1583 first. The version lists 2019/103 first: the step says what
     // 2019/103 did.
@@ -1033,8 +1047,7 @@ class AttributedTest {
             tableDifference(List.of(), table),
             List.of(),
             List.of(),
-            List.of(),
-            DATES);
+            List.of());
 
     assertThat(attributed.cells().getFirst().made().attribution().acts())
         .extracting(CITATIONS::cited)
@@ -1088,8 +1101,7 @@ class AttributedTest {
             tableDifference(List.of(), endpoint),
             List.of(),
             List.of(),
-            List.of(stepOf(s0, s1, made), stepOf(s1, s2, edited)),
-            DATES);
+            List.of(stepOf(s0, s1, made), stepOf(s1, s2, edited)));
 
     assertThat(attributed.cells())
         .extracting(Attributed.CellAttribution::cellId)
@@ -1160,7 +1172,7 @@ class AttributedTest {
   private static Attributed of(
       String from, String to, Difference difference, List<Amendment> amendments) {
     return WHO.attributed(
-        AVSEC, LISTED, version(from), version(to), difference, amendments, List.of(), DATES);
+        AVSEC, LISTED, version(from), version(to), difference, amendments, List.of());
   }
 
   /** Returns the steps of {@code attributed} as words: the modification, then the acts. */

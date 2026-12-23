@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -44,7 +43,6 @@ class AttributionService implements Attributions {
   private final Laws laws;
   private final TheHistory history;
   private final WhoMadeIt who;
-  private final DatesOfAnAct dates;
   private final TheLawOfAnAct law;
 
   AttributionService(
@@ -54,7 +52,6 @@ class AttributionService implements Attributions {
       Laws laws,
       TheHistory history,
       WhoMadeIt who,
-      DatesOfAnAct dates,
       TheLawOfAnAct law) {
     this.comparisons = comparisons;
     this.content = content;
@@ -62,7 +59,6 @@ class AttributionService implements Attributions {
     this.laws = laws;
     this.history = history;
     this.who = who;
-    this.dates = dates;
     this.law = law;
   }
 
@@ -103,12 +99,11 @@ class AttributionService implements Attributions {
               difference,
               who.amendmentsOf(amended, difference, laterTags, included, from, to),
               Attribution.removalsOf(amended, difference),
-              tableSteps,
-              dates));
+              tableSteps));
     }
     var unattributed =
         found.stream()
-            .filter(each -> each.made().attribution().unattributed())
+            .filter(who::namesNoAct)
             .map(each -> DifferenceId.of(each.difference()))
             .collect(Collectors.toSet());
     var appeared =
@@ -120,11 +115,8 @@ class AttributionService implements Attributions {
                 laws.of(act, language, texts.tags(preparation)), to, day);
     var each = new ArrayList<Attributed>();
     for (var attributed : found) {
-      var version =
-          attributed.made().attribution().unattributed()
-              ? appeared.get(DifferenceId.of(attributed.difference()))
-              : null;
-      var placed = version == null ? attributed : attributed.appearedIn(version, included);
+      var version = appeared.get(DifferenceId.of(attributed.difference()));
+      var placed = version == null ? attributed : who.appearedIn(attributed, version, included);
       each.add(prospective == null ? placed : notApplying(placed, prospective));
     }
     return Optional.of(

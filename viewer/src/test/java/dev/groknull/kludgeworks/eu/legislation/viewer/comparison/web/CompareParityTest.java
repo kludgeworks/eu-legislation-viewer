@@ -12,7 +12,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
@@ -70,7 +69,6 @@ class CompareParityTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
-  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
 
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
@@ -336,9 +334,10 @@ class CompareParityTest {
                                     "Ethephon",
                                     List.of(new Tag(act.celex(), Modification.REPLACED, null)),
                                     List.of())))))));
-    var attributed =
-        WHO.attributed(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of(), DATES);
-    var given = DifferenceSummary.of(AVSEC, attributed, NONE, CITATIONS);
+    var attributed = WHO.attributed(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of());
+    var given =
+        DifferenceSummary.of(
+            AVSEC, attributed, WHO.amendmentsAroundAndIn(NONE, tableDiff), CITATIONS);
 
     assertThat(given.cells()).hasSameSizeAs(attributed.cells());
     var cell = given.cells().getFirst();
@@ -351,7 +350,9 @@ class CompareParityTest {
   }
 
   private static DifferenceSummary model(Made made) {
-    return DifferenceSummary.of(AVSEC, made.attributed(), NONE, CITATIONS);
+    var attributed = made.attributed();
+    return DifferenceSummary.of(
+        AVSEC, attributed, WHO.amendmentsAroundAndIn(NONE, attributed.difference()), CITATIONS);
   }
 
   /** Returns the acts as the API names them, with what the page says of each. */
@@ -395,8 +396,7 @@ class CompareParityTest {
                 to,
                 changed("art_" + made.size(), new Tag(act.celex(), Modification.REPLACED, null)),
                 List.of(),
-                List.of(),
-                DATES);
+                List.of());
         made.add(
             new Made(
                 from,
@@ -406,14 +406,8 @@ class CompareParityTest {
       }
       var untagged =
           WHO.attributed(
-              AVSEC, LISTED, from, to, changed("art_" + made.size()), List.of(), List.of(), DATES);
-      made.add(
-          new Made(
-              from,
-              to,
-              untagged.made().attribution().unattributed()
-                  ? untagged.appearedIn(to, LISTED)
-                  : untagged));
+              AVSEC, LISTED, from, to, changed("art_" + made.size()), List.of(), List.of());
+      made.add(new Made(from, to, WHO.appearedIn(untagged, to, LISTED)));
     }
     return List.copyOf(made);
   }

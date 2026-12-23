@@ -2,8 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import java.time.LocalDate;
@@ -19,47 +17,55 @@ import org.jspecify.annotations.Nullable;
  * @param made who made it, and from when the change of each act applies
  * @param cells per-cell and per-row attributions for differing tables in this difference, in table,
  *     row and column order
+ * @param byCells whether the lines of its cells and rows say who made it, with no line of its own
  */
 @ValueObject
-public record Attributed(Difference difference, Made made, List<CellAttribution> cells) {
+public record Attributed(
+    Difference difference, Made made, List<CellAttribution> cells, boolean byCells) {
 
   public Attributed {
     cells = List.copyOf(cells);
+  }
+
+  /** Returns a difference with a line of its own, which says who made it. */
+  public Attributed(Difference difference, Made made, List<CellAttribution> cells) {
+    this(difference, made, cells, false);
   }
 
   /**
    * Who made a difference, or the change of a cell or a row of a table, and from when the change of
    * each act applies.
    *
-   * @param attribution who made it ({@link WhoMadeIt#of}). {@link Attribution#NONE} where no act is
-   *     named.
-   * @param applies from when the change of each act of {@code attribution} applies ({@link
-   *     Applicability}), in the order of its steps, or of its candidates. An act whose date is not
-   *     known has no entry.
-   * @param appeared the text where the change first appears, where no act is named ({@link
-   *     WhoMadeAChange.FirstTextWithTheChange}). Null where an act is named, or where nothing shows
-   *     where it appears.
+   * @param by who made it ({@link WhoMadeIt#attributed})
    * @param notApplying the act whose change does not apply on the later day of the comparison yet,
    *     a prospective amendment. Null where each change applies.
    */
   @ValueObject
-  public record Made(
-      Attribution attribution,
-      List<Applicability> applies,
-      @Nullable Appeared appeared,
-      @Nullable NotApplying notApplying) {
-    public Made {
-      applies = List.copyOf(applies);
+  public record Made(MadeBy by, @Nullable NotApplying notApplying) {
+
+    /** Returns who made it only, by {@code by}. */
+    public static Made by(MadeBy by) {
+      return new Made(by, null);
     }
 
-    /** Returns who made it only, by {@code attribution}. */
-    public static Made by(Attribution attribution) {
-      return new Made(attribution, List.of(), null, null);
+    /** Returns who made it. {@link Attribution#NONE} where no act is named. */
+    public Attribution attribution() {
+      return by.attribution();
+    }
+
+    /** Returns from when the change of each act applies, in the order of the acts. */
+    public List<Applicability> applies() {
+      return by.applies();
+    }
+
+    /** Returns the text where the change first appears, or null if {@link #by} does not name it. */
+    public MadeBy.@Nullable Appeared appeared() {
+      return by instanceof MadeBy.Appeared appeared ? appeared : null;
     }
 
     /** Returns this with the change of {@code act}, which does not apply on {@code day} yet. */
     Made notApplyingYet(ActIdentifier act, LocalDate day) {
-      return new Made(attribution, applies, appeared, new NotApplying(act, day));
+      return new Made(by, new NotApplying(act, day));
     }
   }
 
@@ -91,19 +97,6 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
   }
 
   /**
-   * The text where a change that no act is known to have made first appears.
-   *
-   * @param version the version of the text
-   * @param consolidates the acts that the version includes ({@link Inclusions#of})
-   */
-  @ValueObject
-  public record Appeared(Version version, List<ActIdentifier> consolidates) {
-    public Appeared {
-      consolidates = List.copyOf(consolidates);
-    }
-  }
-
-  /**
    * A change that does not apply on the later day of the comparison yet.
    *
    * @param act the act of the change
@@ -111,21 +104,6 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
    */
   @ValueObject
   public record NotApplying(ActIdentifier act, LocalDate day) {}
-
-  /**
-   * Returns this difference, which no act is named for, as first appearing in the text of {@code
-   * version}. It names no act as the one that made the change.
-   */
-  public Attributed appearedIn(Version version, Inclusions included) {
-    return new Attributed(
-        difference,
-        new Attributed.Made(
-            Attribution.NONE,
-            List.of(),
-            new Appeared(version, included.of(version)),
-            made.notApplying()),
-        cells);
-  }
 
   /**
    * Returns this difference with the change of {@code act} that does not apply on {@code day} yet.
@@ -138,6 +116,6 @@ public record Attributed(Difference difference, Made made, List<CellAttribution>
                     ? cell.notApplyingYet(act, day)
                     : cell)
             .toList();
-    return new Attributed(difference, made.notApplyingYet(act, day), updatedCells);
+    return new Attributed(difference, made.notApplyingYet(act, day), updatedCells, byCells);
   }
 }

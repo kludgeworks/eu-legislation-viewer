@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceSummary;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
@@ -27,11 +28,14 @@ class DifferenceModelAssembler {
   private final Content content;
   private final ComparisonLinks links;
   private final Citations citations;
+  private final WhoMadeIt who;
 
-  DifferenceModelAssembler(Content content, ComparisonLinks links, Citations citations) {
+  DifferenceModelAssembler(
+      Content content, ComparisonLinks links, Citations citations, WhoMadeIt who) {
     this.content = content;
     this.links = links;
     this.citations = citations;
+    this.who = who;
   }
 
   /**
@@ -54,7 +58,11 @@ class DifferenceModelAssembler {
             ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
     return EntityModel.of(
         new DifferenceModel(
-            DifferenceSummary.of(ends.act(), attributed, amended, cited),
+            DifferenceSummary.of(
+                ends.act(),
+                attributed,
+                who.amendmentsAroundAndIn(amended, attributed.difference()),
+                cited),
             content.publicWording(whole.shown()),
             content.publicOccurrence(whole.shown())),
         Link.of(ComparisonLinks.differenceHref(comparison, DifferenceId.of(whole))),

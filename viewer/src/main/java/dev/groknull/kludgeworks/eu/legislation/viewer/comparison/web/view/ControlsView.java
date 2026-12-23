@@ -3,14 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
@@ -37,28 +33,12 @@ public final class ControlsView {
   }
 
   /**
-   * Returns the legend of the comparison {@code differences}, whose differences have {@code
-   * sidenotes} by number. What it names is the comparison's {@link Summary}: the edits that the
+   * Returns the legend of a comparison: what its {@link Summary} names. That is the edits that the
    * page shows, and the one act that made every difference, if there is one.
    *
    * @param plain how a page cites an act by its number alone
    */
-  public static Legend legend(
-      DifferencesView differences,
-      Map<Integer, SidenoteView> sidenotes,
-      Function<ActIdentifier, String> plain) {
-    var shown = new ArrayList<Attributed>();
-    for (var passage : differences.passages()) {
-      if (passage instanceof DifferencesView.Shown each) {
-        var sidenote = sidenotes.get(each.number());
-        shown.add(
-            new Attributed(
-                each.difference(),
-                Attributed.Made.by(sidenote == null ? Attribution.NONE : sidenote.attribution()),
-                List.of()));
-      }
-    }
-    var summary = Summary.of(shown);
+  public static Legend legend(Summary summary, Function<ActIdentifier, String> plain) {
     var by = summary.by();
     return new Legend(
         summary.inserted(),

@@ -18,6 +18,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ControlsComponents;
@@ -98,7 +99,9 @@ final class ComponentFixtures {
         sidenote(
             "A change that the data names no act for",
             new Attributed(
-                difference(Kind.CHANGED), Attributed.Made.by(Attribution.NONE), List.of()),
+                difference(Kind.CHANGED),
+                Attributed.Made.by(new MadeBy.NotSaid(Modification.AMENDED)),
+                List.of()),
             true),
         sidenote(
             "In the Synopsis, which names the occurrence in its own column",
@@ -151,7 +154,8 @@ final class ComponentFixtures {
             List.of());
     return new Attributed(
         diff,
-        new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(applies), null, null),
+        Attributed.Made.by(
+            new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of(applies))),
         List.of(
             new Attributed.CellAttribution(
                 "t0-r2",
@@ -159,15 +163,17 @@ final class ComponentFixtures {
                 "Ethephon",
                 Difference.CellChange.CELL,
                 Kind.CHANGED,
-                new Attributed.Made(
-                    Attribution.inSteps(List.of(step)), List.of(applies), null, null)),
+                Attributed.Made.by(
+                    new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of(applies)))),
             new Attributed.CellAttribution(
                 "t0-r3",
                 "t0-r3",
                 null,
                 Difference.CellChange.WHOLE_ROW,
                 Kind.INSERTED,
-                new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(), null, null))));
+                Attributed.Made.by(
+                    new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of())))),
+        !withProse);
   }
 
   private static Fixture controls(
@@ -200,7 +206,8 @@ final class ComponentFixtures {
   private static Attributed attributed(Kind kind, Attribution.Step step, Applicability applies) {
     return new Attributed(
         difference(kind),
-        new Attributed.Made(Attribution.inSteps(List.of(step)), List.of(applies), null, null),
+        Attributed.Made.by(
+            new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of(applies))),
         List.of());
   }
 

@@ -223,8 +223,7 @@ final class FragmentFixtures {
                         to,
                         difference,
                         List.of(),
-                        List.of(),
-                        RuleBooks.catalogue(DatesOfAnAct.class)))));
+                        List.of()))));
   }
 
   /** Links to an act, as the catalogue gives them. */

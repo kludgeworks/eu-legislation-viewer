@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparedView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparisonView;
@@ -161,7 +162,10 @@ class ComparisonViewsController {
         OutlineView.of(
             attributed.outline(), shown.stream().map(DifferencesView.Shown::difference).toList());
     var views = ControlsView.views(page, view);
-    var legend = ControlsView.legend(differences, sidenotes, cited::plain);
+    var legend =
+        ControlsView.legend(
+            Summary.of(shown.stream().map(each -> attributed.of(each.difference())).toList()),
+            cited::plain);
     var common = new ComparedView(differences, outline, sidenotes, pieces, page, views, legend);
     var html =
         switch (view) {

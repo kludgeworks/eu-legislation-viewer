@@ -125,6 +125,11 @@ class ApiSlashCelexComparisonControllerIT {
     }
 
     @Bean
+    WhoMadeIt whoMadeIt() {
+      return RuleBooks.comparison(WhoMadeIt.class);
+    }
+
+    @Bean
     TheVersions theVersions() {
       return VERSIONS;
     }
@@ -202,14 +207,7 @@ class ApiSlashCelexComparisonControllerIT {
                       shown.language()),
                   List.of(
                       WHO.attributed(
-                          act,
-                          shown.included(),
-                          from,
-                          to,
-                          difference,
-                          List.of(),
-                          List.of(),
-                          DATES))));
+                          act, shown.included(), from, to, difference, List.of(), List.of()))));
         });
   }
 

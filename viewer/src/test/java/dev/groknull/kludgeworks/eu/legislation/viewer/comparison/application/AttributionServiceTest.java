@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -72,7 +71,6 @@ class AttributionServiceTest {
           mock(),
           RuleBooks.catalogue(TheHistory.class),
           RuleBooks.comparison(WhoMadeIt.class),
-          RuleBooks.catalogue(DatesOfAnAct.class),
           RuleBooks.catalogue(TheLawOfAnAct.class));
 
   @Test

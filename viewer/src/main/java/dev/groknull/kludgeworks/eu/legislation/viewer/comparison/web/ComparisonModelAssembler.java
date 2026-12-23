@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.ComparisonModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DifferenceSummary;
 import java.util.List;
@@ -24,10 +25,12 @@ class ComparisonModelAssembler {
 
   private final ComparisonLinks links;
   private final Citations citations;
+  private final WhoMadeIt who;
 
-  ComparisonModelAssembler(ComparisonLinks links, Citations citations) {
+  ComparisonModelAssembler(ComparisonLinks links, Citations citations, WhoMadeIt who) {
     this.links = links;
     this.citations = citations;
+    this.who = who;
   }
 
   /**
@@ -52,7 +55,11 @@ class ComparisonModelAssembler {
             attributed.each().stream()
                 .map(each ->
                     EntityModel.of(
-                            DifferenceSummary.of(ends.act(), each, attributed.amended(), cited))
+                            DifferenceSummary.of(
+                                ends.act(),
+                                each,
+                                who.amendmentsAroundAndIn(attributed.amended(), each.difference()),
+                                cited))
                         .add(
                             Link.of(
                                 ComparisonLinks.differenceHref(

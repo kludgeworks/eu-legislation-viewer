@@ -20,6 +20,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -226,16 +227,18 @@ public class OneActSteps {
             new Attributed(
                 difference,
                 Attributed.Made.by(
-                    who.of(
-                        act,
-                        included,
-                        from,
-                        to,
-                        difference.kind(),
-                        difference.tags().later(),
-                        who.amendmentsOf(
-                            amended, difference, Comparing.tags(later), included, from, to),
-                        Attribution.removalsOf(amended, difference))),
+                    new MadeBy.BySteps(
+                        who.of(
+                            act,
+                            included,
+                            from,
+                            to,
+                            difference.kind(),
+                            difference.tags().later(),
+                            who.amendmentsOf(
+                                amended, difference, Comparing.tags(later), included, from, to),
+                            Attribution.removalsOf(amended, difference)),
+                        List.of())),
                 List.of()))
         .toList();
   }
