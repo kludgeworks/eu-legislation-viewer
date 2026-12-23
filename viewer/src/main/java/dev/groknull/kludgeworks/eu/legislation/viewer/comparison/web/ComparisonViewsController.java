@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
@@ -159,7 +160,12 @@ class ComparisonViewsController {
         citations.of(
             ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
     Function<ActIdentifier, String> cite = cited::cite;
-    var differences = DifferencesView.of(attributed.comparison(), who::modificationWithoutAnAct);
+    var differences =
+        DifferencesView.of(
+            attributed.comparison(),
+            attributed.comparison().differences().stream()
+                .map(each -> who.modificationWithoutAnAct(each.kind()))
+                .toList());
     var sidenotes = new HashMap<Integer, SidenoteView>();
     var shown = new ArrayList<DifferencesView.Shown>();
     for (var passage : differences.passages()) {
@@ -172,11 +178,9 @@ class ComparisonViewsController {
       }
     }
     var pieces = SidenotePieces.of(sidenotes.values());
+    var inOrder = shown.stream().map(DifferencesView.Shown::difference).toList();
     var outline =
-        OutlineView.of(
-            attributed.outline(),
-            shown.stream().map(DifferencesView.Shown::difference).toList(),
-            wording::joined);
+        OutlineView.of(attributed.outline(), inOrder, inOrder.stream().map(this::said).toList());
     var views = ControlsView.views(page, view);
     var legend =
         ControlsView.legend(
@@ -251,6 +255,21 @@ class ComparisonViewsController {
    * Returns the view that the address of a comparison asks for. Throws 404 for a view that does not
    * exist.
    */
+  /** Returns what the nums of {@code difference} say, as the comparison reads them. */
+  private OutlineView.Said said(Difference difference) {
+    var lead = difference.before().lead();
+    return new OutlineView.Said(num(difference.shown()), lead == null ? "" : num(lead));
+  }
+
+  /** Returns what the num of {@code occurrence} says, as the comparison reads it. Empty if none. */
+  private String num(Element occurrence) {
+    return occurrence.children().stream()
+        .filter(child -> child.name().equals("num"))
+        .findFirst()
+        .map(wording::joined)
+        .orElse("");
+  }
+
   private static ComparisonView view(String code) {
     return ComparisonView.of(code).orElseThrow(Requests::notFound);
   }

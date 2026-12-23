@@ -32,7 +32,8 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
    *     has
    * @param between the acts between the two texts, in the order of the texts
    * @param firstIncluding for each act between the two texts, the first text after the earlier
-   *     text, up to the later text, that includes it
+   *     text, up to the later text, that includes it. Empty if the rule does not read it ({@link
+   *     #readsFirstIncluding})
    * @param included the acts that each text includes
    */
   record Facts(
@@ -49,6 +50,14 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
       between = List.copyOf(between);
       firstIncluding = Map.copyOf(firstIncluding);
     }
+  }
+
+  /**
+   * Returns whether this rule reads the first text that includes each act. The finding of those
+   * texts is costly, so the facts have them only for a rule that reads them.
+   */
+  default boolean readsFirstIncluding() {
+    return false;
   }
 
   /**
@@ -110,6 +119,11 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
   @Order(20)
   @Kludgement(name = "no-act-named")
   final class NoActNamed implements WhoMadeADifference {
+    @Override
+    public boolean readsFirstIncluding() {
+      return true;
+    }
+
     @Override
     public Named answer(Facts facts) {
       var candidates = facts.between().stream().filter(each -> !each.corrigendum()).toList();

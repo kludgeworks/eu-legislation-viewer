@@ -627,7 +627,8 @@ Feature: Who made a change, and from when
   Rule: cells-and-rows-name-the-acts · The cells and the rows name the acts of a difference
     An occurrence that the two texts have can change only in the cells and the rows of its tables.
     Then the sidenote has no line for the occurrence. The acts of the difference are the acts of
-    its cells and rows, in one step for each text.
+    its cells and rows, in one step for each text. The acts of an inserted occurrence or of a
+    deleted occurrence with tables are also the acts of its cells and rows.
 
     Example: Two acts replaced cells of a table, and the words of the point did not change
       Given the comparison of the texts of 2018/2019 of 20 February 2025 and of 23 June 2025

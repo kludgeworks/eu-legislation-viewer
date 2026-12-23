@@ -150,8 +150,8 @@ public class TheChangesOfAnAct {
    * @param differences the differences of the comparison, in order
    * @param eIds the eIds of the occurrences of the place
    * @param only the act that the comparison is limited to, or null
-   * @param attributed the differences, each with who made it. The rules ask for them only when the
-   *     place has no difference of its own.
+   * @param attributed the differences, each with who made it. This service gets them only for a
+   *     rule that reads them.
    * @return the changes at the place. Empty if the rules need who made each difference and the
    *     viewer does not know it.
    */
@@ -160,8 +160,12 @@ public class TheChangesOfAnAct {
       List<String> eIds,
       @Nullable ActIdentifier only,
       Supplier<Optional<List<Attributed>>> attributed) {
-    var facts = new TheChangesAtAPlace.Facts(differences, eIds, only, attributed);
-    return atAPlace.getRequiredPluginFor(facts).answer(facts);
+    var facts = new TheChangesAtAPlace.Facts(differences, eIds, only, null);
+    var rule = atAPlace.getRequiredPluginFor(facts);
+    return rule.answer(
+        rule.readsWhoMadeEach()
+            ? new TheChangesAtAPlace.Facts(differences, eIds, only, attributed.get().orElse(null))
+            : facts);
   }
 
   /**

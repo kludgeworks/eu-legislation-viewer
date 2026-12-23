@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
@@ -111,11 +110,12 @@ public final class WhoMadeAChange {
    * passed over.
    *
    * <p>The answer is the version whose text first has each change, by the identity of its
-   * difference. A change that no pair has is not in the answer.
+   * difference, and the next version whose pair the rule must read. A change that no pair has is
+   * not in the answer.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "first-text-with-the-change")
   static final class FirstTextWithTheChange
-      implements Rule<FirstTextWithTheChange.Facts, Map<DifferenceId, Version>> {
+      implements Rule<FirstTextWithTheChange.Facts, FirstTextWithTheChange.Found> {
 
     /**
      * The facts that the rule reads.
@@ -124,39 +124,57 @@ public final class WhoMadeAChange {
      * @param from the version of the earlier text
      * @param to the version of the later text
      * @param changes the identities of the differences of the changes
-     * @param differing for a version, the identities of the differences between the text of the
-     *     version before it and its own text, or empty if the two texts are not both built
+     * @param differing for each version that the rule asked for, the identities of the differences
+     *     between the text of the version before it and its own text, or empty if the two texts are
+     *     not both built
      */
     record Facts(
         Timeline timeline,
         Version from,
         Version to,
         Set<DifferenceId> changes,
-        Function<Version, Optional<Set<DifferenceId>>> differing) {
+        Map<Version, Optional<Set<DifferenceId>>> differing) {
       Facts {
         changes = Set.copyOf(changes);
+        differing = Map.copyOf(differing);
+      }
+    }
+
+    /**
+     * What the rule found from the pairs that it read.
+     *
+     * @param first the version whose text first has each change, by the identity of its difference
+     * @param next the version whose pair the rule must read next. Null if the answer is complete.
+     */
+    record Found(Map<DifferenceId, Version> first, @Nullable Version next) {
+      Found {
+        first = Map.copyOf(first);
       }
     }
 
     @Override
-    public Map<DifferenceId, Version> answer(FirstTextWithTheChange.Facts facts) {
+    public Found answer(FirstTextWithTheChange.Facts facts) {
       var found = new HashMap<DifferenceId, Version>();
       var changes = facts.changes();
       if (changes.isEmpty()) {
-        return found;
+        return new Found(found, null);
       }
       var from = facts.from();
       var to = facts.to();
       // The comparison itself is the only pair: each of its changes appears in the later text.
       if (facts.timeline().predecessor(to).equals(Optional.of(from))) {
         changes.forEach(change -> found.put(change, to));
-        return found;
+        return new Found(found, null);
       }
       for (var version : facts.timeline().versions()) {
         if (!version.date().isAfter(from.date()) || version.date().isAfter(to.date())) {
           continue;
         }
-        facts.differing().apply(version).stream()
+        var differing = facts.differing().get(version);
+        if (differing == null) {
+          return new Found(found, version);
+        }
+        differing.stream()
             .flatMap(Set::stream)
             .filter(changes::contains)
             .forEach(change -> found.putIfAbsent(change, version));
@@ -164,7 +182,7 @@ public final class WhoMadeAChange {
           break;
         }
       }
-      return found;
+      return new Found(found, null);
     }
   }
 
@@ -454,7 +472,8 @@ public final class WhoMadeAChange {
   /**
    * An occurrence can change only in the cells and the rows of its tables. Then its cells and rows
    * name the acts of the difference, and the difference has no line of its own. An occurrence that
-   * the two texts have, whose own words changed, has a line of its own. The answer is whether the
+   * the two texts have, whose own words changed, has a line of its own. The cells and the rows of
+   * an inserted or a deleted occurrence with tables also name its acts. The answer is whether the
    * cells and the rows name the acts.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "cells-and-rows-name-the-acts")

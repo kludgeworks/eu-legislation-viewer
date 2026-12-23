@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView.Branch;
@@ -106,7 +107,7 @@ class OutlineViewTest {
         .hasSize(14)
         .allSatisfy(difference -> assertThat(difference.where().section()).isEqualTo("anx"));
     assertThat(
-            OutlineView.of(Outlines.of(later), differences, WORDING::joined).entries().stream()
+            OutlineView.of(Outlines.of(later), differences, said(differences)).entries().stream()
                 .mapToInt(Branch::count)
                 .sum())
         .isEqualTo(218);
@@ -140,8 +141,26 @@ class OutlineViewTest {
   private static OutlineView outline(String from, String to) {
     var later = Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + to + ".xml")));
     var earlier = Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + from + ".xml")));
-    return OutlineView.of(
-        Outlines.of(later), DIFFER.differences(earlier, later).differences(), WORDING::joined);
+    var differences = DIFFER.differences(earlier, later).differences();
+    return OutlineView.of(Outlines.of(later), differences, said(differences));
+  }
+
+  /** Returns what the nums of each of {@code differences} say, as the comparison reads them. */
+  private static List<OutlineView.Said> said(List<Difference> differences) {
+    return differences.stream()
+        .map(each -> {
+          var lead = each.before().lead();
+          return new OutlineView.Said(read(each.shown()), lead == null ? "" : read(lead));
+        })
+        .toList();
+  }
+
+  private static String read(Element occurrence) {
+    return occurrence.children().stream()
+        .filter(child -> child.name().equals("num"))
+        .findFirst()
+        .map(WORDING::joined)
+        .orElse("");
   }
 
   @Test

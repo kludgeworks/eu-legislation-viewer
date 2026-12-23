@@ -50,16 +50,19 @@ final class Pairing {
   private final Map<String, Occurrence> earlierOf;
   private final Map<String, Occurrence> laterOf;
   private final Set<String> withKeptDeletions;
+  private final Map<Occurrence, String> nums;
 
   private Pairing(
       PairsOfTwoTexts rules,
       Map<String, Occurrence> earlierOf,
       Map<String, Occurrence> laterOf,
-      Set<String> withKeptDeletions) {
+      Set<String> withKeptDeletions,
+      Map<Occurrence, String> nums) {
     this.rules = rules;
     this.earlierOf = earlierOf;
     this.laterOf = laterOf;
     this.withKeptDeletions = withKeptDeletions;
+    this.nums = nums;
   }
 
   /**
@@ -67,7 +70,13 @@ final class Pairing {
    * with the rules that {@code rules} asks.
    */
   static Pairing of(PairsOfTwoTexts rules, Occurrences before, Occurrences after) {
-    var none = new Pairing(rules, Map.of(), Map.of(), rules.keptDeletionPairsFirst(before, after));
+    var none =
+        new Pairing(
+            rules,
+            Map.of(),
+            Map.of(),
+            rules.keptDeletionPairsFirst(before, after),
+            new IdentityHashMap<>());
     var pairing = settled(before, after, none, none.amongSiblings(before, after, null));
     while (true) {
       var further = movedFurther(before, after, pairing);
@@ -144,7 +153,7 @@ final class Pairing {
       earlier.put(pair.is().eId(), pair.was());
       later.put(pair.was().eId(), pair.is());
     }
-    return new Pairing(rules, earlier, later, withKeptDeletions);
+    return new Pairing(rules, earlier, later, withKeptDeletions, nums);
   }
 
   /**
@@ -299,11 +308,14 @@ final class Pairing {
 
   /** Returns what the num of {@code occurrence} says, as the comparison reads it, or "". */
   private String num(Occurrence occurrence) {
-    return occurrence.blocks().stream()
-        .filter(block -> block.name().equals("num"))
-        .findFirst()
-        .map(rules::num)
-        .orElse("");
+    return nums.computeIfAbsent(
+        occurrence,
+        each ->
+            each.blocks().stream()
+                .filter(block -> block.name().equals("num"))
+                .findFirst()
+                .map(rules::num)
+                .orElse(""));
   }
 
   /**
@@ -314,11 +326,10 @@ final class Pairing {
     var found = pairing.new Found();
     var earlier = pairing.alone(before, true);
     var later = pairing.alone(after, false);
-    var nums = new IdentityHashMap<Occurrence, String>();
     for (var segment : later.entrySet()) {
       var from = earlier.getOrDefault(segment.getKey(), List.of());
       for (var is : segment.getValue()) {
-        var isNum = nums.computeIfAbsent(is, pairing::num);
+        var isNum = pairing.num(is);
         for (var was : from) {
           if (found.pairsEarlier(was) || found.pairsLater(is)) {
             continue;
@@ -329,10 +340,10 @@ final class Pairing {
               new Moved.Further(
                   was,
                   is,
-                  nums.computeIfAbsent(was, pairing::num),
+                  pairing.num(was),
                   isNum,
                   eachAroundPairs,
-                  () -> pairing.sameCitation(before, after, was, is, isNum),
+                  pairing.sameCitation(before, after, was, is, isNum),
                   pairing.alone(before, after, was, is, from, segment.getValue()),
                   () -> HowTwoTextsPair.words(was, is));
           var pairs = pairing.rules.moved(further);
@@ -392,7 +403,7 @@ final class Pairing {
         new LocalNumberRefersToItsProvision.Facts(
             num,
             "definition".equals(is.element().attribute("kind")),
-            () -> around(before, after, was, is)));
+            around(before, after, was, is)));
   }
 
   /**

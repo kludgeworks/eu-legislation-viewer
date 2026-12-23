@@ -202,15 +202,12 @@ public class WhoMadeIt {
    */
   public List<ActIdentifier> oneOf(Inclusions included, Version from, Version to) {
     var between = versions.between(included, from, to);
-    var facts =
-        new WhoMadeADifference.Facts(
-            Map.of(),
-            Map.of(),
-            Map.of(),
-            List.copyOf(between),
-            firstIncluding(between, included, from, to),
-            included);
-    return named.getRequiredPluginFor(facts).answer(facts).candidates();
+    return named(
+            new WhoMadeADifference.Facts(
+                Map.of(), Map.of(), Map.of(), List.copyOf(between), Map.of(), included),
+            from,
+            to)
+        .candidates();
   }
 
   /**
@@ -262,8 +259,17 @@ public class WhoMadeIt {
       Version to,
       Set<DifferenceId> changes,
       Function<Version, Optional<Set<DifferenceId>>> differing) {
-    return firstTextWithTheChange.answer(
-        new FirstTextWithTheChange.Facts(timeline, from, to, changes, differing));
+    var read = new HashMap<Version, Optional<Set<DifferenceId>>>();
+    while (true) {
+      var found =
+          firstTextWithTheChange.answer(
+              new FirstTextWithTheChange.Facts(timeline, from, to, changes, read));
+      var next = found.next();
+      if (next == null) {
+        return found.first();
+      }
+      read.put(next, differing.apply(next));
+    }
   }
 
   /**
@@ -475,13 +481,28 @@ public class WhoMadeIt {
     }
     var facts =
         new WhoMadeADifference.Facts(
-            byTags,
-            byCellar,
-            firstText,
-            List.copyOf(between),
-            firstIncluding(between, included, from, to),
-            included);
-    return new Found(named.getRequiredPluginFor(facts).answer(facts), byTags, parts, between);
+            byTags, byCellar, firstText, List.copyOf(between), Map.of(), included);
+    return new Found(named(facts, from, to), byTags, parts, between);
+  }
+
+  /**
+   * Asks the rule of who-made-a-difference that applies to {@code facts}. It finds the first text
+   * that includes each act only for a rule that reads it.
+   */
+  private WhoMadeADifference.Named named(WhoMadeADifference.Facts facts, Version from, Version to) {
+    var rule = named.getRequiredPluginFor(facts);
+    if (!rule.readsFirstIncluding()) {
+      return rule.answer(facts);
+    }
+    var between = Set.copyOf(facts.between());
+    return rule.answer(
+        new WhoMadeADifference.Facts(
+            facts.byTags(),
+            facts.byCellar(),
+            facts.textOf(),
+            facts.between(),
+            firstIncluding(between, facts.included(), from, to),
+            facts.included()));
   }
 
   /**

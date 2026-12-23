@@ -70,7 +70,11 @@ final class ComponentFixtures {
 
   /** Returns the Differences view of {@code comparison}. */
   static DifferencesView view(Comparison comparison) {
-    return DifferencesView.of(comparison, WHO::modificationWithoutAnAct);
+    return DifferencesView.of(
+        comparison,
+        comparison.differences().stream()
+            .map(each -> WHO.modificationWithoutAnAct(each.kind()))
+            .toList());
   }
 
   /** Returns what happened to {@code difference}, as its label says it. */

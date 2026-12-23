@@ -10,7 +10,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts.A
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -28,18 +27,26 @@ interface TheChangesAtAPlace extends Rule<TheChangesAtAPlace.Facts, Optional<AtA
    * @param differences the differences of the comparison, in order
    * @param eIds the eIds of the occurrences of the place
    * @param only the act that the comparison is limited to, or null
-   * @param attributed the differences, each with who made it. Empty if the viewer does not know who
-   *     made them.
+   * @param attributed the differences, each with who made it. Null if the viewer does not know who
+   *     made them, or if the rule does not read them ({@link #readsWhoMadeEach})
    */
   record Facts(
       List<Difference> differences,
       List<String> eIds,
       @Nullable ActIdentifier only,
-      Supplier<Optional<List<Attributed>>> attributed) {
+      @Nullable List<Attributed> attributed) {
     public Facts {
       differences = List.copyOf(differences);
       eIds = List.copyOf(eIds);
     }
+  }
+
+  /**
+   * Returns whether this rule reads who made each difference. That attribution is costly, so the
+   * facts have it only for a rule that reads it.
+   */
+  default boolean readsWhoMadeEach() {
+    return false;
   }
 
   /**
@@ -92,11 +99,14 @@ interface TheChangesAtAPlace extends Rule<TheChangesAtAPlace.Facts, Optional<AtA
   @Order(20)
   final class ChapterTheAnnexKeepsFlat implements TheChangesAtAPlace {
     @Override
+    public boolean readsWhoMadeEach() {
+      return true;
+    }
+
+    @Override
     public Optional<AtAPlace> answer(Facts facts) {
       var only = facts.only();
-      return facts
-          .attributed()
-          .get()
+      return Optional.ofNullable(facts.attributed())
           .map(attributed ->
               attributed.stream()
                   .filter(each ->

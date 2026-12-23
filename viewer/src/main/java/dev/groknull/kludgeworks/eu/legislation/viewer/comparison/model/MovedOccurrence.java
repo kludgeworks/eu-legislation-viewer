@@ -66,8 +66,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      * @param isNum the same for {@code is}
      * @param eachAroundPairs whether each occurrence that the two are in pairs
      * @param sameCitation whether their numbers cite the same provision ({@link
-     *     LocalNumberRefersToItsProvision}). A function, because the rule asks it only for a pair
-     *     with the same number.
+     *     LocalNumberRefersToItsProvision})
      * @param theOnlyOnes whether no other occurrence that pairs with none has that segment in the
      *     two occurrences that hold the two, the nearest that pair with each other
      * @param words what the two say in their own blocks without their num ({@link Words}). A
@@ -80,7 +79,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
         String wasNum,
         String isNum,
         boolean eachAroundPairs,
-        Supplier<Boolean> sameCitation,
+        boolean sameCitation,
         boolean theOnlyOnes,
         Supplier<Words> words)
         implements Moved {}
@@ -157,7 +156,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
       if (!further.theOnlyOnes()
           || !further.wasNum().equals(further.isNum())
           || (further.isNum().isEmpty() && !further.eachAroundPairs())
-          || !further.sameCitation().get()) {
+          || !further.sameCitation()) {
         return List.of();
       }
       var words = further.words().get();
@@ -209,9 +208,13 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      *     has no num.
      * @param definition whether the later occurrence is a definition
      * @param around the numbered occurrences around the two, the nearest first, up to the step
-     *     where one of the two has none. A function, because the rule does not always read it.
+     *     where one of the two has none
      */
-    record Facts(String num, boolean definition, Supplier<List<Around>> around) {}
+    record Facts(String num, boolean definition, List<Around> around) {
+      Facts {
+        around = List.copyOf(around);
+      }
+    }
 
     /**
      * Two numbered occurrences, one around each of two occurrences, at the same step outwards.
@@ -228,7 +231,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
       if (dotted(facts.num()) || facts.definition()) {
         return true;
       }
-      for (var each : facts.around().get()) {
+      for (var each : facts.around()) {
         var earlier = each.earlierNum();
         var later = each.laterNum();
         if (earlier == null || later == null || (!each.pair() && !earlier.equals(later))) {

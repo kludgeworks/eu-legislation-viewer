@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.content.application;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import org.jmolecules.ddd.annotation.Service;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ComponentScan.Filter;
@@ -15,7 +14,8 @@ import org.springframework.context.annotation.FilterType;
  */
 @Configuration(proxyBeanMethods = false)
 @ComponentScan(
-    basePackageClasses = Content.class,
+    // IntelliJ does not find a class of a folder that two Bazel targets share, so use a name.
+    basePackages = "dev.groknull.kludgeworks.eu.legislation.viewer.content",
     useDefaultFilters = false,
     includeFilters = {
       @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = Rule.class),

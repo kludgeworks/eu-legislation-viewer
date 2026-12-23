@@ -74,7 +74,7 @@ ratio=$(awk -v a="$median_this" -v b="$median_other" 'BEGIN { if (b == 0) print 
 echo "median_this_ms=$median_this median_other_ms=$median_other ratio=$ratio"
 
 if [[ -n "$max_ratio" ]]; then
-	if [[ "$ratio" == inf ]] || awk -v r="$ratio" -v m="$max_ratio" 'BEGIN { exit !(r > m) }'; then
+	if awk -v a="$median_this" -v b="$median_other" -v m="$max_ratio" 'BEGIN { exit !(b == 0 || a > m * b) }'; then
 		die "The ratio is more than the maximum" ratio "$ratio" max "$max_ratio"
 	fi
 fi

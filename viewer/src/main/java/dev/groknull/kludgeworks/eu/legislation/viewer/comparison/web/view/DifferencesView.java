@@ -15,7 +15,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -85,11 +84,10 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
    *   <li>An occurrence that holds a difference shows only its opening.
    * </ul>
    *
-   * @param whatHappened what happened to the occurrence of a difference of each kind, where the
+   * @param whatHappened what happened to the occurrence of each difference, in order, where the
    *     data names no act for it
    */
-  public static DifferencesView of(
-      Comparison comparison, Function<Difference.Kind, Modification> whatHappened) {
+  public static DifferencesView of(Comparison comparison, List<Modification> whatHappened) {
     var differences = comparison.differences();
     var passages = new ArrayList<Passage>();
     var numbers = new ArrayList<Integer>();
@@ -101,7 +99,7 @@ public record DifferencesView(Message count, List<Passage> passages, List<Intege
       next.fold();
       var number = numbers.size() + 1;
       numbers.add(number);
-      passages.add(new Shown(number, difference, label(whatHappened.apply(difference.kind()))));
+      passages.add(new Shown(number, difference, label(whatHappened.get(number - 1))));
       opened.add(difference.eId());
     }
     place(comparison.closing(), differences, next, opened);
