@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
+import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
+import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
@@ -27,10 +30,10 @@ import org.springframework.stereotype.Component;
  * Reads the amendments of an act from the answer to {@code amendments.rq}. For each amended
  * location it reads its place in words, as EUR-Lex names it ({@link APageNamesAPlaceAsEurLexDoes}),
  * the role, the days and the languages that the amendment is limited to. The role is a code from
- * the authority table {@code fd_375}. It keeps a role it does not know as {@code OTHER} and logs a
- * warning. Cellar writes a day in two forms ({@link CellarDates.APlaceholderIsNoDay}). A
- * placeholder for a day becomes no day. A value that is not a day becomes no day, and it logs a
- * warning.
+ * the authority table {@code fd_375}. It keeps a role it does not know as {@code OTHER} ({@link
+ * AnUnknownTypeChangesNoWords}) and logs a warning. Cellar writes a day in two forms ({@link
+ * CellarDates.APlaceholderIsNoDay}). A placeholder for a day becomes no day. A value that is not a
+ * day becomes no day, and it logs a warning.
  */
 @Component
 final class CellarAmendments {
@@ -44,11 +47,29 @@ final class CellarAmendments {
 
   private final CellarDates.APlaceholderIsNoDay placeholderIsNoDay;
   private final APageNamesAPlaceAsEurLexDoes names;
+  private final AnUnknownTypeChangesNoWords types;
 
   CellarAmendments(
-      CellarDates.APlaceholderIsNoDay placeholderIsNoDay, APageNamesAPlaceAsEurLexDoes names) {
+      CellarDates.APlaceholderIsNoDay placeholderIsNoDay,
+      APageNamesAPlaceAsEurLexDoes names,
+      AnUnknownTypeChangesNoWords types) {
     this.placeholderIsNoDay = placeholderIsNoDay;
     this.names = names;
+    this.types = types;
+  }
+
+  /**
+   * An amendment changes no words of the text if its type is not one of these: a replacement, an
+   * addition, a deletion, a repeal or an amendment; an extension, a suspension or a deferral. The
+   * answer is the role for Cellar's code, or {@link Role#OTHER}, which changes no words. For
+   * example, Cellar types the amendments of 173/2012 to the annex of 185/2010 as {@code TXT}.
+   */
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "an-unknown-type-changes-no-words")
+  static final class AnUnknownTypeChangesNoWords implements Rule<String, Role> {
+    @Override
+    public Role answer(String code) {
+      return Role.of(code).orElse(Role.OTHER);
+    }
   }
 
   /**
@@ -65,8 +86,8 @@ final class CellarAmendments {
         continue;
       }
       var code = row.find("role").map(CellarAmendments::code).orElse("");
-      var role = Role.of(code);
-      if (role.isEmpty()) {
+      var role = types.answer(code);
+      if (role == Role.OTHER) {
         unknown.add(code);
       }
       Stream.of("from", "until")
@@ -80,7 +101,7 @@ final class CellarAmendments {
               names.answer(
                   new APageNamesAPlaceAsEurLexDoes.Facts(
                       row.get("location"), labels(row.find("labels").orElse("")))),
-              role.orElse(Role.OTHER),
+              role,
               row.find("from").flatMap(placeholderIsNoDay::answer).orElse(null),
               row.find("until").flatMap(placeholderIsNoDay::answer).orElse(null),
               languages(row.find("languages").orElse(""))));

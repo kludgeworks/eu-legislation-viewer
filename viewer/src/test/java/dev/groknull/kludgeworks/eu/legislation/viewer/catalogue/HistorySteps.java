@@ -560,6 +560,27 @@ public class HistorySteps {
     assertThat(counting()).doesNotContainAnyElementsOf(at);
   }
 
+  @Then("Cellar's amendment of {act} at {place} is of a type that the viewer does not know")
+  public void unknownType(ActIdentifier act, Place place) {
+    assertThat(amendments(act, place))
+        .allSatisfy(each -> assertThat(each.role()).isEqualTo(Amendment.Role.OTHER));
+  }
+
+  @Then("Cellar's amendment of {act} at {place} changes no words in {language}")
+  public void noWords(ActIdentifier act, Place place, Language language) {
+    assertThat(amendments(act, place)).noneMatch(each -> each.changes(language));
+  }
+
+  /** Returns Cellar's amendments of the act by {@code act} at {@code place}. One at least. */
+  private List<Amendment> amendments(ActIdentifier act, Place place) {
+    var at =
+        the.act().amendments().stream()
+            .filter(each -> each.act().equals(act) && each.place().words().equals(place.words()))
+            .toList();
+    assertThat(at).as("%s at %s", citations.cited(act), place.words()).isNotEmpty();
+    return at;
+  }
+
   @Then("Cellar's amendment of {act} at {place} counts")
   public void counts(ActIdentifier act, Place place) {
     assertThat(counting())

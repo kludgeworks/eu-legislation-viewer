@@ -531,3 +531,15 @@ Feature: The history of an act
       And the text tags it with 2017/2226, which Cellar names no change of there
       And on 1 January 2020, 2017/2226 has a state that is not known
       And on 1 January 2020, the tag of 2017/2226 in this history has a state that is not known
+
+  # Reason: the viewer cannot tell what an amendment of an unknown type did to the text.
+  Rule: an-unknown-type-changes-no-words · An amendment of an unknown type changes no words
+    An amendment changes no words of the text if its type is not one of these:
+    - a replacement, an addition, a deletion, a repeal or an amendment
+    - an extension, a suspension or a deferral
+
+    # Cellar types this amendment as "TXT".
+    Example: An amendment of the annex with the type "TXT"
+      Given the act 185/2010 as Cellar has it
+      Then Cellar's amendment of 173/2012 at annex is of a type that the viewer does not know
+      And Cellar's amendment of 173/2012 at annex changes no words in English
