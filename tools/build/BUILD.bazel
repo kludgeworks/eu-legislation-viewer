@@ -14,7 +14,9 @@ package(default_visibility = ["//visibility:public"])
 
 exports_files([
     "defs.bzl",
+    "dependency_advisories.py",
     "dependency-skips.toml",
+    "osv-scan.bash",
     "plan-dependency-prs.bash",
     "pmd.xml",
     "spotbugs-exclude.xml",
@@ -29,14 +31,32 @@ py_test(
     name = "upgrade_dependencies_test",
     size = "small",
     srcs = [
+        "dependency_advisories.py",
         "upgrade_dependencies.py",
         "upgrade_dependencies_test.py",
     ],
-    data = ["dependency-skips.toml"],
+    data = [
+        "dependency-skips.toml",
+        "testdata/advisory-scan.json",
+        "testdata/maven-metadata.xml",
+    ],
     main = "upgrade_dependencies_test.py",
 )
 
-# PMD and CPD (ISS-82)
+# The reader of an osv-scanner JSON scan, on a real scan of the Maven SBOM and two lock files
+py_test(
+    name = "dependency_advisories_test",
+    size = "small",
+    srcs = [
+        "dependency_advisories.py",
+        "dependency_advisories_test.py",
+        "upgrade_dependencies.py",
+    ],
+    data = ["testdata/advisory-scan.json"],
+    main = "dependency_advisories_test.py",
+)
+
+# PMD and CPD
 pmd_binary(
     name = "pmd_cli",
     data = ["pmd.xml"],
@@ -57,7 +77,7 @@ pmd_ruleset(
     shallow = False,
 )
 
-# CPD (Copy-Paste Detector) test (ISS-82): the viewer's sources, through the app's dependencies,
+# CPD (Copy-Paste Detector) test: the viewer's sources, through the app's dependencies,
 # and the build tools' sources
 cpd_test(
     name = "cpd",
@@ -82,7 +102,7 @@ alias(
     }),
 )
 
-# SpotBugs with FindSecBugs and sb-contrib plugins (ISS-82)
+# SpotBugs with FindSecBugs and sb-contrib plugins
 spotbugs_binary(
     name = "spotbugs_cli",
     runtime_deps = [

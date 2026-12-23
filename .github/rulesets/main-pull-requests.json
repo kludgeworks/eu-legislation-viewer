@@ -49,6 +49,10 @@
           {
             "context": "integration",
             "integration_id": 15368
+          },
+          {
+            "context": "Advisories this pull request introduces",
+            "integration_id": 15368
           }
         ]
       }

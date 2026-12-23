@@ -21,6 +21,41 @@ JSON'
 	[ "$(cat "$BATS_TEST_TMPDIR/python3.args")" = $'tools/build/upgrade_dependencies.py\nplan\n["automation/example"]' ]
 }
 
+# A checkout with the two Maven locks, one artifact each, for the scan of the plan step.
+scan_tree() {
+	local tree="$BATS_TEST_TMPDIR/tree"
+	mkdir -p "$tree/tools/build" "$tree/tools/tasks/lint"
+	cp "$project/tools/tasks/lint/maven-sbom.jq" "$tree/tools/tasks/lint/"
+	for lock in maven_install pmd_maven_install; do
+		echo '{"artifacts":{"org.example:lib":{"version":"1.0.0"}}}' >"$tree/tools/build/$lock.json"
+	done
+	cd "$tree"
+	stub gh 'echo "[]"'
+	stub python3 'echo "{\"include\":[]}"'
+}
+
+@test "scans the checkout with the Maven locks as SBOMs and gives the scan to the planner" {
+	scan_tree
+	stub osv-scanner 'echo "{\"results\":[]}"; exit 1'
+	run bash "$project/tools/build/plan-dependency-prs.bash"
+	[ "$status" -eq 0 ]
+	[ "$(cat "$GITHUB_OUTPUT")" = 'matrix={"include":[]}' ]
+	[ "$(args_of osv-scanner)" = $'scan\nsource\n--format\njson\n--config\ntools/build/osv-scanner.toml\n--no-resolve\n--recursive\n.' ]
+	[ "$(jq -r '.components[0].purl' tools/build/pmd_maven_install.cdx.json)" = pkg:maven/org.example/lib@1.0.0 ]
+	[ -s tools/build/maven_install.cdx.json ]
+	[ "$(sed -n 4p "$BATS_TEST_TMPDIR/python3.args")" = --scan ]
+}
+
+@test "a failed scan leaves no update marked, and the updates go on" {
+	scan_tree
+	stub osv-scanner 'echo "no packages" >&2; exit 127'
+	run bash "$project/tools/build/plan-dependency-prs.bash"
+	[ "$status" -eq 0 ]
+	[ "$(cat "$GITHUB_OUTPUT")" = 'matrix={"include":[]}' ]
+	[ "$(cat "$BATS_TEST_TMPDIR/python3.args")" = $'tools/build/upgrade_dependencies.py\nplan\n[]' ]
+	[[ "$output" == *"The scan of the checkout failed (exit 127): no update is marked as a security fix"* ]] || false
+}
+
 @test "a GitHub inventory failure cannot allocate new PR slots" {
 	stub gh 'exit 1'
 	stub python3 'exit 0'
@@ -53,7 +88,7 @@ with patch.dict(planner["discover"].__globals__, {
     "mise_tools": lambda: {"a": "1.0", "b": "1.0", "c": "1.0", "d": "1.0"},
     "releases": lambda *_: ["1.0.1", "2.1", "3.0"],
 }):
-    minor, majors = planner["discover"]()
+    minor, majors, _ = planner["discover"]()
 existing = planner["major_branch"]("mise", "d")
 jobs = planner["matrix"](minor, majors, {existing})["include"]
 major_jobs = [job for job in jobs if not job["branch"].startswith(planner["MINOR_PREFIX"])]
@@ -69,7 +104,7 @@ with patch.dict(planner["discover"].__globals__, {
     "mise_tools": lambda: {"a": "1.0", "b": "1.0", "c": "1.0", "d": "3.0"},
     "releases": lambda *_: ["1.0.1", "2.1", "3.0"],
 }):
-    after_merge = planner["matrix"](*planner["discover"](), set())["include"]
+    after_merge = planner["matrix"](*planner["discover"]()[:2], set())["include"]
 assert all(c[1] != "d" for j in after_merge for c in j["changes"])
 assert existing in [job["branch"] for job in major_jobs]
 for job in major_jobs:
@@ -126,7 +161,7 @@ with patch.dict(planner["discover"].__globals__, {
     "mise_tools": lambda: {},
     "action_tags": lambda repo: {"1.2.0":"v1.2.0", "2.0.0":"v2.0.0"},
 }), patch.object(subprocess, "run", side_effect=run):
-    minor, majors = planner["discover"]()
+    minor, majors, _ = planner["discover"]()
     assert minor == [["action", "owner/project", "1.0.0", "1.2.0"]]
     assert list(majors.values()) == [["action", "owner/project", "1.0.0", "2.0.0"]]
     planner["apply"](minor)
@@ -163,11 +198,11 @@ def plan(bundled):
         return planner["discover"]()
 
 # Newer Error Prone than the bundled one: the newest release that fits is offered, the rest is held.
-minor, majors = plan("2.50.0")
+minor, majors, _ = plan("2.50.0")
 assert minor == [["bazel", contrib, "0.30.0", "0.30.1"]] and not majors
 assert f"- `{contrib}@0.31.0` — built on Error Prone 2.53.0, rules_java has 2.50.0" in summary.read_text()
 # Equal or older Error Prone: the release is offered and nothing is held.
-minor, _ = plan("2.53.0")
+minor, *_ = plan("2.53.0")
 assert minor == [["bazel", contrib, "0.30.0", "0.31.0"]]
 assert "Error Prone" not in summary.read_text()
 PY
@@ -190,7 +225,7 @@ with patch.dict(p["discover"].__globals__, {
     "mise_tools": lambda: {"node":"24.0.0", "tool":"1.0.0"},
     "releases": lambda kind, name: versions[name],
 }):
-    minor, majors = p["discover"]()
+    minor, majors, _ = p["discover"]()
 assert [c[-1] for c in minor] == ["2.2", "1.0.1"]
 assert sorted(c[-1] for c in majors.values()) == ["2026.0.1", "54"]
 summary = Path("summary").read_text()
@@ -344,7 +379,7 @@ with patch.dict(planner["discover"].__globals__, {
     "mise_tools": lambda: {"node": "24.22.1"},
     "releases": lambda kind, name: npm_versions[name],
 }), patch.object(subprocess, "run", side_effect=fake_run):
-    minor, majors = planner["discover"]()
+    minor, majors, _ = planner["discover"]()
     jobs = planner["matrix"](minor, majors, set())["include"]
     npm_minor, = [j for j in jobs if j["branch"] == planner["minor_branch"]("npm")]
     assert npm_minor["changes"] == [
@@ -360,7 +395,7 @@ with patch.dict(planner["discover"].__globals__, {
     manifest.write_text(
         json.dumps({"private": True, "devDependencies": {"@types/node": "22.10.0"}}, indent=2) + "\n"
     )
-    behind_minor, behind_majors = planner["discover"]()
+    behind_minor, behind_majors, _ = planner["discover"]()
     assert behind_minor == []
     assert list(behind_majors.values()) == [["npm", "@types/node", "22.10.0", "24.19.5"]]
 

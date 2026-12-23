@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: MIT
+// deps.bash's arguments and help (mise run lint:deps --help). mise rewraps the help to the
+// terminal but keeps its line breaks: a paragraph is one line.
+
+long_about """
+    Scan the dependencies for known vulnerabilities with OSV-Scanner. The scan reads the lock files of the tree, and the Maven artifacts of tools/build/maven_install.json and tools/build/pmd_maven_install.json, each as a CycloneDX SBOM.
+
+    The exemptions are in tools/build/osv-scanner.toml. Each exemption has an expiry date (effectiveUntil). After that date, OSV-Scanner reports the advisory again. The check fails on an exemption without an expiry date, and on an exemption whose advisory the scan does not find.
+
+    Without a flag, it prints a table and fails on an advisory.
+
+    With --exemptions-only, it does not print the table, and an advisory does not fail the task. It runs only the two checks of the exemptions. The CI of a pull request uses it: there an advisory on main must not fail the check, but a wrong exemption must.
+    """
+
+after_long_help "Exit codes: 0 no advisory, 1 an advisory or a failed exemption check, 127 an error of OSV-Scanner, 128 no packages found."
+
+flag "--exemptions-only" help="Check only the exemptions: an advisory does not fail the task"
+
+example "mise run lint:deps" header="Scan the dependencies" help="A table; fails on an advisory"
+example "mise run lint:deps -- --exemptions-only" header="Check the exemptions" help="For the CI of a pull request"

@@ -12,10 +12,12 @@ import operator
 import os
 import re
 import subprocess
+import sys
 import time
 from fnmatch import fnmatchcase
 from functools import cache
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree  # nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
@@ -35,6 +37,7 @@ SOURCE_TITLES = {
     "actions": "GitHub Actions",
 }
 SKIPS_FILE = Path("tools/build/dependency-skips.toml")
+MAVEN_LOCK = Path("tools/build/maven_install.json")
 # mise finds its config and lock in the repository root
 MISE_CONFIG = "mise.toml"
 MISE_LOCK = "mise.lock"
@@ -254,6 +257,26 @@ def _released_before(timestamp, cutoff):
     )
 
 
+def maven_releases(name):
+    """Return the versions of the first repository of maven.install that has the artifact."""
+    group, artifact = name.split(":")
+    path = f"{group.replace('.', '/')}/{artifact}/maven-metadata.xml"
+    # The lock records the repositories in the order of maven.install.
+    for repository in json.loads(MAVEN_LOCK.read_text())["repositories"]:
+        url = f"{repository.rstrip('/')}/{path}"
+        try:
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+            with urlopen(url, timeout=30) as response:
+                # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
+                tree = ElementTree.parse(response)
+                return [v.text for v in tree.findall("versioning/versions/version")]
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+    print(f"{name}: no repository of {MAVEN_LOCK} has it: no update is offered", file=sys.stderr)
+    return []
+
+
 @cache
 def releases(ecosystem, name):
     if ecosystem == "action":
@@ -284,13 +307,7 @@ def releases(ecosystem, name):
             )
         ]
     if ":" in name:
-        group, artifact = name.split(":")
-        url = f"https://repo.maven.apache.org/maven2/{group.replace('.', '/')}/{artifact}"
-        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
-        with urlopen(f"{url}/maven-metadata.xml", timeout=30) as response:
-            # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
-            tree = ElementTree.parse(response)
-            return [v.text for v in tree.findall("versioning/versions/version")]
+        return maven_releases(name)
     # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
     with urlopen(f"https://bcr.bazel.build/modules/{name}/metadata.json", timeout=30) as response:
         metadata = json.load(response)
@@ -441,7 +458,7 @@ def discover():
         pinned = [numbers(v) for _, n, v in pins if n == entry["artifact"] and RELEASE.fullmatch(v)]
         skipped.extend(skip_notes(entry, banned_seen.get(id(entry), []), pinned))
     report_skipped(skipped)
-    return minor, majors
+    return minor, majors, pins
 
 
 def major_branch(ecosystem, name):
@@ -468,7 +485,7 @@ def minor_branch(source):
     return f"{MINOR_PREFIX}{source}"
 
 
-def pr_body(changes):
+def pr_body(changes, security=None):
     if not changes:
         return "All proposed updates are already resolved on `main`."
     rows = [
@@ -483,6 +500,13 @@ def pr_body(changes):
             if before != after
         )
         rows.append(f"| {source} | `{name}` | `{old}` | `{new}` | {level} |")
+    for change in map(tuple, changes):
+        if ids := (security or {}).get(change):
+            ordered = sorted(ids, key=lambda i: (not i.startswith("GHSA-"), i))
+            _, name, old, new = change
+            rows.extend(
+                ["", f"security: expected to fix {', '.join(ordered)} (`{name}` `{old}` → `{new}`)"]
+            )
     if any(kind == "bazel" for kind, *_ in changes):
         rows.extend(
             [
@@ -508,7 +532,7 @@ def pr_body(changes):
     return "\n".join(rows)
 
 
-def matrix(minor, majors, open_branches):
+def matrix(minor, majors, open_branches, fixes=(), security_of=None):
     candidates = {}
     for (ecosystem, name), change in sorted(majors.items()):
         branch = major_branch(ecosystem, name)
@@ -524,6 +548,7 @@ def matrix(minor, majors, open_branches):
         for b in active
     ]
     new = [pr for b, pr in candidates.items() if b not in active]
+    new.sort(key=lambda pr: tuple(pr["changes"][0]) not in fixes)
     selected.extend(new[: max(0, 3 - len(active))])
 
     by_source = {}
@@ -552,9 +577,45 @@ def matrix(minor, majors, open_branches):
         if b not in active_minor:
             selected.append(pr)
 
+    security = security_of([c for job in selected for c in job["changes"]]) if security_of else {}
     for job in selected:
-        job["body"] = pr_body(job["changes"])
+        job["body"] = pr_body(job["changes"], security)
     return {"include": selected}
+
+
+def read_scan(path):
+    """Return an osv-scanner JSON scan, or an empty scan with one stderr line when it is unusable."""
+    cause = "no scan given"
+    if path:
+        try:
+            scan = json.loads(Path(path).read_text())
+            if isinstance(scan, dict) and isinstance(scan.get("results", []), list):
+                return scan
+            cause = f"{path} is not an osv-scanner JSON scan"
+        except (OSError, ValueError) as error:
+            cause = f"cannot read {path}: {error}"
+    print(f"{cause}: no update is marked as a security fix", file=sys.stderr)
+    return {}
+
+
+def plan(open_branches, scan_path=None):
+    import dependency_advisories as advisories  # beside this file
+
+    minor, majors, pins = discover()
+    found = advisories.occurrences(read_scan(scan_path), os.getcwd())
+
+    def security_of(changes):
+        return advisories.security_fixes(found, changes, pins, numbers) if found else {}
+
+    fixes = security_of([*minor, *majors.values()])
+    planned = matrix(minor, majors, open_branches, fixes, security_of)
+    selected = [c for job in planned["include"] for c in job["changes"]]
+    fixed = sum(1 for o in found if advisories.security_fixes([o], selected, pins, numbers))
+    print(
+        f"{len(found)} advisories on main: {fixed} expected to be fixed by a selected update",
+        file=sys.stderr,
+    )
+    return planned
 
 
 def updated_module(source, targets):
@@ -663,9 +724,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "input_json", help="Open PR branch names for plan, or selected changes for apply"
     )
+    parser.add_argument("--scan", help="osv-scanner JSON scan of this checkout, for plan")
     args = parser.parse_args()
     data = json.loads(args.input_json)
     if args.operation == "plan":
-        print(json.dumps(matrix(*discover(), set(data))))
+        print(json.dumps(plan(set(data), args.scan)))
     else:
         apply(data)

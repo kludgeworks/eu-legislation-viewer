@@ -47,7 +47,11 @@ jobs:
       # Bazel rewrites a stale MODULE.bazel.lock on any module command: this fails if it is stale
       - name: Lock file is up to date
         run: bazel mod graph --lockfile_mode=error > /dev/null
+      - name: Dependency exemptions check
+        if: github.event_name == 'pull_request'
+        run: mise run lint:deps -- --exemptions-only
       - name: Dependency vulnerability check
+        if: github.event_name != 'pull_request'
         run: mise run lint:deps
       # the compile's checks too: Error Prone, NullAway and doclint fail the build
       - name: Build and test, without Docker
@@ -78,3 +82,73 @@ jobs:
       - name: Test, with Docker
         run: bazel test //... --test_tag_filters=requires-docker
       - run: bazel build //viewer:jar
+
+  # It compares the pull request with its base and fails only on an advisory that the pull request
+  # introduces. The CI of main and the daily scan check the whole tree.
+  advisories:
+    name: Advisories this pull request introduces
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install_args: osv-scanner taplo
+
+      - name: Keep the pull request's scan script, conversion and exemptions
+        run: |
+          mkdir -p osv/build osv/lib
+          cp tools/build/osv-scan.bash tools/tasks/lint/maven-sbom.jq tools/build/osv-scanner.toml osv/build/
+          cp tools/lib/ui.bash osv/lib/
+          echo "Kept the scan script, the SBOM filter and the exemptions of the pull request in osv/"
+
+      - name: Check out the base and write its SBOMs
+        run: |
+          git checkout --detach HEAD^1
+          for name in maven_install pmd_maven_install; do
+            if [ -f "tools/build/$name.json" ]; then
+              jq -f osv/build/maven-sbom.jq "tools/build/$name.json" > "tools/build/$name.cdx.json"
+              echo "Base $name: $(jq '.components | length' "tools/build/$name.cdx.json") Maven artifacts"
+            else
+              echo "Base $name: no lock"
+            fi
+          done
+
+      - name: Scan the base
+        run: |
+          require=()
+          for name in maven_install pmd_maven_install; do
+            [ ! -f "tools/build/$name.cdx.json" ] || require+=(--require "tools/build/$name.cdx.json")
+          done
+          osv/build/osv-scan.bash --output osv/old.json --config osv/build/osv-scanner.toml "${require[@]}" .
+
+      - name: Check out the pull request and write its SBOMs
+        run: |
+          git checkout -f --detach "$GITHUB_SHA"
+          rm -f tools/build/*.cdx.json
+          for name in maven_install pmd_maven_install; do
+            jq -f osv/build/maven-sbom.jq "tools/build/$name.json" > "tools/build/$name.cdx.json"
+            echo "Pull request $name: $(jq '.components | length' "tools/build/$name.cdx.json") Maven artifacts"
+          done
+
+      - name: Scan the pull request
+        run: >-
+          osv/build/osv-scan.bash --output osv/new.json --config osv/build/osv-scanner.toml
+          --require tools/build/maven_install.cdx.json --require tools/build/pmd_maven_install.cdx.json .
+
+      - name: Report the advisories this pull request introduces
+        uses: google/osv-scanner-action/osv-reporter-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+        with:
+          scan-args: |-
+            --old=osv/old.json
+            --new=osv/new.json
+            --output-files=table:#stdout,gh-annotations:#stderr
+            --fail-on-vuln=true
