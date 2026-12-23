@@ -24,7 +24,7 @@ class FigureEditsTest {
     var before = occurrence(figure("old.tif", "Diagram"));
     var after = occurrence(figure("new.tif", "Diagram"));
 
-    var edited = OccurrenceEdits.of(before, after);
+    var edited = EDITS.occurrence(before, after);
 
     assertThat(edited).isNotNull();
     var rendered = edited.blocks().of(after.blocks());
@@ -101,7 +101,7 @@ class FigureEditsTest {
   @Test
   void replacedFigureCountsWordsInCaptionAndDescription() {
     var edited =
-        OccurrenceEdits.of(
+        EDITS.occurrence(
             occurrence(figureWithDescription("old.tif", "Old diagram", "Three deleted words")),
             occurrence(figure("new.tif", "New diagram")));
 

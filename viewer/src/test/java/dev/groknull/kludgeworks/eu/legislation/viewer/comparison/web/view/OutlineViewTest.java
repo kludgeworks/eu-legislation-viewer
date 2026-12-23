@@ -4,7 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView.Branch;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView.Row;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -29,6 +31,9 @@ import org.junit.jupiter.api.Test;
  * in.
  */
 class OutlineViewTest {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+  private static final Wording WORDING = RuleBooks.comparison(Wording.class);
+
   static final OutlineView MARCH_TO_OCTOBER = outline("02015R1998-20260322", "02015R1998-20261001");
 
   @Test
@@ -92,7 +97,7 @@ class OutlineViewTest {
   void countsADeletionThatTheLaterTextKeepsUnderTheSectionWhereItStood() {
     var later = text("06.02.1/02015R1998-20260101.xml");
     var differences =
-        Differ.differences(text("05.59/02015R1998-20211231.xml"), later).differences();
+        DIFFER.differences(text("05.59/02015R1998-20211231.xml"), later).differences();
 
     assertThat(differences)
         .filteredOn(difference ->
@@ -101,7 +106,7 @@ class OutlineViewTest {
         .hasSize(14)
         .allSatisfy(difference -> assertThat(difference.where().section()).isEqualTo("anx"));
     assertThat(
-            OutlineView.of(Outlines.of(later), differences).entries().stream()
+            OutlineView.of(Outlines.of(later), differences, WORDING::joined).entries().stream()
                 .mapToInt(Branch::count)
                 .sum())
         .isEqualTo(218);
@@ -135,7 +140,8 @@ class OutlineViewTest {
   private static OutlineView outline(String from, String to) {
     var later = Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + to + ".xml")));
     var earlier = Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + from + ".xml")));
-    return OutlineView.of(Outlines.of(later), Differ.differences(earlier, later).differences());
+    return OutlineView.of(
+        Outlines.of(later), DIFFER.differences(earlier, later).differences(), WORDING::joined);
   }
 
   @Test

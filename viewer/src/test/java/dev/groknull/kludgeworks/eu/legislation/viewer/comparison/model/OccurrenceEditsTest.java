@@ -11,6 +11,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.withFootnotes;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
@@ -27,6 +28,8 @@ import org.junit.jupiter.api.Test;
  * at the end of an annex, and the footnote and the reference to it that only one text has.
  */
 class OccurrenceEditsTest {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+  private static final Edits EDITS = RuleBooks.comparison(Edits.class);
 
   @Test
   void findsNoDifferenceInANumThatOnlyGainedAFullStop() {
@@ -76,7 +79,7 @@ class OccurrenceEditsTest {
         withFootnotes(
             List.of(occurrence("art_1", cites("The screening authorities", "note_1"))),
             footnote("note_1", "OJ L, 2024/1356, 22.5.2024."));
-    var shown = Differ.differences(from, to).differences().getFirst().shown();
+    var shown = DIFFER.differences(from, to).differences().getFirst().shown();
     assertThat(only(only(shown, "footnotes"), "footnote").attribute("diff")).isEqualTo("ins");
     assertThat(only(only(shown, "p"), "footnoteRef").attribute("diff")).isEqualTo("ins");
   }
@@ -88,21 +91,21 @@ class OccurrenceEditsTest {
             List.of(occurrence("art_1", cites("Silesia", "note_1"))),
             footnote("note_1", "only in Poland"));
     var to = withFootnotes(List.of(occurrence("art_1", block("p", "Silesia and Pomerania"))));
-    var deleted = Differ.differences(from, to).differences().getFirst().shown();
+    var deleted = DIFFER.differences(from, to).differences().getFirst().shown();
     assertThat(only(only(deleted, "footnotes"), "footnote").attribute("diff")).isEqualTo("del");
 
     var changed =
         withFootnotes(
             List.of(occurrence("art_1", cites("Silesia", "note_1"))),
             footnote("note_1", "Only in Poland."));
-    var kept = Differ.differences(from, changed).differences().getFirst().shown();
+    var kept = DIFFER.differences(from, changed).differences().getFirst().shown();
     assertThat(only(only(kept, "footnotes"), "footnote").attribute("diff")).isNull();
     assertThat(only(only(kept, "p"), "footnoteRef").attribute("diff")).isNull();
   }
 
   /** How the occurrence {@code eId} of {@code later} differs from that of {@code earlier}. */
   private static Optional<OccurrenceEdits> edits(Element earlier, Element later, String eId) {
-    return Optional.ofNullable(OccurrenceEdits.of(at(earlier, eId), at(later, eId)));
+    return Optional.ofNullable(EDITS.occurrence(at(earlier, eId), at(later, eId)));
   }
 
   private static Occurrence at(Element text, String eId) {

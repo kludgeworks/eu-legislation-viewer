@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.Token;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Read;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -34,8 +33,8 @@ import org.jspecify.annotations.Nullable;
  * The text of a change, {@code changed}, which a tag names, stays.
  *
  * <p>A walk visits the tokens of a block in this order, and a {@link Sink} rebuilds the block from
- * them. {@link #of} joins the tokens. {@link Edits} compares the tokens of two blocks. {@link Runs}
- * writes the edits of a block with a walk.
+ * them. {@link #joined} joins the tokens. {@link Edits} compares the tokens of two blocks. {@link
+ * Runs} writes the edits of a block with a walk.
  */
 @Service
 public final class Wording {
@@ -53,25 +52,11 @@ public final class Wording {
   }
 
   /**
-   * Returns {@link #joined} of {@code block}, for code that does not get this bean by injection.
-   */
-  public static String of(Element block) {
-    return Seam.WORDING.joined(block);
-  }
-
-  /**
-   * Returns {@link #matched} of {@code block}, for code that does not get this bean by injection.
-   */
-  public static String key(Element block) {
-    return Seam.WORDING.matched(block);
-  }
-
-  /**
    * Returns what {@code block} says: its tokens, joined. Each run of spacing, a non-breaking space
    * too, becomes one space. An image has a space before it and after it. For example, "The
    * following means … shall be applied:".
    */
-  String joined(Element block) {
+  public String joined(Element block) {
     var out = new StringBuilder();
     walk(block, new Join(this, out));
     return SPACE.matcher(out).replaceAll(" ").strip();
@@ -84,6 +69,11 @@ public final class Wording {
    */
   String matched(Element block) {
     return words.read(new Read.Block(joined(block)));
+  }
+
+  /** Returns what a comparison matches each of {@code blocks} on: {@link #matched} of each. */
+  List<String> keys(List<Element> blocks) {
+    return blocks.stream().map(this::matched).toList();
   }
 
   /**
@@ -335,9 +325,5 @@ public final class Wording {
       out.append(mark);
       return QuotationMark.NONE;
     }
-  }
-
-  private static final class Seam {
-    static final Wording WORDING = ComparisonRuleBook.seam(Wording.class);
   }
 }

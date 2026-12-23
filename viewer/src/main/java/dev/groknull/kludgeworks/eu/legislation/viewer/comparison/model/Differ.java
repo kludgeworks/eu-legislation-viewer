@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -51,16 +50,30 @@ import org.jspecify.annotations.Nullable;
 public final class Differ {
   private final EditsOfAnOccurrence rules;
   private final Edits edits;
+  private final TagsOfAnOccurrence tags;
+  private final PairsOfTwoTexts pairs;
+  private final Wording wording;
 
   /**
    * Makes the comparer of texts.
    *
    * @param rules the rules about what a difference is and how it shows
    * @param edits the editor of texts
+   * @param tags the rules of the tags of an occurrence
+   * @param pairs the rules that pair the occurrences of two texts
+   * @param wording the reader of blocks
    */
-  Differ(EditsOfAnOccurrence rules, Edits edits) {
+  Differ(
+      EditsOfAnOccurrence rules,
+      Edits edits,
+      TagsOfAnOccurrence tags,
+      PairsOfTwoTexts pairs,
+      Wording wording) {
     this.rules = rules;
     this.edits = edits;
+    this.tags = tags;
+    this.pairs = pairs;
+    this.wording = wording;
   }
 
   /**
@@ -87,18 +100,14 @@ public final class Differ {
    * deleted occurrence is where it stood, before the occurrences inserted in its place. If only one
    * text has a preamble, the preamble is not compared: the rule preamble-of-one-text.
    */
-  public static Compared differences(Element from, Element to) {
-    return Seam.DIFFER.compared(from, to);
-  }
-
-  /** Returns the differences of {@code to} from {@code from}, as {@link #differences} says. */
-  Compared compared(Element from, Element to) {
+  public Compared differences(Element from, Element to) {
     @Nullable Side withoutPreamble =
         rules.withoutPreamble(preamble(from), preamble(to)).orElse(null);
     var before = Occurrences.of(withoutPreamble == Side.LATER ? withoutPreamble(from) : from);
     var after = Occurrences.of(withoutPreamble == Side.EARLIER ? withoutPreamble(to) : to);
-    var comparer = new Comparer(rules, edits, before, after, Pairing.of(before, after));
-    var show = Ordering.of(rules, comparer.occurrences(null, null));
+    var comparer =
+        new Comparer(rules, edits, tags, wording, before, after, pairs.pairing(before, after));
+    var show = Ordering.of(rules, wording, comparer.occurrences(null, null));
     return new Compared(show.placed(), show.closing(), withoutPreamble);
   }
 
@@ -139,9 +148,5 @@ public final class Differ {
    */
   static Element footnotes(List<Element> footnotes) {
     return new Element("footnotes", Map.of(), footnotes, "");
-  }
-
-  private static final class Seam {
-    static final Differ DIFFER = ComparisonRuleBook.seam(Differ.class);
   }
 }

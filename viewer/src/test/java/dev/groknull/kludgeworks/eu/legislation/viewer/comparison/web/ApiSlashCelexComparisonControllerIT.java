@@ -32,6 +32,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
@@ -128,6 +129,11 @@ class ApiSlashCelexComparisonControllerIT {
     @Bean
     TheChangesOfAnAct theChangesOfAnAct() {
       return RuleBooks.comparison(TheChangesOfAnAct.class);
+    }
+
+    @Bean
+    NeighboursOfAText neighboursOfAText() {
+      return RuleBooks.comparison(NeighboursOfAText.class);
     }
 
     @Bean

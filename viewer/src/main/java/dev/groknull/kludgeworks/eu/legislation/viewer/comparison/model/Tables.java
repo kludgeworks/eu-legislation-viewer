@@ -558,8 +558,8 @@ final class Tables {
   }
 
   /**
-   * Returns what each of {@code elements} is matched on: its name and its {@link Wording#key}. A
-   * caption and a row with the same words are not the same part of a table.
+   * Returns what each of {@code elements} is matched on: its name and its {@link Wording#matched}.
+   * A caption and a row with the same words are not the same part of a table.
    */
   private List<String> keys(List<Element> elements) {
     return elements.stream()

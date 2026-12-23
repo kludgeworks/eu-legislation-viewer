@@ -9,7 +9,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparedView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparisonView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ControlsView;
@@ -82,6 +83,8 @@ class ComparisonViewsController {
   private final Fragments fragments;
   private final Citations citations;
   private final TheChangesOfAnAct changes;
+  private final NeighboursOfAText neighbours;
+  private final Wording wording;
 
   ComparisonViewsController(
       ComparedTexts compared,
@@ -90,10 +93,14 @@ class ComparisonViewsController {
       Release release,
       Today today,
       Citations citations,
-      TheChangesOfAnAct changes) {
+      TheChangesOfAnAct changes,
+      NeighboursOfAText neighbours,
+      Wording wording) {
     this.compared = compared;
     this.citations = citations;
     this.changes = changes;
+    this.neighbours = neighbours;
+    this.wording = wording;
     this.content = content;
     this.today = today;
     this.fragments = new Fragments(compared, release, images);
@@ -163,7 +170,9 @@ class ComparisonViewsController {
     var pieces = SidenotePieces.of(sidenotes.values());
     var outline =
         OutlineView.of(
-            attributed.outline(), shown.stream().map(DifferencesView.Shown::difference).toList());
+            attributed.outline(),
+            shown.stream().map(DifferencesView.Shown::difference).toList(),
+            wording::joined);
     var views = ControlsView.views(page, view);
     var legend =
         ControlsView.legend(
@@ -267,7 +276,7 @@ class ComparisonViewsController {
         fold.occurrences().stream()
             .map(each ->
                 new NeighbourView(
-                    NeighbourFinder.sibling(each.occurrence()),
+                    neighbours.sibling(each.occurrence()),
                     each.occurrence(),
                     SidenoteView.history(ends.act(), each.lastChange(), ends.language(), cite)))
             .toList();

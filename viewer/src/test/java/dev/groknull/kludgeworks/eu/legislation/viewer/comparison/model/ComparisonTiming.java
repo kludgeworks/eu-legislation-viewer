@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
@@ -22,6 +23,8 @@ import org.slf4j.LoggerFactory;
  * </pre>
  */
 class ComparisonTiming {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+
   private static final Logger LOG = LoggerFactory.getLogger(ComparisonTiming.class);
 
   private static final int WARM_UP = 5;
@@ -33,13 +36,13 @@ class ComparisonTiming {
     var later = text("06.02.1/02015R1998-20261001.xml");
 
     for (var run = 0; run < WARM_UP; run++) {
-      Differ.differences(earlier, later);
+      DIFFER.differences(earlier, later);
     }
     var millis = new long[MEASURED];
     var found = false;
     for (var run = 0; run < MEASURED; run++) {
       var start = System.nanoTime();
-      var compared = Differ.differences(earlier, later);
+      var compared = DIFFER.differences(earlier, later);
       millis[run] = (System.nanoTime() - start) / 1_000_000;
       found |= !compared.differences().isEmpty();
     }

@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueRuleBook;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonRuleBook;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.test.context.ContextConfiguration;
 

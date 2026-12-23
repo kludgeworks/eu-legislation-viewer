@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
@@ -33,6 +34,8 @@ import org.junit.jupiter.api.Test;
  * as the converter writes them.
  */
 class DifferencesViewTest {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+
   static final DifferencesView MARCH_TO_OCTOBER =
       DifferencesView.of(comparison("02015R1998-20260322", "02015R1998-20261001"));
 
@@ -189,7 +192,7 @@ class DifferencesViewTest {
   void givesEachOfTwoDifferencesAtOneEIdTheAddressOfItsOwnFragment() {
     // From 15 November 2015 to 1 January 2026, the later text keeps point 6.1.3, which 2019/103
     // deleted, and has the point 6.1.3 that 2022/1174 inserted.
-    var compared = Differ.differences(sample("32015R1998"), sample("02015R1998-20260101"));
+    var compared = DIFFER.differences(sample("32015R1998"), sample("02015R1998-20260101"));
     var page =
         CompareAddress.ofFragment(
             "/eli/reg_impl/2015/1998/eng/compare/differences",
@@ -237,7 +240,7 @@ class DifferencesViewTest {
   }
 
   private static Comparison comparison(String from, String to) {
-    var compared = Differ.differences(text(from), text(to));
+    var compared = DIFFER.differences(text(from), text(to));
     return new Comparison(
         new TextId(1),
         new TextId(1),

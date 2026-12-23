@@ -339,15 +339,5 @@ public record Occurrences(
       footnotes = List.copyOf(footnotes);
       occurrences = List.copyOf(occurrences);
     }
-
-    /** Returns what a comparison matches each of its own blocks on. See {@link Wording#key}. */
-    public List<String> keys() {
-      return blocks.stream().map(Wording::key).toList();
-    }
-
-    /** Returns what a comparison matches each of its footnotes on: its words, not its eId. */
-    public List<String> footnoteKeys() {
-      return footnotes.stream().map(Wording::key).toList();
-    }
   }
 }

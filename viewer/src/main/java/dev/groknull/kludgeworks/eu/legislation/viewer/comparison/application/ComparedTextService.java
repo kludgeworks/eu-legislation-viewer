@@ -26,7 +26,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -59,6 +59,7 @@ public class ComparedTextService implements ComparedTexts {
   private final TheLawOfAnAct law;
   private final WhenItApplies whenItApplies;
   private final TheChangesOfAnAct changes;
+  private final NeighboursOfAText neighbours;
 
   public ComparedTextService(
       Acts acts,
@@ -71,7 +72,8 @@ public class ComparedTextService implements ComparedTexts {
       TheHistory history,
       TheLawOfAnAct law,
       WhenItApplies whenItApplies,
-      TheChangesOfAnAct changes) {
+      TheChangesOfAnAct changes,
+      NeighboursOfAText neighbours) {
     this.acts = acts;
     this.texts = texts;
     this.comparisons = comparisons;
@@ -83,6 +85,7 @@ public class ComparedTextService implements ComparedTexts {
     this.law = law;
     this.whenItApplies = whenItApplies;
     this.changes = changes;
+    this.neighbours = neighbours;
   }
 
   @Override
@@ -234,7 +237,7 @@ public class ComparedTextService implements ComparedTexts {
   }
 
   private List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {
-    var found = NeighbourFinder.of(text, Set.copyOf(eIds));
+    var found = neighbours.of(text, Set.copyOf(eIds));
     var unchanged = new ArrayList<Unchanged>();
     for (var eId : eIds) {
       var neighbour = found.get(eId);

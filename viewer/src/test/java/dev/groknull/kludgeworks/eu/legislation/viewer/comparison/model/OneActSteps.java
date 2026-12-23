@@ -50,6 +50,7 @@ public class OneActSteps {
   private final Citations citations;
   private final WhoMadeIt who;
   private final TheChangesOfAnAct theChanges;
+  private final Differ differ;
 
   private @Nullable Act history;
   private boolean samples;
@@ -117,12 +118,14 @@ public class OneActSteps {
       TheVersions versions,
       Citations citations,
       WhoMadeIt who,
-      TheChangesOfAnAct theChanges) {
+      TheChangesOfAnAct theChanges,
+      Differ differ) {
     this.comparing = comparing;
     this.versions = versions;
     this.citations = citations;
     this.who = who;
     this.theChanges = theChanges;
+    this.differ = differ;
   }
 
   @When("the reader asks which acts made the differences that the data names no act for")
@@ -171,7 +174,7 @@ public class OneActSteps {
 
   @When("the reader asks for the differences at {place}")
   public void differencesAt(Place place) {
-    var differences = Differ.differences(comparing.earlier(), comparing.later()).differences();
+    var differences = differ.differences(comparing.earlier(), comparing.later()).differences();
     changes =
         theChanges
             .at(differences, List.of(eId(place)), null, Optional::empty)
@@ -236,7 +239,7 @@ public class OneActSteps {
     var amended =
         HISTORY.amended(
             act, from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
-    return Differ.differences(earlier, later).differences().stream()
+    return differ.differences(earlier, later).differences().stream()
         .map(difference ->
             new Attributed(
                 difference,

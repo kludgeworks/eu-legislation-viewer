@@ -9,6 +9,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -30,18 +31,20 @@ import org.junit.jupiter.api.Test;
  * viewer/src/test/rules/comparison.
  */
 class DifferTest {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+
   @Test
   void findsNothingBetweenATextAndItself() {
-    assertThat(Differ.differences(MARCH, MARCH).differences()).isEmpty();
+    assertThat(DIFFER.differences(MARCH, MARCH).differences()).isEmpty();
   }
 
   @Test
   void leavesOutAPreambleOnlyOneTextHasAndSaysWhichHasNone() {
     var withPreamble = withPreamble(JANUARY);
 
-    var dropped = Differ.differences(withPreamble, JANUARY);
-    var added = Differ.differences(JANUARY, withPreamble);
-    var both = Differ.differences(withPreamble, withPreamble);
+    var dropped = DIFFER.differences(withPreamble, JANUARY);
+    var added = DIFFER.differences(JANUARY, withPreamble);
+    var both = DIFFER.differences(withPreamble, withPreamble);
 
     assertThat(dropped.differences()).isEmpty();
     assertThat(dropped.withoutPreamble()).isEqualTo(Side.LATER);
@@ -52,7 +55,7 @@ class DifferTest {
 
   @Test
   void marksTheWordsAnActInsertedInEachPointItChanged() {
-    var differences = Differ.differences(MARCH, OCTOBER).differences();
+    var differences = DIFFER.differences(MARCH, OCTOBER).differences();
     assertThat(differences)
         .extracting(Difference::eId, Difference::kind)
         .containsExactly(

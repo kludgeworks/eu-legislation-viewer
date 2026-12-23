@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueRuleBook;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonRuleBook;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 /**

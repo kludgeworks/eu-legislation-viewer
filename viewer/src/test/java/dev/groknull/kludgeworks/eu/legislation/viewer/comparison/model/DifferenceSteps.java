@@ -30,14 +30,16 @@ import org.jspecify.annotations.Nullable;
  */
 public class DifferenceSteps {
   private final Comparing comparing;
+  private final Differ differ;
   private Differ.@Nullable Compared compared;
   private @Nullable Difference difference;
 
   /** The words that the last step "it deletes" gave. */
   private @Nullable String deleted;
 
-  public DifferenceSteps(Comparing comparing) {
+  public DifferenceSteps(Comparing comparing, Differ differ) {
     this.comparing = comparing;
+    this.differ = differ;
   }
 
   @Given("the texts of {act} of {day} and of {day}")
@@ -721,7 +723,7 @@ public class DifferenceSteps {
 
   private Differ.Compared compared() {
     if (compared == null) {
-      compared = Differ.differences(comparing.earlier(), comparing.later());
+      compared = differ.differences(comparing.earlier(), comparing.later());
     }
     return Objects.requireNonNull(compared);
   }

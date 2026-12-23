@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.FigureComparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
@@ -74,6 +76,117 @@ final class Edits {
   }
 
   /**
+   * Returns how {@code to} differs from {@code from}. Returns null if the two occurrences say the
+   * same.
+   */
+  @Nullable OccurrenceEdits occurrence(Occurrence from, Occurrence to) {
+    // What the two occurrences say is worked out from their own blocks and footnotes alone. Most
+    // occurrences of
+    // two versions have the same ones, which say the same without working it out.
+    if ((from.blocks().equals(to.blocks()) && from.footnotes().equals(to.footnotes()))
+        || numbered(from).equals(numbered(to))) {
+      return null;
+    }
+    var blocks = new Pieces.Shown();
+    var tables = new ArrayList<Table>();
+    var before = from.blocks();
+    var after = to.blocks();
+    var differing = pieces.differing(before, after, wording.keys(before), wording.keys(after));
+    var editor = this.tables.getObject();
+    var grouped = Tables.groupByAt(differing);
+    var changes = grouped.changes();
+    var inserts = grouped.inserts();
+    var deletes = grouped.deletes();
+    int earlierTable = 0;
+    int laterTable = 0;
+    int b = 0;
+    for (int a = 0; a <= after.size(); a++) {
+      for (var _ : deletes.getOrDefault(a, List.of())) {
+        var was = before.get(b++);
+        if ("table".equals(was.name())) {
+          var diffed = editor.deleted(earlierTable++, laterTable, was);
+          blocks.delete(a, diffed.edited());
+          tables.add(diffed.table());
+        } else {
+          blocks.delete(a, shown(was, null));
+        }
+      }
+      if (a == after.size()) {
+        break;
+      }
+      var is = after.get(a);
+      var ch = changes.get(a);
+      var ins = inserts.get(a);
+      if (ins != null) {
+        if ("table".equals(is.name())) {
+          var diffed = editor.inserted(laterTable++, is);
+          blocks.replace(a, diffed.edited());
+          tables.add(diffed.table());
+        } else {
+          blocks.replace(a, shown(null, is));
+        }
+      } else if (ch != null) {
+        var was = before.get(b++);
+        if ("table".equals(was.name()) && "table".equals(is.name())) {
+          var diffed = editor.diff(laterTable++, earlierTable++, was, is);
+          blocks.replace(a, diffed.edited());
+          tables.add(diffed.table());
+        } else if ("table".equals(was.name()) || "table".equals(is.name())) {
+          if ("table".equals(was.name())) {
+            var d = editor.deleted(earlierTable++, laterTable, was);
+            blocks.delete(a, d.edited());
+          } else {
+            blocks.delete(a, shown(was, null));
+          }
+          if ("table".equals(is.name())) {
+            var d = editor.inserted(laterTable++, is);
+            blocks.replace(a, d.edited());
+            tables.add(d.table());
+          } else {
+            blocks.replace(a, shown(null, is));
+          }
+        } else if (rules.figure(was, is) == FigureComparison.BEFORE_AND_AFTER) {
+          blocks.delete(a, shown(was, null));
+          blocks.replace(a, shown(null, is));
+        } else {
+          blocks.replace(a, shown(was, is));
+        }
+      } else {
+        var was = before.get(b++);
+        if ("table".equals(was.name())) {
+          earlierTable++;
+        }
+        if ("table".equals(is.name())) {
+          laterTable++;
+        }
+      }
+    }
+    @Nullable Element footnotes = null;
+    if (rules.footnotesDiffer(wording.keys(from.footnotes()), wording.keys(to.footnotes()))) {
+      var edited = shown(Differ.footnotes(from.footnotes()), Differ.footnotes(to.footnotes()));
+      footnotes = edited.element();
+      blocks.count(edited);
+    }
+    return new OccurrenceEdits(blocks, footnotes, tables);
+  }
+
+  /**
+   * Returns what the own blocks of {@code occurrence} say, and what the footnotes that they refer
+   * to say, as the comparison matches them. Its num is as the rule
+   * full-stop-after-a-number-is-no-change reads it. An occurrence whose footnote an act changed
+   * differs.
+   */
+  private List<String> numbered(Occurrence occurrence) {
+    var said = new ArrayList<String>();
+    for (var block : occurrence.blocks()) {
+      var matched = wording.matched(block);
+      said.add(block.name().equals("num") ? words.num(matched) : matched);
+    }
+    occurrence.footnotes().forEach(footnote -> said.add("footnote:" + wording.matched(footnote)));
+    return said;
+  }
+
+  /**
    * Returns the text with its edits, as the rule what-the-edits-show decides.
    *
    * @param was the text as the earlier text has it. Null if only the later text has it.
@@ -144,7 +257,9 @@ final class Edits {
     return new Edited(Differ.copy(to, shown.of(after)), shown.inserted(), shown.deleted());
   }
 
-  /** Returns what each of {@code pieces} is matched on: its name and its {@link Wording#key}. */
+  /**
+   * Returns what each of {@code pieces} is matched on: its name and its {@link Wording#matched}.
+   */
   private List<String> keys(List<Element> pieces) {
     return pieces.stream().map(piece -> piece.name() + ":" + wording.matched(piece)).toList();
   }

@@ -214,7 +214,7 @@ alias(
 genrule(
     name = "differ_version",
     srcs = glob([JAVA + "comparison/model/*.java"]) + [
-        JAVA + "comparison/ComparisonRuleBook.java",
+        JAVA + "comparison/application/ComparisonRuleBook.java",
         JAVA + "comparison/Difference.java",
         JAVA + "comparison/WhoDeletedAnOccurrence.java",
         JAVA + "comparison/WhoMadeAChange.java",

@@ -31,10 +31,11 @@ record Ordering(List<Difference> placed, List<Context> closing) {
   /**
    * Returns {@code outermost}, the outermost occurrences of the two texts, compared, as the
    * differences of the later text. {@code rules} tells how each occurrence is placed, and which
-   * occurrences show whole.
+   * occurrences show whole. {@code wording} reads the num of each occurrence.
    */
-  static Ordering of(EditsOfAnOccurrence rules, List<ComparedOccurrence> outermost) {
-    var walk = new Walk(rules);
+  static Ordering of(
+      EditsOfAnOccurrence rules, Wording wording, List<ComparedOccurrence> outermost) {
+    var walk = new Walk(rules, wording);
     walk.occurrences(outermost, null);
     return new Ordering(walk.placed, walk.context);
   }
@@ -42,11 +43,13 @@ record Ordering(List<Difference> placed, List<Context> closing) {
   /** One walk through the compared occurrences, with what it placed so far. */
   private static final class Walk {
     private final EditsOfAnOccurrence rules;
+    private final Wording wording;
     private final List<Difference> placed = new ArrayList<>();
     private List<Context> context = new ArrayList<>();
 
-    Walk(EditsOfAnOccurrence rules) {
+    Walk(EditsOfAnOccurrence rules, Wording wording) {
       this.rules = rules;
+      this.wording = wording;
     }
 
     /**
@@ -61,14 +64,16 @@ record Ordering(List<Difference> placed, List<Context> closing) {
         var difference = node.difference();
         var placed = rules.placed(difference != null, node.differs());
         if (placed == Placed.IN_A_FOLD) {
-          same.add(Comparer.sibling(occurrence));
+          same.add(Comparer.sibling(wording, occurrence));
           continue;
         }
         fold(same, in);
         if (placed == Placed.OPENING || difference == null) {
           context.add(
               new Context(
-                  List.of(Comparer.sibling(occurrence)), occurrence.parent(), lead(occurrence)));
+                  List.of(Comparer.sibling(wording, occurrence)),
+                  occurrence.parent(),
+                  lead(occurrence)));
           occurrences(node.occurrences(), occurrence);
         } else {
           place(node, difference, in);

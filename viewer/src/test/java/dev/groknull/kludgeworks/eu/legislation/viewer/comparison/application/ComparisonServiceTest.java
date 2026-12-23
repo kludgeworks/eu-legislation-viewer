@@ -13,6 +13,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.Test;
 
 class ComparisonServiceTest {
   private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
   private static final TextId FROM = new TextId(1);
   private static final TextId TO = new TextId(2);
 
@@ -44,7 +46,12 @@ class ComparisonServiceTest {
     var texts = new HeldTexts();
     var service =
         new ComparisonService(
-            texts, new KeptComparisons(), ObservationRegistry.NOOP, Thread.ofVirtual()::start, WHO);
+            texts,
+            new KeptComparisons(),
+            ObservationRegistry.NOOP,
+            Thread.ofVirtual()::start,
+            WHO,
+            DIFFER);
 
     // The texts are held until both comparisons are asked for. A second working out would read
     // the texts again.
@@ -110,7 +117,12 @@ class ComparisonServiceTest {
         };
     var service =
         new ComparisonService(
-            new HeldTexts(), store, ObservationRegistry.NOOP, Thread.ofVirtual()::start, WHO);
+            new HeldTexts(),
+            store,
+            ObservationRegistry.NOOP,
+            Thread.ofVirtual()::start,
+            WHO,
+            DIFFER);
     var steps = service.tableSteps(timeline, textsMap, s0, s2);
     assertThat(steps).hasSize(2);
     assertThat(findTablesCalls).hasValue(2);

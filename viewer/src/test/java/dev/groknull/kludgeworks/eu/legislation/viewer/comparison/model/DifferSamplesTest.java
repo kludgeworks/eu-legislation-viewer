@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
@@ -35,6 +36,8 @@ import org.junit.jupiter.api.Test;
  * </ul>
  */
 class DifferSamplesTest {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+  private static final Wording WORDING = RuleBooks.comparison(Wording.class);
 
   /** The pairs compared, earlier then later, by their paths below {@code expected/formex}. */
   private static final List<List<String>> PAIRS =
@@ -72,7 +75,7 @@ class DifferSamplesTest {
   void findsWhatItFoundBefore() {
     var found = new ArrayList<String>();
     for (var pair : PAIRS) {
-      var compared = Differ.differences(text(pair.getFirst()), text(pair.get(1)));
+      var compared = DIFFER.differences(text(pair.getFirst()), text(pair.get(1)));
       found.add(sha256(written(compared)));
     }
     assertThat(found).containsExactlyElementsOf(FOUND);
@@ -95,13 +98,13 @@ class DifferSamplesTest {
       var to = text(pair.get(1));
       var before = Occurrences.of(from);
       var after = Occurrences.of(to);
-      var pairs = Pairing.of(before, after);
+      var pairs = RuleBooks.comparison(PairsOfTwoTexts.class).pairing(before, after);
       var was = new HashMap<String, Occurrence>();
       for (var occurrence : after.byEId().values()) {
         Optional.ofNullable(pairs.was(occurrence))
             .ifPresent(earlier -> was.put(occurrence.eId(), earlier));
       }
-      for (var difference : Differ.differences(from, to).differences()) {
+      for (var difference : DIFFER.differences(from, to).differences()) {
         var later = new TreeMap<String, String>();
         var earlier = new TreeMap<String, String>();
         if (difference.kind() != Kind.DELETED) {
@@ -243,19 +246,19 @@ class DifferSamplesTest {
     var name = element.name();
     if (name.equals(without)
         || name.equals("footnotes")
-        || WhatCountsAsADifference.keptDeletionIsNotWords(element)) {
+        || RuleBooks.comparison(WordsOfAText.class).keptDeletion(element)) {
       return;
     }
     var eId = Occurrences.eId(element);
     var in = eId == null ? occurrence : eId;
     var words = said.computeIfAbsent(in, each -> new StringBuilder());
     if (Occurrences.block(element)) {
-      words.append(Wording.key(without(element, without)));
+      words.append(WORDING.matched(without(element, without)));
       return;
     }
     // Wording reads a quote as its opening mark, what is in it, and its closing mark.
     var quote = name.equals("quote");
-    words.append(quote ? mark(element, "startQuote") : Wording.key(leaf(element)));
+    words.append(quote ? mark(element, "startQuote") : WORDING.matched(leaf(element)));
     element.children().forEach(child -> read(child, without, in, said));
     if (quote) {
       words.append(mark(element, "endQuote"));
@@ -263,7 +266,7 @@ class DifferSamplesTest {
   }
 
   private static String mark(Element quote, String attribute) {
-    return Wording.key(
+    return WORDING.matched(
         new Element(
             "t", Map.of("v", quote.attributes().getOrDefault(attribute, "")), List.of(), ""));
   }
@@ -285,7 +288,7 @@ class DifferSamplesTest {
 
   private static String key(List<Element> blocks) {
     var said = new StringBuilder();
-    blocks.forEach(block -> said.append(Wording.key(block)));
+    blocks.forEach(block -> said.append(WORDING.matched(block)));
     return said.toString();
   }
 

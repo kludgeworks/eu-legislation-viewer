@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
@@ -25,6 +24,7 @@ import org.jspecify.annotations.Nullable;
  * @param rules the rules about what a difference is
  * @param edits the editor of texts
  * @param tags the rules of the tags of an occurrence
+ * @param wording the reader of blocks
  * @param before the occurrences of the earlier text
  * @param after the occurrences of the later text
  * @param pairs which occurrence of the later text is which occurrence of the earlier text
@@ -33,32 +33,10 @@ record Comparer(
     EditsOfAnOccurrence rules,
     Edits edits,
     TagsOfAnOccurrence tags,
+    Wording wording,
     Occurrences before,
     Occurrences after,
     Pairing pairs) {
-
-  /** Makes a comparer with the services of the rule book of the comparison. */
-  Comparer(Occurrences before, Occurrences after, Pairing pairs) {
-    this(
-        ComparisonRuleBook.seam(EditsOfAnOccurrence.class),
-        ComparisonRuleBook.seam(Edits.class),
-        before,
-        after,
-        pairs);
-  }
-
-  /**
-   * Makes a comparer with {@code rules} and {@code edits}, and the tags of the rule book of the
-   * comparison.
-   */
-  Comparer(
-      EditsOfAnOccurrence rules,
-      Edits edits,
-      Occurrences before,
-      Occurrences after,
-      Pairing pairs) {
-    this(rules, edits, ComparisonRuleBook.seam(TagsOfAnOccurrence.class), before, after, pairs);
-  }
 
   /**
    * Returns the occurrences in the occurrence {@code is} of the later text, compared with the
@@ -109,7 +87,7 @@ record Comparer(
     if (was == null) {
       return inserted(is, earlierHolder, laterHolder);
     }
-    var editing = OccurrenceEdits.of(was, is);
+    var editing = edits.occurrence(was, is);
     var kind = rules.kind(true, true, editing != null, null, firstParagraph(was, is).orElse(null));
     return editing != null && kind.equals(Optional.of(Kind.CHANGED))
         ? changed(was, is, editing)
@@ -206,9 +184,10 @@ record Comparer(
     return Optional.ofNullable(after.get(is.occurrences().getFirst()))
         .map(first ->
             new Opening(
-                new ReadOccurrence(was, was.keys(), was.footnoteKeys()),
-                new ReadOccurrence(is, is.keys(), is.footnoteKeys()),
-                new ReadOccurrence(first, first.keys(), first.footnoteKeys()),
+                new ReadOccurrence(was, wording.keys(was.blocks()), wording.keys(was.footnotes())),
+                new ReadOccurrence(is, wording.keys(is.blocks()), wording.keys(is.footnotes())),
+                new ReadOccurrence(
+                    first, wording.keys(first.blocks()), wording.keys(first.footnotes())),
                 pairs.was(first) != null,
                 childrenPair(first)));
   }
@@ -217,9 +196,9 @@ record Comparer(
     return in(after, occurrence).stream().map(child -> pairs.was(child) != null).toList();
   }
 
-  private static List<WordsOfBlock> words(Occurrence occurrence) {
+  private List<WordsOfBlock> words(Occurrence occurrence) {
     return occurrence.blocks().stream()
-        .map(block -> new WordsOfBlock(block.name(), Wording.key(block)))
+        .map(block -> new WordsOfBlock(block.name(), wording.matched(block)))
         .toList();
   }
 
@@ -233,7 +212,7 @@ record Comparer(
         DifferenceBuilder.builder()
             .eId(is.eId())
             .kind(Kind.CHANGED)
-            .occurrence(sibling(is))
+            .occurrence(sibling(wording, is))
             .inserted(editing.blocks().inserted())
             .deleted(editing.blocks().deleted())
             .where(new Difference.Where(is.parent(), is.list(), is.section(), null))
@@ -275,7 +254,7 @@ record Comparer(
     return DifferenceBuilder.builder()
         .eId(occurrence.eId())
         .kind(kind)
-        .occurrence(sibling(occurrence))
+        .occurrence(sibling(wording, occurrence))
         .shown(shown)
         .inserted(insertedWords)
         .deleted(deletedWords)
@@ -304,13 +283,16 @@ record Comparer(
     return found;
   }
 
-  /** Returns {@code occurrence} as a difference or a fold cites it: its eId, kind and num. */
-  static Sibling sibling(Occurrence occurrence) {
+  /**
+   * Returns {@code occurrence} as a difference or a fold cites it: its eId, kind and num, as {@code
+   * wording} reads it.
+   */
+  static Sibling sibling(Wording wording, Occurrence occurrence) {
     var num =
         occurrence.blocks().stream()
             .filter(block -> block.name().equals("num"))
             .findFirst()
-            .map(Wording::of)
+            .map(wording::joined)
             .orElse("");
     var kind = occurrence.element().attribute("kind");
     return new Sibling(occurrence.eId(), kind == null ? "" : kind, num);

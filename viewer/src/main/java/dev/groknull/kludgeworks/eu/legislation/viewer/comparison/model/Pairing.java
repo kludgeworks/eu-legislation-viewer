@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Siblings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.Moved;
@@ -59,14 +58,6 @@ final class Pairing {
     this.earlierOf = earlierOf;
     this.laterOf = laterOf;
     this.withKeptDeletions = withKeptDeletions;
-  }
-
-  /**
-   * Returns {@link PairsOfTwoTexts#pairing} of {@code before} and {@code after}, for code that does
-   * not get that bean by injection.
-   */
-  static Pairing of(Occurrences before, Occurrences after) {
-    return Seam.PAIRS.pairing(before, after);
   }
 
   /**
@@ -570,9 +561,5 @@ final class Pairing {
       }
     }
     return found;
-  }
-
-  private static final class Seam {
-    static final PairsOfTwoTexts PAIRS = ComparisonRuleBook.seam(PairsOfTwoTexts.class);
   }
 }

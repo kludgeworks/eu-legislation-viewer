@@ -28,6 +28,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
@@ -147,6 +149,18 @@ final class FragmentFixtures {
     @Bean
     TheChangesOfAnAct theChangesOfAnAct() {
       return RuleBooks.comparison(TheChangesOfAnAct.class);
+    }
+
+    /** The neighbours of the differences, from the rule books of the comparison. */
+    @Bean
+    NeighboursOfAText neighboursOfAText() {
+      return RuleBooks.comparison(NeighboursOfAText.class);
+    }
+
+    /** The reader of blocks, from the rule books of the comparison. */
+    @Bean
+    Wording wording() {
+      return RuleBooks.comparison(Wording.class);
     }
 
     /** The text and the law of an act, from the rule book of the catalogue. */

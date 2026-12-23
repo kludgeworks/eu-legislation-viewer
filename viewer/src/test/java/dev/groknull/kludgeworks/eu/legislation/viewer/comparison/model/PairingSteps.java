@@ -35,11 +35,15 @@ public class PairingSteps {
 
   private final Comparing comparing;
   private final PairsOfTwoTexts pairs;
+  private final Differ differ;
+  private final Wording wording;
   private @Nullable Difference difference;
 
-  public PairingSteps(Comparing comparing, PairsOfTwoTexts pairs) {
+  public PairingSteps(Comparing comparing, PairsOfTwoTexts pairs, Differ differ, Wording wording) {
     this.comparing = comparing;
     this.pairs = pairs;
+    this.differ = differ;
+    this.wording = wording;
   }
 
   @Given(
@@ -74,14 +78,15 @@ public class PairingSteps {
     var after = Occurrences.of(comparing.later());
     var was = Objects.requireNonNull(before.get(earlier));
     var is = Objects.requireNonNull(after.get(later));
-    assertThat(List.of(Comparer.sibling(was).num(), Comparer.sibling(is).num())).containsOnly("");
+    assertThat(List.of(Comparer.sibling(wording, was).num(), Comparer.sibling(wording, is).num()))
+        .containsOnly("");
     assertThat(HowTwoTextsPair.substantive(was)).isEqualTo(HowTwoTextsPair.substantive(is));
     var earlierHolder = Objects.requireNonNull(before.around(earlier, was.parent()));
     var laterHolder = Objects.requireNonNull(after.around(later, is.parent()));
-    assertThat(Comparer.sibling(earlierHolder).num()).isNotBlank();
-    assertThat(Comparer.sibling(laterHolder).num())
+    assertThat(Comparer.sibling(wording, earlierHolder).num()).isNotBlank();
+    assertThat(Comparer.sibling(wording, laterHolder).num())
         .isNotBlank()
-        .isNotEqualTo(Comparer.sibling(earlierHolder).num());
+        .isNotEqualTo(Comparer.sibling(wording, earlierHolder).num());
   }
 
   @Then("the unique words {string} pair occurrences {string} and {string}")
@@ -172,7 +177,7 @@ public class PairingSteps {
     var text = Occurrences.of(expected == Kind.DELETED ? comparing.earlier() : comparing.later());
     var eId = Comparing.eId(place, text);
     difference =
-        Differ.differences(comparing.earlier(), comparing.later()).differences().stream()
+        differ.differences(comparing.earlier(), comparing.later()).differences().stream()
             .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
             .orElseThrow(

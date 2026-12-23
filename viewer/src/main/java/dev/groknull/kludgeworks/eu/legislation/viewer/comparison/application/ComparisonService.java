@@ -63,6 +63,7 @@ class ComparisonService implements Comparisons {
   private final ObservationRegistry observations;
   private final Executor executor;
   private final WhoMadeIt who;
+  private final Differ differ;
   private final ConcurrentMap<Pair, CompletableFuture<Optional<Comparison>>> running =
       new ConcurrentHashMap<>();
 
@@ -78,12 +79,14 @@ class ComparisonService implements Comparisons {
       ComparisonStore comparisons,
       ObservationRegistry observations,
       @Qualifier("applicationTaskExecutor") Executor executor,
-      WhoMadeIt who) {
+      WhoMadeIt who,
+      Differ differ) {
     this.content = content;
     this.comparisons = comparisons;
     this.observations = observations;
     this.executor = executor;
     this.who = who;
+    this.differ = differ;
   }
 
   @Override
@@ -214,7 +217,7 @@ class ComparisonService implements Comparisons {
     var comparison =
         Observation.createNotStarted("comparison.diff", observations)
             .observe(() -> {
-              var compared = Differ.differences(earlier.orElseThrow(), later.orElseThrow());
+              var compared = differ.differences(earlier.orElseThrow(), later.orElseThrow());
               return new Comparison(
                   from, to, compared.differences(), compared.closing(), compared.withoutPreamble());
             });

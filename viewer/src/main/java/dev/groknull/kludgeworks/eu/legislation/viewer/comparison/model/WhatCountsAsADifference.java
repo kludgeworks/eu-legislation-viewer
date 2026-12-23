@@ -11,7 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
@@ -22,7 +21,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -93,7 +91,9 @@ final class WhatCountsAsADifference {
       boolean hasFootnotes,
       List<Boolean> childrenPair) {}
 
-  /** An occurrence, with the keys of its own blocks and of its footnotes ({@link Wording#key}). */
+  /**
+   * An occurrence, with the keys of its own blocks and of its footnotes ({@link Wording#matched}).
+   */
   record ReadOccurrence(Occurrence occurrence, List<String> words, List<String> footnotes) {}
 
   record Opening(
@@ -102,20 +102,6 @@ final class WhatCountsAsADifference {
       ReadOccurrence first,
       boolean firstPairs,
       List<Boolean> childrenPair) {}
-
-  /**
-   * Returns the kind of the difference that an occurrence is, or empty if it is none, for code that
-   * does not get {@link EditsOfAnOccurrence} by injection.
-   */
-  static Optional<Kind> oneDifferenceForEachOccurrence(
-      boolean inTheEarlierText,
-      boolean inTheLaterText,
-      boolean ownWordsDiffer,
-      @Nullable Insertion insertion,
-      @Nullable Opening opening) {
-    return ComparisonRuleBook.seam(EditsOfAnOccurrence.class)
-        .kind(inTheEarlierText, inTheLaterText, ownWordsDiffer, insertion, opening);
-  }
 
   /**
    * An element of the earlier text and the element of the later text that it pairs with.
@@ -349,14 +335,6 @@ final class WhatCountsAsADifference {
         case Read.Token token -> SPACE.matcher(token.text()).matches() ? " " : token.text();
       };
     }
-  }
-
-  /**
-   * Returns whether {@code element} is a kept deletion, for code that does not get {@link
-   * WordsOfAText} by injection.
-   */
-  static boolean keptDeletionIsNotWords(Element element) {
-    return ComparisonRuleBook.seam(WordsOfAText.class).keptDeletion(element);
   }
 
   /**

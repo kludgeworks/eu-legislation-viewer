@@ -45,6 +45,8 @@ import org.jspecify.annotations.Nullable;
  * Today is 23 November 2026 for each fixture.
  */
 final class ComponentFixtures {
+  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+
   private static final String MODULE = "comparison";
   private static final String SIDENOTE = "sidenote";
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 23);
@@ -287,7 +289,7 @@ final class ComponentFixtures {
   }
 
   private static Comparison comparison(String from, String to) {
-    var compared = Differ.differences(text(from), text(to));
+    var compared = DIFFER.differences(text(from), text(to));
     return new Comparison(
         new TextId(1),
         new TextId(1),
