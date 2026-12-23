@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: MIT
+// idea.nu's arguments and help (mise run lint:idea --help). mise rewraps the help to the terminal
+// but keeps its line breaks: a paragraph is one line.
+
+long_about """
+    Run the inspections of IntelliJ IDEA Ultimate without a window over the Bazel workspace, with the project profile of the IDE, .idea/inspectionProfiles/Project_Default.xml.
+
+    It can run while your IDE is open, but not on the checkout that the IDE has open: run it in a worktree. One run at a time uses the state folder, on the whole machine.
+
+    All its IDE state (config, system, logs and plugins) is in ${XDG_CACHE_HOME:-~/.cache}/eu-law/idea. The first run installs the Bazel and Python plugins there.
+
+    The licence key is the IDE's own idea.key. --license-file PATH or IDEA_LICENSE_FILE gives a different key file. The run copies the key into the state folder and deletes the copy when it ends.
+
+    Each run syncs the Bazel workspace, which writes .bazelbsp/lint-idea and the Bazel outputs; git does not track them. The sync can also change the tracked MODULE.bazel.lock: the run then warns, also when it fails, and you commit the lock as Bazel wrote it.
+
+    It inspects only the files of a Bazel target: a script that is in no target is not inspected. A run takes some minutes, so mise run check does not include it.
+
+    Exit codes: 0 no problem at or above --fail-on; 1 such a problem; 2 usage or setup error; 3 the IDE, the sync or the inspection failed, or the run timed out. mise checks the choices of --fail-on before the task starts: it rejects a bad choice with exit 1.
+    """
+
+flag "--profile <path>" help="The inspection profile (default .idea/inspectionProfiles/Project_Default.xml)"
+flag "--dir <dir>" help="Inspect only this folder, relative to the root"
+flag "--changes" help="Inspect only the uncommitted changes"
+flag "--fail-on <level>" help="The lowest severity that fails" default="weak" {
+    choices "error" "warning" "weak" "none"
+}
+flag "--json" help="Print the problems as one JSON array"
+flag "--keep" help="Keep the raw report folder and print its path"
+flag "--timeout <seconds>" help="Stop the IDE after this time, sync and inspection together" default="1800"
+flag "--idea <app>" help="The IDE app (default ~/Applications or /Applications)" env="IDEA_APP"
+flag "--license-file <path>" help="A product key file (default the IDE's own idea.key)" env="IDEA_LICENSE_FILE"
+flag "-v" help="Show the IDE's own output"
+
+example "mise run lint:idea" header="Inspect the workspace" help="Fails on a weak warning or worse"
+example "mise run lint:idea --changes --fail-on warning" header="Inspect the uncommitted changes" help="Fails on a warning or an error"

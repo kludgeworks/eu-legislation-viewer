@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 import org.jspecify.annotations.NullMarked;
@@ -27,7 +28,7 @@ class ViewerJarContentsTest {
   @Test
   void packagesTheApplicationAndItsProductionResources() throws IOException {
     try (var app = new ZipFile(Path.of(runfiles().rlocation(JAR)).toFile())) {
-      var entries = app.stream().map(entry -> entry.getName()).toList();
+      var entries = app.stream().map(ZipEntry::getName).toList();
       assertThat(entries)
           .contains(
               "META-INF/MANIFEST.MF",

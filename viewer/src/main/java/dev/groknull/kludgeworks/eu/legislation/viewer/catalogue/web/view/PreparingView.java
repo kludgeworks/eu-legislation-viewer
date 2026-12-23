@@ -325,10 +325,9 @@ public record PreparingView(
   }
 
   /**
-   * A fact about the act. For example, the term "Applies" with the detail "from 1 February 2016,
-   * Article 3".
+   * A fact about the act: its term, and one or more details. For example, the term "Applies" with
+   * the detail "from 1 February 2016, Article 3".
    */
-  /** One fact: its term, and one or more details. */
   public record Fact(Message term, List<Message> details) {
     public Fact {
       details = List.copyOf(details);

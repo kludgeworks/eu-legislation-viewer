@@ -99,9 +99,10 @@ class LookupServiceTest {
 
   private static void waitFor(CountDownLatch latch) {
     try {
-      latch.await(10, TimeUnit.SECONDS);
+      assertThat(latch.await(10, TimeUnit.SECONDS)).as("the test released the lookup").isTrue();
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
+      throw new AssertionError("the lookup was interrupted", e);
     }
   }
 

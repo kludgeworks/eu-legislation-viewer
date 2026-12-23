@@ -69,7 +69,7 @@ class TiffWebpRenderer implements ImageRenderer {
         if (width <= 0 || height <= 0) {
           throw new ImageGoneException("Invalid TIFF dimensions: " + width + "x" + height);
         }
-        long pixels = Math.multiplyExact((long) width, (long) height);
+        long pixels = Math.multiplyExact(width, (long) height);
         if (pixels > ImageLimits.MAX_PIXELS) {
           throw new ImageGoneException(
               "TIFF pixel count " + pixels + " exceeds limit " + ImageLimits.MAX_PIXELS);
@@ -93,14 +93,12 @@ class TiffWebpRenderer implements ImageRenderer {
         return new Resolution(null, null);
       }
       var tree = (IIOMetadataNode) metadata.getAsTree(STANDARD_METADATA);
-      var dpiX = pixelSizeToDpi(attributeValue(tree, "HorizontalPixelSize"));
-      var dpiY = pixelSizeToDpi(attributeValue(tree, "VerticalPixelSize"));
-      if (dpiX == null && dpiY != null) {
-        dpiX = dpiY;
-      } else if (dpiY == null && dpiX != null) {
-        dpiY = dpiX;
-      }
-      return new Resolution(dpiX, dpiY);
+      var horizontal = pixelSizeToDpi(attributeValue(tree, "HorizontalPixelSize"));
+      var vertical = pixelSizeToDpi(attributeValue(tree, "VerticalPixelSize"));
+      // If only one resolution is known, use it for the two directions.
+      var either = horizontal != null ? horizontal : vertical;
+      return new Resolution(
+          horizontal != null ? horizontal : either, vertical != null ? vertical : either);
     } catch (IOException | RuntimeException e) {
       return new Resolution(null, null);
     }

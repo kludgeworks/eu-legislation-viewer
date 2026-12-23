@@ -62,7 +62,7 @@ final class CorpusTests {
     }
     XdmNode legalText;
     try {
-      legalText = STYLESHEET.transform(manifestation.source(), Optional.of(celex));
+      legalText = STYLESHEET.transform(manifestation.source(), celex);
     } catch (Stylesheet.Failure e) {
       // not a legal act: nothing the converter can make of it
       if (Stylesheet.OUT_OF_SCOPE.equals(e.code())) {

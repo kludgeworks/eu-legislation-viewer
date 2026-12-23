@@ -65,6 +65,8 @@ mise run test         # every test
 
 Fixing Error Prone findings: the build reports them, and `mise run fix:errorprone [--check NAME]... [--refaster] [PATH]...` applies their fixes in the working tree and lists what is still open (`bazel run //tools/build:errorprone_fix`, with the errorprone aspect). `--list` lists the open findings and changes nothing, and `--format sarif` writes them as SARIF. The exit status is 0 when no finding is open, 1 when one is, and 2 for another failure: a compile error, or a finding of a check that is not selected.
 
+IntelliJ inspections: `mise run lint:idea` runs the inspections of IntelliJ IDEA Ultimate without a window over the Bazel workspace, with the profile `.idea/inspectionProfiles/Project_Default.xml`, in a worktree and not in the checkout that your IDE has open; `mise run lint:idea --help` tells the rest.
+
 ## Contributing
 
 Bug reports and ideas are welcome as [issues](../../issues). Please open one before a large pull request.

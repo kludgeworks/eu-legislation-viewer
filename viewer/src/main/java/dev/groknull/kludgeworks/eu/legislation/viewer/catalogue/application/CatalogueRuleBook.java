@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import org.jmolecules.ddd.annotation.Service;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ComponentScan.Filter;
@@ -14,8 +13,9 @@ import org.springframework.context.annotation.FilterType;
  * module. It scans the base package of the module. A rule class has no Spring stereotype.
  */
 @Configuration(proxyBeanMethods = false)
+// IntelliJ finds no package for basePackageClasses in a one-file source root. Name the package.
 @ComponentScan(
-    basePackageClasses = Acts.class,
+    basePackages = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue",
     useDefaultFilters = false,
     includeFilters = {
       @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = Rule.class),

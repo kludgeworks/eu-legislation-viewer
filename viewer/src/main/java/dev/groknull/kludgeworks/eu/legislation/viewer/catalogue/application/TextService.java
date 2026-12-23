@@ -119,7 +119,7 @@ class TextService implements Texts {
     if (settled) {
       events.publishEvent(new PreparationChanged(act.id(), language));
     }
-    return preparation(act, language);
+    return read(act, language);
   }
 
   @Override
@@ -185,6 +185,11 @@ class TextService implements Texts {
   @Override
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public Preparation preparation(Act act, Language language) {
+    return read(act, language);
+  }
+
+  /** Reads the preparation in the transaction of the caller. */
+  private Preparation read(Act act, Language language) {
     var versions = theVersions.versions(act, language);
     var celexes = versions.stream().map(Version::celex).toList();
     var kept = texts(celexes, language);
@@ -215,7 +220,8 @@ class TextService implements Texts {
     if (kept.settledAt() != null) {
       return false;
     }
-    var preparation = preparation(act, language);
+    // It runs in the transaction of the caller, which locks the preparation.
+    var preparation = read(act, language);
     if (!preparation.settled()) {
       return false;
     }

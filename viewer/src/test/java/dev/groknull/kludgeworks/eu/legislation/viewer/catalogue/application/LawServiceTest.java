@@ -53,7 +53,7 @@ class LawServiceTest {
   }
 
   private static final class FakeTexts implements Texts {
-    Map<Version, TextTags> heldTags = Map.of();
+    final Map<Version, TextTags> heldTags = Map.of();
 
     @Override
     public Preparation prepare(Act act, Language language) {

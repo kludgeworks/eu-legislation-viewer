@@ -18,6 +18,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -313,7 +314,7 @@ public final class WhoMadeAChange {
             .filter(v -> lastTextOfCellarsActs == null || !v.date().isBefore(lastTextOfCellarsActs))
             .toList();
     return after.stream()
-        .filter(v -> included.of(v).containsAll(together))
+        .filter(v -> new HashSet<>(included.of(v)).containsAll(together))
         .findFirst()
         .or(() -> after.stream().filter(v -> included.includes(v, act)).findFirst())
         .or(() -> textsBetween.stream().filter(v -> included.includes(v, act)).findFirst());

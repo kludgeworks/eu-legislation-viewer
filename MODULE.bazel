@@ -304,6 +304,16 @@ http_archive(
     ],
 )
 
+# nutest (github.com/vyadh/nutest, MIT) runs the tests of the Nushell task scripts
+http_archive(
+    name = "nutest",
+    build_file_content = """filegroup(name = "nutest", srcs = glob(["nutest/**"]), visibility = ["//visibility:public"])
+exports_files(["nutest/mod.nu"])""",
+    sha256 = "76e34d4949504daf437afbd6929442fba950f8893727958da08d77f72c3a2ad6",
+    strip_prefix = "nutest-1.2.0",
+    urls = ["https://github.com/vyadh/nutest/archive/refs/tags/v1.2.0.tar.gz"],
+)
+
 # tbls (github.com/k1LoW/tbls, MIT) lints and documents the schema that the migrations make
 # (//viewer:db_schema, //viewer:db_diagram). Each platform gets one binary from the lockfile.
 bazel_dep(name = "rules_multitool", version = "1.11.1")

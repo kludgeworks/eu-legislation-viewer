@@ -243,7 +243,7 @@ final class FragmentFixtures {
 
         @Override
         public LinkBuilder linkForItemResource(Class<?> type, Object id) {
-          return linkFor(type).slash(ActIdentifier.class.cast(id).celex());
+          return linkFor(type).slash(((ActIdentifier) id).celex());
         }
 
         @Override

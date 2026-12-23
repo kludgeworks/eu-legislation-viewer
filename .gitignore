@@ -2,7 +2,9 @@
 /bazel-*
 
 # IDEs (.bazelbsp/: the IntelliJ Bazel plugin's generated aspects)
-.idea/
+# The inspection profile in .idea/ is shared: the IDE and lint:idea read it.
+**/.idea/*
+!/.idea/inspectionProfiles/
 .bazelbsp/
 *.iml
 .vscode/

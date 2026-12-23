@@ -154,7 +154,7 @@ final class FormexConverter {
    *     of the package is XML, or a file that it refers to is missing or is not XML.
    */
   XdmNode convert(List<Document> documents, @Nullable String celex) {
-    var document = main(documents);
+    var document = documentToConvert(documents);
     var transformer = stylesheet.load30();
     transformer.setResourceResolver(resolver(documents));
     var result = new XdmDestination();
@@ -175,7 +175,7 @@ final class FormexConverter {
 
   private static ConversionException translate(SaxonApiException e, String message) {
     var code = e.getErrorCode();
-    if (code != null && ERRORS.equals(code.getNamespaceURI())) {
+    if (code != null && ERRORS.equals(code.getNamespaceUri().toString())) {
       return switch (code.getLocalName()) {
         case "out-of-scope" -> new OutOfScopeException(message, e);
         case "unknown" -> new UnsupportedFormexException(message, e);
@@ -192,7 +192,7 @@ final class FormexConverter {
    * @throws OutOfScopeException if the package has more than one XML file, and none of them is a
    *     consolidation or a package descriptor
    */
-  private static XdmNode main(List<Document> documents) {
+  private static XdmNode documentToConvert(List<Document> documents) {
     var parsed =
         documents.stream()
             .filter(d -> d.tree() != null)

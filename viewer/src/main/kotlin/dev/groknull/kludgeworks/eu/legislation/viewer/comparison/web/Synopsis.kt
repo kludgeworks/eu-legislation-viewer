@@ -149,7 +149,7 @@ private fun SynopsisShown(
         LedgerCell("to") {
             when {
                 shown.kind() == DELETED -> Absent()
-                shown.annexInserted() -> AnnexFold(shown, page)
+                shown.difference().annexInserted() -> AnnexFold(shown, page)
                 else -> ShownOccurrence(shown, page)
             }
         }

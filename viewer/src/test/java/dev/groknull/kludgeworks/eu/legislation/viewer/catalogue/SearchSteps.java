@@ -11,8 +11,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules of the search: how the Official Journal writes the number of an act
@@ -29,7 +29,8 @@ public class SearchSteps {
 
   private final Citations citations;
   private List<Citation.Candidate> candidates = List.of();
-  private Optional<Citation> citation = Optional.empty();
+
+  private @Nullable Citation citation;
 
   public SearchSteps(Citations citations) {
     this.citations = citations;
@@ -66,7 +67,7 @@ public class SearchSteps {
 
   @When("the reader types {string}")
   public void types(String typed) {
-    citation = Citation.read(typed);
+    citation = Citation.read(typed).orElse(null);
   }
 
   @Then("^the search goes to (.+)$")
@@ -100,7 +101,10 @@ public class SearchSteps {
   }
 
   private Citation citation() {
-    return citation.orElseThrow(() -> new AssertionError("The reader typed no citation"));
+    if (citation == null) {
+      throw new AssertionError("The reader typed no citation");
+    }
+    return citation;
   }
 
   private static ActIdentifier act(String cited) {

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 load("@bazel_lib//lib:bats.bzl", "bats_test")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 # The task scripts' tests: each runs its script in a throwaway git repository in its own
 # BATS_TEST_TMPDIR, with the tools the script calls (bazel, pack, osv-scanner, taplo) replaced
@@ -140,5 +141,25 @@ bats_test(
         "test_helper.bash",
         "//tools/lib:ui.bash",
         "//tools/tasks:lint/signed.bash",
+    ],
+)
+
+# The nutest suite of the lint:idea functions, on copies of its declared files.
+sh_test(
+    name = "lint_idea_nu",
+    size = "small",
+    srcs = ["nutest.sh"],
+    args = [
+        "$(rootpath @multitool//tools/nu)",
+        "$(rootpath @nutest//:nutest/mod.nu)",
+        "$(rootpath test_lint_idea.nu)",
+        "$(rootpath //tools/lib:lint_idea.nu)",
+    ],
+    data = [
+        "test_lint_idea.nu",
+        "//tools/lib:lint_idea.nu",
+        "@multitool//tools/nu",
+        "@nutest",
+        "@nutest//:nutest/mod.nu",
     ],
 )

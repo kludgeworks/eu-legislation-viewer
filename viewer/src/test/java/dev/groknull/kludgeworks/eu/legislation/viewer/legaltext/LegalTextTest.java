@@ -14,6 +14,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import net.sf.saxon.s9api.XdmItem;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,7 +47,7 @@ class LegalTextTest {
             .newXPathCompiler()
             .evaluate("distinct-values(//*[local-name() = 'element']/@name)", schema)
             .stream()
-            .map(name -> name.getStringValue())
+            .map(XdmItem::getStringValue)
             .toList();
 
     assertThat(names).hasSizeGreaterThan(40);

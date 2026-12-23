@@ -190,7 +190,7 @@ public record AmendingPage(
                               Message.of("amending.clause").with("provision", each.cited()),
                               act.eurLex(amending, language, each).toString()));
               case Applying.From _, Applying.FromMoreThanOneDay _, Applying.InForce _ ->
-                  Optional.<Clause>empty();
+                  Optional.empty();
             })
         .orElse(null);
   }

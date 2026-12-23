@@ -16,7 +16,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ADayTheMemberStatesApplyADirective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ALaterActAmendedOrSetTheDate;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.EnactedDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -279,7 +278,7 @@ final class CellarDates {
         new ADateCheckedAgainstTheText.Facts(
             actDate,
             published,
-            SingletonSupplier.<EnactedDate>of(() ->
+            SingletonSupplier.of(() ->
                 EnactedDates.classifyArticles(
                     enactedLookup.read(act),
                     actDate.kind(),

@@ -88,6 +88,28 @@ local linters = new Mapping<String, Step> {
     exclude = verbatimCellarResponses + vendored + generated
   }
   ["shfmt"] = (Builtins.shfmt) { exclude = generated }
+  // without --debug, nu-check prints false and exits 0 on a bad file
+  ["nu_check"] = new Step {
+    glob = List("**/*.nu")
+    check =
+      "status=0; for file in {{files}}; do nu --no-config-file --commands \"nu-check --debug '$file'\" >/dev/null || status=1; done; exit $status"
+  }
+  // nufmt also rewrites a file that does not parse, so it runs after nu-check
+  ["nufmt"] = new Step {
+    glob = List("**/*.nu")
+    depends = "nu_check"
+    batch = true
+    check = "nufmt --dry-run {{files}}"
+    fix = "nufmt {{files}}"
+  }
+  // nu-lint alone fails on an error only: here a warning fails also. No fix: its fixes can change
+  // what a script does
+  ["nu_lint"] = new Step {
+    glob = List("**/*.nu")
+    batch = true
+    check =
+      "out=$(nu-lint check --format compact {{files}}); echo \"$out\"; ! printf '%s\\n' \"$out\" | grep -qE ': (error|warning)\\('"
+  }
   ["flyway_migrations"] = new Step {
     glob = migrations
     check = "mise run lint:db-migrations {{files}}"

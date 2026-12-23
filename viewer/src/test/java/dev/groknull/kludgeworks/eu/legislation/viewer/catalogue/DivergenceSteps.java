@@ -27,7 +27,7 @@ public class DivergenceSteps {
   private final Citations citations;
   private @Nullable Divergence divergence;
 
-  public DivergenceSteps(
+  DivergenceSteps(
       TheAct the,
       TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy,
       TheVersions versions,
@@ -150,16 +150,17 @@ public class DivergenceSteps {
 
   @Then("on {day}, the act has a deferred application: it applies in full from {day}")
   public void deferred(LocalDate day, LocalDate until) {
-    assertThat(
-            Optional.ofNullable(
-                the.law()
-                    .on(the.law().of(the.act(), Language.ENG, Map.of()), day)
-                    .deferredApplication()))
+    var deferred =
+        Optional.ofNullable(
+            the.law()
+                .on(the.law().of(the.act(), Language.ENG, Map.of()), day)
+                .deferredApplication());
+    assertThat(deferred)
         .as(day.toString())
-        .hasValueSatisfying(deferred -> {
-          assertThat(deferred.inFull().date()).isEqualTo(until);
-          assertThat(deferred.partial()).isFalse();
-        });
+        .map(DeferredApplication::inFull)
+        .map(ActDate::date)
+        .hasValue(until);
+    assertThat(deferred).as(day.toString()).map(DeferredApplication::partial).hasValue(false);
   }
 
   @Then("in {language}, no act made the text of {day}")

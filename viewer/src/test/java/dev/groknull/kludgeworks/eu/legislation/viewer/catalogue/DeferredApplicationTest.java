@@ -83,11 +83,11 @@ class DeferredApplicationTest {
     assertThat(deferred.orElseThrow().day()).isEqualTo(SIS_IN_FULL);
     assertThat(deferred.orElseThrow().partial()).isTrue();
     // On the day of its first version, no part applies yet.
-    assertThat(
-            Optional.ofNullable(
-                LAW.on(LAW.of(SIS, Language.ENG, Map.of()), LocalDate.of(2018, 12, 27))
-                    .deferredApplication()))
-        .hasValueSatisfying(first -> assertThat(first.partial()).isFalse());
+    Optional<DeferredApplication> first =
+        Optional.ofNullable(
+            LAW.on(LAW.of(SIS, Language.ENG, Map.of()), LocalDate.of(2018, 12, 27))
+                .deferredApplication());
+    assertThat(first).map(DeferredApplication::partial).hasValue(false);
   }
 
   @Test

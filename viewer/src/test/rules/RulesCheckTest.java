@@ -42,7 +42,7 @@ class RulesCheckTest {
   }
 
   @Test
-  void eachRuleMethodReachesNoOtherRuleMethod() throws Exception {
+  void eachRuleMethodReachesNoOtherRuleMethod() {
     var scan = RuleCalls.report(RulesCheckTest.class.getClassLoader());
 
     assertThat(RuleCalls.check(scan)).isEmpty();

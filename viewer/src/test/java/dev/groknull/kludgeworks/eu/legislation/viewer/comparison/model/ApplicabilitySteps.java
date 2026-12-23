@@ -19,8 +19,9 @@ import io.cucumber.java.en.When;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules about from when a change applies, on 2015/1998 as Cellar's recorded
@@ -32,7 +33,8 @@ public class ApplicabilitySteps {
   private final Comparing comparing;
   private final DatesOfAnAct dates;
   private final List<Amendment> amendments = new ArrayList<>();
-  private Optional<Applicability> applicability = Optional.empty();
+
+  private @Nullable Applicability applicability;
 
   public ApplicabilitySteps(Comparing comparing, DatesOfAnAct dates) {
     this.comparing = comparing;
@@ -56,14 +58,15 @@ public class ApplicabilitySteps {
   public void when(ActIdentifier amending) {
     applicability =
         Applicability.of(
-            act(),
-            Inclusions.listed(act().timeline()),
-            comparing.from(),
-            comparing.to(),
-            amending,
-            amendments,
-            false,
-            dates);
+                act(),
+                Inclusions.listed(act().timeline()),
+                comparing.from(),
+                comparing.to(),
+                amending,
+                amendments,
+                false,
+                dates)
+            .orElse(null);
   }
 
   @Then("it applies from {day}, its entry into force")
@@ -99,7 +102,7 @@ public class ApplicabilitySteps {
 
   @Then("the sidenote says nothing of when it applies")
   public void nothing() {
-    assertThat(applicability).isEmpty();
+    assertThat(applicability).isNull();
   }
 
   @Then("{act} moved the date")
@@ -125,9 +128,8 @@ public class ApplicabilitySteps {
   }
 
   private Applicability.Applies applies() {
-    assertThat(applicability).isPresent();
-    assertThat(applicability).get().isInstanceOf(Applicability.Applies.class);
-    return (Applicability.Applies) applicability.orElseThrow();
+    assertThat(applicability).isInstanceOf(Applicability.Applies.class);
+    return (Applicability.Applies) Objects.requireNonNull(applicability);
   }
 
   private Applying applying() {
@@ -135,9 +137,8 @@ public class ApplicabilitySteps {
   }
 
   private Applicability.Corrects correction() {
-    assertThat(applicability).isPresent();
-    assertThat(applicability).get().isInstanceOf(Applicability.Corrects.class);
-    return (Applicability.Corrects) applicability.orElseThrow();
+    assertThat(applicability).isInstanceOf(Applicability.Corrects.class);
+    return (Applicability.Corrects) Objects.requireNonNull(applicability);
   }
 
   private Act act() {

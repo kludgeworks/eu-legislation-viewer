@@ -22,6 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -248,7 +249,7 @@ class HomeControllerIT {
 
     assertThat(page.select(".search-results .heading").text())
         .isEqualTo("Acts matching “Aviation security”");
-    assertThat(page.select(".result .celex").stream().map(celex -> celex.ownText()))
+    assertThat(page.select(".result .celex").stream().map(Element::ownText))
         .containsExactly("32015R1998", "32026R0449");
     assertThat(page.select(".result .kind").eachText())
         .containsExactly("Implementing Regulation", "Amending act");

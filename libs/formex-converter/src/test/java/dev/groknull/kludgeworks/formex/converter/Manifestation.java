@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 import javax.xml.transform.Source;
 import javax.xml.transform.stream.StreamSource;
+import net.sf.saxon.s9api.XdmNode;
 
 /**
  * One Formex manifestation as Cellar serves it (Cellar's FRBR levels: work, expression,
@@ -95,6 +96,14 @@ record Manifestation(String name, Path folder) {
   Optional<String> celex() {
     var folderName = folder.getFileName().toString();
     return CELEX.matcher(folderName).matches() ? Optional.of(folderName) : Optional.empty();
+  }
+
+  /** Its legal text, made by {@code stylesheet} with its CELEX number when it has one. */
+  XdmNode legalText(Stylesheet stylesheet) throws Stylesheet.Failure {
+    var celex = celex();
+    return celex.isPresent()
+        ? stylesheet.transform(source(), celex.orElseThrow())
+        : stylesheet.transform(source());
   }
 
   @Override

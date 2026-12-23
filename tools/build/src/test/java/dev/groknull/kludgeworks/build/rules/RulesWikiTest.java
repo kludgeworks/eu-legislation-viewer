@@ -126,8 +126,12 @@ class RulesWikiTest {
 
     assertThat(page.markdown())
         .contains(
-            "**Background**\n\n- **Given** the comparison of the texts of 2015/1998 of 1 January"
-                + " 2026 and of 22 March 2026\n")
+            """
+            **Background**
+
+            - **Given** the comparison of the texts of 2015/1998 of 1 January \
+            2026 and of 22 March 2026
+            """)
         .contains(
             "> ⚠ **Known bug.** This example shows a bug that is filed: [ISS-270]"
                 + "(https://www.notion.so/ISS-270).")

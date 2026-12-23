@@ -45,8 +45,7 @@ class ApiSearchControllerIT {
 
   @BeforeEach
   void search() {
-    when(search.matching(any()))
-        .thenAnswer(asked -> OneActCellar.found(asked.<Searches.Query>getArgument(0)));
+    when(search.matching(any())).thenAnswer(asked -> OneActCellar.found(asked.getArgument(0)));
   }
 
   @Test

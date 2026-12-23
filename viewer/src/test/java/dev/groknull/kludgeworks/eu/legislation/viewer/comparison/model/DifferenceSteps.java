@@ -664,20 +664,19 @@ public class DifferenceSteps {
       // The footnotes stand under the occurrence: their words are not next to its own words.
       runs.add(new Run("", "\n"));
     }
-    if (name.equals("quote")) {
-      add(runs, at, element.attributes().getOrDefault("startQuote", ""));
-      element.children().forEach(child -> walk(child, at, runs));
-      add(runs, at, element.attributes().getOrDefault("endQuote", ""));
-      return;
+    switch (name) {
+      case "quote" -> {
+        add(runs, at, element.attributes().getOrDefault("startQuote", ""));
+        element.children().forEach(child -> walk(child, at, runs));
+        add(runs, at, element.attributes().getOrDefault("endQuote", ""));
+      }
+      case "math" -> add(runs, at, "[formula]");
+      case "t", "number" -> {
+        add(runs, at, element.attributes().getOrDefault("v", ""));
+        element.children().forEach(child -> walk(child, at, runs));
+      }
+      default -> element.children().forEach(child -> walk(child, at, runs));
     }
-    if (name.equals("math")) {
-      add(runs, at, "[formula]");
-      return;
-    }
-    if (name.equals("t") || name.equals("number")) {
-      add(runs, at, element.attributes().getOrDefault("v", ""));
-    }
-    element.children().forEach(child -> walk(child, at, runs));
   }
 
   private static void add(List<Run> runs, String mark, String text) {

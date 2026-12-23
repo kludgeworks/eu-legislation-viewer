@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import org.jmolecules.ddd.annotation.ValueObject;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /** Where a version's text in a language stands, for a reader asking for it. */
@@ -19,10 +20,7 @@ public sealed interface Text {
   }
 
   /** Returns why the text could not be built, or null if it is not {@link Failed}. */
-  @Nullable
-  default Failure failure() {
-    return null;
-  }
+  @Nullable Failure failure();
 
   /**
    * Returns whether trying again may build the text: it failed for a reason that another attempt
@@ -37,7 +35,12 @@ public sealed interface Text {
    *
    * @param text the text in the content module
    */
-  record Ready(TextId text) implements Text {}
+  record Ready(TextId text) implements Text {
+    @Override
+    public @Nullable Failure failure() {
+      return null;
+    }
+  }
 
   /**
    * Waiting its turn to be converted, behind other texts. It waits for the first time, or again
@@ -45,14 +48,24 @@ public sealed interface Text {
    *
    * @param attempt the last attempt that failed. It is 0 if none was made yet.
    */
-  record Waiting(int attempt) implements Text {}
+  record Waiting(int attempt) implements Text {
+    @Override
+    public @Nullable Failure failure() {
+      return null;
+    }
+  }
 
   /**
    * Being converted now.
    *
    * @param attempt which attempt this is, from 1
    */
-  record Converting(int attempt) implements Text {}
+  record Converting(int attempt) implements Text {
+    @Override
+    public @Nullable Failure failure() {
+      return null;
+    }
+  }
 
   /**
    * The text could not be built. Another request does not try again. Its {@code failure} accessor
@@ -61,6 +74,11 @@ public sealed interface Text {
    * @param trace the trace id of the attempt that failed. It is null if no trace was recorded.
    */
   record Failed(Failure failure, @Nullable String trace) implements Text {
+    @Override
+    public @NonNull Failure failure() {
+      return failure;
+    }
+
     @Override
     public boolean retryable() {
       return failure().retryable();

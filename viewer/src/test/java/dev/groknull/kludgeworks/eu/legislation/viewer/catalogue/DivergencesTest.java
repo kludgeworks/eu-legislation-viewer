@@ -96,7 +96,11 @@ class DivergencesTest {
     version("2017-06-07", true, "anx/pnt_1.2");
 
     assertThat(divergences())
-        .extracting(Divergence::kind, Divergence::appliesFrom, d -> included(d), d -> places(d))
+        .extracting(
+            Divergence::kind,
+            Divergence::appliesFrom,
+            DivergencesTest::included,
+            DivergencesTest::places)
         .containsExactly(
             tuple(
                 Divergence.Kind.PENDING,

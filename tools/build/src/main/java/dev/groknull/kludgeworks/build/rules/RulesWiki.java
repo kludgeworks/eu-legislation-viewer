@@ -13,6 +13,7 @@ import io.cucumber.messages.types.Pickle;
 import io.cucumber.messages.types.Rule;
 import io.cucumber.messages.types.Scenario;
 import io.cucumber.messages.types.Step;
+import io.cucumber.messages.types.TableCell;
 import io.cucumber.messages.types.TableRow;
 import io.cucumber.messages.types.Tag;
 import io.cucumber.messages.types.TestCase;
@@ -402,7 +403,7 @@ public final class RulesWiki {
         .map(row ->
             "    | "
                 + row.getCells().stream()
-                    .map(cell -> cell.getValue())
+                    .map(TableCell::getValue)
                     .collect(Collectors.joining(" | "))
                 + " |");
   }
@@ -549,7 +550,7 @@ public final class RulesWiki {
   /** Classes in the sequence of their {@code @Order}, then methods. */
   private static final Comparator<RulesApplied.Applied> IN_ORDER =
       Comparator.comparing(
-              RulesApplied.Applied::order, Comparator.nullsLast(Comparator.<Integer>naturalOrder()))
+              RulesApplied.Applied::order, Comparator.nullsLast(Comparator.naturalOrder()))
           .thenComparing(RulesApplied.Applied::method);
 
   /**

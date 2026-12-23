@@ -18,6 +18,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DeferredApplication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
@@ -420,12 +421,11 @@ class CellarActsTest {
     // Before 2015/1998 applies, its application is deferred: a state of the act, not a divergence.
     assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31)).divergences())
         .isEmpty();
-    assertThat(
-            Optional.ofNullable(
-                LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31))
-                    .deferredApplication()))
-        .hasValueSatisfying(
-            deferred -> assertThat(deferred.day()).isEqualTo(LocalDate.of(2016, 2, 1)));
+    Optional<DeferredApplication> deferred =
+        Optional.ofNullable(
+            LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31))
+                .deferredApplication());
+    assertThat(deferred).map(DeferredApplication::day).hasValue(LocalDate.of(2016, 2, 1));
     assertThat(
             Optional.ofNullable(
                 LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 2, 1))

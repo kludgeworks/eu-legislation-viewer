@@ -66,7 +66,7 @@ class ActLookupControllerIT {
   @Test
   // The viewer stops for this test only: the next test gets a context that runs.
   @DirtiesContext
-  void endsTheStreamOfALookupWhenTheViewerStops() throws Exception {
+  void endsTheStreamOfALookupWhenTheViewerStops() {
     when(lookups.lookUp(OneActCellar.ELI)).thenReturn(new CompletableFuture<>());
     var result = mvc.get().uri(STREAM).asyncExchange().getMvcResult();
     assertThat(result.getRequest().isAsyncStarted()).isTrue();
@@ -81,7 +81,7 @@ class ActLookupControllerIT {
   }
 
   @Test
-  void forgetsAStreamThatEndsBeforeItsResponseStarts() throws Exception {
+  void forgetsAStreamThatEndsBeforeItsResponseStarts() {
     // The lookup has its answer, so the controller ends the stream before it returns it.
     when(lookups.lookUp(OneActCellar.ELI))
         .thenReturn(CompletableFuture.completedFuture(Optional.of(OneActCellar.ACT)));

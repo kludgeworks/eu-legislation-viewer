@@ -179,18 +179,18 @@ class ApiComparisonController {
       ApiComparisonAddress address, @RequestParam(required = false) @Nullable String amendingAct) {
     var ends = ends(address, amendingAct);
     var prepared = compared.prepared(ends);
-    var found =
+    var attributed =
         switch (prepared.texts()) {
-          case Ends.Built _ -> compared.attributed(prepared, day(address, prepared));
+          case Ends.Built _ ->
+              compared.attributed(prepared, day(address, prepared)).orElseThrow(Requests::notFound);
           case Ends.NotBuiltYet _ -> null;
           case Ends.Failed _ -> throw Requests.notFound();
         };
-    if (found == null) {
+    if (attributed == null) {
       return ResponseEntity.status(HttpStatus.ACCEPTED)
           .header(HttpHeaders.RETRY_AFTER, Long.toString(RETRY_AFTER.toSeconds()))
           .body(preparingAssembler.toModel(address, amendingAct));
     }
-    var attributed = found.orElseThrow(Requests::notFound);
     LOG.info(
         "Comparison of {} from {} to {} in {} for the API: {} differences",
         ends.act().id(),

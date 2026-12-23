@@ -58,7 +58,7 @@ class FormexConverterFixturesTest {
 
   @BeforeParameterizedClassInvocation
   void convert(Manifestation fixture) throws SaxonApiException, Stylesheet.Failure {
-    legalText = STYLESHEET.transform(fixture.source(), fixture.celex());
+    legalText = fixture.legalText(STYLESHEET);
     xml = SAXON.newSerializer().serializeNodeToString(legalText);
   }
 

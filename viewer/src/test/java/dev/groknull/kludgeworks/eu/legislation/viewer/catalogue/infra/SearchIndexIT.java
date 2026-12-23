@@ -192,7 +192,7 @@ class SearchIndexIT {
     verifyShrinkGuard();
   }
 
-  private void verifyShrinkGuard() throws Exception {
+  private void verifyShrinkGuard() {
     // Force the cooldown to expire, then exercise the guard against a known 100-act index.
     database.update(
         """
@@ -463,9 +463,11 @@ class SearchIndexIT {
     if (query.contains("SELECT ?celex ?title")) {
       return "celex,title\n"
           + (inPartition
-              ? "32016R0679,Aviation safety\n"
-                  + "32016L0001,Aviation safety and adequacy of Japan pursuant to Regulation (EU)"
-                  + " 2016/679\n"
+              ? """
+              32016R0679,Aviation safety
+              32016L0001,Aviation safety and adequacy of Japan pursuant to Regulation (EU) \
+              2016/679
+              """
               : "");
     }
     if (query.contains("SELECT ?celex ?amends")) {

@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.formex.converter;
 
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import javax.xml.transform.Source;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.lib.FeatureKeys;
@@ -54,16 +53,30 @@ final class Stylesheet {
   }
 
   /**
-   * The legal text of {@code formex}, whose system id must be set.
+   * The legal text of {@code formex}, whose system id must be set, with no {@code celex} parameter.
    *
    * @throws Failure if the stylesheet refuses or fails
    */
-  XdmNode transform(Source formex, Optional<String> celex) throws Failure {
+  XdmNode transform(Source formex) throws Failure {
+    return transform(formex, Map.of());
+  }
+
+  /**
+   * The legal text of {@code formex}, whose system id must be set, with {@code celex} as the {@code
+   * celex} parameter.
+   *
+   * @throws Failure if the stylesheet refuses or fails
+   */
+  XdmNode transform(Source formex, String celex) throws Failure {
+    return transform(formex, Map.of(CELEX, new XdmAtomicValue(celex)));
+  }
+
+  private XdmNode transform(Source formex, Map<QName, XdmAtomicValue> parameters) throws Failure {
     var transformer = stylesheet.load30();
     var result = new XdmDestination();
     try {
-      if (celex.isPresent()) {
-        transformer.setStylesheetParameters(Map.of(CELEX, new XdmAtomicValue(celex.orElseThrow())));
+      if (!parameters.isEmpty()) {
+        transformer.setStylesheetParameters(parameters);
       }
       var document = processor.newDocumentBuilder().build(formex);
       transformer.setGlobalContextItem(document);

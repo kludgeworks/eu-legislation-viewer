@@ -95,7 +95,9 @@ class SparqlTest {
         .expect(once(), requestTo(Recorded.SPARQL))
         .andRespond(request -> {
           try {
-            answer.await(5, TimeUnit.SECONDS);
+            if (!answer.await(5, TimeUnit.SECONDS)) {
+              throw new IllegalStateException("the test did not release the answer");
+            }
           } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
           }
