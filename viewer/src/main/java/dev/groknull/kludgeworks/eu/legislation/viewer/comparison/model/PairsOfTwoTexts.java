@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccu
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.jmolecules.ddd.annotation.Service;
 import org.springframework.plugin.core.PluginRegistry;
@@ -90,8 +91,11 @@ final class PairsOfTwoTexts {
     return this.moved.getRequiredPluginFor(moved).answer(moved);
   }
 
-  /** Returns whether the numbers of two occurrences cite the same provision. */
-  boolean sameCitation(LocalNumberRefersToItsProvision.Facts facts) {
+  /**
+   * Returns whether the numbers of two occurrences cite the same provision, or empty if the rule
+   * needs the numbered occurrences around them.
+   */
+  Optional<Boolean> sameCitation(LocalNumberRefersToItsProvision.Facts facts) {
     return localNumber.answer(facts);
   }
 

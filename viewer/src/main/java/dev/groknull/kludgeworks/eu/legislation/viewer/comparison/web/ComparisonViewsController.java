@@ -252,13 +252,16 @@ class ComparisonViewsController {
   }
 
   /**
-   * Returns the view that the address of a comparison asks for. Throws 404 for a view that does not
-   * exist.
+   * Returns what the nums of {@code difference} say, as the comparison reads them, for the label of
+   * its outline row. Empty for a difference in no section, which has no row.
    */
-  /** Returns what the nums of {@code difference} say, as the comparison reads them. */
   private OutlineView.Said said(Difference difference) {
+    if (difference.where().section() == null) {
+      return new OutlineView.Said("", "");
+    }
+    var num = num(difference.shown());
     var lead = difference.before().lead();
-    return new OutlineView.Said(num(difference.shown()), lead == null ? "" : num(lead));
+    return new OutlineView.Said(num, num.isEmpty() && lead != null ? num(lead) : "");
   }
 
   /** Returns what the num of {@code occurrence} says, as the comparison reads it. Empty if none. */
@@ -270,6 +273,10 @@ class ComparisonViewsController {
         .orElse("");
   }
 
+  /**
+   * Returns the view that the address of a comparison asks for. Throws 404 for a view that does not
+   * exist.
+   */
   private static ComparisonView view(String code) {
     return ComparisonView.of(code).orElseThrow(Requests::notFound);
   }

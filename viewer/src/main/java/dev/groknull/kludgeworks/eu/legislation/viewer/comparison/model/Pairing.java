@@ -334,16 +334,17 @@ final class Pairing {
           if (found.pairsEarlier(was) || found.pairsLater(is)) {
             continue;
           }
+          var wasNum = pairing.num(was);
           var eachAroundPairs =
               pairing.inPaired(was, before, true) && pairing.inPaired(is, after, false);
           var further =
               new Moved.Further(
                   was,
                   is,
-                  pairing.num(was),
+                  wasNum,
                   isNum,
                   eachAroundPairs,
-                  pairing.sameCitation(before, after, was, is, isNum),
+                  wasNum.equals(isNum) && pairing.sameCitation(before, after, was, is, isNum),
                   pairing.alone(before, after, was, is, from, segment.getValue()),
                   () -> HowTwoTextsPair.words(was, is));
           var pairs = pairing.rules.moved(further);
@@ -399,11 +400,14 @@ final class Pairing {
    */
   private boolean sameCitation(
       Occurrences before, Occurrences after, Occurrence was, Occurrence is, String num) {
-    return rules.sameCitation(
-        new LocalNumberRefersToItsProvision.Facts(
-            num,
-            "definition".equals(is.element().attribute("kind")),
-            around(before, after, was, is)));
+    var definition = "definition".equals(is.element().attribute("kind"));
+    return rules
+        .sameCitation(new LocalNumberRefersToItsProvision.Facts(num, definition, null))
+        .or(() ->
+            rules.sameCitation(
+                new LocalNumberRefersToItsProvision.Facts(
+                    num, definition, around(before, after, was, is))))
+        .orElseThrow();
   }
 
   /**

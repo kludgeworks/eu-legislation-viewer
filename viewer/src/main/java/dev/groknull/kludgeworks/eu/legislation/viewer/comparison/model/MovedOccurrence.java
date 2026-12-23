@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrenc
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
@@ -195,11 +196,12 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
    * outwards, up to two of them that pair or to a number that is not local. A dotted number, for
    * example 6.8.3.6, is not local. The provisions around a definition do not count. For example,
    * point 6.8.5.4 point (b) of 2015/1998 of 7 June 2017 does not cite a point (b) of 29 February
-   * 2016. The answer is whether the two numbers cite the same provision.
+   * 2016. The answer is whether the two numbers cite the same provision, or empty if the rule needs
+   * the numbered occurrences around them.
    */
   @Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "local-number-refers-to-its-provision")
   final class LocalNumberRefersToItsProvision
-      implements Rule<LocalNumberRefersToItsProvision.Facts, Boolean> {
+      implements Rule<LocalNumberRefersToItsProvision.Facts, Optional<Boolean>> {
 
     /**
      * What the rule reads of two occurrences.
@@ -208,11 +210,11 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      *     has no num.
      * @param definition whether the later occurrence is a definition
      * @param around the numbered occurrences around the two, the nearest first, up to the step
-     *     where one of the two has none
+     *     where one of the two has none. Null if the rule did not ask for them.
      */
-    record Facts(String num, boolean definition, List<Around> around) {
+    record Facts(String num, boolean definition, @Nullable List<Around> around) {
       Facts {
-        around = List.copyOf(around);
+        around = around == null ? null : List.copyOf(around);
       }
     }
 
@@ -227,21 +229,25 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
     record Around(@Nullable String earlierNum, @Nullable String laterNum, boolean pair) {}
 
     @Override
-    public Boolean answer(LocalNumberRefersToItsProvision.Facts facts) {
+    public Optional<Boolean> answer(LocalNumberRefersToItsProvision.Facts facts) {
       if (dotted(facts.num()) || facts.definition()) {
-        return true;
+        return Optional.of(true);
       }
-      for (var each : facts.around()) {
+      var around = facts.around();
+      if (around == null) {
+        return Optional.empty();
+      }
+      for (var each : around) {
         var earlier = each.earlierNum();
         var later = each.laterNum();
         if (earlier == null || later == null || (!each.pair() && !earlier.equals(later))) {
-          return false;
+          return Optional.of(false);
         }
         if (each.pair() || dotted(later)) {
-          return true;
+          return Optional.of(true);
         }
       }
-      return true;
+      return Optional.of(true);
     }
 
     /** Returns whether {@code num} has two or more runs of digits with a dot between each two. */

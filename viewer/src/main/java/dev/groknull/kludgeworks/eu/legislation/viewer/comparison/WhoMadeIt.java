@@ -33,6 +33,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.TheActsBeforeTheFirstText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.TheSameCellInEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -259,17 +260,22 @@ public class WhoMadeIt {
       Version to,
       Set<DifferenceId> changes,
       Function<Version, Optional<Set<DifferenceId>>> differing) {
-    var read = new HashMap<Version, Optional<Set<DifferenceId>>>();
-    while (true) {
-      var found =
+    var found =
+        firstTextWithTheChange.answer(
+            new FirstTextWithTheChange.Facts(timeline, from, to, changes, Map.of(), null, null));
+    for (var next = found.next(); next != null; next = found.next()) {
+      found =
           firstTextWithTheChange.answer(
-              new FirstTextWithTheChange.Facts(timeline, from, to, changes, read));
-      var next = found.next();
-      if (next == null) {
-        return found.first();
-      }
-      read.put(next, differing.apply(next));
+              new FirstTextWithTheChange.Facts(
+                  timeline,
+                  from,
+                  to,
+                  changes,
+                  found.first(),
+                  next,
+                  differing.apply(next).orElse(null)));
     }
+    return found.first();
   }
 
   /**
@@ -397,12 +403,10 @@ public class WhoMadeIt {
       Version from,
       Version to,
       List<Version> texts) {
-    return forAPart.answer(
-        new ActNamedForAPart.Facts(
-            tagged,
-            between.contains(each),
-            () -> whenItApplies.daysBetween(act, each, from, to),
-            texts));
+    var betweenTheTexts = between.contains(each);
+    Set<LocalDate> days =
+        tagged && !betweenTheTexts ? whenItApplies.daysBetween(act, each, from, to) : Set.of();
+    return forAPart.answer(new ActNamedForAPart.Facts(tagged, betweenTheTexts, days, texts));
   }
 
   /**

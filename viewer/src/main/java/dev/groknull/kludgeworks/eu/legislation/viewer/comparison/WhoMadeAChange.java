@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -124,19 +123,24 @@ public final class WhoMadeAChange {
      * @param from the version of the earlier text
      * @param to the version of the later text
      * @param changes the identities of the differences of the changes
-     * @param differing for each version that the rule asked for, the identities of the differences
-     *     between the text of the version before it and its own text, or empty if the two texts are
-     *     not both built
+     * @param first what the rule found from the pairs that it read before: the version whose text
+     *     first has each change, by the identity of its difference
+     * @param read the version whose pair the rule asked for last. Null if the rule asked for none.
+     * @param differing the identities of the differences between the text of the version before
+     *     {@code read} and its own text. Null if the two texts are not both built.
      */
     record Facts(
         Timeline timeline,
         Version from,
         Version to,
         Set<DifferenceId> changes,
-        Map<Version, Optional<Set<DifferenceId>>> differing) {
+        Map<DifferenceId, Version> first,
+        @Nullable Version read,
+        @Nullable Set<DifferenceId> differing) {
       Facts {
         changes = Set.copyOf(changes);
-        differing = Map.copyOf(differing);
+        first = Map.copyOf(first);
+        differing = differing == null ? null : Set.copyOf(differing);
       }
     }
 
@@ -154,35 +158,42 @@ public final class WhoMadeAChange {
 
     @Override
     public Found answer(FirstTextWithTheChange.Facts facts) {
-      var found = new HashMap<DifferenceId, Version>();
       var changes = facts.changes();
       if (changes.isEmpty()) {
-        return new Found(found, null);
+        return new Found(Map.of(), null);
       }
-      var from = facts.from();
-      var to = facts.to();
-      // The comparison itself is the only pair: each of its changes appears in the later text.
-      if (facts.timeline().predecessor(to).equals(Optional.of(from))) {
-        changes.forEach(change -> found.put(change, to));
-        return new Found(found, null);
+      var timeline = facts.timeline();
+      var read = facts.read();
+      if (read == null) {
+        var to = facts.to();
+        // The comparison itself is the only pair: each of its changes appears in the later text.
+        if (timeline.predecessor(to).equals(Optional.of(facts.from()))) {
+          var found = new HashMap<DifferenceId, Version>();
+          changes.forEach(change -> found.put(change, to));
+          return new Found(found, null);
+        }
+        return next(facts, timeline.firstAfter(facts.from().date()).orElse(null), Map.of());
       }
-      for (var version : facts.timeline().versions()) {
-        if (!version.date().isAfter(from.date()) || version.date().isAfter(to.date())) {
-          continue;
-        }
-        var differing = facts.differing().get(version);
-        if (differing == null) {
-          return new Found(found, version);
-        }
+      var found = new HashMap<>(facts.first());
+      var differing = facts.differing();
+      if (differing != null) {
         differing.stream()
-            .flatMap(Set::stream)
             .filter(changes::contains)
-            .forEach(change -> found.putIfAbsent(change, version));
-        if (found.size() == changes.size()) {
-          break;
-        }
+            .forEach(change -> found.putIfAbsent(change, read));
       }
-      return new Found(found, null);
+      if (found.size() == changes.size()) {
+        return new Found(found, null);
+      }
+      return next(facts, timeline.successor(read).orElse(null), found);
+    }
+
+    /** Returns {@code found}, with {@code version} next if its text is up to the later text. */
+    private static Found next(
+        FirstTextWithTheChange.Facts facts,
+        @Nullable Version version,
+        Map<DifferenceId, Version> found) {
+      return new Found(
+          found, version == null || version.date().isAfter(facts.to().date()) ? null : version);
     }
   }
 
@@ -320,9 +331,10 @@ public final class WhoMadeAChange {
     record Facts(
         boolean tagged,
         boolean betweenTheTexts,
-        Supplier<Set<LocalDate>> datesBetweenTheTexts,
+        Set<LocalDate> datesBetweenTheTexts,
         List<Version> textsBetween) {
       Facts {
+        datesBetweenTheTexts = Set.copyOf(datesBetweenTheTexts);
         textsBetween = List.copyOf(textsBetween);
       }
     }
@@ -332,7 +344,7 @@ public final class WhoMadeAChange {
       if (!facts.tagged() || facts.betweenTheTexts()) {
         return Optional.empty();
       }
-      return facts.datesBetweenTheTexts().get().stream()
+      return facts.datesBetweenTheTexts().stream()
           .min(Comparator.naturalOrder())
           .flatMap(day ->
               facts.textsBetween().stream().filter(v -> !v.date().isBefore(day)).findFirst());
@@ -472,15 +484,17 @@ public final class WhoMadeAChange {
   /**
    * An occurrence can change only in the cells and the rows of its tables. Then its cells and rows
    * name the acts of the difference, and the difference has no line of its own. An occurrence that
-   * the two texts have, whose own words changed, has a line of its own. The cells and the rows of
-   * an inserted or a deleted occurrence with tables also name its acts. The answer is whether the
-   * cells and the rows name the acts.
+   * the two texts have, whose own words changed, has a line of its own. The answer is whether the
+   * cells and the rows name the acts: only for an occurrence that the two texts have and that has
+   * tables.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "cells-and-rows-name-the-acts")
   static final class CellsAndRowsNameTheActs implements Rule<Difference, Boolean> {
     @Override
     public Boolean answer(Difference difference) {
-      return !difference.tables().isEmpty() && !difference.proseEdited();
+      return difference.kind() == Kind.CHANGED
+          && !difference.tables().isEmpty()
+          && !difference.proseEdited();
     }
   }
 
