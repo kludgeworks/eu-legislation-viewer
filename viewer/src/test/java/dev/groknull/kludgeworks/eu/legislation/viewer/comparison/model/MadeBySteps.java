@@ -537,6 +537,16 @@ public class MadeBySteps {
         .containsOnly(CellChange.WHOLE_ROW);
   }
 
+  /** The row {@code row} of the first table has a line, and no cell of the row has a line. */
+  @Then("row {int} has no line for a cell")
+  public void rowHasNoCellLines(int row) {
+    var rowId = "t0-r" + (row - 1);
+    line(rowId);
+    assertThat(attributed().cells())
+        .extracting(Attributed.CellAttribution::cellId)
+        .noneMatch(id -> id.startsWith(rowId + "-c"));
+  }
+
   @Then("the cell in row {int}, column {int} gets or loses its value")
   public void cellGetsOrLosesItsValue(int row, int column) {
     assertThat(changedCell(row, column).change()).isEqualTo(CellChange.VALUE);

@@ -90,7 +90,8 @@ Feature: Who made a change, and from when
     If none of the two applies, no tag names the act.
 
     The same applies to a deleted row or cell of a table. The tags of its table and of its
-    occurrence in the later text tell which act deleted it.
+    occurrence in the later text tell which act deleted it. A table that only the earlier text has
+    gives no tags.
 
     Example: The later text keeps the deleted point, with the tag of the act that deleted it
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -475,6 +476,19 @@ Feature: Who made a change, and from when
         | 2 July 2020      | replaced     | 2020/910               |
         | 31 December 2021 | replaced     | 2019/103 and 2019/1583 |
 
+    Example: A step with two acts that did different things
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 4 February 2015
+      And the difference at the changed annex I point 1.1
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of        | modification | acts                  |
+        | 19 June 2011   | amended      | 566/2011              |
+        | 4 June 2012    | amended      | 459/2012              |
+        | 19 March 2013  | amended      | 171/2013              |
+        | 1 July 2013    | amended      | 195/2013              |
+        | 1 January 2014 | amended      | 143/2013              |
+        | 5 March 2014   | replaced     | 630/2012 and 136/2014 |
+
   Rule: modification-without-an-act · The modification if the data names no act
     If the data names no act for a difference, the modification tells what happened to the
     occurrence:
@@ -672,7 +686,8 @@ Feature: Who made a change, and from when
         | 5 March 2014 | amended      | 136/2014 |
 
   Rule: a-line-for-a-cell-of-an-inserted-row · A line for a cell of an inserted row
-    A row that the later text inserted whole has a line.
+    A row that the later text inserted whole has a line. A cell of the row without its own tags has
+    no line of its own, also if different acts made the cell and the row.
 
     Example: The cells of an inserted row name the act of the row
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
@@ -682,6 +697,12 @@ Feature: Who made a change, and from when
         | text of       | modification | acts     |
         | 15 March 2021 | inserted     | 2021/255 |
       And the row has no line for a cell
+
+    Example: A cell without its own tags, and different acts made the cell and its row
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 4 February 2015
+      And the difference at the changed annex I appendix 6 point 1
+      When the reader asks which acts made each cell and row
+      Then row 30 has no line for a cell
 
   Rule: the-acts-before-the-first-text · The acts come before the first text
     The sidenote names the first text that has a change only if it names no act for the change. If
