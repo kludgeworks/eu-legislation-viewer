@@ -116,9 +116,20 @@ rules:
         - "BUILD.bazel"
     patterns:
       - pattern: genrule(..., srcs=$SRCS, ...)
+      # A file name in the exclude list of a glob is correct: only what srcs includes is checked.
       - metavariable-pattern:
           metavariable: $SRCS
           pattern-either:
-            - pattern: '[..., "=~/^[^*]*\.java$/", ...]'
-            - pattern: '[..., $DIR + "=~/^[^*]*\.java$/", ...]'
+            - patterns:
+                - pattern: glob($INCLUDE, ...)
+                - metavariable-pattern:
+                    metavariable: $INCLUDE
+                    pattern-either:
+                      - pattern: '[..., "=~/^[^*]*\.java$/", ...]'
+                      - pattern: '[..., $DIR + "=~/^[^*]*\.java$/", ...]'
+            - patterns:
+                - pattern-either:
+                    - pattern: '[..., "=~/^[^*]*\.java$/", ...]'
+                    - pattern: '[..., $DIR + "=~/^[^*]*\.java$/", ...]'
+                - pattern-not-inside: glob(...)
       - focus-metavariable: $SRCS
