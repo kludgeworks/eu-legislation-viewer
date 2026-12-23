@@ -248,3 +248,19 @@ echo "No issues found"'
 	[[ "$output" != *"Outdated exemptions"* ]] || false
 	[[ "$output" != *"effectiveUntil"* ]] || false
 }
+
+@test "scans without parent ignore files and skips the folders that git of the tree ignores" {
+	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-1111-1111-1111","effectiveUntil":"2027-03-22"}]}'
+	stub_json_scan '{"results":[]}' 0
+	write ".gitignore" 'out/
+'
+	write "out/package-lock.json" '{}'
+	write "viewer/package-lock.json" '{}'
+
+	lint_deps --json "$BATS_TEST_TMPDIR/scan.json"
+
+	[ "$status" -eq 0 ]
+	grep -qxF -- "--no-ignore" "$BATS_TEST_TMPDIR/osv-scanner.args"
+	grep -A1 -xF -- "--x-exclude" "$BATS_TEST_TMPDIR/osv-scanner.args" | grep -qxF "out/"
+	[ "$(grep -cxF -- "--x-exclude" "$BATS_TEST_TMPDIR/osv-scanner.args")" -eq 1 ]
+}

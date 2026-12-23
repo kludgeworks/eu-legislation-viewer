@@ -86,11 +86,19 @@ with open('$tmp_pom', 'w') as out:
     out.write(pom)
 "
 
-args=(scan source --no-resolve -r .)
+# osv-scanner applies the .gitignore files of all parent folders, also outside the repository.
+# Thus it ignores nothing itself, and skips the folders that git of this tree ignores.
+git ls-files -z --others --ignored --exclude-per-directory=.gitignore --directory --no-empty-directory >"$tmp_dir/ignored"
+scope=(--no-resolve --no-ignore -r .)
+while IFS= read -r -d '' ignored; do
+	scope+=(--x-exclude "$ignored")
+done <"$tmp_dir/ignored"
+scope+=(-L "$tmp_pom")
+
+args=(scan source "${scope[@]}")
 if [[ -f "$config_file" ]]; then
 	args+=(--config "$config_file")
 fi
-args+=(-L "$tmp_pom")
 
 info "Running OSV-Scanner"
 status=0
@@ -140,7 +148,7 @@ if [[ "$exemption_check" = true ]] && ((status <= 1)) && [[ -f "$config_file" ]]
 		json_out="$tmp_dir/osv.json"
 		json_err="$tmp_dir/osv.err"
 		json_status=0
-		osv-scanner scan source --no-resolve --format json --config "$empty_config" -r . -L "$tmp_pom" >"$json_out" 2>"$json_err" || json_status=$?
+		osv-scanner scan source "${scope[@]}" --format json --config "$empty_config" >"$json_out" 2>"$json_err" || json_status=$?
 		if ((json_status > 1)); then
 			cat "$json_err" >&2
 			die "OSV-Scanner JSON scan failed" exit_code "$json_status"
