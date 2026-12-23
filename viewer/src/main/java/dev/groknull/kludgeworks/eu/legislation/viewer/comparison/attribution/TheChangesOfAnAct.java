@@ -5,10 +5,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionsCompared;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts.AtAPlace;
@@ -25,7 +23,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
@@ -37,13 +34,11 @@ import org.springframework.stereotype.Service;
  * Asks the rules of the changes of one act and of what the page says in its summary: the two ends
  * of a comparison, the texts of an amending act, the changes at a place, and the summary of the
  * differences that a page shows. It finds the facts that the rules read. It decides nothing about
- * the law. The versions and the history of an act come from the catalogue.
+ * the law. The two versions of a comparison come from the catalogue.
  */
 @Service
 public class TheChangesOfAnAct {
 
-  private final TheHistory history;
-  private final TheVersions versions;
   private final PluginRegistry<TheChangesAtAPlace, TheChangesAtAPlace.Facts> atAPlace;
   private final TheLaterTextOfAnAmendingAct laterText;
   private final OneActHasNoDayOfTheLaw noDay;
@@ -51,15 +46,11 @@ public class TheChangesOfAnAct {
   private final ActThatMadeEachDifference madeEach;
 
   TheChangesOfAnAct(
-      TheHistory history,
-      TheVersions versions,
       List<TheChangesAtAPlace> atAPlace,
       TheLaterTextOfAnAmendingAct laterText,
       OneActHasNoDayOfTheLaw noDay,
       LegendNamesTheEditsShown legend,
       ActThatMadeEachDifference madeEach) {
-    this.history = history;
-    this.versions = versions;
     this.atAPlace = PluginRegistry.of(atAPlace);
     this.laterText = laterText;
     this.noDay = noDay;
@@ -72,65 +63,37 @@ public class TheChangesOfAnAct {
    *
    * @param act the act
    * @param language the language
-   * @param from the earlier day of the address
-   * @param to the later day of the address
-   * @param only the CELEX number of the act that the address limits the comparison to, or null
+   * @param compared the two versions of the comparison, from the catalogue
    * @param preparation the preparation of the act in the language
-   * @param tags the tags of the texts in the language that are built, by version
    * @param resolve the source of the texts of the amending act, or null before preparation
-   * @return the ends. Empty if the act has no version in the language, if a day is not the first
-   *     day of a version, if From is after To, or if {@code only} is not an act between the two
-   *     versions.
    */
-  public Optional<Ends> ends(
+  public Ends ends(
       Act act,
       Language language,
-      LocalDate from,
-      LocalDate to,
-      @Nullable String only,
+      VersionsCompared compared,
       Preparation preparation,
-      Map<Version, TextTags> tags,
       Ends.@Nullable ResolveAmendmentTexts resolve) {
-    var timeline = versions.in(act, language);
-    if (timeline.isEmpty()) {
-      return Optional.empty();
+    var inLanguage = new Versions(language, compared.timeline(), preparation, compared.included());
+    var earlier = compared.from();
+    var later = compared.to();
+    var one = compared.one();
+    var start = compared.start();
+    if (one == null || start == null) {
+      return new Ends(act, inLanguage, earlier, later, null, null, false);
     }
-    var two = versions.versionsStartingOn(timeline.orElseThrow(), from, to);
-    if (two.isEmpty()) {
-      return Optional.empty();
-    }
-    var inLanguage =
-        new Versions(
-            language,
-            timeline.orElseThrow(),
-            preparation,
-            versions.inclusions(timeline.orElseThrow(), tags));
-    var earlier = two.orElseThrow().from();
-    var later = two.orElseThrow().to();
-    if (only == null) {
-      return Optional.of(new Ends(act, inLanguage, earlier, later, null, null, false));
-    }
-    var all = inLanguage.timeline().versions();
-    var through = all.getLast();
-    return versions
-        .oneBetween(inLanguage.included(), earlier, later, only)
-        .flatMap(one ->
-            history
-                .firstTextOf(one, inLanguage.included(), all)
-                .map(start ->
-                    new Ends(
-                        act,
-                        inLanguage,
-                        earlier,
-                        later,
-                        one,
-                        resolve != null
-                                && AmendmentTexts.settledFrom(inLanguage, start.first(), through)
-                                && !AmendmentTexts.failedFrom(inLanguage, start.first(), through)
-                            ? resolve.of(inLanguage, one, start, through)
-                            : null,
-                        resolve != null
-                            && AmendmentTexts.failedFrom(inLanguage, start.first(), through))));
+    var through = inLanguage.timeline().versions().getLast();
+    return new Ends(
+        act,
+        inLanguage,
+        earlier,
+        later,
+        one,
+        resolve != null
+                && AmendmentTexts.settledFrom(inLanguage, start.first(), through)
+                && !AmendmentTexts.failedFrom(inLanguage, start.first(), through)
+            ? resolve.of(inLanguage, one, start, through)
+            : null,
+        resolve != null && AmendmentTexts.failedFrom(inLanguage, start.first(), through));
   }
 
   /**

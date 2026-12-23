@@ -259,24 +259,21 @@ class CompareParityTest {
       var given =
           ComparisonModel.of(
               address,
-              CHANGES
-                  .ends(
-                      AVSEC,
+              CHANGES.ends(
+                  AVSEC,
+                  Language.ENG,
+                  HISTORY
+                      .versionsCompared(AVSEC, Language.ENG, from.date(), to.date(), null, Map.of())
+                      .orElseThrow(),
+                  new Preparation(
+                      AVSEC.id(),
                       Language.ENG,
-                      from.date(),
-                      to.date(),
+                      Instant.parse("2026-11-06T08:00:00Z"),
                       null,
-                      new Preparation(
-                          AVSEC.id(),
-                          Language.ENG,
-                          Instant.parse("2026-11-06T08:00:00Z"),
-                          null,
-                          new LinkedHashMap<>(),
-                          List.of(),
-                          0),
-                      Map.of(),
-                      null)
-                  .orElseThrow(),
+                      new LinkedHashMap<>(),
+                      List.of(),
+                      0),
+                  null),
               new Attributions.Compared(
                   new Comparison(new TextId(1), new TextId(2), List.of(), List.of(), null),
                   new TextId(2),

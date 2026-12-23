@@ -5,16 +5,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
@@ -119,28 +114,10 @@ final class FragmentFixtures {
       return laws;
     }
 
-    /** The fragments do not ask for the amending acts between two texts: the API does. */
+    /** Answers what a comparison asks: the bean {@code laws} sets its answers. */
     @Bean
     Histories histories() {
       return Mockito.mock();
-    }
-
-    /** The history of an act, from the rule book of the catalogue: the test slice has no rules. */
-    @Bean
-    TheHistory theHistory() {
-      return RuleBooks.catalogue(TheHistory.class);
-    }
-
-    /** The versions of an act, from the rule book of the catalogue. */
-    @Bean
-    TheVersions theVersions() {
-      return RuleBooks.catalogue(TheVersions.class);
-    }
-
-    /** The dates of an act, from the rule book of the catalogue. */
-    @Bean
-    DatesOfAnAct datesOfAnAct() {
-      return RuleBooks.catalogue(DatesOfAnAct.class);
     }
 
     /** From when a change applies, from the rule books of the comparison. */
@@ -171,18 +148,6 @@ final class FragmentFixtures {
     @Bean
     Wording wording() {
       return RuleBooks.comparison(Wording.class);
-    }
-
-    /** The text and the law of an act, from the rule book of the catalogue. */
-    @Bean
-    TheLawOfAnAct theLawOfAnAct() {
-      return RuleBooks.catalogue(TheLawOfAnAct.class);
-    }
-
-    /** The citations of acts, from the rule book of the catalogue. */
-    @Bean
-    Citations citations() {
-      return RuleBooks.catalogue(Citations.class);
     }
 
     @Bean

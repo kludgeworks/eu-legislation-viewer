@@ -14,8 +14,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
@@ -58,8 +56,6 @@ public class ComparedTextService implements ComparedTexts {
   private final Content content;
   private final Laws laws;
   private final Histories histories;
-  private final TheHistory history;
-  private final TheLawOfAnAct law;
   private final WhenItApplies whenItApplies;
   private final TheChangesOfAnAct changes;
   private final NeighboursOfAText neighbours;
@@ -72,8 +68,6 @@ public class ComparedTextService implements ComparedTexts {
       Content content,
       Laws laws,
       Histories histories,
-      TheHistory history,
-      TheLawOfAnAct law,
       WhenItApplies whenItApplies,
       TheChangesOfAnAct changes,
       NeighboursOfAText neighbours) {
@@ -84,8 +78,6 @@ public class ComparedTextService implements ComparedTexts {
     this.content = content;
     this.laws = laws;
     this.histories = histories;
-    this.history = history;
-    this.law = law;
     this.whenItApplies = whenItApplies;
     this.changes = changes;
     this.neighbours = neighbours;
@@ -122,8 +114,9 @@ public class ComparedTextService implements ComparedTexts {
       @Nullable String only,
       Preparation preparation,
       Ends.@Nullable ResolveAmendmentTexts resolve) {
-    return changes.ends(
-        act, language, from, to, only, preparation, texts.tags(preparation), resolve);
+    return histories
+        .versions(act, language, from, to, only, texts.tags(preparation))
+        .map(compared -> changes.ends(act, language, compared, preparation, resolve));
   }
 
   private Ends.ResolveAmendmentTexts resolver(Act act) {
@@ -137,8 +130,8 @@ public class ComparedTextService implements ComparedTexts {
     return acts.find(celex)
         .flatMap(act -> {
           var overTime = laws.of(act, language, texts.tags(texts.preparation(act, language)));
-          var earlier = law.on(overTime, from).shown();
-          var later = law.on(overTime, to).shown();
+          var earlier = laws.onADay(overTime, from).shown();
+          var later = laws.onADay(overTime, to).shown();
           return earlier == null || later == null
               ? Optional.empty()
               : Optional.of(new TwoVersions(earlier, later));
@@ -218,7 +211,7 @@ public class ComparedTextService implements ComparedTexts {
       return Optional.empty();
     }
     return Optional.of(
-        history.amended(
+        histories.amended(
             ends.act(),
             built.earlier(),
             built.later(),
