@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # not on main: a second merge would cancel the first one's save of the disk cache
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # The mise CI runs, the one mise.toml's min_version asks of everyone: mise-action otherwise takes
@@ -26,6 +27,8 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+    outputs:
+      disk-cache-key: ${{ steps.bazel.outputs.disk-cache-key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,6 +41,7 @@ jobs:
           version: ${{ env.MISE_VERSION }}
 
       - uses: ./.github/actions/bazel
+        id: bazel
         with:
           cache-save: ${{ github.event_name != 'pull_request' }}
 
@@ -56,6 +60,44 @@ jobs:
       # the compile's checks too: Error Prone, NullAway and doclint fail the build
       - name: Build and test, without Docker
         run: bazel test //... --test_tag_filters=-requires-docker
+
+      # The entries this run did not use, so that the cache does not grow with every save
+      - name: Prune the disk cache
+        if: github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
+        run: |
+          du -sh ~/.cache/bazel-disk
+          find ~/.cache/bazel-disk -type f ! -newer "$RUNNER_TEMP/bazel-disk-marker" -delete
+          du -sh ~/.cache/bazel-disk
+      - name: Save the disk cache
+        if: github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/bazel-disk
+          key: ${{ steps.bazel.outputs.disk-cache-key }}
+
+  # Main's disk caches from before this commit's. A job of its own, without a checkout: the jobs
+  # that run a pull request's code never hold actions: write.
+  old-disk-caches:
+    name: Delete the older disk caches
+    needs: fast-checks
+    if: github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KEY: ${{ needs.fast-checks.outputs.disk-cache-key }}
+        run: |
+          caches=$(gh cache list --ref refs/heads/main --key bazel-disk- --limit 100 --json id,key,createdAt)
+          # none if this commit's cache is not there
+          old=$(jq -r --arg key "$KEY" '(map(select(.key == $key)) | first) as $new
+            | .[] | select($new and .createdAt < $new.createdAt) | .id' <<<"$caches")
+          for id in $old; do
+            gh cache delete "$id"
+          done
 
   # The tests that start Postgres and Valkey in Docker (Testcontainers), and the app's JAR.
   integration:
@@ -76,7 +118,7 @@ jobs:
 
       - uses: ./.github/actions/bazel
         with:
-          # fast-checks saves the disk cache: one job saves it, so the two don't race
+          # fast-checks saves the caches: one job saves them, so the two don't race
           cache-save: false
 
       - name: Test, with Docker
