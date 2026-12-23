@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Cited;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -24,9 +25,11 @@ public class AttributionSteps {
   private Attribution attribution = Attribution.NONE;
   private @Nullable Summary summary;
   private final WhoMadeIt who;
+  private final TheChangesOfAnAct changes;
 
-  public AttributionSteps(WhoMadeIt who) {
+  public AttributionSteps(WhoMadeIt who, TheChangesOfAnAct changes) {
     this.who = who;
+    this.changes = changes;
   }
 
   @Given("a difference made by {string}")
@@ -46,7 +49,7 @@ public class AttributionSteps {
 
   @Given("the page shows these differences")
   public void thePageShows(List<Attributed> shown) {
-    summary = Summary.of(shown);
+    summary = changes.summary(shown);
   }
 
   @Then("the summary names {act}")

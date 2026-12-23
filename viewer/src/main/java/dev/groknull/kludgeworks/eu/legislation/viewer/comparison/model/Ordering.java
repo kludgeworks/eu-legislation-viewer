@@ -5,8 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhatThePageShows;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhatThePageShows.Placed;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.EachOccurrenceOneTime.Placed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
@@ -31,8 +30,8 @@ record Ordering(List<Difference> placed, List<Context> closing) {
 
   /**
    * Returns {@code outermost}, the outermost occurrences of the two texts, compared, as the
-   * differences of the later text. The rule each-occurrence-one-time tells how each occurrence is
-   * placed, and {@code rules} which occurrences show whole.
+   * differences of the later text. {@code rules} tells how each occurrence is placed, and which
+   * occurrences show whole.
    */
   static Ordering of(EditsOfAnOccurrence rules, List<ComparedOccurrence> outermost) {
     var walk = new Walk(rules);
@@ -60,7 +59,7 @@ record Ordering(List<Difference> placed, List<Context> closing) {
       for (var node : nodes) {
         var occurrence = node.occurrence();
         var difference = node.difference();
-        var placed = WhatThePageShows.eachOccurrenceOneTime(difference != null, node.differs());
+        var placed = rules.placed(difference != null, node.differs());
         if (placed == Placed.IN_A_FOLD) {
           same.add(Comparer.sibling(occurrence));
           continue;

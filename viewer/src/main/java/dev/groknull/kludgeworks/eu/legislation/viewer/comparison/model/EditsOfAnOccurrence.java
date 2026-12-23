@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import com.github.difflib.patch.AbstractDelta;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.EachOccurrenceOneTime.Placed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.TableRowByRow;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.BlockWithAFigureComparesByItsPieces;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.DeletedTextIsWhereItWas;
@@ -33,6 +34,7 @@ final class EditsOfAnOccurrence {
   private final PluginRegistry<OneDifferenceForEachOccurrence, OneDifferenceForEachOccurrence.Facts>
       kinds;
   private final PluginRegistry<WhatTheEditsShow, WhatTheEditsShow.Facts> shown;
+  private final PluginRegistry<EachOccurrenceOneTime, EachOccurrenceOneTime.Facts> placed;
   private final TableRowByRow table;
   private final ImageShowsBeforeAndAfter image;
   private final BlockWithAFigureComparesByItsPieces blockWithAFigure;
@@ -47,6 +49,7 @@ final class EditsOfAnOccurrence {
    *
    * @param kinds the cases of one-difference-for-each-occurrence
    * @param shown the cases of what-the-edits-show
+   * @param placed the cases of each-occurrence-one-time
    * @param table the rule table-row-by-row
    * @param image the rule image-shows-before-and-after
    * @param blockWithAFigure the rule block-with-a-figure-compares-by-its-pieces
@@ -59,6 +62,7 @@ final class EditsOfAnOccurrence {
   EditsOfAnOccurrence(
       List<OneDifferenceForEachOccurrence> kinds,
       List<WhatTheEditsShow> shown,
+      List<EachOccurrenceOneTime> placed,
       TableRowByRow table,
       ImageShowsBeforeAndAfter image,
       BlockWithAFigureComparesByItsPieces blockWithAFigure,
@@ -69,6 +73,7 @@ final class EditsOfAnOccurrence {
       FootnotesBelongToTheirOccurrence footnotes) {
     this.kinds = PluginRegistry.of(kinds);
     this.shown = PluginRegistry.of(shown);
+    this.placed = PluginRegistry.of(placed);
     this.table = table;
     this.image = image;
     this.blockWithAFigure = blockWithAFigure;
@@ -105,6 +110,17 @@ final class EditsOfAnOccurrence {
   Shown shown(boolean inTheEarlierText, boolean inTheLaterText) {
     var facts = new WhatTheEditsShow.Facts(inTheEarlierText, inTheLaterText);
     return shown.getRequiredPluginFor(facts).answer(facts);
+  }
+
+  /**
+   * Returns how the Differences view places an occurrence of the later text.
+   *
+   * @param isADifference whether the occurrence itself is a difference
+   * @param holdsDifferences whether an occurrence in it is a difference
+   */
+  Placed placed(boolean isADifference, boolean holdsDifferences) {
+    var facts = new EachOccurrenceOneTime.Facts(isADifference, holdsDifferences);
+    return placed.getRequiredPluginFor(facts).answer(facts);
   }
 
   /**

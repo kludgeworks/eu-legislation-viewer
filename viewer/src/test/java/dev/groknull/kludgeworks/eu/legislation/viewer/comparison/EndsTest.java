@@ -7,7 +7,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -50,7 +49,8 @@ class EndsTest {
             .between(VERSIONS.inclusions(act, Language.ENG, Map.of()), all.get(1), all.get(2))
             .getFirst();
     var started = Instant.parse("2026-12-15T08:00:00Z");
-    return Ends.of(
+    return RuleBooks.comparison(TheChangesOfAnAct.class)
+        .ends(
             act,
             Language.ENG,
             all.get(1).date(),
@@ -58,9 +58,7 @@ class EndsTest {
             only.celex(),
             new Preparation(act.id(), Language.ENG, started, null, texts, List.of(), 0),
             Map.of(),
-            (versions, selected, start, through) -> new AmendmentTexts(start.earlier(), through),
-            RuleBooks.catalogue(TheHistory.class),
-            VERSIONS)
+            (versions, selected, start, through) -> new AmendmentTexts(start.earlier(), through))
         .orElseThrow()
         .texts();
   }

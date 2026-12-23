@@ -8,7 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighbourFinder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparedView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparisonView;
@@ -81,6 +81,7 @@ class ComparisonViewsController {
   private final Today today;
   private final Fragments fragments;
   private final Citations citations;
+  private final TheChangesOfAnAct changes;
 
   ComparisonViewsController(
       ComparedTexts compared,
@@ -88,9 +89,11 @@ class ComparisonViewsController {
       LegalImages images,
       Release release,
       Today today,
-      Citations citations) {
+      Citations citations,
+      TheChangesOfAnAct changes) {
     this.compared = compared;
     this.citations = citations;
+    this.changes = changes;
     this.content = content;
     this.today = today;
     this.fragments = new Fragments(compared, release, images);
@@ -164,7 +167,7 @@ class ComparisonViewsController {
     var views = ControlsView.views(page, view);
     var legend =
         ControlsView.legend(
-            Summary.of(shown.stream().map(each -> attributed.of(each.difference())).toList()),
+            changes.summary(shown.stream().map(each -> attributed.of(each.difference())).toList()),
             cited::plain);
     var common = new ComparedView(differences, outline, sidenotes, pieces, page, views, legend);
     var html =

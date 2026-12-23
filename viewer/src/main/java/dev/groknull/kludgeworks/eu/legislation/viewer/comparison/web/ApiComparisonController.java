@@ -312,10 +312,11 @@ class ApiComparisonController {
         Ends ends,
         Attributions.Compared attributed,
         List<ActIdentifier> between,
-        CitedActs cited) {
+        CitedActs cited,
+        Summary summary) {
       var only = ends.only();
       var without = attributed.comparison().withoutPreamble();
-      var by = Summary.of(attributed.each()).by();
+      var by = summary.by();
       return new ComparisonModel(
           address.from(),
           address.to(),

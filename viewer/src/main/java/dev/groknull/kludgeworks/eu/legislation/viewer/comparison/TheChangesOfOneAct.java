@@ -2,72 +2,43 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
+import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
-import java.util.Comparator;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import java.util.List;
 
 /**
- * The feature "The changes of one act": one function for each of its rules. A rule reads facts and
- * gives one new fact. It does not call another rule.
+ * Rules of the feature "The changes of one act" that are alone at their question. {@link
+ * TheChangesOfAnAct} asks them. The rules of the changes at a place are {@link TheChangesAtAPlace}.
  */
-public final class TheChangesOfOneAct {
+final class TheChangesOfOneAct {
 
   private TheChangesOfOneAct() {}
 
   /**
-   * Cellar can give a chapter of an annex as the place of a change, while the text keeps the
-   * chapter flat. Its points and its attachments then stand beside it, not in it ({@link
-   * TextOccurrences#holds}), and the chapter has no difference of its own. The changes of the act
-   * there are the differences that the act made in the points and the attachments that the chapter
-   * holds.
-   *
-   * @param attributed the differences, each with who made it
-   * @param places the eIds of the occurrences of the place
-   * @param act the act
-   * @return the differences in the places that the act made
+   * The later text of an amending act is the last text with a difference that the act made since
+   * the text before. If no such text follows the first text, the first text is the later text.
    */
-  @Kludgement(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "chapter-the-annex-keeps-flat")
-  public static List<Difference> chapterTheAnnexKeepsFlat(
-      List<Attributed> attributed, List<String> places, ActIdentifier act) {
-    return attributed.stream()
-        .filter(each ->
-            places.stream()
-                .anyMatch(place -> TextOccurrences.holds(place, each.difference().eId())))
-        .filter(each -> each.made().attribution().acts().contains(act))
-        .map(Attributed::difference)
-        .toList();
-  }
+  @Kludgement(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "the-later-text-of-an-amending-act")
+  static final class TheLaterTextOfAnAmendingAct
+      implements Rule<TheLaterTextOfAnAmendingAct.Facts, Version> {
 
-  /**
-   * The differences at a place are the differences of its occurrences and of the occurrences in
-   * them. If there are none, it is the one difference of the nearest occurrence that holds one of
-   * the occurrences ({@link Difference#holds}). For example, a chapter that an act inserted whole
-   * is one difference, and an article in the chapter has no difference of its own, although its eId
-   * does not start with the chapter's (art_22b in cpt_IIIa of 767/2008).
-   *
-   * @param differences the differences of the comparison, in order
-   * @param eIds the eIds of the occurrences of the place
-   * @return the differences at the place, in the order of the comparison. Empty if the occurrences
-   *     are the same in both texts.
-   */
-  @Kludgement(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "differences-at-a-place")
-  public static List<Difference> differencesAtAPlace(
-      List<Difference> differences, List<String> eIds) {
-    var within =
-        differences.stream()
-            .filter(each ->
-                eIds.stream()
-                    .anyMatch(eId -> each.eId().equals(eId) || each.eId().startsWith(eId + "/")))
-            .toList();
-    if (!within.isEmpty()) {
-      return within;
+    /**
+     * The facts that the rule reads.
+     *
+     * @param first the first text of the amending act
+     * @param withChanges the texts after the first text with a difference that the act made since
+     *     the text before, in date order
+     */
+    record Facts(Version first, List<Version> withChanges) {
+      Facts {
+        withChanges = List.copyOf(withChanges);
+      }
     }
-    return differences.stream()
-        .filter(each -> eIds.stream().anyMatch(each::holds))
-        .max(Comparator.comparingInt(each -> each.eId().length()))
-        .map(List::of)
-        .orElseGet(List::of);
+
+    @Override
+    public Version answer(Facts facts) {
+      return facts.withChanges().isEmpty() ? facts.first() : facts.withChanges().getLast();
+    }
   }
 }

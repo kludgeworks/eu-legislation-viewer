@@ -28,8 +28,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.ActModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.AppliesModel;
@@ -69,6 +68,7 @@ class CompareParityTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+  private static final TheChangesOfAnAct CHANGES = RuleBooks.comparison(TheChangesOfAnAct.class);
 
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
@@ -254,10 +254,12 @@ class CompareParityTest {
           new ApiComparisonAddress(
               AVSEC.id(), from.date(), to.date(), Language.ENG, null, to.date().plusDays(1));
 
+      var summary = CHANGES.summary(each);
       var given =
           ComparisonModel.of(
               address,
-              Ends.of(
+              CHANGES
+                  .ends(
                       AVSEC,
                       Language.ENG,
                       from.date(),
@@ -272,9 +274,7 @@ class CompareParityTest {
                           List.of(),
                           0),
                       Map.of(),
-                      null,
-                      HISTORY,
-                      VERSIONS)
+                      null)
                   .orElseThrow(),
               new Attributions.Compared(
                   new Comparison(new TextId(1), new TextId(2), List.of(), List.of(), null),
@@ -284,14 +284,15 @@ class CompareParityTest {
                   NONE,
                   each),
               between,
-              CITATIONS);
+              CITATIONS,
+              summary);
 
       assertThat(given.fromDay()).isEqualTo(from.date());
       assertThat(given.toDay()).isEqualTo(to.date().plusDays(1));
       assertThat(given.amendingActs())
           .as("%s to %s", from.date(), to.date())
           .isEqualTo(acts(between));
-      var by = Summary.of(each).by();
+      var by = summary.by();
       assertThat(given.madeBy()).isEqualTo(by == null ? null : by.celex());
       named += by == null ? 0 : 1;
     }

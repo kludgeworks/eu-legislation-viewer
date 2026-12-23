@@ -27,6 +27,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
@@ -122,6 +123,11 @@ class ApiSlashCelexComparisonControllerIT {
     @Bean
     WhenItApplies whenItApplies() {
       return RuleBooks.comparison(WhenItApplies.class);
+    }
+
+    @Bean
+    TheChangesOfAnAct theChangesOfAnAct() {
+      return RuleBooks.comparison(TheChangesOfAnAct.class);
     }
 
     @Bean

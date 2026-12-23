@@ -21,7 +21,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
@@ -49,6 +49,7 @@ public class OneActSteps {
   private final TheVersions versions;
   private final Citations citations;
   private final WhoMadeIt who;
+  private final TheChangesOfAnAct theChanges;
 
   private @Nullable Act history;
   private boolean samples;
@@ -95,7 +96,7 @@ public class OneActSteps {
     return HISTORY
         .firstTextOf(selected, included, versions)
         .map(start ->
-            AmendmentTexts.of(
+            theChanges.texts(
                 start,
                 versions.stream()
                     .filter(version ->
@@ -112,11 +113,16 @@ public class OneActSteps {
   private List<Difference> changes = List.of();
 
   public OneActSteps(
-      Comparing comparing, TheVersions versions, Citations citations, WhoMadeIt who) {
+      Comparing comparing,
+      TheVersions versions,
+      Citations citations,
+      WhoMadeIt who,
+      TheChangesOfAnAct theChanges) {
     this.comparing = comparing;
     this.versions = versions;
     this.citations = citations;
     this.who = who;
+    this.theChanges = theChanges;
   }
 
   @When("the reader asks which acts made the differences that the data names no act for")
@@ -153,16 +159,24 @@ public class OneActSteps {
             .orElseThrow(() -> new AssertionError("The text has no " + place.words()));
     assertThat(at.eIds()).as(place.words()).hasSize(1);
     var differences = attributed.stream().map(Attributed::difference).toList();
-    assertThat(TheChangesOfOneAct.differencesAtAPlace(differences, at.eIds()))
+    assertThat(theChanges.at(differences, at.eIds(), null, Optional::empty))
         .as("%s has no difference of its own", place.words())
-        .isEmpty();
-    changes = TheChangesOfOneAct.chapterTheAnnexKeepsFlat(attributed, at.eIds(), act);
+        .hasValueSatisfying(none -> assertThat(none.differences()).isEmpty());
+    changes =
+        theChanges
+            .at(differences, at.eIds(), act, () -> Optional.of(attributed))
+            .orElseThrow()
+            .differences();
   }
 
   @When("the reader asks for the differences at {place}")
   public void differencesAt(Place place) {
     var differences = Differ.differences(comparing.earlier(), comparing.later()).differences();
-    changes = TheChangesOfOneAct.differencesAtAPlace(differences, List.of(eId(place)));
+    changes =
+        theChanges
+            .at(differences, List.of(eId(place)), null, Optional::empty)
+            .orElseThrow()
+            .differences();
   }
 
   @Then("they are the difference at {place}")
@@ -206,7 +220,7 @@ public class OneActSteps {
             timeline.versions().stream()
                 .filter(version -> !version.date().isAfter(comparing.to().date()))
                 .toList())
-        .map(start -> AmendmentTexts.of(start, List.of(), (from, to) -> false))
+        .map(start -> theChanges.texts(start, List.of(), (from, to) -> false))
         .orElseThrow(() -> new AssertionError("No text includes " + citations.cited(act)));
   }
 
