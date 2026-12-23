@@ -444,14 +444,25 @@ def inspect [run: record]: nothing -> int {
     check-languages $run
 
     let merged = try { merge-reports $out } catch {|error| fail --code 3 $error.msg }
-    if $run.verbose { say "dropped the problems outside the root" {count: $merged.dropped} }
-    if $run.json {
-        print ($merged.problems | to json)
-    } else {
-        $merged.problems | each {|problem| print (format-problem $problem) } | ignore
+    let kept = try {
+        kept-paths $run.root
+    } catch {|error|
+        fail --code 3 $error.msg
     }
-    say ($merged.problems | summary)
-    $merged.problems | exit-code $run.fail_on
+    let problems = $merged.problems | keep-paths ...$kept
+    if $run.verbose {
+        say "dropped the problems outside the root" {count: $merged.dropped}
+        say "dropped the problems in ignored files" {
+            count: (($merged.problems | length) - ($problems | length))
+        }
+    }
+    if $run.json {
+        print ($problems | to json)
+    } else {
+        $problems | each {|problem| print (format-problem $problem) } | ignore
+    }
+    say ($problems | summary)
+    $problems | exit-code $run.fail_on
 }
 
 def clean-up [run: record]: nothing -> nothing {

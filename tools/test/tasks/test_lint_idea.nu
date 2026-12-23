@@ -71,6 +71,39 @@ def "problems in files outside the root are dropped and counted" []: record -> n
 }
 
 @test
+def "the problems of listed files, their folders and the root stay" []: nothing -> nothing {
+    let problems = [a.py b.py src src/ sr src/x.py other "" . '$PROJECT_DIR$' '$PROJECT_DIR$/'] | wrap path
+    assert equal ($problems | keep-paths b.py src/main/C.java | get path) [b.py src src/ "" . '$PROJECT_DIR$' '$PROJECT_DIR$/']
+    assert equal ($problems | keep-paths | get path) ["" . '$PROJECT_DIR$' '$PROJECT_DIR$/']
+}
+
+@test
+def "only the problems in files that git does not ignore stay" []: record -> nothing {
+    let folder = $in.folder
+    with-env {GIT_CONFIG_GLOBAL: /dev/null GIT_CONFIG_NOSYSTEM: "1"} {
+        assert error { kept-paths $folder }
+        try {
+            ^git -C $folder init --quiet
+            mkdir ($folder | path join bench) ($folder | path join real)
+            ^ln -s real ($folder | path join link)
+        } catch {|e| error make {msg: $"cannot make the repository: ($e.msg)"} }
+        "bench/\nforced.py\n" | write-file $folder ".gitignore"
+        for file in [bench/ignored.py tracked.py forced.py "new é.py" real/a.py] { "" | write-file $folder $file }
+        try { ^git -C $folder add --force tracked.py forced.py } catch {|e| error make {msg: $"cannot add: ($e.msg)"} }
+        let paths = [bench/ignored.py tracked.py forced.py "new é.py" link/a.py ""]
+        let problems = $paths | wrap path | keep-paths ...(kept-paths $folder)
+        assert equal ($problems | get path) [tracked.py forced.py "new é.py" ""]
+    }
+}
+
+@test
+def "a problem of the root has no path, with or without the slash" []: record -> nothing {
+    let folder = $in.folder
+    [(problem 'file://$PROJECT_DIR$' 1) (problem 'file://$PROJECT_DIR$/' 2)] | write-report $folder "Root.json"
+    assert equal ((merge-reports $folder).problems | get path) ["" ""]
+}
+
+@test
 def "the merge sorts by path, then by line with no line as 0" []: record -> nothing {
     let folder = $in.folder
     [(problem 'file://$PROJECT_DIR$/b/B.java' 9)] | write-report $folder "One.json"

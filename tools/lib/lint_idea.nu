@@ -60,7 +60,7 @@ def to-problem [problem: record]: nothing -> record {
     {
         path: (
             $file
-            | str replace --regex '^file://\$PROJECT_DIR\$/' ''
+            | str replace --regex '^file://\$PROJECT_DIR\$(/|$)' ''
             | str replace --regex '^file://' ''
         )
         line: $problem.line?
@@ -72,7 +72,9 @@ def to-problem [problem: record]: nothing -> record {
                 $html => (plain-text ($html | into string))
             }
         )
-        outside: ($file != "" and not ($file starts-with $project_prefix))
+        outside: (
+            $file not-in ["" 'file://$PROJECT_DIR$'] and not ($file starts-with $project_prefix)
+        )
     }
 }
 
@@ -102,6 +104,25 @@ export def merge-reports [folder: path]: nothing -> record<problems: list<any>, 
     {
         problems: $inside
         dropped: (($all | length) - ($inside | length))
+    }
+}
+
+# The files of the root that git does not ignore: the tracked files and the new files
+export def kept-paths [root: path]: nothing -> list<string> {
+    let result = ^git -C $root ls-files -z --cached --others --exclude-standard | complete
+    if $result.exit_code != 0 {
+        error make {
+            msg: $"git cannot list the files of the root: ($result.stderr | str trim)"
+        }
+    }
+    $result.stdout | split row (char nul) | where $it != ""
+}
+
+# The problems of a file in the list, of a folder that has a file in the list, and of the root
+export def keep-paths [...paths: string]: list<any> -> list<any> {
+    where {|problem|
+        let path = $problem.path | str trim --right --char "/"
+        $path in ["" "." '$PROJECT_DIR$'] or $path in $paths or ($paths | any {|file| $file starts-with $"($path)/" })
     }
 }
 
