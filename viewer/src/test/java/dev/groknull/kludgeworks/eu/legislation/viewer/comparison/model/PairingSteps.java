@@ -27,17 +27,19 @@ import org.jspecify.annotations.Nullable;
  * the rows of a table. The texts are the converter's sample texts of the comparison ({@link
  * Comparing}), or of the Council Resolution on a Model Agreement for setting up a Joint
  * Investigation Team, which has no number. The steps reach the comparison's domain only: {@link
- * Pairing}, {@link Differ} and {@link Occurrences}.
+ * PairsOfTwoTexts}, {@link Differ} and {@link Occurrences}.
  */
 public class PairingSteps {
   /** The CELEX of the Council Resolution on a Model Agreement for a Joint Investigation Team. */
   private static final String RESOLUTION = "32017G0119";
 
   private final Comparing comparing;
+  private final PairsOfTwoTexts pairs;
   private @Nullable Difference difference;
 
-  public PairingSteps(Comparing comparing) {
+  public PairingSteps(Comparing comparing, PairsOfTwoTexts pairs) {
     this.comparing = comparing;
+    this.pairs = pairs;
   }
 
   @Given(
@@ -53,7 +55,7 @@ public class PairingSteps {
   public void occurrencePairs(String later, String earlier) {
     var before = Occurrences.of(comparing.earlier());
     var after = Occurrences.of(comparing.later());
-    assertThat(Pairing.of(before, after).was(Objects.requireNonNull(after.get(later))))
+    assertThat(pairs.pairing(before, after).was(Objects.requireNonNull(after.get(later))))
         .isEqualTo(before.get(earlier));
   }
 
@@ -61,7 +63,7 @@ public class PairingSteps {
   public void occurrenceHasNoPair(String later) {
     var before = Occurrences.of(comparing.earlier());
     var after = Occurrences.of(comparing.later());
-    assertThat(Pairing.of(before, after).was(Objects.requireNonNull(after.get(later)))).isNull();
+    assertThat(pairs.pairing(before, after).was(Objects.requireNonNull(after.get(later)))).isNull();
   }
 
   @Given(
@@ -103,7 +105,9 @@ public class PairingSteps {
     var before = Occurrences.of(comparing.earlier());
     var after = Occurrences.of(comparing.later());
     var paired =
-        Pairing.of(before, after).was(Objects.requireNonNull(after.get(Comparing.eId(is, after))));
+        pairs
+            .pairing(before, after)
+            .was(Objects.requireNonNull(after.get(Comparing.eId(is, after))));
     assertThat(paired).as(is.words()).isNotNull();
     assertThat(Objects.requireNonNull(paired).eId())
         .as(is.words())
@@ -115,7 +119,8 @@ public class PairingSteps {
     var before = Occurrences.of(comparing.earlier());
     var after = Occurrences.of(comparing.later());
     assertThat(
-            Pairing.of(before, after)
+            pairs
+                .pairing(before, after)
                 .was(Objects.requireNonNull(after.get(Comparing.eId(is, after)))))
         .as(is.words())
         .isNull();
@@ -126,7 +131,8 @@ public class PairingSteps {
     var before = Occurrences.of(comparing.earlier());
     var after = Occurrences.of(comparing.later());
     assertThat(
-            Pairing.of(before, after)
+            pairs
+                .pairing(before, after)
                 .is(Objects.requireNonNull(before.get(Comparing.eId(was, before)))))
         .as(was.words())
         .isNull();
@@ -149,14 +155,14 @@ public class PairingSteps {
   @Then("{place} of the earlier text pairs with the kept deletion")
   public void pairsWithTheKeptDeletion(Place was) {
     var before = Occurrences.of(comparing.earlier());
-    assertThat(HowTwoTextsPair.keptDeletionPairsFirst(before, Occurrences.of(comparing.later())))
+    assertThat(pairs.keptDeletionPairsFirst(before, Occurrences.of(comparing.later())))
         .contains(Comparing.eId(was, before));
   }
 
   @Then("{place} of the earlier text does not pair with the kept deletion")
   public void doesNotPairWithTheKeptDeletion(Place was) {
     var before = Occurrences.of(comparing.earlier());
-    assertThat(HowTwoTextsPair.keptDeletionPairsFirst(before, Occurrences.of(comparing.later())))
+    assertThat(pairs.keptDeletionPairsFirst(before, Occurrences.of(comparing.later())))
         .doesNotContain(Comparing.eId(was, before));
   }
 

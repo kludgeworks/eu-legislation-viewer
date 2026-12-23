@@ -9,6 +9,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.Objects;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
  * of occurrences further up.
  */
 class PairingTest {
+  private static final PairsOfTwoTexts PAIRS = RuleBooks.comparison(PairsOfTwoTexts.class);
 
   @Test
   void leavesSubPointsInsideDeletedPointWhenNextPointIsRenumberedUp() {
@@ -497,7 +499,7 @@ class PairingTest {
     var before = Occurrences.of(earlier);
     var after = Occurrences.of(later);
     return Optional.ofNullable(
-            Pairing.of(before, after).was(Objects.requireNonNull(after.get(eId), eId)))
+            PAIRS.pairing(before, after).was(Objects.requireNonNull(after.get(eId), eId)))
         .map(Occurrence::eId);
   }
 
@@ -509,7 +511,7 @@ class PairingTest {
     var before = Occurrences.of(earlier);
     var after = Occurrences.of(later);
     return Optional.ofNullable(
-            Pairing.of(before, after).is(Objects.requireNonNull(before.get(eId), eId)))
+            PAIRS.pairing(before, after).is(Objects.requireNonNull(before.get(eId), eId)))
         .map(Occurrence::eId);
   }
 

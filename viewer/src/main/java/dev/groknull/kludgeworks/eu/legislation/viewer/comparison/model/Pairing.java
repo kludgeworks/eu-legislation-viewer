@@ -2,10 +2,10 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonRuleBook;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Moved;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.ReadOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Siblings;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.Moved;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.ReadOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,12 +22,12 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The pairing of two texts: which occurrence of the later text is which occurrence of the earlier
- * text. {@link #of} applies the rules of {@link HowTwoTextsPair} in three stages. Each stage is a
- * function of the two texts and the pairs so far, and gives the pairs that it finds. A stage pairs
- * only occurrences that pair with none yet.
+ * text. {@link #of} applies the rules of {@link HowTwoTextsPair}, which {@link PairsOfTwoTexts}
+ * asks, in three stages. Each stage is a function of the two texts and the pairs so far, and gives
+ * the pairs that it finds. A stage pairs only occurrences that pair with none yet.
  *
  * <p>Before the stages, an occurrence of the earlier text can pair with a kept deletion of the
- * later text ({@link HowTwoTextsPair#keptDeletionPairsFirst}). A kept deletion is not an
+ * later text ({@link HowTwoTextsPair.KeptDeletionPairsFirst}). A kept deletion is not an
  * occurrence, so that occurrence pairs with none, and no stage pairs it.
  *
  * <ol>
@@ -45,29 +45,36 @@ import org.jspecify.annotations.Nullable;
  * again for them, until no stage finds a pair.
  */
 final class Pairing {
-  private static final PairsOfTwoTexts PAIRS = ComparisonRuleBook.seam(PairsOfTwoTexts.class);
-
-  private static final WordsOfAText WORDS = ComparisonRuleBook.seam(WordsOfAText.class);
-
+  private final PairsOfTwoTexts rules;
   private final Map<String, Occurrence> earlierOf;
   private final Map<String, Occurrence> laterOf;
   private final Set<String> withKeptDeletions;
 
   private Pairing(
+      PairsOfTwoTexts rules,
       Map<String, Occurrence> earlierOf,
       Map<String, Occurrence> laterOf,
       Set<String> withKeptDeletions) {
+    this.rules = rules;
     this.earlierOf = earlierOf;
     this.laterOf = laterOf;
     this.withKeptDeletions = withKeptDeletions;
   }
 
   /**
-   * Pairs the occurrences of {@code after}, the later text, with the occurrences of {@code before}.
+   * Returns {@link PairsOfTwoTexts#pairing} of {@code before} and {@code after}, for code that does
+   * not get that bean by injection.
    */
   static Pairing of(Occurrences before, Occurrences after) {
-    var none =
-        new Pairing(Map.of(), Map.of(), HowTwoTextsPair.keptDeletionPairsFirst(before, after));
+    return Seam.PAIRS.pairing(before, after);
+  }
+
+  /**
+   * Pairs the occurrences of {@code after}, the later text, with the occurrences of {@code before},
+   * with the rules that {@code rules} asks.
+   */
+  static Pairing of(PairsOfTwoTexts rules, Occurrences before, Occurrences after) {
+    var none = new Pairing(rules, Map.of(), Map.of(), rules.keptDeletionPairsFirst(before, after));
     var pairing = settled(before, after, none, none.amongSiblings(before, after, null));
     while (true) {
       var further = movedFurther(before, after, pairing);
@@ -144,7 +151,7 @@ final class Pairing {
       earlier.put(pair.is().eId(), pair.was());
       later.put(pair.was().eId(), pair.is());
     }
-    return new Pairing(earlier, later, withKeptDeletions);
+    return new Pairing(rules, earlier, later, withKeptDeletions);
   }
 
   /**
@@ -229,7 +236,7 @@ final class Pairing {
             in(after, is).stream().filter(occurrence -> was(occurrence) == null).toList(),
             was == null ? null : was.eId(),
             is == null ? null : is.eId());
-    var pairs = PAIRS.amongSiblings(siblings);
+    var pairs = rules.amongSiblings(siblings);
     var earlier = pairs.stream().map(pair -> pair.was().eId()).collect(Collectors.toSet());
     var later = pairs.stream().map(pair -> pair.is().eId()).collect(Collectors.toSet());
     var here = new ArrayList<Among>();
@@ -271,37 +278,38 @@ final class Pairing {
     var found = pairing.new Found();
     for (var among : pairs) {
       // Moved in: the occurrences stood after the earlier occurrence, and are in the later one.
-      moved(among.earlierAfter(), in(after, among.pair().is()), found);
+      pairing.moved(among.earlierAfter(), in(after, among.pair().is()), found);
       // Moved out: the occurrences were in the earlier occurrence, and stand after the later one.
-      moved(in(before, among.pair().was()), among.laterAfter(), found);
+      pairing.moved(in(before, among.pair().was()), among.laterAfter(), found);
     }
     return found.pairs;
   }
 
-  private static void moved(List<Occurrence> earlier, List<Occurrence> later, Found found) {
+  private void moved(List<Occurrence> earlier, List<Occurrence> later, Found found) {
     var from = earlier.stream().filter(occurrence -> !found.pairsEarlier(occurrence)).toList();
     var to = later.stream().filter(occurrence -> !found.pairsLater(occurrence)).toList();
     if (from.isEmpty() || to.isEmpty()) {
       return;
     }
-    HowTwoTextsPair.movedOccurrence(
+    rules
+        .moved(
             new Moved.IntoOrOutOf(
-                from.stream().map(Pairing::read).toList(), to.stream().map(Pairing::read).toList()))
+                from.stream().map(this::read).toList(), to.stream().map(this::read).toList()))
         .forEach(found::add);
   }
 
   /** Returns {@code occurrence} as the comparison reads it: its num and its words. */
-  private static ReadOccurrence read(Occurrence occurrence) {
+  private ReadOccurrence read(Occurrence occurrence) {
     return new ReadOccurrence(
         occurrence, num(occurrence), Likeness.words(HowTwoTextsPair.substantive(occurrence)));
   }
 
   /** Returns what the num of {@code occurrence} says, as the comparison reads it, or "". */
-  private static String num(Occurrence occurrence) {
+  private String num(Occurrence occurrence) {
     return occurrence.blocks().stream()
         .filter(block -> block.name().equals("num"))
         .findFirst()
-        .map(block -> WORDS.num(Wording.key(block)))
+        .map(rules::num)
         .orElse("");
   }
 
@@ -317,7 +325,7 @@ final class Pairing {
     for (var segment : later.entrySet()) {
       var from = earlier.getOrDefault(segment.getKey(), List.of());
       for (var is : segment.getValue()) {
-        var isNum = nums.computeIfAbsent(is, Pairing::num);
+        var isNum = nums.computeIfAbsent(is, pairing::num);
         for (var was : from) {
           if (found.pairsEarlier(was) || found.pairsLater(is)) {
             continue;
@@ -328,13 +336,13 @@ final class Pairing {
               new Moved.Further(
                   was,
                   is,
-                  nums.computeIfAbsent(was, Pairing::num),
+                  nums.computeIfAbsent(was, pairing::num),
                   isNum,
                   eachAroundPairs,
                   pairing.sameCitation(before, after, was, is, isNum),
                   pairing.alone(before, after, was, is, from, segment.getValue()),
                   () -> HowTwoTextsPair.words(was, is));
-          var pairs = HowTwoTextsPair.movedOccurrence(further);
+          var pairs = pairing.rules.moved(further);
           if (!pairs.isEmpty()) {
             found.add(pairs.getFirst());
             break;
@@ -356,9 +364,9 @@ final class Pairing {
       if (from.size() == 1 && occurrences.size() == 1) {
         var was = from.getFirst();
         var is = occurrences.getFirst();
-        var number = num(is);
+        var number = pairing.num(is);
         pairs.addAll(
-            HowTwoTextsPair.movedOccurrence(
+            pairing.rules.moved(
                 new Moved.SameWords(
                     was,
                     is,
@@ -366,7 +374,7 @@ final class Pairing {
                     pairing.sameNumberOrListPosition(before, after, was, is),
                     pairing.sameCitation(before, after, was, is, number),
                     !number.isEmpty(),
-                    sameNumberedHolders(before, after, was, is),
+                    pairing.sameNumberedHolders(before, after, was, is),
                     Objects.equals(
                         was.element().attribute("kind"), is.element().attribute("kind")))));
       }
@@ -448,14 +456,14 @@ final class Pairing {
     return position >= 0 && position == later.occurrences().indexOf(is.eId());
   }
 
-  private static boolean sameNumberedHolders(
+  private boolean sameNumberedHolders(
       Occurrences before, Occurrences after, Occurrence was, Occurrence is) {
     var earlier = numberedHolder(before, was);
     var later = numberedHolder(after, is);
     return earlier != null && later != null && num(earlier).equals(num(later));
   }
 
-  private static @Nullable Occurrence numberedHolder(Occurrences text, Occurrence occurrence) {
+  private @Nullable Occurrence numberedHolder(Occurrences text, Occurrence occurrence) {
     for (var holder = text.around(occurrence.eId(), occurrence.parent());
         holder != null;
         holder = text.around(holder.eId(), holder.parent())) {
@@ -562,5 +570,9 @@ final class Pairing {
       }
     }
     return found;
+  }
+
+  private static final class Seam {
+    static final PairsOfTwoTexts PAIRS = ComparisonRuleBook.seam(PairsOfTwoTexts.class);
   }
 }

@@ -1,25 +1,62 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.KeptDeletionPairsFirst;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.SiblingRule;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Siblings;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.Moved;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.jmolecules.ddd.annotation.Service;
+import org.springframework.plugin.core.PluginRegistry;
 
-/** Which occurrences of two texts pair: the rules of {@link SiblingRule}, in turn. */
+/**
+ * Asks the rules about which occurrences of two texts pair. It gives the facts to the rules. It
+ * decides nothing about the law. {@link Pairing} keeps the state of one pairing.
+ */
 @Service
 final class PairsOfTwoTexts {
-  private final List<SiblingRule> rules;
+  private final KeptDeletionPairsFirst keptDeletion;
+  private final List<SiblingRule> siblings;
+  private final PluginRegistry<MovedOccurrence, Moved> moved;
+  private final Wording wording;
+  private final WordsOfAText words;
 
   /**
-   * Keeps the sibling rules in their order.
+   * Keeps the rules. Spring sorts the rules of a point by their order.
    *
-   * @param rules the sibling rules, which Spring sorts by their order
+   * @param keptDeletion the rule kept-deletion-pairs-first
+   * @param siblings the sibling rules
+   * @param moved the cases of moved-occurrence
+   * @param wording the reader of blocks
+   * @param words the rules about what the comparison reads
    */
-  PairsOfTwoTexts(List<SiblingRule> rules) {
-    this.rules = List.copyOf(rules);
+  PairsOfTwoTexts(
+      KeptDeletionPairsFirst keptDeletion,
+      List<SiblingRule> siblings,
+      List<MovedOccurrence> moved,
+      Wording wording,
+      WordsOfAText words) {
+    this.keptDeletion = keptDeletion;
+    this.siblings = List.copyOf(siblings);
+    this.moved = PluginRegistry.of(moved);
+    this.wording = wording;
+    this.words = words;
+  }
+
+  /**
+   * Pairs the occurrences of {@code after}, the later text, with the occurrences of {@code before}.
+   */
+  Pairing pairing(Occurrences before, Occurrences after) {
+    return Pairing.of(this, before, after);
+  }
+
+  /** Returns the eIds of the occurrences of {@code before} that pair with a kept deletion. */
+  Set<String> keptDeletionPairsFirst(Occurrences before, Occurrences after) {
+    return keptDeletion.answer(new KeptDeletionPairsFirst.Facts(before, after));
   }
 
   /**
@@ -29,12 +66,22 @@ final class PairsOfTwoTexts {
    */
   List<Pair> amongSiblings(Siblings siblings) {
     var pairs = new ArrayList<Pair>();
-    for (var rule : rules) {
+    for (var rule : this.siblings) {
       var facts = new SiblingRule.Facts(siblings, List.copyOf(pairs));
       if (rule.supports(facts)) {
         pairs.addAll(rule.answer(facts));
       }
     }
     return pairs;
+  }
+
+  /** Returns the pairs that the occurrences of {@code moved} make: the rule moved-occurrence. */
+  List<Pair> moved(Moved moved) {
+    return this.moved.getRequiredPluginFor(moved).answer(moved);
+  }
+
+  /** Returns what the num {@code block} says, as the comparison reads it. */
+  String num(Element block) {
+    return words.num(wording.matched(block));
   }
 }
