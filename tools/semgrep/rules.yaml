@@ -102,8 +102,7 @@ rules:
     pattern-regex: '\ballowedDependencies\s*='
 
   # Semgrep does not know the BUILD extensions: the run needs --scan-unknown-extensions. The step
-  # semgrep_bazel of .config/hk.pkl gives it. To test the rule:
-  # semgrep --test --config tools/semgrep/rules.yaml tools/semgrep/rules.py
+  # semgrep_bazel of .config/hk.pkl gives it.
   - id: bazel-genrule-glob-not-file-name
     languages:
       - python
