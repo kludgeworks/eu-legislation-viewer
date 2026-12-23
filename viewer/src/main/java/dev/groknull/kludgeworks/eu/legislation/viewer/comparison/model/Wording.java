@@ -173,11 +173,6 @@ public final class Wording {
 
   /** Returns {@code element}, which gives no token of its own rule, as {@code sink} rebuilds it. */
   private List<Element> inside(Element element, Sink sink) {
-    if (!element.text().isEmpty()) {
-      // The MathML elements, for example mi and mo, hold text of their own. They are counted,
-      // without edits.
-      return sink.token(element, element.text(), false);
-    }
     if (element.name().equals("quote")) {
       return quote(element, sink);
     }

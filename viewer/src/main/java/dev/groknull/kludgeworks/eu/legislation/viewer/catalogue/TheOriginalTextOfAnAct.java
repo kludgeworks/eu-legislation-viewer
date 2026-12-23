@@ -98,19 +98,13 @@ interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Opti
     }
   }
 
-  /**
-   * Else the original text starts on its first day, if no consolidation starts on or before that
-   * day. If one does, the act has no original text.
-   */
+  /** Else the original text starts on its first day. */
   @Order(30)
   final class FromTheFirstDay implements TheOriginalTextOfAnAct {
     @Override
     public Optional<Version> answer(Facts facts) {
       var from = from(facts);
-      return facts.consolidations().isEmpty()
-              || facts.consolidations().getFirst().date().isAfter(from)
-          ? Optional.of(Version.original(from, facts.id(), facts.texts().keySet(), facts.texts()))
-          : Optional.empty();
+      return Optional.of(Version.original(from, facts.id(), facts.texts().keySet(), facts.texts()));
     }
   }
 

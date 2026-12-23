@@ -10,8 +10,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -19,8 +17,8 @@ import org.junit.jupiter.api.Test;
  * form-of-apostrophes-and-quotes (what-counts-as-a-difference.feature) has examples of a form blank
  * alone and at the end of a table cell. These tests cover a blank inside a field, and an ellipsis
  * joined to a word, which is not a blank. The rule formula-is-one-piece has an example of an
- * inserted formula. A test here covers a changed formula. Two tests cover the elements that give no
- * token of their own rule: a MathML leaf outside a formula, and a quote.
+ * inserted formula. A test here covers a changed formula. A test covers a quote, which gives no
+ * token of its own rule.
  */
 class WordingTest {
   private static final Wording WORDING = RuleBooks.comparison(Wording.class);
@@ -50,17 +48,6 @@ class WordingTest {
     assertThat(p.children().get(2).children()).extracting(Element::name).containsExactly("math");
   }
 
-  /** Constructed: no sample text has a MathML leaf outside a formula. */
-  @Test
-  void readsAMathMlLeafOutsideAFormulaAsOneTokenWithoutEdits() {
-    var from = leaf("x");
-
-    assertThat(WORDING.tokens(from)).containsExactly("where", " ", "x");
-    var p = EDITS.compared(from, leaf("y")).element();
-    assertThat(p.children()).extracting(Element::name).containsExactly("t", "diff:del", "mi");
-    assertThat(p.children().getLast().text()).isEqualTo("y");
-  }
-
   @Test
   void readsTheQuotationMarksOfAQuoteAsTokens() {
     // Point 1.2.4.1(c) of the annex to 2015/1998, text of 22 March 2026: "the word ‘crew’".
@@ -77,16 +64,5 @@ class WordingTest {
 
     assertThat(WORDING.tokens(quote)).containsExactly("‘", "crew", "’");
     assertThat(WORDING.joined(quote)).isEqualTo("‘crew’");
-  }
-
-  /** Returns a block whose last element is the MathML leaf {@code mi} that says {@code symbol}. */
-  private static Element leaf(String symbol) {
-    return new Element(
-        "p",
-        Map.of(),
-        List.of(
-            new Element("t", Map.of("v", "where "), List.of(), ""),
-            new Element("mi", Map.of(), List.of(), symbol)),
-        "");
   }
 }

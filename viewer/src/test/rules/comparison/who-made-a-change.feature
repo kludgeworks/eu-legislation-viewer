@@ -628,6 +628,8 @@ Feature: Who made a change, and from when
     An occurrence that the two texts have can change only in the cells and the rows of its tables.
     Then the sidenote has no line for the occurrence. The acts of the difference are the acts of
     its cells and rows, in one step for each text.
+    A step that inserted a cell or a row in the occurrence, or deleted one from it, amended the
+    occurrence.
 
     Example: Two acts replaced cells of a table, and the words of the point did not change
       Given the comparison of the texts of 2018/2019 of 20 February 2025 and of 23 June 2025
@@ -637,6 +639,15 @@ Feature: Who made a change, and from when
       And the acts of the difference are in these steps
         | text of      | modification | acts                    |
         | 23 June 2025 | replaced     | 2025/1088 and 2025/1091 |
+
+    Example: An act inserted rows in a table of a point, and the words of the point did not change
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      And the difference at the changed annex I appendix 6 point 1
+      When the reader asks which acts made each cell and row
+      Then the sidenote has no line for the occurrence
+      And the acts of the difference are in these steps
+        | text of      | modification | acts     |
+        | 5 March 2014 | amended      | 136/2014 |
 
   Rule: the-acts-before-the-first-text · The acts come before the first text
     The sidenote names the first text that has a change only if it names no act for the change. If

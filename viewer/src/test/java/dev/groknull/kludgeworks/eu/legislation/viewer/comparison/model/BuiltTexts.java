@@ -186,7 +186,12 @@ final class BuiltTexts {
   }
 
   static Element text(String celex) {
-    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
+    return text("06.02.1", celex);
+  }
+
+  /** Returns the sample text {@code celex} of the Formex version {@code version}. */
+  static Element text(String version, String celex) {
+    return Decoder.element(Encoder.encode(LegalTexts.sample(version + "/" + celex + ".xml")));
   }
 
   /** Articles 5 and 6. Article 5(1) has a point (a). */

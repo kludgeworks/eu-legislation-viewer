@@ -133,7 +133,7 @@ public final class TheDaysOfAnAct {
     final class WithADayForTheWholeAct implements FirstAndLastDay {
       private static @Nullable LocalDate whole(FirstAndLastDay.Facts facts) {
         var inFull = facts.inFull();
-        return facts.applying() == null || inFull == null ? null : inFull.date();
+        return inFull == null ? null : inFull.date();
       }
 
       @Override
