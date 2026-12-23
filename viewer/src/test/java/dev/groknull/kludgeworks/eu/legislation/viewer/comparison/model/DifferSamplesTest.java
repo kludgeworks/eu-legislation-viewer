@@ -75,7 +75,7 @@ class DifferSamplesTest {
   void findsWhatItFoundBefore() {
     var found = new ArrayList<String>();
     for (var pair : PAIRS) {
-      var compared = DIFFER.differences(text(pair.getFirst()), text(pair.get(1)));
+      var compared = Comparing.differences(DIFFER, text(pair.getFirst()), text(pair.get(1)));
       found.add(sha256(written(compared)));
     }
     assertThat(found).containsExactlyElementsOf(FOUND);
@@ -104,7 +104,7 @@ class DifferSamplesTest {
         Optional.ofNullable(pairs.was(occurrence))
             .ifPresent(earlier -> was.put(occurrence.eId(), earlier));
       }
-      for (var difference : DIFFER.differences(from, to).differences()) {
+      for (var difference : Comparing.differences(DIFFER, from, to).differences()) {
         var later = new TreeMap<String, String>();
         var earlier = new TreeMap<String, String>();
         if (difference.kind() != Kind.DELETED) {

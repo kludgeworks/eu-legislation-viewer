@@ -209,7 +209,9 @@ class ComparisonService implements Comparisons {
     var start = System.nanoTime();
     var earlier = content.read(from);
     var later = content.read(to);
-    if (earlier.isEmpty() || later.isEmpty()) {
+    var earlierTags = content.tags(from);
+    var laterTags = content.tags(to);
+    if (earlier.isEmpty() || later.isEmpty() || earlierTags.isEmpty() || laterTags.isEmpty()) {
       LOG.info("Can't compare {} with {}: not stored", from, to);
       return Optional.empty();
     }
@@ -217,7 +219,12 @@ class ComparisonService implements Comparisons {
     var comparison =
         Observation.createNotStarted("comparison.diff", observations)
             .observe(() -> {
-              var compared = differ.differences(earlier.orElseThrow(), later.orElseThrow());
+              var compared =
+                  differ.differences(
+                      earlier.orElseThrow(),
+                      earlierTags.orElseThrow(),
+                      later.orElseThrow(),
+                      laterTags.orElseThrow());
               return new Comparison(
                   from, to, compared.differences(), compared.closing(), compared.withoutPreamble());
             });

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Comparing;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView.Branch;
@@ -98,7 +99,7 @@ class OutlineViewTest {
   void countsADeletionThatTheLaterTextKeepsUnderTheSectionWhereItStood() {
     var later = text("06.02.1/02015R1998-20260101.xml");
     var differences =
-        DIFFER.differences(text("05.59/02015R1998-20211231.xml"), later).differences();
+        Comparing.differences(DIFFER, text("05.59/02015R1998-20211231.xml"), later).differences();
 
     assertThat(differences)
         .filteredOn(difference ->
@@ -141,7 +142,7 @@ class OutlineViewTest {
   private static OutlineView outline(String from, String to) {
     var later = Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + to + ".xml")));
     var earlier = Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + from + ".xml")));
-    var differences = DIFFER.differences(earlier, later).differences();
+    var differences = Comparing.differences(DIFFER, earlier, later).differences();
     return OutlineView.of(Outlines.of(later), differences, said(differences));
   }
 

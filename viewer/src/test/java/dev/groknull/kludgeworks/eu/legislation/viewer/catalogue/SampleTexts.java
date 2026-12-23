@@ -2,11 +2,11 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.TheTagsOfAText;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;

@@ -178,7 +178,7 @@ public class PairingSteps {
         Comparing.occurrences(expected == Kind.DELETED ? comparing.earlier() : comparing.later());
     var eId = Comparing.eId(place, text);
     difference =
-        differ.differences(comparing.earlier(), comparing.later()).differences().stream()
+        Comparing.differences(differ, comparing.earlier(), comparing.later()).differences().stream()
             .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
             .orElseThrow(

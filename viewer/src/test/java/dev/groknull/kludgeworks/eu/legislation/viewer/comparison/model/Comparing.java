@@ -16,14 +16,16 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.TheTagsOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -124,6 +126,17 @@ public class Comparing {
    */
   static TextTags tags(Element text) {
     return TextTags.of(Outlines.of(text), TAGGING.of(text));
+  }
+
+  /** Returns the differences of {@code to} from {@code from}, each text with its tags. */
+  public static Differ.Compared differences(Differ differ, Element from, Element to) {
+    return differ.differences(from, TAGGING.of(from), to, TAGGING.of(to));
+  }
+
+  /** Returns the occurrences {@code eIds} of {@code later}, with the tags of {@code later}. */
+  static Map<String, NeighboursOfAText.Neighbour> neighbours(
+      NeighboursOfAText neighbours, Element later, Set<String> eIds) {
+    return neighbours.of(later, TAGGING.of(later), eIds);
   }
 
   /** The occurrences of {@code text}, with its tags. */
