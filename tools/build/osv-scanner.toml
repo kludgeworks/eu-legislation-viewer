@@ -1,36 +1,43 @@
 # SPDX-License-Identifier: MIT
 # Documented vulnerability suppressions for OSV-Scanner.
 # Every suppression must include an explicit reason explaining why it does not impact this service.
+# Each suppression has an expiry date (effectiveUntil), and is judged again when it expires.
 
 # --- Semgrep CLI tool dependencies (pipx in .mise/locks) ---
 # Semgrep is executed solely as a local developer / CI static analysis tool.
 # It does not operate as an MCP network server or handle untrusted network traces.
 [[IgnoredVulns]]
 id = "GHSA-5h93-6whr-6q8j"
+effectiveUntil = 2027-03-22
 reason = "Semgrep CLI dependency: MCP HTTP client transport SSRF not reachable in CLI static analysis"
 
 [[IgnoredVulns]]
 id = "GHSA-84m7-p3x7-pcfv"
+effectiveUntil = 2027-03-22
 reason = "Semgrep CLI dependency: MCP session accumulation not reachable in CLI static analysis"
 
 [[IgnoredVulns]]
 id = "GHSA-rwrf-2pqf-9j8j"
+effectiveUntil = 2027-03-22
 reason = "Semgrep CLI dependency: MCP ref fetching not reachable in CLI static analysis"
 
 # Fixed in mcp 1.30.0. Semgrep, up to 1.190.0, pins mcp==1.29.0: remove this when a Semgrep
 # release moves up.
 [[IgnoredVulns]]
 id = "GHSA-qx49-fqc8-xw99"
+effectiveUntil = 2027-03-22
 reason = "Semgrep CLI dependency: MCP OAuth client credentials not reachable in CLI static analysis, which makes no MCP OAuth connection"
 
 [[IgnoredVulns]]
 id = "GHSA-w4fh-qvv9-3v23"
+effectiveUntil = 2027-03-22
 reason = "Semgrep CLI dependency: MCP server auth not reachable in CLI static analysis"
 
 # Fixed in wcmatch 11.2. Semgrep, up to 1.190.0, asks for wcmatch~=8.3: remove this when a Semgrep
 # release moves up.
 [[IgnoredVulns]]
 id = "GHSA-53pm-wgxf-c6qf"
+effectiveUntil = 2027-03-22
 reason = "Semgrep CLI dependency: multi-star glob ReDoS needs an attacker's file name, and CLI static analysis matches only the names of this repository's own files"
 
 # Fixed in wcmatch 13.0.0. Semgrep, up to 1.190.0, asks for wcmatch~=8.3: remove this when a Semgrep release moves up.
@@ -41,4 +48,5 @@ reason = "Semgrep CLI dependency: the GLOBSTAR ReDoS needs attacker-controlled p
 # --- Guava (transitive build/compiler dependency) ---
 [[IgnoredVulns]]
 id = "GHSA-xxph-c9ww-hj94"
+effectiveUntil = 2027-03-22
 reason = "Pulled in by Error Prone compiler support. Java native object deserialization is not used on untrusted data."
