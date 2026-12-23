@@ -41,6 +41,13 @@ Feature: The versions of an act
       Then the entry into force of 22026A00184 is a placeholder
       And in English, the first version is the original text of 1 May 2026
 
+    # Cellar lists no entry into force of the work.
+    Example: An act with no day for its entry into force
+      Given the act Decision 2015/435 as Cellar has it
+      Then Cellar has no dates of Decision 2015/435
+      And in English, the first version is the original text of 17 December 2014
+      And the next version is the consolidation of 7 August 2017
+
   # Reason: each language version of an act is authentic by itself. So the text in one language is
   # not the text in another language.
   Rule: no-other-language-replaces-it · No other language replaces a missing language

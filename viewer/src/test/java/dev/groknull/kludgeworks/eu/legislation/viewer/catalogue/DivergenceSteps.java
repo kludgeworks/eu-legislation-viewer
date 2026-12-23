@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 public class DivergenceSteps {
   private final TheAct the;
   private final TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy;
+  private final TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence canDiffer;
   private final TheVersions versions;
   private final Citations citations;
   private @Nullable Divergence divergence;
@@ -30,11 +31,13 @@ public class DivergenceSteps {
   DivergenceSteps(
       TheAct the,
       TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy,
+      TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence canDiffer,
       TheVersions versions,
       Citations citations) {
     this.citations = citations;
     this.the = the;
     this.madeBy = madeBy;
+    this.canDiffer = canDiffer;
     this.versions = versions;
   }
 
@@ -105,6 +108,17 @@ public class DivergenceSteps {
   @Then("{act} makes no divergence")
   public void none(ActIdentifier act) {
     assertThat(divergencesOf(act)).as(citations.cited(act)).isEmpty();
+  }
+
+  @Then("{act} cannot make the text and the law different in {language}")
+  public void cannotDiffer(ActIdentifier act, Language language) {
+    var versions = this.versions.versions(the.act(), language);
+    assertThat(
+            canDiffer.answer(
+                new TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence.Facts(
+                    the.act(), versions, language)))
+        .as(citations.cited(act))
+        .doesNotContain(act);
   }
 
   @Then("{act} makes one divergence of {int} places")

@@ -273,6 +273,9 @@ Feature: The text and the law on a day
     - A version includes it, or Cellar lists an amendment of the act by it.
     - Cellar lists no amendment by it, or one of its amendments is for that language.
 
+    The act itself cannot make the text and the law different, also if Cellar lists an amendment
+    of the act by the act.
+
     Example: An act that a version includes, with no amendment in Cellar
       Given the act 185/2010 as Cellar has it
       Then Cellar lists no changed place for 1087/2011
@@ -289,6 +292,11 @@ Feature: The text and the law on a day
       And the viewer makes its texts where the converter has a sample
       Then each amendment of 2017/837 is for other languages only
       And 2017/837 makes no divergence
+
+    Example: An act that Cellar lists as an amending act of itself
+      Given the act Decision 2020/348 as Cellar has it
+      Then Cellar gives no day for the change of Decision 2020/348 at article 1
+      But Decision 2020/348 cannot make the text and the law different in English
 
   Rule: places-with-the-same-answer-are-one-divergence · Places with the same answer are one divergence
     The places of an amending act with the same type of divergence, from the same day until the same

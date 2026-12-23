@@ -1,0 +1,4 @@
+
+{ "head": { "link": [], "vars": ["subject", "location", "role", "from", "until", "languages", "labels"] },
+  "results": { "distinct": false, "ordered": true, "bindings": [
+    { "subject": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "32020D0348" }	, "location": { "type": "literal", "value": "{AR|http://publications.europa.eu/resource/authority/fd_370/AR} 1" }	, "role": { "type": "literal", "value": "{R|http://publications.europa.eu/resource/authority/fd_375/R}" }	, "labels": { "type": "literal", "value": "http://publications.europa.eu/resource/authority/fd_370/AR article" }} ] } }

@@ -33,6 +33,8 @@ Feature: When an act applies
     Cellar's comment on the date can start with the code and /PART or /PROV. This has the same
     meaning as /PART or /PROV after the code.
 
+    A date with a different code, for example APPLICATION, is not a date of the act.
+
     Example: The entry into force and the application
       Given the act 2016/679 as Cellar has it
       Then 2016/679 enters into force on 24 May 2016
@@ -50,6 +52,11 @@ Feature: When an act applies
     Example: A part that applies provisionally, with the code in the comment
       Given the act 21999A1204(02) as Cellar has it
       Then a part of 22015A0508(01) applies provisionally from 1 July 2013
+
+    Example: A date with the code APPLICATION
+      Given the act 2017/894 as Cellar has it
+      Then 2017/894 enters into force on 14 June 2017
+      But 2017/894 has no date on 1 January 2018
 
   Rule: what-sets-a-date · The comment on a date tells what sets the date
     Cellar's comment on a date tells what sets the date:
@@ -198,10 +205,13 @@ Feature: When an act applies
     Cellar dates from the day of that date apply from the corrected day. The dates of the act on
     that day can get different corrected days. Then the amendments keep the day of Cellar.
 
+    # Cellar gives 6 July 2020 for the entry into force of 2020/910, 1 day after its publication.
+    # The Official Journal published it on 1 July 2020, and its Article 5 agrees with the clause.
     Example: One corrected day
-      Given Cellar dates the amendments of an act from 6 July 2020
-      And the check against the text gives 2 July 2020 for the dates of the act on that day
-      Then the amendments apply from 2 July 2020
+      Given the act 2015/1998 as Cellar has it
+      Then Cellar dates 10 changes of 2020/910 from 6 July 2020
+      And 2020/910 enters into force on 2 July 2020
+      And the 10 changes of 2020/910 apply from 2 July 2020
 
     Example: Different corrected days
       Given Cellar dates the amendments of an act from 6 July 2020

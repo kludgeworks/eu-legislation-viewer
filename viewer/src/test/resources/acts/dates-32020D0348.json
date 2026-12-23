@@ -1,0 +1,4 @@
+
+{ "head": { "link": [], "vars": ["subject", "property", "date", "type", "comment", "amending"] },
+  "results": { "distinct": false, "ordered": true, "bindings": [
+    { "subject": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "32020D0348" }	, "property": { "type": "uri", "value": "http://publications.europa.eu/ontology/cdm#resource_legal_date_entry-into-force" }	, "date": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "2020-03-06" }	, "type": { "type": "literal", "value": "{PE|http://publications.europa.eu/resource/authority/fd_335/PE}" }	, "comment": { "type": "literal", "value": "{DATNOT|http://publications.europa.eu/resource/authority/fd_335/DATNOT}" }	, "amending": { "type": "literal", "value": "" }} ] } }

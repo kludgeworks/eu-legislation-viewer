@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.EnactedDate;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import java.time.LocalDate;
@@ -340,6 +341,25 @@ public class ApplyingSteps {
     var applying = dates.applying(the.dated(act), days);
     assertThat(applying).as("when a change of %s applies", citations.cited(act)).isPresent();
     return applying.orElseThrow();
+  }
+
+  @Then("Cellar dates {int} changes of {act} from {day}")
+  public void cellarDatesChanges(int count, ActIdentifier act, LocalDate day) {
+    var answer = RecordedActs.answer("amendments-" + the.act().id().celex() + ".json");
+    assertThat(answer.rows())
+        .filteredOn(row -> row.get("subject").equals(act.celex()))
+        .as("Cellar's changes of %s", citations.cited(act))
+        .hasSize(count)
+        .allMatch(row -> row.find("from").map(LocalDate::parse).orElseThrow().equals(day));
+  }
+
+  @Then("the {int} changes of {act} apply from {day}")
+  public void changesApplyFrom(int count, ActIdentifier act, LocalDate day) {
+    assertThat(the.act().amendments())
+        .filteredOn(each -> each.act().equals(act))
+        .as("the changes of %s", citations.cited(act))
+        .hasSize(count)
+        .allMatch(each -> day.equals(each.from()));
   }
 
   @Given("Cellar dates the amendments of an act from {day}")

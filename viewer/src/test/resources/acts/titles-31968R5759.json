@@ -1,0 +1,14 @@
+
+{ "head": { "link": [], "vars": ["code", "title"] },
+  "results": { "distinct": false, "ordered": true, "bindings": [
+    { "code": { "type": "literal", "value": "DAN" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "Se 31968R0759" }},
+    { "code": { "type": "literal", "value": "DEU" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "Siehe 31968R0759" }},
+    { "code": { "type": "literal", "value": "ELL" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "\u0392\u03BB\u03AD\u03C0\u03B5 31968R0759" }},
+    { "code": { "type": "literal", "value": "ENG" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "See 31968R0759" }},
+    { "code": { "type": "literal", "value": "FIN" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "Katso 31968R0759" }},
+    { "code": { "type": "literal", "value": "FRA" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "Voir 31968R0759" }},
+    { "code": { "type": "literal", "value": "ITA" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "Vedi 31968R0759" }},
+    { "code": { "type": "literal", "value": "NLD" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "Zie 31968R0759" }},
+    { "code": { "type": "literal", "value": "POR" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "Ver 31968R0759" }},
+    { "code": { "type": "literal", "value": "SPA" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "Ver 31968R0759" }},
+    { "code": { "type": "literal", "value": "SWE" }	, "title": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "Se 31968R0759" }} ] } }
