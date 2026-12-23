@@ -27,7 +27,7 @@ stub_scan() {
 
 osv_scan() {
 	run "$project/tools/build/osv-scan.bash" --output "$BATS_TEST_TMPDIR/out.json" \
-		--config osv-scanner.toml "$repo"
+		--config osv-scanner.toml "$@" "$repo"
 }
 
 all_sources=(viewer/pnpm-lock.yaml .mise/locks/tool/uv.lock tools/build/maven_install.cdx.json)
@@ -73,4 +73,39 @@ all_sources=(viewer/pnpm-lock.yaml .mise/locks/tool/uv.lock tools/build/maven_in
 	osv_scan
 	[ "$status" -eq 0 ]
 	[[ "$output" = *"sources=2"* ]] || false
+}
+
+@test "expects a source of an ecosystem that the config ignores only for a version" {
+	stub taplo "echo '{\"PackageOverrides\":[{\"ecosystem\":\"npm\",\"version\":\"1.0.0\",\"ignore\":true}]}'"
+	stub_scan 0 .mise/locks/tool/uv.lock tools/build/maven_install.cdx.json
+	osv_scan
+	[ "$status" -eq 1 ]
+	[[ "$output" = *"did not read an expected source path=viewer/pnpm-lock.yaml"* ]] || false
+}
+
+@test "fails when the scan does not read a required file that git ignores" {
+	write .gitignore "*.cdx.json"
+	stub_scan 0 viewer/pnpm-lock.yaml .mise/locks/tool/uv.lock
+	osv_scan --require tools/build/maven_install.cdx.json
+	[ "$status" -eq 1 ]
+	[[ "$output" = *"did not read a required file path=tools/build/maven_install.cdx.json"* ]] || false
+}
+
+@test "adds a required file that only the explicit scan reads" {
+	write .gitignore "*.cdx.json"
+	stub_scan 0 viewer/pnpm-lock.yaml .mise/locks/tool/uv.lock
+	mv "$BATS_TEST_TMPDIR/scan.json" "$BATS_TEST_TMPDIR/recursive.json"
+	stub_scan 1 tools/build/maven_install.cdx.json
+	stub osv-scanner 'scan=scan.json; [[ " $* " != *" --recursive "* ]] || scan=recursive.json
+for arg in "$@"; do [[ $arg != --output-file=* ]] || cp "'"$BATS_TEST_TMPDIR"'/$scan" "${arg#--output-file=}"; done'
+	osv_scan --require tools/build/maven_install.cdx.json
+	[ "$status" -eq 0 ]
+	[[ "$output" = *"sources=3 packages=6"* ]] || false
+}
+
+@test "fails when a required file is missing on disk" {
+	stub_scan 0 "${all_sources[@]}"
+	osv_scan --require tools/build/pmd_maven_install.cdx.json
+	[ "$status" -eq 1 ]
+	[[ "$output" = *"required file is missing path=tools/build/pmd_maven_install.cdx.json"* ]] || false
 }
