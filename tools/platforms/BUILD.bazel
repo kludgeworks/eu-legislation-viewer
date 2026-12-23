@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+
+# The Linux amd64 workers of NativeLink, the remote execution service (--config=remote in .bazelrc).
+# OSFamily is the property that the workers offer and that the scheduler matches.
+platform(
+    name = "remote_linux_amd64",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    exec_properties = {"OSFamily": "linux"},
+    visibility = ["//visibility:public"],
+)

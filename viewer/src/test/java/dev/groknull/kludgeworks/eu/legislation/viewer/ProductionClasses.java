@@ -19,6 +19,14 @@ public final class ProductionClasses implements ImportOption {
 
   @Override
   public boolean includes(Location location) {
-    return !location.contains("/src/test/") && !location.contains("/libtest-support");
+    var path = inRunfiles(location.asURI().toString());
+    return !path.contains("/src/test/") && !path.contains("/libtest-support");
+  }
+
+  // The runfiles folder of a test has the test's own path in its name, src/test included. Where the
+  // runfiles are copies and not links (remote execution), only the path inside the folder counts.
+  private static String inRunfiles(String path) {
+    var start = path.lastIndexOf(".runfiles/");
+    return start < 0 ? path : path.substring(start);
   }
 }
