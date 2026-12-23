@@ -2,11 +2,8 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.ReadBlock;
-import java.text.BreakIterator;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -45,22 +42,6 @@ final class Likeness {
       }
     }
     return 2.0 * shared / (total(earlier) + total(later));
-  }
-
-  /** Returns how often each word occurs in {@code text}. A word has a letter or a digit. */
-  static Map<String, Integer> words(String text) {
-    var counts = new HashMap<String, Integer>();
-    var breaks = BreakIterator.getWordInstance(Locale.ROOT);
-    breaks.setText(text);
-    for (int start = breaks.first(), end = breaks.next();
-        end != BreakIterator.DONE;
-        start = end, end = breaks.next()) {
-      var word = text.substring(start, end);
-      if (Character.isLetterOrDigit(word.codePointAt(0))) {
-        counts.merge(word, 1, Integer::sum);
-      }
-    }
-    return counts;
   }
 
   private static int total(Map<String, Integer> counts) {

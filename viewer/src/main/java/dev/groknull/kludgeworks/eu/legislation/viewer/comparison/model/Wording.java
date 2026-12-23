@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
@@ -61,6 +62,11 @@ public final class Wording {
     var out = new StringBuilder();
     walk(block, new Join(this, out));
     return SPACE.matcher(out).replaceAll(" ").strip();
+  }
+
+  /** Returns how often each word occurs in what {@code block} says ({@link #joined}). */
+  Map<String, Integer> counted(Element block) {
+    return words.counted(joined(block));
   }
 
   /**

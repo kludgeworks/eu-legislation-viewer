@@ -32,7 +32,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.OnlyActsBetweenTheTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.StepTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.TheActsBeforeTheFirstText;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.TheSameCellInEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -77,7 +76,6 @@ public class WhoMadeIt {
   private final PluginRegistry<TaggedActWasLast, TaggedActWasLast.Facts> taggedActWasLast;
   private final PluginRegistry<ModificationOfEachStep, ModificationOfEachStep.Facts>
       modificationOfEachStep;
-  private final TheSameCellInEachText sameCell;
   private final CellsAndRowsNameTheActs cellsAndRows;
   private final ALineForACellOfAnInsertedRow lineOfACell;
   private final TheActsBeforeTheFirstText actsBeforeFirstText;
@@ -101,7 +99,6 @@ public class WhoMadeIt {
       List<WhoMadeADifference> named,
       List<TaggedActWasLast> taggedActWasLast,
       List<ModificationOfEachStep> modificationOfEachStep,
-      TheSameCellInEachText sameCell,
       CellsAndRowsNameTheActs cellsAndRows,
       ALineForACellOfAnInsertedRow lineOfACell,
       TheActsBeforeTheFirstText actsBeforeFirstText,
@@ -123,7 +120,6 @@ public class WhoMadeIt {
     this.named = PluginRegistry.of(named);
     this.taggedActWasLast = PluginRegistry.of(taggedActWasLast);
     this.modificationOfEachStep = PluginRegistry.of(modificationOfEachStep);
-    this.sameCell = sameCell;
     this.cellsAndRows = cellsAndRows;
     this.lineOfACell = lineOfACell;
     this.actsBeforeFirstText = actsBeforeFirstText;
@@ -835,8 +831,8 @@ public class WhoMadeIt {
   }
 
   /**
-   * Returns the steps of a cell or a row ({@code the-same-cell-in-each-text}), each with the tags
-   * of the cell or the row in that step.
+   * Returns the steps of a cell or a row ({@link WhoMadeAChange#stepsOf}), each with the tags of
+   * the cell or the row in that step.
    */
   private List<CellStep> stepsOf(
       CellFacts facts,
@@ -845,9 +841,8 @@ public class WhoMadeIt {
       int cellIndex,
       boolean deleted,
       CellInAStep inTheComparison) {
-    return sameCell
-        .answer(
-            new TheSameCellInEachText.Facts(
+    return WhoMadeAChange.stepsOf(
+            new WhoMadeAChange.CellTrace(
                 facts.difference().eId(),
                 tableIndex,
                 rowIndex,

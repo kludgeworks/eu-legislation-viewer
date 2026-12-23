@@ -26,8 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -524,6 +526,46 @@ class AttributedTest {
     assertThat(notApplying(in, prospective).made().notApplying())
         .isEqualTo(new Attributed.NotApplying(act, day));
     assertThat(notApplying(beside, prospective).made().notApplying()).isNull();
+  }
+
+  @Test
+  void aLineNamesTheColumnOfAChangeOfWordsAndOfAValueOnlyInARowOfMoreThanOneAct() {
+    var words = cellLine("t0-r0", "t0-r0-c1", "Name", Difference.CellChange.CELL, "32019R0413");
+    var alone = cellLine("t0-r1", "t0-r1-c1", "Fee", Difference.CellChange.VALUE, "32019R0413");
+    var first = cellLine("t0-r2", "t0-r2-c1", "Fee", Difference.CellChange.VALUE, "32019R0413");
+    var second = cellLine("t0-r2", "t0-r2-c2", "Date", Difference.CellChange.VALUE, "32019R1583");
+    var row = cellLine("t0-r3", "t0-r3", null, Difference.CellChange.WHOLE_ROW, "32019R0413");
+    var attributed =
+        new Attributed(
+            untagged("anx/pnt_1", Kind.CHANGED),
+            Attributed.Made.by(new MadeBy.BySteps(Attribution.NONE, List.of())),
+            List.of(words, alone, first, second, row),
+            true);
+
+    assertThat(Stream.of(words, alone, first, second, row).map(attributed::columnNamed))
+        .containsExactly("Name", null, "Fee", "Date", null);
+  }
+
+  /** Returns the line of a cell or a row that the one act {@code act} made. Constructed. */
+  private static Attributed.CellAttribution cellLine(
+      String rowId,
+      String cellId,
+      @Nullable String column,
+      Difference.CellChange change,
+      String act) {
+    var step =
+        new Attribution.Step(
+            version("02015R1998-20210701"),
+            List.of(new ActIdentifier(act)),
+            Modification.REPLACED,
+            Set.of());
+    return new Attributed.CellAttribution(
+        rowId,
+        cellId,
+        column,
+        change,
+        Kind.CHANGED,
+        Attributed.Made.by(new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of())));
   }
 
   private static Attributed notApplying(Attributed attributed, Prospective prospective) {

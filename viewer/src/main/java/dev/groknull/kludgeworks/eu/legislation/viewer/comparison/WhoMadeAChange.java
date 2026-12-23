@@ -704,55 +704,69 @@ public final class WhoMadeAChange {
   public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
 
   /**
-   * Finds the same cell or row of a table in each step from a text to the next text, between the
-   * two texts of the comparison. A row keeps its place: the rows that a step inserted or deleted
-   * before it do not count. A cell keeps its column while its row has the same number of cells,
-   * also if the words of the column change. A cell that a step inserted in its row has no steps
-   * before that step. If the two texts of the comparison have no text between them, the cell or the
-   * row has one step: the comparison. The answer is the steps that changed, inserted or deleted the
-   * cell or the row, oldest first.
+   * The cells of two rows pair by column while the two rows have the same number of cells. Else
+   * they pair by likeness. The answer is whether the cells of the two rows pair by column.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-same-cell-in-each-text")
-  static final class TheSameCellInEachText
-      implements Rule<TheSameCellInEachText.Facts, List<CellInAStep>> {
+  public static final class TheSameCellInEachText
+      implements Rule<TheSameCellInEachText.Facts, Boolean> {
 
     /**
      * The facts that the rule reads.
      *
-     * @param eId the eId of the occurrence that holds the table
-     * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
-     * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
-     * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
-     *     {@code -1} for a whole row.
-     * @param deleted whether the later text of the comparison does not have the cell or the row
-     * @param steps the differing tables of each step between texts with no text between them,
-     *     oldest first. Empty if the two texts of the comparison have no text between them.
-     * @param inTheComparison the cell or the row in the comparison of the two texts
+     * @param earlierCells how many cells the row of the earlier text has
+     * @param laterCells how many cells the row of the later text has
      */
-    record Facts(
-        String eId,
-        int tableIndex,
-        int rowIndex,
-        int cellIndex,
-        boolean deleted,
-        List<StepTables> steps,
-        CellInAStep inTheComparison) {
-      Facts {
-        steps = List.copyOf(steps);
-      }
-    }
+    public record Facts(int earlierCells, int laterCells) {}
 
     @Override
-    public List<CellInAStep> answer(TheSameCellInEachText.Facts facts) {
-      if (facts.steps().isEmpty()) {
-        return List.of(facts.inTheComparison());
-      }
-      return facts.deleted()
-          ? traceForward(
-              facts.eId(), facts.tableIndex(), facts.rowIndex(), facts.cellIndex(), facts.steps())
-          : traceBackward(
-              facts.eId(), facts.tableIndex(), facts.rowIndex(), facts.cellIndex(), facts.steps());
+    public Boolean answer(TheSameCellInEachText.Facts facts) {
+      return facts.earlierCells() == facts.laterCells();
     }
+  }
+
+  /**
+   * A cell or a row of a table to follow through each step from a text to the next text, between
+   * the two texts of a comparison.
+   *
+   * @param eId the eId of the occurrence that holds the table
+   * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
+   * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
+   * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
+   *     {@code -1} for a whole row.
+   * @param deleted whether the later text of the comparison does not have the cell or the row
+   * @param steps the differing tables of each step between texts with no text between them, oldest
+   *     first. Empty if the two texts of the comparison have no text between them.
+   * @param inTheComparison the cell or the row in the comparison of the two texts
+   */
+  record CellTrace(
+      String eId,
+      int tableIndex,
+      int rowIndex,
+      int cellIndex,
+      boolean deleted,
+      List<StepTables> steps,
+      CellInAStep inTheComparison) {
+    CellTrace {
+      steps = List.copyOf(steps);
+    }
+  }
+
+  /**
+   * Returns the steps that changed, inserted or deleted the cell or the row of {@code trace},
+   * oldest first. Each step pairs the cells of a row as {@link TheSameCellInEachText} says, and the
+   * indexes of each step follow that pairing. If the two texts have no text between them, the
+   * answer is one step: the comparison.
+   */
+  static List<CellInAStep> stepsOf(CellTrace trace) {
+    if (trace.steps().isEmpty()) {
+      return List.of(trace.inTheComparison());
+    }
+    return trace.deleted()
+        ? traceForward(
+            trace.eId(), trace.tableIndex(), trace.rowIndex(), trace.cellIndex(), trace.steps())
+        : traceBackward(
+            trace.eId(), trace.tableIndex(), trace.rowIndex(), trace.cellIndex(), trace.steps());
   }
 
   private static List<CellInAStep> traceBackward(

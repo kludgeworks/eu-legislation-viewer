@@ -615,14 +615,10 @@ Feature: Who made a change, and from when
       But the sidenote does not name 2020/1087
 
   Rule: the-same-cell-in-each-text · The same cell in each text
-    A difference between two texts with a text between them can show a cell that changed in more
-    than one step. To find the steps of a cell, the viewer finds the same cell in each pair of texts
-    with no text between them:
-    - A row keeps its place. The rows that a step inserted or deleted before it do not count.
-    - A cell keeps its column while its row has the same number of cells.
-    - A cell that a step inserted in its row has no steps before that step.
+    The cells of two rows pair by their column while the two rows have the same number of cells.
+    Else the cells pair by their words, as blocks pair with what they were.
 
-    Example: A cell keeps its place when a later text inserts rows above it
+    Example: A cell keeps its column while its row has the same number of cells
       Given the comparison of the texts of 692/2008 of 1 July 2013 and of 1 January 2016
       And the difference at the changed annex I point 2.4.1
       When the reader asks which acts made each cell and row
@@ -632,6 +628,21 @@ Feature: Who made a change, and from when
       And row 8 shows these steps
         | text of        | modification | acts     |
         | 1 January 2016 | inserted     | 2016/427 |
+
+    Example: The cells after an inserted cell pair by their words, not by their column
+      Given the comparison of the texts of 692/2008 of 4 June 2012 and of 2 August 2012
+      And the difference at the changed annex I point 2.4.1
+      Then the different cells of row 4 are
+        | earlier column | later column | change   |
+        | none           | 5            | inserted |
+
+    Example: A cell after an inserted cell pairs with the earlier cell that is like it
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
+      And the changed difference with eId "anx/level_1"
+      Then the different cells of row 1 are
+        | earlier column | later column | change   |
+        | none           | 3            | inserted |
+        | 3              | 4            | changed  |
 
   # The decisions of the viewer
 

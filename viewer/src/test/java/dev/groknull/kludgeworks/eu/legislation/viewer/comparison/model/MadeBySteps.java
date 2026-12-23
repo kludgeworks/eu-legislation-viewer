@@ -33,6 +33,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -544,6 +545,27 @@ public class MadeBySteps {
   @Then("the cell in row {int}, column {int} has a change of its words")
   public void cellWordsChange(int row, int column) {
     assertThat(changedCell(row, column).change()).isEqualTo(CellChange.CELL);
+  }
+
+  @Then("the different cells of row {int} are")
+  public void cellsThatDiffer(int row, List<Map<String, String>> expected) {
+    var found = Objects.requireNonNull(difference, "no difference given");
+    var actual =
+        found.tables().getFirst().rows().stream()
+            .filter(each -> each.kind() == Kind.CHANGED && each.index().later() == row - 1)
+            .flatMap(each -> each.cells().stream())
+            .map(cell ->
+                Map.of(
+                    "earlier column", column(cell.index().earlier()),
+                    "later column", column(cell.index().later()),
+                    "change", cell.kind().name().toLowerCase(Locale.ROOT)))
+            .toList();
+    assertThat(actual).containsExactlyElementsOf(expected);
+  }
+
+  /** Returns the column of a cell at {@code index}, from 1, or "none". */
+  private static String column(int index) {
+    return index < 0 ? "none" : String.valueOf(index + 1);
   }
 
   /** The changed cell in {@code row} and {@code column} of the first table of the difference. */

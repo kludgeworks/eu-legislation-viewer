@@ -10,7 +10,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCount
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.WhatAWordIs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.WordsOfAFigure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import java.text.BreakIterator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 
@@ -101,6 +105,25 @@ final class WordsOfAText {
   /** Returns whether {@code token}, a token of a block, is a word. */
   boolean word(String token) {
     return word.answer(token);
+  }
+
+  /**
+   * Returns how often each word occurs in {@code text}. A word is a token that has a letter or a
+   * digit (what-a-word-is).
+   */
+  Map<String, Integer> counted(String text) {
+    var counts = new HashMap<String, Integer>();
+    var breaks = BreakIterator.getWordInstance(Locale.ROOT);
+    breaks.setText(text);
+    for (int start = breaks.first(), end = breaks.next();
+        end != BreakIterator.DONE;
+        start = end, end = breaks.next()) {
+      var token = text.substring(start, end);
+      if (word(token)) {
+        counts.merge(token, 1, Integer::sum);
+      }
+    }
+    return counts;
   }
 
   /** Returns how many words a figure has, with or without an image, and with the words given. */

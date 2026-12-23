@@ -106,6 +106,27 @@ public record Attributed(
   public record NotApplying(ActIdentifier act, LocalDate day) {}
 
   /**
+   * Returns the column that the line of {@code cell} names, or null. The line of a cell whose words
+   * changed names its column. The line of a cell that got or lost its value names its column only
+   * if the cells and the row of its row have more than one act.
+   */
+  public @Nullable String columnNamed(CellAttribution cell) {
+    var named =
+        switch (cell.change()) {
+          case CELL -> true;
+          case VALUE ->
+              cells.stream()
+                      .filter(each -> each.rowId().equals(cell.rowId()))
+                      .flatMap(each -> each.made().attribution().acts().stream())
+                      .distinct()
+                      .count()
+                  > 1;
+          case WHOLE_ROW -> false;
+        };
+    return named ? cell.column() : null;
+  }
+
+  /**
    * Returns this difference with the change of {@code act} that does not apply on {@code day} yet.
    */
   public Attributed notApplyingYet(ActIdentifier act, LocalDate day) {

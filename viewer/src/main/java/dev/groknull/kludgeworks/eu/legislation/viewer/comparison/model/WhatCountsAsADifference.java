@@ -308,8 +308,8 @@ final class WhatCountsAsADifference {
    *
    * <ul>
    *   <li>A block reads with each apostrophe and quotation mark in its plain form, and without its
-   *       form blanks. For example, "“group”" and "\"group\"" are the same, as are "Make: …" and
-   *       "Make:".
+   *       form blanks. For example, "“group”" and "\"group\"" are the same, as are "Make (trade
+   *       name of manufacturer): …" and "Make (trade name of manufacturer):".
    *   <li>A token that has a letter or a digit reads with its apostrophes in their plain form. Thus
    *       "institution's" and "institution’s" are the same word.
    *   <li>A quotation mark alone keeps its form. The plain form of an opening quotation mark and of

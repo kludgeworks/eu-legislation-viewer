@@ -113,7 +113,8 @@ Feature: What counts as a difference, and how its edits show
     same mark.
 
     A form blank is the same type of thing: an ellipsis that is alone as a word, where a form has
-    space for an answer. "Make: …" and "Make:" are the same.
+    space for an answer. "Make (trade name of manufacturer): …" and "Make (trade name of
+    manufacturer):" are the same.
 
     Example: A point that has only a change of the form of its quotation marks
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -132,6 +133,10 @@ Feature: What counts as a difference, and how its edits show
     Example: A form blank that only the earlier text prints
       Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
       Then annex I point 2.8 is not different
+
+    Example: A form blank after a colon that only the earlier text prints
+      Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
+      Then annex I appendix 3 point 0.1 is not different
 
     @known-bug @ISS-273
     Example: A form blank at the end of a table cell

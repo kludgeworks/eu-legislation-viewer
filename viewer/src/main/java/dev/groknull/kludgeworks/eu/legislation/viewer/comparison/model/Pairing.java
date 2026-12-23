@@ -232,12 +232,16 @@ final class Pairing {
       Occurrences before, Occurrences after, @Nullable Pair within, List<Among> found) {
     var was = within == null ? null : within.was();
     var is = within == null ? null : within.is();
+    var earlierSiblings = in(before, was).stream().filter(each -> !paired(each)).toList();
+    var laterSiblings = in(after, is).stream().filter(each -> was(each) == null).toList();
     var siblings =
         new Siblings(
-            in(before, was).stream().filter(occurrence -> !paired(occurrence)).toList(),
-            in(after, is).stream().filter(occurrence -> was(occurrence) == null).toList(),
+            earlierSiblings,
+            laterSiblings,
             was == null ? null : was.eId(),
-            is == null ? null : is.eId());
+            is == null ? null : is.eId(),
+            () -> words(earlierSiblings),
+            () -> words(laterSiblings));
     var pairs = rules.amongSiblings(siblings);
     var earlier = pairs.stream().map(pair -> pair.was().eId()).collect(Collectors.toSet());
     var later = pairs.stream().map(pair -> pair.is().eId()).collect(Collectors.toSet());
@@ -303,7 +307,17 @@ final class Pairing {
   /** Returns {@code occurrence} as the comparison reads it: its num and its words. */
   private ReadOccurrence read(Occurrence occurrence) {
     return new ReadOccurrence(
-        occurrence, num(occurrence), Likeness.words(HowTwoTextsPair.substantive(occurrence)));
+        occurrence, num(occurrence), rules.words(HowTwoTextsPair.substantive(occurrence)));
+  }
+
+  /**
+   * Returns how often each word occurs in what each of {@code occurrences} says, without its num
+   * and its headings.
+   */
+  private List<Map<String, Integer>> words(List<Occurrence> occurrences) {
+    return occurrences.stream()
+        .map(each -> rules.words(HowTwoTextsPair.substantive(each)))
+        .toList();
   }
 
   /** Returns what the num of {@code occurrence} says, as the comparison reads it, or "". */
@@ -346,7 +360,7 @@ final class Pairing {
                   eachAroundPairs,
                   wasNum.equals(isNum) && pairing.sameCitation(before, after, was, is, isNum),
                   pairing.alone(before, after, was, is, from, segment.getValue()),
-                  () -> HowTwoTextsPair.words(was, is));
+                  () -> HowTwoTextsPair.words(was, is, pairing.rules::words));
           var pairs = pairing.rules.moved(further);
           if (!pairs.isEmpty()) {
             found.add(pairs.getFirst());

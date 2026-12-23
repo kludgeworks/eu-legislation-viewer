@@ -21,13 +21,10 @@ import java.net.URI;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -190,19 +187,8 @@ public record SidenoteView(
     if (attributed.cells().isEmpty()) {
       return List.of();
     }
-    var actsByRow = new HashMap<String, Set<ActIdentifier>>();
-    for (var cell : attributed.cells()) {
-      actsByRow
-          .computeIfAbsent(cell.rowId(), _ -> new LinkedHashSet<>())
-          .addAll(cell.made().attribution().acts());
-    }
     var lines = new LinkedHashMap<Line, Places>();
     for (var cell : attributed.cells()) {
-      boolean withColumn =
-          cell.column() != null
-              && (cell.change() == Difference.CellChange.CELL
-                  || (cell.change() == Difference.CellChange.VALUE
-                      && actsByRow.getOrDefault(cell.rowId(), Set.of()).size() > 1));
       var entry = cellEntry(act, cell, only, language, true);
       var notApplying = cell.made().notApplying();
       var prospective = notApplying == null ? null : prospectiveMessage(act, notApplying, today);
@@ -221,9 +207,7 @@ public record SidenoteView(
                       cellEntry(act, cell, only, language, false).made(),
                       new ArrayList<>()))
           .places()
-          .add(
-              new Place(
-                  cell.cellId(), cell.kind(), cell.change(), withColumn ? cell.column() : null));
+          .add(new Place(cell.cellId(), cell.kind(), cell.change(), attributed.columnNamed(cell)));
     }
     var out = new ArrayList<CellNote>(lines.size());
     lines.forEach((line, places) ->
