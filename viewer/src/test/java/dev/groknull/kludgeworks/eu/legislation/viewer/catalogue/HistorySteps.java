@@ -185,6 +185,11 @@ public class HistorySteps {
     assertThat(earlierText).map(Version::kind).hasValue(Version.Kind.ORIGINAL);
   }
 
+  @Then("{act} has no earlier text")
+  public void noEarlierText(ActIdentifier act) {
+    assertThat(textsOf(act).map(ActOverTime.AmendmentStart::earlier)).isEmpty();
+  }
+
   @Then("{act} has no first text")
   public void noFirstText(ActIdentifier act) {
     assertThat(textsOf(act)).isEmpty();
@@ -573,6 +578,20 @@ public class HistorySteps {
   public void changesWords(ActIdentifier act, Place place, Language language) {
     assertThat(amendments(act, place))
         .allSatisfy(each -> assertThat(each.changes(language)).isTrue());
+  }
+
+  @Then("Cellar's amendment of {act} at {place} changes no words in {language}")
+  public void changesNoWords(ActIdentifier act, Place place, Language language) {
+    assertThat(amendments(act, place))
+        .allSatisfy(each -> assertThat(each.changes(language)).isFalse());
+  }
+
+  @Then("Cellar's amendment at {location} changes no words in {language}")
+  public void changesNoWordsAt(Location location, Language language) {
+    var at =
+        the.act().amendments().stream().filter(each -> each.location().equals(location)).toList();
+    assertThat(at).as("the amendments at %s", location.code()).isNotEmpty();
+    assertThat(at).allSatisfy(each -> assertThat(each.changes(language)).isFalse());
   }
 
   @Then("Cellar's renumberings of {act} change words in {language}")

@@ -115,7 +115,8 @@ Feature: The history of an act
     A corrigendum belongs to the act that it corrects: the act itself, or an amending act. A
     corrigendum is in only the languages that it corrects. So a corrigendum does not count if its
     publication has no title in the language. A corrigendum counts only if the versions in the
-    language integrate it, or if Cellar annotates amendments of it.
+    language integrate it, or if Cellar annotates amendments of it. If no version is in the
+    language, all its versions count.
 
     Example: A corrigendum of the act itself
       Given the act 767/2008 as Cellar has it
@@ -130,6 +131,12 @@ Feature: The history of an act
       Given the act 2015/1998 as Cellar has it
       Then the corrigenda of 2017/815 in English are none
       But the corrigenda of 2017/815 in German are Corrigendum 1 to 2017/815
+
+    # Only Corrigendum 1 has an Irish title. The consolidation of 13 January 2010 integrates it.
+    Example: A corrigendum of an act with no version in the language
+      Given the act 20/2010 as Cellar has it
+      Then no version of the act is in Irish
+      And the corrigenda of 20/2010 in Irish are Corrigendum 1 to 20/2010
 
   Rule: the-first-text-of-an-amending-act · The first text of an amending act, and the text before it
     The earlier text of an amending act is the text before its first text.
@@ -168,6 +175,12 @@ Feature: The history of an act
     Example: No text includes the act
       Given the act 2018/1862 as Cellar has it
       Then 2021/1133 has no first text
+
+    # The English versions start with the text of 1 July 2004. Each of them includes 656/2004.
+    Example: The first text of the act includes the act
+      Given the act 752/1993 as Cellar has it
+      Then the first text of 656/2004 is the text of 1 July 2004
+      And 656/2004 has no earlier text
 
   Rule: the-occurrences-of-a-change · The occurrences of a change
     The occurrences of a change are those of the first text of its amending act, if that text has
@@ -564,3 +577,29 @@ Feature: The history of an act
     Example: A renumbering with no type
       Given the act 752/1993 as Cellar has it
       Then Cellar's renumberings of 1526/1998 change words in English
+
+    # Cellar types this amendment as "P". 1257/2010 extends the derogation of Article 2.
+    Example: An extension
+      Given the act 920/2005 as Cellar has it
+      Then Cellar's amendment of 1257/2010 at article 2 P1 changes no words in English
+
+    # Cellar types this amendment as "S".
+    Example: A suspension
+      Given the act 331/2005 as Cellar has it
+      Then Cellar's amendment of 944/2005 at article 1.1 changes no words in English
+
+    # Cellar types this amendment as "SP".
+    Example: A suspension in part
+      Given the act 318/2007 as Cellar has it
+      Then Cellar's amendment of 1219/2008 at annex 5 changes no words in English
+
+    # Cellar types this amendment as "T". The act is the Act of Accession of 2003 (12003TN07/05/B).
+    # Cellar's day "until" is 2009/04/31, which is not a day: the viewer reads it as no day.
+    Example: A deferral
+      Given the act Directive 2002/53 as Cellar has it
+      Then Cellar's amendment at CY changes no words in English
+
+    # Cellar types this amendment as "D", a derogation.
+    Example: A type that is not in the list
+      Given the act 958/2006 as Cellar has it
+      Then Cellar's amendment of 1263/2006 at article 12.2 changes no words in English
