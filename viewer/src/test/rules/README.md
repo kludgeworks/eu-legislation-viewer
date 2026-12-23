@@ -21,6 +21,8 @@ order of each point and the calls between rules. This page gives the other conve
 - A fact is in one rule, or is a term of the feature. Prefer a change to a rule to a new rule.
 - A decision of the viewer, where the data and the law give no answer, goes below the comment
   `# The decisions of the viewer`. Write its result, not its algorithm.
+- A decision of the code that is not a rule is in the table of the pull request that examined it,
+  with its reason.
 
 ## The feature file
 
@@ -63,7 +65,8 @@ A rule point is one question about one subject. Its rules are classes. A service
 9. **Tests.** Cucumber steps get the service by injection, a unit test from `RuleBooks`. Only a test
    names the rule book of a different module. The readers of Cellar are not in a
    rule book: their tests add them by name. No test has a rule point or Spring as its subject.
-10. **No change by form.** Keep a branch that no example reaches.
+10. **No change by form.** A change of form changes no result. A branch that no example reaches is
+    a coverage gap. An example on a real act closes it, else delete the branch.
 
 `RulesCheckTest` proves two things: a mark is only on a rule class or a rule point, and each rule of
 a feature has a class. It does not prove that no caller of a point makes a decision about the law
