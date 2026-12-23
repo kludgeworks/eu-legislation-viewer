@@ -37,7 +37,7 @@ class DifferencesViewTest {
   private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
 
   static final DifferencesView MARCH_TO_OCTOBER =
-      DifferencesView.of(comparison("02015R1998-20260322", "02015R1998-20261001"));
+      ComponentFixtures.view(comparison("02015R1998-20260322", "02015R1998-20261001"));
 
   @Test
   void leadsEachOccurrencesDifferencesOnceWithEveryOtherOccurrenceFolded() {
@@ -184,8 +184,8 @@ class DifferencesViewTest {
         new Comparison(
             compared.from(), compared.to(), compared.differences(), compared.closing(), Side.LATER);
 
-    assertThat(DifferencesView.of(without).passages())
-        .containsExactlyElementsOf(DifferencesView.of(compared).passages());
+    assertThat(ComponentFixtures.view(without).passages())
+        .containsExactlyElementsOf(ComponentFixtures.view(compared).passages());
   }
 
   @Test
@@ -203,7 +203,8 @@ class DifferencesViewTest {
 
     assertThat(compared.differences())
         .filteredOn(difference -> difference.eId().equals("anx/pnt_6.1.3"))
-        .extracting(difference -> difference.kind() + " " + Shown.alone(difference).fragment(page))
+        .extracting(difference ->
+            difference.kind() + " " + ComponentFixtures.alone(difference).fragment(page))
         .containsExactly(
             "DELETED /eli/reg_impl/2015/1998/eng/compare/difference?from=2015-11-15&to=2026-01-01"
                 + "&eId=anx%2Fpnt_6.1.3&deleted=true",

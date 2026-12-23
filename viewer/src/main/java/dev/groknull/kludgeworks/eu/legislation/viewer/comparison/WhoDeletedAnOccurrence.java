@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
@@ -24,23 +25,36 @@ public interface WhoDeletedAnOccurrence extends Rule<WhoDeletedAnOccurrence.Fact
    *
    * @param ofTheKeptDeletion the tags of the kept deletion. Null if the later text does not keep
    *     the occurrence.
-   * @param ofReplacementsAround the tags that say that an act replaced an occurrence around it
-   *     whole, for each such occurrence, the nearest first. Empty for a row or a cell.
-   * @param ofTheTable for a row or a cell: the tags of its table in the later text. Empty for an
-   *     occurrence, and for a table that the later text does not have.
+   * @param around the occurrences around it in the later text, the nearest first. Empty for a row
+   *     or a cell.
+   * @param ofTheTable for a row or a cell: the tags of its table. Empty for an occurrence.
+   * @param tableInTheLaterText whether the later text has the table of the row or the cell
    * @param ofTheOccurrence for a row or a cell: the tags of the occurrence that holds its table, in
    *     the later text. Empty for an occurrence.
    */
   record Facts(
       @Nullable List<Tag> ofTheKeptDeletion,
-      List<List<Tag>> ofReplacementsAround,
+      List<Around> around,
       List<Tag> ofTheTable,
+      boolean tableInTheLaterText,
       List<Tag> ofTheOccurrence) {
     public Facts {
       ofTheKeptDeletion = ofTheKeptDeletion == null ? null : List.copyOf(ofTheKeptDeletion);
-      ofReplacementsAround = List.copyOf(ofReplacementsAround);
+      around = List.copyOf(around);
       ofTheTable = List.copyOf(ofTheTable);
       ofTheOccurrence = List.copyOf(ofTheOccurrence);
+    }
+  }
+
+  /**
+   * An occurrence around the deleted occurrence, in the later text.
+   *
+   * @param eId its eId
+   * @param tags its own tags
+   */
+  record Around(String eId, List<dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag> tags) {
+    public Around {
+      tags = List.copyOf(tags);
     }
   }
 
@@ -67,15 +81,25 @@ public interface WhoDeletedAnOccurrence extends Rule<WhoDeletedAnOccurrence.Fact
   final class AReplacementAround implements WhoDeletedAnOccurrence {
     @Override
     public boolean supports(Facts facts) {
-      return facts.ofReplacementsAround().stream().anyMatch(tags -> !tags.isEmpty());
+      return !answer(facts).isEmpty();
     }
 
     @Override
     public List<Tag> answer(Facts facts) {
-      return facts.ofReplacementsAround().stream()
+      return facts.around().stream()
+          .map(AReplacementAround::replacedWhole)
           .filter(tags -> !tags.isEmpty())
           .findFirst()
           .orElseGet(List::of);
+    }
+
+    /** Returns the tags that say that an act replaced {@code around} whole, each one time. */
+    private static List<Tag> replacedWhole(Around around) {
+      return around.tags().stream()
+          .filter(tag -> tag.whole() && tag.modification() == Modification.REPLACED)
+          .map(tag -> new Tag(tag.act(), tag.modification(), around.eId()))
+          .distinct()
+          .toList();
     }
   }
 
@@ -84,7 +108,7 @@ public interface WhoDeletedAnOccurrence extends Rule<WhoDeletedAnOccurrence.Fact
   final class TheTable implements WhoDeletedAnOccurrence {
     @Override
     public boolean supports(Facts facts) {
-      return !facts.ofTheTable().isEmpty();
+      return facts.tableInTheLaterText() && !facts.ofTheTable().isEmpty();
     }
 
     @Override

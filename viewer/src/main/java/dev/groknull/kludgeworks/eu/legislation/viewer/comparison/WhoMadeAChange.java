@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -259,16 +260,18 @@ public final class WhoMadeAChange {
   /**
    * If the data names no act for a difference, the modification tells what happened to the
    * occurrence: inserted, deleted, or amended for an occurrence in both texts with different words.
-   *
-   * @param kind the kind of the difference
+   * The facts are the kind of the difference.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-without-an-act")
-  public static Modification modificationWithoutAnAct(Kind kind) {
-    return switch (kind) {
-      case INSERTED -> Modification.INSERTED;
-      case DELETED -> Modification.DELETED;
-      case CHANGED -> Modification.AMENDED;
-    };
+  static final class ModificationWithoutAnAct implements Rule<Kind, Modification> {
+    @Override
+    public Modification answer(Kind kind) {
+      return switch (kind) {
+        case INSERTED -> Modification.INSERTED;
+        case DELETED -> Modification.DELETED;
+        case CHANGED -> Modification.AMENDED;
+      };
+    }
   }
 
   /**
@@ -280,8 +283,9 @@ public final class WhoMadeAChange {
    *
    * <p>A tag can also be new only because the earlier text has no tags. The date tells these apart.
    *
-   * <p>The answer is the text that takes the part in: the first text from the first of those days.
-   * It is empty if the act has no such date.
+   * <p>Only a tag names an act for a part, and only an act that the earlier text includes. The
+   * answer is the text that takes the part in: the first text from the first of those days. It is
+   * empty if the act has no such date.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-named-for-a-part")
   static final class ActNamedForAPart implements Rule<ActNamedForAPart.Facts, Optional<Version>> {
@@ -289,20 +293,28 @@ public final class WhoMadeAChange {
     /**
      * The facts that the rule reads.
      *
+     * @param tagged whether a tag of the occurrence names the act
+     * @param betweenTheTexts whether the act is between the two texts
      * @param datesBetweenTheTexts the days of the dates of the act after the earlier day, up to and
      *     on the later day
      * @param textsBetween the versions after the earlier text, up to the later text, in order
      */
-    record Facts(Set<LocalDate> datesBetweenTheTexts, List<Version> textsBetween) {
+    record Facts(
+        boolean tagged,
+        boolean betweenTheTexts,
+        Supplier<Set<LocalDate>> datesBetweenTheTexts,
+        List<Version> textsBetween) {
       Facts {
-        datesBetweenTheTexts = Set.copyOf(datesBetweenTheTexts);
         textsBetween = List.copyOf(textsBetween);
       }
     }
 
     @Override
     public Optional<Version> answer(ActNamedForAPart.Facts facts) {
-      return facts.datesBetweenTheTexts().stream()
+      if (!facts.tagged() || facts.betweenTheTexts()) {
+        return Optional.empty();
+      }
+      return facts.datesBetweenTheTexts().get().stream()
           .min(Comparator.naturalOrder())
           .flatMap(day ->
               facts.textsBetween().stream().filter(v -> !v.date().isBefore(day)).findFirst());
@@ -436,6 +448,20 @@ public final class WhoMadeAChange {
       var removed = facts.removalsFirstIncluded().stream().min(Comparator.naturalOrder());
       return (removed.isEmpty() || !firstIncluded.isAfter(removed.orElseThrow()))
           && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.orElseThrow()));
+    }
+  }
+
+  /**
+   * An occurrence can change only in the cells and the rows of its tables. Then its cells and rows
+   * name the acts of the difference, and the difference has no line of its own. An occurrence that
+   * the two texts have, whose own words changed, has a line of its own. The answer is whether the
+   * cells and the rows name the acts.
+   */
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "cells-and-rows-name-the-acts")
+  static final class CellsAndRowsNameTheActs implements Rule<Difference, Boolean> {
+    @Override
+    public Boolean answer(Difference difference) {
+      return !difference.tables().isEmpty() && !difference.proseEdited();
     }
   }
 

@@ -101,8 +101,8 @@ class PlaceWrittenTest {
             new ImageBinding(new TextId(10), Set.of("old.tif"), "v1"));
     var shown =
         List.of(
-            Shown.alone(ComponentFixtures.pictured(Kind.DELETED, "old.tif")),
-            Shown.alone(ComponentFixtures.pictured(Kind.CHANGED, "old.tif")));
+            ComponentFixtures.alone(ComponentFixtures.pictured(Kind.DELETED, "old.tif")),
+            ComponentFixtures.alone(ComponentFixtures.pictured(Kind.CHANGED, "old.tif")));
 
     var place = Jsoup.parse(DifferenceViews.place(WORDS, shown, PAGE, null, images));
     var sides = Jsoup.parse(DifferenceViews.sides(WORDS, shown, PAGE, images));
@@ -118,7 +118,7 @@ class PlaceWrittenTest {
   }
 
   private static Shown shown(Kind kind) {
-    return Shown.alone(ComponentFixtures.difference(kind, kind.name()));
+    return ComponentFixtures.alone(ComponentFixtures.difference(kind, kind.name()));
   }
 
   private static Document place(List<Shown> shown, @Nullable Message lead) {

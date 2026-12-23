@@ -145,6 +145,12 @@ final class FragmentFixtures {
       return RuleBooks.comparison(WhenItApplies.class);
     }
 
+    /** Who made a difference, from the rule books of the comparison. */
+    @Bean
+    WhoMadeIt whoMadeIt() {
+      return RuleBooks.comparison(WhoMadeIt.class);
+    }
+
     /** The changes of one act, from the rule books of the comparison. */
     @Bean
     TheChangesOfAnAct theChangesOfAnAct() {

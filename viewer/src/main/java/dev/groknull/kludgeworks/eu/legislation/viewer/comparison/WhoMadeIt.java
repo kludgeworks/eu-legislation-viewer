@@ -21,9 +21,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.ActsChangedTogether;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.AmendmentsAroundAndInAnOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CellInAStep;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CellsAndRowsNameTheActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CorrigendumCorrects;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.FirstTextWithTheChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.ModificationFromCellar;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.ModificationWithoutAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.NamedBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.OneStepForEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.OnlyActsBetweenTheTexts;
@@ -64,6 +66,7 @@ public class WhoMadeIt {
   private final OnlyActsBetweenTheTexts onlyBetween;
   private final ActNamedForAPart forAPart;
   private final ModificationFromCellar fromCellar;
+  private final ModificationWithoutAnAct noActNamed;
   private final ActsChangedTogether together;
   private final OneStepForEachText oneStepForEachText;
   private final CorrigendumCorrects corrigendumCorrects;
@@ -73,6 +76,7 @@ public class WhoMadeIt {
   private final PluginRegistry<ModificationOfEachStep, ModificationOfEachStep.Facts>
       modificationOfEachStep;
   private final TheSameCellInEachText sameCell;
+  private final CellsAndRowsNameTheActs cellsAndRows;
   private final PluginRegistry<WhoDeletedAnOccurrence, WhoDeletedAnOccurrence.Facts> deletedBy;
   private final PluginRegistry<TagsOfACellAndARow, TagsOfACellAndARow.Facts> tagsOfACellAndARow;
   private final PluginRegistry<TagsNameTheActsOfACell, TagsNameTheActsOfACell.Facts> actsOfACell;
@@ -85,6 +89,7 @@ public class WhoMadeIt {
       OnlyActsBetweenTheTexts onlyBetween,
       ActNamedForAPart forAPart,
       ModificationFromCellar fromCellar,
+      ModificationWithoutAnAct noActNamed,
       ActsChangedTogether together,
       OneStepForEachText oneStepForEachText,
       CorrigendumCorrects corrigendumCorrects,
@@ -93,6 +98,7 @@ public class WhoMadeIt {
       List<TaggedActWasLast> taggedActWasLast,
       List<ModificationOfEachStep> modificationOfEachStep,
       TheSameCellInEachText sameCell,
+      CellsAndRowsNameTheActs cellsAndRows,
       List<WhoDeletedAnOccurrence> deletedBy,
       List<TagsOfACellAndARow> tagsOfACellAndARow,
       List<TagsNameTheActsOfACell> actsOfACell) {
@@ -103,6 +109,7 @@ public class WhoMadeIt {
     this.onlyBetween = onlyBetween;
     this.forAPart = forAPart;
     this.fromCellar = fromCellar;
+    this.noActNamed = noActNamed;
     this.together = together;
     this.oneStepForEachText = oneStepForEachText;
     this.corrigendumCorrects = corrigendumCorrects;
@@ -111,6 +118,7 @@ public class WhoMadeIt {
     this.taggedActWasLast = PluginRegistry.of(taggedActWasLast);
     this.modificationOfEachStep = PluginRegistry.of(modificationOfEachStep);
     this.sameCell = sameCell;
+    this.cellsAndRows = cellsAndRows;
     this.deletedBy = PluginRegistry.of(deletedBy);
     this.tagsOfACellAndARow = PluginRegistry.of(tagsOfACellAndARow);
     this.actsOfACell = PluginRegistry.of(actsOfACell);
@@ -199,6 +207,14 @@ public class WhoMadeIt {
             firstIncluding(between, included, from, to),
             included);
     return named.getRequiredPluginFor(facts).answer(facts).candidates();
+  }
+
+  /**
+   * Returns what happened to the occurrence, the cell or the row of a difference of {@code kind},
+   * where the data names no act for it.
+   */
+  public Modification modificationWithoutAnAct(Kind kind) {
+    return noActNamed.answer(kind);
   }
 
   /** Returns what an act did to an occurrence, from the role of Cellar's amendment of it. */
@@ -341,14 +357,42 @@ public class WhoMadeIt {
    * texts, each one time, in order.
    */
   List<ActIdentifier> actsOfCellar(
-      List<Amendment> amendments, Inclusions included, Version from, Version to) {
+      Act act, List<Amendment> amendments, Inclusions included, Version from, Version to) {
     var between = versions.between(included, from, to);
+    var texts = Attribution.textsBetween(included, from, to);
     return amendments.stream()
         .map(Amendment::act)
         .filter(each ->
-            onlyBetween.answer(new OnlyActsBetweenTheTexts.Facts(between.contains(each), false)))
+            onlyBetween.answer(
+                new OnlyActsBetweenTheTexts.Facts(
+                    between.contains(each),
+                    forAPart(act, each, false, between, from, to, texts).isPresent())))
         .distinct()
         .toList();
+  }
+
+  /**
+   * Returns the text that takes in the part of {@code each} that applies between the two texts, if
+   * the act is named for a part ({@code act-named-for-a-part}).
+   *
+   * @param tagged whether a tag of the occurrence names the act
+   * @param between the acts between the two texts
+   * @param texts the versions after the earlier text, up to the later text, in order
+   */
+  private Optional<Version> forAPart(
+      Act act,
+      ActIdentifier each,
+      boolean tagged,
+      Set<ActIdentifier> between,
+      Version from,
+      Version to,
+      List<Version> texts) {
+    return forAPart.answer(
+        new ActNamedForAPart.Facts(
+            tagged,
+            between.contains(each),
+            () -> whenItApplies.daysBetween(act, each, from, to),
+            texts));
   }
 
   /**
@@ -389,10 +433,8 @@ public class WhoMadeIt {
     var parts = new LinkedHashMap<ActIdentifier, Version>();
     for (var tag : tags) {
       var each = new ActIdentifier(tag.act());
-      if (!between.contains(each) && !parts.containsKey(each)) {
-        forAPart
-            .answer(
-                new ActNamedForAPart.Facts(whenItApplies.daysBetween(act, each, from, to), texts))
+      if (!parts.containsKey(each)) {
+        forAPart(act, each, true, between, from, to, texts)
             .ifPresent(version -> parts.put(each, version));
       }
     }
@@ -409,9 +451,11 @@ public class WhoMadeIt {
     var byCellar = new LinkedHashMap<ActIdentifier, Modification>();
     for (var amendment : amendments) {
       var each = amendment.act();
-      // An act is named for a part only by its tag.
-      if (onlyBetween.answer(new OnlyActsBetweenTheTexts.Facts(between.contains(each), false))
-          && !byCellar.containsKey(each)) {
+      if (!byCellar.containsKey(each)
+          && onlyBetween.answer(
+              new OnlyActsBetweenTheTexts.Facts(
+                  between.contains(each),
+                  forAPart(act, each, false, between, from, to, texts).isPresent()))) {
         byCellar.put(each, fromCellar.answer(amendment.role()));
       }
     }
@@ -487,14 +531,14 @@ public class WhoMadeIt {
       List<Amendment> amendments,
       List<Amendment> removals,
       List<StepTables> tableSteps) {
-    var withoutAnAct = WhoMadeAChange.modificationWithoutAnAct(difference.kind());
+    var withoutAnAct = modificationWithoutAnAct(difference.kind());
     var cells =
         difference.tables().isEmpty()
             ? List.<CellAttribution>of()
             : resolveCells(
                 new CellFacts(act, included, from, to, difference, amendments, tableSteps));
 
-    if (difference.tables().isEmpty() || difference.proseEdited()) {
+    if (!cellsAndRows.answer(difference)) {
       var attribution =
           of(
               act,
@@ -513,10 +557,7 @@ public class WhoMadeIt {
     }
 
     var aggregated = withCorrection(aggregateCellAttribution(cells, included, difference.kind()));
-    var applies =
-        aggregated.steps().isEmpty() && aggregated.candidates().isEmpty()
-            ? List.<Applicability>of()
-            : appliesFor(act, included, from, to, aggregated, List.of());
+    var applies = appliesFor(act, included, from, to, aggregated, List.of());
     var earliestAppeared =
         cells.stream()
             .map(cell -> cell.made().appeared())
@@ -582,7 +623,7 @@ public class WhoMadeIt {
             List.of(),
             version,
             included,
-            WhoMadeAChange.modificationWithoutAnAct(difference.kind()));
+            modificationWithoutAnAct(difference.kind()));
     return new Attributed(
         difference,
         new Attributed.Made(made, attributed.made().notApplying()),
@@ -808,13 +849,14 @@ public class WhoMadeIt {
    * #tagsOfACellOrARow}).
    */
   private List<Difference.Tag> tagsIn(CellInAStep step) {
-    var table = step.table().index().later() < 0 ? List.<Difference.Tag>of() : step.table().tags();
+    var table = step.table();
     if (step.kind() == Kind.DELETED) {
       var facts =
-          new WhoDeletedAnOccurrence.Facts(null, List.of(), table, step.occurrence().tags());
+          new WhoDeletedAnOccurrence.Facts(
+              null, List.of(), table.tags(), table.index().later() >= 0, step.occurrence().tags());
       return deletedBy.getRequiredPluginFor(facts).answer(facts);
     }
-    return tagsOfACellOrARow(step.cell(), step.row(), table, step.occurrence().tags());
+    return tagsOfACellOrARow(step.cell(), step.row(), table.tags(), step.occurrence().tags());
   }
 
   /**
@@ -872,7 +914,8 @@ public class WhoMadeIt {
                   List.of(),
                   List.of())));
     }
-    var byCellar = actsOfCellar(facts.amendments(), facts.included(), facts.from(), facts.to());
+    var byCellar =
+        actsOfCellar(facts.act(), facts.amendments(), facts.included(), facts.from(), facts.to());
     var cellFacts = new TagsNameTheActsOfACell.Facts(ofEachStep, byCellar);
     var result = actsOfACell.getRequiredPluginFor(cellFacts).answer(cellFacts);
     var attribution = withCorrection(result.attribution());
@@ -890,7 +933,7 @@ public class WhoMadeIt {
                 applies,
                 result.appeared(),
                 facts.included(),
-                WhoMadeAChange.modificationWithoutAnAct(kind))));
+                modificationWithoutAnAct(kind))));
   }
 
   /**

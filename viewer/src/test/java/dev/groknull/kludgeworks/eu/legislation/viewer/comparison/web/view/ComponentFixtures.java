@@ -19,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ControlsComponents;
@@ -30,6 +31,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -62,14 +64,31 @@ final class ComponentFixtures {
           null,
           null);
 
+  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+
   private ComponentFixtures() {}
+
+  /** Returns the Differences view of {@code comparison}. */
+  static DifferencesView view(Comparison comparison) {
+    return DifferencesView.of(comparison, WHO::modificationWithoutAnAct);
+  }
+
+  /** Returns what happened to {@code difference}, as its label says it. */
+  static Message label(Difference difference) {
+    return DifferencesView.label(WHO.modificationWithoutAnAct(difference.kind()));
+  }
+
+  /** Returns {@code difference} as it shows without the others. */
+  static DifferencesView.Shown alone(Difference difference) {
+    return DifferencesView.Shown.alone(difference, WHO.modificationWithoutAnAct(difference.kind()));
+  }
 
   /** Returns the fixtures, in the order of a review. */
   static List<Fixture> all() {
-    var differences = DifferencesView.of(comparison("02015R1998-20260322", "02015R1998-20261001"));
+    var differences = view(comparison("02015R1998-20260322", "02015R1998-20261001"));
     var replaced = step(Modification.REPLACED);
     var applies = from(LocalDate.of(2026, 3, 22));
-    var annex = DifferencesView.Shown.alone(annex());
+    var annex = alone(annex());
     return List.of(
         controls(
             "The Differences view, where one act made every difference",
@@ -83,7 +102,7 @@ final class ComponentFixtures {
             new ControlsView.Legend(true, true, true, null)),
         controls(
             "A comparison with no edits to show",
-            new DifferencesView(DifferencesView.of(same()).count(), List.of(), List.of()),
+            new DifferencesView(view(same()).count(), List.of(), List.of()),
             ComparisonView.WHOLE,
             new ControlsView.Legend(false, false, false, null)),
         sidenote(
@@ -192,7 +211,7 @@ final class ComponentFixtures {
   private static Fixture sidenote(String name, Attributed attributed, boolean named) {
     var input = new HashMap<String, @Nullable Object>();
     var difference = attributed.difference();
-    var shown = new DifferencesView.Shown(3, difference, DifferencesView.label(difference));
+    var shown = new DifferencesView.Shown(3, difference, label(difference));
     var view = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE);
     input.put("shown", shown);
     input.put("sidenote", view);

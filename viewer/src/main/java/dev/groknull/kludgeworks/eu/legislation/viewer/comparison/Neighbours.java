@@ -9,7 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,12 +27,26 @@ public final class Neighbours {
    * change the act, so it does not count. If no text up to the later text includes such an act, the
    * neighbour is as in the original act.
    *
-   * <p>The answer is the tag of the act that last changed the neighbour, or empty if it is as in
-   * the original act.
+   * <p>The answer is the tag of the act that last changed the neighbour, or that it is as in the
+   * original act.
    */
   @Kludgement(group = RuleGroup.NEIGHBOURS, name = "last-change-of-a-neighbour")
   static final class LastChangeOfANeighbour
-      implements Rule<LastChangeOfANeighbour.Facts, Optional<Tag>> {
+      implements Rule<LastChangeOfANeighbour.Facts, LastChangeOfANeighbour.Last> {
+
+    /** What last made the neighbour as it is. */
+    sealed interface Last {
+
+      /**
+       * The act of a tag of the neighbour.
+       *
+       * @param tag the tag of the act
+       */
+      record ByTag(Tag tag) implements Last {}
+
+      /** The original act: the neighbour is as in it. */
+      record AsAdopted() implements Last {}
+    }
 
     /**
      * The facts that the rule reads.
@@ -50,7 +63,7 @@ public final class Neighbours {
     }
 
     @Override
-    public Optional<Tag> answer(LastChangeOfANeighbour.Facts facts) {
+    public Last answer(LastChangeOfANeighbour.Facts facts) {
       @Nullable Tag last = null;
       @Nullable LocalDate integrated = null;
       for (var tag : facts.tags()) {
@@ -61,7 +74,7 @@ public final class Neighbours {
           integrated = on;
         }
       }
-      return Optional.ofNullable(last);
+      return last == null ? new Last.AsAdopted() : new Last.ByTag(last);
     }
   }
 }

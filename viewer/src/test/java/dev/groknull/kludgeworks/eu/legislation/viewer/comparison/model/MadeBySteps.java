@@ -241,7 +241,9 @@ public class MadeBySteps {
 
   @Then("the sidenote gives the word {modification} for the change")
   public void saysTheChangeIs(Modification modification) {
-    assertThat(Objects.requireNonNull(difference, "no difference given").modificationWithoutAnAct())
+    assertThat(
+            who.modificationWithoutAnAct(
+                Objects.requireNonNull(difference, "no difference given").kind()))
         .isEqualTo(modification);
   }
 
@@ -396,6 +398,16 @@ public class MadeBySteps {
     assertStepRows(attributed().made().attribution(), rows);
   }
 
+  @Then("the sidenote has no line for the occurrence")
+  public void noOccurrenceLine() {
+    assertThat(attributed().byCells()).isTrue();
+  }
+
+  @Then("the acts of the difference are in these steps")
+  public void actsOfTheDifference(List<Types.StepRow> rows) {
+    assertStepRows(attributed().made().attribution(), rows);
+  }
+
   @Then("the line of the occurrence does not name {act}")
   public void occurrenceLineDoesNotName(ActIdentifier act) {
     assertThat(attributed().made().attribution().acts()).doesNotContain(act);
@@ -440,7 +452,7 @@ public class MadeBySteps {
 
   @Then("the line of row {int} says {modification}")
   public void rowSays(int row, Modification modification) {
-    assertThat(WhoMadeAChange.modificationWithoutAnAct(line("t0-r" + (row - 1)).kind()))
+    assertThat(who.modificationWithoutAnAct(line("t0-r" + (row - 1)).kind()))
         .isEqualTo(modification);
   }
 
@@ -452,9 +464,7 @@ public class MadeBySteps {
 
   @Then("the line of the cell in row {int}, column {int} says {modification}")
   public void cellSays(int row, int column, Modification modification) {
-    assertThat(
-            WhoMadeAChange.modificationWithoutAnAct(
-                line("t0-r" + (row - 1) + "-c" + (column - 1)).kind()))
+    assertThat(who.modificationWithoutAnAct(line("t0-r" + (row - 1) + "-c" + (column - 1)).kind()))
         .isEqualTo(modification);
   }
 

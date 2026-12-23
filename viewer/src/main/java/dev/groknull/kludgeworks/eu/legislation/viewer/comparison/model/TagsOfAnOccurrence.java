@@ -5,12 +5,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoDeletedAnOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Tags.TheLineOfAnOccurrence;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
 import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
@@ -56,37 +53,23 @@ class TagsOfAnOccurrence {
    * occurrence around it name that occurrence in {@code in}.
    */
   List<Difference.Tag> deleted(Occurrence occurrence, Occurrences after, @Nullable Occurrence in) {
-    var replaced = new ArrayList<List<Difference.Tag>>();
+    var around = new ArrayList<WhoDeletedAnOccurrence.Around>();
     for (var enclosing = after.around(occurrence.eId(), in == null ? null : in.eId());
         enclosing != null;
         enclosing = after.around(enclosing.eId(), enclosing.parent())) {
-      replaced.add(
-          tags(
+      around.add(
+          new WhoDeletedAnOccurrence.Around(
               enclosing.eId(),
-              after.tags(),
-              tag -> tag.whole() && tag.modification() == Modification.REPLACED,
-              enclosing.eId()));
+              after.tags().occurrences().getOrDefault(enclosing.eId(), List.of())));
     }
     var kept = after.tags().deletedOccurrences().get(occurrence.eId());
     var facts =
         new WhoDeletedAnOccurrence.Facts(
             kept == null ? null : kept.stream().map(tag -> Tags.tag(tag, null)).distinct().toList(),
-            replaced,
+            around,
             List.of(),
+            false,
             List.of());
     return deleted.getRequiredPluginFor(facts).answer(facts);
-  }
-
-  /**
-   * Returns the own tags of the occurrence {@code eId} in {@code tagging} that {@code which}
-   * accepts, each once and in order. They name the occurrence {@code in}.
-   */
-  private static List<Difference.Tag> tags(
-      String eId, Tagging tagging, Predicate<Tag> which, @Nullable String in) {
-    return tagging.occurrences().getOrDefault(eId, List.of()).stream()
-        .filter(which)
-        .map(tag -> Tags.tag(tag, in))
-        .distinct()
-        .toList();
   }
 }

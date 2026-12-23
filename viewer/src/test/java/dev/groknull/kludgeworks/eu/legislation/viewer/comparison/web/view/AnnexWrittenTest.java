@@ -55,7 +55,7 @@ class AnnexWrittenTest {
 
   @Test
   void theBoxLoadsTheOutlineAndTheAnnexFromItsTwoButtons() {
-    var shown = DifferencesView.Shown.alone(ComponentFixtures.annex());
+    var shown = ComponentFixtures.alone(ComponentFixtures.annex());
     var box = Jsoup.parse(AnnexComponents.annexFold(WORDS, shown, PAGE));
 
     var buttons = box.select("div.annex-fold button[hx-target='next .fold-text']");

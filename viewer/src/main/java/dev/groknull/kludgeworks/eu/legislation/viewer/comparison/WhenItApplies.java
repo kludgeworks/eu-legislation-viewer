@@ -144,13 +144,14 @@ public class WhenItApplies {
           .min(naturalOrder())
           .ifPresent(day -> firstIncluded.put(each, day));
     }
-    return lastChangeOfANeighbour
-        .answer(new LastChangeOfANeighbour.Facts(tags, firstIncluded))
-        .<LastChange>map(last -> {
-          var each = new ActIdentifier(last.act());
-          return new LastChange.ByAct(
-              each, last.modification(), of(act, each, Set.of()).orElse(null));
-        })
-        .orElseGet(() -> new LastChange.Original(of(act, act.id(), Set.of()).orElse(null)));
+    return switch (lastChangeOfANeighbour.answer(
+        new LastChangeOfANeighbour.Facts(tags, firstIncluded))) {
+      case LastChangeOfANeighbour.Last.ByTag(var last) -> {
+        var each = new ActIdentifier(last.act());
+        yield new LastChange.ByAct(each, last.modification(), of(act, each, Set.of()).orElse(null));
+      }
+      case LastChangeOfANeighbour.Last.AsAdopted() ->
+          new LastChange.Original(of(act, act.id(), Set.of()).orElse(null));
+    };
   }
 }

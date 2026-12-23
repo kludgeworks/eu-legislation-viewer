@@ -131,7 +131,7 @@ class CompareParityTest {
           .as("%s", made)
           .isEqualTo(
               attribution.acts().isEmpty()
-                  ? made.attributed().difference().modificationWithoutAnAct().word()
+                  ? WHO.modificationWithoutAnAct(made.attributed().difference().kind()).word()
                   : null);
     }
   }

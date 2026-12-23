@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import io.cucumber.java.en.Given;
@@ -68,7 +67,7 @@ public class ModificationSteps {
 
   @When("the data names no act for the difference")
   public void noAct() {
-    found = WhoMadeAChange.modificationWithoutAnAct(kind());
+    found = who.modificationWithoutAnAct(kind());
   }
 
   @When("Cellar types the amendment with the code {word}")
