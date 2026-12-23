@@ -98,18 +98,24 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
-      - name: Keep the pull request's conversion and exemptions
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install_args: osv-scanner taplo
+
+      - name: Keep the pull request's scan script, conversion and exemptions
         run: |
-          mkdir osv
-          cp tools/tasks/lint/maven-sbom.jq tools/build/osv-scanner.toml osv/
-          echo "Kept the SBOM filter and the exemptions of the pull request in osv/"
+          mkdir -p osv/build osv/lib
+          cp tools/build/osv-scan.bash tools/tasks/lint/maven-sbom.jq tools/build/osv-scanner.toml osv/build/
+          cp tools/lib/ui.bash osv/lib/
+          echo "Kept the scan script, the SBOM filter and the exemptions of the pull request in osv/"
 
       - name: Check out the base and write its SBOMs
         run: |
           git checkout --detach HEAD^1
           for name in maven_install pmd_maven_install; do
             if [ -f "tools/build/$name.json" ]; then
-              jq -f osv/maven-sbom.jq "tools/build/$name.json" > "tools/build/$name.cdx.json"
+              jq -f osv/build/maven-sbom.jq "tools/build/$name.json" > "tools/build/$name.cdx.json"
               echo "Base $name: $(jq '.components | length' "tools/build/$name.cdx.json") Maven artifacts"
             else
               echo "Base $name: no lock"
@@ -117,49 +123,19 @@ jobs:
           done
 
       - name: Scan the base
-        id: scan-old
-        continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
-        with:
-          scan-args: |-
-            --format=json
-            --output-file=osv/old.json
-            --config=osv/osv-scanner.toml
-            --no-resolve
-            --recursive
-            ./
+        run: osv/build/osv-scan.bash --output osv/old.json --config osv/build/osv-scanner.toml .
 
       - name: Check out the pull request and write its SBOMs
         run: |
           git checkout -f --detach "$GITHUB_SHA"
           rm -f tools/build/*.cdx.json
           for name in maven_install pmd_maven_install; do
-            jq -f osv/maven-sbom.jq "tools/build/$name.json" > "tools/build/$name.cdx.json"
+            jq -f osv/build/maven-sbom.jq "tools/build/$name.json" > "tools/build/$name.cdx.json"
             echo "Pull request $name: $(jq '.components | length' "tools/build/$name.cdx.json") Maven artifacts"
           done
 
       - name: Scan the pull request
-        id: scan-new
-        continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
-        with:
-          scan-args: |-
-            --format=json
-            --output-file=osv/new.json
-            --config=osv/osv-scanner.toml
-            --no-resolve
-            --recursive
-            ./
-
-      - name: Check that both scans completed
-        run: |
-          for file in osv/old.json osv/new.json; do
-            if [ ! -s "$file" ]; then
-              echo "::error::The scan did not complete: $file is missing or empty"
-              exit 1
-            fi
-          done
-          echo "Both scans completed"
+        run: osv/build/osv-scan.bash --output osv/new.json --config osv/build/osv-scanner.toml .
 
       - name: Report the advisories this pull request introduces
         uses: google/osv-scanner-action/osv-reporter-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1

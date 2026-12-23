@@ -100,6 +100,17 @@ bats_test(
 )
 
 bats_test(
+    name = "osv_scan",
+    size = "small",
+    srcs = ["osv_scan.bats"],
+    data = [
+        "test_helper.bash",
+        "//tools/build:osv-scan.bash",
+        "//tools/lib:ui.bash",
+    ],
+)
+
+bats_test(
     name = "plan_and_apply_dependency_updates",
     size = "small",
     srcs = ["plan_and_apply_dependency_updates.bats"],
@@ -110,17 +121,6 @@ bats_test(
         "//tools/build:upgrade_dependencies.py",
         "//tools/build:verify_dependency_patch.py",
         "//tools/tasks:lint/maven-sbom.jq",
-    ],
-)
-
-bats_test(
-    name = "dependency_issue",
-    size = "small",
-    srcs = ["dependency_issue.bats"],
-    data = [
-        "test_helper.bash",
-        "//tools/build:dependency-issue.bash",
-        "//tools/lib:ui.bash",
     ],
 )
 

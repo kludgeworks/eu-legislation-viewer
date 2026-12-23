@@ -504,7 +504,9 @@ def pr_body(changes, security=None):
         if ids := (security or {}).get(change):
             ordered = sorted(ids, key=lambda i: (not i.startswith("GHSA-"), i))
             _, name, old, new = change
-            rows.extend(["", f"security: {', '.join(ordered)} (`{name}` `{old}` → `{new}`)"])
+            rows.extend(
+                ["", f"security: expected to fix {', '.join(ordered)} (`{name}` `{old}` → `{new}`)"]
+            )
     if any(kind == "bazel" for kind, *_ in changes):
         rows.extend(
             [
@@ -609,7 +611,10 @@ def plan(open_branches, scan_path=None):
     planned = matrix(minor, majors, open_branches, fixes, security_of)
     selected = [c for job in planned["include"] for c in job["changes"]]
     fixed = sum(1 for o in found if advisories.security_fixes([o], selected, pins, numbers))
-    print(f"{len(found)} advisories on main: {fixed} fixed by a selected update", file=sys.stderr)
+    print(
+        f"{len(found)} advisories on main: {fixed} expected to be fixed by a selected update",
+        file=sys.stderr,
+    )
     return planned
 
 

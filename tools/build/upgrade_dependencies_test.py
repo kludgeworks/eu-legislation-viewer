@@ -197,12 +197,14 @@ class PlanTests(unittest.TestCase):
         jobs, stderr = self.plan(minor, majors, scan=wcmatch_scan())
         major, minor_job = jobs
         self.assertIn(
-            "security: GHSA-53pm-wgxf-c6qf, GHSA-5fhc-4v76-7q52, CVE-2026-132276, "
+            "security: expected to fix GHSA-53pm-wgxf-c6qf, GHSA-5fhc-4v76-7q52, CVE-2026-132276, "
             "CVE-2026-141598 (`pipx:wcmatch` `8.5.2` \u2192 `13.0.0`)",
             major["body"],
         )
         self.assertNotIn("security:", minor_job["body"])
-        self.assertEqual("3 advisories on main: 2 fixed by a selected update\n", stderr)
+        self.assertEqual(
+            "3 advisories on main: 2 expected to be fixed by a selected update\n", stderr
+        )
 
     def majors(self, *names):
         return {("mise", n): ["mise", n, "1.0", "2.0"] for n in names} | {
@@ -237,7 +239,9 @@ class PlanTests(unittest.TestCase):
                 first, last = stderr.splitlines()
                 self.assertIn(cause, first)
                 self.assertTrue(first.endswith(": no update is marked as a security fix"))
-                self.assertEqual("0 advisories on main: 0 fixed by a selected update", last)
+                self.assertEqual(
+                    "0 advisories on main: 0 expected to be fixed by a selected update", last
+                )
 
 
 if __name__ == "__main__":
