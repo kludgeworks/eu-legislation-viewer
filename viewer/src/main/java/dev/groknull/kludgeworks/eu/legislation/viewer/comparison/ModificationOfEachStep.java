@@ -7,11 +7,14 @@ import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import java.util.List;
+import java.util.Map;
 import org.springframework.core.annotation.Order;
 
 /**
- * A sidenote names each act with what the act did to the occurrence in its step. The first rule
- * that applies to the step gives its modification.
+ * A sidenote names each act with what the act did to the occurrence in its step. A step with more
+ * than one act has the modification of its first act. The first rule that applies to the step gives
+ * its modification.
  */
 @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "modification-of-each-step")
 interface ModificationOfEachStep extends Rule<ModificationOfEachStep.Facts, Modification> {
@@ -22,17 +25,27 @@ interface ModificationOfEachStep extends Rule<ModificationOfEachStep.Facts, Modi
    * @param kind the kind of the difference
    * @param first whether the step is the first step
    * @param last whether the step is the last step
-   * @param act the first act of the step
-   * @param tagged the modification that the act's tag, or Cellar, gives
+   * @param acts the acts of the step, in the order of the step
+   * @param made the modification that the tag of each act, or Cellar, gives
    */
-  record Facts(Kind kind, boolean first, boolean last, ActIdentifier act, Modification tagged) {}
+  record Facts(
+      Kind kind,
+      boolean first,
+      boolean last,
+      List<ActIdentifier> acts,
+      Map<ActIdentifier, Modification> made) {
+    public Facts {
+      acts = List.copyOf(acts);
+      made = Map.copyOf(made);
+    }
+  }
 
   /** Corrected: the step of a corrigendum. */
   @Order(10)
   final class StepOfACorrigendum implements ModificationOfEachStep {
     @Override
     public boolean supports(Facts facts) {
-      return facts.act().corrigendum();
+      return facts.acts().getFirst().corrigendum();
     }
 
     @Override
@@ -77,7 +90,7 @@ interface ModificationOfEachStep extends Rule<ModificationOfEachStep.Facts, Modi
   final class AsTheTagSays implements ModificationOfEachStep {
     @Override
     public Modification answer(Facts facts) {
-      var tagged = facts.tagged();
+      var tagged = facts.made().get(facts.acts().getFirst());
       return tagged == Modification.REPLACED || tagged == Modification.RENUMBERED
           ? tagged
           : Modification.AMENDED;

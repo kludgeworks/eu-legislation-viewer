@@ -64,3 +64,16 @@ Feature: From when a change applies
       When the reader asks from when the change of Corrigendum 1 to 2024/1255 applies
       Then it corrects 2024/1255 from 26 May 2024
       And the first text between the two days that has it is of 26 May 2024
+
+  # The decisions of the viewer
+
+  Rule: the-days-of-a-part · The days of an act that the sidenote names for a part
+    The sidenote can name an act for a part of it that starts to apply between the two texts. Then
+    only the dates of the act after the earlier day and not after the later day can give the date
+    of the change.
+
+    Example: A directive that applies in part from the day of the later text
+      Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
+      And the difference at the inserted article 3 paragraph 1 point (9a)
+      When the reader asks which acts made the change
+      Then the sidenote names Directive 2024/1619 for its part that applies from 11 January 2026

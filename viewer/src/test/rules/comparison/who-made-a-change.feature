@@ -412,6 +412,8 @@ Feature: Who made a change, and from when
     The same applies to a cell and a row of a table. The first step of an inserted cell or row is
     "inserted". The last step of a deleted cell or row is "deleted".
 
+    A step with more than one act has the modification of its first act.
+
     Scenario Outline: <case>
       Given a difference where the later text <type> the occurrence
       And a step by "<by>" with a tag that says <tag>
@@ -463,6 +465,15 @@ Feature: Who made a change, and from when
         | text of       | modification | acts     |
         | 19 June 2011  | replaced     | 566/2011 |
         | 2 August 2012 | deleted      | 630/2012 |
+
+    Example: A step with two acts
+      Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 31 December 2021
+      And the difference at the changed point 11.1.2
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of          | modification | acts                   |
+        | 2 July 2020      | replaced     | 2020/910               |
+        | 31 December 2021 | replaced     | 2019/103 and 2019/1583 |
 
   Rule: modification-without-an-act · The modification if the data names no act
     If the data names no act for a difference, the modification tells what happened to the
@@ -648,6 +659,18 @@ Feature: Who made a change, and from when
       And the acts of the difference are in these steps
         | text of      | modification | acts     |
         | 5 March 2014 | amended      | 136/2014 |
+
+  Rule: a-line-for-a-cell-of-an-inserted-row · A line for a cell of an inserted row
+    A row that the later text inserted whole has a line.
+
+    Example: The cells of an inserted row name the act of the row
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      And the difference at the changed point 12.4.2.4
+      When the reader asks which acts made each cell and row
+      Then row 1 shows these steps
+        | text of       | modification | acts     |
+        | 15 March 2021 | inserted     | 2021/255 |
+      And the row has no line for a cell
 
   Rule: the-acts-before-the-first-text · The acts come before the first text
     The sidenote names the first text that has a change only if it names no act for the change. If

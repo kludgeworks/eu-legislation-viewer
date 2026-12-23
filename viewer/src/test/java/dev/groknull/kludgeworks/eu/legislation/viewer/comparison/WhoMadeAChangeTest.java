@@ -19,6 +19,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibl
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -181,9 +183,16 @@ class WhoMadeAChangeTest {
       LocalDate firstIncluded,
       List<LocalDate> removalsFirstIncluded,
       Kind kind) {
+    var removals = new ArrayList<Amendment>();
+    var firstIncludedOf = new HashMap<ActIdentifier, LocalDate>();
+    for (var i = 0; i < removalsFirstIncluded.size(); i++) {
+      var remover = new ActIdentifier("3201" + i + "R0001");
+      removals.add(amendment(remover, Role.DELETION));
+      firstIncludedOf.put(remover, removalsFirstIncluded.get(i));
+    }
     return WHILE_THE_LAW_HAS_IT.answer(
         new WhoMadeAChange.ActChangesOnlyWhatTheLawHas.Facts(
-            namedBy, firstIncluded, removalsFirstIncluded, kind));
+            namedBy, firstIncluded, removals, firstIncludedOf, kind));
   }
 
   private static Amendment amendment(ActIdentifier act, Role role) {

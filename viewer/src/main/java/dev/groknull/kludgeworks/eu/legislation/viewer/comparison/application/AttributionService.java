@@ -11,7 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
@@ -98,7 +97,7 @@ class AttributionService implements Attributions {
               to,
               difference,
               who.amendmentsOf(amended, difference, laterTags, included, from, to),
-              Attribution.removalsOf(amended, difference),
+              who.atAndAround(amended, difference),
               tableSteps));
     }
     var unattributed =

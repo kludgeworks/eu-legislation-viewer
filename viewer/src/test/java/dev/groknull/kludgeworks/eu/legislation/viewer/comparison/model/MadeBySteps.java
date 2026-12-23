@@ -60,7 +60,7 @@ public class MadeBySteps {
   private @Nullable Set<LocalDate> built;
   private @Nullable Version appeared;
   private List<Amendment> amendments = List.of();
-  private List<Amendment> removals = List.of();
+  private List<Amendment> atAndAround = List.of();
   private Attribution attribution = Attribution.NONE;
   private @Nullable Attributed attributed;
   private List<Difference.Tag> rowTags = List.of();
@@ -124,7 +124,7 @@ public class MadeBySteps {
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),
             comparing.to());
-    removals = Attribution.removalsOf(amended, found);
+    atAndAround = who.atAndAround(amended, found);
   }
 
   @When("the reader asks which acts made the change")
@@ -139,7 +139,7 @@ public class MadeBySteps {
             found.kind(),
             found.tags().later(),
             amendments,
-            removals);
+            atAndAround);
   }
 
   @Then("the tags of the difference are")
@@ -379,7 +379,7 @@ public class MadeBySteps {
                   included,
                   comparing.from(),
                   comparing.to()),
-              Attribution.removalsOf(amended, found));
+              who.atAndAround(amended, found));
       assertThat(made.acts()).as(level).containsExactly(act);
       assertThat(made.candidates()).as(level).isEmpty();
     }
@@ -444,7 +444,7 @@ public class MadeBySteps {
             comparing.to(),
             found,
             amendments,
-            removals,
+            atAndAround,
             tableSteps());
   }
 

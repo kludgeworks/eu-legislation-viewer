@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 import static java.util.Comparator.naturalOrder;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
@@ -13,17 +12,15 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Corrects;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Neighbours.LastChangeOfANeighbour;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenAChangeApplies.AStaleDayOfCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenAChangeApplies.CorrigendumCorrectsFromTheStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenAChangeApplies.TheClauseOfTheDate;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.Service;
+import org.springframework.plugin.core.PluginRegistry;
 
 /**
  * Asks the rules of from when a change applies, and of what last made a neighbour as it is. It
@@ -34,19 +31,19 @@ import org.jmolecules.ddd.annotation.Service;
 public class WhenItApplies {
 
   private final DatesOfAnAct dates;
-  private final AStaleDayOfCellar staleDay;
+  private final PluginRegistry<TheDaysOfAChange, TheDaysOfAChange.Facts> days;
   private final TheClauseOfTheDate clauseOfTheDate;
   private final CorrigendumCorrectsFromTheStart fromTheStart;
   private final LastChangeOfANeighbour lastChangeOfANeighbour;
 
   WhenItApplies(
       DatesOfAnAct dates,
-      AStaleDayOfCellar staleDay,
+      List<TheDaysOfAChange> days,
       TheClauseOfTheDate clauseOfTheDate,
       CorrigendumCorrectsFromTheStart fromTheStart,
       LastChangeOfANeighbour lastChangeOfANeighbour) {
     this.dates = dates;
-    this.staleDay = staleDay;
+    this.days = PluginRegistry.of(days);
     this.clauseOfTheDate = clauseOfTheDate;
     this.fromTheStart = fromTheStart;
     this.lastChangeOfANeighbour = lastChangeOfANeighbour;
@@ -55,10 +52,10 @@ public class WhenItApplies {
   /**
    * Returns when the change that {@code each} made to a difference applies, in the comparison of
    * {@code from} with {@code to}. A corrigendum corrects from the start. For an amending act, the
-   * days that may choose its date are those of {@link #daysBetween} if a part of it applies in the
-   * step ({@code part}), else those of {@link AStaleDayOfCellar}. Returns empty where nothing can
-   * be said.
+   * days that may choose its date are those of {@link TheDaysOfAChange}. Returns empty where
+   * nothing can be said.
    *
+   * @param part whether the sidenote names the act for a part of it
    * @param amendments Cellar's amendments of the occurrence of the difference
    */
   public Optional<Applicability> of(
@@ -72,12 +69,7 @@ public class WhenItApplies {
     if (each.corrigendum()) {
       return Optional.of(corrects(act, included, from, to, each));
     }
-    return of(
-        act,
-        each,
-        part
-            ? daysBetween(act, each, from, to)
-            : staleDay.answer(new AStaleDayOfCellar.Facts(amendments, each, from)));
+    return of(act, each, days(act, each, part, amendments, from, to));
   }
 
   /**
@@ -93,13 +85,23 @@ public class WhenItApplies {
             applying -> clauseOfTheDate.answer(new TheClauseOfTheDate.Facts(amending, applying)));
   }
 
-  /** Returns the days of {@code amending}'s dates after {@code from}, up to {@code to}. */
-  public Set<LocalDate> daysBetween(Act act, ActIdentifier amending, Version from, Version to) {
-    return act.dates().datesOf(amending).stream()
-        .map(ActDate::date)
-        .filter(Objects::nonNull)
-        .filter(day -> day.isAfter(from.date()) && !day.isAfter(to.date()))
-        .collect(Collectors.toSet());
+  /** Returns the days that can give the date of a part of {@code amending} ({@link #days}). */
+  public Set<LocalDate> daysOfAPart(Act act, ActIdentifier amending, Version from, Version to) {
+    return days(act, amending, true, List.of(), from, to);
+  }
+
+  /** Returns the days that can give the date of the change of {@code amending}. */
+  private Set<LocalDate> days(
+      Act act,
+      ActIdentifier amending,
+      boolean part,
+      List<Amendment> amendments,
+      Version from,
+      Version to) {
+    var facts =
+        new TheDaysOfAChange.Facts(
+            part, amending, act.dates().datesOf(amending), amendments, from, to);
+    return days.getRequiredPluginFor(facts).answer(facts);
   }
 
   /**
