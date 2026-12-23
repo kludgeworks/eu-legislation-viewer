@@ -217,7 +217,7 @@ class CellarActAssembler {
         dates(work, "endOfValidity").stream()
             .filter(d -> !d.equals(OPEN))
             .min(Comparator.naturalOrder());
-    var dateOfDocument = row.find("dateOfDocument").map(LocalDate::parse).orElse(null);
+    var dateOfDocument = row.find("dateOfDocument").map(cellarDates::day).orElse(null);
     var type = ResourceType.ofUri(types.getFirst());
     var timeline =
         timeline(

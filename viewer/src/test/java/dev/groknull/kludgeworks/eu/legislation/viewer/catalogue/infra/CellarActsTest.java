@@ -187,6 +187,22 @@ class CellarActsTest {
     // Cellar also lists 02010R0358-20160201 here. That is a consolidation of another act.
     assertThat(version(versions, "02015R1998-20190201").integrates())
         .containsExactly(new ActIdentifier("32019R0103"));
+    // Cellar lists the consolidation before it, 02013L0036-20250117, and the act itself.
+    assertThat(
+            version(
+                    act(new ActIdentifier("32013L0036")).timeline().versions(),
+                    "02013L0036-20260111")
+                .integrates())
+        .isEmpty();
+  }
+
+  @Test
+  void aPlaceholderIsNoDateOfDocument() {
+    // 31968R5759 has only the placeholder 1003-03-03 as its date of document, and no version. So
+    // it has no original text, and its timeline has no version.
+    assertThatExceptionOfType(CellarException.class)
+        .isThrownBy(() -> act(new ActIdentifier("31968R5759")))
+        .withMessageContaining("A timeline has at least the original text");
   }
 
   @Test

@@ -520,7 +520,9 @@ Feature: The history of an act
     The state of a change in the history of a provision comes from these days:
     - A change that Cellar annotates: the days that Cellar gives for its place.
     - A deletion that Cellar does not annotate at the deleted provision: the days that Cellar gives
-      for the changes of its act at the provisions that hold the deleted provision.
+      for the changes of its act at the provisions that hold the deleted provision. If no such
+      change has a place that the text has, the days of a change at a place that the text does not
+      have. The provision of the text that holds that place must hold the deleted provision.
     - An act that the text tags the provision with, with no change there: no day. It has the state
       of the act as a whole.
 
@@ -538,6 +540,14 @@ Feature: The history of an act
       And the text tags it with 810/2009, which deleted it
       And Cellar names no change of 810/2009 there
       And the deletion applies from 5 April 2010, the day of the change of 810/2009 at article 4.1
+
+    Example: A deletion that Cellar annotates only at the appendix that holds it
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 1 January 2026 keeps annex chapter 3 appendix 3-B indent 3, deleted by 2025/920
+      And in the text of 1 January 2026, the acts that changed the deleted annex chapter 3 appendix 3-B indent 3 are, newest first, 2025/920
+      And Cellar names no change of 2025/920 there
+      And the deletion applies from 21 May 2025, the day of the change of 2025/920 at annex chapter 3 appendix 3-B Text
 
     Example: An act that the text tags the provision with
       Given the act 767/2008 as Cellar has it
