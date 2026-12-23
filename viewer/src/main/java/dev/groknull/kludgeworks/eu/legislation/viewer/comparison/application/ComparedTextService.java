@@ -185,7 +185,12 @@ public class ComparedTextService implements ComparedTexts {
 
   @Override
   public Optional<Attributions.Compared> attributed(Ends ends, @Nullable LocalDate day) {
-    return attributions.of(ends.act(), ends.versions(), ends.earlier(), ends.later(), day);
+    return attributions.of(
+        ends.act(),
+        ends.versions(),
+        ends.earlier(),
+        ends.later(),
+        changes.dayOfTheLaw(ends.only(), day));
   }
 
   @Override

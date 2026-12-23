@@ -11,8 +11,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlacesOfAText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -43,6 +46,7 @@ import org.jspecify.annotations.Nullable;
 public class OneActSteps {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
+  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   private final Comparing comparing;
   private final TheVersions versions;
@@ -196,6 +200,30 @@ public class OneActSteps {
     var holder = eId(place);
     assertThat(changes).hasSize(count);
     assertThat(changes).allSatisfy(each -> assertThat(each.eId()).startsWith(holder + "/"));
+  }
+
+  @Then("the comparison says that the change of {act} at {place} does not apply yet")
+  public void notApplyingYet(ActIdentifier act, Place place) {
+    var eId = eId(place);
+    assertThat(prospective(null).flatMap(found -> LAW.changeThatDoesNotApplyYet(found, eId)))
+        .as("the change at %s", place.words())
+        .hasValue(act);
+  }
+
+  @Then("the comparison of only the changes of {act} does not say that a change does not apply yet")
+  public void noneNotApplyingYet(ActIdentifier act) {
+    assertThat(prospective(act).map(Prospective::byOccurrence)).isEmpty();
+  }
+
+  /**
+   * Returns the changes that do not apply yet that the comparison finds in its later text, on the
+   * day that the domain gives for the comparison. Empty if it gives no day.
+   */
+  private Optional<Prospective> prospective(@Nullable ActIdentifier only) {
+    var later = comparing.to();
+    var law = LAW.of(comparing.act(), Language.ENG, SampleTexts.of(comparing.act(), null));
+    return Optional.ofNullable(theChanges.dayOfTheLaw(only, later.date()))
+        .map(day -> LAW.changesThatDoNotApplyYet(law, later, day));
   }
 
   /** Returns the eId of the occurrence that {@code place} names in the later text. */

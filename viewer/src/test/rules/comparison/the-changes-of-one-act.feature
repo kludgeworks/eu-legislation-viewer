@@ -78,3 +78,15 @@ Feature: The changes of one act
       Given the comparison history of 2023/2713
       And the comparison uses the sample texts
       Then the changes of 2025/2526 show between the act as adopted and the text of 1 May 2026
+
+  # The decisions of the viewer
+
+  # A comparison of the changes of one act is of the two texts of its changes, not of the law on a
+  # day.
+  Rule: one-act-has-no-day-of-the-law · A comparison of the changes of one act has no day of the law
+    A comparison of only the changes of one act does not say that a change does not apply yet.
+
+    Example: A change of the act does not apply on the day of its later text
+      Given the comparison of the texts of 2018/1862 of 3 August 2021 and of 1 August 2022
+      Then the comparison says that the change of 2022/1190 at article 24 paragraph 1 does not apply yet
+      But the comparison of only the changes of 2022/1190 does not say that a change does not apply yet

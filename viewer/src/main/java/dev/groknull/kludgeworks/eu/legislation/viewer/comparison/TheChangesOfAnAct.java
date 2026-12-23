@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts.AtAPlace;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct.OneActHasNoDayOfTheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfOneAct.TheLaterTextOfAnAmendingAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhatThePageShows.ActThatMadeEachDifference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhatThePageShows.LegendNamesTheEditsShown;
@@ -39,6 +40,7 @@ public class TheChangesOfAnAct {
   private final TheVersions versions;
   private final PluginRegistry<TheChangesAtAPlace, TheChangesAtAPlace.Facts> atAPlace;
   private final TheLaterTextOfAnAmendingAct laterText;
+  private final OneActHasNoDayOfTheLaw noDay;
   private final LegendNamesTheEditsShown legend;
   private final ActThatMadeEachDifference madeEach;
 
@@ -47,12 +49,14 @@ public class TheChangesOfAnAct {
       TheVersions versions,
       List<TheChangesAtAPlace> atAPlace,
       TheLaterTextOfAnAmendingAct laterText,
+      OneActHasNoDayOfTheLaw noDay,
       LegendNamesTheEditsShown legend,
       ActThatMadeEachDifference madeEach) {
     this.history = history;
     this.versions = versions;
     this.atAPlace = PluginRegistry.of(atAPlace);
     this.laterText = laterText;
+    this.noDay = noDay;
     this.legend = legend;
     this.madeEach = madeEach;
   }
@@ -142,6 +146,20 @@ public class TheChangesOfAnAct {
     return new AmendmentTexts(
         start.earlier(),
         laterText.answer(new TheLaterTextOfAnAmendingAct.Facts(start.first(), changes)));
+  }
+
+  /**
+   * Returns the day on which a comparison finds the changes that do not apply yet.
+   *
+   * @param only the act that the comparison is limited to, or null
+   * @param later the later day of the law that the address gives, or null if the caller does not
+   *     ask for these changes
+   * @return the day, or null if the comparison finds none of these changes
+   */
+  public @Nullable LocalDate dayOfTheLaw(@Nullable ActIdentifier only, @Nullable LocalDate later) {
+    return later == null
+        ? null
+        : noDay.answer(new OneActHasNoDayOfTheLaw.Facts(only, later)).orElse(null);
   }
 
   /**

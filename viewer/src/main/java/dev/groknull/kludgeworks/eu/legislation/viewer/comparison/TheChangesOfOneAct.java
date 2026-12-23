@@ -4,8 +4,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Rules of the feature "The changes of one act" that are alone at their question. {@link
@@ -37,8 +41,31 @@ final class TheChangesOfOneAct {
     }
 
     @Override
-    public Version answer(Facts facts) {
+    public Version answer(TheLaterTextOfAnAmendingAct.Facts facts) {
       return facts.withChanges().isEmpty() ? facts.first() : facts.withChanges().getLast();
+    }
+  }
+
+  /**
+   * A comparison that is limited to the changes of one act does not say that a change does not
+   * apply yet. The answer is the day on which the comparison finds the changes that do not apply
+   * yet, or empty.
+   */
+  @Kludgement(group = RuleGroup.THE_CHANGES_OF_ONE_ACT, name = "one-act-has-no-day-of-the-law")
+  static final class OneActHasNoDayOfTheLaw
+      implements Rule<OneActHasNoDayOfTheLaw.Facts, Optional<LocalDate>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param only the act that the comparison is limited to, or null
+     * @param later the later day of the law that the address of the comparison gives
+     */
+    record Facts(@Nullable ActIdentifier only, LocalDate later) {}
+
+    @Override
+    public Optional<LocalDate> answer(OneActHasNoDayOfTheLaw.Facts facts) {
+      return facts.only() == null ? Optional.of(facts.later()) : Optional.empty();
     }
   }
 }
