@@ -18,15 +18,10 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
-      with:
-        bazelisk-cache: true
-        repository-cache: true
-        cache-save: ${{ inputs.cache-save }}
-
     # One disk cache for every workflow: a release is cut from main, so it finds main's actions.
     # Not setup-bazel's: its key holds no source file, so a push that changes only sources saves
     # nothing. With the commit in the key, CI saves one on every push to main.
+    # Before setup-bazel: GitHub evicts by last access, so the repository cache outlives an old one.
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       id: disk-cache
       with:
@@ -37,6 +32,12 @@ runs:
     # Bazel renews the time of each entry it uses: CI saves only those newer than this marker
     - shell: bash
       run: touch "$RUNNER_TEMP/bazel-disk-marker"
+
+    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+      with:
+        bazelisk-cache: true
+        repository-cache: true
+        cache-save: ${{ inputs.cache-save }}
 
     # setup-bazel writes ~/.bazelrc without a final newline: the next line appended would join
     # its last line (common --repository_cache=...), and then apply to every command

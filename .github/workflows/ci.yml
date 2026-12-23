@@ -96,7 +96,8 @@ jobs:
           old=$(jq -r --arg key "$KEY" '(map(select(.key == $key)) | first) as $new
             | .[] | select($new and .createdAt < $new.createdAt) | .id' <<<"$caches")
           for id in $old; do
-            gh cache delete "$id"
+            # GitHub may have evicted it since the list
+            gh cache delete "$id" || echo "::warning::Could not delete cache $id"
           done
 
   # The tests that start Postgres and Valkey in Docker (Testcontainers), and the app's JAR.
