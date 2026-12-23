@@ -113,7 +113,7 @@ public class ReadService implements Readings {
             law,
             named(act, version, language, preparation),
             text,
-            List.copyOf(versions.listedUpTo(act, language, version)),
+            List.copyOf(versions.includedUpTo(act, language, version, tags)),
             touched(law, text),
             preparation.texts().get(version) instanceof Text.Ready ready
                 ? content.outline(ready.text()).orElseGet(Outline::empty)

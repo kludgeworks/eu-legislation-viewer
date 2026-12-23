@@ -295,6 +295,11 @@ Feature: The text and the law on a day
     day, are one divergence. Its places are in the order of the text of the first version that
     includes the act.
 
+    Example: The places of an act with the same answer are one divergence
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then 2017/2226 makes one divergence of 14 places
+
     Example: The places of an act in the order of the text
       Given the act 767/2008 as Cellar has it
       And the viewer makes its texts where the converter has a sample
@@ -309,7 +314,10 @@ Feature: The text and the law on a day
     Example: An act that does not apply in part before it applies in full
       Given the act 2016/679 as Cellar has it
       Then on 1 January 2017, 2016/679 is in force and does not apply yet
-      And on 1 January 2017, the act has a deferred application: it applies in full from 25 May 2018
+
+    Example: A deferred application that is not in part
+      Given the act 2016/679 as Cellar has it
+      Then on 1 January 2017, the act has a deferred application: it applies in full from 25 May 2018
 
     Example: An act that applies in part before it applies in full
       Given the act 2018/1862 as Cellar has it

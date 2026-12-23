@@ -107,6 +107,12 @@ public class DivergenceSteps {
     assertThat(divergencesOf(act)).as(citations.cited(act)).isEmpty();
   }
 
+  @Then("{act} makes one divergence of {int} places")
+  public void one(ActIdentifier act, int places) {
+    divergence = the(act);
+    count(places);
+  }
+
   @Then("each amendment of {act} is for other languages only")
   public void otherLanguages(ActIdentifier act) {
     var own = the.act().amendments().stream().filter(each -> each.act().equals(act)).toList();

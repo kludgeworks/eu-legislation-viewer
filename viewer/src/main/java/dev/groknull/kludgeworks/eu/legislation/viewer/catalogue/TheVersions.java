@@ -201,21 +201,24 @@ public class TheVersions {
   }
 
   /**
-   * Returns the acts that Cellar lists for {@code version} of {@code act} and for the versions
-   * before it, in the order of the versions. The versions are those in {@code language} if {@code
-   * version} is one of them, else all the versions of the act.
+   * Returns the acts that {@code version} of {@code act} and the versions before it include ({@link
+   * #inclusions}), in the order of the versions. The versions are those in {@code language} if
+   * {@code version} is one of them, else all the versions of the act, by Cellar's lists only.
+   *
+   * @param texts the tags of the texts in {@code language} that are built, by version
    */
-  public SequencedSet<ActIdentifier> listedUpTo(Act act, Language language, Version version) {
-    var versions =
+  public SequencedSet<ActIdentifier> includedUpTo(
+      Act act, Language language, Version version, Map<Version, TextTags> texts) {
+    var included =
         in(act, language)
-            .map(Timeline::versions)
-            .filter(those -> those.contains(version))
-            .orElseGet(() -> act.timeline().versions());
-    var listed = new LinkedHashSet<ActIdentifier>();
-    versions.stream()
+            .filter(timeline -> timeline.versions().contains(version))
+            .map(timeline -> inclusions(timeline, texts))
+            .orElseGet(() -> Inclusions.listed(act.timeline()));
+    var acts = new LinkedHashSet<ActIdentifier>();
+    included.timeline().versions().stream()
         .filter(each -> !each.date().isAfter(version.date()))
-        .forEach(each -> listed.addAll(each.integrates()));
-    return listed;
+        .forEach(each -> acts.addAll(included.of(each)));
+    return acts;
   }
 
   /**

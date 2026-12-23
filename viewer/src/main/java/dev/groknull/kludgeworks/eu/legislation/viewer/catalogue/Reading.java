@@ -62,8 +62,8 @@ public sealed interface Reading {
    * @param named the acts that the text of the version names and the text of the version before
    *     does not, for a version for which the Publications Office lists no acts
    * @param text the tags of the text of the version, or null if it is not built
-   * @param listed the acts that Cellar lists for the version and the versions before it, in the
-   *     order of the versions
+   * @param included the acts that the version and the versions before it include, in the order of
+   *     the versions
    * @param touched the occurrences of the text that each divergence of {@code law} touches. Empty
    *     if the text is not built.
    * @param outline the outline of the text of the version, or null if it is not built
@@ -77,7 +77,7 @@ public sealed interface Reading {
       LawOnADay law,
       List<ActIdentifier> named,
       @Nullable TextTags text,
-      List<ActIdentifier> listed,
+      List<ActIdentifier> included,
       Map<Divergence, List<Divergence.Occurrence>> touched,
       @Nullable Outline outline,
       List<ProvisionId> provisions,
@@ -86,7 +86,7 @@ public sealed interface Reading {
 
     public Prepared {
       named = List.copyOf(named);
-      listed = List.copyOf(listed);
+      included = List.copyOf(included);
       touched = Map.copyOf(touched);
       provisions = List.copyOf(provisions);
     }

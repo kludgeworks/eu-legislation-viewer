@@ -29,14 +29,14 @@ public record TagsView(List<Tag> tags) {
   }
 
   /**
-   * Returns the tags of a text of the act of {@code overTime}, in its language. {@code listed} are
-   * the acts up to the version of the text, as the domain gives them. {@code plain} gives how the
-   * page cites an act by its number alone.
+   * Returns the tags of a text of the act of {@code overTime}, in its language. {@code included}
+   * are the acts up to the version of the text, as the domain gives them. {@code plain} gives how
+   * the page cites an act by its number alone.
    */
   public static TagsView of(
-      ActOverTime overTime, List<ActIdentifier> listed, Function<ActIdentifier, String> plain) {
+      ActOverTime overTime, List<ActIdentifier> included, Function<ActIdentifier, String> plain) {
     return new TagsView(
-        listed.stream()
+        included.stream()
             .map(each ->
                 new Tag(each.celex(), applies(overTime, new Cited(each, plain.apply(each)))))
             .toList());

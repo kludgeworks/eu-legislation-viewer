@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -16,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +54,28 @@ class TagsViewTest {
         .hasSameSizeAs(AVSEC.timeline().versions().get(1).integrates());
   }
 
+  @Test
+  void hasAnEntryForAnActThatTheTextTagsBeforeCellarListsIt() {
+    // The text of 767/2008 of 29 December 2017 tags 2017/2226. Cellar lists it from 11 June 2019.
+    var vis = RecordedActs.act(new ActIdentifier("32008R0767"));
+    var reading = vis.timeline().startingOn(LocalDate.of(2017, 12, 29)).orElseThrow();
+    var included =
+        VERSIONS.includedUpTo(vis, Language.ENG, reading, SampleTexts.of(vis, null)).stream()
+            .toList();
+
+    var applies =
+        TagsView.of(HISTORY.of(vis, Language.ENG), included, Citing.plain()).tags().stream()
+            .filter(tag -> tag.act().equals("32017R2226"))
+            .map(Tag::applies)
+            .filter(Objects::nonNull)
+            .map(Words.in(Locale.UK)::text);
+    assertThat(applies)
+        .containsExactly(
+            "applies from more than one day, first from 29 December 2017 · Article 73 of"
+                + " 2017/2226");
+  }
+
   private static List<ActIdentifier> listed(Version reading) {
-    return List.copyOf(VERSIONS.listedUpTo(AVSEC, Language.ENG, reading));
+    return List.copyOf(VERSIONS.includedUpTo(AVSEC, Language.ENG, reading, Map.of()));
   }
 }
