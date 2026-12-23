@@ -100,3 +100,26 @@ rules:
       include:
         - "/viewer/src/**/*.java"
     pattern-regex: '\ballowedDependencies\s*='
+
+  # Semgrep does not know the BUILD extensions: the run needs --scan-unknown-extensions. The step
+  # semgrep_bazel of .config/hk.pkl gives it. To test the rule:
+  # semgrep --test --config tools/semgrep/rules.yaml tools/semgrep/rules.py
+  - id: bazel-genrule-glob-not-file-name
+    languages:
+      - python
+    severity: ERROR
+    message: "Use a glob of the folder, not a file name, in srcs"
+    metadata:
+      category: maintainability
+    paths:
+      include:
+        - "BUILD"
+        - "BUILD.bazel"
+    patterns:
+      - pattern: genrule(..., srcs=$SRCS, ...)
+      - metavariable-pattern:
+          metavariable: $SRCS
+          pattern-either:
+            - pattern: '[..., "=~/^[^*]*\.java$/", ...]'
+            - pattern: '[..., $DIR + "=~/^[^*]*\.java$/", ...]'
+      - focus-metavariable: $SRCS

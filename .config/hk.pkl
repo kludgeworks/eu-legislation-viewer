@@ -210,6 +210,14 @@ local linters = new Mapping<String, Step> {
     batch = true
     check = "semgrep scan --metrics=off --error {{files}}"
   }
+  // the rules for BUILD files: semgrep reads them only with --scan-unknown-extensions, and only our
+  // rules, because that flag also makes every registry rule of each language read them
+  ["semgrep_bazel"] = new Step {
+    glob = List("**/BUILD", "**/BUILD.bazel")
+    batch = true
+    check =
+      "semgrep scan --metrics=off --error --scan-unknown-extensions --config tools/semgrep/rules.yaml {{files}}"
+  }
 }
 
 local preCommitLinters = (linters) { ["gitleaks"] = (Builtins.gitleaks) { scan = "staged" } }

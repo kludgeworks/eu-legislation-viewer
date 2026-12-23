@@ -213,17 +213,12 @@ alias(
 # texts again (model.Tags applies who-deleted-an-occurrence of WhoMadeAChange).
 genrule(
     name = "differ_version",
-    srcs = glob([JAVA + "comparison/model/*.java"]) + [
-        JAVA + "comparison/application/ComparisonRuleBook.java",
-        JAVA + "comparison/Difference.java",
-        JAVA + "comparison/WhoDeletedAnOccurrence.java",
-        JAVA + "comparison/WhoMadeAChange.java",
-        JAVA + "content/Modification.java",
-        JAVA + "content/Tag.java",
-        JAVA + "content/Tagging.java",
-        JAVA + "content/TagsOfAnOccurrenceRule.java",
-        JAVA + "content/TheTagsOfAText.java",
-    ],
+    srcs = glob([
+        JAVA + "comparison/*.java",
+        JAVA + "comparison/application/*.java",
+        JAVA + "comparison/model/*.java",
+        JAVA + "content/*.java",
+    ]),
     outs = [JAVA + "comparison/model/DifferVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
@@ -233,16 +228,10 @@ genrule(
 # again.
 genrule(
     name = "outlines_version",
-    srcs = [
-        JAVA + "content/Modification.java",
-        JAVA + "content/Outline.java",
-        JAVA + "content/Tag.java",
-        JAVA + "content/Tagging.java",
-        JAVA + "content/TagsOfAnOccurrenceRule.java",
-        JAVA + "content/TheTagsOfAText.java",
-        JAVA + "content/model/Outlines.java",
-        JAVA + "content/model/RunningText.java",
-    ],
+    srcs = glob([
+        JAVA + "content/*.java",
+        JAVA + "content/model/*.java",
+    ]),
     outs = [JAVA + "content/model/OutlinesVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
@@ -252,10 +241,10 @@ genrule(
 # images again.
 genrule(
     name = "recipe_version",
-    srcs = [
-        JAVA + "image/infra/TiffWebpRenderer.java",
-        JAVA + "image/model/ImageLimits.java",
-    ],
+    srcs = glob([
+        JAVA + "image/infra/*.java",
+        JAVA + "image/model/*.java",
+    ]),
     outs = [JAVA + "image/model/RecipeVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.image.model RecipeVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
@@ -315,7 +304,10 @@ js_library(
 # The tests of the stylesheets read these files to find the classes that a page writes.
 js_library(
     name = "views-sources",
-    srcs = glob(["src/main/kotlin/**/*.kt"]) + [JAVA + "legaltext/Rows.java"],
+    srcs = glob([
+        "src/main/kotlin/**/*.kt",
+        JAVA + "legaltext/*.java",
+    ]),
 )
 
 # The tests have a target for each file. A *Test is small, and a *IT starts a Spring context or a
@@ -413,7 +405,6 @@ java_library(
             "src/test/java/**/*KnownBugs.java",
             "src/test/java/**/*Rules.java",
             "src/test/java/**/*Test.java",
-            TEST + "comparison/model/ComparisonTiming.java",
             TEST + "content/model/VersionsRoundTrip.java",
         ],
     ),
@@ -556,17 +547,6 @@ java_junit5_test(
     deps = TEST_DEPS + [":test-support"],
 )
 
-# Times the comparison of two texts of one large act. Run it with mise run perf:comparison-timing.
-java_junit5_test(
-    name = "comparison-timing",
-    size = "large",
-    srcs = [TEST + "comparison/model/ComparisonTiming.java"],
-    tags = ["manual"],
-    test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.ComparisonTiming",
-    runtime_deps = TEST_RUNTIME_DEPS,
-    deps = TEST_DEPS + [":test-support"],
-)
-
 # The features of the business rules, on the classpath at /rules/. See src/test/rules/README.md.
 java_library(
     name = "rules",
@@ -585,7 +565,7 @@ filegroup(
 java_junit5_test(
     name = "RulesCheckTest",
     size = "small",
-    srcs = ["src/test/rules/RulesCheckTest.java"],
+    srcs = glob(["src/test/rules/*.java"]),
     data = [":features"],
     test_class = "rules.RulesCheckTest",
     runtime_deps = [

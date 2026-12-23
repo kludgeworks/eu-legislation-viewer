@@ -141,16 +141,14 @@ class CodingRulesTest {
   }
 
   /**
-   * The BUILD file runs the *KnownBugs classes in their own suites, and VersionsRoundTrip and
-   * ComparisonTiming by hand.
+   * The BUILD file runs the *KnownBugs classes in their own suites, and VersionsRoundTrip by hand.
    */
   private static final DescribedPredicate<JavaClass> RUN_BY_THEIR_OWN_TARGET =
       DescribedPredicate.describe(
           "are run by a target of their own",
           type ->
               type.getSimpleName().endsWith("KnownBugs")
-                  || type.getSimpleName().equals("VersionsRoundTrip")
-                  || type.getSimpleName().equals("ComparisonTiming"));
+                  || type.getSimpleName().equals("VersionsRoundTrip"));
 
   /** A class with a method that JUnit runs: @Test, @ParameterizedTest and the others. */
   private static final DescribedPredicate<JavaClass> HAVE_TEST_METHODS =
