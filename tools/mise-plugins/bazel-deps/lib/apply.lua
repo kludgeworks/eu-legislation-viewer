@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- Writes the changes that mise selected into its temporary copies of the files: the new pins into
--- MODULE.bazel, then bin/repin.bash pins Maven and the lock file again from a disposable copy of
--- the project. mise copies the result back. The hook never writes the real project.
+-- Writes the selected pins into mise's copy of MODULE.bazel, then bin/repin.bash pins the locks
+-- again from a disposable copy of the project. The hook never writes the real project.
 local pins = require("pins")
 
 local M = {}
@@ -34,7 +33,7 @@ local DEFAULTS = {
   end,
 }
 
--- effects: read, write, run, root, cwd and plugin (the plugin directory). Tests give fakes.
+-- Tests give fakes of the effects.
 function M.apply(ctx, effects)
   local e = setmetatable(effects or {}, { __index = DEFAULTS })
   local ok, message = pcall(function()

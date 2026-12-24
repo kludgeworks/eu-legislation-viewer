@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- Reads and rewrites the version pins of MODULE.bazel: text in, text or tables out. A pin is a
--- bazel_dep line or a full Maven coordinate at the start of a line (BAZEL_PINS of
--- the Python planner that this plugin replaced).
+-- Reads and rewrites the version pins of MODULE.bazel. A pin is a bazel_dep line or a full Maven
+-- coordinate at the start of a line.
 local M = {}
 
 -- Each pattern captures the name, the start of the version, the version and the position after it.

@@ -1,6 +1,5 @@
 -- SPDX-License-Identifier: MIT
--- Decides which version the plan may offer for a pin, as the Python planner that this plugin
--- replaced did. The release age is not a rule here: the plan hook removes young versions first.
+-- Decides which version the plan may offer for a pin. The plan removes young versions first.
 local versions = require("versions")
 
 local M = {}
@@ -16,10 +15,8 @@ local function compare(a, b)
   return versions.newer(a, b) and ">" or (versions.newer(b, a) and "<" or "=")
 end
 
--- For each operator, the results of compare that it accepts.
 local ACCEPTS = { ["=="] = "=", [">="] = ">=", [">"] = ">", ["<="] = "<=", ["<"] = "<" }
 
--- Fails with the message for the entry of label when ok is false.
 local function need(ok, label, message)
   return ok or error(label .. ": " .. message, 0)
 end

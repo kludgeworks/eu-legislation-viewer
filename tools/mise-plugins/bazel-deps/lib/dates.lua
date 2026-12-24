@@ -1,6 +1,5 @@
 -- SPDX-License-Identifier: MIT
--- Finds when a version was published, so that the plan can honour the release age of mise. It
--- requires no mise module: the hook gives the http module, and the tests give fakes.
+-- Finds when a version was published, for the release age of mise.
 local M = {}
 local MONTHS = { Jan = 1, Feb = 2, Mar = 3, Apr = 4, May = 5, Jun = 6, Jul = 7, Aug = 8, Sep = 9, Oct = 10, Nov = 11, Dec = 12 }
 
@@ -36,7 +35,6 @@ function M.maven(name, version, repositories, head)
   end
 end
 
--- The date of the source.json of a module version in the Bazel Central Registry.
 function M.module(name, version, head)
   local headers = head(("https://bcr.bazel.build/modules/%s/%s/source.json"):format(name, version))
   return headers and M.rfc3339(headers["last-modified"])

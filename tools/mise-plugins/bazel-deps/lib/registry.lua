@@ -1,6 +1,5 @@
 -- SPDX-License-Identifier: MIT
--- Finds the versions that exist, as the Python planner that this plugin replaced did. It requires
--- no mise module: the hook gives the http module and the decoded JSON, and the tests give fakes.
+-- Finds the versions that exist.
 local M = {}
 
 local LOCK = "tools/build/maven_install.json"
@@ -47,8 +46,7 @@ function M.maven_versions(name, repositories, fetch)
   return {}
 end
 
--- The versions of a module of the Bazel Central Registry, less the yanked versions, from the
--- decoded https://bcr.bazel.build/modules/NAME/metadata.json.
+-- The versions of a module of the Bazel Central Registry, less the yanked versions.
 function M.module_versions(metadata)
   local yanked = metadata.yanked_versions or {}
   local found = {}
@@ -60,8 +58,6 @@ function M.module_versions(metadata)
   return found
 end
 
--- The first capture of pattern in the body of url. No body or no match is an error that names
--- the source.
 local function first(fetch, url, pattern, source)
   local text = fetch(url)
   if text == nil then

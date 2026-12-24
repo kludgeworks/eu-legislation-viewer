@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- Finds the changes of the upgrade: for each pin of MODULE.bazel, the version that the rules offer
--- from the versions that are old enough. mise discards stdout, so the notes go to effects.warn.
+-- For each pin of MODULE.bazel, the version that the rules offer from the versions that are old
+-- enough. mise discards stdout, so the notes go to effects.warn.
 local dates = require("dates")
 local pins = require("pins")
 local registry = require("registry")
@@ -25,7 +25,6 @@ local DEFAULTS = {
   end,
 }
 
--- The versions that exist of a pin.
 local function existing(pin, repositories, e)
   if pin.kind == "maven" then return registry.maven_versions(pin.name, repositories, e.fetch) end
   local body = e.fetch(("https://bcr.bazel.build/modules/%s/metadata.json"):format(pin.name))
@@ -54,7 +53,7 @@ local function old_enough(pin, list, cutoff, repositories, e)
   return kept, dated
 end
 
--- effects: read, fetch, head, decode, warn and skips. Tests give fakes.
+-- Tests give fakes of the effects.
 function M.plan(ctx, effects)
   local e = setmetatable(effects or {}, { __index = DEFAULTS })
   local cutoff = dates.cutoff(ctx)
@@ -75,7 +74,6 @@ function M.plan(ctx, effects)
     return boot and registry.boot_kotlin(boot.to, e.fetch)
       or lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib"%s*:%s*{.-"version"%s*:%s*"([^"]+)"')
   end
-  -- The candidates of pin i and their dates, found one time.
   local known, lists, decided = {}, {}, {}
   local function candidates(i)
     local pin = read[i]

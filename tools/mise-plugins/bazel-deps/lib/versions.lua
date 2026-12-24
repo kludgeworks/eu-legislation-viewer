@@ -1,9 +1,8 @@
 -- SPDX-License-Identifier: MIT
--- Reads version strings, as the Python planner that this plugin replaced did. Versions stay
--- strings: only the comparison uses numbers.
+-- Reads version strings. Versions stay strings: only the comparison uses numbers.
 local M = {}
 
--- A release has one to three numeric parts and nothing more (RELEASE).
+-- A release has one to three numeric parts and nothing more.
 function M.is_release(v)
   return v:match("^%d+$") ~= nil or v:match("^%d+%.%d+$") ~= nil or v:match("^%d+%.%d+%.%d+$") ~= nil
 end
@@ -20,7 +19,7 @@ function M.numbers(v)
   return parts
 end
 
--- "date" for 20240101.1, "year" for 2024.1, else "release" (version_scheme).
+-- "date" for 20240101.1, "year" for 2024.1, else "release".
 function M.scheme(v)
   local first = v:match("^[^.]*")
   local century = first:sub(1, 2)
@@ -34,7 +33,6 @@ function M.scheme(v)
   return "release"
 end
 
--- True when release a is above release b.
 function M.newer(a, b)
   local x, y = M.numbers(a), M.numbers(b)
   for i = 1, math.max(#x, #y) do
@@ -46,7 +44,6 @@ function M.newer(a, b)
   return false
 end
 
--- The highest release of a list, or nil for an empty list.
 function M.max(list)
   local best
   for _, v in ipairs(list) do
