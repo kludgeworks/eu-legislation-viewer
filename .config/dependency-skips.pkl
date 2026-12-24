@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: MIT
+// Versions that the bazel-deps plugin (tools/mise-plugins/bazel-deps) never offers.
+
+class Skip {
+  /// A Maven coordinate (group:artifact) or a Bazel module.
+  artifact: String
+
+  /// Exact versions ("6.1.0") or ranges of comparators >=, >, <= and < (">=6.1.0, <6.1.2").
+  versions: Listing<String>(!isEmpty)
+
+  /// Why the versions are banned, and what fixes it.
+  reason: String(!isEmpty)
+}
+
+skips: Listing<Skip> = new {}

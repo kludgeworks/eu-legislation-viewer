@@ -1,5 +1,4 @@
 -- SPDX-License-Identifier: MIT
-package.loaded.skips = { { artifact = "rules_shell", versions = { "0.9.0" }, reason = "old" } }
 local plan = require("plan")
 local function check(name, actual, expected)
   assert(actual == expected, name .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual))
@@ -37,6 +36,7 @@ local function run(cutoff, module)
     head = function(url) table.insert(asked, url) return DATES[url] and { ["last-modified"] = DATES[url] } end,
     decode = function(body) return body end,
     warn = function(line) notes[#notes + 1] = line end,
+    skips = function() return { { artifact = "rules_shell", versions = { "0.9.0" }, reason = "old" } } end,
   })
   local lines = {}
   for _, r in ipairs(rows) do
@@ -57,7 +57,7 @@ for _, case in ipairs({ { "nil" }, { "userdata", io.stdout }, { "number", 7 } })
   local rows, asked, notes = run(cutoff)
   check("rows, cutoff " .. label, rows, NO_CUTOFF)
   check("no head, cutoff " .. label, asked, "  ")
-  check("stale note, cutoff " .. label, count(notes, "rules_shell: entry can be removed from tools/mise-plugins/bazel-deps/lib/skips.lua"), 1)
+  check("stale note, cutoff " .. label, count(notes, "rules_shell: entry can be removed from .config/dependency-skips.pkl"), 1)
 end
 
 local rows, asked, notes = run("2026-12-21T00:00:00.5Z")

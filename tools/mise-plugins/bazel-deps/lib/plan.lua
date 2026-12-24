@@ -9,7 +9,7 @@ local versions = require("versions")
 
 local M = {}
 local LOCK = "tools/build/maven_install.json"
-local SKIPS = "tools/mise-plugins/bazel-deps/lib/skips.lua"
+local SKIPS = ".config/dependency-skips.pkl"
 
 local DEFAULTS = {
   read = function(path) return assert(io.open(path, "rb")):read("*a") end,
@@ -17,6 +17,11 @@ local DEFAULTS = {
   head = function(url) return dates.header_fetcher(require("http"))(url) end,
   decode = function(text) return require("json").decode(text) end,
   warn = function(line) require("log").warn(line) end,
+  skips = function()
+    local root = "'" .. os.getenv("MISE_DEPS_ROOT"):gsub("'", "'\\''") .. "'"
+    local out = require("cmd").exec(("mise -C %s x -- pkl eval -f json %s"):format(root, SKIPS))
+    return require("json").decode(out).skips
+  end,
 }
 
 -- The versions that exist of a pin.
@@ -48,17 +53,13 @@ local function old_enough(pin, list, cutoff, repositories, e)
   return kept, dated
 end
 
--- effects: read, fetch, head, decode and warn. Tests give fakes.
+-- effects: read, fetch, head, decode, warn and skips. Tests give fakes.
 function M.plan(ctx, effects)
   local e = setmetatable(effects or {}, { __index = DEFAULTS })
   local cutoff = dates.cutoff(ctx)
   local read = pins.read(e.read("MODULE.bazel"))
   local names = pins.names(read)
-  local skips = {}
-  for i, entry in ipairs(require("skips")) do
-    skips[i] = { artifact = entry.artifact, versions = entry.versions, reason = entry.reason }
-  end
-  rules.load_skips(skips)
+  local skips = rules.load_skips(e.skips())
   local lock = e.read(LOCK)
   local repositories = registry.repositories(lock)
   local context = { skips = skips }

@@ -5,7 +5,6 @@ local versions = require("versions")
 
 local M = {}
 
-local KEYS = { artifact = true, versions = true, reason = true }
 local CONTRIB = "tech.picnic.error-prone-support:error-prone-contrib"
 local RUNNER = "tech.picnic.error-prone-support:refaster-runner"
 local SAXON = "net.sf.saxon:Saxon-HE"
@@ -38,25 +37,12 @@ local function parse(label, text)
   return terms
 end
 
--- The entries, each with terms: a list of comparator lists. Fails on an entry that is not valid.
+-- The entries of .config/dependency-skips.pkl, each with terms: a list of comparator lists.
 function M.load_skips(entries)
   for _, entry in ipairs(entries) do
-    local label = "skip for " .. tostring(entry.artifact or "?")
-    for key in pairs(entry) do
-      need(KEYS[key], label, "unknown key " .. tostring(key))
-    end
-    for _, key in ipairs({ "artifact", "reason" }) do
-      need(type(entry[key]) == "string" and entry[key]:match("%S"), label, "needs a non-empty " .. key)
-    end
-    local list = entry.versions
-    local ok = type(list) == "table" and #list > 0
-    for _, v in ipairs(ok and list or {}) do
-      ok = ok and type(v) == "string"
-    end
-    need(ok, label, "needs versions, a list of strings")
     entry.terms = {}
-    for i, v in ipairs(list) do
-      entry.terms[i] = parse(label, v)
+    for i, v in ipairs(entry.versions) do
+      entry.terms[i] = parse("skip for " .. entry.artifact, v)
     end
   end
   return entries

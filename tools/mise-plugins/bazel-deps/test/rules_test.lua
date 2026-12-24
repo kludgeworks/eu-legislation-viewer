@@ -28,11 +28,8 @@ for v, bans in pairs({ ["2.0.0"] = true, ["6.0.9"] = false, ["6.1.0"] = true, ["
 end
 
 local invalid = {
-  ["needs a non-empty reason"] = { { "6.1.0" }, { reason = false } },
-  ["unknown key why"] = { { "6.1.0" }, { why = "y" } },
   ["cannot read version '~6.1'"] = { { "~6.1" } },
   ["cannot read version '6.1.0, <6.2'"] = { { "6.1.0, <6.2" } },
-  ["needs versions"] = { {} },
 }
 for message, case in pairs(invalid) do
   local ok, err = pcall(load, case[1], case[2])
@@ -43,8 +40,6 @@ for _, c in ipairs({ { "6.1.0", "6.1.0", false }, { "6.1.0", "6.2.0", true }, { 
   { ">=6.1.0, <6.1.2", "6.1.2", true }, { ">=6.1.0", "9.0.0", false } }) do
   check("stale " .. c[1] .. " at " .. c[2], rules.stale(load({ c[1] })[1], c[2]), c[3])
 end
-
-check("real skips file", pcall(rules.load_skips, require("skips")), true)
 
 -- The change as "to breaking" (nil for none), and the notes joined by new lines.
 -- contrib (the pin that refaster-runner follows) is at 0.25.0 and can go to 0.26.0, 0.28.0 or 0.32.0.
