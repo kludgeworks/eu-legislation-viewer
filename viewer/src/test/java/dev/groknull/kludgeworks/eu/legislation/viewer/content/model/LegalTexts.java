@@ -14,7 +14,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Axis;
@@ -36,6 +38,9 @@ import net.sf.saxon.s9api.XdmNodeKind;
 @AutoBazelRepository
 public final class LegalTexts {
   public static final Processor SAXON = new Processor(false);
+
+  /** The texts that {@link #stored} has read, by name. An {@link Element} does not change. */
+  private static final Map<String, Element> STORED = new ConcurrentHashMap<>();
 
   private LegalTexts() {}
 
@@ -63,9 +68,13 @@ public final class LegalTexts {
 
   /**
    * The sample text {@code name}, as the content module stores it and reads it back: written as
-   * JSON and decoded. For example, {@code 02015R1998-20260322}.
+   * JSON and decoded. For example, {@code 02015R1998-20260322}. It is read one time in a run.
    */
   public static Element stored(String name) {
+    return STORED.computeIfAbsent(name, LegalTexts::read);
+  }
+
+  private static Element read(String name) {
     var file = "/" + name + ".xml";
     var path =
         samples()

@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -47,6 +48,9 @@ import org.jspecify.annotations.Nullable;
 public class Comparing {
   private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
   private static final TheTagsOfAText TAGGING = RuleBooks.content(TheTagsOfAText.class);
+
+  /** The results of {@link #keptDifferences}. A {@link Differ.Compared} does not change. */
+  private static final Map<Pair, Differ.Compared> COMPARED = new ConcurrentHashMap<>();
 
   private final Citations citations;
   private final TheVersions versions;
@@ -132,6 +136,19 @@ public class Comparing {
   public static Differ.Compared differences(Differ differ, Element from, Element to) {
     return differ.differences(from, TAGGING.of(from), to, TAGGING.of(to));
   }
+
+  /**
+   * Returns the {@link #differences} of {@code to} from {@code from}. Two texts are compared one
+   * time in a run, because many scenarios are about the same sample texts. A text with other
+   * content is a different key.
+   */
+  static Differ.Compared keptDifferences(Differ differ, Element from, Element to) {
+    return COMPARED.computeIfAbsent(
+        new Pair(differ, from, to), pair -> differences(pair.differ(), pair.from(), pair.to()));
+  }
+
+  /** All that the result of a comparison depends on: the rules of the differ, and the texts. */
+  private record Pair(Differ differ, Element from, Element to) {}
 
   /** Returns the occurrences {@code eIds} of {@code later}, with the tags of {@code later}. */
   static Map<String, NeighboursOfAText.Neighbour> neighbours(
