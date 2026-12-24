@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: MIT
+# Each rule has cases in tests/, in files with the suffix .case that hk does not give to semgrep.
+# //tools/semgrep/tests:rules_test fails for a rule with no `ruleid` case or no `ok` case, and its
+# test mode ignores `paths:`, so the cases do not test where a rule applies.
 rules:
   - id: jooq-no-sql-string-concatenation
     languages:

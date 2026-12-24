@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: MIT
+// //tools/semgrep/tests:rules_test runs the cases of this file.
+
+// ruleid: htmx-4-event-names
+document.addEventListener("htmx:afterSettle", refresh);
+
+// ruleid: htmx-4-event-names
+document.body.addEventListener("htmx:beforeRequest", refresh);
+
+// ok: htmx-4-event-names
+document.addEventListener("htmx:after:settle", refresh);
+
+// ok: htmx-4-event-names
+document.addEventListener("app:afterSettle", refresh);
