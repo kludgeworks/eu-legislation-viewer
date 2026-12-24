@@ -43,8 +43,9 @@ end
 
 -- The change as "to breaking" (nil for none), and the notes joined by new lines.
 -- contrib (the pin that refaster-runner follows) is at 0.25.0 and can go to 0.26.0, 0.28.0 or 0.32.0.
-local function choose(name, current, candidates, skips, kotlin)
+local function choose(name, current, candidates, skips, kotlin, offered)
   local context = {
+    offered = function() return offered end,
     skips = skips or {},
     rules_java = "9.6.1",
     bundled_error_prone = function() return "2.41.0" end,
@@ -72,6 +73,17 @@ check("contrib held", to .. " | " .. notes,
 to = choose("tech.picnic.error-prone-support:refaster-runner", "0.25.0", { "0.26.0", "0.32.0" })
 check("refaster-runner follows contrib", to, "0.26.0 false")
 check("refaster-runner at contrib gets nothing", choose("tech.picnic.error-prone-support:refaster-runner", "0.26.0", { "0.32.0" }), nil)
+-- contrib moves only to a version that refaster-runner may take also; else both stay.
+local runner = "tech.picnic.error-prone-support:refaster-runner"
+local cases = {
+  ["runner too new"] = { {}, { "0.32.0" } },
+  ["runner skipped"] = { load({ "0.26.0" }, { artifact = runner, reason = "broken" }), nil },
+}
+for label, c in pairs(cases) do
+  check(label .. ": contrib held", choose(contrib, "0.25.0", { "0.26.0" }, c[1], nil, c[2]), nil)
+  check(label .. ": runner held", choose(runner, "0.25.0", { "0.26.0" }, c[1], nil, c[2]), nil)
+end
+check("runner offered: contrib moves", choose(contrib, "0.25.0", { "0.26.0" }, nil, nil, { "0.26.0" }), "0.26.0 false")
 for _, name in ipairs({ "rules_kotlin", "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable" }) do
   to, notes = choose(name, "2.4.21", { "2.4.21", "2.5.0" }, nil, "2.4.21")
   check(name .. " held at Boot Kotlin", tostring(to) .. " | " .. notes, "nil | " .. name .. "@2.5.0: Spring Boot manages Kotlin 2.4.21")

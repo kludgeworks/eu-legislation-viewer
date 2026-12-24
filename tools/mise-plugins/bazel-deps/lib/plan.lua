@@ -75,13 +75,27 @@ function M.plan(ctx, effects)
     return boot and registry.boot_kotlin(boot.to, e.fetch)
       or lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib"%s*:%s*{.-"version"%s*:%s*"([^"]+)"')
   end
+  -- The candidates of pin i and their dates, found one time.
+  local known, lists, decided = {}, {}, {}
+  local function candidates(i)
+    local pin = read[i]
+    if lists[i] == nil then
+      known[pin.name] = known[pin.name] or existing(pin, repositories, e)
+      lists[i] = { old_enough(pin, known[pin.name], cutoff, repositories, e) }
+    end
+    return lists[i][1], lists[i][2]
+  end
+  -- The candidates of the first pin with name, or nil when MODULE.bazel does not pin it.
+  function context.offered(name)
+    for i, pin in ipairs(read) do
+      if pin.name == name then return (candidates(i)) end
+    end
+  end
   -- The change of pin i (false for none), decided one time: another pin can ask for it first.
-  local known, decided = {}, {}
   local function decide(i)
     local pin = read[i]
     if decided[i] == nil then
-      known[pin.name] = known[pin.name] or existing(pin, repositories, e)
-      local list, dated = old_enough(pin, known[pin.name], cutoff, repositories, e)
+      local list, dated = candidates(i)
       local change, notes = rules.choose(pin, list, context)
       for _, line in ipairs(notes) do e.warn(line) end
       decided[i] = change and { path = "MODULE.bazel", name = names[i], from = pin.version, to = change.to,

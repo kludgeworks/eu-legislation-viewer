@@ -86,6 +86,21 @@ local function hold(name, v, context)
   return built_on and versions.newer(built_on, bundled) and ("built on Error Prone " .. built_on .. ", rules_java has " .. bundled)
 end
 
+-- The reason to hold a contrib version that refaster-runner may not take: the two move together.
+local function runner_refuses(name, v, context)
+  local entry = name == CONTRIB and M.skip_for(context.skips, RUNNER, v)
+  local offered = name == CONTRIB and context.offered(RUNNER)
+  if entry then
+    return "refaster-runner " .. v .. ": " .. entry.reason
+  end
+  for _, o in ipairs(offered or {}) do
+    if o == v then
+      return nil
+    end
+  end
+  return offered and ("refaster-runner " .. v .. " is not offered") or nil
+end
+
 -- The one change to offer for a pin ({ to, breaking }, or nil), and the notes for stderr.
 function M.choose(pin, candidates, context)
   local name, current, notes = pin.name, pin.version, {}
@@ -107,7 +122,7 @@ function M.choose(pin, candidates, context)
   for _, v in ipairs(candidates) do
     if versions.is_release(v) and versions.newer(v, current) then
       local entry = M.skip_for(context.skips, name, v)
-      local reason = not entry and versions.scheme(v) == versions.scheme(current) and hold(name, v, context)
+      local reason = not entry and versions.scheme(v) == versions.scheme(current) and (hold(name, v, context) or runner_refuses(name, v, context))
       if versions.scheme(v) ~= versions.scheme(current) then
         note(v, "different version scheme from " .. current)
       elseif entry then
