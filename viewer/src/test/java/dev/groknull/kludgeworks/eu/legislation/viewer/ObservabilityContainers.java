@@ -15,6 +15,7 @@ import org.testcontainers.utility.DockerImageName;
  */
 @TestConfiguration(proxyBeanMethods = false)
 class ObservabilityContainers {
+  // Docker uses the digest and ignores the tag: always change both together.
   // For the digest of a tag, run: docker buildx imagetools inspect grafana/otel-lgtm:0.36.0
   private static final DockerImageName LGTM =
       DockerImageName.parse(

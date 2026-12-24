@@ -73,7 +73,8 @@ jobs:
   old-disk-caches:
     name: Delete the older disk caches
     needs: [fast-checks, integration]
-    if: github.event_name == 'push'
+    # Also when one of the two fails: the other one's older caches go
+    if: github.event_name == 'push' && !cancelled()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:

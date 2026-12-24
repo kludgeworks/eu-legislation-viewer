@@ -23,6 +23,7 @@ import org.testcontainers.utility.DockerImageName;
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
   // The digest makes a new image an input of the tests: Bazel does not reuse their old results.
+  // Docker uses the digest and ignores the tag: always change both together.
   // For the digest of a tag, run: docker buildx imagetools inspect postgres:18.6
   /** Postgres: the image production runs. */
   public static final DockerImageName POSTGRES =
