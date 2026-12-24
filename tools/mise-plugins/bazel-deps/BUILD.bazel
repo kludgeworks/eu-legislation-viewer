@@ -22,3 +22,17 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
         allow_empty = True,
     ),
 ) for f in glob(["test/*_test.lua"])]
+
+# The plugin as mise runs it, for //tools/test/tasks:bazel_deps.
+filegroup(
+    name = "plugin",
+    srcs = glob([
+        "hooks/**",
+        "lib/**",
+        "bin/**",
+    ]) + [
+        "metadata.lua",
+        "test/hooks.lua",
+    ],
+    visibility = ["//tools/test/tasks:__pkg__"],
+)
