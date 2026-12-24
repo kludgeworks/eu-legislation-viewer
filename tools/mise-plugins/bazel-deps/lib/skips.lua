@@ -1,0 +1,14 @@
+-- SPDX-License-Identifier: MIT
+-- Dependency versions that the plan must never offer. Each entry needs a reason. The plan fails on
+-- an entry without one, or with an unknown key (rules.load_skips).
+--
+-- artifact: the name of the pin: a Maven coordinate (group:artifact) or a Bazel module.
+-- versions: a list. Each item is an exact version ("6.1.0") or a range of comparators joined by
+--           commas (">=6.1.0, <6.1.1"). The comparators are >=, >, <= and <.
+-- reason:   why the version is banned, and what fixes it.
+--
+-- Example: { artifact = "io.x:lib", versions = { ">=6.1.0, <6.1.2" }, reason = "breaks the build" }
+--
+-- When the pin is above every banned version, the plan writes "entry can be removed": remove the
+-- entry then.
+return {}

@@ -1,0 +1,78 @@
+-- SPDX-License-Identifier: MIT
+local rules = require("rules")
+
+local function check(name, actual, expected)
+  if actual ~= expected then
+    io.stderr:write(name .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual) .. "\n")
+    os.exit(1)
+  end
+end
+
+-- One entry for "lib"; a key of extra replaces a key of the entry, and false removes it.
+local function load(list, extra)
+  local e = { artifact = "lib", versions = list, reason = "why" }
+  for k, v in pairs(extra or {}) do
+    e[k] = v or nil
+  end
+  return rules.load_skips({ e })
+end
+
+local exact = load({ "6.1.0" })
+check("exact skips 6.1.0", rules.skip_for(exact, "lib", "6.1.0") ~= nil, true)
+check("exact keeps 6.0.3", rules.skip_for(exact, "lib", "6.0.3"), nil)
+check("exact keeps other", rules.skip_for(exact, "other", "6.1.0"), nil)
+
+local range = load({ "2.0.0", ">=6.1.0, <6.1.2" })
+for v, bans in pairs({ ["2.0.0"] = true, ["6.0.9"] = false, ["6.1.0"] = true, ["6.1.1"] = true, ["6.1.2"] = false }) do
+  check("range bans " .. v, rules.skip_for(range, "lib", v) ~= nil, bans)
+end
+
+local invalid = {
+  ["needs a non-empty reason"] = { { "6.1.0" }, { reason = false } },
+  ["unknown key why"] = { { "6.1.0" }, { why = "y" } },
+  ["cannot read version '~6.1'"] = { { "~6.1" } },
+  ["cannot read version '6.1.0, <6.2'"] = { { "6.1.0, <6.2" } },
+  ["needs versions"] = { {} },
+}
+for message, case in pairs(invalid) do
+  local ok, err = pcall(load, case[1], case[2])
+  check("fails: " .. message, not ok and err:find(message, 1, true) ~= nil, true)
+end
+
+for _, c in ipairs({ { "6.1.0", "6.1.0", false }, { "6.1.0", "6.2.0", true }, { ">=6.1.0, <6.1.2", "6.1.1", false },
+  { ">=6.1.0, <6.1.2", "6.1.2", true }, { ">=6.1.0", "9.0.0", false } }) do
+  check("stale " .. c[1] .. " at " .. c[2], rules.stale(load({ c[1] })[1], c[2]), c[3])
+end
+
+check("real skips file", #rules.load_skips(require("skips")) >= 0, true)
+
+-- The change as "to breaking" (nil for none), and the notes joined by new lines.
+local function choose(name, current, candidates, skips)
+  local change, notes = rules.choose({ name = name, version = current }, candidates, {
+    skips = skips or {},
+    rules_java = "9.6.1",
+    bundled_error_prone = function() return "2.41.0" end,
+    contrib_error_prone = function(v) return v == "0.26.0" and "2.41.0" or "2.42.0" end,
+  })
+  return change and (change.to .. " " .. tostring(change.breaking)), table.concat(notes, "\n")
+end
+
+-- 6.1.1 is banned also: the note names the newest banned release.
+local skips = load({ "6.1.0", "6.1.1" }, { artifact = "io.x:lib", reason = "broken" })
+local to, notes = choose("io.x:lib", "6.0.1", { "6.1.1", "6.0.3", "6.1.0" }, skips)
+check("skip offers 6.0.3", to .. " | " .. notes, "6.0.3 false | io.x:lib@6.1.1: broken")
+to, notes = choose("com.github.luben:zstd-jni", "1.5.7-4", { "1.5.7-5", "1.5.8" })
+check("zstd-jni gets nothing", tostring(to) .. " | " .. notes,
+  "nil | com.github.luben:zstd-jni@1.5.7-4: unsupported version format")
+to, notes = choose("io.x:lib", "1.2.0", { "20240101.1", "1.3.0" })
+check("date scheme left out", to .. " | " .. notes, "1.3.0 false | io.x:lib@20240101.1: different version scheme from 1.2.0")
+local contrib = "tech.picnic.error-prone-support:error-prone-contrib"
+to, notes = choose(contrib, "0.25.0", { "0.26.0", "0.28.0", "0.27.0" })
+check("contrib held", to .. " | " .. notes,
+  "0.26.0 false | " .. contrib .. "@0.28.0: built on Error Prone 2.42.0, rules_java has 2.41.0")
+check("saxon minor", choose("net.sf.saxon:Saxon-HE", "12.10", { "12.11", "13.1" }), "12.11 false")
+check("saxon no major", choose("net.sf.saxon:Saxon-HE", "12.10", { "13.1" }), nil)
+check("minor before major", choose("io.x:lib", "2.1.0", { "2.2.0", "3.0.0" }), "2.2.0 false")
+check("major only is breaking", choose("io.x:lib", "2.1.0", { "3.0.0", "2.0.9" }), "3.0.0 true")
+
+print("rules_test: ok")
