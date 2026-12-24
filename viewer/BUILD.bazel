@@ -223,15 +223,12 @@ genrule(
         ],
         exclude = [
             # Differ.differences does not reach these files, so they are not in the digest.
-            JAVA + "content/model/" + name + ".java"
-            for name in [
-                "Decoder",
-                "Encoder",
-                "LegalText",
-                "Outlines",
-                "PublicTexts",
-                "RunningText",
-            ]
+            JAVA + "content/model/Decoder.java",
+            JAVA + "content/model/Encoder.java",
+            JAVA + "content/model/LegalText.java",
+            JAVA + "content/model/Outlines.java",
+            JAVA + "content/model/PublicTexts.java",
+            JAVA + "content/model/RunningText.java",
         ],
     ),
     outs = [JAVA + "comparison/model/DifferVersion.java"],
