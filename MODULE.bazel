@@ -362,4 +362,69 @@ filegroup(
     }.items()
 ]
 
+# The engine of Semgrep 1.188.0 (LGPL-2.1) from the wheels that the uv.lock of mise pins, for the tests of
+# our Semgrep rules (//tools/semgrep). An Intel Mac has no wheel.
+[
+    http_archive(
+        name = "semgrep_" + platform,
+        build_file_content = """package(default_visibility = ["//visibility:public"])
+exports_files(["semgrep/bin/semgrep-core"])
+filegroup(name = "core_files", srcs = glob(["semgrep/bin/**"], exclude = ["**/*.py", "**/__pycache__/**"]))""",
+        sha256 = sha256,
+        strip_prefix = "semgrep-1.188.0.data/purelib",
+        type = "zip",
+        urls = ["https://files.pythonhosted.org/packages/%s/semgrep-1.188.0-cp310.cp311.cp312.cp313.cp314.py310.py311.py312.py313.py314-none-%s.whl" % (path, wheel)],
+    )
+    for platform, (path, wheel, sha256) in {
+        "darwin_arm64": ("d7/91/039c7d18ece1a7a3e3205a9842c8cc5bcbe7ae41de5c76c76826fb543b1c", "macosx_11_0_arm64", "b4cbd8064c1143446edd69e359e9561758d0d656f8293c508838fd93089b7bca"),
+        "linux_amd64": ("b0/7f/50ecb0e927066d36c454cc801d93f0917676fa51a7d067660576d5c5f122", "musllinux_1_2_x86_64", "50f8a51e9bdf620772218b94c27eeb1effbbb5130ed6945aa585cab40ad88194"),
+        "linux_arm64": ("b2/f5/3d30aacfe0246cbc67b1d4ccdacf37352eea24d8e14607bf605420b8d1ef", "musllinux_1_2_aarch64", "0e3090a2e50762f8fb2f36f298a1c2ae8dac84f5be5b2af941ad327d682fb12e"),
+    }.items()
+]
+
+# This file is the loader and the libc of musl 1.2.5 (Alpine v3.21, MIT), and a test starts the
+# Linux engine with it. Thus the engine needs only the kernel of the machine.
+[
+    http_archive(
+        name = "semgrep_musl_linux_" + platform,
+        build_file_content = """filegroup(name = "loader", srcs = ["lib/ld-musl-%s.so.1"], visibility = ["//visibility:public"])""" % arch,
+        sha256 = sha256,
+        type = "tar.gz",
+        urls = ["https://dl-cdn.alpinelinux.org/alpine/v3.21/main/%s/musl-1.2.5-r12.apk" % arch],
+    )
+    for platform, (arch, sha256) in {
+        "amd64": ("x86_64", "abfcfe822d37bb6fa621d7d682e26eba95152c642dc5619b768b4e4a9789133e"),
+        "arm64": ("aarch64", "f37e73d41880bbc653b771c7d8962c8739bff773503f5155c14fab1bd7c4d52f"),
+    }.items()
+]
+
+# The engine needs a CA bundle to start with an empty PATH (the wheel of uv.lock, MPL-2.0).
+# No test uses the network.
+http_archive(
+    name = "semgrep_ca_bundle",
+    build_file_content = """exports_files(["certifi/cacert.pem"])""",
+    sha256 = "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+    type = "zip",
+    urls = ["https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl"],
+)
+
+# The grammars of Vale 3.30.0 (MIT), with which the tests of our Vale styles read the comments of
+# code (//tools/vale:grammars)
+[
+    http_archive(
+        name = "vale_grammar_" + grammar,
+        build_file_content = """filegroup(name = "wasm", srcs = ["%s.wasm"], visibility = ["//visibility:public"])""" % grammar,
+        sha256 = sha256,
+        strip_prefix = "grammar-%s/styles/config/grammars" % grammar,
+        type = "zip",
+        urls = ["https://github.com/vale-cli/vale/releases/download/v3.30.0/grammar-%s.zip" % grammar],
+    )
+    for grammar, sha256 in {
+        "css": "91ae1958819c37fc8b416928785c280bcaefb6b5f3e83f1543b19b8a20613f0f",
+        "java": "7d849967343b688b24ba75b5dbac967b3372c2fd797a9ad6da14d0c5badbc383",
+        "javascript": "6e06f0f6a654f8ed79c3e600ec092c8996cfa2050b5efdc63617a4a3363e0e0b",
+        "kotlin": "755d879bd2ceb14433f73a8edf7a2874896e82aa73940010c09e3fae54e9bde0",
+    }.items()
+]
+
 register_toolchains("//tools/bzl/toolchains:all")

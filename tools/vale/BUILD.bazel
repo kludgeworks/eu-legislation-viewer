@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: MIT
+
+package(default_visibility = ["//visibility:public"])
+
+STYLES = [
+    "Comments",
+    "DesignDoc",
+    "Kludgeworks",
+    "Rules",
+]
+
+exports_files(glob(["styles/%s/*.yml" % style for style in STYLES] + ["styles/config/views/*.yml"]))
+
+# The grammars with which Vale reads the comments of code
+filegroup(
+    name = "grammars",
+    srcs = ["@vale_grammar_%s//:wasm" % grammar for grammar in [
+        "java",
+        "javascript",
+        "css",
+        "kotlin",
+    ]],
+)
+
+# The styles without the grammars, which git ignores and vale sync installs
+filegroup(
+    name = "styles",
+    srcs = glob(
+        ["styles/**"],
+        exclude = ["styles/config/grammars/**"],
+    ),
+)
+
+# The rule files of each of our styles, also the files in a subfolder
+[
+    filegroup(
+        name = "rules_" + style,
+        srcs = glob(["styles/%s/**/*.yml" % style]),
+    )
+    for style in STYLES
+]
+
+# The views of our styles
+filegroup(
+    name = "views",
+    srcs = glob(["styles/config/views/**/*.yml"]),
+)
