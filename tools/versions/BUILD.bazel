@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+load("//tools/bzl/rules:tool_version.bzl", "tool_version_test")
+
+# hk runs Semgrep from mise, and the tests of our rules run the engine of Bazel. This test keeps their versions equal.
+tool_version_test(
+    name = "semgrep_version_test",
+    engine_files = "//tools/semgrep:core_files",
+    mise_key = "pipx:semgrep",
+    tool = "//tools/semgrep:core",
+    version_args = ["-version"],
+)
+
+# hk runs Vale from mise, and the tests of our styles run the Vale of Bazel. This test keeps their versions equal.
+tool_version_test(
+    name = "vale_version_test",
+    mise_key = "vale",
+    tool = "@multitool//tools/vale",
+    version_args = ["--version"],
+)
