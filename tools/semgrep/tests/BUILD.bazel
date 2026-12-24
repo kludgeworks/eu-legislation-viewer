@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 load("@rules_python//python:defs.bzl", "py_test")
+load("//tools/bzl/rules:semgrep.bzl", "semgrep_harness_test")
 
 # The readers of the semgrep output and the inventory of the cases. They start no process.
 py_test(
@@ -12,3 +13,6 @@ py_test(
     main = "//tools/bzl/rules:semgrep_cases_test.py",
     tags = ["block-network"],
 )
+
+# Proves the test of the rule cases with the real engine, on rules and cases that the test holds.
+semgrep_harness_test(name = "harness_test")
