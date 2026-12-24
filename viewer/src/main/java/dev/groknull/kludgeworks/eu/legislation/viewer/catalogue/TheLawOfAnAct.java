@@ -17,12 +17,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheTextAndTheLaw
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
@@ -176,6 +178,21 @@ public class TheLawOfAnAct {
   public Optional<ActIdentifier> changeThatDoesNotApplyYet(Prospective prospective, String eId) {
     return notApplyingYet.answer(
         new ChangesThatDoNotApplyYet.Facts(eId, prospective.byOccurrence()));
+  }
+
+  /**
+   * Returns the act of each change at an occurrence of {@code eIds} in the text of {@code version}
+   * that does not apply on {@code day} yet ({@link #changesThatDoNotApplyYet}, then {@link
+   * ChangesThatDoNotApplyYet} for each eId).
+   */
+  public ChangesNotApplyingYet notApplyingYet(
+      LawOverTime law, Version version, LocalDate day, Collection<String> eIds) {
+    var prospective = changesThatDoNotApplyYet(law, version, day);
+    var acts = new HashMap<String, ActIdentifier>();
+    for (var eId : eIds) {
+      changeThatDoesNotApplyYet(prospective, eId).ifPresent(act -> acts.put(eId, act));
+    }
+    return new ChangesNotApplyingYet(day, Set.copyOf(eIds), acts);
   }
 
   /**

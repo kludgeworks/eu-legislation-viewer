@@ -235,6 +235,43 @@ public class TheHistory {
   }
 
   /**
+   * Returns the two versions of a comparison of {@code act} in {@code language}: the versions that
+   * start on {@code from} and on {@code to}, what they include, and, if {@code only} is given, that
+   * act and its first text. Empty if the act has no version in the language, if the two days are
+   * not the first days of two versions in order, if {@code only} is not an act between the two
+   * versions, or if that act has no first text.
+   *
+   * @param texts the tags of the texts in {@code language} that are built, by version
+   */
+  public Optional<VersionsCompared> versionsCompared(
+      Act act,
+      Language language,
+      LocalDate from,
+      LocalDate to,
+      @Nullable String only,
+      Map<Version, TextTags> texts) {
+    return versions
+        .in(act, language)
+        .flatMap(timeline ->
+            versions
+                .versionsStartingOn(timeline, from, to)
+                .flatMap(two -> {
+                  var included = versions.inclusions(timeline, texts);
+                  if (only == null) {
+                    return Optional.of(
+                        new VersionsCompared(timeline, two.from(), two.to(), included, null, null));
+                  }
+                  return versions
+                      .oneBetween(included, two.from(), two.to(), only)
+                      .flatMap(one ->
+                          firstTextOf(one, included, timeline.versions())
+                              .map(start ->
+                                  new VersionsCompared(
+                                      timeline, two.from(), two.to(), included, one, start)));
+                }));
+  }
+
+  /**
    * Returns the days on which an amending act changes the act, each with its amending acts.
    *
    * @param amending the amending acts of the act, oldest first, with when each applies

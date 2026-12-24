@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.S
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -109,6 +110,20 @@ public class DatesOfAnAct {
     var facts =
         new DateFromTheAct.Facts(act.dates(), act.appliesFrom(), act.canApplyFrom(), placeDays);
     return dateFromTheAct.getPluginFor(facts).map(rule -> rule.answer(facts));
+  }
+
+  /**
+   * Returns when each change of {@code changes} applies ({@link #applying(DatedAct, Set)}). {@code
+   * all} are the dates that the amended act has.
+   */
+  public WhenChangesApply applying(ActDates all, Set<ChangeOfAnAct> changes) {
+    var dated = new HashMap<ActIdentifier, DatedAct>();
+    var answers = new HashMap<ChangeOfAnAct, Applying>();
+    for (var change : changes) {
+      applying(dated.computeIfAbsent(change.amending(), id -> of(all, id)), change.placeDays())
+          .ifPresent(answer -> answers.put(change, answer));
+    }
+    return new WhenChangesApply(changes, answers);
   }
 
   /**

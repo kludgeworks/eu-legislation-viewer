@@ -15,7 +15,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhatAComparisonC
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -266,6 +268,16 @@ public class TheVersions {
   public SequencedSet<ActIdentifier> between(Inclusions included, Version from, Version to) {
     return between.answer(
         new TheActsBetweenTwoVersions.Facts(included.timeline().versions(), included, from, to));
+  }
+
+  /**
+   * Returns the acts between the two versions of each pair of {@code pairs} ({@link
+   * #between(Inclusions, Version, Version)}).
+   */
+  public ActsBetween between(Inclusions included, Collection<TwoVersions> pairs) {
+    var acts = new HashMap<TwoVersions, SequencedSet<ActIdentifier>>();
+    pairs.forEach(pair -> acts.put(pair, between(included, pair.from(), pair.to())));
+    return new ActsBetween(acts);
   }
 
   /**
