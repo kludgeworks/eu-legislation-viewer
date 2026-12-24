@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+
+- name: side note in a description
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: SchemaDescriptions
+  format: json
+  input: |
+    {
+      "description": "A side note of a provision."
+    }
+  want: |
+    2:21:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: side note in a member name
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: SchemaDescriptions
+  format: json
+  input: |
+    {
+      "side note": "notes"
+    }
+  want: ''
+
+- name: side note in the value of another member
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: SchemaDescriptions
+  format: json
+  input: |
+    {
+      "title": "A side note"
+    }
+  want: ''

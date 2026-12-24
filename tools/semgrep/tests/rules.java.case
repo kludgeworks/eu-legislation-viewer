@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: MIT
+// //tools/semgrep/tests:rules_test runs the cases of this file. No target compiles it.
+package cases;
+
+class Queries {
+  void jooq(DSLContext ctx, String table, long id) {
+    // ruleid: jooq-no-sql-string-concatenation
+    ctx.query("delete from " + table);
+    // ruleid: jooq-no-sql-string-concatenation
+    DSL.condition(String.format("id = %d", id));
+    // ok: jooq-no-sql-string-concatenation
+    ctx.query("delete from act where id = ?", id);
+    // ok: jooq-no-sql-string-concatenation
+    DSL.condition("id is not null");
+  }
+
+  void jdbc(Connection connection, Statement statement, String table) throws Exception {
+    // ruleid: jdbc-no-raw-sql-concatenation
+    statement.executeQuery("select * from " + table);
+    // ruleid: jdbc-no-raw-sql-concatenation
+    connection.prepareStatement(String.format("select * from %s", table));
+    // ok: jdbc-no-raw-sql-concatenation
+    connection.prepareStatement("select * from act where id = ?");
+    // ok: jdbc-no-raw-sql-concatenation
+    statement.execute("select 1");
+  }
+}
+
+class Comments {
+  // ruleid: no-design-document-references
+  // The cache follows (Design 4.2).
+  // ruleid: no-design-document-references
+  // Design: one cache for each act.
+  // ruleid: no-design-document-references
+  // See D-12.
+  // ruleid: no-design-document-references
+  // Lawyers read by date (Research: interviews).
+  // ok: no-design-document-references
+  // D-123 is the number of a ticket.
+  // ok: no-design-document-references
+  // The design of the cache is simple.
+  int unused;
+}
+
+class Modules {
+  // ruleid: modulith-no-named-interface
+  @NamedInterface("api")
+  static class Short {}
+
+  // ruleid: modulith-no-named-interface
+  @org.springframework.modulith.NamedInterface("api")
+  static class Full {}
+
+  // ok: modulith-no-named-interface
+  @NamedInterfaces({})
+  static class Plural {}
+
+  // ruleid: modulith-no-allowed-dependencies
+  @ApplicationModule(allowedDependencies = "catalogue")
+  static class Pinned {}
+
+  // ok: modulith-no-allowed-dependencies
+  @ApplicationModule(displayName = "Comparison")
+  static class Named {
+    // ok: modulith-no-allowed-dependencies
+    String allowedDependenciesNote = "none";
+  }
+}

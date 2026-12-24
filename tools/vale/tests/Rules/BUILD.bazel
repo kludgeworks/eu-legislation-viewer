@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+load("//tools/bzl/rules:vale.bzl", "vale_rule_test")
+
+# Proves the rules of the style Rules with their cases
+vale_rule_test(
+    name = "rules_test",
+    cases = glob(["*.test.yml"]),
+    rules = ["//tools/vale:rules_Rules"],
+)

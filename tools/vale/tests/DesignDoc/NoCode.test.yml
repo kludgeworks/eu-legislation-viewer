@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+
+- name: a code span
+  about: A code span is reported.
+  rule: ../../styles/DesignDoc/NoCode.yml
+  input: The page shows `Timeline` to the reader.
+  want: |
+    1:16:DesignDoc.NoCode:'`Timeline`': the design document does not name code. The class, the stylesheet or the test has this.
+
+- name: the same word with no code span
+  about: The same word with no code span is not reported.
+  rule: ../../styles/DesignDoc/NoCode.yml
+  input: The page shows Timeline to the reader.
+  want: ''

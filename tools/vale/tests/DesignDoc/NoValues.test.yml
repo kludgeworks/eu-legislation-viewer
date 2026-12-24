@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+
+- name: three size values
+  about: A value in px, in rem and in ch is reported.
+  rule: ../../styles/DesignDoc/NoValues.yml
+  input: The gap is 12px. The text is 1.5rem. The line is 60ch.
+  want: |
+    1:12:DesignDoc.NoValues:'12px': the design document has no size values. The stylesheet has them.
+    1:30:DesignDoc.NoValues:'1.5rem': the design document has no size values. The stylesheet has them.
+    1:50:DesignDoc.NoValues:'60ch': the design document has no size values. The stylesheet has them.
+
+- name: a number with no unit
+  about: A number with no unit is not reported.
+  rule: ../../styles/DesignDoc/NoValues.yml
+  input: The page shows 12 texts and 1.5 lines.
+  want: ''

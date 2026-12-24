@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+
+- name: a perfect tense of a regular verb in a rule name
+  rule: ../../styles/Kludgeworks/RuleNamePerfect.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Amendments
+
+      Rule: an-act-has-amended-it · A title
+  want: |
+    3:16:Kludgeworks.RuleNamePerfect:'has-amended' is a perfect tense (STE 3.4). Use the simple past or the simple present.
+
+- name: has with a noun in a rule name
+  rule: ../../styles/Kludgeworks/RuleNamePerfect.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Amendments
+
+      Rule: an-act-has-force · A title
+  want: ''

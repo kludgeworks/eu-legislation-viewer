@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+
+- name: side note in a message
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Properties
+  format: properties
+  input: notes.title=A side note
+  want: |
+    1:15:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: side note in a key
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Properties
+  format: properties
+  input: notes.side-note=Notes
+  want: ''
+
+- name: side note in a comment
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Properties
+  format: properties
+  input: |
+    # A side note.
+    notes.title=Notes
+  want: ''

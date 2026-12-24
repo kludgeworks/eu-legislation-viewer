@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+
+- name: the phrasal verb set up
+  rule: ../../styles/Kludgeworks/PhrasalVerbs.yml
+  input: Set up the tree before the test.
+  want: |
+    1:1:Kludgeworks.PhrasalVerbs:Write 'prepare' instead of the phrasal verb 'Set up' (STE 9.3).
+
+- name: the noun setup and the verb set alone
+  rule: ../../styles/Kludgeworks/PhrasalVerbs.yml
+  input: The setup is ready. Set the value up front.
+  want: ''

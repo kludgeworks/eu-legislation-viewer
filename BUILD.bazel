@@ -6,3 +6,9 @@ test_suite(
     tags = ["manual"],  # not part of //...
     tests = ["//libs/formex-converter:corpus"],
 )
+
+# The tests of our Semgrep rules and Vale styles read these files
+exports_files([
+    "mise.toml",
+    ".config/vale.ini",
+])

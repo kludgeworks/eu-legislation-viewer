@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+load("@rules_python//python:defs.bzl", "py_test")
+load("//tools/bzl/rules:semgrep.bzl", "semgrep_harness_test", "semgrep_rule_test")
+
+# The readers of the semgrep output and the inventory of the cases. They start no process.
+py_test(
+    name = "functions_test",
+    size = "small",
+    srcs = [
+        "//tools/bzl/rules:semgrep_cases.py",
+        "//tools/bzl/rules:semgrep_cases_test.py",
+    ],
+    main = "//tools/bzl/rules:semgrep_cases_test.py",
+    tags = ["block-network"],
+)
+
+# Proves the test of the rule cases with the real engine, on rules and cases that the test holds.
+semgrep_harness_test(name = "harness_test")
+
+# Runs the cases of our rules, and fails for a rule that has no `ruleid` case or no `ok` case.
+semgrep_rule_test(
+    name = "rules_test",
+    cases = glob(["rules.*.case"]),
+    rules = "//tools/semgrep:rules.yaml",
+    text_rules = ["no-design-document-references"],
+)

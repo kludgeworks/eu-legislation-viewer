@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+
+- name: a statement of 155 words
+  about: A statement of more than 150 words is reported at the line of its rule. The input repeats a short sentence.
+  rule: ../../styles/Rules/Length.yml
+  format: feature
+  input: |
+    Feature: Counts
+
+      Rule: a-rule-counts · A title
+
+        The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+        The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+        The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+        The rule counts each word.
+
+        Example: one text
+          Given a text
+  want: |
+    3:3:Rules.Length:The statement of this rule has more than 150 words. Divide it into rules, or put the new case in a rule of its own.
+
+- name: a statement of 150 words
+  about: A statement of 150 words is not reported. The steps of its example are not counted.
+  rule: ../../styles/Rules/Length.yml
+  format: feature
+  input: |
+    Feature: Counts
+
+      Rule: a-rule-counts · A title
+
+        The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+        The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+        The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+
+        Example: one text
+          Given a text
+          Then the rule counts each word of the steps also
+  want: ''

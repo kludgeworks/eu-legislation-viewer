@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: MIT
+
+load("@rules_python//python:defs.bzl", "py_test")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["rules.yaml"])
+
+# The engine of Semgrep for the platform. A test of our rules starts it.
+alias(
+    name = "core",
+    actual = select({
+        "@bazel_tools//src/conditions:darwin_arm64": "@semgrep_darwin_arm64//:semgrep/bin/semgrep-core",
+        "@bazel_tools//src/conditions:linux_aarch64": "@semgrep_linux_arm64//:semgrep/bin/semgrep-core",
+        "@bazel_tools//src/conditions:linux_x86_64": "@semgrep_linux_amd64//:semgrep/bin/semgrep-core",
+        "//conditions:default": ":unsupported",
+    }),
+)
+
+# Each file that the engine needs to start. On Linux, the loader of musl is one of these files.
+filegroup(
+    name = "core_files",
+    srcs = select({
+        "@bazel_tools//src/conditions:darwin_arm64": ["@semgrep_darwin_arm64//:core_files"],
+        "@bazel_tools//src/conditions:linux_aarch64": [
+            "@semgrep_linux_arm64//:core_files",
+            "@semgrep_musl_linux_arm64//:loader",
+        ],
+        "@bazel_tools//src/conditions:linux_x86_64": [
+            "@semgrep_linux_amd64//:core_files",
+            "@semgrep_musl_linux_amd64//:loader",
+        ],
+        "//conditions:default": [":unsupported"],
+    }),
+)
+
+# An Intel Mac has no wheel of Semgrep. Bazel skips each target that uses the engine there.
+filegroup(
+    name = "unsupported",
+    target_compatible_with = ["@platforms//:incompatible"],
+)
+
+# The CA bundle with which the engine starts
+alias(
+    name = "ca_bundle",
+    actual = "@semgrep_ca_bundle//:certifi/cacert.pem",
+)
+
+# Proves that the engine starts from the files that Bazel gives, and on Linux only through the loader of musl.
+py_test(
+    name = "engine_test",
+    size = "small",
+    srcs = [
+        "engine_test.py",
+        "//tools/bzl/rules:semgrep_engine.py",
+    ],
+    data = [
+        ":ca_bundle",
+        ":core",
+        ":core_files",
+    ],
+    env = {
+        "SEMGREP_CA_BUNDLE": "$(rootpath :ca_bundle)",
+        "SEMGREP_CORE": "$(rootpath :core)",
+        "SEMGREP_CORE_FILES": "$(rootpaths :core_files)",
+    },
+    main = "engine_test.py",
+    tags = ["block-network"],
+)

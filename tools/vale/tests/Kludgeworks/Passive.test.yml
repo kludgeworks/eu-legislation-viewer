@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+
+- name: a negated passive
+  rule: ../../styles/Kludgeworks/Passive.yml
+  input: The text is not built.
+  want: |
+    1:10:Kludgeworks.Passive:'is not built' may be passive voice (STE 3.6). Use the active voice unless the actor is unknown.
+
+- name: a participle that ste.Passive does not list
+  rule: ../../styles/Kludgeworks/Passive.yml
+  input: The provision was left.
+  want: |
+    1:15:Kludgeworks.Passive:'was left' may be passive voice (STE 3.6). Use the active voice unless the actor is unknown.
+
+- name: the state not known
+  rule: ../../styles/Kludgeworks/Passive.yml
+  input: The date is not known.
+  want: ''

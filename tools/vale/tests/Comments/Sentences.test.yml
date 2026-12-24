@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: MIT
+
+- name: java, three sentences
+  about: A comment of three sentences is reported.
+  rule: ../../styles/Comments/Sentences.yml
+  format: java
+  input: |
+    // The rule reads this comment. It counts each sentence. It reports the third.
+    class A {}
+  want: |
+    1:4:Comments.Sentences:This comment has 3.00 sentences. Write two sentences or fewer: say why, not what.
+
+- name: java, two sentences
+  rule: ../../styles/Comments/Sentences.yml
+  format: java
+  input: |
+    // The rule reads this comment. It does not report two sentences.
+    class A {}
+  want: ''
+
+- name: js, three sentences
+  about: A comment of three sentences is reported.
+  rule: ../../styles/Comments/Sentences.yml
+  format: js
+  input: |
+    // The rule reads this comment. It counts each sentence. It reports the third.
+    const a = 1;
+  want: |
+    1:4:Comments.Sentences:This comment has 3.00 sentences. Write two sentences or fewer: say why, not what.
+
+- name: js, two sentences
+  rule: ../../styles/Comments/Sentences.yml
+  format: js
+  input: |
+    // The rule reads this comment. It does not report two sentences.
+    const a = 1;
+  want: ''
+
+- name: css, three sentences
+  about: A comment of three sentences is reported.
+  rule: ../../styles/Comments/Sentences.yml
+  format: css
+  input: |
+    /* The rule reads this comment. It counts each sentence. It reports the third. */
+    a { color: red; }
+  want: |
+    1:4:Comments.Sentences:This comment has 3.00 sentences. Write two sentences or fewer: say why, not what.
+
+- name: css, two sentences
+  rule: ../../styles/Comments/Sentences.yml
+  format: css
+  input: |
+    /* The rule reads this comment. It does not report two sentences. */
+    a { color: red; }
+  want: ''

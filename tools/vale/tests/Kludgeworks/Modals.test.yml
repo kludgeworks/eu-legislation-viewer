@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+
+- name: the modal may
+  rule: ../../styles/Kludgeworks/Modals.yml
+  input: The act may apply.
+  want: |
+    1:9:Kludgeworks.Modals:'may' is not an approved modal (STE 3.2). Write can, will, or must, or restate as a condition.
+
+- name: the month May
+  rule: ../../styles/Kludgeworks/Modals.yml
+  input: It applies from 12 May and ends in May 2024.
+  want: ''

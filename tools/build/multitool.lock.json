@@ -71,5 +71,41 @@
         "cpu": "arm64"
       }
     ]
+  },
+  "vale": {
+    "binaries": [
+      {
+        "kind": "archive",
+        "url": "https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_macOS_arm64.tar.gz",
+        "file": "vale",
+        "sha256": "c8680746aef073cbb35d84b4e56de5c0d62d03e6d8b7eb6335410c145731cfdc",
+        "os": "macos",
+        "cpu": "arm64"
+      },
+      {
+        "kind": "archive",
+        "url": "https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_macOS_64-bit.tar.gz",
+        "file": "vale",
+        "sha256": "8e2f00a4b64a211b47ec97303c15cea6ded191d83baf3d548782194fbc4523fa",
+        "os": "macos",
+        "cpu": "x86_64"
+      },
+      {
+        "kind": "archive",
+        "url": "https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_Linux_64-bit.tar.gz",
+        "file": "vale",
+        "sha256": "7405d6da97dc2484650a96fefad003f844ff968def2d7a816e6953f001ab4819",
+        "os": "linux",
+        "cpu": "x86_64"
+      },
+      {
+        "kind": "archive",
+        "url": "https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_Linux_arm64.tar.gz",
+        "file": "vale",
+        "sha256": "0ca729cfa7bf51f92033c7524a1c8ec9dfe8f6636935de0dc87d8a77ff5b0584",
+        "os": "linux",
+        "cpu": "arm64"
+      }
+    ]
   }
 }

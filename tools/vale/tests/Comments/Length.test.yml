@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+
+- name: 375 words
+  about: A comment of 375 words is reported. The input repeats a short sentence.
+  rule: ../../styles/Comments/Length.yml
+  format: java
+  input: |
+    /*
+     * The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+     * The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+     * The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+     * The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+     * The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+     */
+    class A {}
+  want: |
+    1:3:Comments.Length:This comment has more than 300 words (formula result: 375.00). Make it shorter, or move the reason to the rule or the test that has it.
+
+- name: 300 words
+  about: A comment of 300 words is not reported.
+  rule: ../../styles/Comments/Length.yml
+  format: java
+  input: |
+    /*
+     * The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+     * The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+     * The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+     * The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word. The rule counts each word.
+     */
+    class A {}
+  want: ''

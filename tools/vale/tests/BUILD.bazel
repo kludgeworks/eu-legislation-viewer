@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+load("@rules_python//python:defs.bzl", "py_test")
+
+# Proves the functions that read our Vale case files, with texts in the test and no tool
+py_test(
+    name = "functions_test",
+    size = "small",
+    srcs = [
+        "//tools/bzl/rules:vale_cases.py",
+        "//tools/bzl/rules:vale_cases_test.py",
+    ],
+    main = "//tools/bzl/rules:vale_cases_test.py",
+    tags = ["block-network"],
+)
