@@ -8,7 +8,7 @@ repository of its own later.
 
 - `hooks/deps_upgrade_plan.lua` gives the changes that it proposes (`lib/plan.lua`).
 - `hooks/deps_upgrade_apply.lua` writes the changes that mise selected (`lib/apply.lua`).
-- `lib/versions.lua` reads version strings, as `tools/build/upgrade_dependencies.py` does.
+- `lib/versions.lua` reads version strings, as the Python planner that this plugin replaced did.
 
 Link it into mise with `mise run deps:plugin`. Its tests run in Bazel, with LuaJIT (Lua 5.1, the
 language in which mise runs plugins): `bazel test //tools/mise-plugins/bazel-deps:all`. Each

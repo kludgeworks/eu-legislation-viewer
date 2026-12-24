@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- Finds the versions that exist, as tools/build/upgrade_dependencies.py does. It requires no mise
--- module: the hook gives the http module and the decoded JSON, and the tests give fakes.
+-- Finds the versions that exist, as the Python planner that this plugin replaced did. It requires
+-- no mise module: the hook gives the http module and the decoded JSON, and the tests give fakes.
 local M = {}
 
 local LOCK = "tools/build/maven_install.json"

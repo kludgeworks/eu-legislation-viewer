@@ -37,7 +37,7 @@ use_repo(npm, "npm")
 # graph through rules_jvm_external and contrib_rules_jvm.
 bazel_dep(name = "bazel_lib", version = "3.9.0")
 
-# rules_python: no target uses it now. It stays until the bazel pull request removes it.
+# rules_python: for the py_test targets of the tests of the lint rules.
 bazel_dep(name = "rules_python", version = "2.5.2")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
@@ -81,7 +81,8 @@ maven.install(
         # NullAway: JSpecify nullness checked at compile time, as an Error Prone plugin
         "com.uber.nullaway:nullaway:0.14.4",
         # Picnic's checks, built on Error Prone 2.50.0 of rules_java's JavaBuilder, and
-        # take only a release built on that version or older.
+        # tools/mise-plugins/bazel-deps (lib/rules.lua) offers only a release built on that
+        # version or older.
         # The two artifacts have one version and change together.
         "tech.picnic.error-prone-support:error-prone-contrib:0.30.0",
         "tech.picnic.error-prone-support:refaster-runner:0.30.0",

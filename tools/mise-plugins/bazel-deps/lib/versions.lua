@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- Reads version strings, as tools/build/upgrade_dependencies.py does. Versions stay strings: only
--- the comparison uses numbers.
+-- Reads version strings, as the Python planner that this plugin replaced did. Versions stay
+-- strings: only the comparison uses numbers.
 local M = {}
 
 -- A release has one to three numeric parts and nothing more (RELEASE).
