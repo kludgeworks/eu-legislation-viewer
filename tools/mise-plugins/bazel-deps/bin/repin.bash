@@ -24,7 +24,7 @@ base=$(mktemp -d "${TMPDIR:-/tmp}/repin-base.XXXXXX")
 
 # The tracked files and the untracked files that git does not ignore, which exist.
 git -C "$root" ls-files -c -o --exclude-standard -z |
-	(cd "$root" && while IFS= read -r -d '' f; do [[ -e $f || -L $f ]] && printf '%s\0' "$f"; done) |
+	(cd "$root" && while IFS= read -r -d '' f; do if [[ -e $f || -L $f ]]; then printf '%s\0' "$f"; fi; done) |
 	(cd "$root" && tar -c --null -T - -f -) | tar -x -f - -C "$copy"
 for f in MODULE.bazel "${pinned[@]}"; do cp "$work/$f" "$copy/$f"; done
 
