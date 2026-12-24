@@ -142,6 +142,11 @@ local linters = new Mapping<String, Step> {
     glob = List("mise.toml", "tools/tasks.toml")
     check = "mise run lint:mise-tasks"
   }
+  ["mise_version"] = new Step {
+    glob = List("mise.toml", "bin/mise")
+    check =
+      "want=$(taplo get -f mise.toml min_version) && ! grep -o 'current_version=\"v[^\"]*\"' bin/mise | grep -vqx \"current_version=\\\"v$want\\\"\" || { echo \"bin/mise does not pin min_version $want of mise.toml: run mise generate install-script -w -V $want\"; exit 1; }"
+  }
   // usage lint takes one file for each run
   ["usage"] = new Step {
     glob = List("**/*.usage.kdl")

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 #:schema https://mise.jdx.dev/schema/mise.json
 
-# The mise the lockfile is written with; CI runs this one (MISE_VERSION in .github/workflows)
+# The mise version: CI reads it, and hk checks that bin/mise pins it
 min_version = "2026.12.16"
 
 
