@@ -6,6 +6,8 @@ end
 local MAVEN = "https://repo1.maven.org/maven2/"
 local MODULE = [[bazel_dep(name = "rules_java", version = "9.9.0")
 bazel_dep(name = "rules_shell", version = "0.10.0")
+bazel_dep(name = "rules_kotlin", version = "2.4.10")
+  "org.springframework.boot:spring-boot-dependencies:4.2.0",
   "com.uber.nullaway:nullaway:0.14.4",
   "net.sf.saxon:Saxon-HE:13.1",
   "net.sf.saxon:Saxon-HE:12.10",]]
@@ -15,14 +17,22 @@ end
 local BODIES = {
   ["https://bcr.bazel.build/modules/rules_java/metadata.json"] = { versions = { "9.9.0", "9.10.0", "9.11.0" } },
   ["https://bcr.bazel.build/modules/rules_shell/metadata.json"] = { versions = { "0.9.0", "0.10.0" } },
+  ["https://bcr.bazel.build/modules/rules_kotlin/metadata.json"] = { versions = { "2.4.10", "2.4.21", "2.5.0" } },
+  [MAVEN .. "org/springframework/boot/spring-boot-dependencies/maven-metadata.xml"] = metadata({ "4.2.0", "4.2.1" }),
+  ["https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-dependencies/4.2.1/spring-boot-dependencies-4.2.1.pom"] =
+    assert(io.open("tools/mise-plugins/bazel-deps/test/testdata/spring-boot-dependencies-4.2.1.pom")):read("*a"),
   [MAVEN .. "com/uber/nullaway/nullaway/maven-metadata.xml"] = metadata({ "0.14.4", "0.14.5", "0.15.0" }),
   [MAVEN .. "net/sf/saxon/Saxon-HE/maven-metadata.xml"] = metadata({ "12.10", "12.11", "13.1", "14.0" }),
 }
+local LOCK = '{"artifacts": {"org.jetbrains.kotlin:kotlin-stdlib": {"version": "2.4.10"}}, "repositories": {"'
+  .. MAVEN .. '": ["x"]}}'
 local OLD, YOUNG = "Mon, 16 Nov 2026 23:15:08 GMT", "Tue, 22 Dec 2026 10:00:00 GMT"
 local DATES = {
   ["https://bcr.bazel.build/modules/rules_java/9.10.0/source.json"] = OLD,
   ["https://bcr.bazel.build/modules/rules_java/9.11.0/source.json"] = YOUNG,
   [MAVEN .. "com/uber/nullaway/nullaway/0.14.5/nullaway-0.14.5.pom"] = OLD,
+  ["https://bcr.bazel.build/modules/rules_kotlin/2.4.21/source.json"] = OLD,
+  [MAVEN .. "org/springframework/boot/spring-boot-dependencies/4.2.1/spring-boot-dependencies-4.2.1.pom"] = YOUNG,
   [MAVEN .. "net/sf/saxon/Saxon-HE/12.11/Saxon-HE-12.11.pom"] = OLD,
   [MAVEN .. "net/sf/saxon/Saxon-HE/14.0/Saxon-HE-14.0.pom"] = YOUNG,
 }
@@ -31,7 +41,7 @@ local DATES = {
 local function run(cutoff, module)
   local asked, notes = {}, {}
   local rows = plan.plan({ cutoff = cutoff }, {
-    read = function(path) return path == "MODULE.bazel" and (module or MODULE) or '{"repositories": {"' .. MAVEN .. '": ["x"]}}' end,
+    read = function(path) return path == "MODULE.bazel" and (module or MODULE) or LOCK end,
     fetch = function(url) return BODIES[url] end,
     head = function(url) table.insert(asked, url) return DATES[url] and { ["last-modified"] = DATES[url] } end,
     decode = function(body) return body end,
@@ -48,7 +58,10 @@ end
 
 local function count(text, line) return select(2, text:gsub("\n" .. line:gsub("%p", "%%%0") .. "\n", "")) end
 
+-- Boot 4.2.1 manages Kotlin 2.4.21 (the fixture POM); the lock has the Kotlin of Boot 4.2.0.
 local NO_CUTOFF = [[rules_java 9.9.0>9.11.0 false nil
+rules_kotlin 2.4.10>2.4.21 false nil
+org.springframework.boot:spring-boot-dependencies 4.2.0>4.2.1 false nil
 com.uber.nullaway:nullaway 0.14.4>0.15.0 false nil
 net.sf.saxon:Saxon-HE@13.1 13.1>14.0 true nil
 net.sf.saxon:Saxon-HE@12.10 12.10>12.11 false nil]]
@@ -66,6 +79,7 @@ com.uber.nullaway:nullaway 0.14.4>0.14.5 false 2026-11-16T23:15:08Z
 net.sf.saxon:Saxon-HE@12.10 12.10>12.11 false 2026-11-16T23:15:08Z]])
 check("young rules_java", count(notes, "rules_java 9.11.0: published 2026-12-22T10:00:00Z, younger than the release age"), 1)
 check("young Saxon 14.0", count(notes, "net.sf.saxon:Saxon-HE 14.0: published 2026-12-22T10:00:00Z, younger than the release age") > 0, true)
+check("Boot young: Kotlin of the lock", count(notes, "rules_kotlin@2.4.21: Spring Boot manages Kotlin 2.4.10"), 1)
 check("no date", count(notes, "com.uber.nullaway:nullaway 0.15.0: no release date, not offered"), 1)
 check("BCR asked", asked:find(" https://bcr.bazel.build/modules/rules_java/9.10.0/source.json ", 1, true) ~= nil, true)
 check("pom asked", asked:find(" " .. MAVEN .. "com/uber/nullaway/nullaway/0.14.5/nullaway-0.14.5.pom ", 1, true) ~= nil, true)

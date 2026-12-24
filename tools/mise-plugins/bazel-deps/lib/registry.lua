@@ -91,4 +91,11 @@ function M.contrib_error_prone(version, fetch)
   return first(fetch, url, "<version%.error%-prone%-orig>([0-9.]+)</", "the pom of " .. version)
 end
 
+-- The Kotlin version that a release of the Spring Boot BOM manages.
+function M.boot_kotlin(version, fetch)
+  local url = "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-dependencies/"
+    .. ("%s/spring-boot-dependencies-%s.pom"):format(version, version)
+  return first(fetch, url, "<kotlin%.version>([^<]+)</", "the pom of Spring Boot " .. version)
+end
+
 return M

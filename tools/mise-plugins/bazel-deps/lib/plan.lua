@@ -10,6 +10,7 @@ local versions = require("versions")
 local M = {}
 local LOCK = "tools/build/maven_install.json"
 local SKIPS = ".config/dependency-skips.pkl"
+local BOOT = "org.springframework.boot:spring-boot-dependencies"
 
 local DEFAULTS = {
   read = function(path) return assert(io.open(path, "rb")):read("*a") end,
@@ -68,9 +69,11 @@ function M.plan(ctx, effects)
   end
   function context.bundled_error_prone(v) return registry.bundled_error_prone(v, e.fetch) end
   function context.contrib_error_prone(v) return registry.contrib_error_prone(v, e.fetch) end
-  -- The Kotlin that the Spring Boot BOM manages, as the lock resolves kotlin-stdlib.
+  -- The Kotlin of the Spring Boot BOM that the plan selects, else of the lock (kotlin-stdlib).
   function context.boot_kotlin()
-    return lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib"%s*:%s*{.-"version"%s*:%s*"([^"]+)"')
+    local boot = context.chosen(BOOT)
+    return boot and registry.boot_kotlin(boot.to, e.fetch)
+      or lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib"%s*:%s*{.-"version"%s*:%s*"([^"]+)"')
   end
   -- The change of pin i (false for none), decided one time: another pin can ask for it first.
   local known, decided = {}, {}
