@@ -6,8 +6,13 @@ local M = {}
 local CONTRIB = "tech.picnic.error-prone-support:error-prone-contrib"
 local RUNNER = "tech.picnic.error-prone-support:refaster-runner"
 local SAXON = "net.sf.saxon:Saxon-HE"
+local BOOT = "org.springframework.boot:spring-boot-dependencies"
 -- These must use the Kotlin of Spring Boot.
-local KOTLIN = { rules_kotlin = true, ["org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable"] = true }
+local COMPANIONS = { "rules_kotlin", "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable" }
+local KOTLIN = {}
+for _, name in ipairs(COMPANIONS) do
+  KOTLIN[name] = true
+end
 
 local function compare(a, b)
   return versions.newer(a, b) and ">" or (versions.newer(b, a) and "<" or "=")
@@ -79,6 +84,25 @@ local function hold(name, v, context)
     and ("built on Error Prone " .. built_on .. ", rules_java has " .. bundled)
 end
 
+-- Boot waits until each Kotlin pin can move to the Kotlin of its BOM.
+local function companion_refuses(name, v, context)
+  local kotlin = name == BOOT and context.kotlin_of(v)
+  if not kotlin or kotlin == context.lock_kotlin then
+    return nil
+  end
+  for _, companion in ipairs(COMPANIONS) do
+    local at = context.pinned(companion)
+    local moves = at and versions.newer(kotlin, at) and not M.skip_for(context.skips, companion, kotlin)
+    local can = not at or at == kotlin
+    for _, o in ipairs(moves and context.offered(companion) or {}) do
+      can = can or o == kotlin
+    end
+    if not can then
+      return companion .. " cannot move to Kotlin " .. kotlin
+    end
+  end
+end
+
 local function runner_refuses(name, v, context)
   local entry = name == CONTRIB and M.skip_for(context.skips, RUNNER, v)
   local offered = name == CONTRIB and context.offered(RUNNER)
@@ -116,7 +140,7 @@ function M.choose(pin, candidates, context)
       local entry = M.skip_for(context.skips, name, v)
       local reason = not entry
         and versions.scheme(v) == versions.scheme(current)
-        and (hold(name, v, context) or runner_refuses(name, v, context))
+        and (hold(name, v, context) or runner_refuses(name, v, context) or companion_refuses(name, v, context))
       if versions.scheme(v) ~= versions.scheme(current) then
         note(v, "different version scheme from " .. current)
       elseif entry then

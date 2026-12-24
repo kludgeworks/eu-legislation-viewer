@@ -78,10 +78,23 @@ function M.plan(ctx, effects)
   local skips = rules.load_skips(e.skips())
   local lock = e.read(LOCK)
   local repositories = registry.repositories(lock)
-  local context = { skips = skips }
-  for _, pin in ipairs(read) do
-    context.rules_java = pin.name == "rules_java" and pin.version or context.rules_java
+  local context = {
+    skips = skips,
+    lock_kotlin = lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib"%s*:%s*{.-"version"%s*:%s*"([^"]+)"'),
+  }
+  local kotlins = {}
+  function context.kotlin_of(v)
+    kotlins[v] = kotlins[v] or { registry.boot_kotlin(v, e.fetch) }
+    return kotlins[v][1]
   end
+  function context.pinned(name)
+    for _, pin in ipairs(read) do
+      if pin.name == name then
+        return pin.version
+      end
+    end
+  end
+  context.rules_java = context.pinned("rules_java")
   function context.bundled_error_prone(v)
     return registry.bundled_error_prone(v, e.fetch)
   end
@@ -90,8 +103,7 @@ function M.plan(ctx, effects)
   end
   function context.boot_kotlin()
     local boot = context.chosen(BOOT)
-    return boot and registry.boot_kotlin(boot.to, e.fetch)
-      or lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib"%s*:%s*{.-"version"%s*:%s*"([^"]+)"')
+    return boot and context.kotlin_of(boot.to) or context.lock_kotlin
   end
   local known, lists, decided = {}, {}, {}
   local function candidates(i)
