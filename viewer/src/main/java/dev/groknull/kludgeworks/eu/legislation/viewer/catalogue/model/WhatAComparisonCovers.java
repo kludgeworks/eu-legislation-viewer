@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -47,6 +49,7 @@ public final class WhatAComparisonCovers {
      * @param startsOnFrom the version that starts on {@code from}, or null if none does
      * @param startsOnTo the version that starts on {@code to}, or null if none does
      */
+    @ValueObject
     record Facts(
         LocalDate from,
         LocalDate to,
@@ -80,7 +83,12 @@ public final class WhatAComparisonCovers {
      * @param ofTheDay the versions that start on one day. There is one at least.
      * @param language the language of the reader
      */
-    record Facts(List<Version> ofTheDay, Language language) {}
+    @ValueObject
+    record Facts(List<Version> ofTheDay, Language language) {
+      Facts {
+        ofTheDay = List.copyOf(ofTheDay);
+      }
+    }
 
     @Override
     public Version answer(OneVersionADayInEachLanguage.Facts facts) {
@@ -112,7 +120,13 @@ public final class WhatAComparisonCovers {
      * @param versions the versions, in order
      * @param texts the tags of the texts that are built, by version
      */
-    record Facts(List<Version> versions, Map<Version, TextTags> texts) {}
+    @ValueObject
+    record Facts(List<Version> versions, Map<Version, TextTags> texts) {
+      Facts {
+        versions = List.copyOf(versions);
+        texts = Map.copyOf(texts);
+      }
+    }
 
     @Override
     public Map<Version, List<ActIdentifier>> answer(TheActsAVersionIncludes.Facts facts) {
@@ -154,7 +168,12 @@ public final class WhatAComparisonCovers {
      * @param from the earlier version
      * @param to the later version
      */
-    record Facts(List<Version> versions, Inclusions included, Version from, Version to) {}
+    @ValueObject
+    record Facts(List<Version> versions, Inclusions included, Version from, Version to) {
+      Facts {
+        versions = List.copyOf(versions);
+      }
+    }
 
     @Override
     public SequencedSet<ActIdentifier> answer(TheActsBetweenTwoVersions.Facts facts) {
@@ -183,7 +202,12 @@ public final class WhatAComparisonCovers {
      * @param between the acts between the two versions
      * @param celex the CELEX number of the act
      */
-    record Facts(SequencedSet<ActIdentifier> between, String celex) {}
+    @ValueObject
+    record Facts(SequencedSet<ActIdentifier> between, String celex) {
+      Facts {
+        between = Collections.unmodifiableSequencedSet(new LinkedHashSet<>(between));
+      }
+    }
 
     @Override
     public Optional<ActIdentifier> answer(OneActBetweenTheVersions.Facts facts) {

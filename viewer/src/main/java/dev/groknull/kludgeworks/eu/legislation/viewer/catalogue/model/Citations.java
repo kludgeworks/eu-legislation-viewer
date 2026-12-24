@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
@@ -205,5 +206,6 @@ public class Citations {
   }
 
   /** A year and a natural number that an act can have. */
+  @ValueObject
   public record YearAndNumber(int year, int number) {}
 }

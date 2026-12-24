@@ -14,6 +14,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -36,6 +37,7 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
    *     #readsFirstIncluding})
    * @param included the acts that each text includes
    */
+  @ValueObject
   record Facts(
       Map<ActIdentifier, Modification> byTags,
       Map<ActIdentifier, Modification> byCellar,
@@ -68,6 +70,7 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
    * @param candidates the acts of which one made the difference, not known which. Empty if an act
    *     is named, or if the conditions of no-act-named are not true.
    */
+  @ValueObject
   record Named(Map<ActIdentifier, Modification> acts, List<ActIdentifier> candidates) {
     public Named {
       acts = Collections.unmodifiableMap(new LinkedHashMap<>(acts));

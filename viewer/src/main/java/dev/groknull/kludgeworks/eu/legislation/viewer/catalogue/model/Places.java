@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * The feature "Places". The rules of which occurrences of a text a place is are in {@link
@@ -40,6 +41,7 @@ public final class Places {
      * @param labels the English words of each code of the location, by the URI of its concept, as
      *     Cellar gives them. For example, "point" for {@code …/fd_370/PTA}.
      */
+    @ValueObject
     public record Facts(String location, Map<String, String> labels) {
       public Facts {
         labels = Map.copyOf(labels);

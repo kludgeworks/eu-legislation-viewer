@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -32,6 +33,7 @@ interface TheDaysOfAChange extends Rule<TheDaysOfAChange.Facts, Set<LocalDate>> 
    * @param from the version of the earlier text
    * @param to the version of the later text
    */
+  @ValueObject
   record Facts(
       boolean forAPart,
       ActIdentifier amending,

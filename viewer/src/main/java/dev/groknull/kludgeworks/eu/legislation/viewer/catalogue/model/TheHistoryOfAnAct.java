@@ -18,6 +18,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -29,6 +30,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -63,12 +65,19 @@ public final class TheHistoryOfAnAct {
      * @param amendments Cellar's amendments of the act, with the languages of each
      * @param language the language of the text
      */
+    @ValueObject
     record Facts(
         ActIdentifier act,
         List<Version> inTheLanguage,
         List<Version> versions,
         List<Amendment> amendments,
-        Language language) {}
+        Language language) {
+      Facts {
+        inTheLanguage = List.copyOf(inTheLanguage);
+        versions = List.copyOf(versions);
+        amendments = List.copyOf(amendments);
+      }
+    }
 
     @Override
     public List<ActIdentifier> answer(TheAmendingActsOfAnAct.Facts facts) {
@@ -131,13 +140,21 @@ public final class TheHistoryOfAnAct {
      * @param holders the occurrence of that text that holds the place of each change, where the
      *     text does not have the place ({@link PlacesOfAText#holder})
      */
+    @ValueObject
     record Facts(
         List<Amendment> amendments,
         ActIdentifier amending,
         Language language,
         List<String> latest,
         Map<Amendment, Found> places,
-        Map<Amendment, Found> holders) {}
+        Map<Amendment, Found> holders) {
+      Facts {
+        amendments = List.copyOf(amendments);
+        latest = List.copyOf(latest);
+        places = Map.copyOf(places);
+        holders = Map.copyOf(holders);
+      }
+    }
 
     @Override
     public List<Amendment> answer(TheChangesOfAnAmendingAct.Facts facts) {
@@ -184,13 +201,21 @@ public final class TheHistoryOfAnAct {
      * @param publications how each act that Cellar names was published, with its titles
      * @param language the language of the text
      */
+    @ValueObject
     record Facts(
         ActIdentifier corrected,
         List<Version> inTheLanguage,
         List<Version> versions,
         List<Amendment> amendments,
         Map<ActIdentifier, Publication> publications,
-        Language language) {}
+        Language language) {
+      Facts {
+        inTheLanguage = List.copyOf(inTheLanguage);
+        versions = List.copyOf(versions);
+        amendments = List.copyOf(amendments);
+        publications = Map.copyOf(publications);
+      }
+    }
 
     @Override
     public List<ActIdentifier> answer(TheCorrigendaOfAnAct.Facts facts) {
@@ -224,7 +249,13 @@ public final class TheHistoryOfAnAct {
      * @param versions the versions of the act in the language, in date order
      * @param including the versions that include the amending act
      */
-    record Facts(List<Version> versions, Set<Version> including) {}
+    @ValueObject
+    record Facts(List<Version> versions, Set<Version> including) {
+      Facts {
+        versions = List.copyOf(versions);
+        including = Set.copyOf(including);
+      }
+    }
 
     @Override
     public Optional<ActOverTime.AmendmentStart> answer(TheFirstTextOfAnAmendingAct.Facts facts) {
@@ -256,6 +287,7 @@ public final class TheHistoryOfAnAct {
      *     PlacesOfAText#place}). Null if that text does not have it.
      * @param inTheTextBefore the same for the text before the first text
      */
+    @ValueObject
     record Facts(@Nullable Found inTheFirstText, @Nullable Found inTheTextBefore) {}
 
     @Override
@@ -279,7 +311,12 @@ public final class TheHistoryOfAnAct {
      * @param amending the amending act
      * @param first the acts that the first text of the amending act includes
      */
-    record Facts(ActIdentifier amending, List<ActIdentifier> first) {}
+    @ValueObject
+    record Facts(ActIdentifier amending, List<ActIdentifier> first) {
+      Facts {
+        first = List.copyOf(first);
+      }
+    }
 
     @Override
     public List<ActIdentifier> answer(TheOtherActsOfItsVersion.Facts facts) {
@@ -317,13 +354,21 @@ public final class TheHistoryOfAnAct {
      * @param amendingActs the amending acts of the act
      * @param provision the history of the one provision, or null for the whole act
      */
+    @ValueObject
     record Facts(
         Inclusions included,
         @Nullable Version earlier,
         @Nullable Version later,
         SortedMap<LocalDate, List<ActIdentifier>> daysOfChange,
         List<ActIdentifier> amendingActs,
-        @Nullable ProvisionHistory provision) {}
+        @Nullable ProvisionHistory provision) {
+      Facts {
+        var copy = new TreeMap<>(daysOfChange);
+        copy.replaceAll((day, acts) -> List.copyOf(acts));
+        daysOfChange = Collections.unmodifiableSortedMap(copy);
+        amendingActs = List.copyOf(amendingActs);
+      }
+    }
 
     @Override
     public Optional<List<ActIdentifier>> answer(TheAmendingActsBetweenTwoDays.Facts facts) {
@@ -368,6 +413,7 @@ public final class TheHistoryOfAnAct {
      * @param from the day. Null for the changes for which the data gives no one day.
      * @param changes how many changes apply from it
      */
+    @ValueObject
     record Part(@Nullable LocalDate from, int changes) {}
 
     /**

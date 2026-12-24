@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -20,6 +21,7 @@ interface EachOccurrenceOneTime
    * @param isADifference whether the occurrence itself is a difference
    * @param holdsDifferences whether an occurrence in it is a difference
    */
+  @ValueObject
   record Facts(boolean isADifference, boolean holdsDifferences) {}
 
   /** How the Differences view places an occurrence of the later text. */

@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -26,6 +27,7 @@ import org.jspecify.annotations.Nullable;
  * @param integrating the first version that integrates each amending act of the history, in date
  *     order
  */
+@ValueObject
 public record ProvisionOnADay(
     ActOverTime overTime,
     Version reading,
@@ -52,6 +54,7 @@ public record ProvisionOnADay(
    * @param state the state of the change on the day
    * @param whole when the act applies as a whole. Null if Cellar has no dates of the act.
    */
+  @ValueObject
   public record OnTheDay(
       @Nullable LocalDate appliesFrom, LegalState state, @Nullable Applying whole) {}
 
@@ -61,6 +64,7 @@ public record ProvisionOnADay(
    * @param change the change
    * @param onTheDay how it stands on the day
    */
+  @ValueObject
   public record Change(Amendment change, OnTheDay onTheDay) {}
 
   /**
@@ -69,6 +73,7 @@ public record ProvisionOnADay(
    * @param act the act
    * @param onTheDay how the act stands on the day
    */
+  @ValueObject
   public record Tagging(ActIdentifier act, OnTheDay onTheDay) {}
 
   /**
@@ -79,6 +84,7 @@ public record ProvisionOnADay(
    * @param act the act
    * @param onTheDay how the deletion stands on the day
    */
+  @ValueObject
   public record Deletion(ActIdentifier act, OnTheDay onTheDay) {}
 
   /** Returns the amending acts of the history, without its corrigenda. The newest is first. */

@@ -8,11 +8,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,7 +49,12 @@ public final class TheTextAComparisonShows {
      * @param applies the version in the language that applies on the day, or null before the first
      * @param ofTheDay the divergences of the day
      */
-    record Facts(@Nullable Version applies, List<Divergence> ofTheDay) {}
+    @ValueObject
+    record Facts(@Nullable Version applies, List<Divergence> ofTheDay) {
+      Facts {
+        ofTheDay = List.copyOf(ofTheDay);
+      }
+    }
 
     @Override
     public Optional<Version> answer(TheTextForADay.Facts facts) {
@@ -93,7 +101,12 @@ public final class TheTextAComparisonShows {
      * @param changed the act of each prospective amendment of the day, by the eId of the occurrence
      *     of the text that it changes
      */
-    record Facts(String occurrence, Map<String, ActIdentifier> changed) {}
+    @ValueObject
+    record Facts(String occurrence, Map<String, ActIdentifier> changed) {
+      Facts {
+        changed = Collections.unmodifiableMap(new LinkedHashMap<>(changed));
+      }
+    }
 
     @Override
     public Optional<ActIdentifier> answer(ChangesThatDoNotApplyYet.Facts facts) {

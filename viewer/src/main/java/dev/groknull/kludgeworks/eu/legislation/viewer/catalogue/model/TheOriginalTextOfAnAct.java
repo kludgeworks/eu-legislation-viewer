@@ -8,12 +8,15 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -42,6 +45,7 @@ interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Opti
    * @param consolidations the consolidated versions of the act, in the order of their dates
    * @param texts the Formex of the act as published, by language
    */
+  @ValueObject
   record Facts(
       ActIdentifier id,
       @Nullable LocalDate entryIntoForce,
@@ -53,6 +57,7 @@ interface TheOriginalTextOfAnAct extends Rule<TheOriginalTextOfAnAct.Facts, Opti
     public Facts {
       listed = List.copyOf(listed);
       consolidations = List.copyOf(consolidations);
+      texts = Collections.unmodifiableMap(new LinkedHashMap<>(texts));
     }
   }
 

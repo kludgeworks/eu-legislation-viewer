@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -35,6 +36,7 @@ public interface DateFromTheAct extends Rule<DateFromTheAct.Facts, Applying> {
    * @param canApplyFrom the days that a provision of the act can apply from
    * @param placeDays the days for the change at the place. They are empty for the act as a whole.
    */
+  @ValueObject
   record Facts(
       List<ActDate> dates, WholeAct whole, Set<LocalDate> canApplyFrom, Set<LocalDate> placeDays) {
 

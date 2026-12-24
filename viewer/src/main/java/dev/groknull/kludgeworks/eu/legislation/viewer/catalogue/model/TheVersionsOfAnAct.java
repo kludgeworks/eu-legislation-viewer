@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * The feature "The versions of an act": its rules that are alone at their question. The rule of the
@@ -39,7 +40,12 @@ public final class TheVersionsOfAnAct {
      * @param versions the versions of an act, in the order of their dates
      * @param language the language of the reader
      */
-    record Facts(List<Version> versions, Language language) {}
+    @ValueObject
+    record Facts(List<Version> versions, Language language) {
+      Facts {
+        versions = List.copyOf(versions);
+      }
+    }
 
     @Override
     public List<Version> answer(NoOtherLanguageReplacesIt.Facts facts) {

@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -69,6 +70,7 @@ public record History(
    * @param journal its place in the Official Journal, or null if Cellar does not say
    * @param eurLex its address on EUR-Lex, in the language of the history
    */
+  @ValueObject
   public record Reference(
       ActIdentifier act,
       String cited,
@@ -82,6 +84,7 @@ public record History(
    * @param text the title
    * @param language its language
    */
+  @ValueObject
   public record Title(String text, Language language) {}
 
   /**
@@ -93,6 +96,7 @@ public record History(
    * @param applying when it applies, as its dates tell. Null if Cellar has no dates of it.
    * @param changes its changes to the text in the language
    */
+  @ValueObject
   public record AmendingAct(
       ActIdentifier act,
       Reference reference,
@@ -111,6 +115,7 @@ public record History(
    *     between the days.
    * @param acts the amending acts between the days, oldest first
    */
+  @ValueObject
   public record Between(boolean textOnTheFirstDay, List<AmendingAct> acts) {
     public Between {
       acts = List.copyOf(acts);
@@ -124,6 +129,7 @@ public record History(
    * @param reference how it is cited and where it was published
    * @param changes the places that it corrects in the text in the language
    */
+  @ValueObject
   public record Corrigendum(ActIdentifier act, Reference reference, List<Amendment> changes) {
     public Corrigendum {
       changes = List.copyOf(changes);

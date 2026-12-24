@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -28,6 +29,7 @@ public interface APageCitesAnActByItsNumber extends Rule<APageCitesAnActByItsNum
    * @param title its English title, as the Official Journal gives it. Empty if there is none.
    * @param corrected how a page cites the act that it corrects. Null if it is not a corrigendum.
    */
+  @ValueObject
   record Facts(
       ActIdentifier act, @Nullable String number, String title, @Nullable String corrected) {}
 

@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -30,6 +31,7 @@ public interface TheDaysOfAChangeOfAProvision
    * @param deletion an act that deleted a deleted provision that the text keeps, with no change at
    *     it. Null for a change or a tag.
    */
+  @ValueObject
   record Facts(@Nullable Amendment change, ProvisionHistory.@Nullable Deletion deletion) {}
 
   /** A change that Cellar annotates: the days that Cellar gives for its place. */

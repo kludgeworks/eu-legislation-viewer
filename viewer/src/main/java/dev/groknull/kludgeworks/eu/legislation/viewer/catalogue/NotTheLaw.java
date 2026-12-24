@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -12,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  * @param divergences the pending and the prospective amendments of the day, in the order of the day
  *     on which they start
  */
+@ValueObject
 public record NotTheLaw(@Nullable DeferredApplication deferred, List<Divergence> divergences) {
   public NotTheLaw {
     divergences = List.copyOf(divergences);

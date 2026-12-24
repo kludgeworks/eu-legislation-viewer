@@ -14,6 +14,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -51,11 +52,16 @@ public final class TheDaysOfAnAct {
      * @param endOfValidity the end of validity, or null
      * @param repealedBy the acts that repealed the act
      */
+    @ValueObject
     record OnItsOwn(
         boolean itself,
         @Nullable ActDate inFull,
         @Nullable LocalDate endOfValidity,
-        List<ActIdentifier> repealedBy) {}
+        List<ActIdentifier> repealedBy) {
+      OnItsOwn {
+        repealedBy = List.copyOf(repealedBy);
+      }
+    }
 
     @Override
     public OnItsOwn answer(OnlyAnActOnItsOwnEnds.Facts facts) {
@@ -114,11 +120,16 @@ public final class TheDaysOfAnAct {
      * @param inFull the date from which the whole act applies, for the act on its own, or null
      * @param oneMoreDay whether a clause sets one more day that Cellar does not give
      */
+    @ValueObject
     record Facts(
         List<ActDate> dates,
         @Nullable Applying applying,
         @Nullable ActDate inFull,
-        boolean oneMoreDay) {}
+        boolean oneMoreDay) {
+      public Facts {
+        dates = List.copyOf(dates);
+      }
+    }
 
     /**
      * The first and the last day from which it can apply, and the day from which a part applies.
@@ -127,6 +138,7 @@ public final class TheDaysOfAnAct {
      * @param last the last day, or null
      * @param part the first date for a part before the day for the whole act, or null
      */
+    @ValueObject
     record Days(@Nullable LocalDate first, @Nullable LocalDate last, @Nullable LocalDate part) {}
 
     /**
@@ -229,11 +241,17 @@ public final class TheDaysOfAnAct {
      * @param applying when the act, or the change, applies, or null
      * @param itself whether it is the act on its own
      */
+    @ValueObject
     record Facts(
         List<ActDate> dates,
         List<ActDate> forTheWholeAct,
         @Nullable Applying applying,
-        boolean itself) {}
+        boolean itself) {
+      Facts {
+        dates = List.copyOf(dates);
+        forTheWholeAct = List.copyOf(forTheWholeAct);
+      }
+    }
 
     @Override
     public Optional<ActDate> answer(DayOfProvisionalApplication.Facts facts) {
@@ -269,7 +287,12 @@ public final class TheDaysOfAnAct {
      * @param applying when the change applies, or null
      * @param itself whether it is the act on its own
      */
-    record Facts(List<ActDate> dates, @Nullable Applying applying, boolean itself) {}
+    @ValueObject
+    record Facts(List<ActDate> dates, @Nullable Applying applying, boolean itself) {
+      Facts {
+        dates = List.copyOf(dates);
+      }
+    }
 
     @Override
     public Optional<LocalDate> answer(ProvisionalInPart.Facts facts) {

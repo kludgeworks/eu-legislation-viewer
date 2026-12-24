@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  * @param overTime what the rules tell of the act for each day. It has the act, and the language of
  *     the text whose changes count.
  */
+@ValueObject
 public record AmendingHistory(
     ActIdentifier amending,
     LocalDate day,
@@ -71,6 +73,7 @@ public record AmendingHistory(
    * @param before the tags of the text of {@code earlier}
    * @param after the tags of the text of {@code later}
    */
+  @ValueObject
   public record TwoTexts(Version earlier, Version later, TextTags before, TextTags after) {}
 
   /**
@@ -82,6 +85,7 @@ public record AmendingHistory(
    * @param occurrences the occurrences of the two texts that are the change. Empty if the two texts
    *     are not built.
    */
+  @ValueObject
   public record Change(
       Amendment change,
       @Nullable LocalDate appliesFrom,
@@ -100,5 +104,6 @@ public record AmendingHistory(
    * @param state the state on the day of a change that applies from {@code from}. Null if {@code
    *     from} is null.
    */
+  @ValueObject
   public record Part(@Nullable LocalDate from, int changes, @Nullable LegalState state) {}
 }

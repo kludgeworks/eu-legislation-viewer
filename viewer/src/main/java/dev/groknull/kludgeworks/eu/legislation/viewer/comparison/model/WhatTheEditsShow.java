@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -19,6 +20,7 @@ interface WhatTheEditsShow extends Rule<WhatTheEditsShow.Facts, WhatTheEditsShow
    * @param inTheEarlierText whether the earlier text has the text
    * @param inTheLaterText whether the later text has the text
    */
+  @ValueObject
   record Facts(boolean inTheEarlierText, boolean inTheLaterText) {}
 
   /** What the edits of a text show. */

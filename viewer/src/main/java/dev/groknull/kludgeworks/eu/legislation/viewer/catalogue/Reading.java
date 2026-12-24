@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -29,6 +30,7 @@ public sealed interface Reading {
    * @param version the first version of the act
    * @param today today, for the tense of the words
    */
+  @ValueObject
   record BeforeTheAct(ActOverTime overTime, Version version, LocalDate today) implements Reading {}
 
   /**
@@ -38,6 +40,7 @@ public sealed interface Reading {
    * @param law the text and the law on the day
    * @param today today, for the tense of the words and the links
    */
+  @ValueObject
   record NotInTheLanguage(ActOverTime overTime, Version version, LawOnADay law, LocalDate today)
       implements Reading {}
 
@@ -49,6 +52,7 @@ public sealed interface Reading {
    * @param now this instant, which tells how long the preparation takes
    * @param today today, for the labels of the versions
    */
+  @ValueObject
   record Preparing(
       ActOverTime overTime, Version version, Preparation preparation, Instant now, LocalDate today)
       implements Reading {}
@@ -70,6 +74,7 @@ public sealed interface Reading {
    * @param provisions the provisions of the text that have a history to show
    * @param today today, for the tense of the words and the links
    */
+  @ValueObject
   record Prepared(
       ActOverTime overTime,
       Version version,

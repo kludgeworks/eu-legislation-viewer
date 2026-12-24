@@ -20,6 +20,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhenAnActA
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -29,7 +30,9 @@ import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.BiFunction;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -57,6 +60,7 @@ public final class TheTextAndTheLawOnADay {
    * @param from the first day on which the text and the law differ
    * @param until the first day on which they agree again, or null if no such day is known
    */
+  @ValueObject
   public record Differs(
       Kind kind,
       ActDate applies,
@@ -89,7 +93,14 @@ public final class TheTextAndTheLawOnADay {
      * @param byDate the versions of the act, by the day on which they start
      * @param day the day
      */
-    record Facts(NavigableMap<LocalDate, List<Version>> byDate, LocalDate day) {}
+    @ValueObject
+    record Facts(NavigableMap<LocalDate, List<Version>> byDate, LocalDate day) {
+      Facts {
+        var copy = new TreeMap<>(byDate);
+        copy.replaceAll((start, versions) -> List.copyOf(versions));
+        byDate = Collections.unmodifiableNavigableMap(copy);
+      }
+    }
 
     @Override
     public List<Version> answer(TheTextOfADayIsAVersion.Facts facts) {
@@ -117,7 +128,13 @@ public final class TheTextAndTheLawOnADay {
      * @param canApplyFrom the days that a provision of the act can apply from
      * @param dates the dates of the act
      */
-    record Facts(@Nullable LocalDate placeDate, Set<LocalDate> canApplyFrom, List<ActDate> dates) {}
+    @ValueObject
+    record Facts(@Nullable LocalDate placeDate, Set<LocalDate> canApplyFrom, List<ActDate> dates) {
+      Facts {
+        canApplyFrom = Set.copyOf(canApplyFrom);
+        dates = List.copyOf(dates);
+      }
+    }
 
     @Override
     public Optional<ActDate> answer(APlaceDateTheActCanApplyFrom.Facts facts) {
@@ -138,6 +155,7 @@ public final class TheTextAndTheLawOnADay {
   public sealed interface AtAPlace permits Differs, Agrees {}
 
   /** The text agrees with the law at a place. */
+  @ValueObject
   public record Agrees() implements AtAPlace {}
 
   /**
@@ -156,6 +174,7 @@ public final class TheTextAndTheLawOnADay {
      * @param versionDate the version whose first day is the version date, or null if no version
      *     includes the act
      */
+    @ValueObject
     record Facts(@Nullable ActDate placeDate, @Nullable Version versionDate) {}
   }
 
@@ -253,10 +272,15 @@ public final class TheTextAndTheLawOnADay {
      *     of the data
      * @param inTextOrder puts places in the order of the text of a version
      */
+    @ValueObject
     record Facts(
         ActIdentifier amending,
         List<Map.Entry<Amendment, Differs>> places,
-        BiFunction<List<Amendment>, @Nullable Version, List<Amendment>> inTextOrder) {}
+        BiFunction<List<Amendment>, @Nullable Version, List<Amendment>> inTextOrder) {
+      Facts {
+        places = List.copyOf(places);
+      }
+    }
 
     @Override
     public List<Divergence> answer(PlacesWithTheSameAnswerAreOneDivergence.Facts facts) {
@@ -295,6 +319,7 @@ public final class TheTextAndTheLawOnADay {
      * @param entryIntoForce the entry into force of the act, or null if Cellar does not give it
      * @param appliesFrom from which day the whole act applies
      */
+    @ValueObject
     record Facts(
         @Nullable LocalDate firstVersion,
         @Nullable LocalDate entryIntoForce,
@@ -336,6 +361,7 @@ public final class TheTextAndTheLawOnADay {
      * @param day the day
      * @param state the state of the act on the day
      */
+    @ValueObject
     record Facts(@Nullable DeferredApplicationPeriod deferred, LocalDate day, LegalState state) {}
 
     @Override
@@ -368,12 +394,17 @@ public final class TheTextAndTheLawOnADay {
      * @param everyTextBuilt whether the viewer built the text of each version
      * @param dates the dates of the act
      */
+    @ValueObject
     record Facts(
         boolean aProvisionGivesAnAnswer,
         WholeAct appliesFrom,
         @Nullable Version firstIncluding,
         boolean everyTextBuilt,
-        List<ActDate> dates) {}
+        List<ActDate> dates) {
+      public Facts {
+        dates = List.copyOf(dates);
+      }
+    }
   }
 
   /**
@@ -489,8 +520,13 @@ public final class TheTextAndTheLawOnADay {
      * @param divergences each divergence of the act
      * @param day the day
      */
+    @ValueObject
     record Facts(
-        @Nullable DeferredApplication deferred, List<Divergence> divergences, LocalDate day) {}
+        @Nullable DeferredApplication deferred, List<Divergence> divergences, LocalDate day) {
+      Facts {
+        divergences = List.copyOf(divergences);
+      }
+    }
 
     @Override
     public NotTheLaw answer(WhereTheTextOfADayIsNotTheLaw.Facts facts) {

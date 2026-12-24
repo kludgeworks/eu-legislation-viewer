@@ -166,6 +166,7 @@ public final class Timeline {
    * @param from the earlier day
    * @param to the later day, or the same day
    */
+  @ValueObject
   public record TwoDays(LocalDate from, LocalDate to) {
     public TwoDays {
       if (from.isAfter(to)) {
@@ -180,6 +181,7 @@ public final class Timeline {
    * @param from the version of the earlier day
    * @param to the version of the later day, or the same version
    */
+  @ValueObject
   public record TwoVersions(Version from, Version to) {}
 
   /**

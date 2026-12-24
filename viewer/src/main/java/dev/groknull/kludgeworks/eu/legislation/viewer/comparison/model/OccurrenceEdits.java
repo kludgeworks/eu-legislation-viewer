@@ -17,4 +17,8 @@ import org.jspecify.annotations.Nullable;
  *     deleted footnotes where they stood. Null if the footnotes say the same.
  * @param tables differing tables of the occurrence's own blocks, in order
  */
-record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Table> tables) {}
+record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Table> tables) {
+  OccurrenceEdits {
+    tables = List.copyOf(tables);
+  }
+}

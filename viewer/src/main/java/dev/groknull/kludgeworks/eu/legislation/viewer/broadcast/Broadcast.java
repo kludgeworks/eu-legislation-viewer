@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.broadcast;
 
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.ResolvableType;
 import org.springframework.core.ResolvableTypeProvider;
 
@@ -20,6 +21,7 @@ import org.springframework.core.ResolvableTypeProvider;
  *
  * @param event the event, as it was published
  */
+@ValueObject
 public record Broadcast<T>(T event) implements ResolvableTypeProvider {
 
   /**

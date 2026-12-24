@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -11,4 +12,5 @@ import org.jspecify.annotations.Nullable;
  * @param version the version whose first day is the version date, or null if no version includes
  *     the amending act
  */
+@ValueObject
 public record VersionDate(@Nullable Version version) {}

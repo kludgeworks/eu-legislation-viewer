@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * Rules of the feature "What the page shows" that are alone at their question: the rules of the
@@ -57,6 +58,7 @@ final class WhatThePageShows {
      * @param difference the difference
      * @param correction whether it is a correction: only corrigenda made it
      */
+    @ValueObject
     record Shown(Difference difference, boolean correction) {}
 
     /**
@@ -66,6 +68,7 @@ final class WhatThePageShows {
      * @param deleted whether the page shows deleted words
      * @param corrected whether the page shows the words of a correction
      */
+    @ValueObject
     record Legend(boolean inserted, boolean deleted, boolean corrected) {}
 
     @Override

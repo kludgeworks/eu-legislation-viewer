@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -35,7 +36,12 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
    * @param num what its num says, as the comparison reads it. Empty if it has no num.
    * @param words how often each word occurs in its own blocks, without its num and its headings
    */
-  record ReadOccurrence(Occurrence occurrence, String num, Map<String, Integer> words) {}
+  @ValueObject
+  record ReadOccurrence(Occurrence occurrence, String num, Map<String, Integer> words) {
+    public ReadOccurrence {
+      words = Map.copyOf(words);
+    }
+  }
 
   /**
    * What two occurrences say in their own blocks without their num.
@@ -43,6 +49,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
    * @param same whether the two say the same
    * @param likeness how alike the two are, from 0 to 1 ({@link Likeness#of})
    */
+  @ValueObject
   record Words(boolean same, double likeness) {}
 
   /** The occurrences that can be one occurrence, moved. */
@@ -55,7 +62,13 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      * @param earlier those of the earlier text, in order, as the comparison reads them
      * @param later those of the later text, in order, as the comparison reads them
      */
-    record IntoOrOutOf(List<ReadOccurrence> earlier, List<ReadOccurrence> later) implements Moved {}
+    @ValueObject
+    record IntoOrOutOf(List<ReadOccurrence> earlier, List<ReadOccurrence> later) implements Moved {
+      public IntoOrOutOf {
+        earlier = List.copyOf(earlier);
+        later = List.copyOf(later);
+      }
+    }
 
     /**
      * Two occurrences that pair with none and have the same last segment of their eIds.
@@ -74,6 +87,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      *     function, because the reading is costly: the rule asks it last, only for a pair that
      *     meets the other conditions.
      */
+    @ValueObject
     record Further(
         Occurrence was,
         Occurrence is,
@@ -101,6 +115,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      *     LocalNumberRefersToItsProvision})
      * @param sameKind whether the two have the same kind
      */
+    @ValueObject
     record SameWords(
         Occurrence was,
         Occurrence is,
@@ -123,6 +138,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      *     no numbered occurrence holds it.
      * @param position its position in that occurrence. -1 if no numbered occurrence holds it.
      */
+    @ValueObject
     record Place(String num, @Nullable String listKind, @Nullable String holderNum, int position) {}
   }
 
@@ -255,6 +271,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      * @param around the numbered occurrences around the two, the nearest first, up to the step
      *     where one of the two has none. Null if the rule did not ask for them.
      */
+    @ValueObject
     record Facts(String num, boolean definition, @Nullable List<Around> around) {
       Facts {
         around = around == null ? null : List.copyOf(around);
@@ -269,6 +286,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      * @param laterNum the same for the later occurrence
      * @param pair whether the two pair with each other
      */
+    @ValueObject
     record Around(@Nullable String earlierNum, @Nullable String laterNum, boolean pair) {}
 
     @Override
@@ -328,6 +346,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
      * @param num what its num says, as the comparison reads it. Empty if it has no num.
      * @param eId its eId
      */
+    @ValueObject
     record Facts(String num, String eId) {}
 
     @Override

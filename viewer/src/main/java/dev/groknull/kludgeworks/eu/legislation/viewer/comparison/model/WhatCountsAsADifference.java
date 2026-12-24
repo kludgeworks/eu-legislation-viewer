@@ -22,6 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -66,6 +67,7 @@ final class WhatCountsAsADifference {
      *
      * @param text its wording
      */
+    @ValueObject
     record Block(String text) implements Read {}
 
     /**
@@ -74,6 +76,7 @@ final class WhatCountsAsADifference {
      *
      * @param text the token
      */
+    @ValueObject
     record Token(String text) implements Read {}
 
     /**
@@ -82,6 +85,7 @@ final class WhatCountsAsADifference {
      *
      * @param text the tokens
      */
+    @ValueObject
     record Change(String text) implements Read {}
   }
 
@@ -93,25 +97,44 @@ final class WhatCountsAsADifference {
   @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, form = RuleForm.IN_TURN)
   interface ReadingRule extends Rule<Read, String> {}
 
+  @ValueObject
   record WordsOfBlock(String kind, String words) {}
 
+  @ValueObject
   record Insertion(
       List<WordsOfBlock> blocks,
       List<WordsOfBlock> surroundingBlocks,
       boolean hasFootnotes,
-      List<Boolean> childrenPair) {}
+      List<Boolean> childrenPair) {
+    Insertion {
+      blocks = List.copyOf(blocks);
+      surroundingBlocks = List.copyOf(surroundingBlocks);
+      childrenPair = List.copyOf(childrenPair);
+    }
+  }
 
   /**
    * An occurrence, with the keys of its own blocks and of its footnotes ({@link Wording#matched}).
    */
-  record ReadOccurrence(Occurrence occurrence, List<String> words, List<String> footnotes) {}
+  @ValueObject
+  record ReadOccurrence(Occurrence occurrence, List<String> words, List<String> footnotes) {
+    ReadOccurrence {
+      words = List.copyOf(words);
+      footnotes = List.copyOf(footnotes);
+    }
+  }
 
+  @ValueObject
   record Opening(
       ReadOccurrence earlier,
       ReadOccurrence later,
       ReadOccurrence first,
       boolean firstPairs,
-      List<Boolean> childrenPair) {}
+      List<Boolean> childrenPair) {
+    Opening {
+      childrenPair = List.copyOf(childrenPair);
+    }
+  }
 
   /**
    * An element of the earlier text and the element of the later text that it pairs with.
@@ -119,6 +142,7 @@ final class WhatCountsAsADifference {
    * @param was the element in the earlier text
    * @param is the element in the later text
    */
+  @ValueObject
   record TwoElements(Element was, Element is) {}
 
   /**
@@ -174,6 +198,7 @@ final class WhatCountsAsADifference {
      * @param earlierHasOne whether the earlier text has a preamble with occurrences in it
      * @param laterHasOne whether the later text has one
      */
+    @ValueObject
     record Facts(boolean earlierHasOne, boolean laterHasOne) {}
 
     @Override
@@ -208,7 +233,13 @@ final class WhatCountsAsADifference {
      * @param before the tokens of the earlier block, as the comparison reads them
      * @param after the tokens of the later block, as the comparison reads them
      */
-    record Facts(List<String> before, List<String> after) {}
+    @ValueObject
+    record Facts(List<String> before, List<String> after) {
+      Facts {
+        before = List.copyOf(before);
+        after = List.copyOf(after);
+      }
+    }
 
     @Override
     public List<AbstractDelta<String>> answer(ReplacedPhrase.Facts blocks) {
@@ -244,7 +275,12 @@ final class WhatCountsAsADifference {
      *     one that it pairs with, or -1
      * @param at the position of the deleted one among the earlier ones
      */
-    record Facts(List<Integer> laterOf, int at) {}
+    @ValueObject
+    record Facts(List<Integer> laterOf, int at) {
+      Facts {
+        laterOf = List.copyOf(laterOf);
+      }
+    }
 
     @Override
     public Integer answer(DeletedTextIsWhereItWas.Facts deleted) {
@@ -277,7 +313,13 @@ final class WhatCountsAsADifference {
      *     references
      * @param is the same for the later occurrence
      */
-    record Facts(List<String> was, List<String> is) {}
+    @ValueObject
+    record Facts(List<String> was, List<String> is) {
+      Facts {
+        was = List.copyOf(was);
+        is = List.copyOf(is);
+      }
+    }
 
     @Override
     public Boolean answer(FootnotesBelongToTheirOccurrence.Facts footnotes) {
@@ -398,6 +440,7 @@ final class WhatCountsAsADifference {
      * @param hasImage whether the figure has an image
      * @param wordsOfItsCaptionAndDescription how many words its caption and its description have
      */
+    @ValueObject
     record Facts(boolean hasImage, int wordsOfItsCaptionAndDescription) {}
 
     @Override
@@ -425,6 +468,7 @@ final class WhatCountsAsADifference {
      * @param was what the cell says in the earlier text
      * @param is what the cell says in the later text
      */
+    @ValueObject
     record Facts(String was, String is) {}
 
     @Override

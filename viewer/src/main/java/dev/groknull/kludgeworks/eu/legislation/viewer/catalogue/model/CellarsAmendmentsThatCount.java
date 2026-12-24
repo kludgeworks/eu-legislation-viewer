@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -36,6 +37,7 @@ public interface CellarsAmendmentsThatCount
    *     that text does not have it.
    * @param inTheLaterText the same for the later text
    */
+  @ValueObject
   record Facts(
       Amendment amendment,
       boolean madeBetweenTheTexts,

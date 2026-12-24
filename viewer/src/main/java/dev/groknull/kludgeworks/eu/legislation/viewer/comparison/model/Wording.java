@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -223,7 +224,12 @@ public final class Wording {
    * @param edited the quotation mark as edited text. Null if it is without edits: it then stays as
    *     it is.
    */
+  @ValueObject
   record QuotationMark(List<Element> before, @Nullable Element edited) {
+    QuotationMark {
+      before = List.copyOf(before);
+    }
+
     static final QuotationMark NONE = new QuotationMark(List.of(), null);
   }
 

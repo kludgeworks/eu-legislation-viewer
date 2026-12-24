@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.util.List;
 import java.util.Map;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -28,6 +29,7 @@ interface ModificationOfEachStep extends Rule<ModificationOfEachStep.Facts, Modi
    * @param acts the acts of the step, in the order of the step
    * @param made the modification that the tag of each act, or Cellar, gives
    */
+  @ValueObject
   record Facts(
       Kind kind,
       boolean first,

@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * The feature "When an act applies": the types that its rules give, and the rules that are alone at
@@ -33,6 +34,7 @@ public final class WhenAnActApplies {
     }
 
     /** The whole act applies from {@code date}. The date has the clause that sets it. */
+    @ValueObject
     record From(ActDate date) implements WholeAct {}
 
     /**
@@ -41,6 +43,7 @@ public final class WhenAnActApplies {
      * @param why the reason
      * @param dates the dates that show it: the placeholder, or the days of the Member States
      */
+    @ValueObject
     record NotKnown(Why why, List<ActDate> dates) implements WholeAct {
       public NotKnown {
         dates = List.copyOf(dates);
@@ -66,6 +69,7 @@ public final class WhenAnActApplies {
    * @param amendedBy the acts that amended the date
    * @param setBy the acts that set a day that the clause left to them
    */
+  @ValueObject
   public record LaterActs(List<ActIdentifier> amendedBy, List<ActIdentifier> setBy) {
     public LaterActs {
       amendedBy = List.copyOf(amendedBy);
@@ -90,6 +94,7 @@ public final class WhenAnActApplies {
      * @param checkedDays the days, after the check, of the act's dates that Cellar has on {@code
      *     cellarDay}
      */
+    @ValueObject
     public record Facts(LocalDate cellarDay, Set<LocalDate> checkedDays) {
       public Facts {
         checkedDays = Set.copyOf(checkedDays);
@@ -120,6 +125,7 @@ public final class WhenAnActApplies {
      * @param named the later acts that Cellar's comment on the date names, in its order
      * @param amending the acts that amend the act of the date
      */
+    @ValueObject
     public record Facts(List<ActIdentifier> named, Set<ActIdentifier> amending) {
       public Facts {
         named = List.copyOf(named);
@@ -142,12 +148,15 @@ public final class WhenAnActApplies {
   public sealed interface EnactedDate {
 
     /** Enters into force or applies {@code daysAfter} days after Official Journal publication. */
+    @ValueObject
     record OnPublication(int daysAfter) implements EnactedDate {}
 
     /** Enters into force or applies on an explicit fixed or retroactive date named in the text. */
+    @ValueObject
     record Fixed(LocalDate date) implements EnactedDate {}
 
     /** The enacted text matched no classified formula or was unavailable in a parsed language. */
+    @ValueObject
     record Unknown() implements EnactedDate {}
   }
 }

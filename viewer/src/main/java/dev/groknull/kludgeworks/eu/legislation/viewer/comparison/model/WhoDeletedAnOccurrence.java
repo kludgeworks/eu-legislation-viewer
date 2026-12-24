@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -32,6 +33,7 @@ public interface WhoDeletedAnOccurrence extends Rule<WhoDeletedAnOccurrence.Fact
    * @param ofTheOccurrence for a row or a cell: the tags of the occurrence that holds its table, in
    *     the later text. Empty for an occurrence.
    */
+  @ValueObject
   record Facts(
       @Nullable List<Tag> ofTheKeptDeletion,
       List<Around> around,
@@ -52,6 +54,7 @@ public interface WhoDeletedAnOccurrence extends Rule<WhoDeletedAnOccurrence.Fact
    * @param eId its eId
    * @param tags its own tags
    */
+  @ValueObject
   record Around(String eId, List<dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag> tags) {
     public Around {
       tags = List.copyOf(tags);

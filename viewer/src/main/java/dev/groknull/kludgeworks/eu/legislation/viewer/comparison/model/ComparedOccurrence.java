@@ -28,6 +28,10 @@ record ComparedOccurrence(
     List<ComparedOccurrence> occurrences,
     boolean differs) {
 
+  ComparedOccurrence {
+    occurrences = List.copyOf(occurrences);
+  }
+
   static ComparedOccurrence of(
       Occurrence occurrence,
       boolean earlier,

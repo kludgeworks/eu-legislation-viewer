@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * The act that a reader names with its CELEX number or its ELI. The home page asks here what the
@@ -43,5 +44,6 @@ public interface NamedActs {
    * @param name how the words name the act
    * @param found completes with whether the lookup found an act
    */
+  @ValueObject
   record Running(NamedAct.Name name, CompletableFuture<Boolean> found) {}
 }
