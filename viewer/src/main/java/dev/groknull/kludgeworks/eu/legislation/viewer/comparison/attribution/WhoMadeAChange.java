@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
@@ -10,8 +10,15 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TheSameCellInEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -655,17 +662,6 @@ public final class WhoMadeAChange {
   }
 
   /**
-   * The differing tables of one consecutive version step {@code from -> to}, keyed by occurrence
-   * {@code eId}.
-   */
-  public record StepTables(
-      Version from, Version to, Map<String, Difference.OccurrenceTables> byEId) {
-    public StepTables {
-      byEId = Map.copyOf(byEId);
-    }
-  }
-
-  /**
    * A cell or a row of a table in one step from a text to the next text: the step changed, inserted
    * or deleted it.
    *
@@ -691,28 +687,6 @@ public final class WhoMadeAChange {
    * change.
    */
   public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
-
-  /**
-   * The cells of two rows pair by column while the two rows have the same number of cells. Else
-   * they pair by likeness. The answer is whether the cells of the two rows pair by column.
-   */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-same-cell-in-each-text")
-  public static final class TheSameCellInEachText
-      implements Rule<TheSameCellInEachText.Facts, Boolean> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param earlierCells how many cells the row of the earlier text has
-     * @param laterCells how many cells the row of the later text has
-     */
-    public record Facts(int earlierCells, int laterCells) {}
-
-    @Override
-    public Boolean answer(TheSameCellInEachText.Facts facts) {
-      return facts.earlierCells() == facts.laterCells();
-    }
-  }
 
   /**
    * A cell or a row of a table to follow through each step from a text to the next text, between

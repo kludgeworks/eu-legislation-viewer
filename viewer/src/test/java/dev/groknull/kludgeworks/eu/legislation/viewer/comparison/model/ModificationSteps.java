@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;

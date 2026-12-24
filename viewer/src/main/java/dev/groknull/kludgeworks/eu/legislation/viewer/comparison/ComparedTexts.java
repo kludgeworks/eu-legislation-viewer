@@ -21,8 +21,8 @@ import org.jspecify.annotations.Nullable;
 public interface ComparedTexts {
 
   /**
-   * Returns the ends of the comparison of the act at a canonical address ({@link
-   * TheChangesOfAnAct#ends}). Empty if no act has the ELI, or if the address is not canonical.
+   * Returns the ends of the comparison of the act at a canonical address ({@code
+   * TheChangesOfAnAct.ends}). Empty if no act has the ELI, or if the address is not canonical.
    *
    * @param only the CELEX number of the act that the address limits the comparison to, or null
    */
@@ -61,16 +61,16 @@ public interface ComparedTexts {
    * Returns the comparison of the two texts, each difference with who made it ({@link
    * Attributions#of}). Empty if either text is not built.
    *
-   * @param day the later day of the law, to find the changes that do not apply on it yet ({@link
-   *     TheChangesOfAnAct#dayOfTheLaw}), or null
+   * @param day the later day of the law, to find the changes that do not apply on it yet ({@code
+   *     TheChangesOfAnAct.dayOfTheLaw}), or null
    */
   Optional<Attributions.Compared> attributed(Ends ends, @Nullable LocalDate day);
 
   /**
    * Returns the differences at the occurrences {@code eIds} of the comparison. A place can have no
    * difference of its own: a chapter that the annex keeps flat. If the comparison is limited to one
-   * act, the differences are then those that the act made in the place ({@link
-   * TheChangesOfAnAct#at}). Empty if either text is not built.
+   * act, the differences are then those that the act made in the place ({@code
+   * TheChangesOfAnAct.at}). Empty if either text is not built.
    */
   Optional<AtAPlace> at(Ends ends, List<String> eIds);
 

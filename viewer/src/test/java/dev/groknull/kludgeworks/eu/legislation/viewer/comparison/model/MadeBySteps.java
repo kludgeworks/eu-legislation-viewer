@@ -21,9 +21,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
@@ -612,12 +612,12 @@ public class MadeBySteps {
    * The tables of each step between the two texts: one step for each pair of consecutive texts that
    * the converter has, as the viewer compares them. Two consecutive versions have no steps.
    */
-  private List<WhoMadeAChange.StepTables> tableSteps() {
+  private List<StepTables> tableSteps() {
     var timeline = versions.in(comparing.act(), Language.ENG).orElseThrow();
     if (timeline.predecessor(comparing.to()).equals(Optional.of(comparing.from()))) {
       return List.of();
     }
-    var steps = new ArrayList<WhoMadeAChange.StepTables>();
+    var steps = new ArrayList<StepTables>();
     var previous = comparing.from();
     for (var version : timeline.versions()) {
       if (!version.date().isAfter(comparing.from().date())
@@ -636,7 +636,7 @@ public class MadeBySteps {
                       each ->
                           new OccurrenceTables(
                               each.eId(), each.kind(), each.tags().later(), each.tables())));
-      steps.add(new WhoMadeAChange.StepTables(previous, version, byEId));
+      steps.add(new StepTables(previous, version, byEId));
       previous = version;
     }
     return List.copyOf(steps);

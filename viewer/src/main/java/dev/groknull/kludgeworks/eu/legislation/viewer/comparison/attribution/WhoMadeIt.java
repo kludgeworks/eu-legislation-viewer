@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
@@ -10,31 +10,39 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed.CellAttribution;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableCell;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableRow;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.ALineForACellOfAnInsertedRow;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.ActChangesOnlyWhatTheLawHas;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.ActNamedForAPart;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.ActsChangedTogether;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.AmendmentsAroundAndInAnOccurrence;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CellInAStep;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CellsAndRowsNameTheActs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.CorrigendumCorrects;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.FirstTextWithTheChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.ModificationFromCellar;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.ModificationWithoutAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.NamedBy;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.OneStepForEachText;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.OnlyActsBetweenTheTexts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.StepTables;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.TheActsBeforeTheFirstText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.ALineForACellOfAnInsertedRow;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.ActChangesOnlyWhatTheLawHas;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.ActNamedForAPart;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.ActsChangedTogether;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.AmendmentsAroundAndInAnOccurrence;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.CellInAStep;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.CellsAndRowsNameTheActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.CorrigendumCorrects;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.FirstTextWithTheChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.ModificationFromCellar;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.ModificationWithoutAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.NamedBy;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.OneStepForEachText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.OnlyActsBetweenTheTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.TheActsBeforeTheFirstText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhoDeletedAnOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -47,9 +55,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
+import org.springframework.stereotype.Service;
 
 /**
  * Asks the rules of who made a difference: which of Cellar's amendments can count, which acts can
@@ -169,10 +177,10 @@ public class WhoMadeIt {
       Inclusions included,
       Version from,
       Version to) {
-    var firstIncluded = Attribution.firstIncluded(included, from, to);
+    var firstIncluded = firstIncluded(included, from, to);
     var eId = difference.eId();
     var keepsADeletion = later.keeps(eId);
-    var insertions = Attribution.datesOf(later.insertedWhole(eId), firstIncluded);
+    var insertions = datesOf(later.insertedWhole(eId), firstIncluded);
     var atAndAround = atAndAround(amended, difference);
     var firstIncludedOf = firstIncludedOf(atAndAround, firstIncluded);
     var atTheNumber = amended.byOccurrence().getOrDefault(eId, List.of());
@@ -201,6 +209,28 @@ public class WhoMadeIt {
    */
   public List<Amendment> atAndAround(Amended amended, Difference difference) {
     return amended.of(difference.eId(), false);
+  }
+
+  /** Returns the date of the first version that includes each of {@code acts}, if one does. */
+  private static List<LocalDate> datesOf(
+      Collection<ActIdentifier> acts, Function<ActIdentifier, Optional<Version>> firstIncluded) {
+    return acts.stream().map(firstIncluded).flatMap(Optional::stream).map(Version::date).toList();
+  }
+
+  /**
+   * Returns, for an act, the first version after {@code from}, up to {@code to}, that includes it.
+   */
+  private static Function<ActIdentifier, Optional<Version>> firstIncluded(
+      Inclusions included, Version from, Version to) {
+    var texts = textsBetween(included, from, to);
+    return each -> texts.stream().filter(v -> included.includes(v, each)).findFirst();
+  }
+
+  /** Returns the versions after {@code from}, up to {@code to}, in order. */
+  private static List<Version> textsBetween(Inclusions included, Version from, Version to) {
+    return included.timeline().versions().stream()
+        .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
+        .toList();
   }
 
   /** Returns the date of the first text that includes the act of each of {@code amendments}. */
@@ -331,8 +361,8 @@ public class WhoMadeIt {
     if (made.isEmpty()) {
       return Attribution.oneOf(found.named().candidates());
     }
-    var texts = Attribution.textsBetween(included, from, to);
-    var firstWith = Attribution.firstIncluded(included, from, to);
+    var texts = textsBetween(included, from, to);
+    var firstWith = firstIncluded(included, from, to);
     var parts = found.parts();
     var byTags = found.byTags();
 
@@ -391,7 +421,7 @@ public class WhoMadeIt {
   List<ActIdentifier> actsOfCellar(
       Act act, List<Amendment> amendments, Inclusions included, Version from, Version to) {
     var between = versions.between(included, from, to);
-    var texts = Attribution.textsBetween(included, from, to);
+    var texts = textsBetween(included, from, to);
     return amendments.stream()
         .map(Amendment::act)
         .filter(each ->
@@ -446,8 +476,8 @@ public class WhoMadeIt {
       List<Amendment> amendments,
       List<Amendment> atAndAround) {
     var between = versions.between(included, from, to);
-    var texts = Attribution.textsBetween(included, from, to);
-    var firstWith = Attribution.firstIncluded(included, from, to);
+    var texts = textsBetween(included, from, to);
+    var firstWith = firstIncluded(included, from, to);
     var firstIncludedOf = firstIncludedOf(atAndAround, firstWith);
     Predicate<ActIdentifier> stands =
         each ->

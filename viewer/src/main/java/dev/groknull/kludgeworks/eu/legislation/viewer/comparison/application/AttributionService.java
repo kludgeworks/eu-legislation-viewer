@@ -14,9 +14,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
@@ -86,7 +86,7 @@ class AttributionService implements Attributions {
     var tableSteps =
         anyTables
             ? comparisons.tableSteps(versions.timeline(), preparation.texts(), from, to)
-            : List.<WhoMadeAChange.StepTables>of();
+            : List.<StepTables>of();
     var found = new ArrayList<Attributed>();
     for (var difference : comparison.orElseThrow().differences()) {
       found.add(

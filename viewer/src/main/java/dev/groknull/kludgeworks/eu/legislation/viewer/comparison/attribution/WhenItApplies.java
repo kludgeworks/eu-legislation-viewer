@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
+package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
 import static java.util.Comparator.naturalOrder;
 
@@ -9,18 +9,20 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Corrects;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Neighbours.LastChangeOfANeighbour;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenAChangeApplies.CorrigendumCorrectsFromTheStart;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenAChangeApplies.TheClauseOfTheDate;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Neighbours.LastChangeOfANeighbour;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenAChangeApplies.CorrigendumCorrectsFromTheStart;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenAChangeApplies.TheClauseOfTheDate;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.jmolecules.ddd.annotation.Service;
 import org.springframework.plugin.core.PluginRegistry;
+import org.springframework.stereotype.Service;
 
 /**
  * Asks the rules of from when a change applies, and of what last made a neighbour as it is. It

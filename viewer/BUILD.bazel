@@ -210,7 +210,7 @@ alias(
 )
 
 # A change to the rules of a comparison changes DifferVersion. Then the viewer compares the kept
-# texts again (model.Tags applies who-deleted-an-occurrence of WhoMadeAChange).
+# texts again (the rules of a page are not in the kept comparison, so they are not here).
 genrule(
     name = "differ_version",
     srcs = glob([
