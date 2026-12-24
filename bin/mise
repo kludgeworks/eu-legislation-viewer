@@ -11,7 +11,7 @@ __mise_bootstrap() {
       "~/"*) mise_data_dir=$HOME/${mise_data_dir#\~/} ;;
     esac
     local cache_home="${XDG_CACHE_HOME:-$HOME/.cache}/mise"
-    local mise_version="${MISE_VERSION:-2026.12.12}"
+    local mise_version="${MISE_VERSION:-2026.12.16}"
     mise_version="${mise_version#v}"
     # Only a defaulted path may fall back: an explicit MISE_INSTALL_PATH wins even while its file
     # does not exist yet.
@@ -241,28 +241,28 @@ __mise_bootstrap() {
           os=$2
           arch=$3
           ext=$4
-          current_version="v2026.12.12"
+          current_version="v2026.12.16"
           current_version="${current_version#v}"
 
           # For current version use static checksum otherwise
           # use checksum from releases
           if [ "$version" = "$current_version" ]; then
-            checksum_linux_x86_64="e589421648b4b5eaa805c4695141834577e6f71b353e8187711eb47257789fc2  ./mise-v2026.12.12-linux-x64.tar.gz"
-            checksum_linux_x86_64_musl="c5aa34194e0c71f0b6d405f7a1582dfac14026a53289a97757e10e670577411a  ./mise-v2026.12.12-linux-x64-musl.tar.gz"
-            checksum_linux_arm64="f01a98231de5a95604a3efd42b44151abef0017308a4da1caa513ed7551389dd  ./mise-v2026.12.12-linux-arm64.tar.gz"
-            checksum_linux_arm64_musl="bbd0bebac1ebd8a21a2bdc6e6b2727bbcb8ccaae7a28962e5f10c7dcb70df05b  ./mise-v2026.12.12-linux-arm64-musl.tar.gz"
-            checksum_linux_armv7="a4fb367964ec3071a29293470a077435a65e0a0f6e4fe1075fed1e39146441be  ./mise-v2026.12.12-linux-armv7.tar.gz"
-            checksum_linux_armv7_musl="b021dbce7eb5d25fb58f6a74501d05c9c2e2721609433c0c9152fe61737b972b  ./mise-v2026.12.12-linux-armv7-musl.tar.gz"
-            checksum_macos_x86_64="03549601825c38a0d0f8c0f31dad8834db2ca8e0f74c32153da8cbcd0e6814c8  ./mise-v2026.12.12-macos-x64.tar.gz"
-            checksum_macos_arm64="18c6c6064fad8fb9c5c76f9c03f76c78e57aecbfd35d58cf1115bc5b69177188  ./mise-v2026.12.12-macos-arm64.tar.gz"
-            checksum_linux_x86_64_zstd="9c64ebbe688057f845b3e5a73d170eae10d914f5d8a6b83f8d19a06c8c9ab1ac  ./mise-v2026.12.12-linux-x64.tar.zst"
-            checksum_linux_x86_64_musl_zstd="027d65eac2c9145f0e807724b7bf37e24540f720f5c9a9bb89c842e128c72245  ./mise-v2026.12.12-linux-x64-musl.tar.zst"
-            checksum_linux_arm64_zstd="fc0616477e0e07ec0422afef5ab35ebd698884d158a175b9e64c08508fd4fd44  ./mise-v2026.12.12-linux-arm64.tar.zst"
-            checksum_linux_arm64_musl_zstd="e376584a2d9d248b6dc4477f546d1a292f16669f56fc7965fd11b26a852fd8f7  ./mise-v2026.12.12-linux-arm64-musl.tar.zst"
-            checksum_linux_armv7_zstd="adef6fe1a608a674762e554f2f1e23f665b2ca189f99c44d29c258131d3ebb12  ./mise-v2026.12.12-linux-armv7.tar.zst"
-            checksum_linux_armv7_musl_zstd="7e2712d817fe510ca80d2a5c3559c14736f419a63d71f64920265a2daeaf6f93  ./mise-v2026.12.12-linux-armv7-musl.tar.zst"
-            checksum_macos_x86_64_zstd="3ee1e02bff9fd2d12cff6f540ae99f8f6f85b7647db547b497008caf8b8fb8c9  ./mise-v2026.12.12-macos-x64.tar.zst"
-            checksum_macos_arm64_zstd="034e39a11eec1312309fd319b461a920abb92ee0a9d9622bea2577c1f4420a96  ./mise-v2026.12.12-macos-arm64.tar.zst"
+            checksum_linux_x86_64="93ceecf987ea3d09a4fc609ffca05e1d9ec2e368f2e6615c85003d9cb1bdc041  ./mise-v2026.12.16-linux-x64.tar.gz"
+            checksum_linux_x86_64_musl="a19514b3e813d5352a5399372dcfbb128d3041429491f2d743091253ef1f780e  ./mise-v2026.12.16-linux-x64-musl.tar.gz"
+            checksum_linux_arm64="884853a17131ca2ea2de6c418d5ac1c7307ac298203d18cb2e3444226ea297fc  ./mise-v2026.12.16-linux-arm64.tar.gz"
+            checksum_linux_arm64_musl="c11d6d4fcf3b59ec5e34d72385e43213f4f6be88a66a11cf56e887d23b0c26d2  ./mise-v2026.12.16-linux-arm64-musl.tar.gz"
+            checksum_linux_armv7="ed0aa65e021083d3e205228b0f6bc28fd6f7c9e5bfa2700f346cbb7fb8b56c6c  ./mise-v2026.12.16-linux-armv7.tar.gz"
+            checksum_linux_armv7_musl="5aad0ecb8a5b34dc777f97c3dbb03e6269c48c3b1e7c724048695bed3052c82d  ./mise-v2026.12.16-linux-armv7-musl.tar.gz"
+            checksum_macos_x86_64="934b31d4a875680fc4e1c5fb18b7328912c37f96e91473371e51a1f7bf0a9494  ./mise-v2026.12.16-macos-x64.tar.gz"
+            checksum_macos_arm64="3ec9e272d3ece7deaa1170ffd962bea577cd5ed48ee26dcc1b7f7e821549824b  ./mise-v2026.12.16-macos-arm64.tar.gz"
+            checksum_linux_x86_64_zstd="704365805565aa6f366efdcd651104461167a595657bcd562139395dbcdb3872  ./mise-v2026.12.16-linux-x64.tar.zst"
+            checksum_linux_x86_64_musl_zstd="f155849918077bbd4da87f6ef8ffac576035829e243a50cd9fc7a552074d26ac  ./mise-v2026.12.16-linux-x64-musl.tar.zst"
+            checksum_linux_arm64_zstd="c459d2c8538386116207025c6bfc437b43d3f801c02413ce9339a9119413cea1  ./mise-v2026.12.16-linux-arm64.tar.zst"
+            checksum_linux_arm64_musl_zstd="2020cd285029dab56622eb5df25c96444eded754cb73dd8ae3c0a8d0da017842  ./mise-v2026.12.16-linux-arm64-musl.tar.zst"
+            checksum_linux_armv7_zstd="e4baa9e55481a59c6394736ec60122be5f1e25c3a7449088d8e9c945aacca7d8  ./mise-v2026.12.16-linux-armv7.tar.zst"
+            checksum_linux_armv7_musl_zstd="2778362eb7dc4253d738189c2e8103cb4d7055b205f3f9888b701306c9da3219  ./mise-v2026.12.16-linux-armv7-musl.tar.zst"
+            checksum_macos_x86_64_zstd="9c8ae7e36ac4dc5f05417230bffdab9ff06571f0f1c78a79bc9b944747d1dda9  ./mise-v2026.12.16-macos-x64.tar.zst"
+            checksum_macos_arm64_zstd="c493cdb36343b9a0d8a340d98e6d614bcfc8c31b70bd801609c847ac78dca467  ./mise-v2026.12.16-macos-arm64.tar.zst"
 
             # TODO: refactor this, it's a bit messy
             if [ "$ext" = "tar.zst" ]; then
@@ -427,7 +427,7 @@ __mise_bootstrap() {
         install_mise() {
           version="$(resolve_release)"
           version="${version#v}"
-          current_version="v2026.12.12"
+          current_version="v2026.12.16"
           current_version="${current_version#v}"
           os="${MISE_INSTALL_OS:-$(get_os)}"
           arch="${MISE_INSTALL_ARCH:-$(get_arch)}"

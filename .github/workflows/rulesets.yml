@@ -24,7 +24,7 @@ concurrency:
 env:
   # The mise every job runs, the one mise.toml's min_version asks of everyone: mise-action
   # otherwise takes the newest, whose lockfile may differ from the one committed
-  MISE_VERSION: 2026.11.6
+  MISE_VERSION: 2026.12.16
 
 jobs:
   apply:

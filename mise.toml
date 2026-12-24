@@ -2,7 +2,7 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
 # The mise the lockfile is written with; CI runs this one (MISE_VERSION in .github/workflows)
-min_version = "2026.11.6"
+min_version = "2026.12.16"
 
 
 [settings]
@@ -28,7 +28,7 @@ LICENSE_HOLDER = "The Project Contributors"
 buildifier = "10.2.0"
 "aqua:bazelbuild/buildtools/buildozer" = "10.2.0"
 java = "temurin-25.0.5+8.0.LTS"                                                     # for the IDE and jshell; Bazel uses its own remotejdk_25
-hk = "2.16.0"                                                                       # the version in the amends URL of .config/hk.pkl
+hk = "2.18.0"                                                                       # the version in the amends URL of .config/hk.pkl
 pkl = "0.33.1"                                                                      # pkl_format: hk evaluates .config/hk.pkl itself
 google-java-format = "2.0.0"
 ktlint = "2.0.0"
@@ -50,7 +50,7 @@ pnpm = "12.28.0"
 shfmt = "3.15.0"
 bats = "1.14.0"
 usage = "7.6.0"
-jactionlint = "2.7.1"
+arbitre = "3.1.0"
 jq = "1.8.2"
 "github:suzuki-shunsuke/pinact" = "5.0.2"
 ruff = "0.17.6"

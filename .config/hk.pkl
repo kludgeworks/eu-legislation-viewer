@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Builtins.pkl"
 
 local verbatimCellarResponses =
   List(
@@ -154,9 +154,8 @@ local linters = new Mapping<String, Step> {
     check =
       "jsonschema validate --default-dialect https://json-schema.org/draft/2020-12/schema tools/build/github/ruleset.schema.json {{files}}"
   }
-  ["jactionlint"] = Builtins.jactionlint
+  ["arbitre"] = Builtins.arbitre
   ["pinact"] = Builtins.pinact
-  ["pinact_update"] = Builtins.pinact_update
   // Vale needs the grammars to check Kotlin prose in a new worktree.
   ["vale_grammars"] = new Step { check = "mise run deps:vale-grammars" }
   // vale alone does not fail on a warning: here each alert fails
