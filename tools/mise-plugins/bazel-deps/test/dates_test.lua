@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: MIT
+-- The release date is the Last-Modified header, because Maven metadata and the Bazel registry give none; no date means not offered.
 local dates = require("dates")
 
 local function check(name, actual, expected)
