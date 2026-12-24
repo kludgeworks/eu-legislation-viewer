@@ -48,8 +48,8 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          # Public client ID from github.com/apps/kludgeodian.
-          client-id: Iv23liXAcFvxcyHUM6bR
+          # The client ID of github.com/apps/kludgeodian
+          client-id: ${{ vars.KLUDGEODIAN_CLIENT_ID }}
           private-key: ${{ secrets.KLUDGEODIAN_PRIVATE_KEY }}
           # Omit owner and repositories to scope the token to this repository.
           permission-administration: write
