@@ -1,33 +1,48 @@
 # SPDX-License-Identifier: MIT
 name: Bazel
-description: Bazel with the disk cache that every workflow shares.
+description: Bazel with the disk caches that every workflow shares.
 
 inputs:
+  disk-cache:
+    description: "The disk cache that the job saves: tests or docker. A job that saves none leaves it empty"
+    default: ""
   cache-save:
     description: Whether to save the Bazelisk and repository caches at the end of the job
     default: "true"
 
 outputs:
   disk-cache-key:
-    description: The key to save the disk cache under
-    value: ${{ steps.disk-cache.outputs.cache-primary-key }}
+    description: The key to save the job's disk cache under
+    value: ${{ inputs.disk-cache == 'docker' && steps.docker.outputs.cache-primary-key || steps.tests.outputs.cache-primary-key }}
   disk-cache-hit:
     description: "'true' if a disk cache with exactly that key was restored"
-    value: ${{ steps.disk-cache.outputs.cache-hit }}
+    # cache-hit is empty when no cache was found: compared, so that one job never gets the other's
+    value: ${{ inputs.disk-cache == 'docker' && steps.docker.outputs.cache-hit == 'true' || inputs.disk-cache == 'tests' && steps.tests.outputs.cache-hit == 'true' }}
 
 runs:
   using: composite
   steps:
-    # One disk cache for every workflow: a release is cut from main, so it finds main's actions.
+    # Two disk caches, one for each CI job that runs tests: tests (without Docker) and docker. Every
+    # job restores both, into one folder: Bazel names the entries by hash, so together they are a
+    # valid cache. A release is cut from main, so it finds main's actions.
     # Not setup-bazel's: its key holds no source file, so a push that changes only sources saves
     # nothing. With the commit in the key, CI saves one on every push to main.
     # Before setup-bazel: GitHub evicts by last access, so the repository cache outlives an old one.
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      id: disk-cache
+      id: tests
       with:
         path: ~/.cache/bazel-disk
-        key: bazel-disk-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-        restore-keys: bazel-disk-${{ runner.os }}-${{ runner.arch }}-
+        key: bazel-disk-tests-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+        # the last one is the key from before there were two caches
+        restore-keys: |
+          bazel-disk-tests-${{ runner.os }}-${{ runner.arch }}-
+          bazel-disk-${{ runner.os }}-${{ runner.arch }}-
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: docker
+      with:
+        path: ~/.cache/bazel-disk
+        key: bazel-disk-docker-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+        restore-keys: bazel-disk-docker-${{ runner.os }}-${{ runner.arch }}-
 
     # Bazel renews the time of each entry it uses: CI saves only those newer than this marker
     - shell: bash
