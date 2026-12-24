@@ -460,7 +460,10 @@
     <xsl:variable name="inner" as="xs:string*" select="($ctx, f:ids($m))"/>
     <!-- what the level holds after its first sub-level (a GR.ANNOTATION after its points): its levels
          being flat, it follows them, in the order of the text, not the level's own blocks -->
-    <xsl:variable name="trailing" as="node()*" select="(node() except (TITLE, NO.GR.SEQ, GR.SEQ, $direct-np))[. &gt;&gt; current()/GR.SEQ[1]]"/>
+    <!-- a CONTENTS in the level (05.56) is transparent: its sub-levels are the level's own -->
+    <xsl:variable name="content" as="node()*" select="(node() except CONTENTS) | CONTENTS/node()"/>
+    <xsl:variable name="subs" as="element(GR.SEQ)*" select="$content[self::GR.SEQ]"/>
+    <xsl:variable name="trailing" as="node()*" select="($content except (TITLE, NO.GR.SEQ, $subs, $direct-np))[. &gt;&gt; $subs[1]]"/>
     <xsl:variable name="occurrence" as="element()">
       <occurrence eId="{$eid}" kind="level" depth="{f:level-depth(.)}">
         <xsl:if test="@BOX = 'YES'">
@@ -494,7 +497,7 @@
         </xsl:choose>
         <xsl:call-template name="f:blocks">
           <xsl:with-param name="nodes" as="node()*" select="$direct-np/TXT/node(), f:np-rest($direct-np),
-                                               node() except (TITLE, NO.GR.SEQ, GR.SEQ, $direct-np, $trailing)"/>
+                                               $content except (TITLE, NO.GR.SEQ, $subs, $direct-np, $trailing)"/>
           <xsl:with-param name="ctx" as="xs:string*" select="$inner" tunnel="yes"/>
           <xsl:with-param name="pending" as="processing-instruction()*" select="()" tunnel="yes"/>
           <xsl:with-param name="base" as="xs:string?" select="$eid" tunnel="yes"/>
@@ -503,7 +506,7 @@
       </occurrence>
     </xsl:variable>
     <xsl:sequence select="f:wrap-deleted($m, $occurrence)"/>
-    <xsl:for-each-group select="GR.SEQ | $trailing" group-adjacent="exists(self::GR.SEQ)">
+    <xsl:for-each-group select="$subs | $trailing" group-adjacent="exists(self::GR.SEQ)">
       <xsl:choose>
         <xsl:when test="current-grouping-key()">
           <xsl:apply-templates select="current-group()" mode="block">

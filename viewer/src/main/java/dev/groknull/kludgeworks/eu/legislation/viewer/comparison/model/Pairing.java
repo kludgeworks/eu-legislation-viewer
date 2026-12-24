@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
  *       first, then each other occurrence by its eId.
  *   <li><b>Moved into the occurrence before it, or out of it.</b> For each pair of stage 1 or 3:
  *       the occurrences in one of the two pair with the occurrences that stand right after the
- *       other.
+ *       other. Then the occurrences in the earlier occurrence right after it can pair with those in
+ *       the later one ({@link MovedOccurrence.LevelMergedIntoTheOneBefore}).
  *   <li><b>Moved further.</b> Each occurrence that still pairs with none, in the order of the later
  *       text.
  * </ol>
@@ -283,8 +284,8 @@ final class Pairing {
 
   /**
    * Stage 2. For each of {@code pairs}, pairs the occurrences that moved into the later occurrence
-   * or out of the earlier one. {@code pairing} holds the pairs so far. Returns the pairs that it
-   * finds.
+   * or out of the earlier one, and then the occurrences in the earlier sibling right after it that
+   * merged into it. {@code pairing} holds the pairs so far. Returns the pairs that it finds.
    */
   private static List<Pair> movedIntoOrOutOf(
       Occurrences before, Occurrences after, Pairing pairing, List<Among> pairs) {
@@ -294,8 +295,33 @@ final class Pairing {
       pairing.moved(among.earlierAfter(), in(after, among.pair().is()), found);
       // Moved out: the occurrences were in the earlier occurrence, and stand after the later one.
       pairing.moved(in(before, among.pair().was()), among.laterAfter(), found);
+      // Merged: the earlier occurrence right after the pair is now part of the later one.
+      pairing.merged(before, after, among.pair(), found);
     }
     return found.pairs;
+  }
+
+  private void merged(Occurrences before, Occurrences after, Pair pair, Found found) {
+    var siblings = siblings(before, pair.was());
+    var next = siblings.indexOf(pair.was()) + 1;
+    if (next >= siblings.size() || found.pairsEarlier(siblings.get(next))) {
+      return;
+    }
+    var candidate = siblings.get(next);
+    var from = in(before, candidate).stream().filter(each -> !found.pairsEarlier(each)).toList();
+    var to = in(after, pair.is()).stream().filter(each -> !found.pairsLater(each)).toList();
+    if (from.isEmpty() || to.isEmpty()) {
+      return;
+    }
+    var kind = candidate.element().attribute("kind");
+    rules
+        .moved(
+            new Moved.MergedIntoTheOneBefore(
+                kind == null ? "" : kind,
+                num(candidate),
+                from.stream().map(this::read).toList(),
+                to.stream().map(this::read).toList()))
+        .forEach(found::add);
   }
 
   private void moved(List<Occurrence> earlier, List<Occurrence> later, Found found) {
