@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.DIFFERENCE;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
@@ -25,14 +25,14 @@ import org.springframework.stereotype.Component;
 class ComparisonModelAssembler {
 
   private final ComparisonLinks links;
-  private final Citations citations;
+  private final Histories histories;
   private final WhoMadeIt who;
   private final TheChangesOfAnAct changes;
 
   ComparisonModelAssembler(
-      ComparisonLinks links, Citations citations, WhoMadeIt who, TheChangesOfAnAct changes) {
+      ComparisonLinks links, Histories histories, WhoMadeIt who, TheChangesOfAnAct changes) {
     this.links = links;
-    this.citations = citations;
+    this.histories = histories;
     this.who = who;
     this.changes = changes;
   }
@@ -52,7 +52,7 @@ class ComparisonModelAssembler {
     var only = ends.only();
     var self = links.at(address, only == null ? null : only.celex(), IanaLinkRelations.SELF);
     var cited =
-        citations.of(
+        histories.cited(
             ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
     return HalModelBuilder.halModelOf(
             ComparisonModel.of(

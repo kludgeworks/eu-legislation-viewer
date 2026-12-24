@@ -2,8 +2,8 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -74,7 +74,7 @@ class DifferenceController {
   private final Comparisons comparisons;
   private final Content content;
   private final Fragments fragments;
-  private final Citations citations;
+  private final Histories histories;
   private final WhoMadeIt who;
 
   DifferenceController(
@@ -83,10 +83,10 @@ class DifferenceController {
       Content content,
       LegalImages images,
       Release release,
-      Citations citations,
+      Histories histories,
       WhoMadeIt who) {
     this.compared = compared;
-    this.citations = citations;
+    this.histories = histories;
     this.who = who;
     this.comparisons = comparisons;
     this.content = content;
@@ -248,7 +248,14 @@ class DifferenceController {
     var found = compared.at(ends, eIds).orElseThrow(Requests::notFound);
     var taggedBy = found.taggedBy();
     var lead =
-        taggedBy == null ? null : Message.of("place.tagged").with("act", citations.cited(taggedBy));
+        taggedBy == null
+            ? null
+            : Message.of("place.tagged")
+                .with(
+                    "act",
+                    histories
+                        .cited(ends.act(), ends.language(), List.of(taggedBy))
+                        .plain(taggedBy));
     var shown =
         found.differences().stream()
             .map(each ->

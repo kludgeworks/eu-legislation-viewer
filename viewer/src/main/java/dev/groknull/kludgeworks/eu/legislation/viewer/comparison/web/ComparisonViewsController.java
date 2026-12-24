@@ -3,8 +3,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
@@ -83,7 +83,7 @@ class ComparisonViewsController {
   private final Content content;
   private final Today today;
   private final Fragments fragments;
-  private final Citations citations;
+  private final Histories histories;
   private final TheChangesOfAnAct changes;
   private final NeighboursOfAText neighbours;
   private final Wording wording;
@@ -95,13 +95,13 @@ class ComparisonViewsController {
       LegalImages images,
       Release release,
       Today today,
-      Citations citations,
+      Histories histories,
       TheChangesOfAnAct changes,
       NeighboursOfAText neighbours,
       Wording wording,
       WhoMadeIt who) {
     this.compared = compared;
-    this.citations = citations;
+    this.histories = histories;
     this.changes = changes;
     this.neighbours = neighbours;
     this.wording = wording;
@@ -157,7 +157,7 @@ class ComparisonViewsController {
     var today = this.today.today();
     var act = ends.act();
     var cited =
-        citations.of(
+        histories.cited(
             ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
     Function<ActIdentifier, String> cite = cited::cite;
     var differences =
@@ -211,14 +211,14 @@ class ComparisonViewsController {
               }
             }
             var occurrences = new HashMap<String, Element>();
-            var histories = new HashMap<String, SidenoteView.History>();
+            var lastChanges = new HashMap<String, SidenoteView.History>();
             if (!same.isEmpty()) {
               compared
                   .unchanged(ends, same)
                   .orElseThrow(Requests::notFound)
                   .forEach(each -> {
                     occurrences.put(each.eId(), each.occurrence());
-                    histories.put(
+                    lastChanges.put(
                         each.eId(),
                         SidenoteView.history(act, each.lastChange(), ends.language(), cite));
                   });
@@ -228,7 +228,7 @@ class ComparisonViewsController {
                 common,
                 new SynopsisLedger(
                     occurrences,
-                    histories,
+                    lastChanges,
                     page.earlier(),
                     page.later(),
                     page.same(earlier.date(), later.date())),
@@ -297,7 +297,7 @@ class ComparisonViewsController {
     var ends = fragments.ends(address, asked.from(), asked.to(), null);
     var started = System.nanoTime();
     var cited =
-        citations.of(
+        histories.cited(
             ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
     Function<ActIdentifier, String> cite = cited::cite;
     var fold =
