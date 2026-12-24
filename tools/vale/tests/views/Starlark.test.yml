@@ -1,0 +1,180 @@
+# SPDX-License-Identifier: MIT
+
+- name: a block of two comment lines
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    # The first line.
+    # A side note.
+    x = 1
+  want: |
+    2:5:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: a comment after code
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: 'x = 1  # A side note.'
+  want: |
+    1:12:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: a one-line docstring with a capital letter
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: '"""Side note here."""'
+  want: |
+    1:4:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: a one-line string with a small letter
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: '"""side note here."""'
+  want: ''
+
+- name: a one-line docstring with a space before its capital letter
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: '""" Side note here."""'
+  want: |
+    1:5:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: a comment after a docstring with a space before its capital letter
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    """ The docstring."""
+    # A side note.
+  want: |
+    2:5:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: a docstring of three lines
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    """The first line.
+    A side note here.
+    """
+  want: |
+    2:3:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: a docstring of three lines after doc
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    doc = """The first line.
+    A side note here.
+    """
+  want: |
+    2:3:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: a docstring with the quotes alone on the first line
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    """
+    A side note here.
+    """
+  want: |
+    2:3:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: a script of three lines
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    """echo one
+    echo side note
+    """
+  want: ''
+
+- name: a comment after a script of three lines
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    """echo one
+    echo two
+    """
+    # A side note.
+  want: |
+    4:5:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: a script of three lines with the quotes alone on the first line
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    """
+    echo side note
+    """
+  want: ''
+
+- name: a comment after a script with the quotes alone on the first line
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    """
+    echo two
+    """
+    # A side note.
+  want: |
+    4:5:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: an ordinary string in code
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: 'x = "side note"'
+  want: ''
+
+- name: a one-line string after code
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: 'cmd = """side note"""'
+  want: ''
+
+- name: a string of three lines after code
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: |
+    cmd = """echo one
+    echo side note
+    """
+  want: ''
+
+- name: a comment delimiter in an ordinary string
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Starlark
+  format: bzl
+  input: 'x = "a # side note"'
+  want: ''
+
+- name: a comment of three sentences
+  rule: ../../styles/Comments/Sentences.yml
+  view: Starlark
+  format: bzl
+  input: |
+    # The rule reads this comment. It counts each sentence. It reports the third.
+    x = 1
+  want: |
+    1:2:Comments.Sentences:This comment has 3.00 sentences. Write two sentences or fewer: say why, not what.
+
+- name: a comment of two sentences
+  rule: ../../styles/Comments/Sentences.yml
+  view: Starlark
+  format: bzl
+  input: |
+    # The rule reads this comment. It does not report two sentences.
+    x = 1
+  want: ''
