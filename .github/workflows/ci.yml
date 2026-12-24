@@ -21,7 +21,7 @@ env:
 
 jobs:
   # The checks, and every test that needs no Docker: the unit tests and the linters' tests
-  # (SpotBugs, PMD). It runs beside integration, from the start: no job waits for another.
+  # (SpotBugs, PMD). It runs beside integration, from the start.
   fast-checks:
     runs-on: ubuntu-26.04
     timeout-minutes: 60
@@ -195,3 +195,24 @@ jobs:
             --new=osv/new.json
             --output-files=table:#stdout,gh-annotations:#stderr
             --fail-on-vuln=true
+
+  # The one check that main's ruleset requires: every job that judges the change passed. always(),
+  # because GitHub counts a required check that is skipped as passed. old-disk-caches is not in
+  # needs: it only cleans up after the run, and does not judge the change.
+  ci:
+    if: always()
+    needs: [fast-checks, integration, advisories]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every job passed
+        env:
+          EVENT: ${{ github.event_name }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          # advisories runs for pull requests only
+          jq -e --arg event "$EVENT" 'to_entries | all(.value.result == "success" or
+            (.key == "advisories" and .value.result == "skipped" and $event != "pull_request"))' \
+            <<<"$NEEDS" >/dev/null || { echo "::error::A job did not pass"; exit 1; }
