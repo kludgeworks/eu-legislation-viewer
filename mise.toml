@@ -122,8 +122,9 @@ files = [
 plugin = "bazel-deps"
 
 # Keep maven above bazel: the first group that matches wins.
+# rules_kotlin is here so that it moves with the Kotlin of Spring Boot.
 [upgrade_prs.groups.maven]
-bazel = ["*:*"]
+bazel = ["*:*", "rules_kotlin"]
 minimum_release_age = "3d"
 breaking = "separate"
 
