@@ -66,7 +66,7 @@ public record Divergence(
   }
 
   /**
-   * An occurrence of a text that a divergence touches ({@link PlacesOfAText#occurrences}).
+   * An occurrence of a text that a divergence touches ({@code PlacesOfAText.occurrences}).
    *
    * @param eId the eId of the occurrence
    * @param holds whether the place is not in the text, and this occurrence holds it. The divergence
@@ -85,7 +85,7 @@ public record Divergence(
      * place. An occurrence that is a place itself gets its divergence note whole, also if it holds
      * another place.
      */
-    Occurrence with(Occurrence other) {
+    public Occurrence with(Occurrence other) {
       var all = new ArrayList<>(places);
       all.addAll(other.places);
       return new Occurrence(eId, holds && other.holds, all);
@@ -107,7 +107,7 @@ public record Divergence(
 
   /**
    * Returns whether the text and the law differ on {@code day}: the day is in the period of this
-   * divergence. The rules of {@link TheTextAndTheLawOnADay} set the period.
+   * divergence. The rules of {@code TheTextAndTheLawOnADay} set the period.
    */
   public boolean on(LocalDate day) {
     return !day.isBefore(from) && (until == null || day.isBefore(until));

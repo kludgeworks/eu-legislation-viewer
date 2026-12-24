@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The law of an act on a day across all its languages: the versions that apply on it, the day they
  * apply until, the deferred application of the act itself, and where their text is not the law on
- * the day. Both the reading page and the API apply the same rules through {@link TheLawOfAnAct},
+ * the day. Both the reading page and the API apply the same rules through {@code TheLawOfAnAct},
  * but the API aggregates the answer across languages in this form. {@link Laws#on} gives it.
  *
  * @param act the act
@@ -29,7 +29,7 @@ public record TheLaw(
     @Nullable LocalDate until,
     @Nullable Deferred deferred,
     List<Diverged> divergences,
-    TheStateOnADay.LegalState.@Nullable AppliesProvisionally provisional) {
+    LegalState.@Nullable AppliesProvisionally provisional) {
 
   public TheLaw {
     applying = List.copyOf(applying);

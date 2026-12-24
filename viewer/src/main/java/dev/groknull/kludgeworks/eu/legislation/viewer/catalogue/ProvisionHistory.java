@@ -5,7 +5,7 @@ import java.util.List;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
- * The history of one provision of an act: the acts that changed it. The rules of {@link
+ * The history of one provision of an act: the acts that changed it. The rules of {@code
  * TheHistoryOfAProvision} make it, each for one type of provision.
  *
  * @param provision the provision: a provision of the text, a deleted provision that the text keeps,

@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.doAnswer;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.Map;
+import java.util.function.Function;
+import org.mockito.invocation.InvocationOnMock;
+
+/**
+ * Gives a test the catalogue's API for a comparison: the methods that the comparison asks, from the
+ * domain services of the catalogue's rule book. Each other method throws {@link
+ * UnsupportedOperationException}.
+ */
+public final class CatalogueApis {
+  private CatalogueApis() {}
+
+  /** Returns histories whose methods for a comparison ask the domain services. */
+  public static Histories histories() {
+    return proxy(Histories.class);
+  }
+
+  /** Returns laws whose methods for a comparison ask the domain services. */
+  public static Laws laws() {
+    return proxy(Laws.class);
+  }
+
+  /** Makes the two mocks answer the methods for a comparison as {@link #histories()} does. */
+  public static void answer(Histories histories, Laws laws) {
+    doAnswer(CatalogueApis::delegate)
+        .when(histories)
+        .amended(any(), any(), any(), any(), any(), any());
+    doAnswer(CatalogueApis::delegate).when(histories).cited(any(), any(), anyCollection());
+    doAnswer(CatalogueApis::delegate)
+        .when(histories)
+        .versions(any(), any(), any(), any(), nullable(String.class), anyMap());
+    doAnswer(CatalogueApis::delegate).when(histories).actsBetween(any(), anyCollection());
+    doAnswer(CatalogueApis::delegate).when(laws).onADay(any(), any());
+    doAnswer(CatalogueApis::delegate)
+        .when(laws)
+        .notApplyingYet(any(), any(), any(), anyCollection());
+    doAnswer(CatalogueApis::delegate).when(laws).applying(any(), anySet());
+  }
+
+  private static Object delegate(InvocationOnMock invocation) throws Throwable {
+    return invoke(invocation.getMock(), invocation.getMethod(), invocation.getArguments());
+  }
+
+  private static <T> T proxy(Class<T> api) {
+    return api.cast(
+        Proxy.newProxyInstance(api.getClassLoader(), new Class<?>[] {api}, CatalogueApis::invoke));
+  }
+
+  private static Object invoke(Object proxy, Method method, Object[] a) {
+    return switch (method.getName()) {
+      case "toString" -> "the catalogue's API for a comparison";
+      case "hashCode" -> System.identityHashCode(proxy);
+      case "equals" -> System.identityHashCode(proxy) == System.identityHashCode(a[0]);
+      default -> {
+        var answer = ANSWERS.get(method.getName());
+        if (answer == null) {
+          throw new UnsupportedOperationException(method.getName());
+        }
+        yield answer.apply(new Arguments(a));
+      }
+    };
+  }
+
+  /** The answers to the methods for a comparison, by their names, which no other method has. */
+  private static final Map<String, Function<Arguments, Object>> ANSWERS =
+      Map.of(
+          "amended",
+          a ->
+              RuleBooks.catalogue(TheHistory.class)
+                  .amended(a.at(0), a.at(1), a.at(2), a.at(3), a.at(4), a.at(5)),
+          "cited",
+          a -> RuleBooks.catalogue(Citations.class).of(a.at(0), a.at(1), a.at(2)),
+          "versions",
+          a ->
+              RuleBooks.catalogue(TheHistory.class)
+                  .versionsCompared(a.at(0), a.at(1), a.at(2), a.at(3), a.at(4), a.at(5)),
+          "actsBetween",
+          a -> RuleBooks.catalogue(TheVersions.class).between(a.at(0), a.at(1)),
+          "onADay",
+          a -> RuleBooks.catalogue(TheLawOfAnAct.class).on(a.at(0), a.at(1)),
+          "notApplyingYet",
+          a ->
+              RuleBooks.catalogue(TheLawOfAnAct.class)
+                  .notApplyingYet(a.at(0), a.at(1), a.at(2), a.at(3)),
+          "applying",
+          a -> RuleBooks.catalogue(DatesOfAnAct.class).applying(a.<Act>at(0).dates(), a.at(1)));
+
+  /** The arguments of a call, each of the type of its parameter. */
+  private record Arguments(Object[] values) {
+    @SuppressWarnings({"unchecked", "TypeParameterUnusedInFormals"})
+    <T> T at(int index) {
+      return (T) values[index];
+    }
+  }
+}

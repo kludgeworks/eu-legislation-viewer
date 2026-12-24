@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
- * The number of an act as the Official Journal writes it ({@link TheNumberAsWritten}). For example,
+ * The number of an act as the Official Journal writes it ({@code TheNumberAsWritten}). For example,
  * "No 2531/98" for Regulation (EC) No 2531/98, or "2015/1998" for Implementing Regulation (EU)
  * 2015/1998.
  *

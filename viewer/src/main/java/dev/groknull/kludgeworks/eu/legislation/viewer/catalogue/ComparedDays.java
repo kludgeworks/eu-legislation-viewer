@@ -6,8 +6,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * What a comparison of the law on two days covers, as the rules give it: the amending acts between
- * the two texts, and the history of the one provision that the comparison is limited to. {@link
- * TheHistory#comparedDays} gives it. A page only puts it into words.
+ * the two texts, and the history of the one provision that the comparison is limited to. {@code
+ * TheHistory.comparedDays} gives it. A page only puts it into words.
  *
  * @param overTime what the rules tell of the act for each day
  * @param acts the amending acts between the two texts, in the order of the versions. For one

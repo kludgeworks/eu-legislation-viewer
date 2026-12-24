@@ -64,7 +64,7 @@ public record ActIdentifier(String celex) {
    * Returns the year, the type and the number that the CELEX number of a numbered act of secondary
    * law gives, in sector 3. For example, 1998, R and 2531 for {@code 31998R2531}. Returns empty for
    * any other CELEX number, such as a corrigendum or a document of the C series. How the Official
-   * Journal writes the number is {@link TheNumberAsWritten}.
+   * Journal writes the number is {@code TheNumberAsWritten}.
    */
   public Optional<Numbered> numbered() {
     var matched = NUMBERED.matcher(celex);

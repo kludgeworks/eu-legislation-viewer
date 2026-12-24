@@ -8,7 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Places.APageNamesAPlaceAsEurLexDoes;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Places.APageNamesAPlaceAsEurLexDoes;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.ArrayList;

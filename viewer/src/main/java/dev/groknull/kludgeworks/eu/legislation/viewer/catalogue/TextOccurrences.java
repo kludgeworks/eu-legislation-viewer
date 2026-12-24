@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * them. To find many locations in one text, make it one time.
  *
  * <p>Each code of a location is one level down, to the one occurrence below that has its number
- * ({@link Places}). A child is tried before any further descendant. This is necessary because the
+ * ({@code Places}). A child is tried before any further descendant. This is necessary because the
  * frames of our eIds differ from those of Cellar. Our eIds keep some frames flat, and add others,
  * such as the levels of an annex. For example, a chapter of an annex can be a point beside its own
  * points, such as {@code anx/pnt_3} and {@code anx/pnt_3.0.1}. Or the chapter is not there at all.
@@ -87,17 +87,17 @@ public final class TextOccurrences {
   }
 
   /** Returns whether the text has the occurrence {@code eId}. */
-  boolean has(String eId) {
+  public boolean has(String eId) {
     return all.contains(eId);
   }
 
   /** Returns the eIds of the occurrences, in document order. */
-  List<String> eIds() {
+  public List<String> eIds() {
     return eIds;
   }
 
   /** Returns the eId of the one annex of the text, or null if it has none or more than one. */
-  @Nullable String annex() {
+  public @Nullable String annex() {
     return annex;
   }
 
@@ -106,7 +106,7 @@ public final class TextOccurrences {
    * none, and {@code at} is a frame, returns those below {@code outer}, the occurrence that the
    * frame is in.
    */
-  List<String> below(String at, @Nullable String outer, List<String> names, String number) {
+  public List<String> below(String at, @Nullable String outer, List<String> names, String number) {
     var found = below(at, names, number);
     return found.isEmpty() && outer != null ? below(outer, names, number) : found;
   }

@@ -4,7 +4,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangesNotApplyingYet;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DeferredApplication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
@@ -15,17 +16,21 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Deferred;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw.Diverged;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenChangesApply;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -97,6 +102,22 @@ public class LawService implements Laws {
             deferred,
             divergences,
             dates.provisionallyOn(dates.of(act, act.id()), act, day).orElse(null)));
+  }
+
+  @Override
+  public LawOnADay onADay(LawOverTime law, LocalDate day) {
+    return this.law.on(law, day);
+  }
+
+  @Override
+  public ChangesNotApplyingYet notApplyingYet(
+      LawOverTime law, Version version, LocalDate day, Collection<String> eIds) {
+    return this.law.notApplyingYet(law, version, day, eIds);
+  }
+
+  @Override
+  public WhenChangesApply applying(Act act, Set<ChangeOfAnAct> changes) {
+    return dates.applying(act.dates(), changes);
   }
 
   private @Nullable Deferred deferredApplication(Act act, List<Version> applying, LocalDate date) {

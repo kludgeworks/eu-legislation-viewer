@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.Collections;
@@ -18,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * What the rules tell of an act, for each day: the states of the act itself, its amending acts with
  * how each stands, and its corrigenda. It does not depend on the day that a reader asks for, so it
- * is worked out one time for an act and a language ({@link TheHistory#of}). The history on a day is
+ * is worked out one time for an act and a language ({@code TheHistory.of}). The history on a day is
  * read from it ({@link #on}).
  *
  * @param act the act

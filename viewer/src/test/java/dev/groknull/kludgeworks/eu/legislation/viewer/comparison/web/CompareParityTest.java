@@ -9,17 +9,17 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
@@ -28,6 +28,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.ActModel;
@@ -258,24 +259,21 @@ class CompareParityTest {
       var given =
           ComparisonModel.of(
               address,
-              CHANGES
-                  .ends(
-                      AVSEC,
+              CHANGES.ends(
+                  AVSEC,
+                  Language.ENG,
+                  HISTORY
+                      .versionsCompared(AVSEC, Language.ENG, from.date(), to.date(), null, Map.of())
+                      .orElseThrow(),
+                  new Preparation(
+                      AVSEC.id(),
                       Language.ENG,
-                      from.date(),
-                      to.date(),
+                      Instant.parse("2026-11-06T08:00:00Z"),
                       null,
-                      new Preparation(
-                          AVSEC.id(),
-                          Language.ENG,
-                          Instant.parse("2026-11-06T08:00:00Z"),
-                          null,
-                          new LinkedHashMap<>(),
-                          List.of(),
-                          0),
-                      Map.of(),
-                      null)
-                  .orElseThrow(),
+                      new LinkedHashMap<>(),
+                      List.of(),
+                      0),
+                  null),
               new Attributions.Compared(
                   new Comparison(new TextId(1), new TextId(2), List.of(), List.of(), null),
                   new TextId(2),
@@ -335,7 +333,8 @@ class CompareParityTest {
                                     "Ethephon",
                                     List.of(new Tag(act.celex(), Modification.REPLACED, null)),
                                     List.of())))))));
-    var attributed = WHO.attributed(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of());
+    var attributed =
+        Asking.attributed(WHO, AVSEC, LISTED, from, to, tableDiff, List.of(), List.of());
     var given =
         DifferenceSummary.of(
             AVSEC, attributed, WHO.amendmentsAroundAndIn(NONE, tableDiff), CITATIONS);
@@ -390,7 +389,8 @@ class CompareParityTest {
       var first = true;
       for (var act : between) {
         var attributed =
-            WHO.attributed(
+            Asking.attributed(
+                WHO,
                 AVSEC,
                 LISTED,
                 from,
@@ -406,8 +406,8 @@ class CompareParityTest {
         first = false;
       }
       var untagged =
-          WHO.attributed(
-              AVSEC, LISTED, from, to, changed("art_" + made.size()), List.of(), List.of());
+          Asking.attributed(
+              WHO, AVSEC, LISTED, from, to, changed("art_" + made.size()), List.of(), List.of());
       made.add(new Made(from, to, WHO.appearedIn(untagged, to, LISTED)));
     }
     return List.copyOf(made);

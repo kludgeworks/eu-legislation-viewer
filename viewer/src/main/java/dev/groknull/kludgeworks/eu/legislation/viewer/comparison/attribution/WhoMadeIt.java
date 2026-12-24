@@ -3,13 +3,15 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActsBetween;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenChangesApply;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed.CellAttribution;
@@ -46,11 +48,13 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.SequencedSet;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -68,7 +72,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class WhoMadeIt {
 
-  private final TheVersions versions;
   private final WhenItApplies whenItApplies;
   private final AmendmentsAroundAndInAnOccurrence aroundAndIn;
   private final ActChangesOnlyWhatTheLawHas whileTheLawHasIt;
@@ -92,7 +95,6 @@ public class WhoMadeIt {
   private final PluginRegistry<TagsNameTheActsOfACell, TagsNameTheActsOfACell.Facts> actsOfACell;
 
   WhoMadeIt(
-      TheVersions versions,
       WhenItApplies whenItApplies,
       AmendmentsAroundAndInAnOccurrence aroundAndIn,
       ActChangesOnlyWhatTheLawHas whileTheLawHasIt,
@@ -113,7 +115,6 @@ public class WhoMadeIt {
       List<WhoDeletedAnOccurrence> deletedBy,
       List<TagsOfACellAndARow> tagsOfACellAndARow,
       List<TagsNameTheActsOfACell> actsOfACell) {
-    this.versions = versions;
     this.whenItApplies = whenItApplies;
     this.aroundAndIn = aroundAndIn;
     this.whileTheLawHasIt = whileTheLawHasIt;
@@ -163,8 +164,7 @@ public class WhoMadeIt {
    * amendment: when the text first includes its act, Cellar's amendments at the occurrence and
    * around it ({@link #atAndAround}), and the kept provision with the number of the occurrence.
    *
-   * @param amended Cellar's amendments that count, by occurrence ({@link
-   *     dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory#amended})
+   * @param amended Cellar's amendments that count, by occurrence ({@code Histories.amended})
    * @param later the tags of the later text
    * @param included the acts that each version includes
    * @param from the version of the earlier text
@@ -248,9 +248,10 @@ public class WhoMadeIt {
    * comparison of {@code from} with {@code to}. Empty if the sidenote names no act.
    *
    * @param included the acts that each version includes
+   * @param between the acts between the two versions, in the order of the texts
    */
-  public List<ActIdentifier> oneOf(Inclusions included, Version from, Version to) {
-    var between = versions.between(included, from, to);
+  public List<ActIdentifier> oneOf(
+      Inclusions included, Version from, Version to, SequencedSet<ActIdentifier> between) {
     return named(
             new WhoMadeADifference.Facts(
                 Map.of(), Map.of(), Map.of(), List.copyOf(between), Map.of(), included),
@@ -346,17 +347,19 @@ public class WhoMadeIt {
    * @param amendments Cellar's amendments of the occurrence, of the acts that can have changed it
    *     while the law had it ({@link #amendmentsOf})
    * @param atAndAround Cellar's amendments at the occurrence and around it ({@link #atAndAround})
+   * @param between the acts between the two versions, in the order of the texts
    */
   public Attribution of(
       Act act,
       Inclusions included,
       Version from,
       Version to,
+      SequencedSet<ActIdentifier> between,
       Kind kind,
       List<Difference.Tag> tags,
       List<Amendment> amendments,
       List<Amendment> atAndAround) {
-    var found = named(act, included, from, to, kind, tags, amendments, atAndAround);
+    var found = named(act, included, from, to, between, kind, tags, amendments, atAndAround);
     var made = found.named().acts();
     if (made.isEmpty()) {
       return Attribution.oneOf(found.named().candidates());
@@ -419,8 +422,12 @@ public class WhoMadeIt {
    * texts, each one time, in order.
    */
   List<ActIdentifier> actsOfCellar(
-      Act act, List<Amendment> amendments, Inclusions included, Version from, Version to) {
-    var between = versions.between(included, from, to);
+      Act act,
+      List<Amendment> amendments,
+      Inclusions included,
+      Version from,
+      Version to,
+      SequencedSet<ActIdentifier> between) {
     var texts = textsBetween(included, from, to);
     return amendments.stream()
         .map(Amendment::act)
@@ -465,17 +472,18 @@ public class WhoMadeIt {
    * @param tags the tags of the occurrence, or of the cell or the row, in the later text
    * @param amendments Cellar's amendments of the occurrence that can count ({@link #amendmentsOf})
    * @param atAndAround Cellar's amendments at the occurrence and around it
+   * @param between the acts between the two versions, in the order of the texts
    */
   Found named(
       Act act,
       Inclusions included,
       Version from,
       Version to,
+      SequencedSet<ActIdentifier> between,
       Kind kind,
       List<Difference.Tag> tags,
       List<Amendment> amendments,
       List<Amendment> atAndAround) {
-    var between = versions.between(included, from, to);
     var texts = textsBetween(included, from, to);
     var firstWith = firstIncluded(included, from, to);
     var firstIncludedOf = firstIncludedOf(atAndAround, firstWith);
@@ -578,28 +586,34 @@ public class WhoMadeIt {
    * @param amendments Cellar's amendments of the occurrence, by the acts between the two versions
    *     ({@link WhoMadeIt#amendmentsOf})
    * @param atAndAround Cellar's amendments at the occurrence and around it ({@link #atAndAround})
+   * @param between the acts between the two versions of the comparison
    */
   public Attributed attributed(
       Act act,
       Inclusions included,
       Version from,
       Version to,
+      ActsBetween between,
       Difference difference,
       List<Amendment> amendments,
       List<Amendment> atAndAround) {
-    return attributed(act, included, from, to, difference, amendments, atAndAround, List.of());
+    return attributed(
+        act, included, from, to, between, difference, amendments, atAndAround, List.of());
   }
 
   /**
    * Returns who made {@code difference} in the comparison of {@code from} with {@code to}, tracing
    * any differing tables step by step across {@code tableSteps} using {@code (difference eId, cell
-   * position)}.
+   * position)}. Each answer has no {@code applies}: {@link #applied} adds them.
+   *
+   * @param between the acts between the two versions of the comparison and of each table step
    */
   public Attributed attributed(
       Act act,
       Inclusions included,
       Version from,
       Version to,
+      ActsBetween between,
       Difference difference,
       List<Amendment> amendments,
       List<Amendment> atAndAround,
@@ -609,7 +623,8 @@ public class WhoMadeIt {
         difference.tables().isEmpty()
             ? List.<CellAttribution>of()
             : resolveCells(
-                new CellFacts(act, included, from, to, difference, amendments, tableSteps));
+                new CellFacts(
+                    act, included, from, to, between, difference, amendments, tableSteps));
 
     var byCells =
         cellsAndRows.answer(new CellsAndRowsNameTheActs.Facts(difference, cells, included));
@@ -620,23 +635,22 @@ public class WhoMadeIt {
               included,
               from,
               to,
+              between.between(from, to),
               difference.kind(),
               difference.tags().later(),
               amendments,
               atAndAround);
-      var applies = appliesFor(act, included, from, to, attribution, amendments);
       return new Attributed(
           difference,
-          Attributed.Made.by(madeBy(attribution, applies, null, included, withoutAnAct)),
+          Attributed.Made.by(madeBy(attribution, List.of(), null, included, withoutAnAct)),
           cells);
     }
 
     var aggregated = withCorrection(byCells.orElseThrow().attribution());
-    var applies = appliesFor(act, included, from, to, aggregated, List.of());
     var appeared = byCells.orElseThrow().appeared();
     return new Attributed(
         difference,
-        Attributed.Made.by(madeBy(aggregated, applies, appeared, included, withoutAnAct)),
+        Attributed.Made.by(madeBy(aggregated, List.of(), appeared, included, withoutAnAct)),
         cells,
         !cells.isEmpty());
   }
@@ -710,26 +724,93 @@ public class WhoMadeIt {
     return aroundAndIn.answer(new AmendmentsAroundAndInAnOccurrence.Facts(amended, difference));
   }
 
-  private List<Applicability> appliesFor(
+  /**
+   * Returns the changes that {@link #applied} asks the catalogue about, for the difference and for
+   * each cell: the change of each act of each step ({@link WhenItApplies#asks}), and of each
+   * candidate with no days of a place.
+   *
+   * @param amendments Cellar's amendments of the occurrence ({@link #amendmentsOf})
+   */
+  public Set<ChangeOfAnAct> asks(
+      Act act, Version from, Version to, Attributed attributed, List<Amendment> amendments) {
+    var asks = new HashSet<ChangeOfAnAct>();
+    var ofTheOccurrence = attributed.byCells() ? List.<Amendment>of() : amendments;
+    asks(act, from, to, attributed.made().attribution(), ofTheOccurrence, asks);
+    for (var cell : attributed.cells()) {
+      asks(act, from, to, cell.made().attribution(), List.of(), asks);
+    }
+    return asks;
+  }
+
+  private void asks(
+      Act act,
+      Version from,
+      Version to,
+      Attribution attribution,
+      List<Amendment> amendments,
+      Set<ChangeOfAnAct> asks) {
+    for (var step : attribution.steps()) {
+      for (var each : step.acts()) {
+        asks.addAll(
+            whenItApplies.asks(act, from, to, each, amendments, step.forPart().contains(each)));
+      }
+    }
+    // No tag and no amendment of Cellar names a candidate, so it has no day at the occurrence.
+    attribution.candidates().forEach(each -> asks.add(new ChangeOfAnAct(each, Set.of())));
+  }
+
+  /**
+   * Returns {@code attributed} with from when the change of each act applies, for the difference
+   * and for each cell, by {@code applying}: the answer to {@link #asks}.
+   *
+   * @param amendments Cellar's amendments of the occurrence ({@link #amendmentsOf})
+   */
+  public Attributed applied(
       Act act,
       Inclusions included,
       Version from,
       Version to,
-      Attribution attribution,
-      List<Amendment> amendments) {
+      Attributed attributed,
+      List<Amendment> amendments,
+      WhenChangesApply applying) {
+    var cells = new ArrayList<CellAttribution>();
+    for (var cell : attributed.cells()) {
+      var made = applied(act, included, from, to, cell.made(), List.of(), applying);
+      cells.add(
+          new CellAttribution(
+              cell.rowId(), cell.cellId(), cell.column(), cell.change(), cell.kind(), made));
+    }
+    var ofTheOccurrence = attributed.byCells() ? List.<Amendment>of() : amendments;
+    var made = applied(act, included, from, to, attributed.made(), ofTheOccurrence, applying);
+    return new Attributed(attributed.difference(), made, cells, attributed.byCells());
+  }
+
+  private Attributed.Made applied(
+      Act act,
+      Inclusions included,
+      Version from,
+      Version to,
+      Attributed.Made made,
+      List<Amendment> amendments,
+      WhenChangesApply applying) {
     var applies = new ArrayList<Applicability>();
-    for (var step : attribution.steps()) {
+    for (var step : made.attribution().steps()) {
       for (var each : step.acts()) {
         whenItApplies
-            .of(act, included, from, to, each, amendments, step.forPart().contains(each))
+            .of(act, included, from, to, each, amendments, step.forPart().contains(each), applying)
             .ifPresent(applies::add);
       }
     }
-    // No tag and no amendment of Cellar names a candidate, so it has no day at the occurrence.
-    for (var each : attribution.candidates()) {
-      whenItApplies.of(act, each, Set.of()).ifPresent(applies::add);
+    for (var each : made.attribution().candidates()) {
+      whenItApplies.of(each, Set.of(), applying).ifPresent(applies::add);
     }
-    return applies;
+    var by =
+        switch (made.by()) {
+          case MadeBy.BySteps steps -> steps.withApplies(applies);
+          case MadeBy.ByCandidates candidates -> candidates.withApplies(applies);
+          default -> made.by();
+        };
+    return new Attributed.Made(by, made.notApplying());
   }
 
   /**
@@ -741,6 +822,7 @@ public class WhoMadeIt {
       Inclusions included,
       Version from,
       Version to,
+      ActsBetween between,
       Difference difference,
       List<Amendment> amendments,
       List<StepTables> tableSteps) {}
@@ -949,18 +1031,23 @@ public class WhoMadeIt {
                   facts.included(),
                   step.from(),
                   step.to(),
+                  facts.between().between(step.from(), step.to()),
                   step.kind(),
                   step.tags(),
                   List.of(),
                   List.of())));
     }
     var byCellar =
-        actsOfCellar(facts.act(), facts.amendments(), facts.included(), facts.from(), facts.to());
+        actsOfCellar(
+            facts.act(),
+            facts.amendments(),
+            facts.included(),
+            facts.from(),
+            facts.to(),
+            facts.between().between(facts.from(), facts.to()));
     var cellFacts = new TagsNameTheActsOfACell.Facts(ofEachStep, byCellar);
     var result = actsOfACell.getRequiredPluginFor(cellFacts).answer(cellFacts);
     var attribution = withCorrection(result.attribution());
-    var applies =
-        appliesFor(facts.act(), facts.included(), facts.from(), facts.to(), attribution, List.of());
     return new CellAttribution(
         rowId,
         cellId,
@@ -970,7 +1057,7 @@ public class WhoMadeIt {
         Attributed.Made.by(
             madeBy(
                 attribution,
-                applies,
+                List.of(),
                 result.appeared(),
                 facts.included(),
                 modificationWithoutAnAct(kind))));

@@ -11,8 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -20,15 +18,16 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
@@ -75,9 +74,7 @@ import tools.jackson.databind.json.JsonMapper;
     properties = "server.address=127.0.0.1")
 class ApiSlashCelexComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
-  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
@@ -107,21 +104,6 @@ class ApiSlashCelexComparisonControllerIT {
   })
   static class Application {
     @Bean
-    TheHistory theHistory() {
-      return HISTORY;
-    }
-
-    @Bean
-    TheLawOfAnAct theLawOfAnAct() {
-      return LAW;
-    }
-
-    @Bean
-    DatesOfAnAct datesOfAnAct() {
-      return DATES;
-    }
-
-    @Bean
     WhenItApplies whenItApplies() {
       return RuleBooks.comparison(WhenItApplies.class);
     }
@@ -140,16 +122,6 @@ class ApiSlashCelexComparisonControllerIT {
     WhoMadeIt whoMadeIt() {
       return RuleBooks.comparison(WhoMadeIt.class);
     }
-
-    @Bean
-    TheVersions theVersions() {
-      return VERSIONS;
-    }
-
-    @Bean
-    Citations citations() {
-      return RuleBooks.catalogue(Citations.class);
-    }
   }
 
   @LocalServerPort int port;
@@ -163,6 +135,7 @@ class ApiSlashCelexComparisonControllerIT {
 
   @BeforeEach
   void compareTheAct() {
+    CatalogueApis.answer(histories, laws);
     var slashed = slashed();
     var versions = slashed.timeline().versions();
     var held = new LinkedHashMap<Version, Text>();
@@ -218,8 +191,15 @@ class ApiSlashCelexComparisonControllerIT {
                       TextTags.of(Outline.empty(), Tagging.none()),
                       shown.language()),
                   List.of(
-                      WHO.attributed(
-                          act, shown.included(), from, to, difference, List.of(), List.of()))));
+                      Asking.attributed(
+                          WHO,
+                          act,
+                          shown.included(),
+                          from,
+                          to,
+                          difference,
+                          List.of(),
+                          List.of()))));
         });
   }
 

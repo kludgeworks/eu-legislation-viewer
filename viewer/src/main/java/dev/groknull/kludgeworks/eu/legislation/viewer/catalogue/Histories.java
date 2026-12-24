@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -102,4 +103,37 @@ public interface Histories {
    */
   Optional<AmendingHistory> amending(
       ActIdentifier act, ActIdentifier amending, Language language, LocalDate day);
+
+  /**
+   * Returns Cellar's amendments of {@code act} between the versions {@code from} and {@code to},
+   * placed at the occurrences of their texts.
+   *
+   * @param earlier the tags of the text of {@code from}
+   * @param later the tags of the text of {@code to}
+   */
+  Amended amended(
+      Act act, Version from, Version to, TextTags earlier, TextTags later, Language language);
+
+  /** Returns how {@code act} and an answer in {@code language} cite its acts and {@code more}. */
+  CitedActs cited(Act act, Language language, Collection<ActIdentifier> more);
+
+  /**
+   * Returns the two versions of a comparison of {@code act} in {@code language} between the days
+   * {@code from} and {@code to}. Empty if the days are not the first days of two versions of the
+   * act in the language, in order, or if {@code only} is not an act between them that has a first
+   * text.
+   *
+   * @param only the CELEX number of the act that the comparison is limited to, or null
+   * @param texts the tags of the texts in {@code language} that are built, by version
+   */
+  Optional<VersionsCompared> versions(
+      Act act,
+      Language language,
+      LocalDate from,
+      LocalDate to,
+      @Nullable String only,
+      Map<Version, TextTags> texts);
+
+  /** Returns the acts between the two versions of each pair of {@code pairs}. */
+  ActsBetween actsBetween(Inclusions included, Collection<Timeline.TwoVersions> pairs);
 }

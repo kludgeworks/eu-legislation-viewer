@@ -5,20 +5,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** Tests giving the law of an act over time and on a day through {@link LawService}. */
@@ -50,6 +52,21 @@ class LawServiceTest {
     assertThat(law.orElseThrow().until()).isEqualTo(LocalDate.of(2026, 3, 22));
     assertThat(law.orElseThrow().applying()).isNotEmpty();
     assertThat(law.orElseThrow().deferred()).isNull();
+  }
+
+  @Test
+  void asksTheDomainServicesForAComparison() {
+    var act = OneActCellar.ACT;
+    var day = LocalDate.of(2022, 2, 14);
+    var law = RuleBooks.catalogue(TheLawOfAnAct.class).of(act, Language.ENG, Map.of());
+    var version = act.timeline().versions().getLast();
+    var changes = Set.of(new ChangeOfAnAct(act.id(), Set.of()));
+
+    assertThat(service.onADay(law, day)).isEqualTo(CatalogueApis.laws().onADay(law, day));
+    assertThat(service.notApplyingYet(law, version, day, List.of("art_1")))
+        .isEqualTo(CatalogueApis.laws().notApplyingYet(law, version, day, List.of("art_1")));
+    assertThat(service.applying(act, changes))
+        .isEqualTo(CatalogueApis.laws().applying(act, changes));
   }
 
   private static final class FakeTexts implements Texts {

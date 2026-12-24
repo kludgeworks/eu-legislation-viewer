@@ -2,8 +2,8 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.WhatTheDatesTell;
 import java.time.LocalDate;
 import org.jspecify.annotations.Nullable;

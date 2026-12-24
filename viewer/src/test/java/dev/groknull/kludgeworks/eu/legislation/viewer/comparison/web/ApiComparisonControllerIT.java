@@ -14,9 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -24,10 +22,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
@@ -40,6 +38,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
@@ -92,33 +91,16 @@ import tools.jackson.databind.json.JsonMapper;
   ComparisonPreparingModelAssembler.class,
   DifferenceModelAssembler.class,
   ComparedTextService.class,
-  ApiComparisonControllerIT.HistoryRules.class
+  ApiComparisonControllerIT.ComparisonRules.class
 })
 class ApiComparisonControllerIT {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
   private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
-  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
-  /** The history of an act, from the rule book of the catalogue: the test slice has no rules. */
+  /** The rules of the comparison, from its rule books: the test slice has no rules. */
   @TestConfiguration(proxyBeanMethods = false)
-  static class HistoryRules {
-    @Bean
-    TheHistory theHistory() {
-      return HISTORY;
-    }
-
-    @Bean
-    TheLawOfAnAct theLawOfAnAct() {
-      return LAW;
-    }
-
-    @Bean
-    DatesOfAnAct datesOfAnAct() {
-      return DATES;
-    }
-
+  static class ComparisonRules {
     @Bean
     WhenItApplies whenItApplies() {
       return RuleBooks.comparison(WhenItApplies.class);
@@ -137,16 +119,6 @@ class ApiComparisonControllerIT {
     @Bean
     WhoMadeIt whoMadeIt() {
       return WHO;
-    }
-
-    @Bean
-    TheVersions theVersions() {
-      return VERSIONS;
-    }
-
-    @Bean
-    Citations citations() {
-      return RuleBooks.catalogue(Citations.class);
     }
   }
 
@@ -180,6 +152,7 @@ class ApiComparisonControllerIT {
 
   @BeforeEach
   void act() {
+    CatalogueApis.answer(histories, laws);
     when(laws.of(any(), any(), any()))
         .thenAnswer(
             asked -> LAW.of(asked.getArgument(0), asked.getArgument(1), asked.getArgument(2)));
@@ -230,8 +203,15 @@ class ApiComparisonControllerIT {
                       TextTags.of(Outline.empty(), Tagging.none()),
                       versions.language()),
                   List.of(
-                      WHO.attributed(
-                          act, versions.included(), from, to, difference, List.of(), List.of()))));
+                      Asking.attributed(
+                          WHO,
+                          act,
+                          versions.included(),
+                          from,
+                          to,
+                          difference,
+                          List.of(),
+                          List.of()))));
         });
   }
 
@@ -507,8 +487,15 @@ class ApiComparisonControllerIT {
                           versions.language()),
                       both.differences().stream()
                           .map(each ->
-                              WHO.attributed(
-                                  act, versions.included(), from, to, each, List.of(), List.of()))
+                              Asking.attributed(
+                                  WHO,
+                                  act,
+                                  versions.included(),
+                                  from,
+                                  to,
+                                  each,
+                                  List.of(),
+                                  List.of()))
                           .toList()));
             })
         .when(attributions)
@@ -626,7 +613,8 @@ class ApiComparisonControllerIT {
                           TextTags.of(Outline.empty(), Tagging.none()),
                           versions.language()),
                       List.of(
-                          WHO.attributed(
+                          Asking.attributed(
+                              WHO,
                               act,
                               versions.included(),
                               from,

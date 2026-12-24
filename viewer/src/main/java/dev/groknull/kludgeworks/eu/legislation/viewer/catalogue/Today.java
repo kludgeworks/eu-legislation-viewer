@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 /**
  * Tells today, and now. A page and the API ask here, so they agree on the day: today is the day in
- * Brussels ({@link TheVersions#today}).
+ * Brussels ({@code TheVersions.today}).
  */
 public interface Today {
 

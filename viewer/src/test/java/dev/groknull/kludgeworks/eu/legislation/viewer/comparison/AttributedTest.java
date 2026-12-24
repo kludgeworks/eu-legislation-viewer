@@ -8,20 +8,23 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangesNotApplyingYet;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Prospective;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -73,9 +76,10 @@ class AttributedTest {
     var from = version("02015R1998-20260322");
     var to = version("02015R1998-20261001");
 
-    var listed = WHO.attributed(AVSEC, LISTED, from, to, c, List.of(), List.of());
+    var listed = Asking.attributed(WHO, AVSEC, LISTED, from, to, c, List.of(), List.of());
     var included =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             new Inclusions(
                 AVSEC.timeline(),
@@ -121,13 +125,13 @@ class AttributedTest {
             List.of(new Tag("32019R0103", Modification.REPLACED, null)),
             List.of());
 
-    var named = WHO.attributed(AVSEC, included, from, to, newTag, List.of(), List.of());
+    var named = Asking.attributed(WHO, AVSEC, included, from, to, newTag, List.of(), List.of());
 
     assertThat(steps(named)).containsExactly("replaced 2026/449");
     assertThat(named.made().applies().getFirst().toString()).contains("2026-10-01");
     // No part of 2019/103 applies in the step: its tag is old, not new.
     assertThat(
-            WHO.attributed(AVSEC, included, from, to, noPart, List.of(), List.of())
+            Asking.attributed(WHO, AVSEC, included, from, to, noPart, List.of(), List.of())
                 .made()
                 .attribution()
                 .acts())
@@ -502,9 +506,17 @@ class AttributedTest {
 
   @Test
   void saysThatAChangeAtItsOccurrenceDoesNotApplyYetWithItsActAndTheDay() {
+    // 767/2008, text of 29 December 2017: 2017/2226 inserted point (da) of Article 10(1).
     var act = new ActIdentifier("32017R2226");
     var day = LocalDate.of(2018, 1, 1);
-    var prospective = new Prospective(day, Map.of("art_10/par_1/pnt_da", act));
+    var vis = RecordedActs.act(new ActIdentifier("32008R0767"));
+    var version = vis.timeline().startingOn(LocalDate.of(2017, 12, 29)).orElseThrow();
+    var prospective =
+        LAW.notApplyingYet(
+            LAW.of(vis, Language.ENG, SampleTexts.of(vis, null)),
+            version,
+            day,
+            List.of("art_10/par_1/pnt_da", "art_10/par_1/pnt_da/sub_1", "art_10/par_1/pnt_db"));
 
     var at =
         new Attributed(
@@ -569,8 +581,9 @@ class AttributedTest {
         Attributed.Made.by(new MadeBy.BySteps(Attribution.inSteps(List.of(step)), List.of())));
   }
 
-  private static Attributed notApplying(Attributed attributed, Prospective prospective) {
-    return LAW.changeThatDoesNotApplyYet(prospective, attributed.difference().eId())
+  private static Attributed notApplying(Attributed attributed, ChangesNotApplyingYet prospective) {
+    return prospective
+        .at(attributed.difference().eId())
         .map(act -> attributed.notApplyingYet(act, prospective.day()))
         .orElse(attributed);
   }
@@ -701,7 +714,8 @@ class AttributedTest {
             List.of(endpointTable));
 
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             s0,
@@ -743,7 +757,8 @@ class AttributedTest {
             .toList();
 
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             version("02015R1998-20260101"),
@@ -762,7 +777,8 @@ class AttributedTest {
   void anInsertedRowWhoseCellsNameDifferentActsHasALineForEachTaggedCell() {
     var table = tableWithAnInsertedRowOfCellsThatNameDifferentActs();
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             version("02015R1998-20200702"),
@@ -855,7 +871,8 @@ class AttributedTest {
     var step2 = new StepTables(s1, s2, Map.of());
 
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             s0,
@@ -902,7 +919,8 @@ class AttributedTest {
     var step2 = new StepTables(s1, s2, Map.of());
 
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             s0,
@@ -936,7 +954,8 @@ class AttributedTest {
     var step2 = new StepTables(s1, s2, Map.of());
 
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             s0,
@@ -965,10 +984,11 @@ class AttributedTest {
     var table = new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
     var difference = tableDifference(List.of(), table);
     var direct =
-        WHO.attributed(
-            AVSEC, LISTED, from, insertedIn, difference, List.of(), List.of(), List.of());
+        Asking.attributed(
+            WHO, AVSEC, LISTED, from, insertedIn, difference, List.of(), List.of(), List.of());
     var acrossSteps =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             from,
@@ -1002,7 +1022,8 @@ class AttributedTest {
                 insertedCell(1, "Limit", List.of())));
 
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             version("02015R1998-20200702"),
@@ -1046,7 +1067,8 @@ class AttributedTest {
                     List.of())));
 
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             version("02015R1998-20210701"),
@@ -1080,7 +1102,8 @@ class AttributedTest {
             List.of(row));
 
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             version("02015R1998-20200702"),
@@ -1134,7 +1157,8 @@ class AttributedTest {
                     1, insertedCell(0, "Substance", later), insertedCell(1, "Limit", later))));
 
     var attributed =
-        WHO.attributed(
+        Asking.attributed(
+            WHO,
             AVSEC,
             LISTED,
             s0,
@@ -1212,8 +1236,8 @@ class AttributedTest {
 
   private static Attributed of(
       String from, String to, Difference difference, List<Amendment> amendments) {
-    return WHO.attributed(
-        AVSEC, LISTED, version(from), version(to), difference, amendments, List.of());
+    return Asking.attributed(
+        WHO, AVSEC, LISTED, version(from), version(to), difference, amendments, List.of());
   }
 
   /** Returns the steps of {@code attributed} as words: the modification, then the acts. */

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,8 +8,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The history of one provision of a text of an act, on a day, as the rules give it: the acts that
- * changed the provision, each with the state of its change on the day. {@link
- * TheHistory#provisionOn} gives it. A page only puts it into words.
+ * changed the provision, each with the state of its change on the day. {@code
+ * TheHistory.provisionOn} gives it. A page only puts it into words.
  *
  * @param overTime what the rules tell of the act for each day
  * @param reading the version whose text has the provision
