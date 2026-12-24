@@ -13,7 +13,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *   <li>annex chapter 5 APP 5-A, where an older annotation of Cellar does not code the appendix
  * </ul>
  *
- * <p>Its {@link Location} finds it among the occurrences of a text. The rule {@link
+ * <p>Its {@link Location} finds it among the occurrences of a text. The rule {@code
  * Places.APageNamesAPlaceAsEurLexDoes} gives the name.
  *
  * @param words the name of the place

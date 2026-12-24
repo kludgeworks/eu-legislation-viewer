@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * their own, {@link ActDates}. What the rest of its data tells is in classes of its own:
  *
  * <ul>
- *   <li>{@link TheHistory}: its amending acts, their changes and its corrigenda.
+ *   <li>{@code TheHistory}: its amending acts, their changes and its corrigenda.
  *   <li>{@link ProvisionHistory}: the acts that changed one provision.
  *   <li>{@link LawOnADay}: the version of a day, and where its text is not the law.
  * </ul>
@@ -89,7 +89,7 @@ public record Act(
    * L, 2026/449, 2.3.2026". If the act has no title in {@code language}, the title is in English.
    * If Cellar says nothing of its publication, returns only how it is cited.
    *
-   * @param cite how this act cites each act ({@link Citations#cited(Act, ActIdentifier)})
+   * @param cite how this act cites each act ({@code Citations.cited(Act, ActIdentifier)})
    */
   public String citation(
       ActIdentifier each, Function<ActIdentifier, String> cite, Language language) {

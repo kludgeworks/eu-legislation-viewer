@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  *   <li>{@code AN I SCT I PTA (i)}.
  * </ul>
  *
- * <p>{@link PlacesOfAText} finds the location among the occurrences of a text, {@link
+ * <p>{@code PlacesOfAText} finds the location among the occurrences of a text, {@link
  * TextOccurrences}. {@link Place} names it in words, as EUR-Lex does.
  *
  * <p>A code finer than our occurrences, such as a sentence or an indent of a table, leaves the

@@ -9,8 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.O
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.OnlyAnActOnItsOwnEnds;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheDaysOfAnAct.ProvisionalInPart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.AnActWithNoChangedPlaceIsOneChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.StateRule;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;

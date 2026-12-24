@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LegalState;
 import java.time.LocalDate;
 import java.util.List;
 import org.jspecify.annotations.Nullable;

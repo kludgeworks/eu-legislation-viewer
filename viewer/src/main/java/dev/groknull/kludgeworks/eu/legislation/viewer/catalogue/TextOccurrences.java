@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * them. To find many locations in one text, make it one time.
  *
  * <p>Each code of a location is one level down, to the one occurrence below that has its number
- * ({@link Places}). A child is tried before any further descendant. This is necessary because the
+ * ({@code Places}). A child is tried before any further descendant. This is necessary because the
  * frames of our eIds differ from those of Cellar. Our eIds keep some frames flat, and add others,
  * such as the levels of an annex. For example, a chapter of an annex can be a point beside its own
  * points, such as {@code anx/pnt_3} and {@code anx/pnt_3.0.1}. Or the chapter is not there at all.

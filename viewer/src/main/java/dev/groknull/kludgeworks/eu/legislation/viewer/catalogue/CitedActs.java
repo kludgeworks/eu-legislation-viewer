@@ -6,11 +6,11 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * How a page or an answer cites the acts that it names, made before the page or the answer is built
- * ({@link Citations#of}). A view or a model only looks the citations up.
+ * ({@code Citations.of}). A view or a model only looks the citations up.
  *
- * @param references how the act cites each act, and where each act was published ({@link
- *     Citations#reference})
- * @param plain how each act is cited by its number alone ({@link Citations#cited(ActIdentifier)})
+ * @param references how the act cites each act, and where each act was published ({@code
+ *     Citations.reference})
+ * @param plain how each act is cited by its number alone ({@code Citations.cited(ActIdentifier)})
  */
 @ValueObject
 public record CitedActs(
@@ -21,7 +21,7 @@ public record CitedActs(
     plain = Map.copyOf(plain);
   }
 
-  /** Returns how the act cites {@code each} ({@link Citations#cited(Act, ActIdentifier)}). */
+  /** Returns how the act cites {@code each} ({@code Citations.cited(Act, ActIdentifier)}). */
   public String cite(ActIdentifier each) {
     return reference(each).cited();
   }
