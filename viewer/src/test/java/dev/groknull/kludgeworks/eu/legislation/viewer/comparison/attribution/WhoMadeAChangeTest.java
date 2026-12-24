@@ -160,7 +160,16 @@ class WhoMadeAChangeTest {
 
     assertThat(amendments).extracting(Amendment::role).containsExactly(Role.ADDITION);
     var attribution =
-        WHO.of(act, included, from, to, difference.kind(), List.of(), amendments, List.of());
+        WHO.of(
+            act,
+            included,
+            from,
+            to,
+            Asking.between(included, from, to),
+            difference.kind(),
+            List.of(),
+            amendments,
+            List.of());
     assertThat(attribution.steps())
         .containsExactly(
             new Attribution.Step(

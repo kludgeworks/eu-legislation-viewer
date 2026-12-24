@@ -35,6 +35,11 @@ public sealed interface MadeBy {
     public BySteps {
       applies = List.copyOf(applies);
     }
+
+    /** Returns this with {@code applies}. */
+    public BySteps withApplies(List<Applicability> applies) {
+      return new BySteps(attribution, applies);
+    }
   }
 
   /**
@@ -51,6 +56,11 @@ public sealed interface MadeBy {
     public ByCandidates {
       candidates = List.copyOf(candidates);
       applies = List.copyOf(applies);
+    }
+
+    /** Returns this with {@code applies}. */
+    public ByCandidates withApplies(List<Applicability> applies) {
+      return new ByCandidates(candidates, applies, modification);
     }
 
     @Override

@@ -17,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
@@ -25,6 +26,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibl
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
@@ -109,10 +111,12 @@ final class FragmentFixtures {
   @TestConfiguration(proxyBeanMethods = false)
   @Import(ComparedTextService.class)
   static class Pages {
-    /** The fragments do not ask the catalogue which text shows the law on a day: the API does. */
+    /** The fragments ask the catalogue only what a comparison asks: the API asks the rest. */
     @Bean
-    Laws laws() {
-      return Mockito.mock();
+    Laws laws(Histories histories) {
+      Laws laws = Mockito.mock();
+      CatalogueApis.answer(histories, laws);
+      return laws;
     }
 
     /** The fragments do not ask for the amending acts between two texts: the API does. */
@@ -242,15 +246,15 @@ final class FragmentFixtures {
             Outline.empty(),
             new Amended(Map.of(), 0),
             List.of(
-                RuleBooks.comparison(WhoMadeIt.class)
-                    .attributed(
-                        OneActCellar.ACT,
-                        versions.included(),
-                        from,
-                        to,
-                        difference,
-                        List.of(),
-                        List.of()))));
+                Asking.attributed(
+                    RuleBooks.comparison(WhoMadeIt.class),
+                    OneActCellar.ACT,
+                    versions.included(),
+                    from,
+                    to,
+                    difference,
+                    List.of(),
+                    List.of()))));
   }
 
   /** Links to an act, as the catalogue gives them. */

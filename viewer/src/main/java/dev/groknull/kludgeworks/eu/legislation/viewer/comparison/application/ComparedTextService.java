@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime.AmendmentStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
@@ -35,6 +36,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -244,6 +246,11 @@ public class ComparedTextService implements ComparedTexts {
 
   private List<Unchanged> unchanged(Ends ends, Later later, List<String> eIds) {
     var found = neighbours.of(later.text(), later.tags(), Set.copyOf(eIds));
+    var asks = new HashSet<ChangeOfAnAct>();
+    found
+        .values()
+        .forEach(each -> asks.addAll(whenItApplies.asksOfTheLastChange(ends.act(), each.tags())));
+    var applying = laws.applying(ends.act(), asks);
     var unchanged = new ArrayList<Unchanged>();
     for (var eId : eIds) {
       var neighbour = found.get(eId);
@@ -253,7 +260,7 @@ public class ComparedTextService implements ComparedTexts {
                 eId,
                 neighbour.occurrence(),
                 whenItApplies.lastChange(
-                    ends.act(), ends.included(), ends.to(), neighbour.tags())));
+                    ends.act(), ends.included(), ends.to(), neighbour.tags(), applying)));
       }
     }
     return unchanged;

@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -57,8 +58,8 @@ public class ApplicabilitySteps {
   @When("the reader asks from when the change of {act} applies")
   public void when(ActIdentifier amending) {
     applicability =
-        whenItApplies
-            .of(
+        Asking.of(
+                whenItApplies,
                 act(),
                 Inclusions.listed(act().timeline()),
                 comparing.from(),

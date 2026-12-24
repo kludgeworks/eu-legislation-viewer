@@ -2,19 +2,24 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.AdditionalAnswers.delegatesTo;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
@@ -61,17 +66,13 @@ class AttributionServiceTest {
       changed("anx/pnt_8.1.2.3/pnt_f", new Tag("32023R0566", Modification.REPLACED, null));
 
   private final Comparisons comparisons = mock();
+  private final Histories histories = mock(delegatesTo(CatalogueApis.histories()));
+  private final Laws laws = mock(delegatesTo(CatalogueApis.laws()));
 
   /** The service, with no outline of a text, and no tags. */
   private final AttributionService service =
       new AttributionService(
-          comparisons,
-          mock(),
-          mock(),
-          mock(),
-          RuleBooks.catalogue(TheHistory.class),
-          RuleBooks.comparison(WhoMadeIt.class),
-          RuleBooks.catalogue(TheLawOfAnAct.class));
+          comparisons, mock(), mock(), laws, histories, RuleBooks.comparison(WhoMadeIt.class));
 
   @Test
   void namesTheActsOfEachDifferenceAndTheTextWhereAnUnnamedChangeFirstAppears() {
@@ -93,6 +94,17 @@ class AttributionServiceTest {
     assertThat(appeared.version()).isEqualTo(TO);
     assertThat(appeared.consolidates()).containsExactlyElementsOf(LISTED.of(TO));
     assertThat(compared.each()).extracting(each -> each.made().notApplying()).containsOnlyNulls();
+  }
+
+  @Test
+  void asksTheCatalogueOneTimeForTheActsBetweenAndWhenTheChangesApply() {
+    when(comparisons.between(EARLIER, LATER))
+        .thenReturn(
+            Optional.of(new Comparison(EARLIER, LATER, List.of(NAMED, UNNAMED), List.of(), null)));
+
+    assertThat(service.of(AVSEC, versions(built()), FROM, TO, null)).isPresent();
+    verify(histories).actsBetween(any(), anyCollection());
+    verify(laws).applying(any(), anySet());
   }
 
   @Test

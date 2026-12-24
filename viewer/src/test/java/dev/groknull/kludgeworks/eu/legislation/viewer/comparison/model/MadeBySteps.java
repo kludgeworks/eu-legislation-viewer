@@ -22,6 +22,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Occu
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -137,6 +138,8 @@ public class MadeBySteps {
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),
             comparing.to(),
+            Asking.between(
+                Inclusions.listed(comparing.act().timeline()), comparing.from(), comparing.to()),
             found.kind(),
             found.tags().later(),
             amendments,
@@ -228,7 +231,8 @@ public class MadeBySteps {
   public void noActIsNamed() {
     assertThat(attribution.steps()).isEmpty();
     var included = Inclusions.listed(comparing.act().timeline());
-    assertThat(who.oneOf(included, comparing.from(), comparing.to())).isEmpty();
+    var between = Asking.between(included, comparing.from(), comparing.to());
+    assertThat(who.oneOf(included, comparing.from(), comparing.to(), between)).isEmpty();
   }
 
   @Then("it first appears in the text of {day}, which consolidates {acts}")
@@ -371,6 +375,7 @@ public class MadeBySteps {
               included,
               comparing.from(),
               comparing.to(),
+              Asking.between(included, comparing.from(), comparing.to()),
               found.kind(),
               found.tags().later(),
               who.amendmentsOf(
@@ -415,8 +420,8 @@ public class MadeBySteps {
             .orElseThrow(() -> new AssertionError(citations.cited(act) + " is not named"));
     assertThat(step.forPart()).contains(act);
     var applicability =
-        whenItApplies
-            .of(
+        Asking.of(
+                whenItApplies,
                 comparing.act(),
                 Inclusions.listed(comparing.act().timeline()),
                 comparing.from(),
@@ -438,7 +443,8 @@ public class MadeBySteps {
   public void whoMadeEachCell() {
     var found = Objects.requireNonNull(difference, "no difference given");
     attributed =
-        who.attributed(
+        Asking.attributed(
+            who,
             comparing.act(),
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),

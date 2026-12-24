@@ -28,6 +28,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ApiComparisonController.ActModel;
@@ -335,7 +336,8 @@ class CompareParityTest {
                                     "Ethephon",
                                     List.of(new Tag(act.celex(), Modification.REPLACED, null)),
                                     List.of())))))));
-    var attributed = WHO.attributed(AVSEC, LISTED, from, to, tableDiff, List.of(), List.of());
+    var attributed =
+        Asking.attributed(WHO, AVSEC, LISTED, from, to, tableDiff, List.of(), List.of());
     var given =
         DifferenceSummary.of(
             AVSEC, attributed, WHO.amendmentsAroundAndIn(NONE, tableDiff), CITATIONS);
@@ -390,7 +392,8 @@ class CompareParityTest {
       var first = true;
       for (var act : between) {
         var attributed =
-            WHO.attributed(
+            Asking.attributed(
+                WHO,
                 AVSEC,
                 LISTED,
                 from,
@@ -406,8 +409,8 @@ class CompareParityTest {
         first = false;
       }
       var untagged =
-          WHO.attributed(
-              AVSEC, LISTED, from, to, changed("art_" + made.size()), List.of(), List.of());
+          Asking.attributed(
+              WHO, AVSEC, LISTED, from, to, changed("art_" + made.size()), List.of(), List.of());
       made.add(new Made(from, to, WHO.appearedIn(untagged, to, LISTED)));
     }
     return List.copyOf(made);

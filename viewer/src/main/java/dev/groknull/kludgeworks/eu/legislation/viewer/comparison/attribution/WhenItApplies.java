@@ -6,9 +6,10 @@ import static java.util.Comparator.naturalOrder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenChangesApply;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Corrects;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
@@ -18,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Whe
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenAChangeApplies.TheClauseOfTheDate;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -27,28 +29,39 @@ import org.springframework.stereotype.Service;
 /**
  * Asks the rules of from when a change applies, and of what last made a neighbour as it is. It
  * finds the facts that the rules read and gives each answer to the facts of the next rule. The
- * dates of an act come from the catalogue ({@link DatesOfAnAct}).
+ * catalogue tells when each change that a method {@code asks} gives applies.
  */
 @Service
 public class WhenItApplies {
 
-  private final DatesOfAnAct dates;
   private final PluginRegistry<TheDaysOfAChange, TheDaysOfAChange.Facts> days;
   private final TheClauseOfTheDate clauseOfTheDate;
   private final CorrigendumCorrectsFromTheStart fromTheStart;
   private final LastChangeOfANeighbour lastChangeOfANeighbour;
 
   WhenItApplies(
-      DatesOfAnAct dates,
       List<TheDaysOfAChange> days,
       TheClauseOfTheDate clauseOfTheDate,
       CorrigendumCorrectsFromTheStart fromTheStart,
       LastChangeOfANeighbour lastChangeOfANeighbour) {
-    this.dates = dates;
     this.days = PluginRegistry.of(days);
     this.clauseOfTheDate = clauseOfTheDate;
     this.fromTheStart = fromTheStart;
     this.lastChangeOfANeighbour = lastChangeOfANeighbour;
+  }
+
+  /** Returns the change of {@code each} that {@link #of} asks about. Empty for a corrigendum. */
+  public Set<ChangeOfAnAct> asks(
+      Act act,
+      Version from,
+      Version to,
+      ActIdentifier each,
+      List<Amendment> amendments,
+      boolean part) {
+    if (each.corrigendum()) {
+      return Set.of();
+    }
+    return Set.of(new ChangeOfAnAct(each, days(act, each, part, amendments, from, to)));
   }
 
   /**
@@ -59,6 +72,7 @@ public class WhenItApplies {
    *
    * @param part whether the sidenote names the act for a part of it
    * @param amendments Cellar's amendments of the occurrence of the difference
+   * @param applying when the changes that {@link #asks} gives apply
    */
   public Optional<Applicability> of(
       Act act,
@@ -67,24 +81,26 @@ public class WhenItApplies {
       Version to,
       ActIdentifier each,
       List<Amendment> amendments,
-      boolean part) {
+      boolean part,
+      WhenChangesApply applying) {
     if (each.corrigendum()) {
       return Optional.of(corrects(act, included, from, to, each));
     }
-    return of(act, each, days(act, each, part, amendments, from, to));
+    return of(each, days(act, each, part, amendments, from, to), applying);
   }
 
   /**
-   * Returns when {@code amending} applies, as its dates in {@code act} tell ({@link
-   * DatesOfAnAct#applying}), with the clause that sets the date ({@link TheClauseOfTheDate}).
-   * {@code days} are the days that Cellar gives for the place. Returns empty where Cellar has no
-   * dates of the act and no one day for the place, or where nothing can be said.
+   * Returns when {@code amending} applies, as its dates tell, with the clause that sets the date
+   * ({@link TheClauseOfTheDate}). {@code days} are the days that Cellar gives for the place.
+   * Returns empty where Cellar has no dates of the act and no one day for the place, or where
+   * nothing can be said.
    */
-  public Optional<Applicability> of(Act act, ActIdentifier amending, Set<LocalDate> days) {
-    return dates
-        .applying(dates.of(act, amending), days)
+  public Optional<Applicability> of(
+      ActIdentifier amending, Set<LocalDate> days, WhenChangesApply applying) {
+    return applying
+        .of(amending, days)
         .flatMap(
-            applying -> clauseOfTheDate.answer(new TheClauseOfTheDate.Facts(amending, applying)));
+            applies -> clauseOfTheDate.answer(new TheClauseOfTheDate.Facts(amending, applies)));
   }
 
   /** Returns the days that can give the date of a part of {@code amending} ({@link #days}). */
@@ -132,12 +148,23 @@ public class WhenItApplies {
         .findFirst();
   }
 
+  /** Returns the changes that {@link #lastChange} asks about: of {@code act} and of each tag. */
+  public Set<ChangeOfAnAct> asksOfTheLastChange(Act act, List<Tag> tags) {
+    var asks = new HashSet<ChangeOfAnAct>();
+    asks.add(new ChangeOfAnAct(act.id(), Set.of()));
+    tags.forEach(tag -> asks.add(new ChangeOfAnAct(new ActIdentifier(tag.act()), Set.of())));
+    return asks;
+  }
+
   /**
    * Returns what last made the provision whose tags are {@code tags} as it is, in the texts of
    * {@code act} up to {@code to} ({@link LastChangeOfANeighbour}), with from when that change
    * applies.
+   *
+   * @param applying when the changes that {@link #asksOfTheLastChange} gives apply
    */
-  public LastChange lastChange(Act act, Inclusions included, Version to, List<Tag> tags) {
+  public LastChange lastChange(
+      Act act, Inclusions included, Version to, List<Tag> tags, WhenChangesApply applying) {
     var firstIncluded = new HashMap<ActIdentifier, LocalDate>();
     for (var tag : tags) {
       var each = new ActIdentifier(tag.act());
@@ -152,10 +179,11 @@ public class WhenItApplies {
         new LastChangeOfANeighbour.Facts(tags, firstIncluded))) {
       case LastChangeOfANeighbour.Last.ByTag(var last) -> {
         var each = new ActIdentifier(last.act());
-        yield new LastChange.ByAct(each, last.modification(), of(act, each, Set.of()).orElse(null));
+        yield new LastChange.ByAct(
+            each, last.modification(), of(each, Set.of(), applying).orElse(null));
       }
       case LastChangeOfANeighbour.Last.AsAdopted() ->
-          new LastChange.Original(of(act, act.id(), Set.of()).orElse(null));
+          new LastChange.Original(of(act.id(), Set.of(), applying).orElse(null));
     };
   }
 }

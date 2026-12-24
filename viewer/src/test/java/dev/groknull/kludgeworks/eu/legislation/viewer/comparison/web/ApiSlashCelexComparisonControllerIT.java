@@ -24,11 +24,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
@@ -163,6 +165,7 @@ class ApiSlashCelexComparisonControllerIT {
 
   @BeforeEach
   void compareTheAct() {
+    CatalogueApis.answer(histories, laws);
     var slashed = slashed();
     var versions = slashed.timeline().versions();
     var held = new LinkedHashMap<Version, Text>();
@@ -218,8 +221,15 @@ class ApiSlashCelexComparisonControllerIT {
                       TextTags.of(Outline.empty(), Tagging.none()),
                       shown.language()),
                   List.of(
-                      WHO.attributed(
-                          act, shown.included(), from, to, difference, List.of(), List.of()))));
+                      Asking.attributed(
+                          WHO,
+                          act,
+                          shown.included(),
+                          from,
+                          to,
+                          difference,
+                          List.of(),
+                          List.of()))));
         });
   }
 

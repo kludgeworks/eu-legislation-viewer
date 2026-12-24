@@ -103,7 +103,8 @@ public final class RulesApplied {
    *
    * @param group the rule's group, as the enum names it: {@code WHO_MADE_A_CHANGE}
    * @param name the rule's name in its group: {@code tags-else-cellar}
-   * @param type the binary name of the class, for example {@code ...comparison.WhoMadeAChange$Step}
+   * @param type the binary name of the class, for example {@code
+   *     ...attribution.WhoMadeAChange$CorrigendumCorrects}
    * @param point the binary name of the rule point of the class. Null only in an earlier file.
    * @param order the number of {@code @Order} on the class, or null if it has none
    * @param form the form of the rule point, as the enum names it. Null only in an earlier file.
