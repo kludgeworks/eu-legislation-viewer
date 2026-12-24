@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT
 # //tools/semgrep/tests:rules_test runs the cases of this file.
-# ruff: noqa: F821
 
 # ruleid: bazel-genrule-glob-not-file-name
 genrule(name="a", srcs=["a/B.java"], outs=["a.txt"])

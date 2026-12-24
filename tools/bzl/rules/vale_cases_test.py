@@ -103,7 +103,10 @@ class ViewLacksTests(unittest.TestCase):
 
 class OutputTests(unittest.TestCase):
     def test_grammar_missing(self):
-        warning = "W101 [kotlin] grammar not installed; comments are read by their delimiters"
+        warning = (
+            "W101 grammar \"java\" is not installed; add 'Grammars = java' to .vale.ini and run"
+            " 'vale sync'; until then, comments are read by their delimiters"
+        )
         self.assertTrue(vc.grammar_missing(warning))
         self.assertFalse(vc.grammar_missing("\u2714 0 errors, 0 warnings and 0 suggestions."))
 
