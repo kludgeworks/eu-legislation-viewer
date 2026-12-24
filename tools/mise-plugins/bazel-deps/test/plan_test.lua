@@ -29,10 +29,10 @@ local DATES = {
 }
 
 -- The rows as "NAME FROM>TO BREAKING PUBLISHED" lines, the URLs asked for a date and the notes.
-local function run(cutoff)
+local function run(cutoff, module)
   local asked, notes = {}, {}
   local rows = plan.plan({ cutoff = cutoff }, {
-    read = function(path) return path == "MODULE.bazel" and MODULE or '{"repositories": {"' .. MAVEN .. '": ["x"]}}' end,
+    read = function(path) return path == "MODULE.bazel" and (module or MODULE) or '{"repositories": {"' .. MAVEN .. '": ["x"]}}' end,
     fetch = function(url) return BODIES[url] end,
     head = function(url) table.insert(asked, url) return DATES[url] and { ["last-modified"] = DATES[url] } end,
     decode = function(body) return body end,
@@ -70,5 +70,8 @@ check("no date", count(notes, "com.uber.nullaway:nullaway 0.15.0: no release dat
 check("BCR asked", asked:find(" https://bcr.bazel.build/modules/rules_java/9.10.0/source.json ", 1, true) ~= nil, true)
 check("pom asked", asked:find(" " .. MAVEN .. "com/uber/nullaway/nullaway/0.14.5/nullaway-0.14.5.pom ", 1, true) ~= nil, true)
 check("rules_shell not asked", asked:find("rules_shell", 1, true), nil)
+
+-- nullaway two times at one version: one row, as for one pin.
+check("one row for a pin named two times", run(nil, MODULE .. '\n  "com.uber.nullaway:nullaway:0.14.4",'), NO_CUTOFF)
 
 print("plan_test: ok")

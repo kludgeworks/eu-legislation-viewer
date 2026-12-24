@@ -10,9 +10,9 @@ end
 
 local module = 'bazel_dep(name = "rules_java", version = "9.9.0")\n"com.uber.nullaway:nullaway:0.14.4",\n'
 
--- Fakes of the effects. files is the fake working directory, root the fake project.
+-- Fakes of the effects. files is the fake working directory.
 local function fakes(fail)
-  local f = { files = { ["MODULE.bazel"] = module }, root = { ["MODULE.bazel"] = module }, runs = {} }
+  local f = { files = { ["MODULE.bazel"] = module }, runs = {} }
   f.effects = {
     read = function(path) return f.files[path] end,
     write = function(path, text) f.files[path] = text end,
@@ -43,7 +43,6 @@ f = fakes(true)
 ok, message = apply.apply({ changes = { change } }, f.effects)
 check("failing run fails", ok, false)
 check("failing run message", message, "bazel failed")
-check("failing run leaves the root", f.root["MODULE.bazel"], module)
 
 f = fakes(false)
 ok, message = apply.apply({ changes = { { name = "rules_java", from = "9.8.0", to = "9.10.0" } } }, f.effects)
@@ -56,5 +55,14 @@ f = fakes(false)
 f.effects.root = function() return nil end
 check("no root fails", apply.apply({ changes = { change } }, f.effects), false)
 check("no root runs nothing", #f.runs, 0)
+
+-- The default run starts repin.bash without the tokens of the GitHub App.
+local commands = {}
+package.loaded.cmd = { exec = function(command) commands[#commands + 1] = command return "/tmp/work\n" end }
+f = fakes(false)
+f.effects.run, f.effects.cwd = nil, nil
+check("default run succeeds", apply.apply({ changes = { change } }, f.effects), true)
+check("default run command", commands[2],
+  "env -u GITHUB_TOKEN -u GH_TOKEN bash '/plugins/bazel-deps/bin/repin.bash' '/project' '/tmp/work' >&2")
 
 print("apply_test: ok")

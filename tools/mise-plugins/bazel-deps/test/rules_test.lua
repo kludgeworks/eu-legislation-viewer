@@ -44,16 +44,20 @@ for _, c in ipairs({ { "6.1.0", "6.1.0", false }, { "6.1.0", "6.2.0", true }, { 
   check("stale " .. c[1] .. " at " .. c[2], rules.stale(load({ c[1] })[1], c[2]), c[3])
 end
 
-check("real skips file", #rules.load_skips(require("skips")) >= 0, true)
+check("real skips file", pcall(rules.load_skips, require("skips")), true)
 
 -- The change as "to breaking" (nil for none), and the notes joined by new lines.
-local function choose(name, current, candidates, skips)
-  local change, notes = rules.choose({ name = name, version = current }, candidates, {
+-- contrib (the pin that refaster-runner follows) is at 0.25.0 and can go to 0.26.0, 0.28.0 or 0.32.0.
+local function choose(name, current, candidates, skips, kotlin)
+  local context = {
     skips = skips or {},
     rules_java = "9.6.1",
     bundled_error_prone = function() return "2.41.0" end,
     contrib_error_prone = function(v) return v == "0.26.0" and "2.41.0" or "2.42.0" end,
-  })
+    boot_kotlin = function() return kotlin end,
+  }
+  function context.chosen(n) return (rules.choose({ name = n, version = "0.25.0" }, { "0.26.0", "0.28.0", "0.32.0" }, context)) end
+  local change, notes = rules.choose({ name = name, version = current }, candidates, context)
   return change and (change.to .. " " .. tostring(change.breaking)), table.concat(notes, "\n")
 end
 
@@ -70,6 +74,14 @@ local contrib = "tech.picnic.error-prone-support:error-prone-contrib"
 to, notes = choose(contrib, "0.25.0", { "0.26.0", "0.28.0", "0.27.0" })
 check("contrib held", to .. " | " .. notes,
   "0.26.0 false | " .. contrib .. "@0.28.0: built on Error Prone 2.42.0, rules_java has 2.41.0")
+to = choose("tech.picnic.error-prone-support:refaster-runner", "0.25.0", { "0.26.0", "0.32.0" })
+check("refaster-runner follows contrib", to, "0.26.0 false")
+check("refaster-runner at contrib gets nothing", choose("tech.picnic.error-prone-support:refaster-runner", "0.26.0", { "0.32.0" }), nil)
+for _, name in ipairs({ "rules_kotlin", "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable" }) do
+  to, notes = choose(name, "2.4.21", { "2.4.21", "2.5.0" }, nil, "2.4.21")
+  check(name .. " held at Boot Kotlin", tostring(to) .. " | " .. notes, "nil | " .. name .. "@2.5.0: Spring Boot manages Kotlin 2.4.21")
+  check(name .. " at Boot Kotlin 2.5.0", choose(name, "2.4.21", { "2.4.30", "2.5.0", "2.5.1" }, nil, "2.5.0"), "2.5.0 false")
+end
 check("saxon minor", choose("net.sf.saxon:Saxon-HE", "12.10", { "12.11", "13.1" }), "12.11 false")
 check("saxon no major", choose("net.sf.saxon:Saxon-HE", "12.10", { "13.1" }), nil)
 check("minor before major", choose("io.x:lib", "2.1.0", { "2.2.0", "3.0.0" }), "2.2.0 false")

@@ -22,8 +22,9 @@ local DEFAULTS = {
     file:write(text)
     file:close()
   end,
+  -- Bazel and the repin never get the token of the GitHub App.
   run = function(script, root, work)
-    require("cmd").exec(table.concat({ "bash", quote(script), quote(root), quote(work), ">&2" }, " "))
+    require("cmd").exec(table.concat({ "env", "-u", "GITHUB_TOKEN", "-u", "GH_TOKEN", "bash", quote(script), quote(root), quote(work), ">&2" }, " "))
   end,
   root = function()
     return os.getenv("MISE_DEPS_ROOT")

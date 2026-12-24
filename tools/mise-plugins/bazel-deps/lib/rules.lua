@@ -7,7 +7,10 @@ local M = {}
 
 local KEYS = { artifact = true, versions = true, reason = true }
 local CONTRIB = "tech.picnic.error-prone-support:error-prone-contrib"
+local RUNNER = "tech.picnic.error-prone-support:refaster-runner"
 local SAXON = "net.sf.saxon:Saxon-HE"
+-- The Kotlin compiler of rules_kotlin and the Compose compiler plugin must be the Kotlin of Spring Boot.
+local KOTLIN = { rules_kotlin = true, ["org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable"] = true }
 
 -- ">", "=" or "<" when release a is above, equal to or below release b.
 local function compare(a, b)
@@ -108,7 +111,13 @@ function M.choose(pin, candidates, context)
     return nil, notes
   end
   local major = versions.numbers(current)[1]
-  local same, higher, banned, held = {}, {}, {}, {}
+  if name == RUNNER then
+    -- refaster-runner and error-prone-contrib are one release: the runner gets the version of contrib.
+    local follow = context.chosen(CONTRIB)
+    return follow and versions.newer(follow.to, current) and { to = follow.to, breaking = follow.breaking } or nil, notes
+  end
+  local kotlin = KOTLIN[name] and (context.boot_kotlin() or "unknown")
+  local same, higher, banned, held, apart = {}, {}, {}, {}, nil
   for _, v in ipairs(candidates) do
     if versions.is_release(v) and versions.newer(v, current) then
       local entry = M.skip_for(context.skips, name, v)
@@ -119,6 +128,8 @@ function M.choose(pin, candidates, context)
         banned[entry] = versions.max({ v, banned[entry] or v })
       elseif reason then
         held = (held.to and versions.newer(held.to, v)) and held or { to = v, reason = reason }
+      elseif kotlin and v ~= kotlin then
+        apart = versions.max({ v, apart or v })
       elseif versions.numbers(v)[1] == major then
         same[#same + 1] = v
       elseif not (name == SAXON and major == 12) then
@@ -133,6 +144,7 @@ function M.choose(pin, candidates, context)
     end
   end
   if held.to then note(held.to, held.reason) end
+  if apart then note(apart, "Spring Boot manages Kotlin " .. kotlin) end
   if #same > 0 then
     return { to = versions.max(same), breaking = false }, notes
   end

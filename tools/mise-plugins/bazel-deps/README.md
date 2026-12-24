@@ -100,8 +100,8 @@ The job has four steps before the step of `jdx/mise-action/upgrade`:
 2. `jdx/mise-action` installs mise, with the same version as the upgrade action.
 3. `mise plugins link --force bazel-deps` links the plugin with an absolute path. mise must know
    the plugin before it plans.
-4. `./.github/actions/bazel` installs Bazel and restores its caches, because the apply hook runs
-   Bazel.
+4. `./.github/actions/bazel` restores Bazel's caches and writes `~/.bazelrc`, because the apply
+   hook runs Bazel. Bazel itself is the mise tool `github:bazelbuild/bazelisk`.
 
 The upgrade action makes its own checkout after these steps. The link and the caches are outside
 the workspace, so they stay. The apply hook runs Bazel in the job that holds the token of the App.

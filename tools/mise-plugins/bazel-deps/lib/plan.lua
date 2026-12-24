@@ -54,27 +54,49 @@ function M.plan(ctx, effects)
   local cutoff = dates.cutoff(ctx)
   local read = pins.read(e.read("MODULE.bazel"))
   local names = pins.names(read)
-  local repositories = registry.repositories(e.read(LOCK))
   local skips = {}
   for i, entry in ipairs(require("skips")) do
     skips[i] = { artifact = entry.artifact, versions = entry.versions, reason = entry.reason }
   end
   rules.load_skips(skips)
+  local lock = e.read(LOCK)
+  local repositories = registry.repositories(lock)
   local context = { skips = skips }
   for _, pin in ipairs(read) do
     context.rules_java = pin.name == "rules_java" and pin.version or context.rules_java
   end
   function context.bundled_error_prone(v) return registry.bundled_error_prone(v, e.fetch) end
   function context.contrib_error_prone(v) return registry.contrib_error_prone(v, e.fetch) end
-  local known, changes = {}, {}
-  for i, pin in ipairs(read) do
-    known[pin.name] = known[pin.name] or existing(pin, repositories, e)
-    local list, dated = old_enough(pin, known[pin.name], cutoff, repositories, e)
-    local change, notes = rules.choose(pin, list, context)
-    for _, line in ipairs(notes) do e.warn(line) end
-    if change then
-      changes[#changes + 1] = { path = "MODULE.bazel", name = names[i], from = pin.version, to = change.to,
-        breaking = change.breaking, published_at = cutoff and dated[change.to] or nil }
+  -- The Kotlin that the Spring Boot BOM manages, as the lock resolves kotlin-stdlib.
+  function context.boot_kotlin()
+    return lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib"%s*:%s*{.-"version"%s*:%s*"([^"]+)"')
+  end
+  -- The change of pin i (false for none), decided one time: another pin can ask for it first.
+  local known, decided = {}, {}
+  local function decide(i)
+    local pin = read[i]
+    if decided[i] == nil then
+      known[pin.name] = known[pin.name] or existing(pin, repositories, e)
+      local list, dated = old_enough(pin, known[pin.name], cutoff, repositories, e)
+      local change, notes = rules.choose(pin, list, context)
+      for _, line in ipairs(notes) do e.warn(line) end
+      decided[i] = change and { path = "MODULE.bazel", name = names[i], from = pin.version, to = change.to,
+        breaking = change.breaking, published_at = cutoff and dated[change.to] or nil } or false
+    end
+    return decided[i] or nil
+  end
+  function context.chosen(name)
+    for i, pin in ipairs(read) do
+      if pin.name == name then return decide(i) end
+    end
+  end
+  -- A pin that MODULE.bazel names two times gives one row.
+  local changes, seen = {}, {}
+  for i in ipairs(read) do
+    local row = decide(i)
+    local key = row and table.concat({ row.path, row.name, row.to }, "\0")
+    if row and not seen[key] then
+      seen[key], changes[#changes + 1] = true, row
     end
   end
   for _, entry in ipairs(skips) do
