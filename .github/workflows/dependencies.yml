@@ -60,7 +60,7 @@ jobs:
         id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
 
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install_args: osv-scanner taplo
@@ -121,7 +121,7 @@ jobs:
           version=$(yq -er '.min_version' mise.toml)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           version: ${{ steps.mise-version.outputs.version }}
           # The planner reads the workspace config of viewer/ with pnpm and scans this checkout with osv-scanner; mise-plan keeps its cache separate.

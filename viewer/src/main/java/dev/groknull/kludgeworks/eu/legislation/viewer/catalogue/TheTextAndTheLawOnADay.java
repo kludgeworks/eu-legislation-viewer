@@ -6,16 +6,21 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.WholeAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiFunction;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -63,13 +68,7 @@ public final class TheTextAndTheLawOnADay {
    * @param from its first day
    * @param inFull the date from which the act applies in full: the day after its last day
    */
-  public record Deferred(LocalDate from, ActDate inFull) {
-
-    /** Returns whether {@code day} is in the period. */
-    public boolean on(LocalDate day) {
-      return !day.isBefore(from) && day.isBefore(day(inFull));
-    }
-  }
+  public record Deferred(LocalDate from, ActDate inFull) {}
 
   /**
    * The acts for which the text of a day is not the law.
@@ -257,6 +256,47 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
+   * The places of an amending act with the same type of divergence, from the same day until the
+   * same day, are one divergence. Its places are in the order of the text of the first version that
+   * includes the act. For example, 2017/2226 differs at 14 places of 767/2008 from 29 December 2017
+   * until 12 October 2025: one divergence.
+   */
+  @Kludgement(
+      group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
+      name = "places-with-the-same-answer-are-one-divergence")
+  static final class PlacesWithTheSameAnswerAreOneDivergence
+      implements Rule<PlacesWithTheSameAnswerAreOneDivergence.Facts, List<Divergence>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param amending the amending act
+     * @param places how the text differs from the law at each place where it differs, in the order
+     *     of the data
+     * @param inTextOrder puts places in the order of the text of a version
+     */
+    record Facts(
+        ActIdentifier amending,
+        List<Map.Entry<Amendment, Differs>> places,
+        BiFunction<List<Amendment>, @Nullable Version, List<Amendment>> inTextOrder) {}
+
+    @Override
+    public List<Divergence> answer(PlacesWithTheSameAnswerAreOneDivergence.Facts facts) {
+      var groups = new LinkedHashMap<Differs, List<Amendment>>();
+      facts
+          .places()
+          .forEach(each ->
+              groups.computeIfAbsent(each.getValue(), key -> new ArrayList<>()).add(each.getKey()));
+      var found = new ArrayList<Divergence>();
+      groups.forEach((differs, at) ->
+          found.add(
+              differs.divergence(
+                  facts.amending(), facts.inTextOrder().apply(at, differs.included()))));
+      return found;
+    }
+  }
+
+  /**
    * The deferred application of an act starts on its entry into force, or on its first version if
    * that day is later. It ends on the day before the whole act applies. For example, 2016/679 from
    * 24 May 2016 to 24 May 2018. The answer is empty if the act has no version, if it applies in
@@ -302,6 +342,39 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
+   * On a day of the deferred application of the act, the act has a deferred application. It is in
+   * part if the act applies in part on that day. For example, 2018/1862 on 1 August 2022.
+   */
+  @Kludgement(
+      group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
+      name = "the-deferred-application-of-a-day")
+  static final class TheDeferredApplicationOfADay
+      implements Rule<TheDeferredApplicationOfADay.Facts, Optional<DeferredApplication>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param deferred the deferred application of the act, or null if it has none
+     * @param day the day
+     * @param state the state of the act on the day
+     */
+    record Facts(@Nullable Deferred deferred, LocalDate day, LegalState state) {}
+
+    @Override
+    public Optional<DeferredApplication> answer(TheDeferredApplicationOfADay.Facts facts) {
+      var deferred = facts.deferred();
+      var day = facts.day();
+      if (deferred == null
+          || day.isBefore(deferred.from())
+          || !day.isBefore(day(deferred.inFull()))) {
+        return Optional.empty();
+      }
+      return Optional.of(
+          new DeferredApplication(deferred.inFull(), facts.state() instanceof LegalState.InPart));
+    }
+  }
+
+  /**
    * The rule point "how the text differs from the law for an amending act as a whole". Each rule
    * that applies gives an answer.
    */
@@ -328,7 +401,7 @@ public final class TheTextAndTheLawOnADay {
   /**
    * The viewer compares an act as a whole if no provision of the act gives an answer. It compares
    * the day from which the whole act applies with the first version that includes the act. If no
-   * version includes it, the act is a pending amendment from that day, once every text is built.
+   * version includes it, the act is a pending amendment from that day.
    */
   @Kludgement(name = "an-act-compared-as-a-whole")
   @Order(10)
@@ -340,9 +413,7 @@ public final class TheTextAndTheLawOnADay {
         return false;
       }
       var first = facts.firstIncluding();
-      return first != null
-          ? day(applies.orElseThrow()).isBefore(first.date())
-          : facts.everyTextBuilt();
+      return first == null || day(applies.orElseThrow()).isBefore(first.date());
     }
 
     @Override
@@ -448,6 +519,45 @@ public final class TheTextAndTheLawOnADay {
       return new NotTheLaw(
           facts.deferred(),
           facts.divergences().stream().filter(each -> each.on(facts.day())).toList());
+    }
+  }
+
+  /**
+   * An amending act can make the text and the law different in a language if a version includes it
+   * or Cellar lists an amendment of the act by it. The act itself is not such an act. An act whose
+   * amendments are each for other languages only is not such an act. For example, 2017/837 corrects
+   * only the Swedish and the Polish text of 2015/1998.
+   *
+   * <p>The answer is the acts, first those that the versions include, in their order.
+   */
+  @Kludgement(
+      group = RuleGroup.THE_TEXT_AND_THE_LAW_ON_A_DAY,
+      name = "the-acts-that-can-make-a-divergence")
+  static final class TheActsThatCanMakeADivergence
+      implements Rule<TheActsThatCanMakeADivergence.Facts, List<ActIdentifier>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param act the act
+     * @param versions the versions of the act in the language
+     * @param language the language of the text
+     */
+    record Facts(Act act, List<Version> versions, Language language) {}
+
+    @Override
+    public List<ActIdentifier> answer(TheActsThatCanMakeADivergence.Facts facts) {
+      var act = facts.act();
+      var amending = new LinkedHashSet<ActIdentifier>();
+      facts.versions().forEach(each -> amending.addAll(each.integrates()));
+      act.amendments().forEach(each -> amending.add(each.act()));
+      amending.remove(act.id());
+      return amending.stream()
+          .filter(each -> {
+            var own = act.amendments().stream().filter(a -> a.act().equals(each)).toList();
+            return own.isEmpty() || own.stream().anyMatch(a -> a.changes(facts.language()));
+          })
+          .toList();
     }
   }
 

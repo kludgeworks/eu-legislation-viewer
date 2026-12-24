@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccu
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.jmolecules.ddd.annotation.Service;
@@ -102,6 +103,11 @@ final class PairsOfTwoTexts {
   /** Returns what an occurrence with the num {@code num} and the eId {@code eId} moves by. */
   String movesBy(String num, String eId) {
     return unnumbered.answer(new UnnumberedOccurrenceMovesByItsEid.Facts(num, eId));
+  }
+
+  /** Returns how often each word occurs in {@code text}. */
+  Map<String, Integer> words(String text) {
+    return words.counted(text);
   }
 
   /** Returns what the num {@code block} says, as the comparison reads it. */

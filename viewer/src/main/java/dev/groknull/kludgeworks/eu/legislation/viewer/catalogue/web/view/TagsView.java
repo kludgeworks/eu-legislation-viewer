@@ -4,10 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
@@ -32,30 +29,14 @@ public record TagsView(List<Tag> tags) {
   }
 
   /**
-   * Returns the tags of the text of {@code reading}, a version of the act of {@code overTime}, in
-   * its language. {@code inTheLanguage} are the versions of the act in that language. {@code plain}
-   * gives how the page cites an act by its number alone.
+   * Returns the tags of a text of the act of {@code overTime}, in its language. {@code included}
+   * are the acts up to the version of the text, as the domain gives them. {@code plain} gives how
+   * the page cites an act by its number alone.
    */
   public static TagsView of(
-      ActOverTime overTime,
-      Version reading,
-      InTheLanguage inTheLanguage,
-      Function<ActIdentifier, String> plain) {
-    var act = overTime.act();
-    var versions =
-        inTheLanguage
-            .versions()
-            .map(Timeline::versions)
-            .filter(those -> those.contains(reading))
-            .orElseGet(() -> act.timeline().versions());
-    var seen = new LinkedHashSet<ActIdentifier>();
-    for (var version : versions) {
-      if (!version.date().isAfter(reading.date())) {
-        seen.addAll(version.integrates());
-      }
-    }
+      ActOverTime overTime, List<ActIdentifier> included, Function<ActIdentifier, String> plain) {
     return new TagsView(
-        seen.stream()
+        included.stream()
             .map(each ->
                 new Tag(each.celex(), applies(overTime, new Cited(each, plain.apply(each)))))
             .toList());

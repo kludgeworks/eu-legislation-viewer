@@ -24,8 +24,6 @@ class AmendmentTest {
     "A, REPEAL",
     "AP, REPEAL",
     "P, EXTENSION",
-    "P/PART, EXTENSION",
-    "PI, EXTENSION",
     "S, SUSPENSION",
     "SP, SUSPENSION",
     "T, DEFERRAL"

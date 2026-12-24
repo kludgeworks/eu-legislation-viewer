@@ -1,0 +1,4 @@
+
+{ "head": { "link": [], "vars": ["eli", "type", "dateOfDocument", "inForce", "entryIntoForce", "endOfValidity", "endComment", "repealedBy"] },
+  "results": { "distinct": false, "ordered": true, "bindings": [
+    { "eli": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#anyURI", "value": "http://data.europa.eu/eli/reg/1968/5759/oj" }	, "type": { "type": "uri", "value": "http://publications.europa.eu/resource/authority/resource-type/REG" }	, "dateOfDocument": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "1003-03-03" }} ] } }

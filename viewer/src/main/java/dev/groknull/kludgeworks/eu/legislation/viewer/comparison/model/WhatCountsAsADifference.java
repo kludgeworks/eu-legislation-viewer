@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
@@ -307,8 +308,8 @@ final class WhatCountsAsADifference {
    *
    * <ul>
    *   <li>A block reads with each apostrophe and quotation mark in its plain form, and without its
-   *       form blanks. For example, "“group”" and "\"group\"" are the same, as are "Make: …" and
-   *       "Make:".
+   *       form blanks. For example, "“group”" and "\"group\"" are the same, as are "Make (trade
+   *       name of manufacturer): …" and "Make (trade name of manufacturer):".
    *   <li>A token that has a letter or a digit reads with its apostrophes in their plain form. Thus
    *       "institution's" and "institution’s" are the same word.
    *   <li>A quotation mark alone keeps its form. The plain form of an opening quotation mark and of
@@ -321,13 +322,34 @@ final class WhatCountsAsADifference {
     @Override
     public String answer(Read read) {
       return switch (read) {
-        case Read.Block block -> BLANK.matcher(Wording.plain(block.text())).replaceAll("");
+        case Read.Block block -> BLANK.matcher(plain(block.text())).replaceAll("");
         case Read.Token token ->
             token.text().codePoints().anyMatch(Character::isLetterOrDigit)
-                ? Wording.plain(token.text())
+                ? plain(token.text())
                 : token.text();
         case Read.Change change -> change.text();
       };
+    }
+
+    /**
+     * Returns {@code text} with each apostrophe and single quotation mark as ', and each double
+     * quotation mark as ". These are the forms that the rule reads as one. For example,
+     * "institution's" and "institution’s" match, as do "“group”" and "\"group\"". The plain text
+     * has the length of {@code text}, so {@link Wording#words} can break the text at the places
+     * where it breaks the plain text.
+     */
+    static String plain(String text) {
+      var out = new StringBuilder(text.length());
+      for (var i = 0; i < text.length(); i++) {
+        var c = text.charAt(i);
+        out.append(
+            switch (c) {
+              case '‘', '’', '‚', '‛', 'ʼ', '‹', '›' -> '\'';
+              case '“', '”', '„', '‟', '«', '»' -> '"';
+              default -> c;
+            });
+      }
+      return out.toString();
     }
   }
 
@@ -381,6 +403,33 @@ final class WhatCountsAsADifference {
     @Override
     public Integer answer(WordsOfAFigure.Facts figure) {
       return (figure.hasImage() ? 1 : 0) + figure.wordsOfItsCaptionAndDescription();
+    }
+  }
+
+  /**
+   * A cell gets or loses its value if it is empty in one text and has words in the other. A
+   * different change of a cell is a change of its words. For example, in point 2.4.1 of Annex I of
+   * 692/2008, the cell in row 11, column 8 is empty on 31 July 2008 and says "Yes (petrol only)" on
+   * 19 June 2011. The facts are what the two cells of a changed cell say, as the comparison reads a
+   * block.
+   */
+  @Kludgement(
+      group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
+      name = "a-cell-gets-or-loses-its-value")
+  static final class ACellGetsOrLosesItsValue
+      implements Rule<ACellGetsOrLosesItsValue.Facts, CellChange> {
+
+    /**
+     * What the rule reads of a changed cell.
+     *
+     * @param was what the cell says in the earlier text
+     * @param is what the cell says in the later text
+     */
+    record Facts(String was, String is) {}
+
+    @Override
+    public CellChange answer(ACellGetsOrLosesItsValue.Facts cell) {
+      return cell.was().isBlank() != cell.is().isBlank() ? CellChange.VALUE : CellChange.CELL;
     }
   }
 

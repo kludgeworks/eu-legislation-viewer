@@ -2,8 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -101,20 +99,6 @@ public record Attribution(
    */
   public static Attribution oneOf(List<ActIdentifier> candidates) {
     return new Attribution(List.of(), candidates, List.of(), false);
-  }
-
-  /**
-   * Returns Cellar's amendments that take the occurrence of {@code difference} out of the text: a
-   * deletion or a repeal at the occurrence, or at an occurrence around it. An amendment at an
-   * occurrence in it does not take it out. Empty for a difference that is not deleted.
-   */
-  public static List<Amendment> removalsOf(Amended amended, Difference difference) {
-    if (difference.kind() != Difference.Kind.DELETED) {
-      return List.of();
-    }
-    return amended.of(difference.eId(), false).stream()
-        .filter(each -> each.role().removes())
-        .toList();
   }
 
   /** Returns the date of the first version that includes each of {@code acts}, if one does. */

@@ -185,6 +185,11 @@ public class HistorySteps {
     assertThat(earlierText).map(Version::kind).hasValue(Version.Kind.ORIGINAL);
   }
 
+  @Then("{act} has no earlier text")
+  public void noEarlierText(ActIdentifier act) {
+    assertThat(textsOf(act).map(ActOverTime.AmendmentStart::earlier)).isEmpty();
+  }
+
   @Then("{act} has no first text")
   public void noFirstText(ActIdentifier act) {
     assertThat(textsOf(act)).isEmpty();
@@ -301,6 +306,34 @@ public class HistorySteps {
         .isEqualTo(from);
   }
 
+  @Then("in this history, the change of {act} at {place} applies from {day}")
+  public void changeAppliesFrom(ActIdentifier act, Place place, LocalDate from) {
+    assertThat(
+            provisionOn(Objects.requireNonNull(historyDay, "No history of a provision")).changes())
+        .filteredOn(each ->
+            each.change().act().equals(act) && each.change().place().words().equals(place.words()))
+        .singleElement()
+        .extracting(each -> each.onTheDay().appliesFrom())
+        .isEqualTo(from);
+  }
+
+  @Then("on {day}, the tag of {act} in this history {state}")
+  public void tagState(LocalDate day, ActIdentifier act, State state) {
+    assertThat(provisionOn(day).tagging())
+        .filteredOn(each -> each.act().equals(act))
+        .singleElement()
+        .extracting(each -> each.onTheDay().state().state())
+        .isEqualTo(state);
+  }
+
+  /** Returns the history of the provision of the last history step, on {@code day}. */
+  private ProvisionOnADay provisionOn(LocalDate day) {
+    var reading = Objects.requireNonNull(historyDay, "No history of a provision");
+    return the.history()
+        .provisionOn(
+            the.overTime(Language.ENG), version(reading), history.provision(), the.texts(), day);
+  }
+
   @Then("in the text of {day}, the acts that changed {place} include {act}")
   public void historyIncludes(LocalDate day, Place place, ActIdentifier act) {
     history = historyOf(day, place);
@@ -386,9 +419,59 @@ public class HistorySteps {
     assertThat(the.between(from, to, null)).hasValue(acts);
   }
 
+  @Then("the amending acts between {day} and {day} do not include {act}")
+  public void notBetween(LocalDate from, LocalDate to, ActIdentifier act) {
+    assertThat(the.between(from, to, null))
+        .hasValueSatisfying(acts -> assertThat(acts).doesNotContain(act));
+  }
+
+  @Then("a comparison of the texts of {day} and of {day} covers {acts}")
+  public void covers(LocalDate from, LocalDate to, List<ActIdentifier> acts) {
+    assertThat(compared(from, to)).containsExactlyElementsOf(acts);
+  }
+
+  @Then("a comparison of the texts of {day} and of {day} does not cover {act}")
+  public void doesNotCover(LocalDate from, LocalDate to, ActIdentifier act) {
+    assertThat(compared(from, to)).doesNotContain(act);
+  }
+
+  /** Returns the amending acts that a comparison of the two whole texts covers. */
+  private List<ActIdentifier> compared(LocalDate from, LocalDate to) {
+    return the.history()
+        .comparedDays(the.overTime(Language.ENG), version(from), version(to), null, to, the.texts())
+        .acts();
+  }
+
+  @Then("on {day}, the parts of {act} are, by the day from which they apply:")
+  public void parts(LocalDate day, ActIdentifier act, List<List<String>> rows) {
+    var parts =
+        the
+            .history()
+            .amendingHistory(the.act(), act, Language.ENG, day, day, the.texts())
+            .parts()
+            .stream()
+            .map(each -> {
+              var from = each.from();
+              return List.of(
+                  from == null ? "no one day" : CatalogueTypes.DAY.format(from),
+                  String.valueOf(each.changes()));
+            })
+            .toList();
+    assertThat(parts).containsExactlyElementsOf(rows.subList(1, rows.size()));
+  }
+
   @Then("{act} is between the two texts")
-  public void between(ActIdentifier act) {
-    assertThat(the.act().integratedBetween(version(from()), version(to()))).contains(act);
+  public void betweenTheTexts(ActIdentifier act) {
+    assertThat(
+            the.history()
+                .madeBetween(
+                    the.act(),
+                    version(from()),
+                    version(to()),
+                    text(from()),
+                    text(to()),
+                    Language.ENG))
+        .contains(act);
   }
 
   @Then("the act has no amending acts between {day} and {day}")
@@ -489,6 +572,46 @@ public class HistorySteps {
     assertThat(at).as("%s at %s", citations.cited(act), place.words()).isNotEmpty();
     assertThat(at).allSatisfy(each -> assertThat(each.from()).isEqualTo(day));
     assertThat(counting()).doesNotContainAnyElementsOf(at);
+  }
+
+  @Then("Cellar's amendment of {act} at {place} changes words in {language}")
+  public void changesWords(ActIdentifier act, Place place, Language language) {
+    assertThat(amendments(act, place))
+        .allSatisfy(each -> assertThat(each.changes(language)).isTrue());
+  }
+
+  @Then("Cellar's amendment of {act} at {place} changes no words in {language}")
+  public void changesNoWords(ActIdentifier act, Place place, Language language) {
+    assertThat(amendments(act, place))
+        .allSatisfy(each -> assertThat(each.changes(language)).isFalse());
+  }
+
+  @Then("Cellar's amendment at {location} changes no words in {language}")
+  public void changesNoWordsAt(Location location, Language language) {
+    var at =
+        the.act().amendments().stream().filter(each -> each.location().equals(location)).toList();
+    assertThat(at).as("the amendments at %s", location.code()).isNotEmpty();
+    assertThat(at).allSatisfy(each -> assertThat(each.changes(language)).isFalse());
+  }
+
+  @Then("Cellar's renumberings of {act} change words in {language}")
+  public void renumberings(ActIdentifier act, Language language) {
+    var renumberings =
+        the.act().amendments().stream()
+            .filter(each -> each.act().equals(act) && each.location().code().contains("DEVIENT"))
+            .toList();
+    assertThat(renumberings).as("the renumberings of %s", citations.cited(act)).isNotEmpty();
+    assertThat(renumberings).allSatisfy(each -> assertThat(each.changes(language)).isTrue());
+  }
+
+  /** Returns Cellar's amendments of the act by {@code act} at {@code place}. One at least. */
+  private List<Amendment> amendments(ActIdentifier act, Place place) {
+    var at =
+        the.act().amendments().stream()
+            .filter(each -> each.act().equals(act) && each.place().words().equals(place.words()))
+            .toList();
+    assertThat(at).as("%s at %s", citations.cited(act), place.words()).isNotEmpty();
+    return at;
   }
 
   @Then("Cellar's amendment of {act} at {place} counts")

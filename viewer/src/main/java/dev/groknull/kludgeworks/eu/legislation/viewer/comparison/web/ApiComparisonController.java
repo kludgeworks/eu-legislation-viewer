@@ -181,7 +181,7 @@ class ApiComparisonController {
     var attributed =
         switch (prepared.texts()) {
           case Ends.Built _ ->
-              compared.attributed(prepared, day(address, prepared)).orElseThrow(Requests::notFound);
+              compared.attributed(prepared, address.later()).orElseThrow(Requests::notFound);
           case Ends.NotBuiltYet _ -> null;
           case Ends.Failed _ -> throw Requests.notFound();
         };
@@ -219,8 +219,7 @@ class ApiComparisonController {
     if (!(prepared.texts() instanceof Ends.Built built)) {
       throw Requests.notFound();
     }
-    var attributed =
-        compared.attributed(prepared, day(address, prepared)).orElseThrow(Requests::notFound);
+    var attributed = compared.attributed(prepared, address.later()).orElseThrow(Requests::notFound);
     var difference =
         attributed.each().stream()
             .filter(each -> id.identifies(each.difference()))
@@ -253,14 +252,6 @@ class ApiComparisonController {
       }
     }
     return ends;
-  }
-
-  /**
-   * Returns the later day of the law, to find the changes that do not apply on it yet. A comparison
-   * that is limited to one act has none: it is of the two texts of the changes of the act.
-   */
-  private static @Nullable LocalDate day(ApiComparisonAddress address, Ends ends) {
-    return ends.only() == null ? address.later() : null;
   }
 
   /**

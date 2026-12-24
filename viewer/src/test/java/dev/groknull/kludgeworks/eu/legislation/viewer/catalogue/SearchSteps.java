@@ -16,12 +16,12 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steps of the rules of the search: how the Official Journal writes the number of an act
- * ({@link Citations#written}), which numbers of a typed citation can be a year ({@link
- * Citations#year}), and the acts that a citation names ({@link Citations#named}). The acts that it
- * can name are given as the catalogue has them, each with its resource type and its English title:
- * the acts whose year and number are its two numbers. A step names an act as the rules cite it
- * ({@link Cited}), or by its CELEX number where the rules cite no such act, for example a
- * regulation from before 1999.
+ * ({@link Citations#written}), how a page cites an act ({@link Citations#cited(ActIdentifier,
+ * String)}), which numbers of a typed citation can be a year ({@link Citations#year}), and the acts
+ * that a citation names ({@link Citations#named}). The acts that it can name are given as the
+ * catalogue has them, each with its resource type and its English title: the acts whose year and
+ * number are its two numbers. A step names an act as the rules cite it ({@link Cited}), or by its
+ * CELEX number where the rules cite no such act, for example a regulation from before 1999.
  */
 public class SearchSteps {
   /** The CELEX number of a regulation, a directive or a decision. */
@@ -46,6 +46,16 @@ public class SearchSteps {
       assertThat(written.map(each -> (each.no() ? "No " : "") + each.number()))
           .as(row.get("act"))
           .hasValue(row.get("number"));
+    }
+  }
+
+  @Then("a page cites these acts:")
+  public void cites(List<Map<String, String>> rows) {
+    for (var row : rows) {
+      var act = new ActIdentifier(Objects.requireNonNull(row.get("act")));
+      assertThat(citations.cited(act, row.getOrDefault("title", "")))
+          .as(act.celex())
+          .isEqualTo(row.get("citation"));
     }
   }
 

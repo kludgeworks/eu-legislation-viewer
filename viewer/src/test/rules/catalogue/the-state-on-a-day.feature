@@ -222,9 +222,6 @@ Feature: The state on a day
     does not apply yet. It applies in part if a change applies and a change does not apply yet. In
     each other mix, the state of the act is not known.
 
-    An act for which Cellar lists no changed place counts as one change, with the state of the
-    whole act.
-
     A change that applies provisionally is a change that applies. The act applies provisionally if
     each change that applies applies provisionally.
 
@@ -263,6 +260,12 @@ Feature: The state on a day
       Then 1 of its changes apply, 0 do not apply yet and 0 have a state that is not known
       And as a whole it is not yet in force
 
+  # The decisions of the viewer
+
+  Rule: an-act-with-no-changed-place-is-one-change · An act with no changed place is one change
+    An act for which Cellar lists no changed place counts as one change, with the state of the
+    whole act.
+
     Example: An act that applies provisionally, for which Cellar lists no changed place
       Given the act 22026A00184 as Cellar has it
       Then Cellar lists no changed place for 22026A00184
@@ -276,8 +279,6 @@ Feature: The state on a day
       When the reader asks for the state of 2015/1366 on 1 September 2015
       Then 1 of its changes apply, 0 do not apply yet and 0 have a state that is not known
       And as a whole it applies
-
-  # The decisions of the viewer
 
   Rule: only-an-act-on-its-own-ends · Only an act on its own has an end and a day for the whole act
     Only an act on its own has an end of validity, the acts that repealed it, and a day for the
@@ -383,6 +384,10 @@ Feature: The state on a day
       Given the act 22026A00184 as Cellar has it
       Then 22026A00184 applies provisionally from 1 May 2026
       And on 1 May 2026, 22026A00184 applies provisionally
+
+    Example: An act on its own with two dates of provisional application for the whole act
+      Given the act 22005A0210(01) as Cellar has it
+      Then 22005A0210(01) applies provisionally from 1 May 2004
 
     Example: An act on its own with a date of provisional application for a part only
       Given the act 22002A1230(01) as Cellar has it

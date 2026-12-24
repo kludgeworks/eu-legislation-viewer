@@ -109,7 +109,7 @@ final class Pieces {
   /** Returns each of {@code blocks} as the comparison reads it: its name and its words. */
   private List<ReadBlock> read(List<Element> blocks) {
     return blocks.stream()
-        .map(block -> new ReadBlock(block.name(), Likeness.words(wording.joined(block))))
+        .map(block -> new ReadBlock(block.name(), wording.counted(block)))
         .toList();
   }
 

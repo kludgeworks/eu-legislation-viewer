@@ -66,13 +66,13 @@ public record Amendment(
     DELETION(true, "DEL", "SU"),
     /** Repealed it, wholly or in part. Cellar's codes {@code A} and {@code AP}. */
     REPEAL(true, "A", "AP"),
-    /** Amended it. Cellar's code {@code M}. */
-    AMENDMENT(true, "M"),
     /**
-     * Extended how long it applies. Cellar's codes {@code P} and {@code P/PART}, and {@code PI} for
-     * an implicit extension.
+     * Amended it. Cellar's code {@code M}. Cellar's type {@code TXT} and a renumbering with no type
+     * are amendments also (rule an-unknown-type-changes-no-words).
      */
-    EXTENSION(false, "P", "P/PART", "PI"),
+    AMENDMENT(true, "M"),
+    /** Extended how long it applies. Cellar's code {@code P}. */
+    EXTENSION(false, "P"),
     /** Suspended it, wholly or in part. Cellar's codes {@code S} and {@code SP}. */
     SUSPENSION(false, "S", "SP"),
     /** Deferred when it applies. Cellar's code {@code T}. */

@@ -47,6 +47,7 @@ public record Location(String code) {
           Map.entry("TIRE", List.of("idt")),
           Map.entry("AN", List.of("anx")),
           Map.entry("TIT", List.of("tis")),
+          Map.entry("TIS", List.of("tis")),
           Map.entry("CHA", List.of("cpt", "chp", "pnt", "level_CHAPTER")),
           Map.entry("APP", List.of("level_ATTACHMENT", "app")));
 

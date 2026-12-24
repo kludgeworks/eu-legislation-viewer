@@ -39,7 +39,8 @@ import org.jspecify.annotations.Nullable;
  * versions. For the tables, 692/2008 has the texts of 31 July 2008, 19 June 2011, 4 June and 2
  * August 2012, 19 March and 1 July 2013, 4 February 2015 and 1 January 2016, and 2018/2019 the
  * texts of 20 February and 23 June 2025. Regulation 2020/466 has the texts of 2 June 2020 and 2
- * February 2021.
+ * February 2021. For one case each: the agreement 22004A1204(01) has its texts of 31 January 2014
+ * and of 1 January 2026, and Decision 2023/740 its text as adopted and of 16 December 2025.
  */
 public class Comparing {
   private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);

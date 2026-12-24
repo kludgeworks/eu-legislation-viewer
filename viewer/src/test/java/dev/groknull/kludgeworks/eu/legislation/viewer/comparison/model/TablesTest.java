@@ -6,6 +6,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.occurrence;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.row;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.table;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
@@ -215,33 +216,51 @@ class TablesTest {
             List.of(new Difference.Tag("32026R0742", Modification.REPLACED, null)), List.of());
   }
 
-  /** Constructed: no consolidation in the corpus changes a word of a table in a cell. */
   @Test
   void comparesATableInACellOfATableRowByRow() {
-    var before = table(row("A", "1"), holding(table(row("x", "1"))));
-    var after = table(row("A", "1"), holding(table(row("x", "2"))));
+    // Point 3 of Annex I to 612/2013, texts of 1 March 2015 and 15 February 2018: a cell of the
+    // second table holds a table, and a row of that table changes its words.
+    var before = annexTable(text("05.51", "02013R0612-20150301"));
+    var after = annexTable(text("05.56", "02013R0612-20180215"));
 
-    var diffed = RuleBooks.comparison(Tables.class).diff(0, 0, before, after);
+    var diffed = RuleBooks.comparison(Tables.class).diff(1, 1, before, after);
 
-    assertThat(diffed.table().rows()).hasSize(1);
-    var edits =
-        descendants(diffed.edited().element()).stream()
-            .filter(element -> element.name().startsWith("diff:"))
-            .toList();
-    assertThat(edits)
-        .extracting(edit -> edit.name() + " " + WORDING.joined(edit))
-        .containsExactly("diff:del 1", "diff:ins 2");
+    var row = diffed.table().rows().stream().filter(each -> each.index().later() == 25).findFirst();
+    assertThat(row).hasValueSatisfying(r -> assertThat(r.cells()).hasSize(1));
+    var cell = row.orElseThrow().cells().getFirst();
+    assertThat(cell.column()).isEqualTo("F");
+    assertThat(cell.change()).isEqualTo(CellChange.CELL);
     var inner =
         descendants(diffed.edited().element()).stream()
             .filter(element -> element.name().equals("table"))
             .toList();
     assertThat(inner).hasSize(1);
+    assertThat(descendants(inner.getFirst()))
+        .filteredOn(element -> element.name().startsWith("diff:"))
+        .extracting(edit -> edit.name() + " " + WORDING.joined(edit))
+        .containsExactly(
+            "diff:del point (f) of",
+            "diff:del 19(2)",
+            "diff:ins 22",
+            "diff:del Regulation (EU) No 389",
+            "diff:ins Directive 2008/118",
+            "diff:del 2012",
+            "diff:ins EC",
+            "diff:ins X");
   }
 
-  /** Returns a row with one cell that holds {@code table}. */
-  private static Element holding(Element table) {
-    return new Element(
-        "tr", Map.of(), List.of(new Element("td", Map.of(), List.of(table), "")), "");
+  /** Returns the table of point 3 of Annex I to 612/2013 that holds a table in a cell. */
+  private static Element annexTable(Element text) {
+    var point =
+        descendants(text).stream()
+            .filter(element -> "anx_I/level_1/pnt_3".equals(element.attribute("eId")))
+            .findFirst()
+            .orElseThrow();
+    return point.children().stream()
+        .filter(element -> element.name().equals("table"))
+        .filter(table -> descendants(table).stream().anyMatch(each -> each.name().equals("table")))
+        .findFirst()
+        .orElseThrow();
   }
 
   private static Element wide(String text, int colspan) {

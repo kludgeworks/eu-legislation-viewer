@@ -508,6 +508,32 @@ public final class TheStateOnADay {
     }
   }
 
+  /**
+   * The states that give how an amending act stands are those of its changes. An act for which
+   * Cellar lists no changed place counts as one change, with the states of the whole act. For
+   * example, 2015/1366 on 917/2004.
+   */
+  @Kludgement(
+      group = RuleGroup.THE_STATE_ON_A_DAY,
+      name = "an-act-with-no-changed-place-is-one-change")
+  static final class AnActWithNoChangedPlaceIsOneChange
+      implements Rule<AnActWithNoChangedPlaceIsOneChange.Facts, List<Periods<LegalState>>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param whole the states of the whole act
+     * @param changes the states of each change of the act, from the days that Cellar gives for its
+     *     place. Empty if Cellar lists no changed place.
+     */
+    record Facts(Periods<LegalState> whole, List<Periods<LegalState>> changes) {}
+
+    @Override
+    public List<Periods<LegalState>> answer(AnActWithNoChangedPlaceIsOneChange.Facts facts) {
+      return facts.changes().isEmpty() ? List.of(facts.whole()) : facts.changes();
+    }
+  }
+
   private static Period<LegalState> period(Span span, LegalState state) {
     return new Period<>(span.from(), span.until(), state);
   }

@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -54,12 +56,18 @@ final class HowTwoTextsPair {
    *     occurrences.
    * @param laterIn the eId of the occurrence that {@code later} are in. Null for the outermost
    *     occurrences.
+   * @param earlierWords how often each word occurs in what each earlier occurrence says, without
+   *     its num and its headings
+   * @param laterWords how often each word occurs in what each later occurrence says, without its
+   *     num and its headings
    */
   record Siblings(
       List<Occurrence> earlier,
       List<Occurrence> later,
       @Nullable String earlierIn,
-      @Nullable String laterIn) {
+      @Nullable String laterIn,
+      Supplier<List<Map<String, Integer>>> earlierWords,
+      Supplier<List<Map<String, Integer>>> laterWords) {
 
     /** Returns the eId of each earlier occurrence, without the eId of the occurrence it is in. */
     private List<String> earlierIds() {
@@ -187,9 +195,10 @@ final class HowTwoTextsPair {
       var earlierIds = siblings.earlierIds();
       var laterIds = siblings.laterIds();
       var earlierSaid = earlier.stream().map(HowTwoTextsPair::substantive).toList();
-      var earlierWords = earlierSaid.stream().map(Likeness::words).toList();
+      var earlierWords = siblings.earlierWords().get();
       var laterSaid = candidates.stream().map(j -> substantive(later.get(j))).toList();
-      var laterWords = laterSaid.stream().map(Likeness::words).toList();
+      var allLaterWords = siblings.laterWords().get();
+      var laterWords = candidates.stream().map(allLaterWords::get).toList();
       var found =
           Likeness.best(
               earlier.size(),
@@ -337,12 +346,16 @@ final class HowTwoTextsPair {
     }
   }
 
-  /** Returns what {@code earlier} and {@code later} say in their own blocks without the num. */
-  static MovedOccurrence.Words words(Occurrence earlier, Occurrence later) {
+  /**
+   * Returns what {@code earlier} and {@code later} say in their own blocks without the num, with
+   * the words that {@code counted} counts.
+   */
+  static MovedOccurrence.Words words(
+      Occurrence earlier, Occurrence later, Function<String, Map<String, Integer>> counted) {
     var was = said(earlier, Set.of("num"));
     var is = said(later, Set.of("num"));
     return new MovedOccurrence.Words(
-        was.equals(is), Likeness.of(Likeness.words(was), Likeness.words(is)));
+        was.equals(is), Likeness.of(counted.apply(was), counted.apply(is)));
   }
 
   /**

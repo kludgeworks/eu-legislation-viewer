@@ -88,6 +88,15 @@ class LocationTest {
   }
 
   @Test
+  void findsATitleOfTheSubdivisions() {
+    // 2019/2034 repealed Title IV of Directive 2013/36. Cellar names it TIS IV. The eIds come from
+    // the text of 17 January 2025.
+    var titles = List.of("tis_III", "tis_III/cpt_2", "tis_IV", "tis_V", "tis_V/cpt_1");
+
+    assertThat(in("TIS IV", titles)).hasValue(exact("tis_IV"));
+  }
+
+  @Test
   void findsAChapterOurEIdsKeepAsAPointBesideItsOwn() {
     var chapters = List.of("anx", "anx/pnt_3", "anx/pnt_3.0.1", "anx/pnt_6", "anx/pnt_6.8.1.6");
 

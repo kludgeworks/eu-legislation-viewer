@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 public class DivergenceSteps {
   private final TheAct the;
   private final TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy;
+  private final TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence canDiffer;
   private final TheVersions versions;
   private final Citations citations;
   private @Nullable Divergence divergence;
@@ -30,11 +31,13 @@ public class DivergenceSteps {
   DivergenceSteps(
       TheAct the,
       TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy,
+      TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence canDiffer,
       TheVersions versions,
       Citations citations) {
     this.citations = citations;
     this.the = the;
     this.madeBy = madeBy;
+    this.canDiffer = canDiffer;
     this.versions = versions;
   }
 
@@ -107,6 +110,30 @@ public class DivergenceSteps {
     assertThat(divergencesOf(act)).as(citations.cited(act)).isEmpty();
   }
 
+  @Then("{act} cannot make the text and the law different in {language}")
+  public void cannotDiffer(ActIdentifier act, Language language) {
+    var versions = this.versions.versions(the.act(), language);
+    assertThat(
+            canDiffer.answer(
+                new TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence.Facts(
+                    the.act(), versions, language)))
+        .as(citations.cited(act))
+        .doesNotContain(act);
+  }
+
+  @Then("{act} makes one divergence of {int} places")
+  public void one(ActIdentifier act, int places) {
+    divergence = the(act);
+    count(places);
+  }
+
+  @Then("each amendment of {act} is for other languages only")
+  public void otherLanguages(ActIdentifier act) {
+    var own = the.act().amendments().stream().filter(each -> each.act().equals(act)).toList();
+    assertThat(own).as("the amendments of %s", citations.cited(act)).isNotEmpty();
+    assertThat(own).noneMatch(each -> each.changes(Language.ENG));
+  }
+
   @Then("its divergence is at {place}")
   public void at(Place place) {
     assertThat(places()).as("the places of the divergence").contains(place.words());
@@ -125,6 +152,13 @@ public class DivergenceSteps {
   @Then("its divergence is at no place")
   public void nowhere() {
     assertThat(places()).as("the places of the divergence").isEmpty();
+  }
+
+  @Then("the first two places of its divergence are {place} and {place}")
+  public void firstTwo(Place first, Place second) {
+    assertThat(places())
+        .as("the places of the divergence")
+        .startsWith(first.words(), second.words());
   }
 
   @Then("on {day}, {act} makes the text and the law different")
@@ -161,6 +195,17 @@ public class DivergenceSteps {
         .map(ActDate::date)
         .hasValue(until);
     assertThat(deferred).as(day.toString()).map(DeferredApplication::partial).hasValue(false);
+  }
+
+  @Then("on {day}, the act has a deferred application in part: it applies in full from {day}")
+  public void partial(LocalDate day, LocalDate until) {
+    var deferred =
+        Optional.ofNullable(
+            the.law()
+                .on(the.law().of(the.act(), Language.ENG, Map.of()), day)
+                .deferredApplication());
+    assertThat(deferred).as(day.toString()).map(DeferredApplication::day).hasValue(until);
+    assertThat(deferred).as(day.toString()).map(DeferredApplication::partial).hasValue(true);
   }
 
   @Then("in {language}, no act made the text of {day}")

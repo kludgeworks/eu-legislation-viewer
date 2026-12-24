@@ -18,8 +18,7 @@ import java.util.Objects;
  * {place}}, {@code {role}}, {@code {state}}).
  */
 public class CatalogueTypes {
-  private static final DateTimeFormatter DAY =
-      DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK);
+  static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK);
 
   /**
    * An act, as the rules cite it: "2015/1998", "Directive 2022/2556", "22021A0430(01)" … ({@link

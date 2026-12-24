@@ -139,8 +139,9 @@ class HistoryControllerIT {
         .isEqualTo(
             "From 1 January 2019 to 1 June 2021. 5 amending acts changed 2015/1998 between these"
                 + " days.");
+    // The acts are in the order of the versions that include them.
     assertThat(page.select(".amending-acts .cited").eachText())
-        .containsExactly("2019/103", "2019/413", "2019/1583", "2020/910", "2021/255");
+        .containsExactly("2019/413", "2021/255", "2019/103", "2019/1583", "2020/910");
     assertThat(page.select(".amending-acts thead th").get(1).text())
         .isEqualTo("State on 1 June 2021");
     assertThat(page.select(".days-between a.button").attr("href"))

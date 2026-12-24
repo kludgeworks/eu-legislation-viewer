@@ -11,6 +11,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
@@ -62,7 +64,7 @@ public class ModificationSteps {
   public void position(String position) {
     var first = position.equals("first") || position.equals("only");
     var last = position.equals("last") || position.equals("only");
-    found = who.modificationOf(kind(), first, last, by, tagged);
+    found = who.modificationOf(kind(), first, last, List.of(by), Map.of(by, tagged));
   }
 
   @When("the data names no act for the difference")

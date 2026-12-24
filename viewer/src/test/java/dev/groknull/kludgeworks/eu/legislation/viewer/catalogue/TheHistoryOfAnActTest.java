@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -15,8 +16,9 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests the history of an act and of its provisions where no real act has the case. The act is made
- * up. Its amending acts have the kinds of dates that real acts have.
+ * Tests the history of an act and of its provisions. Most tests use a made-up act whose amending
+ * acts have the kinds of dates that real acts have. The tests of the occurrences of a change use
+ * 767/2008 as Cellar has it.
  */
 class TheHistoryOfAnActTest {
   private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
@@ -159,19 +161,42 @@ class TheHistoryOfAnActTest {
   }
 
   @Test
-  void theOccurrencesOfAChangeThatTheLaterTextDoesNotHaveAreThoseOfTheTextBefore() {
-    // No real text has these cases: the edges of the-occurrences-of-a-change.
-    var location = new Location("AR 20 PA 1");
-    var earlier =
-        PLACES.in(location, TextOccurrences.of(List.of("art_20", "art_20/par_1"))).orElse(null);
-    var later = PLACES.in(location, TextOccurrences.of(List.of("art_3"))).orElse(null);
-    var occurrences = RuleBooks.catalogue(TheHistoryOfAnAct.TheOccurrencesOfAChange.class);
+  void theOccurrencesOfAChangeThatTheFirstTextDoesNotHaveAreThoseOfTheTextBefore() {
+    // 767/2008: 2021/1152 changed its annex. The text of 3 August 2021 has two annexes, and the
+    // text of 11 June 2019 has one.
     assertThat(
-            occurrences.answer(new TheHistoryOfAnAct.TheOccurrencesOfAChange.Facts(later, earlier)))
-        .containsExactly("art_20/par_1");
+            HISTORY.occurrencesOf(
+                changeOf767("32021R1152", "AN"), textOf767("2021-08-03"), textOf767("2019-06-11")))
+        .containsExactly("anx");
+  }
+
+  @Test
+  void aChangeAtAPlaceThatTheTwoTextsDoNotHaveHasNoOccurrences() {
+    // 767/2008: 2021/1134 inserted article 9a. The two texts do not have it.
     assertThat(
-            occurrences.answer(new TheHistoryOfAnAct.TheOccurrencesOfAChange.Facts(later, later)))
+            HISTORY.occurrencesOf(
+                changeOf767("32021R1134", "AR 9a"),
+                textOf767("2021-08-03"),
+                textOf767("2019-06-11")))
         .isEmpty();
+  }
+
+  private static final Act ACT_767 = RecordedActs.act(new ActIdentifier("32008R0767"));
+
+  private static TextTags textOf767(String day) {
+    return SampleTexts.of(ACT_767, null).entrySet().stream()
+        .filter(each -> each.getKey().date().equals(LocalDate.parse(day)))
+        .findFirst()
+        .map(Map.Entry::getValue)
+        .orElseThrow();
+  }
+
+  private static Amendment changeOf767(String celex, String location) {
+    return ACT_767.amendments().stream()
+        .filter(each -> each.act().celex().equals(celex))
+        .filter(each -> each.location().code().equals(location))
+        .findFirst()
+        .orElseThrow();
   }
 
   /** The tags of a text of the act, with the occurrences that the changes of the act are at. */

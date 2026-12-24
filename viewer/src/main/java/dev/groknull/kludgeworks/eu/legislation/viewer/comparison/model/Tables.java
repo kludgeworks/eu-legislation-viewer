@@ -8,7 +8,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tabl
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableCell;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.TableRow;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange.TheSameCellInEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Edits.Edited;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.ACellGetsOrLosesItsValue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.util.ArrayList;
@@ -34,6 +36,8 @@ final class Tables {
   private final Wording wording;
   private final WordsOfAText words;
   private final Pieces pieces;
+  private final ACellGetsOrLosesItsValue value;
+  private final TheSameCellInEachText sameCell;
 
   /**
    * Makes the editor of tables.
@@ -42,12 +46,22 @@ final class Tables {
    * @param wording the reader of blocks
    * @param words the rules about what the comparison reads
    * @param pieces the matcher of rows and cells
+   * @param value the rule a-cell-gets-or-loses-its-value
+   * @param sameCell the rule the-same-cell-in-each-text
    */
-  Tables(Edits edits, Wording wording, WordsOfAText words, Pieces pieces) {
+  Tables(
+      Edits edits,
+      Wording wording,
+      WordsOfAText words,
+      Pieces pieces,
+      ACellGetsOrLosesItsValue value,
+      TheSameCellInEachText sameCell) {
     this.edits = edits;
     this.wording = wording;
     this.words = words;
     this.pieces = pieces;
+    this.value = value;
+    this.sameCell = sameCell;
   }
 
   /** Compares {@code was} and {@code is}, stamping cell coordinates for both texts. */
@@ -228,21 +242,8 @@ final class Tables {
           } else if ("rowGroup".equals(was.name()) && "rowGroup".equals(is.name())) {
             shown.replace(a, diffContainer(was, is));
           } else {
-            // Mismatched container types (e.g. rowGroup vs tr)
-            if ("tr".equals(was.name())) {
-              shown.delete(a, deletedRow(was));
-            } else if ("rowGroup".equals(was.name())) {
-              shown.delete(a, deletedRowGroup(was));
-            } else {
-              shown.delete(a, edits.shown(was, null));
-            }
-            if ("tr".equals(is.name())) {
-              shown.replace(a, insertedRow(is));
-            } else if ("rowGroup".equals(is.name())) {
-              shown.replace(a, insertedRowGroup(is));
-            } else {
-              shown.replace(a, edits.shown(null, is));
-            }
+            shown.delete(a, edits.shown(was, null));
+            shown.replace(a, edits.shown(null, is));
           }
         } else {
           var was = before.get(b++);
@@ -353,7 +354,9 @@ final class Tables {
       int rLater = laterRow++;
       var before = wasRow.children();
       var after = isRow.children();
-      if (countCells(before, 0, before.size()) == countCells(after, 0, after.size())) {
+      if (sameCell.answer(
+          new TheSameCellInEachText.Facts(
+              countCells(before, 0, before.size()), countCells(after, 0, after.size())))) {
         return changedCellsInPlace(wasRow, isRow, rEarlier, rLater);
       }
       var differing = pieces.differing(before, after, keys(before), keys(after));
@@ -430,9 +433,8 @@ final class Tables {
     }
 
     /**
-     * Compares the cells of two rows that have the same number of cells, cell by cell in their
-     * order. A cell keeps its column, also when its words change completely: a column that an act
-     * gives new words keeps its earlier changes ({@code the-same-cell-in-each-text}).
+     * Compares the cells of two rows cell by cell in their order ({@link TheSameCellInEachText}). A
+     * cell keeps its column, also when its words change completely.
      */
     private Edited changedCellsInPlace(Element wasRow, Element isRow, int rEarlier, int rLater) {
       var before = wasRow.children();
@@ -472,13 +474,12 @@ final class Tables {
               withAttr(rawEdited.element(), "cell", cellId),
               rawEdited.inserted(),
               rawEdited.deleted()));
-      boolean wasBlank = wording.matched(was).isBlank();
-      boolean isBlank = wording.matched(is).isBlank();
       rowCells.add(
           new TableCell(
               new Difference.Index(lc, ec, -1),
               Kind.CHANGED,
-              wasBlank != isBlank ? CellChange.VALUE : CellChange.CELL,
+              value.answer(
+                  new ACellGetsOrLosesItsValue.Facts(wording.matched(was), wording.matched(is))),
               laterHeaders.column(rLater, lc),
               ownTags(is),
               ownTags(was)));
@@ -633,8 +634,6 @@ final class Tables {
     var mod = el.attribute("modification");
     if (act != null && mod != null) {
       tags.add(new Tag(act, Modification.of(mod), null));
-    } else if ("deleted".equals(el.name()) && act != null) {
-      tags.add(new Tag(act, Modification.DELETED, null));
     }
   }
 

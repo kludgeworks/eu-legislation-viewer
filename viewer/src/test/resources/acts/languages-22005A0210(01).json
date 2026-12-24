@@ -1,0 +1,6 @@
+
+{ "head": { "link": [], "vars": ["version", "language", "fixities", "formexModified"] },
+  "results": { "distinct": false, "ordered": true, "bindings": [
+    { "version": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "22005A0210(01)" }	, "language": { "type": "literal", "value": "BUL" }	, "fixities": { "type": "literal", "value": "" }	, "formexModified": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "value": "2015-08-31T11:14:40.624+02:00" }},
+    { "version": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "22005A0210(01)" }	, "language": { "type": "literal", "value": "HRV" }	, "fixities": { "type": "literal", "value": "" }	, "formexModified": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "value": "2014-12-16T18:43:38.139+01:00" }},
+    { "version": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "22005A0210(01)" }	, "language": { "type": "literal", "value": "RON" }	, "fixities": { "type": "literal", "value": "" }	, "formexModified": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "value": "2015-08-31T11:08:37.424+02:00" }} ] } }

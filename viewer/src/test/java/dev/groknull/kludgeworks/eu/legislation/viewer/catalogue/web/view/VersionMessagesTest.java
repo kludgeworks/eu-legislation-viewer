@@ -28,6 +28,8 @@ import org.junit.jupiter.api.Test;
  */
 class VersionMessagesTest {
   private static final ActIdentifier AI = new ActIdentifier("32024R1689");
+  // The date of document of 32024R1689 in Cellar (cdm:work_date_document).
+  private static final LocalDate ADOPTED = LocalDate.of(2024, 6, 13);
   private static final LocalDate IN_FORCE = LocalDate.of(2024, 8, 1);
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 12);
   private static final ActDate.Clause CLAUSE =
@@ -46,7 +48,7 @@ class VersionMessagesTest {
         null,
         new ResourceType("REG"),
         Map.of(),
-        null,
+        ADOPTED,
         true,
         null,
         List.of(),

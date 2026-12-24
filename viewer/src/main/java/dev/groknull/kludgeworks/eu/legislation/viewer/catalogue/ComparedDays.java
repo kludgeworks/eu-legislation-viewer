@@ -10,8 +10,8 @@ import org.jspecify.annotations.Nullable;
  * TheHistory#comparedDays} gives it. A page only puts it into words.
  *
  * @param overTime what the rules tell of the act for each day
- * @param acts the amending acts between the two texts. For one provision, the acts between them
- *     that changed the provision, oldest first.
+ * @param acts the amending acts between the two texts, in the order of the versions. For one
+ *     provision, those of them that changed the provision.
  * @param provision the history of the provision on the later day. Null if the comparison is of the
  *     whole text, or if the later text is not built.
  */

@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.Token;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.FormOfApostrophesAndQuotes;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Read;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.text.BreakIterator;
@@ -9,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
@@ -62,6 +64,11 @@ public final class Wording {
     return SPACE.matcher(out).replaceAll(" ").strip();
   }
 
+  /** Returns how often each word occurs in what {@code block} says ({@link #joined}). */
+  Map<String, Integer> counted(Element block) {
+    return words.counted(joined(block));
+  }
+
   /**
    * Returns what a comparison matches {@code block} on: its wording as the rules
    * form-of-apostrophes-and-quotes and spaces-are-no-change read a block. Two blocks with the same
@@ -77,38 +84,18 @@ public final class Wording {
   }
 
   /**
-   * Returns {@code text} with each apostrophe and single quotation mark as ', and each double
-   * quotation mark as ". The Publications Office chooses these forms when it sets a text. No act
-   * changes them, so a change of these forms alone is not a change. For example, "institution's"
-   * and "institution’s" match, as do "“group”" and "\"group\"". The plain text has the length of
-   * {@code text}.
-   */
-  static String plain(String text) {
-    var out = new StringBuilder(text.length());
-    for (var i = 0; i < text.length(); i++) {
-      var c = text.charAt(i);
-      out.append(
-          switch (c) {
-            case '‘', '’', '‚', '‛', 'ʼ', '‹', '›' -> '\'';
-            case '“', '”', '„', '‟', '«', '»' -> '"';
-            default -> c;
-          });
-    }
-    return out.toString();
-  }
-
-  /**
    * Returns the words, spaces and punctuation of a wording, in order. Unicode segments them, with
    * the word {@link BreakIterator} of the JDK. A comparison of two wordings aligns these.
    *
-   * <p>The breaks are those of the {@link #plain} wording. The JDK breaks "institution’s" at its
-   * apostrophe, but not "institution's". Thus both forms give the same words.
+   * <p>The breaks are those of the plain wording ({@link FormOfApostrophesAndQuotes#plain}). The
+   * JDK breaks "institution’s" at its apostrophe, but not "institution's". Thus both forms give the
+   * same words.
    */
   public static List<String> words(String wording) {
     var words = new ArrayList<String>();
     var breaks = BreakIterator.getWordInstance(Locale.ROOT);
     // The plain wording has the same length, so its breaks are at the same places.
-    breaks.setText(plain(wording));
+    breaks.setText(FormOfApostrophesAndQuotes.plain(wording));
     for (int start = breaks.first(), end = breaks.next();
         end != BreakIterator.DONE;
         start = end, end = breaks.next()) {
@@ -173,11 +160,6 @@ public final class Wording {
 
   /** Returns {@code element}, which gives no token of its own rule, as {@code sink} rebuilds it. */
   private List<Element> inside(Element element, Sink sink) {
-    if (!element.text().isEmpty()) {
-      // The MathML elements, for example mi and mo, hold text of their own. They are counted,
-      // without edits.
-      return sink.token(element, element.text(), false);
-    }
     if (element.name().equals("quote")) {
       return quote(element, sink);
     }

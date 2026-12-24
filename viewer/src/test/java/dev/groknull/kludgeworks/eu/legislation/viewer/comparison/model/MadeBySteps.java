@@ -33,6 +33,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -60,7 +61,7 @@ public class MadeBySteps {
   private @Nullable Set<LocalDate> built;
   private @Nullable Version appeared;
   private List<Amendment> amendments = List.of();
-  private List<Amendment> removals = List.of();
+  private List<Amendment> atAndAround = List.of();
   private Attribution attribution = Attribution.NONE;
   private @Nullable Attributed attributed;
   private List<Difference.Tag> rowTags = List.of();
@@ -124,7 +125,7 @@ public class MadeBySteps {
             Inclusions.listed(comparing.act().timeline()),
             comparing.from(),
             comparing.to());
-    removals = Attribution.removalsOf(amended, found);
+    atAndAround = who.atAndAround(amended, found);
   }
 
   @When("the reader asks which acts made the change")
@@ -139,7 +140,7 @@ public class MadeBySteps {
             found.kind(),
             found.tags().later(),
             amendments,
-            removals);
+            atAndAround);
   }
 
   @Then("the tags of the difference are")
@@ -379,7 +380,7 @@ public class MadeBySteps {
                   included,
                   comparing.from(),
                   comparing.to()),
-              Attribution.removalsOf(amended, found));
+              who.atAndAround(amended, found));
       assertThat(made.acts()).as(level).containsExactly(act);
       assertThat(made.candidates()).as(level).isEmpty();
     }
@@ -444,7 +445,7 @@ public class MadeBySteps {
             comparing.to(),
             found,
             amendments,
-            removals,
+            atAndAround,
             tableSteps());
   }
 
@@ -534,6 +535,59 @@ public class MadeBySteps {
     assertThat(attributed().cells())
         .extracting(Attributed.CellAttribution::change)
         .containsOnly(CellChange.WHOLE_ROW);
+  }
+
+  /** The row {@code row} of the first table has a line, and no cell of the row has a line. */
+  @Then("row {int} has no line for a cell")
+  public void rowHasNoCellLines(int row) {
+    var rowId = "t0-r" + (row - 1);
+    line(rowId);
+    assertThat(attributed().cells())
+        .extracting(Attributed.CellAttribution::cellId)
+        .noneMatch(id -> id.startsWith(rowId + "-c"));
+  }
+
+  @Then("the cell in row {int}, column {int} gets or loses its value")
+  public void cellGetsOrLosesItsValue(int row, int column) {
+    assertThat(changedCell(row, column).change()).isEqualTo(CellChange.VALUE);
+  }
+
+  @Then("the cell in row {int}, column {int} has a change of its words")
+  public void cellWordsChange(int row, int column) {
+    assertThat(changedCell(row, column).change()).isEqualTo(CellChange.CELL);
+  }
+
+  @Then("the different cells of row {int} are")
+  public void cellsThatDiffer(int row, List<Map<String, String>> expected) {
+    var found = Objects.requireNonNull(difference, "no difference given");
+    var actual =
+        found.tables().getFirst().rows().stream()
+            .filter(each -> each.kind() == Kind.CHANGED && each.index().later() == row - 1)
+            .flatMap(each -> each.cells().stream())
+            .map(cell ->
+                Map.of(
+                    "earlier column", column(cell.index().earlier()),
+                    "later column", column(cell.index().later()),
+                    "change", cell.kind().name().toLowerCase(Locale.ROOT)))
+            .toList();
+    assertThat(actual).containsExactlyElementsOf(expected);
+  }
+
+  /** Returns the column of a cell at {@code index}, from 1, or "none". */
+  private static String column(int index) {
+    return index < 0 ? "none" : String.valueOf(index + 1);
+  }
+
+  /** The changed cell in {@code row} and {@code column} of the first table of the difference. */
+  private Difference.TableCell changedCell(int row, int column) {
+    var found = Objects.requireNonNull(difference, "no difference given");
+    return found.tables().getFirst().rows().stream()
+        .filter(each -> each.index().later() == row - 1)
+        .flatMap(each -> each.cells().stream())
+        .filter(each -> each.kind() == Kind.CHANGED && each.index().later() == column - 1)
+        .findFirst()
+        .orElseThrow(
+            () -> new AssertionError("No changed cell in row " + row + ", column " + column));
   }
 
   private Attributed attributed() {

@@ -109,8 +109,12 @@ Feature: What counts as a difference, and how its edits show
     only a change of its apostrophe has no edit. A quotation mark alone keeps its form, so an
     opening mark pairs only with an opening mark.
 
+    Each of ' ‘ ’ ‚ ‛ ʼ ‹ › is a form of the same mark. Each of " “ ” „ ‟ « » is a form of the
+    same mark.
+
     A form blank is the same type of thing: an ellipsis that is alone as a word, where a form has
-    space for an answer. "Make: …" and "Make:" are the same.
+    space for an answer. "Make (trade name of manufacturer): …" and "Make (trade name of
+    manufacturer):" are the same.
 
     Example: A point that has only a change of the form of its quotation marks
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -129,6 +133,10 @@ Feature: What counts as a difference, and how its edits show
     Example: A form blank that only the earlier text prints
       Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
       Then annex I point 2.8 is not different
+
+    Example: A form blank after a colon that only the earlier text prints
+      Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
+      Then annex I appendix 3 point 0.1 is not different
 
     @known-bug @ISS-273
     Example: A form blank at the end of a table cell
@@ -169,12 +177,24 @@ Feature: What counts as a difference, and how its edits show
   Rule: preamble-of-one-text · The comparison does not compare a preamble that only one text has
     The Publications Office publishes some consolidated texts without the preamble, though no act
     deleted it. So if only one text has a preamble, the comparison does not compare its citations
-    and recitals.
+    and recitals. A preamble without citations and recitals is no preamble.
 
     Example: A consolidated text without the preamble
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
       Then the later text has no preamble
-      And no citation and no recital is different
+
+    Example: No citation of a preamble that only the earlier text has is different
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
+      Then no citation is different
+
+    Example: No recital of a preamble that only the earlier text has is different
+      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
+      Then no recital is different
+
+    # The preamble of the later text has only its two formulas: the parties and "HAVE AGREED".
+    Example: A later text with a preamble that has no citations and no recitals
+      Given the texts of 22004A1204(01) of 31 January 2014 and of 1 January 2026
+      Then the later text has no preamble
 
   Rule: what-a-word-is · A word has a letter or a digit
     Spaces and punctuation alone are not words. A difference counts only its words.
@@ -189,10 +209,15 @@ Feature: What counts as a difference, and how its edits show
     deleted where they were. An inserted occurrence shows all its words inserted. A deleted
     occurrence shows all its words deleted, as the earlier text has them.
 
-    Example: Words replaced in a point
+    Example: Words deleted in a point
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
       When the reader reads the difference at the changed point 12.6.2
-      Then it deletes "1 October 2025", and inserts "31 December 2026" immediately after it
+      Then it deletes "1 October 2025"
+
+    Example: Words inserted in a point, after the words that they replace
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
+      When the reader reads the difference at the changed point 12.6.2
+      Then it inserts "31 December 2026" immediately after "1 October 2025"
 
     Example: An inserted paragraph
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -233,11 +258,17 @@ Feature: What counts as a difference, and how its edits show
     The comparison reads an image as one piece. The piece is the file of the image. Thus a changed
     inline image shows whole as deleted, then whole as inserted.
 
-    Example: An inline image in a paragraph has a different image file
+    Example: An inline image with a different image file shows whole as deleted
       Given an article with inline image "old.tif"
       And a later article with inline image "new.tif"
       When the reader compares the two articles
-      Then it deletes image "old.tif", and inserts image "new.tif" immediately after it
+      Then it deletes image "old.tif"
+
+    Example: The new inline image shows whole as inserted, after the old image
+      Given an article with inline image "old.tif"
+      And a later article with inline image "new.tif"
+      When the reader compares the two articles
+      Then it inserts image "new.tif" immediately after image "old.tif"
 
     Example: An inline image with the same image file stays, and a changed word next to it shows its edit
       Given an article with paragraph "See old" and inline image "same.tif"
@@ -341,3 +372,24 @@ Feature: What counts as a difference, and how its edits show
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
       When the reader reads the difference at the deleted article 2 paragraph 5 point (24)
       Then it is after article 2 paragraph 5 point (23)
+
+  # The decisions of the viewer
+
+  Rule: a-cell-gets-or-loses-its-value · A cell that gets or loses its value
+    A changed cell that is empty in one text and has words in the other gets or loses its value. A
+    different change of a cell is a change of its words.
+
+    Example: An empty cell that has words in the later text
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the difference at the changed annex I point 2.4.1
+      Then the cell in row 11, column 8 gets or loses its value
+
+    Example: A cell with words that is empty in the later text
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011
+      And the difference at the changed annex I point 2.4.1
+      Then the cell in row 1, column 1 gets or loses its value
+
+    Example: A cell with different words in the later text
+      Given the comparison of the texts of 2018/2019 of 20 February 2025 and of 23 June 2025
+      And the difference at the changed annex point 1
+      Then the cell in row 5, column 2 has a change of its words

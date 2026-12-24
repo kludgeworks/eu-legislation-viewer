@@ -99,9 +99,6 @@ public class HistoryService implements Histories {
   @Override
   public Optional<ProvisionOnADay> provision(
       Act act, Language language, LocalDate day, ProvisionId provision) {
-    if (act.timeline().startsAfter(day)) {
-      return Optional.empty();
-    }
     var texts = built(act, language);
     return laws.versionOn(act, day, language)
         .flatMap(reading ->

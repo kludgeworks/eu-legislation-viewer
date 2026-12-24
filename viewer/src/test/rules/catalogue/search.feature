@@ -224,3 +224,42 @@ Feature: Search
     Example: A number of one digit
       When the reader types "2015/1"
       Then the number "1" can be no year
+
+  # The decisions of the viewer
+
+  # Reason: from 2015, EU acts share one numbering, so the number alone names one act. Before 2015,
+  # a regulation and a directive can have the same number, so the citation adds the kind of act.
+  Rule: a-page-cites-an-act-by-its-number · A page cites an act by its number
+    A page cites an act in the first of these forms that applies:
+    - A corrigendum: "Corrigendum", its number, "to", and the citation of the act that it corrects.
+    - A regulation before 2015, if its English title gives "Regulation", the words in brackets,
+      "No" and its number: "Reg.", the words in brackets, and its number.
+    - A directive or a decision before 2015, if its English title gives "Directive" or "Decision",
+      its number and the letters after the number: "Dir." or "Dec.", its number, and those letters.
+    - All other acts: the number, else the CELEX number.
+
+    The number of an act is its number as the Official Journal writes it, without "No".
+
+    Example: A corrigendum
+      Then a page cites these acts:
+        | act             | title                                                                                   | citation                  |
+        | 32008R0767R(05) | Corrigendum to Regulation (EC) No 767/2008 of the European Parliament and of the Council | Corrigendum 5 to 767/2008 |
+
+    Example: Regulations before 2015
+      Then a page cites these acts:
+        | act        | title                                                                                     | citation           |
+        | 32009R0810 | Regulation (EC) No 810/2009 of the European Parliament and of the Council of 13 July 2009 | Reg. (EC) 810/2009 |
+        | 32012R0173 | Commission Implementing Regulation (EU) No 173/2012 of 29 February 2012                   | Reg. (EU) 173/2012 |
+
+    Example: A directive and a decision before 2015
+      Then a page cites these acts:
+        | act        | title                                                                                   | citation          |
+        | 32002L0073 | Directive 2002/73/EC of the European Parliament and of the Council of 23 September 2002 | Dir. 2002/73/EC   |
+        | 32007D0533 | Council Decision 2007/533/JHA of 12 June 2007                                           | Dec. 2007/533/JHA |
+
+    Example: Other acts
+      Then a page cites these acts:
+        | act         | title                                                                                                       | citation    |
+        | 32015R1998  | Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015                                        | 2015/1998   |
+        | 32012D0827  | 2012/827/EU: Council Decision of 18 December 2012                                                           | 2012/827    |
+        | 22026A00184 | Interim Agreement on Trade between the European Union, of the one part, and the Common Market of the South | 22026A00184 |

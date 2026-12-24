@@ -55,18 +55,22 @@ Feature: What a comparison covers
   Rule: the-acts-between-two-versions · The acts between two versions
     The acts between two versions are the acts that the versions after From include
     (the-acts-a-version-includes). To is the last of these versions. The acts are in the order of
-    the versions. They include corrigenda.
+    the versions. They include corrigenda. The amending acts between two days do not include the
+    corrigenda (the-amending-acts-between-two-days).
 
     Example: An act that a version between includes, and a corrigendum
       Given the act 767/2008 as Cellar has it
       And the viewer makes its texts where the converter has a sample
       Then the acts between the versions of 18 October 2013 and of 29 December 2017 include 2017/2226
       And the acts between the versions of 18 October 2013 and of 29 December 2017 include Corrigendum 5 to 767/2008
+      But the amending acts between 18 October 2013 and 29 December 2017 do not include Corrigendum 5 to 767/2008
 
     Example: The acts of two versions, in the order of the versions
       Given the act 2015/1998 as Cellar has it
       And the viewer makes its texts where the converter has a sample
       Then the acts between the versions of 1 April 2020 and of 15 March 2021 have this order: 2020/910, 2019/413, 2021/255
+      And the acts between the versions of 1 April 2020 and of 22 March 2026 include 2026/449
+      But the acts between the versions of 1 April 2020 and of 15 March 2021 do not include 2026/449
 
     Example: A text that the viewer does not make
       Given the act 767/2008 as Cellar has it

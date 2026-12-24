@@ -8,8 +8,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -153,7 +155,9 @@ public final class TheHistoryOfAnAct {
 
   /**
    * The corrigenda of an act that change its text in the language, in the order of their numbers. A
-   * corrigendum is published only in the languages that it corrects.
+   * corrigendum is published only in the languages that it corrects. A corrigendum counts only if
+   * the versions in the language integrate it, or if Cellar annotates amendments of it. If no
+   * version is in the language, all its versions count.
    */
   @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-corrigenda-of-an-act")
   static final class TheCorrigendaOfAnAct
@@ -163,22 +167,28 @@ public final class TheHistoryOfAnAct {
      * The facts that the rule reads.
      *
      * @param corrected the act that the corrigenda correct: the act itself or an amending act
-     * @param named the acts that Cellar names for the act in the language: the acts that its
-     *     versions in the language integrate, and the act of each amendment
+     * @param inTheLanguage the versions of the act in the language. Empty if no version is in the
+     *     language.
+     * @param versions all the versions of the act
      * @param amendments Cellar's amendments of the act, with the languages of each
      * @param publications how each act that Cellar names was published, with its titles
      * @param language the language of the text
      */
     record Facts(
         ActIdentifier corrected,
-        Collection<ActIdentifier> named,
+        List<Version> inTheLanguage,
+        List<Version> versions,
         List<Amendment> amendments,
         Map<ActIdentifier, Publication> publications,
         Language language) {}
 
     @Override
     public List<ActIdentifier> answer(TheCorrigendaOfAnAct.Facts facts) {
-      return facts.named().stream()
+      var named = new LinkedHashSet<ActIdentifier>();
+      (facts.inTheLanguage().isEmpty() ? facts.versions() : facts.inTheLanguage())
+          .forEach(each -> named.addAll(each.integrates()));
+      facts.amendments().forEach(each -> named.add(each.act()));
+      return named.stream()
           .filter(each -> each.corrected().equals(Optional.of(facts.corrected())))
           .filter(each -> inLanguage(facts.amendments(), each, facts.language()))
           .filter(each ->
@@ -270,10 +280,18 @@ public final class TheHistoryOfAnAct {
   }
 
   /**
-   * The amending acts between two days are those that the text of the later day includes and the
-   * text of the earlier day does not, in the order of the amending acts. For one provision, they
-   * are those of them that are in the history of the provision. The answer is empty if one of the
-   * days is before the first version of the act.
+   * The amending acts between two days are the acts that some versions include ({@link
+   * TheVersions#inclusions}). These versions start after the version of the earlier day, and the
+   * last of them is the version of the later day. An act that an earlier version includes is also
+   * between the two days if a later part of it starts to apply on the first day of one of these
+   * versions ({@link TheDaysOfChange}). The acts are in the order of the versions. Only amending
+   * acts count: a corrigendum is not one. For one provision, they are those of them that are in the
+   * history of the provision. The answer is empty if one of the days is before the first version of
+   * the act.
+   *
+   * <p>For example, the text of 767/2008 of 29 December 2017 tags 2017/2226, and Cellar lists it
+   * only from the version of 11 June 2019. 2024/1619 is between the texts of 2013/36 of 17 January
+   * 2025 and of 11 January 2026: a part of it applies from 11 January 2026.
    */
   @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-amending-acts-between-two-days")
   static final class TheAmendingActsBetweenTwoDays
@@ -282,29 +300,79 @@ public final class TheHistoryOfAnAct {
     /**
      * The facts that the rule reads.
      *
-     * @param included the acts that the versions after the version of the earlier day, up to and
-     *     including the version of the later day, include. Null if one of the days is before the
-     *     first version of the act: the act has no text on that day.
-     * @param amendingActs the amending acts of the act, oldest first
+     * @param included the acts that each version includes
+     * @param earlier the version of the earlier day. Null if the act has no text on that day.
+     * @param later the version of the later day. Null if the act has no text on that day.
+     * @param daysOfChange the days on which an amending act changes the act, each with its acts
+     * @param amendingActs the amending acts of the act
      * @param provision the history of the one provision, or null for the whole act
      */
     record Facts(
-        @Nullable Collection<ActIdentifier> included,
+        Inclusions included,
+        @Nullable Version earlier,
+        @Nullable Version later,
+        SortedMap<LocalDate, List<ActIdentifier>> daysOfChange,
         List<ActIdentifier> amendingActs,
         @Nullable ProvisionHistory provision) {}
 
     @Override
     public Optional<List<ActIdentifier>> answer(TheAmendingActsBetweenTwoDays.Facts facts) {
-      var included = facts.included();
-      if (included == null) {
+      var earlier = facts.earlier();
+      var later = facts.later();
+      if (earlier == null || later == null) {
         return Optional.empty();
+      }
+      var before = new HashSet<ActIdentifier>();
+      var between = new LinkedHashSet<ActIdentifier>();
+      for (var version : facts.included().timeline().versions()) {
+        var acts = facts.included().of(version);
+        if (version.date().isAfter(earlier.date()) && !version.date().isAfter(later.date())) {
+          between.addAll(acts);
+          facts.daysOfChange().getOrDefault(version.date(), List.of()).stream()
+              .filter(before::contains)
+              .forEach(between::add);
+        }
+        before.addAll(acts);
       }
       var changed = facts.provision() == null ? null : Set.copyOf(facts.provision().acts());
       return Optional.of(
-          facts.amendingActs().stream()
-              .filter(included::contains)
+          between.stream()
+              .filter(facts.amendingActs()::contains)
               .filter(each -> changed == null || changed.contains(each))
               .toList());
+    }
+  }
+
+  /**
+   * The parts of an amending act are its changes, grouped by the day from which they apply, in the
+   * order of the days. The changes for which the data gives no one day are one part, and it is
+   * last. For example, 2021/255 on 2015/1998.
+   */
+  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "the-parts-of-an-amending-act")
+  static final class ThePartsOfAnAmendingAct
+      implements Rule<List<Optional<LocalDate>>, List<ThePartsOfAnAmendingAct.Part>> {
+
+    /**
+     * The changes that apply from one day.
+     *
+     * @param from the day. Null for the changes for which the data gives no one day.
+     * @param changes how many changes apply from it
+     */
+    record Part(@Nullable LocalDate from, int changes) {}
+
+    /**
+     * Returns the parts of an amending act, from the day from which each of its changes applies.
+     * The day of a change is empty if the data gives no one day.
+     */
+    @Override
+    public List<Part> answer(List<Optional<LocalDate>> days) {
+      var counts =
+          new TreeMap<Optional<LocalDate>, Integer>(
+              Comparator.comparing((Optional<LocalDate> each) -> each.orElse(LocalDate.MAX)));
+      days.forEach(day -> counts.merge(day, 1, Integer::sum));
+      return counts.entrySet().stream()
+          .map(each -> new Part(each.getKey().orElse(null), each.getValue()))
+          .toList();
     }
   }
 

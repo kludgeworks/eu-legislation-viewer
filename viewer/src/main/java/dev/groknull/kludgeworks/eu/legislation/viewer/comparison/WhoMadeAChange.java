@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
@@ -66,11 +67,12 @@ public final class WhoMadeAChange {
    * can be the occurrence itself or an occurrence around it. If one act replaced the occurrence
    * after the other, only its own tag would be there.
    *
-   * <p>The answer is the acts that changed the occurrence together. Each set has two or more acts.
+   * <p>The answer is, for each act of a tag, the acts that changed the occurrence with it, itself
+   * included. An act that changed it alone has only itself.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "acts-changed-together")
   static final class ActsChangedTogether
-      implements Rule<ActsChangedTogether.Facts, List<Set<ActIdentifier>>> {
+      implements Rule<ActsChangedTogether.Facts, Map<ActIdentifier, Set<ActIdentifier>>> {
 
     /**
      * The facts that the rule reads.
@@ -86,7 +88,7 @@ public final class WhoMadeAChange {
     }
 
     @Override
-    public List<Set<ActIdentifier>> answer(ActsChangedTogether.Facts facts) {
+    public Map<ActIdentifier, Set<ActIdentifier>> answer(ActsChangedTogether.Facts facts) {
       var byOccurrence = new LinkedHashMap<Optional<String>, Set<ActIdentifier>>();
       for (var tag : facts.tags()) {
         var each = new ActIdentifier(tag.act());
@@ -96,7 +98,19 @@ public final class WhoMadeAChange {
               .add(each);
         }
       }
-      return byOccurrence.values().stream().filter(acts -> acts.size() > 1).toList();
+      var together = byOccurrence.values().stream().filter(acts -> acts.size() > 1).toList();
+      var with = new HashMap<ActIdentifier, Set<ActIdentifier>>();
+      for (var tag : facts.tags()) {
+        var each = new ActIdentifier(tag.act());
+        with.putIfAbsent(
+            each,
+            together.stream()
+                .filter(acts -> acts.contains(each))
+                .findFirst()
+                .map(Set::copyOf)
+                .orElseGet(() -> Set.of(each)));
+      }
+      return with;
     }
   }
 
@@ -305,16 +319,16 @@ public final class WhoMadeAChange {
 
   /**
    * An earlier text can include an act already. The act can change the text again when a later part
-   * of the act starts to apply. The sidenote names the act for the change if the occurrence has the
-   * tag of the act, and one of the dates of the act falls after the earlier day, up to and on the
-   * later day. For example, 2024/1619 on 2013/36 from 17 January 2025 to 11 January 2026: the act
-   * is included from July 2024, and a part of it applies from 11 January 2026.
+   * of the act starts to apply. The sidenote names the act for the change if one of the dates of
+   * the act falls after the earlier day, up to and on the later day. For example, 2024/1619 on
+   * 2013/36 from 17 January 2025 to 11 January 2026: the act is included from July 2024, and a part
+   * of it applies from 11 January 2026.
    *
    * <p>A tag can also be new only because the earlier text has no tags. The date tells these apart.
    *
-   * <p>Only a tag names an act for a part, and only an act that the earlier text includes. The
-   * answer is the text that takes the part in: the first text from the first of those days. It is
-   * empty if the act has no such date.
+   * <p>Only an act that the earlier text includes is named for a part. The answer is the text that
+   * takes the part in: the first text from the first of those days. It is empty if the act has no
+   * such date.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "act-named-for-a-part")
   static final class ActNamedForAPart implements Rule<ActNamedForAPart.Facts, Optional<Version>> {
@@ -322,17 +336,13 @@ public final class WhoMadeAChange {
     /**
      * The facts that the rule reads.
      *
-     * @param tagged whether a tag of the occurrence names the act
      * @param betweenTheTexts whether the act is between the two texts
      * @param datesBetweenTheTexts the days of the dates of the act after the earlier day, up to and
      *     on the later day
      * @param textsBetween the versions after the earlier text, up to the later text, in order
      */
     record Facts(
-        boolean tagged,
-        boolean betweenTheTexts,
-        Set<LocalDate> datesBetweenTheTexts,
-        List<Version> textsBetween) {
+        boolean betweenTheTexts, Set<LocalDate> datesBetweenTheTexts, List<Version> textsBetween) {
       Facts {
         datesBetweenTheTexts = Set.copyOf(datesBetweenTheTexts);
         textsBetween = List.copyOf(textsBetween);
@@ -341,7 +351,7 @@ public final class WhoMadeAChange {
 
     @Override
     public Optional<Version> answer(ActNamedForAPart.Facts facts) {
-      if (!facts.tagged() || facts.betweenTheTexts()) {
+      if (facts.betweenTheTexts()) {
         return Optional.empty();
       }
       return facts.datesBetweenTheTexts().stream()
@@ -415,10 +425,11 @@ public final class WhoMadeAChange {
   /**
    * An act can change an occurrence only while the law has the occurrence: up to the act that
    * deleted it, as Cellar records it. The law has it up to the first text that includes one of
-   * Cellar's deletions or repeals of it. A consolidated text can still print it after that. An act
-   * that a later text first includes changed the occurrence around it, or what took its place, not
-   * the occurrence. If nothing takes it out, each act can have changed it. This applies to an act
-   * that a tag names and to an act that Cellar names.
+   * Cellar's deletions or repeals of it, or of an occurrence around it. Only a deleted occurrence
+   * has such a removal: the later text has a live one. A consolidated text can still print it after
+   * that. An act that a later text first includes changed the occurrence around it, or what took
+   * its place, not the occurrence. If nothing takes it out, each act can have changed it. This
+   * applies to an act that a tag names and to an act that Cellar names.
    *
    * <p>Where the later text keeps a deleted provision with the number of a live provision, an act
    * changes the live provision only from the act that inserted it. The deletion of the kept
@@ -439,17 +450,19 @@ public final class WhoMadeAChange {
      *     provision
      * @param firstIncluded the date of the first text between the two texts that includes the act.
      *     Null if none does.
-     * @param removalsFirstIncluded the same date for each act that took the occurrence out of the
-     *     law
+     * @param atAndAround Cellar's amendments at the occurrence and at the occurrences around it
+     * @param firstIncludedOf the same date for each act of {@code atAndAround}, if a text has it
      * @param kind the kind of the difference of the occurrence
      */
     record Facts(
         NamedBy namedBy,
         @Nullable LocalDate firstIncluded,
-        List<LocalDate> removalsFirstIncluded,
+        List<Amendment> atAndAround,
+        Map<ActIdentifier, LocalDate> firstIncludedOf,
         Kind kind) {
       Facts {
-        removalsFirstIncluded = List.copyOf(removalsFirstIncluded);
+        atAndAround = List.copyOf(atAndAround);
+        firstIncludedOf = Map.copyOf(firstIncludedOf);
       }
     }
 
@@ -475,7 +488,14 @@ public final class WhoMadeAChange {
       if (firstIncluded == null) {
         return true;
       }
-      var removed = facts.removalsFirstIncluded().stream().min(Comparator.naturalOrder());
+      var removed =
+          live
+              ? Optional.<LocalDate>empty()
+              : facts.atAndAround().stream()
+                  .filter(each -> each.role().removes())
+                  .map(each -> facts.firstIncludedOf().get(each.act()))
+                  .filter(Objects::nonNull)
+                  .min(Comparator.naturalOrder());
       return (removed.isEmpty() || !firstIncluded.isAfter(removed.orElseThrow()))
           && (inserted.isEmpty() || !firstIncluded.isBefore(inserted.orElseThrow()));
     }
@@ -484,17 +504,140 @@ public final class WhoMadeAChange {
   /**
    * An occurrence can change only in the cells and the rows of its tables. Then its cells and rows
    * name the acts of the difference, and the difference has no line of its own. An occurrence that
-   * the two texts have, whose own words changed, has a line of its own. The answer is whether the
-   * cells and the rows name the acts: only for an occurrence that the two texts have and that has
-   * tables.
+   * the two texts have, whose own words changed, has a line of its own.
+   *
+   * <p>The acts of the difference are then the acts of the steps of its cells and rows, in one step
+   * for each text, in the order that the text lists them. A step has the modification of its first
+   * act. A step that inserted a cell or a row in the occurrence, or deleted one from it, amended
+   * the occurrence. If no cell or row names an act, the first text with the change is the first
+   * text of its first cell or row that has one.
+   *
+   * <p>The answer is who made the difference, and its first text. It is empty if the difference has
+   * a line of its own.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "cells-and-rows-name-the-acts")
-  static final class CellsAndRowsNameTheActs implements Rule<Difference, Boolean> {
+  static final class CellsAndRowsNameTheActs
+      implements Rule<CellsAndRowsNameTheActs.Facts, Optional<CellAttributionResult>> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param difference the difference
+     * @param cells who made each cell and row of its tables
+     * @param included the acts that each text includes
+     */
+    record Facts(
+        Difference difference, List<Attributed.CellAttribution> cells, Inclusions included) {
+      Facts {
+        cells = List.copyOf(cells);
+      }
+    }
+
     @Override
-    public Boolean answer(Difference difference) {
-      return difference.kind() == Kind.CHANGED
-          && !difference.tables().isEmpty()
-          && !difference.proseEdited();
+    public Optional<CellAttributionResult> answer(CellsAndRowsNameTheActs.Facts facts) {
+      var difference = facts.difference();
+      if (difference.kind() != Kind.CHANGED
+          || difference.tables().isEmpty()
+          || difference.proseEdited()) {
+        return Optional.empty();
+      }
+      var appeared =
+          facts.cells().stream()
+              .map(cell -> cell.made().appeared())
+              .filter(Objects::nonNull)
+              .findFirst()
+              .map(MadeBy.Appeared::version)
+              .orElse(null);
+      return Optional.of(new CellAttributionResult(ofTheCells(facts), appeared));
+    }
+
+    private static Attribution ofTheCells(CellsAndRowsNameTheActs.Facts facts) {
+      var byVersion = new LinkedHashMap<Version, Set<ActIdentifier>>();
+      var partsByVersion = new LinkedHashMap<Version, Set<ActIdentifier>>();
+      var modsByVersion = new LinkedHashMap<Version, Map<ActIdentifier, Modification>>();
+      var firstModByVersion = new LinkedHashMap<Version, Modification>();
+      for (var cell : facts.cells()) {
+        for (var step : cell.made().attribution().steps()) {
+          byVersion.computeIfAbsent(step.version(), _ -> new LinkedHashSet<>()).addAll(step.acts());
+          partsByVersion
+              .computeIfAbsent(step.version(), _ -> new LinkedHashSet<>())
+              .addAll(step.forPart());
+          var modification = ofTheOccurrence(step.modification());
+          firstModByVersion.putIfAbsent(step.version(), modification);
+          var ofEachAct = modsByVersion.computeIfAbsent(step.version(), _ -> new LinkedHashMap<>());
+          step.acts().stream()
+              .findFirst()
+              .ifPresent(act -> ofEachAct.putIfAbsent(act, modification));
+        }
+      }
+      if (!byVersion.isEmpty()) {
+        var merged = new ArrayList<Attribution.Step>();
+        byVersion.entrySet().stream()
+            .sorted(Map.Entry.comparingByKey(Comparator.comparing(Version::date)))
+            .forEach(entry -> {
+              var version = entry.getKey();
+              var acts = inTheOrderOf(facts.included().of(version), entry.getValue());
+              var first = firstModByVersion.get(version);
+              var modification =
+                  acts.isEmpty()
+                      ? first
+                      : modsByVersion
+                          .getOrDefault(version, Map.of())
+                          .getOrDefault(acts.getFirst(), first);
+              merged.add(
+                  new Attribution.Step(
+                      version,
+                      acts,
+                      Objects.requireNonNull(modification),
+                      Set.copyOf(partsByVersion.getOrDefault(version, Set.of()))));
+            });
+        return Attribution.inSteps(merged);
+      }
+      return Attribution.NONE;
+    }
+
+    /** Returns what a step did to the occurrence, from what it did to a cell or a row of it. */
+    private static Modification ofTheOccurrence(Modification ofAPart) {
+      return ofAPart == Modification.INSERTED || ofAPart == Modification.DELETED
+          ? Modification.AMENDED
+          : ofAPart;
+    }
+
+    /** Returns {@code acts} in the order of {@code listed}, then the others as they come. */
+    private static List<ActIdentifier> inTheOrderOf(
+        List<ActIdentifier> listed, Set<ActIdentifier> acts) {
+      var ordered = new ArrayList<ActIdentifier>(acts.size());
+      listed.stream().filter(acts::contains).forEach(ordered::add);
+      acts.stream().filter(each -> !ordered.contains(each)).forEach(ordered::add);
+      return List.copyOf(ordered);
+    }
+  }
+
+  /**
+   * A row that the later text inserted whole has a line. A cell of the row has a line of its own if
+   * the cell has tags of its own, and the acts that made the cell are not the acts that made the
+   * row. The answer is whether the cell has a line of its own.
+   */
+  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "a-line-for-a-cell-of-an-inserted-row")
+  static final class ALineForACellOfAnInsertedRow
+      implements Rule<ALineForACellOfAnInsertedRow.Facts, Boolean> {
+
+    /**
+     * The facts that the rule reads.
+     *
+     * @param ownTags the tags in the cell
+     * @param cell who made the cell
+     * @param row who made the row
+     */
+    record Facts(List<Tag> ownTags, Attribution cell, Attribution row) {
+      Facts {
+        ownTags = List.copyOf(ownTags);
+      }
+    }
+
+    @Override
+    public Boolean answer(ALineForACellOfAnInsertedRow.Facts facts) {
+      return !facts.ownTags().isEmpty() && !facts.cell().equals(facts.row());
     }
   }
 
@@ -543,59 +686,76 @@ public final class WhoMadeAChange {
       Difference.@Nullable TableCell cell,
       Difference.OccurrenceTables occurrence) {}
 
-  /** Result of attributing one cell or whole row across its change steps. */
+  /**
+   * Who made a cell, a row, or the cells and the rows of a difference, and the first text with the
+   * change.
+   */
   public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
 
   /**
-   * Finds the same cell or row of a table in each step from a text to the next text, between the
-   * two texts of the comparison. A row keeps its place: the rows that a step inserted or deleted
-   * before it do not count. A cell keeps its column while its row has the same number of cells,
-   * also if the words of the column change. A cell that a step inserted in its row has no steps
-   * before that step. If the two texts of the comparison have no text between them, the cell or the
-   * row has one step: the comparison. The answer is the steps that changed, inserted or deleted the
-   * cell or the row, oldest first.
+   * The cells of two rows pair by column while the two rows have the same number of cells. Else
+   * they pair by likeness. The answer is whether the cells of the two rows pair by column.
    */
   @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-same-cell-in-each-text")
-  static final class TheSameCellInEachText
-      implements Rule<TheSameCellInEachText.Facts, List<CellInAStep>> {
+  public static final class TheSameCellInEachText
+      implements Rule<TheSameCellInEachText.Facts, Boolean> {
 
     /**
      * The facts that the rule reads.
      *
-     * @param eId the eId of the occurrence that holds the table
-     * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
-     * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
-     * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
-     *     {@code -1} for a whole row.
-     * @param deleted whether the later text of the comparison does not have the cell or the row
-     * @param steps the differing tables of each step between texts with no text between them,
-     *     oldest first. Empty if the two texts of the comparison have no text between them.
-     * @param inTheComparison the cell or the row in the comparison of the two texts
+     * @param earlierCells how many cells the row of the earlier text has
+     * @param laterCells how many cells the row of the later text has
      */
-    record Facts(
-        String eId,
-        int tableIndex,
-        int rowIndex,
-        int cellIndex,
-        boolean deleted,
-        List<StepTables> steps,
-        CellInAStep inTheComparison) {
-      Facts {
-        steps = List.copyOf(steps);
-      }
-    }
+    public record Facts(int earlierCells, int laterCells) {}
 
     @Override
-    public List<CellInAStep> answer(TheSameCellInEachText.Facts facts) {
-      if (facts.steps().isEmpty()) {
-        return List.of(facts.inTheComparison());
-      }
-      return facts.deleted()
-          ? traceForward(
-              facts.eId(), facts.tableIndex(), facts.rowIndex(), facts.cellIndex(), facts.steps())
-          : traceBackward(
-              facts.eId(), facts.tableIndex(), facts.rowIndex(), facts.cellIndex(), facts.steps());
+    public Boolean answer(TheSameCellInEachText.Facts facts) {
+      return facts.earlierCells() == facts.laterCells();
     }
+  }
+
+  /**
+   * A cell or a row of a table to follow through each step from a text to the next text, between
+   * the two texts of a comparison.
+   *
+   * @param eId the eId of the occurrence that holds the table
+   * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
+   * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
+   * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
+   *     {@code -1} for a whole row.
+   * @param deleted whether the later text of the comparison does not have the cell or the row
+   * @param steps the differing tables of each step between texts with no text between them, oldest
+   *     first. Empty if the two texts of the comparison have no text between them.
+   * @param inTheComparison the cell or the row in the comparison of the two texts
+   */
+  record CellTrace(
+      String eId,
+      int tableIndex,
+      int rowIndex,
+      int cellIndex,
+      boolean deleted,
+      List<StepTables> steps,
+      CellInAStep inTheComparison) {
+    CellTrace {
+      steps = List.copyOf(steps);
+    }
+  }
+
+  /**
+   * Returns the steps that changed, inserted or deleted the cell or the row of {@code trace},
+   * oldest first. Each step pairs the cells of a row as {@link TheSameCellInEachText} says, and the
+   * indexes of each step follow that pairing. If the two texts have no text between them, the
+   * answer is one step: the comparison.
+   */
+  static List<CellInAStep> stepsOf(CellTrace trace) {
+    if (trace.steps().isEmpty()) {
+      return List.of(trace.inTheComparison());
+    }
+    return trace.deleted()
+        ? traceForward(
+            trace.eId(), trace.tableIndex(), trace.rowIndex(), trace.cellIndex(), trace.steps())
+        : traceBackward(
+            trace.eId(), trace.tableIndex(), trace.rowIndex(), trace.cellIndex(), trace.steps());
   }
 
   private static List<CellInAStep> traceBackward(

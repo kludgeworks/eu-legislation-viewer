@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAProvision;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
@@ -20,10 +21,9 @@ import org.jspecify.annotations.Nullable;
  * The page shows days only. It does not name the versions that give the texts. It builds no
  * sentence: the words are in the bundle.
  *
- * <p>The acts are the amending acts that the text of the To day includes and the text of the From
- * day does not ({@link Act#integratedBetween}), that amend the act. For one provision, they are
- * those of them that changed the provision, {@link TheHistoryOfAProvision}. The line leaves out the
- * corrigenda, and the acts that change only the text in other languages.
+ * <p>The acts are the amending acts between the two days ({@link TheHistory#comparedDays}). For one
+ * provision, they are those of them that changed the provision, {@link TheHistoryOfAProvision}. The
+ * line leaves out the corrigenda, and the acts that change only the text in other languages.
  *
  * <p>For one provision, the page also lists the steps between the two days, oldest first: one line
  * for each change, as the history of the provision on Read has it ({@link ProvisionView}).

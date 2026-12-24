@@ -127,13 +127,12 @@ public record PreparingView(
    */
   private static List<Fact> known(Act act, Function<ActIdentifier, String> plain) {
     var known = new ArrayList<Fact>();
-    var adopted = act.dateOfDocument();
-    if (adopted != null) {
-      known.add(
-          new Fact(
-              Message.of("preparing.known.adopted"),
-              List.of(Message.of("preparing.date.day").with(DAY, adopted))));
-    }
+    known.add(
+        new Fact(
+            Message.of("preparing.known.adopted"),
+            List.of(
+                Message.of("preparing.date.day")
+                    .with(DAY, Objects.requireNonNull(act.dateOfDocument())))));
     var own = act.dates().datesOf(act.id());
     for (var kind : ActDate.Kind.values()) {
       var dates =

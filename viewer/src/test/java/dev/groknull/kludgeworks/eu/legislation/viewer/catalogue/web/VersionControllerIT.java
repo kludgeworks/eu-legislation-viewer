@@ -11,21 +11,29 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.BrusselsToday;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ReadService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import jakarta.servlet.http.Cookie;
 import java.io.UnsupportedEncodingException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -197,6 +205,32 @@ class VersionControllerIT {
         .thenReturn(
             OneActCellar.ACT.timeline().versions().stream()
                 .collect(Collectors.toMap(Function.identity(), _ -> text)));
+  }
+
+  /**
+   * 545/2007, version of 1 August 2008: Cellar lists no act that it integrates. Its text lists
+   * 749/2008, and the text of 1 January 2008 does not.
+   */
+  @Test
+  void namesTheActsThatTheTextListsFirstWhenCellarListsNone() {
+    var act = RecordedActs.act(new ActIdentifier("32007R0545"));
+    when(acts.find(Objects.requireNonNull(act.eli()))).thenReturn(Optional.of(act));
+    var ready = new LinkedHashMap<Version, Text>();
+    for (var version : act.timeline().versions()) {
+      var id = new TextId(ready.size() + 1L);
+      ready.put(version, new Text.Ready(id));
+      if (version.kind() != Version.Kind.ORIGINAL) {
+        when(content.read(id))
+            .thenReturn(Optional.of(LegalTexts.consolidated(act.id().celex(), version.date())));
+      }
+    }
+    var settled = Instant.parse("2026-11-06T08:00:00Z");
+    when(texts.prepare(any(), any()))
+        .thenReturn(new Preparation(act.id(), Language.ENG, settled, settled, ready, List.of(), 0));
+
+    var page = page(mvc.get().uri("/eli/reg/2007/545/2008-08-01/eng"));
+
+    assertThat(page.select(".reading-card .maker").text()).contains("749/2008");
   }
 
   @Test

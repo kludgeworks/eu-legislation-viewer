@@ -1,0 +1,5 @@
+
+{ "head": { "link": [], "vars": ["version", "date", "pdf", "listed"] },
+  "results": { "distinct": false, "ordered": true, "bindings": [
+    { "version": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "02013R1073-20131127" }	, "date": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "2013-11-27" }	, "pdf": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#integer", "value": "1" }	, "listed": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "32013R1073" }},
+    { "version": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "02013R1073-20131127" }	, "date": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#date", "value": "2013-11-27" }	, "pdf": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#integer", "value": "1" }	, "listed": { "type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string", "value": "32013R1073R(01)" }} ] } }

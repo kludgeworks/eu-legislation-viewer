@@ -11,15 +11,15 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAc
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOccurrencesOfAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOrderOfTheAmendingActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.TheOtherActsOfItsVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheHistoryOfAnAct.ThePartsOfAnAmendingAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheStateOnADay.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -50,11 +50,14 @@ public class TheHistory {
   private final TheOccurrencesOfAChange occurrences;
   private final TheOtherActsOfItsVersion otherActs;
   private final TheAmendingActsBetweenTwoDays betweenTwoDays;
+  private final ThePartsOfAnAmendingAct partsOf;
   private final PluginRegistry<TheDaysOfChange, TheDaysOfChange.Facts> daysOfChange;
   private final PluginRegistry<CellarsAmendmentsThatCount, CellarsAmendmentsThatCount.Facts>
       counting;
   private final PluginRegistry<TheHistoryOfAProvision, TheHistoryOfAProvision.Facts>
       provisionHistory;
+  private final PluginRegistry<TheDaysOfAChangeOfAProvision, TheDaysOfAChangeOfAProvision.Facts>
+      provisionDays;
   private final DatesOfAnAct dates;
   private final PlacesOfAText places;
   private final TheLawOfAnAct law;
@@ -70,9 +73,11 @@ public class TheHistory {
       TheOccurrencesOfAChange occurrences,
       TheOtherActsOfItsVersion otherActs,
       TheAmendingActsBetweenTwoDays betweenTwoDays,
+      ThePartsOfAnAmendingAct partsOf,
       List<TheDaysOfChange> daysOfChange,
       List<CellarsAmendmentsThatCount> counting,
       List<TheHistoryOfAProvision> provisionHistory,
+      List<TheDaysOfAChangeOfAProvision> provisionDays,
       DatesOfAnAct dates,
       PlacesOfAText places,
       TheLawOfAnAct law,
@@ -86,9 +91,11 @@ public class TheHistory {
     this.occurrences = occurrences;
     this.otherActs = otherActs;
     this.betweenTwoDays = betweenTwoDays;
+    this.partsOf = partsOf;
     this.daysOfChange = PluginRegistry.of(daysOfChange);
     this.counting = PluginRegistry.of(counting);
     this.provisionHistory = PluginRegistry.of(provisionHistory);
+    this.provisionDays = PluginRegistry.of(provisionDays);
     this.dates = dates;
     this.places = places;
     this.law = law;
@@ -173,14 +180,14 @@ public class TheHistory {
    * Returns the corrigenda of {@code corrected} in {@code language}, from what {@code act} holds.
    */
   public List<ActIdentifier> corrigendaOf(Act act, ActIdentifier corrected, Language language) {
-    var named = new LinkedHashSet<ActIdentifier>();
-    var inTheLanguage = this.versions.versions(act, language);
-    var versions = inTheLanguage.isEmpty() ? act.timeline().versions() : inTheLanguage;
-    versions.forEach(each -> named.addAll(each.integrates()));
-    act.amendments().forEach(each -> named.add(each.act()));
     return corrigenda.answer(
         new TheCorrigendaOfAnAct.Facts(
-            corrected, named, act.amendments(), act.publications(), language));
+            corrected,
+            versions.versions(act, language),
+            act.timeline().versions(),
+            act.amendments(),
+            act.publications(),
+            language));
   }
 
   /**
@@ -235,14 +242,28 @@ public class TheHistory {
   public SortedMap<LocalDate, List<ActIdentifier>> daysOfChange(
       List<ActOverTime.Amending> amending) {
     var days = new TreeMap<LocalDate, List<ActIdentifier>>();
-    for (var each : amending) {
-      var facts = new TheDaysOfChange.Facts(each.applying());
-      daysOfChange
-          .getRequiredPluginFor(facts)
-          .answer(facts)
-          .forEach(day -> days.computeIfAbsent(day, _ -> new ArrayList<>()).add(each.act()));
-    }
+    amending.forEach(each -> addDaysOfChange(days, each.act(), each.applying()));
     return days;
+  }
+
+  /** Returns the days of change of {@code amending}, acts that amend {@code act}. */
+  private SortedMap<LocalDate, List<ActIdentifier>> daysOfChange(
+      Act act, List<ActIdentifier> amending) {
+    var days = new TreeMap<LocalDate, List<ActIdentifier>>();
+    amending.forEach(each ->
+        addDaysOfChange(days, each, dates.applying(dates.of(act, each), Set.of()).orElse(null)));
+    return days;
+  }
+
+  private void addDaysOfChange(
+      SortedMap<LocalDate, List<ActIdentifier>> days,
+      ActIdentifier amending,
+      @Nullable Applying applying) {
+    var facts = new TheDaysOfChange.Facts(applying);
+    daysOfChange
+        .getRequiredPluginFor(facts)
+        .answer(facts)
+        .forEach(day -> days.computeIfAbsent(day, _ -> new ArrayList<>()).add(amending));
   }
 
   /**
@@ -262,7 +283,7 @@ public class TheHistory {
    */
   public Amended amended(
       Act act, Version from, Version to, TextTags earlier, TextTags later, Language language) {
-    var between = act.integratedBetween(from, to);
+    var between = madeBetween(act, from, to, earlier, later, language);
     var before = TextOccurrences.of(earlier.eIds());
     var after = TextOccurrences.of(later.eIds());
     var byOccurrence = new LinkedHashMap<String, List<Amendment>>();
@@ -312,40 +333,83 @@ public class TheHistory {
   }
 
   /**
-   * Returns the amending acts between two days ({@link TheAmendingActsBetweenTwoDays}).
+   * Returns the acts whose amendments can count for the texts of {@code from} and {@code to}
+   * ({@link CellarsAmendmentsThatCount}): the acts between the two versions ({@link
+   * TheVersions#between}), corrigenda included, and the amending acts between the two days ({@link
+   * TheAmendingActsBetweenTwoDays}). The two texts are the texts that are built.
+   */
+  public Set<ActIdentifier> madeBetween(
+      Act act, Version from, Version to, TextTags earlier, TextTags later, Language language) {
+    var texts = new HashMap<Version, TextTags>();
+    texts.put(from, earlier);
+    texts.put(to, later);
+    var included = versions.inclusions(versions.in(act, language).orElseThrow(), texts);
+    var amending = amendingActsOf(act, language);
+    var between = new HashSet<>(versions.between(included, from, to));
+    amendingActsBetween(included, from, to, daysOfChange(act, amending), amending, null)
+        .ifPresent(between::addAll);
+    return between;
+  }
+
+  /**
+   * Returns the amending acts between the versions {@code earlier} and {@code later} ({@link
+   * TheAmendingActsBetweenTwoDays}).
    *
-   * @param included the acts that the versions after the version of the earlier day, up to and
-   *     including the version of the later day, include. Null if one of the days is before the
-   *     first version of the act.
-   * @param amendingActs the amending acts of the act, oldest first
+   * @param earlier the version of the earlier day, or null if the act has no text on that day
+   * @param later the version of the later day, or null if the act has no text on that day
+   * @param amendingActs the amending acts of the act
    * @param provision the history of the one provision, or null for the whole act
    */
-  public Optional<List<ActIdentifier>> amendingActsBetween(
-      @Nullable Collection<ActIdentifier> included,
+  private Optional<List<ActIdentifier>> amendingActsBetween(
+      Inclusions included,
+      @Nullable Version earlier,
+      @Nullable Version later,
+      SortedMap<LocalDate, List<ActIdentifier>> daysOfChange,
       List<ActIdentifier> amendingActs,
       @Nullable ProvisionHistory provision) {
     return betweenTwoDays.answer(
-        new TheAmendingActsBetweenTwoDays.Facts(included, amendingActs, provision));
+        new TheAmendingActsBetweenTwoDays.Facts(
+            included, earlier, later, daysOfChange, amendingActs, provision));
+  }
+
+  /**
+   * Returns the amending acts between {@code first} and {@code day} ({@link
+   * TheAmendingActsBetweenTwoDays}), from the versions of the two days. Empty if a day has no
+   * version.
+   *
+   * @param lawOverTime the text and the law of the act over time, in the language
+   * @param overTime what the rules tell of the act, in the language
+   * @param provision the history of the one provision, or null for the whole act
+   */
+  public Optional<List<ActIdentifier>> amendingActsBetween(
+      LawOverTime lawOverTime,
+      ActOverTime overTime,
+      LocalDate first,
+      LocalDate day,
+      @Nullable ProvisionHistory provision) {
+    return versions
+        .in(overTime.act(), overTime.language())
+        .flatMap(timeline ->
+            amendingActsBetween(
+                versions.inclusions(timeline, lawOverTime.texts()),
+                law.on(lawOverTime, first).shown(),
+                law.on(lawOverTime, day).shown(),
+                overTime.daysOfChange(),
+                overTime.amendingActs().stream().map(ActOverTime.Amending::act).toList(),
+                provision));
   }
 
   /**
    * Returns {@code history} as the history of two days: {@code first} and the day of the history.
-   * It has the amending acts between the two days.
+   * It has the amending acts between the two days, in the order that the rule gives them.
    *
-   * @param overTime the text and the law of the act over time, in the language
+   * @param lawOverTime the text and the law of the act over time, in the language
    */
-  public History between(History history, LocalDate first, LawOverTime overTime) {
-    var earlier = law.on(overTime, first).shown();
-    var later = law.on(overTime, history.day()).shown();
+  public History between(History history, LocalDate first, LawOverTime lawOverTime) {
     var amendingActs = history.amendingActs();
-    var found =
-        amendingActsBetween(
-            earlier == null || later == null
-                ? null
-                : history.act().integratedBetween(earlier, later),
-            amendingActs.stream().map(History.AmendingAct::act).toList(),
-            null);
-    var between = found.map(Set::copyOf).orElseGet(Set::of);
+    var found = amendingActsBetween(lawOverTime, history.overTime(), first, history.day(), null);
+    var byAct = new HashMap<ActIdentifier, History.AmendingAct>();
+    amendingActs.forEach(each -> byAct.putIfAbsent(each.act(), each));
     return new History(
         history.act(),
         history.reference(),
@@ -360,7 +424,7 @@ public class TheHistory {
         amendingActs,
         new History.Between(
             found.isPresent(),
-            amendingActs.stream().filter(each -> between.contains(each.act())).toList()),
+            found.orElseGet(List::of).stream().map(byAct::get).filter(Objects::nonNull).toList()),
         history.corrigenda(),
         history.overTime());
   }
@@ -379,18 +443,21 @@ public class TheHistory {
       @Nullable String occurrence,
       LocalDate toDay,
       Map<Version, TextTags> texts) {
-    var amending = overTime.amendingActs().stream().map(ActOverTime.Amending::act).toList();
-    var included =
-        versions.between(versions.inclusions(overTime.act(), overTime.language(), texts), from, to);
     var text = occurrence == null ? null : texts.get(to);
-    if (text == null || occurrence == null) {
-      return new ComparedDays(
-          overTime, included.stream().filter(amending::contains).toList(), null);
-    }
-    var provision = provisionOn(overTime, to, new ProvisionId.Occurrence(occurrence), texts, toDay);
+    var provision =
+        text == null || occurrence == null
+            ? null
+            : provisionOn(overTime, to, new ProvisionId.Occurrence(occurrence), texts, toDay);
     return new ComparedDays(
         overTime,
-        amendingActsBetween(included, amending, provision.history()).orElseGet(List::of),
+        amendingActsBetween(
+                versions.inclusions(overTime.act(), overTime.language(), texts),
+                from,
+                to,
+                overTime.daysOfChange(),
+                overTime.amendingActs().stream().map(ActOverTime.Amending::act).toList(),
+                provision == null ? null : provision.history())
+            .orElseGet(List::of),
         provision);
   }
 
@@ -414,21 +481,31 @@ public class TheHistory {
         history.changes().stream()
             .map(change ->
                 new ProvisionOnADay.Change(
-                    change, onTheDay(act, change.act(), ActDates.days(change), day)))
+                    change,
+                    onTheDay(
+                        act,
+                        change.act(),
+                        days(new TheDaysOfAChangeOfAProvision.Facts(change, null)),
+                        day)))
             .toList();
     var tagging =
         history.tagging().stream()
-            .map(each -> new ProvisionOnADay.Tagging(each, onTheDay(act, each, Set.of(), day)))
+            .map(each ->
+                new ProvisionOnADay.Tagging(
+                    each,
+                    onTheDay(
+                        act, each, days(new TheDaysOfAChangeOfAProvision.Facts(null, null)), day)))
             .toList();
     var deletions =
         history.deletions().stream()
-            .map(each -> {
-              var days =
-                  each.around().stream()
-                      .flatMap(change -> ActDates.days(change).stream())
-                      .collect(Collectors.toUnmodifiableSet());
-              return new ProvisionOnADay.Deletion(each.act(), onTheDay(act, each.act(), days, day));
-            })
+            .map(each ->
+                new ProvisionOnADay.Deletion(
+                    each.act(),
+                    onTheDay(
+                        act,
+                        each.act(),
+                        days(new TheDaysOfAChangeOfAProvision.Facts(null, each)),
+                        day)))
             .toList();
     return new ProvisionOnADay(
         overTime,
@@ -448,6 +525,11 @@ public class TheHistory {
                     .limit(1))
             .sorted(Comparator.comparing(Version::date))
             .toList());
+  }
+
+  /** Returns the days that give the state of a change of a provision. */
+  private Set<LocalDate> days(TheDaysOfAChangeOfAProvision.Facts facts) {
+    return provisionDays.getRequiredPluginFor(facts).answer(facts);
   }
 
   /**
@@ -621,17 +703,14 @@ public class TheHistory {
 
   private List<AmendingHistory.Part> parts(
       DatedAct dated, List<AmendingHistory.Change> changes, LocalDate day) {
-    var counts =
-        new TreeMap<Optional<LocalDate>, Integer>(
-            Comparator.comparing((Optional<LocalDate> each) -> each.orElse(LocalDate.MAX)));
-    changes.forEach(
-        change -> counts.merge(Optional.ofNullable(change.appliesFrom()), 1, Integer::sum));
-    return counts.entrySet().stream()
-        .map(each ->
-            new AmendingHistory.Part(
-                each.getKey().orElse(null),
-                each.getValue(),
-                each.getKey().map(from -> dates.state(dated, Set.of(from)).on(day)).orElse(null)))
+    return partsOf
+        .answer(changes.stream().map(change -> Optional.ofNullable(change.appliesFrom())).toList())
+        .stream()
+        .map(each -> {
+          var from = each.from();
+          return new AmendingHistory.Part(
+              from, each.changes(), from == null ? null : dates.state(dated, Set.of(from)).on(day));
+        })
         .toList();
   }
 

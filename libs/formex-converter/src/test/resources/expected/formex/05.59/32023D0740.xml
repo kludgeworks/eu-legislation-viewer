@@ -1,0 +1,612 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<legalText xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           act="32023D0740"
+           kind="original"
+           xsi:schemaLocation="https://kludgeworks.groknull.dev/ns/legal-text/1 https://kludgeworks.groknull.dev/schema/legal-text/1.0/legal-text.xsd"
+           xml:lang="en"
+           formexVersion="05.59"
+           converter="1.0.0">
+   <source celex="32023D0740">
+      <publication series="L" number="96" date="2023-04-05" page="85"/>
+   </source>
+   <preface>
+      <longTitle>
+         <p>
+            <docType>
+               <emphasis kind="uc">
+                  <t v="Commission Implementing Decision"/>
+               </emphasis>
+            </docType>
+            <t v=" "/>
+            <docNumber>
+               <t v="(EU) 2023/740"/>
+            </docNumber>
+         </p>
+         <p>
+            <t v="of "/>
+            <docDate date="2023-04-04">
+               <t v="4 April 2023"/>
+            </docDate>
+         </p>
+         <p>
+            <docPurpose>
+               <t v="on harmonised standards for toys drafted in support of Directive 2009/48/EC of the European Parliament and of the Council"/>
+            </docPurpose>
+         </p>
+      </longTitle>
+   </preface>
+   <preamble eId="pbl_1">
+      <formula name="actingEntity">
+         <p>
+            <t v="THE EUROPEAN COMMISSION,"/>
+         </p>
+      </formula>
+      <citations>
+         <occurrence eId="pbl_1/cit_1" kind="citation">
+            <p>
+               <t v="Having regard to the Treaty on the Functioning of the European Union,"/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/cit_2" kind="citation">
+            <p>
+               <t v="Having regard to Regulation (EU) No 1025/2012 of the European Parliament and of the Council of "/>
+               <date date="2012-10-25">
+                  <t v="25 October 2012"/>
+               </date>
+               <t v=" on European standardisation, amending Council Directives 89/686/EEC and 93/15/EEC and Directives 94/9/EC, 94/25/EC, 95/16/EC, 97/23/EC, 98/34/EC, 2004/22/EC, 2007/23/EC, 2009/23/EC and 2009/105/EC of the European Parliament and of the Council and repealing Council Decision 87/95/EEC and Decision No 1673/2006/EC of the European Parliament and of the Council"/>
+               <footnoteRef href="#note_1" marker="1"/>
+               <t v=", and in particular Article 10(6) thereof,"/>
+            </p>
+         </occurrence>
+      </citations>
+      <recitals>
+         <intro>
+            <p>
+               <t v="Whereas:"/>
+            </p>
+         </intro>
+         <occurrence eId="pbl_1/rct_1" kind="recital">
+            <num>
+               <t v="(1)"/>
+            </num>
+            <p>
+               <t v="In accordance with Article 13 of Directive 2009/48/EC of the European Parliament and of the Council"/>
+               <footnoteRef href="#note_2" marker="2"/>
+               <t v=", toys which are in conformity with harmonised standards or parts thereof, the references of which have been published in the "/>
+               <emphasis kind="i">
+                  <t v="Official Journal of the European Union"/>
+               </emphasis>
+               <t v=", are to be presumed to be in conformity with the requirements covered by those standards or parts thereof set out in Article 10 of Directive 2009/48/EC and Annex II to that Directive."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_2" kind="recital">
+            <num>
+               <t v="(2)"/>
+            </num>
+            <p>
+               <t v="Directive 2009/48/EC lays down, in Part III of Annex II thereto, specific requirements in order to ensure that there are no risks of adverse effects on human health due to exposure to the chemical substances or mixtures of which the toys are composed or which they contain. Moreover Article 10(2) lays down the general safety requirement."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_3" kind="recital">
+            <num>
+               <t v="(3)"/>
+            </num>
+            <p>
+               <t v="By letter M/445"/>
+               <footnoteRef href="#note_3" marker="3"/>
+               <t v=" of "/>
+               <date date="2009-07-09">
+                  <t v="9 July 2009"/>
+               </date>
+               <t v=" the Commission made a request to the European Committee for Standardisation (CEN) and the European Committee for Electrotechnical Standardisation (Cenelec) for the drafting of new and the revision of existing harmonised standards in support of Directive 2009/48/EC. That request was replaced by a new request set out in Commission Implementing Decision C(2022)7410"/>
+               <footnoteRef href="#note_4" marker="4"/>
+               <t v=", which requested among others a revision of standard EN 71-13 "/>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="Safety of toys – Part 13: Olfactory board games, cosmetic kits and gustative games"/>
+               </quote>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_4" kind="recital">
+            <num>
+               <t v="(4)"/>
+            </num>
+            <p>
+               <t v="CEN revised harmonised standard EN 71-13:2021 "/>
+               <quote startQuote="‘" endQuote="’">
+                  <t v="Safety of toys – Part 13: Olfactory board games, cosmetic kits and gustative games"/>
+               </quote>
+               <t v=", the reference of which was published by Commission Implementing Decision (EU) 2021/1992"/>
+               <footnoteRef href="#note_5" marker="5"/>
+               <t v=". This resulted in the adoption of harmonised standard EN 71-13:2021+A1:2022."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_5" kind="recital">
+            <num>
+               <t v="(5)"/>
+            </num>
+            <p>
+               <t v="The specifications of harmonised standard EN 71-13:2021+A1:2022 are more clearly related to the requirements of Directive 2009/48/EC. In particular, this new version of standard EN 71-13:2021 aligns the standard with Directive 2009/48/EC as amended by Commission Directives (EU) 2020/2088"/>
+               <footnoteRef href="#note_6" marker="6"/>
+               <t v=" and (EU) 2020/2089"/>
+               <footnoteRef href="#note_7" marker="7"/>
+               <t v=". Tables 1 and 2 of the standard have been revised and an additional table 3 has been inserted in the standard in order to take into account changes to the allergenic fragrance lists in Directive 2009/48/EC, introduced by Directives (EU) 2020/2088 and (EU) 2020/2089. Table 3 of the standard includes allergenic fragrances which, in accordance with Directive 2009/48/EC, are to be listed on a label affixed to the toy, on the packaging or in an accompanying leaflet to the toy. Standard EN 71-13:2021+A1:2022 includes the specification that cosmetic kits and gustative games are not to be used by children under 36 months of age. This specification clearly reflects the requirement set out in Part III, point 12, second paragraph, of Annex II to Directive 2009/48/EC."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_6" kind="recital">
+            <num>
+               <t v="(6)"/>
+            </num>
+            <p>
+               <t v="The Commission together with CEN has assessed whether harmonised standard EN 71-13:2021+A1:2022 drafted by CEN complies with the request M/445 of "/>
+               <date date="2009-07-09">
+                  <t v="9 July 2009"/>
+               </date>
+               <t v=". The Commission has also assessed compliance with the new request set out in Implementing Decision C(2022)7410. The harmonised standard satisfies the requirements which it aims to cover and which are set out in Directive 2009/48/EC. It is therefore appropriate to publish the references of that standard in the "/>
+               <emphasis kind="i">
+                  <t v="Official Journal of the European Union."/>
+               </emphasis>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_7" kind="recital">
+            <num>
+               <t v="(7)"/>
+            </num>
+            <p>
+               <t v="Harmonised standard EN 71-13:2021+A1:2022 replaces harmonised standard EN 71-13:2021. It is therefore necessary to withdraw the references of that standard from the "/>
+               <emphasis kind="i">
+                  <t v="Official Journal of the European Union"/>
+               </emphasis>
+               <t v="."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_8" kind="recital">
+            <num>
+               <t v="(8)"/>
+            </num>
+            <p>
+               <t v="In the interests of clarity, rationality and simplification, a complete list of references of harmonised standards drafted in support of Directive 2009/48/EC and satisfying the requirements they aim to cover should be published in a single act. The references of harmonised standards drafted in support of Directive 2009/48/EC are currently published by Implementing Decision (EU) 2021/1992. Consequently, it is necessary to replace Implementing Decision (EU) 2021/1992 by a new decision."/>
+            </p>
+         </occurrence>
+         <occurrence eId="pbl_1/rct_9" kind="recital">
+            <num>
+               <t v="(9)"/>
+            </num>
+            <p>
+               <t v="Compliance with a harmonised standard confers a presumption of conformity with the corresponding essential requirements set out in Union harmonisation legislation from the date of publication of the reference of such standard in the "/>
+               <emphasis kind="i">
+                  <t v="Official Journal of the European Union"/>
+               </emphasis>
+               <t v=". This Decision should therefore enter into force on the date of its publication,"/>
+            </p>
+         </occurrence>
+      </recitals>
+      <formula name="enactingFormula">
+         <p>
+            <t v="HAS ADOPTED THIS DECISION:"/>
+         </p>
+      </formula>
+   </preamble>
+   <body>
+      <occurrence eId="art_1" kind="article" rank="1">
+         <num>
+            <t v="Article 1"/>
+         </num>
+         <p>
+            <t v="The references of the harmonised standards for toys drafted in support of Directive 2009/48/EC, listed in the Annex to this Decision, are hereby published in the "/>
+            <emphasis kind="i">
+               <t v="Official Journal of the European Union"/>
+            </emphasis>
+            <t v="."/>
+         </p>
+      </occurrence>
+      <occurrence eId="art_2" kind="article" rank="1">
+         <num>
+            <t v="Article 2"/>
+         </num>
+         <p>
+            <t v="Implementing Decision (EU) 2021/1992 is repealed."/>
+         </p>
+      </occurrence>
+      <occurrence eId="art_3" kind="article" rank="1">
+         <num>
+            <t v="Article 3"/>
+         </num>
+         <p>
+            <t v="This Decision shall enter into force on the day of its publication in the "/>
+            <emphasis kind="i">
+               <t v="Official Journal of the European Union"/>
+            </emphasis>
+            <t v="."/>
+         </p>
+      </occurrence>
+   </body>
+   <conclusions>
+      <signature>
+         <placeAndDate>
+            <t v="Done at Brussels, "/>
+            <date date="2023-04-04">
+               <t v="4 April 2023"/>
+            </date>
+            <t v="."/>
+         </placeAndDate>
+         <signatory>
+            <organization>
+               <emphasis kind="i">
+                  <t v="For the Commission"/>
+               </emphasis>
+            </organization>
+            <role>
+               <emphasis kind="i">
+                  <t v="The President"/>
+               </emphasis>
+            </role>
+            <person>
+               <t v="Ursula "/>
+               <emphasis kind="uc">
+                  <t v="von der Leyen"/>
+               </emphasis>
+            </person>
+         </signatory>
+      </signature>
+   </conclusions>
+   <footnotes>
+      <footnote eId="note_1" marker="1" kind="footnote">
+         <p>
+            <ref kind="oj"
+                 series="L"
+                 number="316"
+                 date="2012-11-14"
+                 page="12">
+               <t v="OJ L 316, 14.11.2012, p. 12"/>
+            </ref>
+            <t v="."/>
+         </p>
+      </footnote>
+      <footnote eId="note_2" marker="2" kind="footnote">
+         <p>
+            <t v="Directive 2009/48/EC of the European Parliament and of the Council of "/>
+            <date date="2009-06-18">
+               <t v="18 June 2009"/>
+            </date>
+            <t v=" on the safety of toys ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="170"
+                 date="2009-06-30"
+                 page="1">
+               <t v="OJ L 170, 30.6.2009, p. 1"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_3" marker="3" kind="footnote">
+         <p>
+            <t v="M/445 of "/>
+            <date date="2009-07-09">
+               <t v="9 July 2009"/>
+            </date>
+            <t v=" on a standardisation mandate addressed to CEN and Cenelec within the framework of Directive 2009/48/EC revising Directive 88/378/EEC concerning the safety of toys."/>
+         </p>
+      </footnote>
+      <footnote eId="note_4" marker="4" kind="footnote">
+         <p>
+            <t v="Commission Implementing Decision C(2022)7410 of "/>
+            <date date="2022-10-24">
+               <t v="24 October 2022"/>
+            </date>
+            <t v=" on a standardisation request to the European Committee for Standardisation and the European Committee for Electrotechnical Standardisation as regards toys in support of Directive 2009/48/EC of the European Parliament and of the Council."/>
+         </p>
+      </footnote>
+      <footnote eId="note_5" marker="5" kind="footnote">
+         <p>
+            <t v="Commission Implementing Decision (EU) 2021/1992 of "/>
+            <date date="2021-11-15">
+               <t v="15 November 2021"/>
+            </date>
+            <t v=" on harmonised standards for toys drafted in support of Directive 2009/48/EC of the European Parliament and of the Council ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="405"
+                 date="2021-11-16"
+                 page="14">
+               <t v="OJ L 405, 16.11.2021, p. 14"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_6" marker="6" kind="footnote">
+         <p>
+            <t v="Commission Directive (EU) 2020/2088 of "/>
+            <date date="2020-12-11">
+               <t v="11 December 2020"/>
+            </date>
+            <t v=" amending Annex II to Directive 2009/48/EC of the European Parliament and of the Council as regards the labelling of allergenic fragrances in toys ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="423"
+                 date="2020-12-15"
+                 page="53">
+               <t v="OJ L 423, 15.12.2020, p. 53"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+      <footnote eId="note_7" marker="7" kind="footnote">
+         <p>
+            <t v="Commission Directive (EU) 2020/2089 of "/>
+            <date date="2020-12-11">
+               <t v="11 December 2020"/>
+            </date>
+            <t v=" amending Annex II to Directive 2009/48/EC of the European Parliament and of the Council as regards the prohibition of allergenic fragrances in toys ("/>
+            <ref kind="oj"
+                 series="L"
+                 number="423"
+                 date="2020-12-15"
+                 page="58">
+               <t v="OJ L 423, 15.12.2020, p. 58"/>
+            </ref>
+            <t v=")."/>
+         </p>
+      </footnote>
+   </footnotes>
+   <annexes>
+      <occurrence eId="anx" kind="annex" eurlexAnchor="1" rank="1">
+         <num>
+            <t v="ANNEX"/>
+         </num>
+         <table cols="4">
+            <tr header="true">
+               <td header="true">
+                  <p>
+                     <t v="No"/>
+                  </p>
+               </td>
+               <td colspan="3" header="true">
+                  <p>
+                     <t v="Reference of the standard"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="1."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-1:2014+A1:2018"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 1: Mechanical and physical properties"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="2."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-2:2020"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 2: Flammability"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="3."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-3:2019+A1:2021"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 3: Migration of certain elements"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="4."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-4:2020"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 4: Experimental sets for chemistry and related activities"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="5."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-5:2015"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 5: Chemical toys (sets) other than experimental sets"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="6."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-7:2014+A3:2020"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 7: Finger paints – Requirements and test methods"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="7."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-8:2018"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 8: Activity toys for domestic use"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td rowspan="4">
+                  <p>
+                     <t v="8."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-12:2016"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 12: N-Nitrosamines and N-nitrosatable substances"/>
+                  </p>
+                  <p>
+                     <t v="Informative note: The limit values in point (a) of Table 2 of clause 4.2 of standard "/>
+                     <quote startQuote="‘" endQuote="’">
+                        <t v="EN 71-12:2016 Safety of toys – Part 12: N-Nitrosamines and N-nitrosatable substances"/>
+                     </quote>
+                     <t v=" are lower than the limit values to be complied with set in point 8 of part III of Annex II to Directive 2009/48/EC. In particular those values are as follows:"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Substance"/>
+                     </emphasis>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Standard EN 71-12:2016"/>
+                     </emphasis>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Directive 2009/48/EC"/>
+                     </emphasis>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="N-nitrosamines"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <t v="0,01"/>
+                     <t v=" mg/kg"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <t v="0,05"/>
+                     <t v=" mg/kg"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="N-nitrosatable"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <t v="0,1"/>
+                     <t v=" mg/kg"/>
+                  </p>
+               </td>
+               <td>
+                  <p>
+                     <number v="1"/>
+                     <t v=" mg/kg."/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="9."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-13:2021+A1:2022"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 13: Olfactory board games, cosmetic kits and gustative games"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="10."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN 71-14:2018"/>
+                  </p>
+                  <p>
+                     <t v="Safety of toys – Part 14: Trampolines for domestic use"/>
+                  </p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p>
+                     <t v="11."/>
+                  </p>
+               </td>
+               <td colspan="3">
+                  <p>
+                     <t v="EN IEC 62115:2020"/>
+                  </p>
+                  <p>
+                     <t v="Electric toys – Safety"/>
+                  </p>
+                  <p>
+                     <t v="EN IEC 62115:2020/A11:2020"/>
+                  </p>
+               </td>
+            </tr>
+         </table>
+      </occurrence>
+   </annexes>
+</legalText>
+

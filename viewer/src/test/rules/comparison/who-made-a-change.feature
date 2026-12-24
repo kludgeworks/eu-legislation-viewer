@@ -90,7 +90,8 @@ Feature: Who made a change, and from when
     If none of the two applies, no tag names the act.
 
     The same applies to a deleted row or cell of a table. The tags of its table and of its
-    occurrence in the later text tell which act deleted it.
+    occurrence in the later text tell which act deleted it. A table that only the earlier text has
+    gives no tags.
 
     Example: The later text keeps the deleted point, with the tag of the act that deleted it
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -412,6 +413,8 @@ Feature: Who made a change, and from when
     The same applies to a cell and a row of a table. The first step of an inserted cell or row is
     "inserted". The last step of a deleted cell or row is "deleted".
 
+    A step with more than one act has the modification of its first act.
+
     Scenario Outline: <case>
       Given a difference where the later text <type> the occurrence
       And a step by "<by>" with a tag that says <tag>
@@ -463,6 +466,28 @@ Feature: Who made a change, and from when
         | text of       | modification | acts     |
         | 19 June 2011  | replaced     | 566/2011 |
         | 2 August 2012 | deleted      | 630/2012 |
+
+    Example: A step with two acts
+      Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 31 December 2021
+      And the difference at the changed point 11.1.2
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of          | modification | acts                   |
+        | 2 July 2020      | replaced     | 2020/910               |
+        | 31 December 2021 | replaced     | 2019/103 and 2019/1583 |
+
+    Example: A step with two acts that did different things
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 4 February 2015
+      And the difference at the changed annex I point 1.1
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of        | modification | acts                  |
+        | 19 June 2011   | amended      | 566/2011              |
+        | 4 June 2012    | amended      | 459/2012              |
+        | 19 March 2013  | amended      | 171/2013              |
+        | 1 July 2013    | amended      | 195/2013              |
+        | 1 January 2014 | amended      | 143/2013              |
+        | 5 March 2014   | replaced     | 630/2012 and 136/2014 |
 
   Rule: modification-without-an-act · The modification if the data names no act
     If the data names no act for a difference, the modification tells what happened to the
@@ -518,10 +543,8 @@ Feature: Who made a change, and from when
 
   Rule: act-named-for-a-part · An act that an earlier text includes, named for a later part
     An earlier text can include an act. The act can change the text again when a later part of the
-    act starts to apply. The sidenote names the act for the change if the two conditions are
-    correct:
-    - The occurrence has the tag of the act.
-    - One of the dates of the act is after the earlier day and not after the later day.
+    act starts to apply. Then the sidenote names the act for the change. One of the dates of the
+    act must be after the earlier day and not after the later day.
 
     The change applies from that date.
 
@@ -604,14 +627,10 @@ Feature: Who made a change, and from when
       But the sidenote does not name 2020/1087
 
   Rule: the-same-cell-in-each-text · The same cell in each text
-    A difference between two texts with a text between them can show a cell that changed in more
-    than one step. To find the steps of a cell, the viewer finds the same cell in each pair of texts
-    with no text between them:
-    - A row keeps its place. The rows that a step inserted or deleted before it do not count.
-    - A cell keeps its column while its row has the same number of cells.
-    - A cell that a step inserted in its row has no steps before that step.
+    The cells of two rows pair by their column while the two rows have the same number of cells.
+    Else the cells pair by their words, as blocks pair with what they were.
 
-    Example: A cell keeps its place when a later text inserts rows above it
+    Example: A cell keeps its column while its row has the same number of cells
       Given the comparison of the texts of 692/2008 of 1 July 2013 and of 1 January 2016
       And the difference at the changed annex I point 2.4.1
       When the reader asks which acts made each cell and row
@@ -622,12 +641,29 @@ Feature: Who made a change, and from when
         | text of        | modification | acts     |
         | 1 January 2016 | inserted     | 2016/427 |
 
+    Example: The cells after an inserted cell pair by their words, not by their column
+      Given the comparison of the texts of 692/2008 of 4 June 2012 and of 2 August 2012
+      And the difference at the changed annex I point 2.4.1
+      Then the different cells of row 4 are
+        | earlier column | later column | change   |
+        | none           | 5            | inserted |
+
+    Example: A cell after an inserted cell pairs with the earlier cell that is like it
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
+      And the changed difference with eId "anx/level_1"
+      Then the different cells of row 1 are
+        | earlier column | later column | change   |
+        | none           | 3            | inserted |
+        | 3              | 4            | changed  |
+
   # The decisions of the viewer
 
   Rule: cells-and-rows-name-the-acts · The cells and the rows name the acts of a difference
     An occurrence that the two texts have can change only in the cells and the rows of its tables.
     Then the sidenote has no line for the occurrence. The acts of the difference are the acts of
     its cells and rows, in one step for each text.
+    A step that inserted a cell or a row in the occurrence, or deleted one from it, amended the
+    occurrence.
 
     Example: Two acts replaced cells of a table, and the words of the point did not change
       Given the comparison of the texts of 2018/2019 of 20 February 2025 and of 23 June 2025
@@ -637,6 +673,48 @@ Feature: Who made a change, and from when
       And the acts of the difference are in these steps
         | text of      | modification | acts                    |
         | 23 June 2025 | replaced     | 2025/1088 and 2025/1091 |
+
+    Example: An act inserted rows in a table of a point, and the words of the point did not change
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      And the difference at the changed annex I appendix 6 point 1
+      When the reader asks which acts made each cell and row
+      Then the sidenote has no line for the occurrence
+      And the acts of the difference are in these steps
+        | text of      | modification | acts     |
+        | 5 March 2014 | amended      | 136/2014 |
+
+  Rule: a-line-for-a-cell-of-an-inserted-row · A line for a cell of an inserted row
+    A row that the later text inserted whole has a line. A cell of the row without its own tags has
+    no line of its own, also if different acts made the cell and the row. A cell of the row with its
+    own tags has a line of its own if different acts made the cell and the row.
+
+    Example: The cells of an inserted row name the act of the row
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      And the difference at the changed point 12.4.2.4
+      When the reader asks which acts made each cell and row
+      Then row 1 shows these steps
+        | text of       | modification | acts     |
+        | 15 March 2021 | inserted     | 2021/255 |
+      And the row has no line for a cell
+
+    Example: A cell without its own tags, and different acts made the cell and its row
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 4 February 2015
+      And the difference at the changed annex I appendix 6 point 1
+      When the reader asks which acts made each cell and row
+      Then row 30 has no line for a cell
+
+    # The text of 16 December 2025 tags row 3a of the annex with 2025/2519, and the cell of the
+    # standard with Corrigendum 1 to 2025/2519.
+    Example: A cell with its own tags, and different acts made the cell and its row
+      Given the comparison of the texts of Decision 2023/740 of 5 April 2023 and of 16 December 2025
+      And the changed difference with eId "anx"
+      When the reader asks which acts made each cell and row
+      Then row 5 shows these steps
+        | text of          | modification | acts               |
+        | 16 December 2025 | inserted     | Decision 2025/2519 |
+      And the cell in row 5, column 2 shows these steps
+        | text of          | modification | acts                             |
+        | 16 December 2025 | corrected    | Corrigendum 1 to Decision 2025/2519 |
 
   Rule: the-acts-before-the-first-text · The acts come before the first text
     The sidenote names the first text that has a change only if it names no act for the change. If

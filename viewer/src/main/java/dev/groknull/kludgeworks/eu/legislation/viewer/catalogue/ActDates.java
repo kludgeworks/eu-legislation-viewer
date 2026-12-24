@@ -59,36 +59,6 @@ public record ActDates(
   }
 
   /**
-   * Returns the day from which {@code version} first applies, if that is after the day on which it
-   * starts. Only the act as published can apply later: it starts on its entry into force, and can
-   * apply from a later day. That day is its earliest date after the version starts that is not its
-   * entry into force. For example, 2016/679 enters into force on 24 May 2016 and applies from 25
-   * May 2018. Returns empty for a consolidated version, and for an act that applies from its entry
-   * into force.
-   */
-  public Optional<LocalDate> appliesLater(Version version) {
-    if (version.kind() != Version.Kind.ORIGINAL) {
-      return Optional.empty();
-    }
-    return own.stream()
-        .filter(date -> date.kind() != ActDate.Kind.ENTRY_INTO_FORCE)
-        .map(ActDate::date)
-        .filter(Objects::nonNull)
-        .filter(day -> day.isAfter(version.date()))
-        .min(Comparator.naturalOrder());
-  }
-
-  /**
-   * Returns whether {@code act} applies in part on {@code day}: a date for a part of it falls on or
-   * before that day. {@code act} is the act, an act that its versions integrate or an act that
-   * amends it.
-   */
-  public boolean appliesInPartOn(ActIdentifier act, LocalDate day) {
-    return datesOf(act).stream()
-        .anyMatch(date -> date.forPart() && date.date() != null && !date.date().isAfter(day));
-  }
-
-  /**
    * Returns the provisions that set a day from which the act applies, where Cellar does not know
    * the day. For example, a day that an article sets by an event.
    */

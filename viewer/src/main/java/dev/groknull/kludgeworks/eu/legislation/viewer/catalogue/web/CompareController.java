@@ -119,6 +119,9 @@ class CompareController {
                         inTheLanguage.orElse(null),
                         inTheLanguage
                             .flatMap(each -> versions.applicableOn(each, compared.today()))
+                            .orElse(null),
+                        inTheLanguage
+                            .flatMap(each -> versions.nextAfter(each, compared.today()))
                             .orElse(null)),
                     versions.languagesOn(timeline, days.from()),
                     versions.languagesOn(timeline, days.to()),

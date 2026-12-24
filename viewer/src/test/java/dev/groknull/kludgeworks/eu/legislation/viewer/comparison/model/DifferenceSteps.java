@@ -118,8 +118,8 @@ public class DifferenceSteps {
     deletes(words);
   }
 
-  @Then("it deletes {string}, and inserts {string} immediately after it")
-  public void deletesThenInserts(String deleted, String inserted) {
+  @Then("it inserts {string} immediately after {string}")
+  public void insertsJustAfterWords(String inserted, String deleted) {
     this.deleted = deleted;
     insertsJustAfter(inserted);
   }
@@ -309,11 +309,18 @@ public class DifferenceSteps {
     assertThat(compared().withoutPreamble()).isEqualTo(Side.LATER);
   }
 
-  @Then("no citation and no recital is different")
-  public void preambleNotCompared() {
+  @Then("no citation is different")
+  public void citationsNotCompared() {
     assertThat(compared().differences())
         .extracting(Difference::eId)
-        .noneMatch(eId -> eId.contains("/cit_") || eId.contains("/rct_"));
+        .noneMatch(eId -> eId.contains("/cit_"));
+  }
+
+  @Then("no recital is different")
+  public void recitalsNotCompared() {
+    assertThat(compared().differences())
+        .extracting(Difference::eId)
+        .noneMatch(eId -> eId.contains("/rct_"));
   }
 
   @Then("it inserts a formula whole")
@@ -428,8 +435,8 @@ public class DifferenceSteps {
         .isTrue();
   }
 
-  @Then("it deletes image {string}, and inserts image {string} immediately after it")
-  public void deletesThenInsertsImage(String deletedSrc, String insertedSrc) {
+  @Then("it inserts image {string} immediately after image {string}")
+  public void insertsImageJustAfterImage(String insertedSrc, String deletedSrc) {
     assertThat(deletesBeforeInsertsImage(difference().shown(), deletedSrc, insertedSrc))
         .as(
             "deleted whole image %s immediately before inserted whole image %s",

@@ -10,15 +10,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.Service;
+import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
 
 /**
  * Asks the rules about the citation of an act: how the Official Journal writes its number ({@link
- * TheNumberAsWritten}), and how it is cited. Asks also the rules about a citation that the reader
- * typed: which year each of its numbers can be ({@link AYearOfTwoDigits}), and which acts it names
- * ({@link ACitationGoesToOneAct}).
+ * TheNumberAsWritten}), and how a page cites it ({@link APageCitesAnActByItsNumber}). Asks also the
+ * rules about a citation that the reader typed: which year each of its numbers can be ({@link
+ * AYearOfTwoDigits}), and which acts it names ({@link ACitationGoesToOneAct}).
  */
 @Service
 public class Citations {
@@ -26,14 +26,17 @@ public class Citations {
   private final PluginRegistry<TheNumberAsWritten, TheNumberAsWritten.Facts> written;
   private final PluginRegistry<AYearOfTwoDigits, String> years;
   private final ACitationGoesToOneAct goesToOneAct;
+  private final PluginRegistry<APageCitesAnActByItsNumber, APageCitesAnActByItsNumber.Facts> cites;
 
   Citations(
       List<TheNumberAsWritten> written,
       List<AYearOfTwoDigits> years,
-      ACitationGoesToOneAct goesToOneAct) {
+      ACitationGoesToOneAct goesToOneAct,
+      List<APageCitesAnActByItsNumber> cites) {
     this.written = PluginRegistry.of(written);
     this.years = PluginRegistry.of(years);
     this.goesToOneAct = goesToOneAct;
+    this.cites = PluginRegistry.of(cites);
   }
 
   /**
@@ -85,61 +88,38 @@ public class Citations {
   }
 
   /**
-   * Returns how the Official Journal cites {@code act}:
-   *
-   * <ul>
-   *   <li>A numbered act is cited by its number, without its title. For example, 2017/815.
-   *   <li>A corrigendum is cited by its number and the act. For example, "Corrigendum 1 to
-   *       2019/103".
-   *   <li>Anything else is cited by its CELEX.
-   * </ul>
+   * Returns how a page cites {@code act} ({@link APageCitesAnActByItsNumber}), without a title. For
+   * example, 2017/815, or "Corrigendum 1 to 2019/103".
    */
   public String cited(ActIdentifier act) {
-    return act.corrected()
-        .map(corrected ->
-            "Corrigendum " + act.corrigendumNumber().orElseThrow() + " to " + cited(corrected))
-        .orElseGet(() -> number(act, "").orElseGet(act::celex));
+    return cited(act, "");
   }
 
   /**
-   * Returns how {@code each}, {@code act} or an act that its versions integrate, is cited, as
-   * {@link #cited(ActIdentifier)}. Since 2015 EU acts share one numbering, so the number alone is
-   * clear. An older act also needs its kind, in short form, which its English title gives. For
-   * example, "Reg. (EC) 272/2009" for Regulation (EC) No 272/2009, or "Dir. 2010/18/EU". Cellar's
-   * titles may have a no-break space after "No". If the catalogue has no such title, it is the
-   * number alone.
+   * Returns how a page cites {@code act} ({@link APageCitesAnActByItsNumber}).
+   *
+   * @param act the act
+   * @param title its English title, as the Official Journal gives it. Empty if there is none.
+   */
+  public String cited(ActIdentifier act, String title) {
+    return cite(act, number(act, title).orElse(null), title);
+  }
+
+  /**
+   * Returns how a page cites {@code each}, {@code act} or an act that its versions integrate
+   * ({@link APageCitesAnActByItsNumber}). The title is the English title of the publication of
+   * {@code each}. For example, "Reg. (EC) 272/2009" or "Dir. 2010/18/EU".
    */
   public String cited(Act act, ActIdentifier each) {
-    var plain = each.corrigendum() ? cited(each) : number(act, each).orElseGet(() -> cited(each));
-    if (each.corrigendum() || each.numberedAlone()) {
-      return plain;
-    }
     var title = act.publication(each).flatMap(publication -> publication.title(Language.ENG));
-    if (title.isEmpty()) {
-      return plain;
-    }
-    var regulation =
-        Pattern.compile(
-                "Regulation\\s+\\(([^)]+)\\)\\s+No\\s+" + Pattern.quote(plain) + "\\b",
-                Pattern.UNICODE_CHARACTER_CLASS)
-            .matcher(title.orElseThrow());
-    if (regulation.find()) {
-      return "Reg. (" + regulation.group(1) + ") " + plain;
-    }
-    var other =
-        Pattern.compile(
-                "(Directive|Decision)\\s+(?:No\\s+)?"
-                    + Pattern.quote(plain)
-                    + "/([A-Za-z]+(?:,\\s?[A-Za-z]+)?)",
-                Pattern.UNICODE_CHARACTER_CLASS)
-            .matcher(title.orElseThrow());
-    if (other.find()) {
-      return (other.group(1).equals("Directive") ? "Dir. " : "Dec. ")
-          + plain
-          + "/"
-          + other.group(2);
-    }
-    return plain;
+    return cite(each, number(act, each).orElse(null), title.orElse(""));
+  }
+
+  private String cite(ActIdentifier act, @Nullable String number, String title) {
+    var facts =
+        new APageCitesAnActByItsNumber.Facts(
+            act, number, title, act.corrected().map(this::cited).orElse(null));
+    return cites.getRequiredPluginFor(facts).answer(facts);
   }
 
   /**

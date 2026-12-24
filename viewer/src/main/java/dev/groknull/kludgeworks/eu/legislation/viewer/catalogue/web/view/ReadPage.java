@@ -231,7 +231,7 @@ public sealed interface ReadPage {
               "/content/" + built.text(),
               "text-" + built.text(),
               Objects.requireNonNull(ready.outline()),
-              TagsView.of(overTime, version, versions, plain),
+              TagsView.of(overTime, ready.included(), plain),
               DivergenceNotesView.of(
                   act, ready.law(), ready.text(), ready.touched(), language, ready.today(), cite),
               self + "/provision",

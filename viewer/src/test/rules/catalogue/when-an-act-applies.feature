@@ -25,7 +25,7 @@ Feature: When an act applies
   Rule: the-type-of-a-date · Cellar's code for a date tells its type
     The code that Cellar gives a date tells its type:
     - EV: the act enters into force on the day.
-    - MA: the act applies from the day.
+    - MA or APPLICATION: the act applies from the day.
     - /PART after the code: the date is for a part of the act only.
     - /PROV after the code: the act applies provisionally from the day, before it enters into
       force.
@@ -50,6 +50,12 @@ Feature: When an act applies
     Example: A part that applies provisionally, with the code in the comment
       Given the act 21999A1204(02) as Cellar has it
       Then a part of 22015A0508(01) applies provisionally from 1 July 2013
+
+    Example: A date with the code APPLICATION
+      Given the act 2017/894 as Cellar has it
+      Then 2017/894 enters into force on 14 June 2017
+      And 2017/894 has a date of application on 1 January 2018
+      And 2017/894 applies from 1 January 2018
 
   Rule: what-sets-a-date · The comment on a date tells what sets the date
     Cellar's comment on a date tells what sets the date:
@@ -82,6 +88,23 @@ Feature: When an act applies
     Example: A range of provisions
       Given the act 767/2008 as Cellar has it
       Then a date of 610/2013 names "Annex II"
+
+  # Cellar's comment on an end of validity marks an end for a part with a code of the authority
+  # table fd_330: FIN/VAL/PART ("Partial end of validity") or REMPLPART ("Partial replacement").
+  Rule: an-end-for-a-part · An end of validity for a part is not the end of an act in force
+    An end of validity for a part is not the end of an act that Cellar says is in force.
+
+    # Cellar gives three ends with FIN/VAL/PART: 29 July 1976, 1 January 1997 and 31 December 2005.
+    Example: An act in force with ends for a part
+      Given the act Directive 1973/358 as Cellar has it
+      Then Cellar says that Directive 1973/358 is in force
+      And Directive 1973/358 has no end of validity
+
+    # Cellar gives the end 21 May 2024 with REMPLPART: Directive 2024/1260 replaces a part.
+    Example: An act in force with an end for a replaced part
+      Given the act Decision 2007/845 as Cellar has it
+      Then Cellar says that Decision 2007/845 is in force
+      And Decision 2007/845 has no end of validity
 
   # The decisions of the viewer
 
@@ -198,10 +221,13 @@ Feature: When an act applies
     Cellar dates from the day of that date apply from the corrected day. The dates of the act on
     that day can get different corrected days. Then the amendments keep the day of Cellar.
 
+    # Cellar gives 6 July 2020 for the entry into force of 2020/910, 1 day after its publication.
+    # The Official Journal published it on 1 July 2020, and its Article 5 agrees with the clause.
     Example: One corrected day
-      Given Cellar dates the amendments of an act from 6 July 2020
-      And the check against the text gives 2 July 2020 for the dates of the act on that day
-      Then the amendments apply from 2 July 2020
+      Given the act 2015/1998 as Cellar has it
+      Then Cellar dates 10 changes of 2020/910 from 6 July 2020
+      And 2020/910 enters into force on 2 July 2020
+      And the 10 changes of 2020/910 apply from 2 July 2020
 
     Example: Different corrected days
       Given Cellar dates the amendments of an act from 6 July 2020

@@ -241,13 +241,14 @@ class VersionController {
   }
 
   /**
-   * Returns the versions of {@code act} in {@code language}, and the one that applies on {@code
-   * thisDay}.
+   * Returns the versions of {@code act} in {@code language}, the one that applies on {@code
+   * thisDay}, and the next.
    */
   private InTheLanguage inTheLanguage(Act act, Language language, LocalDate thisDay) {
     var timeline = versions.in(act, language);
     return new InTheLanguage(
         timeline.orElse(null),
-        timeline.flatMap(each -> versions.applicableOn(each, thisDay)).orElse(null));
+        timeline.flatMap(each -> versions.applicableOn(each, thisDay)).orElse(null),
+        timeline.flatMap(each -> versions.nextAfter(each, thisDay)).orElse(null));
   }
 }

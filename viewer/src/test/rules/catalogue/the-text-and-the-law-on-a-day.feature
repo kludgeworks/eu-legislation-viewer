@@ -265,3 +265,70 @@ Feature: The text and the law on a day
     Example: The act itself only
       Given the act 2016/679 as Cellar has it
       Then on 1 January 2017, the text is not the law for 2016/679
+
+  # The decisions of the viewer
+
+  Rule: the-acts-that-can-make-a-divergence · The acts that can make the text and the law different
+    An amending act can make the text and the law different in a language in these conditions:
+    - A version includes it, or Cellar lists an amendment of the act by it.
+    - Cellar lists no amendment by it, or one of its amendments is for that language.
+
+    The act itself cannot make the text and the law different, also if Cellar lists an amendment
+    of the act by the act.
+
+    Example: An act that a version includes, with no amendment in Cellar
+      Given the act 185/2010 as Cellar has it
+      Then Cellar lists no changed place for 1087/2011
+      And 1087/2011 is a pending amendment from 17 November 2011, until the version of 1 February 2012 includes it
+
+    Example: An act that Cellar lists an amendment by, and that no version includes
+      Given the act 2018/1862 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then 2021/1133 is an undated pending amendment from 2 August 2021
+
+    # 2017/837 corrects the Swedish and the Polish versions.
+    Example: An act with amendments for other languages only
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then each amendment of 2017/837 is for other languages only
+      And 2017/837 makes no divergence
+
+    Example: An act that Cellar lists as an amending act of itself
+      Given the act Decision 2020/348 as Cellar has it
+      Then Cellar gives no day for the change of Decision 2020/348 at article 1
+      But Decision 2020/348 cannot make the text and the law different in English
+
+  Rule: places-with-the-same-answer-are-one-divergence · Places with the same answer are one divergence
+    The places of an amending act with the same type of divergence, from the same day until the same
+    day, are one divergence. Its places are in the order of the text of the first version that
+    includes the act.
+
+    Example: The places of an act with the same answer are one divergence
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then 2017/2226 makes one divergence of 14 places
+
+    Example: The places of an act in the order of the text
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then 2017/2226 is a prospective amendment from the version of 29 December 2017, until it applies on 12 October 2025
+      And its divergence is at 14 places
+      And the first two places of its divergence are article 10 paragraph 1 point (da) and article 10 paragraph 1 point (l)
+
+  Rule: the-deferred-application-of-a-day · The deferred application of the act on a day
+    On a day of the deferred application of the act, the act has a deferred application. It is in
+    part if the act applies in part on that day.
+
+    Example: An act that does not apply in part before it applies in full
+      Given the act 2016/679 as Cellar has it
+      Then on 1 January 2017, 2016/679 is in force and does not apply yet
+
+    Example: A deferred application that is not in part
+      Given the act 2016/679 as Cellar has it
+      Then on 1 January 2017, the act has a deferred application: it applies in full from 25 May 2018
+
+    Example: An act that applies in part before it applies in full
+      Given the act 2018/1862 as Cellar has it
+      Then on 1 August 2022, 2018/1862 applies in part
+      And on 1 August 2022, the act has a deferred application in part: it applies in full from 7 March 2023
+      And on 7 March 2023, the act has no deferred application

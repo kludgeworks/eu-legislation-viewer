@@ -25,7 +25,7 @@ public final class Cited {
    * to 767/2008".
    */
   private static final Pattern CORRIGENDUM =
-      Pattern.compile("Corrigendum (\\d+) to (\\d{1,4}/\\d{1,4})");
+      Pattern.compile("Corrigendum (\\d+) to ((?:Decision )?\\d{1,4}/\\d{1,4})");
 
   /** A directive, by its number. For example, "Directive 2019/878". */
   private static final Pattern DIRECTIVE = Pattern.compile("Directive (\\d{4})/(\\d+)");

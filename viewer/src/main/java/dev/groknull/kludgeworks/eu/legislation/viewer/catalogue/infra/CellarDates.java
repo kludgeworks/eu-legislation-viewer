@@ -12,9 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Provision;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ADayTheMemberStatesApplyADirective;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ALaterActAmendedOrSetTheDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import java.time.DateTimeException;
@@ -91,15 +89,6 @@ final class CellarDates {
 
   /** The end of the name of Cellar's property for a date of transposition of a directive. */
   private static final String TRANSPOSITION = "directive_date_transposition";
-
-  /**
-   * The codes from the authority table {@code fd_361} that start the comment on a date of
-   * transposition: the Member States apply their measures from the day, or adopt them by it.
-   */
-  private static final Map<String, WhenAnActApplies.Transposition> TRANSPOSITION_CODES =
-      Map.of(
-          "APPLICATION", WhenAnActApplies.Transposition.APPLY,
-          "ADOPTION", WhenAnActApplies.Transposition.ADOPT);
 
   private final TheTypeOfADate typeOfADate;
   private final APlaceholderIsNoDay placeholderIsNoDay;
@@ -200,12 +189,12 @@ final class CellarDates {
   }
 
   /**
-   * Checked dates together with each act's raw-to-corrected date mapping ({@code Optional.empty()}
-   * marks a raw day that resolved ambiguously across multiple dates of the same act).
+   * The checked dates, and for each act the days from which its amendments move: Cellar's day, and
+   * the day of {@link ACorrectedDateMovesItsAmendments}, where the two differ.
    */
   record CheckedDates(
       Map<ActIdentifier, List<ActDate>> dates,
-      Map<ActIdentifier, Map<LocalDate, Optional<LocalDate>>> corrections) {}
+      Map<ActIdentifier, Map<LocalDate, LocalDate>> corrections) {}
 
   /**
    * Verifies each date whose clause is anchored on publication against the act's publication date
@@ -219,7 +208,7 @@ final class CellarDates {
     var cache = new HashMap<ActIdentifier, List<EnactedDates.Article>>();
     EnactedDateLookup memoized = act -> cache.computeIfAbsent(act, enactedLookup::read);
     var checked = new LinkedHashMap<ActIdentifier, List<ActDate>>();
-    var corrections = new LinkedHashMap<ActIdentifier, Map<LocalDate, Optional<LocalDate>>>();
+    var corrections = new LinkedHashMap<ActIdentifier, Map<LocalDate, LocalDate>>();
     dates.forEach(
         (act, actDates) -> checkAct(act, actDates, publications, memoized, checked, corrections));
     return new CheckedDates(checked, corrections);
@@ -231,7 +220,7 @@ final class CellarDates {
       Map<ActIdentifier, Publication> publications,
       EnactedDateLookup enactedLookup,
       Map<ActIdentifier, List<ActDate>> checked,
-      Map<ActIdentifier, Map<LocalDate, Optional<LocalDate>>> corrections) {
+      Map<ActIdentifier, Map<LocalDate, LocalDate>> corrections) {
     var publication = publications.get(act);
     var published =
         publication != null && publication.journal() != null
@@ -249,19 +238,20 @@ final class CellarDates {
       }
     }
     checked.put(act, list);
-    var actCorrections = new LinkedHashMap<LocalDate, Optional<LocalDate>>();
+    var actCorrections = new LinkedHashMap<LocalDate, LocalDate>();
     targetsByRaw.forEach((rawDay, resolvedDays) -> {
       var target =
           correctedDate.answer(new ACorrectedDateMovesItsAmendments.Facts(rawDay, resolvedDays));
-      if (resolvedDays.size() > 1) {
+      if (!resolvedDays.equals(Set.of(rawDay))) {
         LOG.info(
-            "{}: raw date {} resolved to several days ({}); leaving matching amendments alone",
+            "{}: Cellar's day {} checked as {}; its amendments apply from {}",
             act,
             rawDay,
-            resolvedDays);
-        actCorrections.put(rawDay, Optional.empty());
-      } else if (!target.equals(rawDay)) {
-        actCorrections.put(rawDay, Optional.of(target));
+            resolvedDays,
+            target);
+      }
+      if (!target.equals(rawDay)) {
+        actCorrections.put(rawDay, target);
       }
     });
     if (!actCorrections.isEmpty()) {
@@ -352,12 +342,12 @@ final class CellarDates {
   record DateType(Kind kind, boolean forPart, boolean provisional) {}
 
   /**
-   * Reads the type of a date. The known types are {@code EV}, {@code MA} and {@code PE}. After the
-   * type, {@code /PART} means that the date is for a part of the act. {@code /PROV} means that the
-   * act applies provisionally from it (the authority table {@code fd_335}: "Partial application",
-   * "Provisional application"). The comment can start with the second code: for example, the type
-   * {@code MA/PART} and the comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type,
-   * it gives none.
+   * Reads the type of a date. The known types are {@code EV}, {@code MA}, {@code APPLICATION} (the
+   * same label as {@code MA} in {@code fd_335}) and {@code PE}. After the type, {@code /PART} means
+   * that the date is for a part of the act. {@code /PROV} means that the act applies provisionally
+   * from it (the authority table {@code fd_335}: "Partial application", "Provisional application").
+   * The comment can start with the second code: for example, the type {@code MA/PART} and the
+   * comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type, it gives none.
    */
   @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "the-type-of-a-date")
   static final class TheTypeOfADate implements Rule<TheTypeOfADate.Facts, Optional<DateType>> {
@@ -382,7 +372,7 @@ final class CellarDates {
       var kind =
           switch (split[0]) {
             case "EV" -> Kind.ENTRY_INTO_FORCE;
-            case "MA" -> Kind.APPLICATION;
+            case "MA", "APPLICATION" -> Kind.APPLICATION;
             case "PE" -> Kind.TAKING_EFFECT;
             default -> null;
           };
@@ -407,22 +397,39 @@ final class CellarDates {
   }
 
   /**
-   * Reads one date of transposition. The first code of its comment tells what the Member States do
-   * by the day: {@code APPLICATION}, they apply their measures from it, and {@code ADOPTION}, they
-   * adopt them by it. Without one of these codes, Cellar does not tell. It returns the date if it
-   * is a date of the directive ({@link ADayTheMemberStatesApplyADirective}), else none. The date is
-   * for the whole directive. {@code amending} are the acts that amend the directive ({@link
-   * #clause}).
+   * Reads one date of transposition. It returns the date if it is a date of the directive ({@link
+   * ADayTheMemberStatesApplyADirective}), else none. The date is for the whole directive. {@code
+   * amending} are the acts that amend the directive ({@link #clause}).
    */
   Optional<ActDate> transposition(String value, String comment, Set<ActIdentifier> amending) {
     var text = CODE.matcher(comment).replaceAll("$1").strip();
-    var step =
-        TRANSPOSITION_CODES.getOrDefault(
-            text.split("\\s+", 2)[0], WhenAnActApplies.Transposition.NOT_TOLD);
-    if (!dayOfTheDirective.answer(step)) {
+    if (!dayOfTheDirective.answer(text)) {
       return Optional.empty();
     }
     return Optional.of(new ActDate(day(value), Kind.TRANSPOSITION, false, clause(text, amending)));
+  }
+
+  /**
+   * Of the days of transposition of a directive, only a day from which the Member States apply
+   * their measures is a date of the directive. The first code of Cellar's comment tells what they
+   * do by the day (the authority table {@code fd_361}): {@code APPLICATION}, they apply their
+   * measures from it. For example, they apply 2019/2034 from 26 March 2020 and 26 June 2021. A day
+   * by which they adopt their measures ({@code ADOPTION}) is not a date of the directive, and nor
+   * is a day without one of these codes. The facts are Cellar's comment on the day, with the codes
+   * as text. The answer is whether the day is a date of the directive.
+   */
+  @Kludgement(
+      group = RuleGroup.WHEN_AN_ACT_APPLIES,
+      name = "a-day-the-member-states-apply-a-directive")
+  static final class ADayTheMemberStatesApplyADirective implements Rule<String, Boolean> {
+
+    /** The code from the authority table {@code fd_361} for a day of application. */
+    private static final String APPLICATION = "APPLICATION";
+
+    @Override
+    public Boolean answer(String text) {
+      return text.split("\\s+", 2)[0].equals(APPLICATION);
+    }
   }
 
   /** Reads the day, or no day ({@link APlaceholderIsNoDay}). */

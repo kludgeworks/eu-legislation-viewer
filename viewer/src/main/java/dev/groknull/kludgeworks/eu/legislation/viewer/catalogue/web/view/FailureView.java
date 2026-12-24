@@ -180,7 +180,7 @@ public record FailureView(
       String cited,
       Action instead) {
     var first = act.timeline().versions().getFirst().date();
-    var adopted = act.dateOfDocument();
+    var adopted = Objects.requireNonNull(act.dateOfDocument());
     return new FailureView(
         false,
         Message.of(dates.adopted() ? "failure.before.notInForce" : "failure.before.notExisting")
@@ -189,11 +189,7 @@ public record FailureView(
         Optional.ofNullable(dates.provisional())
             .map(each -> provisionally(each, adopted, first, today))
             .orElseGet(() ->
-                adopted == null
-                    ? Message.of("failure.before.cameIntoForce").with("first", first)
-                    : Message.of("failure.before.adopted")
-                        .with("adopted", adopted)
-                        .with("first", first)),
+                Message.of("failure.before.adopted").with("adopted", adopted).with("first", first)),
         List.of(),
         null,
         List.of(
@@ -232,26 +228,17 @@ public record FailureView(
 
   /**
    * Returns what the panel says of an act whose first version starts on {@code first}, the day from
-   * which it applies provisionally: when it was adopted, if the data gives it, and when it enters
-   * into force, or that the data does not give it. It applied provisionally if it entered into
-   * force on or before {@code today}.
+   * which it applies provisionally: when it was adopted, and when it enters into force, or that the
+   * data does not give it. It applied provisionally if it entered into force on or before {@code
+   * today}.
    */
   private static Message provisionally(
       LegalState.AppliesProvisionally provisional,
-      @Nullable LocalDate adopted,
+      LocalDate adopted,
       LocalDate first,
       LocalDate today) {
     var entry = provisional.entryIntoForce();
     var tense = entry != null && !entry.isAfter(today) ? Tense.PAST : Tense.PRESENT;
-    if (adopted == null) {
-      return entry == null
-          ? Message.of("failure.before.provisional").with(TENSE, tense).with("first", first)
-          : Message.of("failure.before.provisional.entersIntoForce")
-              .with(TENSE, tense)
-              .with("first", first)
-              .with("entryTense", Tense.of(entry, today))
-              .with("entry", entry);
-    }
     return entry == null
         ? Message.of("failure.before.provisional.adopted")
             .with("adopted", adopted)

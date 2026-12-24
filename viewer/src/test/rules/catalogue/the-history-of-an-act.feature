@@ -114,7 +114,9 @@ Feature: The history of an act
   Rule: the-corrigenda-of-an-act · The corrigenda of an act
     A corrigendum belongs to the act that it corrects: the act itself, or an amending act. A
     corrigendum is in only the languages that it corrects. So a corrigendum does not count if its
-    publication has no title in the language.
+    publication has no title in the language. A corrigendum counts only if the versions in the
+    language integrate it, or if Cellar annotates amendments of it. If no version is in the
+    language, all its versions count.
 
     Example: A corrigendum of the act itself
       Given the act 767/2008 as Cellar has it
@@ -129,6 +131,12 @@ Feature: The history of an act
       Given the act 2015/1998 as Cellar has it
       Then the corrigenda of 2017/815 in English are none
       But the corrigenda of 2017/815 in German are Corrigendum 1 to 2017/815
+
+    # Only Corrigendum 1 has an Irish title. The consolidation of 13 January 2010 integrates it.
+    Example: A corrigendum of an act with no version in the language
+      Given the act 20/2010 as Cellar has it
+      Then no version of the act is in Irish
+      And the corrigenda of 20/2010 in Irish are Corrigendum 1 to 20/2010
 
   Rule: the-first-text-of-an-amending-act · The first text of an amending act, and the text before it
     The earlier text of an amending act is the text before its first text.
@@ -167,6 +175,12 @@ Feature: The history of an act
     Example: No text includes the act
       Given the act 2018/1862 as Cellar has it
       Then 2021/1133 has no first text
+
+    # The English versions start with the text of 1 July 2004. Each of them includes 656/2004.
+    Example: The first text of the act includes the act
+      Given the act 752/1993 as Cellar has it
+      Then the first text of 656/2004 is the text of 1 July 2004
+      And 656/2004 has no earlier text
 
   Rule: the-occurrences-of-a-change · The occurrences of a change
     The occurrences of a change are those of the first text of its amending act, if that text has
@@ -348,19 +362,54 @@ Feature: The history of an act
       And in the text of 29 December 2017, the title of the act has no history
 
   Rule: the-amending-acts-between-two-days · The amending acts between two days
-    They are the amending acts that the text of the later day includes and the text of the earlier
-    day does not. They are in the order of the amending acts. An act that no version includes is
-    not between two days. If a day is before the first version of the act, there are none: the act
-    has no text on that day. For one provision, they are those of them that are in the history of
-    the provision.
+    The amending acts between two days are the acts that some versions include
+    (the-acts-a-version-includes). These versions start after the version of the earlier day. The
+    last of them is the version of the later day. An earlier version can include an act. A later
+    part of the act can then start to apply on the first day of one of these versions
+    (the-days-of-change). Then the act is also between the two days.
+
+    The acts are in the order of the versions. A corrigendum is not an amending act. If a day is
+    before the first version of the act, there are none: the act has no text on that day. For one
+    provision, they are those of them that are in the history of the provision. A comparison of two
+    whole texts covers the same acts.
 
     Example: Two acts between two days
       Given the act 2015/1998 as Cellar has it
       Then the amending acts between 2 July 2020 and 15 March 2021 are 2019/413, 2021/255
 
+    Example: The acts of two versions, in the order of the versions
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the amending acts between 1 April 2020 and 15 March 2021 are 2020/910, 2019/413, 2021/255
+      And a comparison of the texts of 1 April 2020 and of 15 March 2021 covers 2020/910, 2019/413, 2021/255
+
+    Example: The acts of many versions, in the order of the versions
+      Given the act 2015/1998 as Cellar has it
+      Then the amending acts between 1 January 2019 and 1 June 2021 are 2019/103, 2020/111, 2020/910, 2019/413, 2021/255
+
     Example: An act that no version includes is not between two days
       Given the act 2018/1862 as Cellar has it
       Then the amending acts between 3 August 2021 and 1 August 2022 are 2022/1190
+
+    Example: An act that the text tags before Cellar lists it, and a corrigendum
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar lists Corrigendum 5 to 767/2008 for the version of 29 December 2017
+      And the version of 29 December 2017 includes Corrigendum 5 to 767/2008, 2017/2226
+      And the amending acts between 18 October 2013 and 29 December 2017 are 2017/2226
+      And a comparison of the texts of 18 October 2013 and of 29 December 2017 covers 2017/2226
+
+    Example: An act that Cellar lists again when a later part of it applies
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the amending acts between 27 December 2023 and 12 October 2025 are 2017/2226
+
+    Example: A later part of an act that an earlier version includes
+      Given the act Directive 2013/36 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Directive 2024/1619 changes the act on 29 July 2024, 11 January 2026, 11 July 2026 and 11 January 2027
+      And the amending acts between 17 January 2025 and 11 January 2026 are Directive 2024/1619
+      And a comparison of the texts of 17 January 2025 and of 11 January 2026 covers Directive 2024/1619
 
     Example: A day before the first version
       Given the act 2015/1998 as Cellar has it
@@ -442,3 +491,129 @@ Feature: The history of an act
     Example: A repeal of a point that the earlier text does not have at this time
       Given the two texts of 15 November 2015 and of 15 March 2021
       Then the viewer finds Cellar's repeal of 2021/255 at annex point 6.8.5.5 in point 6.8.5.5 of the later text
+
+  # The decisions of the viewer
+
+  Rule: the-parts-of-an-amending-act · The parts of an amending act
+    The parts of an amending act are its changes, grouped by the day from which they apply. The
+    parts are in the order of their days. The changes for which the data gives no one day are one
+    part, and it is last.
+
+    Example: An act that applies from more than one day
+      Given the act 2015/1998 as Cellar has it
+      Then 2021/255 changes the act on 11 March 2021, 15 March 2021, 1 July 2021 and 1 March 2022
+      And on 1 January 2026, the parts of 2021/255 are, by the day from which they apply:
+        | day           | changes |
+        | 11 March 2021 | 31      |
+        | 15 March 2021 | 2       |
+        | 1 July 2021   | 3       |
+        | 1 March 2022  | 3       |
+
+    Example: Changes for which the data gives no one day
+      Given the act 767/2008 as Cellar has it
+      Then a clause of 2021/1134 sets one more day that Cellar does not give
+      And 2021/1134 applies from more than one day: 2 August 2021, 3 August 2022 and 3 August 2023
+      And on 1 January 2026, the parts of 2021/1134 are, by the day from which they apply:
+        | day           | changes |
+        | 2 August 2021 | 16      |
+        | 3 August 2022 | 16      |
+        | 3 August 2023 | 2       |
+        | no one day    | 126     |
+
+  Rule: the-days-of-a-change-of-a-provision · The days that give the state of a change of a provision
+    The state of a change in the history of a provision comes from these days:
+    - A change that Cellar annotates: the days that Cellar gives for its place.
+    - A deletion that Cellar does not annotate at the deleted provision: the days that Cellar gives
+      for the changes of its act at the provisions that hold the deleted provision. If no such
+      change has a place that the text has, the days of a change at a place that the text does not
+      have. The provision of the text that holds that place must hold the deleted provision.
+    - An act that the text tags the provision with, with no change there: no day. It has the state
+      of the act as a whole.
+
+    Example: A change that Cellar annotates
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar gives 2 August 2021 for the change of 2021/1134 at article 45
+      And in the text of 12 October 2025, the acts that changed article 45 include 2021/1134
+      And in this history, the change of 2021/1134 at article 45 applies from 2 August 2021
+
+    Example: A deletion that Cellar does not annotate at the deleted provision
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 12 October 2025, the acts that changed the deleted article 4 point 1 point (b) are, newest first, 810/2009
+      And the text tags it with 810/2009, which deleted it
+      And Cellar names no change of 810/2009 there
+      And the deletion applies from 5 April 2010, the day of the change of 810/2009 at article 4.1
+
+    Example: A deletion that Cellar annotates only at the appendix that holds it
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 1 January 2026 keeps annex chapter 3 appendix 3-B indent 3, deleted by 2025/920
+      And in the text of 1 January 2026, the acts that changed the deleted annex chapter 3 appendix 3-B indent 3 are, newest first, 2025/920
+      And Cellar names no change of 2025/920 there
+      And the deletion applies from 21 May 2025, the day of the change of 2025/920 at annex chapter 3 appendix 3-B Text
+
+    Example: An act that the text tags the provision with
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 12 October 2025, the acts that changed article 10 paragraph 1 point (k) include 2017/2226
+      And the text tags it with 2017/2226, which Cellar names no change of there
+      And on 1 January 2020, 2017/2226 has a state that is not known
+      And on 1 January 2020, the tag of 2017/2226 in this history has a state that is not known
+
+  # Reason: the viewer cannot tell what an amendment of an unknown type did to the text.
+  Rule: an-unknown-type-changes-no-words · An amendment of an unknown type changes no words
+    Cellar's type of an amendment tells if the amendment changes the words of the text:
+    - A replacement, an addition, a deletion, a repeal or an amendment changes the words.
+    - An extension, a suspension or a deferral changes no words.
+    - The type "TXT" changes the words.
+    - An amendment with no type at a location with "DEVIENT" changes the words.
+    - Each other type changes no words.
+
+    # Cellar types this amendment as "M".
+    Example: An amendment of the annex with the type of an amendment
+      Given the act 185/2010 as Cellar has it
+      Then Cellar's amendment of 1082/2012 at annex changes words in English
+
+    # Cellar types this amendment as "TXT". Its Article 1 amends the annex of 185/2010.
+    Example: An amendment of the annex with the type "TXT"
+      Given the act 185/2010 as Cellar has it
+      Then Cellar's amendment of 173/2012 at annex changes words in English
+
+    # Cellar types this amendment as "TXT".
+    Example: An amendment of a point with the type "TXT" that the text tags
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then Cellar's amendment of 610/2013 at article 12 2.A.iv) changes words in English
+      And in the text of 3 August 2021, the acts that changed article 12 paragraph 2 point (a) point (iv) include 610/2013
+
+    # Cellar gives no type for these 3 amendments. 1526/1998 says "Article 2 shall become Article 1(3)".
+    Example: A renumbering with no type
+      Given the act 752/1993 as Cellar has it
+      Then Cellar's renumberings of 1526/1998 change words in English
+
+    # Cellar types this amendment as "P". 1257/2010 extends the derogation of Article 2.
+    Example: An extension
+      Given the act 920/2005 as Cellar has it
+      Then Cellar's amendment of 1257/2010 at article 2 P1 changes no words in English
+
+    # Cellar types this amendment as "S".
+    Example: A suspension
+      Given the act 331/2005 as Cellar has it
+      Then Cellar's amendment of 944/2005 at article 1.1 changes no words in English
+
+    # Cellar types this amendment as "SP".
+    Example: A suspension in part
+      Given the act 318/2007 as Cellar has it
+      Then Cellar's amendment of 1219/2008 at annex 5 changes no words in English
+
+    # Cellar types this amendment as "T". The act is the Act of Accession of 2003 (12003TN07/05/B).
+    # Cellar's day "until" is 2009/04/31, which is not a day: the viewer reads it as no day.
+    Example: A deferral
+      Given the act Directive 2002/53 as Cellar has it
+      Then Cellar's amendment at CY changes no words in English
+
+    # Cellar types this amendment as "D", a derogation.
+    Example: A type that is not in the list
+      Given the act 958/2006 as Cellar has it
+      Then Cellar's amendment of 1263/2006 at article 12.2 changes no words in English

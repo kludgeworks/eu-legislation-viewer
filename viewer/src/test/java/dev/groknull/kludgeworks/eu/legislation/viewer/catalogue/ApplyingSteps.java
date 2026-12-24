@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.EnactedDate;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import java.time.LocalDate;
@@ -221,6 +222,18 @@ public class ApplyingSteps {
         .isFalse();
   }
 
+  @Then("Cellar says that {act} is in force")
+  public void inForce(ActIdentifier act) {
+    assertThat(the.act().id()).isEqualTo(act);
+    assertThat(the.act().inForce()).as(citations.cited(act)).isTrue();
+  }
+
+  @Then("{act} has no end of validity")
+  public void noEnd(ActIdentifier act) {
+    assertThat(the.act().id()).isEqualTo(act);
+    assertThat(the.act().endOfValidity()).as(citations.cited(act)).isNull();
+  }
+
   @Then("{act} enters into force on {day}")
   public void entersIntoForce(ActIdentifier act, LocalDate day) {
     assertThat(the.act().dates().entryIntoForce(act)).as(citations.cited(act)).hasValue(day);
@@ -302,7 +315,9 @@ public class ApplyingSteps {
 
   @Then("the change of {act} at {place} applies from {day}")
   public void changeAtAPlaceAppliesFrom(ActIdentifier act, Place place, LocalDate day) {
-    appliesFromADay(applying(act, ActDates.days(the.change(act, place))), day);
+    var days = ActDates.days(the.change(act, place));
+    appliesFromADay(applying(act, days), day);
+    assertThat(dates.changeAppliesFrom(the.act().dates(), act, days)).hasValue(day);
   }
 
   @Then("the date of the change of {act} at {place} has no clause")
@@ -338,6 +353,25 @@ public class ApplyingSteps {
     var applying = dates.applying(the.dated(act), days);
     assertThat(applying).as("when a change of %s applies", citations.cited(act)).isPresent();
     return applying.orElseThrow();
+  }
+
+  @Then("Cellar dates {int} changes of {act} from {day}")
+  public void cellarDatesChanges(int count, ActIdentifier act, LocalDate day) {
+    var answer = RecordedActs.answer("amendments-" + the.act().id().celex() + ".json");
+    assertThat(answer.rows())
+        .filteredOn(row -> row.get("subject").equals(act.celex()))
+        .as("Cellar's changes of %s", citations.cited(act))
+        .hasSize(count)
+        .allMatch(row -> row.find("from").map(LocalDate::parse).orElseThrow().equals(day));
+  }
+
+  @Then("the {int} changes of {act} apply from {day}")
+  public void changesApplyFrom(int count, ActIdentifier act, LocalDate day) {
+    assertThat(the.act().amendments())
+        .filteredOn(each -> each.act().equals(act))
+        .as("the changes of %s", citations.cited(act))
+        .hasSize(count)
+        .allMatch(each -> day.equals(each.from()));
   }
 
   @Given("Cellar dates the amendments of an act from {day}")

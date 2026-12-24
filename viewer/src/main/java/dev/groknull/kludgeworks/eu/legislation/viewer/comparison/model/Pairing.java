@@ -232,12 +232,16 @@ final class Pairing {
       Occurrences before, Occurrences after, @Nullable Pair within, List<Among> found) {
     var was = within == null ? null : within.was();
     var is = within == null ? null : within.is();
+    var earlierSiblings = in(before, was).stream().filter(each -> !paired(each)).toList();
+    var laterSiblings = in(after, is).stream().filter(each -> was(each) == null).toList();
     var siblings =
         new Siblings(
-            in(before, was).stream().filter(occurrence -> !paired(occurrence)).toList(),
-            in(after, is).stream().filter(occurrence -> was(occurrence) == null).toList(),
+            earlierSiblings,
+            laterSiblings,
             was == null ? null : was.eId(),
-            is == null ? null : is.eId());
+            is == null ? null : is.eId(),
+            () -> words(earlierSiblings),
+            () -> words(laterSiblings));
     var pairs = rules.amongSiblings(siblings);
     var earlier = pairs.stream().map(pair -> pair.was().eId()).collect(Collectors.toSet());
     var later = pairs.stream().map(pair -> pair.is().eId()).collect(Collectors.toSet());
@@ -303,7 +307,17 @@ final class Pairing {
   /** Returns {@code occurrence} as the comparison reads it: its num and its words. */
   private ReadOccurrence read(Occurrence occurrence) {
     return new ReadOccurrence(
-        occurrence, num(occurrence), Likeness.words(HowTwoTextsPair.substantive(occurrence)));
+        occurrence, num(occurrence), rules.words(HowTwoTextsPair.substantive(occurrence)));
+  }
+
+  /**
+   * Returns how often each word occurs in what each of {@code occurrences} says, without its num
+   * and its headings.
+   */
+  private List<Map<String, Integer>> words(List<Occurrence> occurrences) {
+    return occurrences.stream()
+        .map(each -> rules.words(HowTwoTextsPair.substantive(each)))
+        .toList();
   }
 
   /** Returns what the num of {@code occurrence} says, as the comparison reads it, or "". */
@@ -346,7 +360,7 @@ final class Pairing {
                   eachAroundPairs,
                   wasNum.equals(isNum) && pairing.sameCitation(before, after, was, is, isNum),
                   pairing.alone(before, after, was, is, from, segment.getValue()),
-                  () -> HowTwoTextsPair.words(was, is));
+                  () -> HowTwoTextsPair.words(was, is, pairing.rules::words));
           var pairs = pairing.rules.moved(further);
           if (!pairs.isEmpty()) {
             found.add(pairs.getFirst());
@@ -366,25 +380,38 @@ final class Pairing {
     var pairs = new ArrayList<Pair>();
     later.forEach((words, occurrences) -> {
       var from = earlier.getOrDefault(words, List.of());
-      if (from.size() == 1 && occurrences.size() == 1) {
+      if (!from.isEmpty()) {
         var was = from.getFirst();
         var is = occurrences.getFirst();
-        var number = pairing.num(is);
+        var wasHolder = pairing.numberedHolder(before, was);
+        var isHolder = pairing.numberedHolder(after, is);
         pairs.addAll(
             pairing.rules.moved(
                 new Moved.SameWords(
                     was,
                     is,
                     words.length(),
-                    pairing.sameNumberOrListPosition(before, after, was, is),
-                    pairing.sameCitation(before, after, was, is, number),
-                    !number.isEmpty(),
-                    pairing.sameNumberedHolders(before, after, was, is),
+                    from.size(),
+                    occurrences.size(),
+                    pairing.place(was, wasHolder),
+                    pairing.place(is, isHolder),
+                    wasHolder != null && isHolder != null && isHolder.equals(pairing.is(wasHolder)),
+                    pairing.sameCitation(before, after, was, is, pairing.num(is)),
                     Objects.equals(
                         was.element().attribute("kind"), is.element().attribute("kind")))));
       }
     });
     return pairs;
+  }
+
+  /** Returns where {@code occurrence} is in {@code holder}, its nearest numbered holder. */
+  private Moved.Place place(Occurrence occurrence, @Nullable Occurrence holder) {
+    var list = occurrence.list();
+    return new Moved.Place(
+        num(occurrence),
+        list == null ? null : list.attribute("kind"),
+        holder == null ? null : num(holder),
+        holder == null ? -1 : holder.occurrences().indexOf(occurrence.eId()));
   }
 
   private static Map<String, List<Occurrence>> byWords(List<Occurrence> occurrences) {
@@ -430,38 +457,6 @@ final class Pairing {
               earlier == null ? null : num(earlier), later == null ? null : num(later), false));
     }
     return found;
-  }
-
-  /** A whole list can change its numbering style while keeping an item in the same position. */
-  private boolean sameNumberOrListPosition(
-      Occurrences before, Occurrences after, Occurrence was, Occurrence is) {
-    if (num(was).equals(num(is))) {
-      return true;
-    }
-    var oldList = was.list();
-    var newList = is.list();
-    if (oldList == null || newList == null) {
-      return false;
-    }
-    var oldKind = oldList.attribute("kind");
-    var newKind = newList.attribute("kind");
-    if (!"alpha".equals(oldKind) || !"roman".equals(newKind)) {
-      return false;
-    }
-    var earlier = numberedHolder(before, was);
-    var later = numberedHolder(after, is);
-    if (earlier == null || later == null || !Objects.equals(is(earlier), later)) {
-      return false;
-    }
-    int position = earlier.occurrences().indexOf(was.eId());
-    return position >= 0 && position == later.occurrences().indexOf(is.eId());
-  }
-
-  private boolean sameNumberedHolders(
-      Occurrences before, Occurrences after, Occurrence was, Occurrence is) {
-    var earlier = numberedHolder(before, was);
-    var later = numberedHolder(after, is);
-    return earlier != null && later != null && num(earlier).equals(num(later));
   }
 
   private @Nullable Occurrence numberedHolder(Occurrences text, Occurrence occurrence) {

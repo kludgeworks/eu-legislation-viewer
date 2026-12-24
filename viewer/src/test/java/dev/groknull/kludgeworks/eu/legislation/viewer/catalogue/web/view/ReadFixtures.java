@@ -101,14 +101,15 @@ final class ReadFixtures {
 
   /**
    * Returns the versions of {@code act} in {@code language}, and the one that applies on {@code
-   * today}, as a controller asks {@link TheVersions} for them.
+   * today}, and the next, as a controller asks {@link TheVersions} for them.
    */
   static InTheLanguage inTheLanguage(Act act, Language language, LocalDate today) {
     var versions = RuleBooks.catalogue(TheVersions.class);
     var timeline = versions.in(act, language);
     return new InTheLanguage(
         timeline.orElse(null),
-        timeline.flatMap(each -> versions.applicableOn(each, today)).orElse(null));
+        timeline.flatMap(each -> versions.applicableOn(each, today)).orElse(null),
+        timeline.flatMap(each -> versions.nextAfter(each, today)).orElse(null));
   }
 
   /**

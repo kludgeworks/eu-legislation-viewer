@@ -135,7 +135,8 @@ public final class WhatAComparisonCovers {
 
   /**
    * The acts between two versions are the acts that the versions after From include, up to and with
-   * To, in the order of the versions. Corrigenda are among them.
+   * To, in the order of the versions. Corrigenda are among them. The amending acts between two days
+   * ({@link TheHistoryOfAnAct.TheAmendingActsBetweenTwoDays}) do not include the corrigenda.
    */
   @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-between-two-versions")
   static final class TheActsBetweenTwoVersions

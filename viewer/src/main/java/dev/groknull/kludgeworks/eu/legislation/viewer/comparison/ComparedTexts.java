@@ -61,8 +61,8 @@ public interface ComparedTexts {
    * Returns the comparison of the two texts, each difference with who made it ({@link
    * Attributions#of}). Empty if either text is not built.
    *
-   * @param day the later day of the comparison, to find the changes that do not apply on it yet, or
-   *     null
+   * @param day the later day of the law, to find the changes that do not apply on it yet ({@link
+   *     TheChangesOfAnAct#dayOfTheLaw}), or null
    */
   Optional<Attributions.Compared> attributed(Ends ends, @Nullable LocalDate day);
 

@@ -1,6 +1,8 @@
 Responses recorded from Cellar's SPARQL endpoint on 2026-10-30, byte for byte, for the tests of the
 acts module. Each response is the answer to a query of CellarActs
 (viewer/src/main/resources/…/acts/infra/*.rq) with the values below.
+Each act-<celex>.json was recorded again on 2026-12-23 with act.rq, which now gets Cellar's comment
+on each end of validity (endComment).
 
 act-32015R1998.json                 act.rq, celex 32015R1998. In force, with entry into force and
                                     application.
@@ -237,3 +239,75 @@ queries above. Its English text as adopted and its consolidations of 20 December
 2026 are converter samples (06.00/32023R2713, 06.02.1/02023R2713-20251220 and
 06.02.1/02023R2713-20260501). Its only amending act, 2025/2526, first appears in the 2025 text,
 which replaces points 2(a) and 3(a) of the Annex. The 2026 text adds points 5 and 6 with its tag.
+
+32008R0295: Regulation (EC) No 295/2008. Recorded 2026-12-23 with the seven queries above. It
+enters into force on 29 April 2008. Its consolidation of that day has Formex in Czech only, so the
+original text stays in the other languages. TheOriginalTextOfAnActTest and TimelineTest use it.
+
+32013R1073: Regulation (EU) No 1073/2013. Recorded 2026-12-23 with the seven queries above. It
+enters into force on 27 November 2013. Its consolidation of that day has Formex in the same 23
+languages as the act, so the act has no original text. TheOriginalTextOfAnActTest uses it.
+
+32012D0827: Decision 2012/827/EU. Recorded 2026-12-23 with the seven queries above. Its date of
+document and its entry into force are 18 December 2012. Its first consolidation is of 3 December
+2012, so the act has no original text. TheOriginalTextOfAnActTest uses it.
+
+22005A0210(01): a protocol (ELI prot/2005/106). Recorded 2026-12-23 with the seven queries above.
+It has no consolidations. Cellar gives two dates of provisional application for the whole act, 1
+May 2004 and 16 December 2004 (both V ART 13.3), and the entry into force 1 November 2005. The rule
+the-day-of-provisional-application uses it.
+
+32007D0533: Council Decision 2007/533/JHA. Recorded 2026-12-23 with titles.rq only:
+titles-32007D0533.json. 23 languages, without Irish, with one title each. Its English title has a
+no-break space between "12" and "June". The rule a-page-cites-an-act-by-its-number cites it.
+
+Six acts with amendments of a type that changes no words, and an act with no version in Irish.
+Recorded 2026-12-23 with the seven queries above (act-, versions-, languages-, dates-, titles-,
+amendments- and publications-<celex>.json). The rules an-unknown-type-changes-no-words and
+the-corrigenda-of-an-act use them.
+- 32005R0920: Regulation (EC) No 920/2005. 1257/2010 extends Article 2 (type P, location AR 2 P1,
+  from 2010/12/29).
+- 32005R0331: Regulation (EC) No 331/2005. 944/2005 suspends Article 1.1 and Article 1.2 (type S).
+- 32007R0318: Regulation (EC) No 318/2007. 1219/2008 suspends Annex 5 in part (type SP, from
+  2008/12/24). 13 consolidations.
+- 32002L0053: Directive 2002/53/EC. The Act of Accession of 2003 (12003TN07/05/B) defers it for
+  Cyprus (type T, location CY, no day "from"). Its day "until" is 2009/04/31, which is not a day.
+- 32006R0958: Regulation (EC) No 958/2006. 1263/2006 derogates from Article 12.2 (type D, from
+  2006/07/01).
+- 32010R0020: Regulation (EU) No 20/2010. It has no version in Irish. Its only consolidation,
+  02010R0020-20100113, integrates Corrigendum 1 and Corrigendum 2. Only Corrigendum 1 has an Irish
+  title, and only Corrigendum 2 has an English title.
+
+Five acts for cases of dates and versions. Recorded 2026-12-23 with the seven queries above (act-,
+versions-, languages-, dates-, titles-, amendments- and publications-<celex>.json).
+- 32015D0435: Decision (EU) 2015/435. Its date of document is 17 December 2014. Cellar gives no
+  date of the act and lists no entry into force of the work. One consolidation, of 7 August 2017.
+  The rule the-original-text-of-an-act uses it.
+- 32017R0894: Regulation (EU) 2017/894. It enters into force on 14 June 2017 (EV). Cellar gives
+  1 January 2018 with the type APPLICATION (V ART 2). The rule the-type-of-a-date uses it.
+- 32020D0348: Decision (EU) 2020/348. Cellar lists an amendment of the act by the act itself (AR
+  1, role R, no day). It has no consolidations. The rule the-acts-that-can-make-a-divergence uses
+  it.
+- 31973L0358: Directive 73/358/EEC, which amends several directives. Cellar gives four ends of
+  validity: 29 July 1976, 1 January 1997, 31 December 2005 and 9999-12-31, and says that it is in
+  force. Cellar's comment marks the first three as ends for a part (FIN/VAL/PART). The rule
+  an-end-for-a-part uses it.
+- 31968R5759: a work with the English title "See 31968R0759". Its date of document is the
+  placeholder 1003-03-03. Cellar gives no dates, versions or Formex of it. CellarActsTest uses it.
+
+32007D0845: Council Decision 2007/845/JHA. Recorded 2026-12-23 with the seven queries above. Cellar
+says that it is in force and gives two ends of validity: 21 May 2024, with the comment REMPLPART
+(V 32024L1260 ART 36.1), and 9999-12-31. It has no consolidations. The rule an-end-for-a-part uses
+it.
+
+Two acts for the reading card and for the rules of who made a change. Recorded
+2026-12-23 with the seven queries above (act-, versions-, languages-, dates-, titles-, amendments-
+and publications-<celex>.json).
+- 32007R0545: Regulation (EC) No 545/2007. Cellar lists no act for its consolidation of 1 August
+  2008. The text of that consolidation lists 98/2008 and 749/2008, and the text of 1 January 2008
+  lists 98/2008 only. Both texts are converter samples (04.00/02007R0545-20080101 and
+  04.00/02007R0545-20080801). VersionControllerIT uses it.
+- 32023D0740: Implementing Decision (EU) 2023/740. Its text as adopted and its consolidation of 16
+  December 2025 are converter samples (05.59/32023D0740 and 06.02.1/02023D0740-20251216). The text
+  of 2025 tags row 3a of the annex with 2025/2519, and a cell of that row with Corrigendum 1 to
+  2025/2519. The rule a-line-for-a-cell-of-an-inserted-row uses it.

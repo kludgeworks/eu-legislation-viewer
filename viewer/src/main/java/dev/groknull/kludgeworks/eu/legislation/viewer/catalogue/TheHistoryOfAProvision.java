@@ -93,7 +93,10 @@ public interface TheHistoryOfAProvision
    * of that act at the deleted provision, the act deleted it, as its tag says. The day of the
    * deletion is the day of the changes of that act at the provisions that hold the deleted
    * provision. For example, 810/2009 deleted point (b) of Article 4(1) of 767/2008. Cellar names an
-   * amendment of 810/2009 at Article 4(1), from 5 April 2010, and no change at point (b).
+   * amendment of 810/2009 at Article 4(1), from 5 April 2010, and no change at point (b). If the
+   * text does not have a place of such a change, the provision of the text that holds that place
+   * counts. For example, Cellar names a deletion of 2025/920 at the text of appendix 3-B of the
+   * annex of 2015/1998, from 21 May 2025.
    */
   @Order(20)
   @Kludgement(name = "the-history-of-a-deleted-provision")
@@ -128,18 +131,7 @@ public interface TheHistoryOfAProvision
               .filter(each -> !each.equals(facts.act()) && !named.contains(each))
               .sorted(newestFirst)
               .map(deleting ->
-                  new ProvisionHistory.Deletion(
-                      deleting,
-                      places.stream()
-                          .filter(each ->
-                              each.change().act().equals(deleting)
-                                  && each.change().changes(language))
-                          .filter(each ->
-                              !each.place().within()
-                                  && each.place().live().stream()
-                                      .anyMatch(holder -> Amended.in(eId, holder)))
-                          .map(PlacedChange::change)
-                          .toList()))
+                  new ProvisionHistory.Deletion(deleting, around(places, deleting, eId, language)))
               .toList();
       return new ProvisionHistory(
           facts.provision(),
@@ -190,6 +182,23 @@ public interface TheHistoryOfAProvision
           tagging,
           List.of());
     }
+  }
+
+  /**
+   * Returns the changes of {@code deleting} at the places that hold the deleted provision {@code
+   * eId}. If no such place is in the text, it returns the changes at the occurrences that hold a
+   * place that the text does not have.
+   */
+  private static List<Amendment> around(
+      List<PlacedChange> places, ActIdentifier deleting, String eId, Language language) {
+    var holding =
+        places.stream()
+            .filter(each -> each.change().act().equals(deleting) && each.change().changes(language))
+            .filter(
+                each -> each.place().live().stream().anyMatch(holder -> Amended.in(eId, holder)))
+            .toList();
+    var exact = holding.stream().filter(each -> !each.place().within()).toList();
+    return (exact.isEmpty() ? holding : exact).stream().map(PlacedChange::change).toList();
   }
 
   /**
