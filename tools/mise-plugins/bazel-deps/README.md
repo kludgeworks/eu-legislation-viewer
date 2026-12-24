@@ -41,3 +41,30 @@ Seen with mise 2026.12.16, a probe plugin and a disposable project with
 
 Text that plan writes to stdout does not show, also not with `--dry-run --json`. Text on stderr
 shows. Write log lines to stderr.
+
+## Apply
+
+mise copies the files of `files` into a temporary directory, runs apply there, and copies them back
+only if the real files still have their bytes. So apply never writes the real project:
+
+1. `lib/apply.lua` writes the selected versions into the copy of `MODULE.bazel`.
+2. `bin/repin.bash ROOT WORK` makes a disposable copy of the project (`MISE_DEPS_ROOT`): the
+   tracked files and the untracked files that git does not ignore, through `tar`. Bazel cannot run
+   in the hook's directory, which holds only four files. The copy gets the four files of the hook's
+   directory. In the copy, with an output base of its own, it runs the pin of `@maven` and of
+   `@pmd_maven` and `bazel mod deps --lockfile_mode=update`. Then it copies the three pinned files
+   back into the hook's directory with `cp` onto the files, so they keep their mode. A trap stops
+   the Bazel server and removes the copy and the output base, also on failure.
+3. When a step fails, apply returns `false` and the message. mise then writes nothing.
+
+`test/real_apply.bash` runs this for real in a throwaway copy, with the plan of
+`test/testdata/fixed_plan.lua`. With mise 2026.12.16 it showed:
+
+- The modes stay: `tools/build/maven_install.json` is 755 before and after, the others 644.
+- A change of Maven pins only does not change `MODULE.bazel.lock`, because the lock file does not
+  record the maven extension.
+- PMD 7.30.0 asks for Saxon 12.10, so a lower Saxon 12 pin resolves to 12.10.
+  `pmd_maven_install.json` names the pin only under `conflict_resolution`.
+- When Bazel fails (case 2: a `.bazelversion` that does not exist), mise exits with 1 and the four
+  files keep their bytes and their modes. No copy and no output base stay in the temporary
+  directory.
