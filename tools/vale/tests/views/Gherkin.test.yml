@@ -25,3 +25,81 @@
         Example: one act
           Given an-act-has-been-repealed
   want: ''
+
+- name: side note in a description
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Notes
+
+      A side note shows the date.
+  want: |
+    3:5:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: side note in a title
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: The side note
+  want: |
+    1:14:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: side note in a step
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Notes
+
+      Example: one note
+        Given a side note
+  want: |
+    4:13:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: side note in a table row
+  about: A table row is data, so the view does not give it to Vale.
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Notes
+
+      Example: one note
+        Given these notes
+          | side note |
+  want: ''
+
+- name: side note in a doc string
+  about: A doc string holds the words of the law, so the view does not give it to Vale.
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Notes
+
+      Example: one note
+        Given this text
+          """
+          A side note.
+          """
+  want: ''
+
+- name: side note in a tag
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Gherkin
+  format: feature
+  input: |
+    @side-note
+    Feature: Notes
+  want: ''
+
+- name: side note in a comment
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: Gherkin
+  format: feature
+  input: |
+    # A side note.
+    Feature: Notes
+  want: ''

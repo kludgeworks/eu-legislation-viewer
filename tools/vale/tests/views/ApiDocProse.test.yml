@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+
+- name: side note in the argument of Prose
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: ApiDocProse
+  format: kt
+  input: |
+    val a = Prose("A side note.")
+  want: |
+    1:18:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: side note in the argument of Rule
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: ApiDocProse
+  format: kt
+  input: |
+    val a = Rule("A side note.")
+  want: |
+    1:17:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: side note in the first string of a chain
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: ApiDocProse
+  format: kt
+  input: |
+    val a = "A side note. " + "The date."
+  want: |
+    1:12:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: side note in the second string of a chain
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: ApiDocProse
+  format: kt
+  input: |
+    val a = "The date. " + "A side note."
+  want: |
+    1:27:Kludgeworks.Sidenote:Write 'sidenote' for this term.
+
+- name: side note in the argument of another function
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: ApiDocProse
+  format: kt
+  input: |
+    val a = log("A side note.")
+  want: ''
+
+- name: side note in a comment
+  rule: ../../styles/Kludgeworks/Sidenote.yml
+  view: ApiDocProse
+  format: kt
+  input: |
+    // A side note.
+    val a = 1
+  want: ''
