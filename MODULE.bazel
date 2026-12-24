@@ -46,6 +46,10 @@ python.toolchain(
     python_version = "3.12",
 )
 
+# LuaJIT (Lua 5.1, the language in which mise runs plugins): only for the tests of the mise plugin in
+# tools/mise-plugins/bazel-deps
+bazel_dep(name = "luajit", version = "2.1.1794214635", dev_dependency = True)
+
 # A C toolchain for Linux: nothing here is C, but every java_test needs one to analyse (the Windows
 # launcher maker), and a Linux machine with no compiler fails. macOS keeps Xcode's.
 bazel_dep(name = "hermetic_cc_toolchain", version = "4.3.0")

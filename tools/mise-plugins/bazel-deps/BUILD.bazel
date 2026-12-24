@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# One test for each test/*_test.lua, run by LuaJIT (Lua 5.1, the language that mise runs plugins in).
+[sh_test(
+    name = f[5:-4],
+    size = "small",
+    srcs = ["test/run.sh"],
+    args = [
+        "$(rootpath @luajit//:bin/luajit)",
+        "$(rootpath " + f + ")",
+    ],
+    data = [
+        f,
+        "@luajit//:bin/luajit",
+    ] + glob(
+        [
+            "lib/**",
+            "bin/**",
+            "test/testdata/**",
+        ],
+        allow_empty = True,
+    ),
+) for f in glob(["test/*_test.lua"])]
