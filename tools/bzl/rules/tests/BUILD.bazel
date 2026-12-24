@@ -1,9 +1,8 @@
 # Copyright 2026 The Project Contributors
 # SPDX-License-Identifier: MIT
 
-load("@contrib_rules_jvm//java:defs.bzl", "java_junit5_test")
-load("@rules_java//java:defs.bzl", "java_library")
 load("//tools/bzl/rules:errorprone_checks.bzl", "REFASTER_NAME_PATTERN")
+load("//tools/bzl/rules:java.bzl", "java_junit5_test", "java_library")
 
 # Each target of the package depends on this @NullMarked package-info, for NullAway.
 java_library(

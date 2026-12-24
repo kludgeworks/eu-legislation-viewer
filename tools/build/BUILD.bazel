@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite", "pmd_binary", "pmd_ruleset", "spotbugs_binary", "spotbugs_config")
 load("@rules_java//java:defs.bzl", "java_import", "java_package_configuration", "java_plugin")
 load("@rules_java//toolchains:default_java_toolchain.bzl", "DEFAULT_TOOLCHAIN_CONFIGURATION", "default_java_toolchain")
 load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain")
@@ -7,6 +6,7 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("@rules_python//python:defs.bzl", "py_test")
 load("//tools/bzl/rules:cpd_test.bzl", "cpd_test")
 load("//tools/bzl/rules:errorprone_checks.bzl", "ERROR_PRONE_CHECKS", "REFASTER_NAME_PATTERN")
+load("//tools/bzl/rules:java.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -57,7 +57,7 @@ py_test(
 )
 
 # PMD and CPD
-pmd_binary(
+java_binary(
     name = "pmd_cli",
     data = ["pmd.xml"],
     main_class = "dev.groknull.kludgeworks.build.PmdCli",
@@ -67,14 +67,6 @@ pmd_binary(
         "@pmd_maven//:net_sourceforge_pmd_pmd_dist",
         "@pmd_maven//:org_slf4j_slf4j_simple",
     ],
-)
-
-pmd_ruleset(
-    name = "pmd_ruleset",
-    format = "text",
-    pmd_binary = ":pmd_cli",
-    rulesets = [":pmd.xml"],
-    shallow = False,
 )
 
 # CPD (Copy-Paste Detector) test: the viewer's sources, through the app's dependencies,
@@ -102,25 +94,14 @@ alias(
     }),
 )
 
-# SpotBugs with FindSecBugs and sb-contrib plugins
-spotbugs_binary(
+# SpotBugs. Its plugins, FindSecBugs and sb-contrib, are in //tools/bzl/rules:java.bzl.
+java_binary(
     name = "spotbugs_cli",
+    main_class = "edu.umd.cs.findbugs.LaunchAppropriateUI",
     runtime_deps = [
         "@maven//:com_github_spotbugs_spotbugs",
         "@maven//:org_slf4j_slf4j_jdk14",
     ],
-)
-
-spotbugs_config(
-    name = "spotbugs_config",
-    effort = "default",
-    exclude_filter = "spotbugs-exclude.xml",
-    fail_on_warning = True,
-    plugin_list = [
-        "@maven//:com_h3xstream_findsecbugs_findsecbugs_plugin",
-        "@maven//:com_mebigfatguy_sb_contrib_sb_contrib",
-    ],
-    spotbugs_binary = ":spotbugs_cli",
 )
 
 # NullAway, an Error Prone check, for every Java target (see .bazelrc). It checks only the
@@ -631,9 +612,7 @@ java_test_suite(
         exclude = [TEST + "PmdCliTest.java"],
     ),
     data = [":postgresql"],
-    runner = "junit5",
     test_overrides = {f: {"size": "small"} for f in glob([TEST + "rules/*Test.java"])},
-    test_suffixes = ["Test.java"],
     visibility = ["//visibility:private"],
     runtime_deps = [
         "@maven//:org_flywaydb_flyway_database_postgresql",

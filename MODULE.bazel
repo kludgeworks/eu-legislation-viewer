@@ -9,7 +9,6 @@ bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_jvm_external", version = "7.2")
 bazel_dep(name = "contrib_rules_jvm", version = "0.35.0")
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
-bazel_dep(name = "apple_rules_lint", version = "0.4.0")
 bazel_dep(name = "rules_shell", version = "0.10.0")
 bazel_dep(name = "rules_kotlin", version = "2.4.21")
 
@@ -253,18 +252,6 @@ maven.install(
     repositories = ["https://repo1.maven.org/maven2"],
 )
 use_repo(maven, "maven", "pmd_maven")
-
-# Linting via apple_rules_lint
-linter = use_extension("@apple_rules_lint//lint:extensions.bzl", "linter")
-linter.configure(
-    name = "java-spotbugs",
-    config = "//tools/build:spotbugs_config",
-)
-linter.configure(
-    name = "java-pmd",
-    config = "//tools/build:pmd_ruleset",
-)
-use_repo(linter, "apple_linters")
 
 # xslt-quality: Schematron rules for XSLT (github.com/mricaud/xslt-quality, Apache-2.0). It has no
 # releases, thus this is master as of 2024-11-13, with a patch for SchXslt 2.

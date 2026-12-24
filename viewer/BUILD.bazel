@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
 
 load("@aspect_rules_js//js:defs.bzl", "js_library")
-load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
 load("@npm//:defs.bzl", "npm_link_all_packages")
 load("@npm//viewer:typescript/package_json.bzl", typescript_bin = "bin")
 load("@npm//viewer:vitest/package_json.bzl", vitest_bin = "bin")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("//tools/build:defs.bzl", "jooq_tables", "sparql_terms_test", "spring_boot_jar")
 load("//tools/bzl/rules:db.bzl", "expand_contract_test", "schema_docs", "schema_lint_test")
+load("//tools/bzl/rules:java.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
 
 # The only BUILD file of the viewer. Its globs read the Maven layout of src/main and src/test.
 
@@ -429,6 +429,8 @@ TEST_RUNTIME_DEPS = [
     "@maven//:org_junit_platform_junit_platform_suite_engine",
 ]
 
+LINTED_TOGETHER = ":test-classes lints all test classes together."
+
 # The classes that the tests share. ProductionClasses keeps its jar out of the model of the modules.
 java_library(
     name = "test-support",
@@ -447,6 +449,7 @@ java_library(
         "//libs/formex-converter:expected",
         "//libs/formex-converter:fixtures",
     ],
+    no_lint = LINTED_TOGETHER,
     runtime_deps = TEST_RUNTIME_DEPS,
     deps = TEST_DEPS,
 )
@@ -501,7 +504,7 @@ java_test_suite(
     name = "unit",
     size = "small",
     srcs = glob(["src/test/java/**/*Test.java"]),
-    runner = "junit5",
+    no_lint = LINTED_TOGETHER,
     test_overrides = {
         TEST + "CodingRulesTest.java": {
             "data": [":test-classes"],
@@ -549,7 +552,7 @@ java_test_suite(
     name = "integration",
     size = "medium",
     srcs = glob(["src/test/java/**/*IT.java"]),
-    runner = "junit5",
+    no_lint = LINTED_TOGETHER,
     test_overrides = INTEGRATION_OVERRIDES | {
         f: {"tags": DOCKER}
         for f in glob(["src/test/java/**/*IT.java"])
@@ -560,12 +563,12 @@ java_test_suite(
     deps = TEST_DEPS + [":test-support"],
 )
 
-# Each test class compiles in its own target, so CodingRulesTest reads the names from this jar.
+# Each test class compiles in its own target too. This jar has all of them, for one lint and for
+# CodingRulesTest, which reads the names.
 java_library(
     name = "test-classes",
     testonly = True,
     srcs = glob(["src/test/java/**/*.java"]),
-    tags = ["no-lint"],  # The target of each test lints its source.
     deps = TEST_DEPS + [":test-support"],
 )
 
@@ -576,6 +579,7 @@ java_junit5_test(
     size = "enormous",
     srcs = [TEST + "content/model/VersionsRoundTrip.java"],
     jvm_flags = ["-Xmx8g"],
+    no_lint = LINTED_TOGETHER,
     tags = ["manual"],
     test_class = "dev.groknull.kludgeworks.eu.legislation.viewer.content.model.VersionsRoundTrip",
     runtime_deps = TEST_RUNTIME_DEPS,
@@ -626,6 +630,7 @@ java_junit5_test(
         size = size if run == "rules" else "small",
         srcs = [TEST + runner + suffix + ".java"],
         data = [":formex-extracts"] if module == "ingest" else [],
+        no_lint = LINTED_TOGETHER,
         test_class = "dev.groknull.kludgeworks.eu.legislation.viewer." + runner.replace("/", ".") + suffix,
         runtime_deps = TEST_RUNTIME_DEPS,
         deps = TEST_DEPS + [":test-support"],

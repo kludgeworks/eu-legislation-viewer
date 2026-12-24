@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_library", "java_test_suite")
+load("//tools/bzl/rules:java.bzl", "java_library", "java_test_suite")
 
 # The types and operators of Postgres full-text search and trigram similarity that jOOQ does not
 # have. The API uses jOOQ types, so the library exports jOOQ.
@@ -18,7 +18,6 @@ java_test_suite(
     name = "tests",
     size = "small",
     srcs = glob(["src/test/java/**/*Test.java"]),
-    runner = "junit5",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",

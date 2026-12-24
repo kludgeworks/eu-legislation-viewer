@@ -30,6 +30,7 @@ class ModularityTest {
    * The application's own code, imported by ArchUnit, for the rule of our own. An ArchUnit rule
    * checks a set of classes that ArchUnit imported, which {@code modules} does not give out.
    */
+  @SuppressWarnings("PMD.LooseCoupling") // ArchUnit has no interface for JavaClasses
   private static JavaClasses classes;
 
   @BeforeAll

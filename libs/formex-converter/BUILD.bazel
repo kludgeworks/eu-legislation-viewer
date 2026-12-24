@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
-load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
 load("//tools/build:defs.bzl", "xslt_quality_test", "xspec_test")
+load("//tools/bzl/rules:java.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite")
 
 # The only BUILD file of the converter. Its globs read the Maven layout of src/main and src/test.
 
@@ -136,8 +136,6 @@ java_test_suite(
     name = "unit",
     size = "medium",
     srcs = glob([TEST + "*Test.java"]),
-    runner = "junit5",
-    test_suffixes = ["Test.java"],
     runtime_deps = TEST_RUNTIME_DEPS,
     deps = TEST_DEPS + [":test-support"],
 )

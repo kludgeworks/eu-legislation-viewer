@@ -2,8 +2,8 @@
 """Build macros for the amendment viewer."""
 
 load("@contrib_rules_jvm//java:defs.bzl", "JUNIT5_DEPS", "java_junit5_test")
-load("@rules_java//java:java_library.bzl", "java_library")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
+load("//tools/bzl/rules:java.bzl", "java_library")
 load("//tools/bzl/rules:jooq_sources.bzl", "jooq_sources")
 
 def xspec_test(name, specs, data = [], **kwargs):
@@ -178,7 +178,8 @@ def _jooq_tables_impl(name, visibility, migrations, package, config, deps, **kwa
     java_library(
         name = name,
         srcs = [":" + sources],
-        # jOOQ's code, not ours: no Error Prone, doclint or lint warnings
+        no_lint = "jOOQ's code, not ours",
+        # for the same reason, no Error Prone, doclint or lint warnings
         javacopts = ["-XepDisableAllChecks", "-Xdoclint:none", "-Xlint:none"],
         # the onion ring that JooqCodegen puts each generated package in
         deps = (deps or []) + [

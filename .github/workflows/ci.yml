@@ -20,8 +20,8 @@ env:
   MISE_VERSION: 2026.11.6
 
 jobs:
-  # The checks, and every test that needs no Docker: the unit tests and the linters' tests
-  # (SpotBugs, PMD). It runs beside integration, from the start: no job waits for another.
+  # The checks, the build with the lint of the Java code (SpotBugs, PMD), and every test that needs
+  # no Docker. It runs beside integration, from the start: no job waits for another.
   fast-checks:
     runs-on: ubuntu-26.04
     timeout-minutes: 60
@@ -57,7 +57,7 @@ jobs:
       - name: Dependency vulnerability check
         if: github.event_name != 'pull_request'
         run: mise run lint:deps
-      # the compile's checks too: Error Prone, NullAway and doclint fail the build
+      # the checks of the build too: Error Prone, NullAway, doclint, PMD and SpotBugs fail it
       - name: Build and test, without Docker
         run: bazel test //... --test_tag_filters=-requires-docker
 
@@ -123,7 +123,7 @@ jobs:
           cache-save: false
 
       - name: Test, with Docker
-        run: bazel test //... --test_tag_filters=requires-docker
+        run: bazel test //... --test_tag_filters=requires-docker --build_tests_only
       - run: bazel build //viewer:jar
 
   # It compares the pull request with its base and fails only on an advisory that the pull request

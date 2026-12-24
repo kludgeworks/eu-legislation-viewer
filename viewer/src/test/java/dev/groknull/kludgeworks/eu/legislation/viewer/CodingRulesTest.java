@@ -53,6 +53,7 @@ import org.junit.jupiter.api.Test;
 class CodingRulesTest {
 
   /** The application's own code: its root package and its modules. */
+  @SuppressWarnings("PMD.LooseCoupling") // ArchUnit has no interface for JavaClasses
   private static JavaClasses classes;
 
   @BeforeAll
@@ -289,6 +290,7 @@ class CodingRulesTest {
   }
 
   /** The classes of the jar of the test classes, its runfiles path from the BUILD file. */
+  @SuppressWarnings("PMD.LooseCoupling") // ArchUnit has no interface for JavaClasses
   private static JavaClasses testClasses() throws IOException {
     var path = Objects.requireNonNull(System.getProperty("viewer.test-classes"));
     var runfiles =
