@@ -74,10 +74,18 @@ end
 -- commit that built its java_tools, and the MODULE.bazel of that commit pins error_prone_core.
 function M.bundled_error_prone(rules_java, fetch)
   local raw = "https://raw.githubusercontent.com/bazelbuild/"
-  local revision = first(fetch, raw .. "rules_java/" .. rules_java .. "/java/repositories.bzl",
-    '"source_revision":%s*"(' .. string.rep("[0-9a-f]", 40) .. ')"', "rules_java")
-  return first(fetch, raw .. "bazel/" .. revision .. "/MODULE.bazel",
-    '"com%.google%.errorprone:error_prone_core:([0-9.]+)"', "Bazel")
+  local revision = first(
+    fetch,
+    raw .. "rules_java/" .. rules_java .. "/java/repositories.bzl",
+    '"source_revision":%s*"(' .. string.rep("[0-9a-f]", 40) .. ')"',
+    "rules_java"
+  )
+  return first(
+    fetch,
+    raw .. "bazel/" .. revision .. "/MODULE.bazel",
+    '"com%.google%.errorprone:error_prone_core:([0-9.]+)"',
+    "Bazel"
+  )
 end
 
 -- The Error Prone version on which a release of error-prone-contrib is built.

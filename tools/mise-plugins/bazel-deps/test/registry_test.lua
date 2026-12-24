@@ -30,7 +30,11 @@ end
 -- The result of f and the text that f writes to stderr.
 local function stderr_of(f)
   local real, lines = io.stderr, {}
-  io.stderr = { write = function(_, text) lines[#lines + 1] = text end }
+  io.stderr = {
+    write = function(_, text)
+      lines[#lines + 1] = text
+    end,
+  }
   local result = f()
   io.stderr = real
   return result, table.concat(lines)
@@ -45,7 +49,9 @@ local fetch = registry.fetcher({
 })
 check("fetcher 200", fetch("https://x.example/200"), "body 200")
 check("fetcher 404", fetch("https://x.example/404"), nil)
-fails("fetcher 500", function() fetch("https://x.example/500") end, "GET https://x.example/500 returned 500")
+fails("fetcher 500", function()
+  fetch("https://x.example/500")
+end, "GET https://x.example/500 returned 500")
 
 -- repositories: the order of the file, not the number that the hash keeps under the same key.
 local repositories = registry.repositories(read("maven_install.json"))
@@ -64,17 +70,26 @@ local fetch_two, asked = fake_fetch({
   [expected[2] .. PATH] = read("maven-metadata.xml"),
   [expected[3] .. PATH] = "<versioning><versions><version>9.9.9</version></versions></versioning>",
 })
-local found, stderr = stderr_of(function() return registry.maven_versions(NAME, repositories, fetch_two) end)
+local found, stderr = stderr_of(function()
+  return registry.maven_versions(NAME, repositories, fetch_two)
+end)
 check("maven asked", table.concat(asked, " "), expected[1] .. PATH .. " " .. expected[2] .. PATH)
 check("maven count", #found, 90)
 check("maven ends", found[1] .. " " .. found[#found], "1.6.0-alpha07 1.14.0-alpha03")
 check("maven stderr", stderr, "")
-local none, line = stderr_of(function() return registry.maven_versions(NAME, repositories, fake_fetch({})) end)
+local none, line = stderr_of(function()
+  return registry.maven_versions(NAME, repositories, fake_fetch({}))
+end)
 check("maven none", #none, 0)
-check("maven none line", line, NAME .. ": no repository of tools/build/maven_install.json has it: no update is offered\n")
+check(
+  "maven none line",
+  line,
+  NAME .. ": no repository of tools/build/maven_install.json has it: no update is offered\n"
+)
 
 -- module_versions
-local modules = registry.module_versions({ versions = { "1.0.0", "1.1.0", "1.2.0" }, yanked_versions = { ["1.1.0"] = "broken" } })
+local modules =
+  registry.module_versions({ versions = { "1.0.0", "1.1.0", "1.2.0" }, yanked_versions = { ["1.1.0"] = "broken" } })
 check("modules", table.concat(modules, " "), "1.0.0 1.2.0")
 check("modules no yanked", table.concat(registry.module_versions({ versions = { "2.0" } }), " "), "2.0")
 
@@ -82,23 +97,40 @@ check("modules no yanked", table.concat(registry.module_versions({ versions = { 
 local REVISION = string.rep("ab", 20)
 local RULES = "https://raw.githubusercontent.com/bazelbuild/rules_java/8.9.0/java/repositories.bzl"
 local BAZEL = "https://raw.githubusercontent.com/bazelbuild/bazel/" .. REVISION .. "/MODULE.bazel"
-check("bundled", registry.bundled_error_prone("8.9.0", fake_fetch({
-  [RULES] = '    "java_tools": {\n        "source_revision": "' .. REVISION .. '",\n',
-  [BAZEL] = 'maven.install(artifacts = [\n    "com.google.errorprone:error_prone_core:2.41.0",\n',
-})), "2.41.0")
+check(
+  "bundled",
+  registry.bundled_error_prone(
+    "8.9.0",
+    fake_fetch({
+      [RULES] = '    "java_tools": {\n        "source_revision": "' .. REVISION .. '",\n',
+      [BAZEL] = 'maven.install(artifacts = [\n    "com.google.errorprone:error_prone_core:2.41.0",\n',
+    })
+  ),
+  "2.41.0"
+)
 fails("bundled no revision", function()
   registry.bundled_error_prone("8.9.0", fake_fetch({ [RULES] = '"source_revision": "abc"' }))
 end, "in rules_java")
 fails("bundled no pin", function()
-  registry.bundled_error_prone("8.9.0", fake_fetch({ [RULES] = '"source_revision": "' .. REVISION .. '"', [BAZEL] = "" }))
+  registry.bundled_error_prone(
+    "8.9.0",
+    fake_fetch({ [RULES] = '"source_revision": "' .. REVISION .. '"', [BAZEL] = "" })
+  )
 end, "in Bazel")
 
 -- contrib_error_prone
 local POM = "https://repo.maven.apache.org/maven2/tech/picnic/error-prone-support/"
   .. "error-prone-support/0.27.0/error-prone-support-0.27.0.pom"
-check("contrib", registry.contrib_error_prone("0.27.0", fake_fetch({
-  [POM] = "<properties>\n  <version.error-prone-orig>2.42.0</version.error-prone-orig>\n",
-})), "2.42.0")
+check(
+  "contrib",
+  registry.contrib_error_prone(
+    "0.27.0",
+    fake_fetch({
+      [POM] = "<properties>\n  <version.error-prone-orig>2.42.0</version.error-prone-orig>\n",
+    })
+  ),
+  "2.42.0"
+)
 fails("contrib no match", function()
   registry.contrib_error_prone("0.27.0", fake_fetch({ [POM] = "<project/>" }))
 end, "in the pom of 0.27.0")

@@ -81,7 +81,11 @@ check(
   }),
   expected
 )
-check("two pins of one name", pins.rewrite('"a:b:1"\n"a:b:1"', { { name = "a:b", from = "1", to = "2" } }), '"a:b:2"\n"a:b:2"')
+check(
+  "two pins of one name",
+  pins.rewrite('"a:b:1"\n"a:b:1"', { { name = "a:b", from = "1", to = "2" } }),
+  '"a:b:2"\n"a:b:2"'
+)
 
 local function stale(name, change)
   local ok, message = pcall(rewrite, { change })

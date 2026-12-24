@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: MIT
 -- Finds when a version was published, for the release age of mise.
 local M = {}
-local MONTHS = { Jan = 1, Feb = 2, Mar = 3, Apr = 4, May = 5, Jun = 6, Jul = 7, Aug = 8, Sep = 9, Oct = 10, Nov = 11, Dec = 12 }
+local MONTHS =
+  { Jan = 1, Feb = 2, Mar = 3, Apr = 4, May = 5, Jun = 6, Jul = 7, Aug = 8, Sep = 9, Oct = 10, Nov = 11, Dec = 12 }
 
 -- A function that gets the headers of a URL: nil for 404, an error for each other status but 200.
 function M.header_fetcher(http)

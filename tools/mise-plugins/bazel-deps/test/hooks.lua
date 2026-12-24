@@ -12,7 +12,9 @@ local function exec(command)
   local text = file:read("*a")
   file:close()
   os.remove(out)
-  if status ~= 0 and status ~= true then error("Command failed: " .. command, 0) end
+  if status ~= 0 and status ~= true then
+    error("Command failed: " .. command, 0)
+  end
   return text
 end
 
@@ -21,7 +23,8 @@ local function serve(request)
   return file and { status_code = 200, body = file:read("*a"), headers = {} } or { status_code = 404 }
 end
 
-local LUA = [[def lua: if type == "object" then "{" + (to_entries | map("[" + (.key | tojson) + "]=" + (.value | lua)) | join(",")) + "}"
+local LUA =
+  [[def lua: if type == "object" then "{" + (to_entries | map("[" + (.key | tojson) + "]=" + (.value | lua)) | join(",")) + "}"
   elif type == "array" then "{" + (map(lua) | join(",")) + "}" elif type == "null" then "nil" else tojson end; lua]]
 local function decode(text)
   local path = os.tmpname()
@@ -33,10 +36,22 @@ local function decode(text)
   return assert(loadstring("return " .. lua))()
 end
 
-package.preload.http = function() return { get = serve, head = serve } end
-package.preload.json = function() return { decode = decode } end
-package.preload.cmd = function() return { exec = exec } end
-package.preload.log = function() return { warn = function(line) io.stderr:write(line, "\n") end } end
+package.preload.http = function()
+  return { get = serve, head = serve }
+end
+package.preload.json = function()
+  return { decode = decode }
+end
+package.preload.cmd = function()
+  return { exec = exec }
+end
+package.preload.log = function()
+  return {
+    warn = function(line)
+      io.stderr:write(line, "\n")
+    end,
+  }
+end
 RUNTIME = { pluginDirPath = plugin }
 for _, file in ipairs({ "metadata", "hooks/deps_upgrade_plan", "hooks/deps_upgrade_apply" }) do
   dofile(plugin .. "/" .. file .. ".lua")
@@ -48,7 +63,7 @@ if hook == "plan" then
   end
 else
   local changes = {}
-  for line in io.lines() do
+  for line in io.stdin:lines() do
     local name, from, to = line:match("^(%S+) (%S+) (%S+)")
     changes[#changes + 1] = { path = "MODULE.bazel", name = name, from = from, to = to }
   end

@@ -88,6 +88,8 @@ local linters = new Mapping<String, Step> {
     exclude = verbatimCellarResponses + vendored + generated
   }
   ["shfmt"] = (Builtins.shfmt) { exclude = generated }
+  ["stylua"] = Builtins.stylua
+  ["selene"] = Builtins.selene
   // without --debug, nu-check prints false and exits 0 on a bad file
   ["nu_check"] = new Step {
     glob = List("**/*.nu")

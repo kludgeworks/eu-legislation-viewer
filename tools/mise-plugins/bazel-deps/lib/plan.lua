@@ -13,11 +13,21 @@ local SKIPS = ".config/dependency-skips.pkl"
 local BOOT = "org.springframework.boot:spring-boot-dependencies"
 
 local DEFAULTS = {
-  read = function(path) return assert(io.open(path, "rb")):read("*a") end,
-  fetch = function(url) return registry.fetcher(require("http"))(url) end,
-  head = function(url) return dates.header_fetcher(require("http"))(url) end,
-  decode = function(text) return require("json").decode(text) end,
-  warn = function(line) require("log").warn(line) end,
+  read = function(path)
+    return assert(io.open(path, "rb")):read("*a")
+  end,
+  fetch = function(url)
+    return registry.fetcher(require("http"))(url)
+  end,
+  head = function(url)
+    return dates.header_fetcher(require("http"))(url)
+  end,
+  decode = function(text)
+    return require("json").decode(text)
+  end,
+  warn = function(line)
+    require("log").warn(line)
+  end,
   skips = function()
     local root = "'" .. os.getenv("MISE_DEPS_ROOT"):gsub("'", "'\\''") .. "'"
     local out = require("cmd").exec(("mise -C %s x -- pkl eval -f json %s"):format(root, SKIPS))
@@ -26,9 +36,13 @@ local DEFAULTS = {
 }
 
 local function existing(pin, repositories, e)
-  if pin.kind == "maven" then return registry.maven_versions(pin.name, repositories, e.fetch) end
+  if pin.kind == "maven" then
+    return registry.maven_versions(pin.name, repositories, e.fetch)
+  end
   local body = e.fetch(("https://bcr.bazel.build/modules/%s/metadata.json"):format(pin.name))
-  if body == nil then e.warn(pin.name .. ": not in the Bazel Central Registry: no update is offered") end
+  if body == nil then
+    e.warn(pin.name .. ": not in the Bazel Central Registry: no update is offered")
+  end
   return body and registry.module_versions(e.decode(body)) or {}
 end
 
@@ -37,9 +51,15 @@ end
 local function old_enough(pin, list, cutoff, repositories, e)
   local kept, dated = {}, {}
   for _, v in ipairs(list) do
-    local ask = cutoff and versions.is_release(pin.version) and versions.is_release(v) and versions.newer(v, pin.version)
-    local date = ask and (pin.kind == "maven" and dates.maven(pin.name, v, repositories, e.head)
-      or pin.kind == "module" and dates.module(pin.name, v, e.head))
+    local ask = cutoff
+      and versions.is_release(pin.version)
+      and versions.is_release(v)
+      and versions.newer(v, pin.version)
+    local date = ask
+      and (
+        pin.kind == "maven" and dates.maven(pin.name, v, repositories, e.head)
+        or pin.kind == "module" and dates.module(pin.name, v, e.head)
+      )
     if not ask then
       kept[#kept + 1] = v
     elseif not date then
@@ -66,8 +86,12 @@ function M.plan(ctx, effects)
   for _, pin in ipairs(read) do
     context.rules_java = pin.name == "rules_java" and pin.version or context.rules_java
   end
-  function context.bundled_error_prone(v) return registry.bundled_error_prone(v, e.fetch) end
-  function context.contrib_error_prone(v) return registry.contrib_error_prone(v, e.fetch) end
+  function context.bundled_error_prone(v)
+    return registry.bundled_error_prone(v, e.fetch)
+  end
+  function context.contrib_error_prone(v)
+    return registry.contrib_error_prone(v, e.fetch)
+  end
   -- The Kotlin of the Spring Boot BOM that the plan selects, else of the lock (kotlin-stdlib).
   function context.boot_kotlin()
     local boot = context.chosen(BOOT)
@@ -86,7 +110,9 @@ function M.plan(ctx, effects)
   -- The candidates of the first pin with name, or nil when MODULE.bazel does not pin it.
   function context.offered(name)
     for i, pin in ipairs(read) do
-      if pin.name == name then return (candidates(i)) end
+      if pin.name == name then
+        return (candidates(i))
+      end
     end
   end
   -- The change of pin i (false for none), decided one time: another pin can ask for it first.
@@ -95,15 +121,27 @@ function M.plan(ctx, effects)
     if decided[i] == nil then
       local list, dated = candidates(i)
       local change, notes = rules.choose(pin, list, context)
-      for _, line in ipairs(notes) do e.warn(line) end
-      decided[i] = change and { path = "MODULE.bazel", name = names[i], from = pin.version, to = change.to,
-        breaking = change.breaking, published_at = cutoff and dated[change.to] or nil } or false
+      for _, line in ipairs(notes) do
+        e.warn(line)
+      end
+      decided[i] = change
+          and {
+            path = "MODULE.bazel",
+            name = names[i],
+            from = pin.version,
+            to = change.to,
+            breaking = change.breaking,
+            published_at = cutoff and dated[change.to] or nil,
+          }
+        or false
     end
     return decided[i] or nil
   end
   function context.chosen(name)
     for i, pin in ipairs(read) do
-      if pin.name == name then return decide(i) end
+      if pin.name == name then
+        return decide(i)
+      end
     end
   end
   -- A pin that MODULE.bazel names two times gives one row.
@@ -122,7 +160,9 @@ function M.plan(ctx, effects)
         stale = stale ~= false and rules.stale(entry, pin.version)
       end
     end
-    if stale then e.warn(entry.artifact .. ": entry can be removed from " .. SKIPS) end
+    if stale then
+      e.warn(entry.artifact .. ": entry can be removed from " .. SKIPS)
+    end
   end
   return changes
 end

@@ -12,13 +12,16 @@ local function fake_head(answers)
   return function(url)
     asked[#asked + 1] = url
     return answers[url] and { ["last-modified"] = answers[url] ~= "" and answers[url] or nil }
-  end, asked
+  end,
+    asked
 end
 
 -- header_fetcher: the fake http answers with the status at the end of the URL.
-local head = dates.header_fetcher({ head = function(request)
-  return { status_code = tonumber(request.url:match("(%d+)$")), headers = { ["last-modified"] = "x" } }
-end })
+local head = dates.header_fetcher({
+  head = function(request)
+    return { status_code = tonumber(request.url:match("(%d+)$")), headers = { ["last-modified"] = "x" } }
+  end,
+})
 check("header_fetcher 200", head("https://x.example/200")["last-modified"], "x")
 check("header_fetcher 404", head("https://x.example/404"), nil)
 local ok, message = pcall(head, "https://x.example/500")
@@ -32,11 +35,19 @@ local path = "/com/uber/nullaway/nullaway/0.14.4/nullaway-0.14.4.pom"
 local pom = "https://repo1.maven.org/maven2" .. path
 local maven_head, asked = fake_head({ [pom] = "Mon, 16 Nov 2026 23:15:08 GMT" })
 local repositories = { "https://b.example/", "https://repo1.maven.org/maven2/", "https://c.example" }
-check("maven date", dates.maven("com.uber.nullaway:nullaway", "0.14.4", repositories, maven_head), "2026-11-16T23:15:08Z")
+check(
+  "maven date",
+  dates.maven("com.uber.nullaway:nullaway", "0.14.4", repositories, maven_head),
+  "2026-11-16T23:15:08Z"
+)
 check("maven asked", table.concat(asked, " "), "https://b.example" .. path .. " " .. pom)
 check("maven none", dates.maven("com.uber.nullaway:nullaway", "0.14.4", { "https://b.example" }, maven_head), nil)
 local no_header = fake_head({ [pom] = "" })
-check("maven no header", dates.maven("com.uber.nullaway:nullaway", "0.14.4", { "https://repo1.maven.org/maven2/" }, no_header), nil)
+check(
+  "maven no header",
+  dates.maven("com.uber.nullaway:nullaway", "0.14.4", { "https://repo1.maven.org/maven2/" }, no_header),
+  nil
+)
 local source = "https://bcr.bazel.build/modules/rules_java/9.9.0/source.json"
 local module_head = fake_head({ [source] = "Tue, 25 Aug 2026 10:14:15 GMT" })
 check("module date", dates.module("rules_java", "9.9.0", module_head), "2026-08-25T10:14:15Z")

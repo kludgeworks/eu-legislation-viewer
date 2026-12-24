@@ -80,7 +80,9 @@ end
 local function hold(name, v, context)
   local bundled = name == CONTRIB and context.bundled_error_prone(context.rules_java)
   local built_on = bundled and context.contrib_error_prone(v)
-  return built_on and versions.newer(built_on, bundled) and ("built on Error Prone " .. built_on .. ", rules_java has " .. bundled)
+  return built_on
+    and versions.newer(built_on, bundled)
+    and ("built on Error Prone " .. built_on .. ", rules_java has " .. bundled)
 end
 
 -- The reason to hold a contrib version that refaster-runner may not take: the two move together.
@@ -112,14 +114,17 @@ function M.choose(pin, candidates, context)
   if name == RUNNER then
     -- refaster-runner and error-prone-contrib are one release: the runner gets the version of contrib.
     local follow = context.chosen(CONTRIB)
-    return follow and versions.newer(follow.to, current) and { to = follow.to, breaking = follow.breaking } or nil, notes
+    return follow and versions.newer(follow.to, current) and { to = follow.to, breaking = follow.breaking } or nil,
+      notes
   end
   local kotlin = KOTLIN[name] and (context.boot_kotlin() or "unknown")
   local same, higher, banned, held, apart = {}, {}, {}, {}, nil
   for _, v in ipairs(candidates) do
     if versions.is_release(v) and versions.newer(v, current) then
       local entry = M.skip_for(context.skips, name, v)
-      local reason = not entry and versions.scheme(v) == versions.scheme(current) and (hold(name, v, context) or runner_refuses(name, v, context))
+      local reason = not entry
+        and versions.scheme(v) == versions.scheme(current)
+        and (hold(name, v, context) or runner_refuses(name, v, context))
       if versions.scheme(v) ~= versions.scheme(current) then
         note(v, "different version scheme from " .. current)
       elseif entry then
@@ -141,8 +146,12 @@ function M.choose(pin, candidates, context)
       note(banned[entry], entry.reason)
     end
   end
-  if held.to then note(held.to, held.reason) end
-  if apart then note(apart, "Spring Boot manages Kotlin " .. kotlin) end
+  if held.to then
+    note(held.to, held.reason)
+  end
+  if apart then
+    note(apart, "Spring Boot manages Kotlin " .. kotlin)
+  end
   if #same > 0 then
     return { to = versions.max(same), breaking = false }, notes
   end

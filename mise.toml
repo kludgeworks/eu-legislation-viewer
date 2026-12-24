@@ -39,6 +39,9 @@ ktlint = "2.0.0"
 taplo = "0.10.0"
 typos = "1.53.0"
 shellcheck = "0.12.0"
+# the Lua of tools/mise-plugins: formatter and linter
+stylua = "2.7.0"
+"aqua:Kampfkarren/selene/light" = "0.33.0"
 # node: the major of MODULE.bazel's node.toolchain; mise.lock holds the exact version
 node = "24"
 prettier = "3.10.2"
