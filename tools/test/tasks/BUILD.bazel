@@ -111,20 +111,6 @@ bats_test(
 )
 
 bats_test(
-    name = "plan_and_apply_dependency_updates",
-    size = "small",
-    srcs = ["plan_and_apply_dependency_updates.bats"],
-    data = [
-        "test_helper.bash",
-        "//tools/build:dependency_advisories.py",
-        "//tools/build:plan-dependency-prs.bash",
-        "//tools/build:upgrade_dependencies.py",
-        "//tools/build:verify_dependency_patch.py",
-        "//tools/tasks:lint/maven-sbom.jq",
-    ],
-)
-
-bats_test(
     name = "github_apply_rulesets",
     size = "small",
     srcs = ["github_apply_rulesets.bats"],

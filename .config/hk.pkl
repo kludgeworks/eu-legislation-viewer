@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+amends "hk:/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
+import "hk:/Builtins.pkl"
 
 local verbatimCellarResponses =
   List(
@@ -142,6 +142,18 @@ local linters = new Mapping<String, Step> {
     glob = List("mise.toml", "tools/tasks.toml")
     check = "mise run lint:mise-tasks"
   }
+  ["mise_version"] = new Step {
+    glob = List("mise.toml", "bin/mise")
+    check =
+      #"""
+      want=$(taplo get -f mise.toml min_version) &&
+        ! grep -o 'current_version="v[^"]*"' bin/mise |
+          grep -vqx "current_version=\"v$want\"" || {
+            echo "bin/mise does not pin min_version $want of mise.toml: run mise generate install-script -w -V $want"
+            exit 1
+          }
+      """#
+  }
   // usage lint takes one file for each run
   ["usage"] = new Step {
     glob = List("**/*.usage.kdl")
@@ -154,9 +166,8 @@ local linters = new Mapping<String, Step> {
     check =
       "jsonschema validate --default-dialect https://json-schema.org/draft/2020-12/schema tools/build/github/ruleset.schema.json {{files}}"
   }
-  ["jactionlint"] = Builtins.jactionlint
+  ["arbitre"] = Builtins.arbitre
   ["pinact"] = Builtins.pinact
-  ["pinact_update"] = Builtins.pinact_update
   // Vale needs the grammars to check Kotlin prose in a new worktree.
   ["vale_grammars"] = new Step { check = "mise run deps:vale-grammars" }
   // vale alone does not fail on a warning: here each alert fails

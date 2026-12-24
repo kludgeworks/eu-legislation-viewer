@@ -4,7 +4,6 @@ load("@rules_java//java:defs.bzl", "java_import", "java_package_configuration", 
 load("@rules_java//toolchains:default_java_toolchain.bzl", "DEFAULT_TOOLCHAIN_CONFIGURATION", "default_java_toolchain")
 load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
-load("@rules_python//python:defs.bzl", "py_test")
 load("//tools/bzl/rules:cpd_test.bzl", "cpd_test")
 load("//tools/bzl/rules:errorprone_checks.bzl", "ERROR_PRONE_CHECKS", "REFASTER_NAME_PATTERN")
 
@@ -14,47 +13,12 @@ package(default_visibility = ["//visibility:public"])
 
 exports_files([
     "defs.bzl",
-    "dependency_advisories.py",
-    "dependency-skips.toml",
     "osv-scan.bash",
-    "plan-dependency-prs.bash",
     "pmd.xml",
     "spotbugs-exclude.xml",
     "spring-compose-html.BUILD",
-    "upgrade_dependencies.py",
-    "verify_dependency_patch.py",
     "xslt-quality.conf.xml",
 ])
-
-# The dependency updater: stdlib unittest, on the pinned Python of MODULE.bazel
-py_test(
-    name = "upgrade_dependencies_test",
-    size = "small",
-    srcs = [
-        "dependency_advisories.py",
-        "upgrade_dependencies.py",
-        "upgrade_dependencies_test.py",
-    ],
-    data = [
-        "dependency-skips.toml",
-        "testdata/advisory-scan.json",
-        "testdata/maven-metadata.xml",
-    ],
-    main = "upgrade_dependencies_test.py",
-)
-
-# The reader of an osv-scanner JSON scan, on a real scan of the Maven SBOM and two lock files
-py_test(
-    name = "dependency_advisories_test",
-    size = "small",
-    srcs = [
-        "dependency_advisories.py",
-        "dependency_advisories_test.py",
-        "upgrade_dependencies.py",
-    ],
-    data = ["testdata/advisory-scan.json"],
-    main = "dependency_advisories_test.py",
-)
 
 # PMD and CPD
 pmd_binary(

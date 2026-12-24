@@ -7,7 +7,6 @@ on:
       - main
     paths:
       - '.github/workflows/dependencies.yml'
-      - '.github/workflows/publish-dependency-update.yml'
       - '.mise/locks/**'
       - 'mise.lock'
       - 'mise.toml'
@@ -18,12 +17,7 @@ on:
       - 'viewer/package.json'
       - 'viewer/pnpm-lock.yaml'
       - 'viewer/pnpm-workspace.yaml'
-      - 'tools/build/plan-dependency-prs.bash'
-      - 'tools/build/dependency-skips.toml'
-      - 'tools/build/upgrade_dependencies.py'
-      - 'tools/build/verify_dependency_patch.py'
       - 'tools/tasks/lint/maven-sbom.jq'
-      - 'tools/build/dependency_advisories.py'
       - 'tools/build/osv-scanner.toml'
       - 'tools/build/osv-scan.bash'
   schedule:
@@ -33,7 +27,7 @@ on:
 permissions:
   contents: read
 
-# Serialize discovery and publication together so overlapping runs share the same PR cap.
+# One scan at a time.
 concurrency:
   group: dependency-upgrades
   cancel-in-progress: false
@@ -48,8 +42,6 @@ jobs:
       contents: read
       security-events: write
       actions: read # for the SARIF upload
-    outputs:
-      sha: ${{ steps.checkout.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: checkout
@@ -94,66 +86,3 @@ jobs:
         with:
           sarif_file: osv/results.sarif
           category: osv-scanner
-
-  plan:
-    needs: scan
-    # A red scan (an advisory on main) must not stop the updates.
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-      base: ${{ steps.checkout.outputs.commit }}
-      mise_version: ${{ steps.mise-version.outputs.version }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        id: checkout
-        with:
-          ref: ${{ needs.scan.outputs.sha || 'main' }}
-          persist-credentials: false
-
-      - name: Read the mise version from mise.toml
-        id: mise-version
-        run: |
-          version=$(yq -er '.min_version' mise.toml)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
-        with:
-          version: ${{ steps.mise-version.outputs.version }}
-          # The planner reads the workspace config of viewer/ with pnpm and scans this checkout with osv-scanner; mise-plan keeps its cache separate.
-          install_args: pnpm osv-scanner
-          cache_key_prefix: mise-plan
-
-      - name: Select one combined update and up to three individual majors
-        id: plan
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: bash tools/build/plan-dependency-prs.bash
-
-  update:
-    needs: plan
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    name: ${{ matrix.title }}
-    permissions:
-      contents: read
-    uses: ./.github/workflows/publish-dependency-update.yml
-    with:
-      base: ${{ needs.plan.outputs.base }}
-      mise_version: ${{ needs.plan.outputs.mise_version }}
-      changes: ${{ toJSON(matrix.changes) }}
-      branch: ${{ matrix.branch }}
-      title: ${{ matrix.title }}
-      body: ${{ matrix.body }}
-      artifact: ${{ format('dependency-update-{0}', strategy.job-index) }}
-    # The key is a secret of the kludgebot environment. The called workflow's jobs that are in that
-    # environment get it only if it is passed here, by its name
-    secrets:
-      KLUDGEBOT_PRIVATE_KEY: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}

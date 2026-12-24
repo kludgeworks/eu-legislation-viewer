@@ -21,11 +21,6 @@ concurrency:
   group: rulesets
   cancel-in-progress: false
 
-env:
-  # The mise every job runs, the one mise.toml's min_version asks of everyone: mise-action
-  # otherwise takes the newest, whose lockfile may differ from the one committed
-  MISE_VERSION: 2026.11.6
-
 jobs:
   apply:
     if: github.ref == 'refs/heads/main'
@@ -41,9 +36,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - id: mise-version
+        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
-          version: ${{ env.MISE_VERSION }}
+          version: ${{ steps.mise-version.outputs.version }}
           install: false
           cache: false
 
@@ -51,8 +48,8 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          # Public client ID from github.com/apps/kludgeodian.
-          client-id: Iv23liXAcFvxcyHUM6bR
+          # The client ID of github.com/apps/kludgeodian
+          client-id: ${{ vars.KLUDGEODIAN_CLIENT_ID }}
           private-key: ${{ secrets.KLUDGEODIAN_PRIVATE_KEY }}
           # Omit owner and repositories to scope the token to this repository.
           permission-administration: write

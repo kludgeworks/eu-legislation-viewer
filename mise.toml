@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 #:schema https://mise.jdx.dev/schema/mise.json
 
-# The mise the lockfile is written with; CI runs this one (MISE_VERSION in .github/workflows)
-min_version = "2026.11.6"
+# The mise version: CI reads it, and hk checks that bin/mise pins it
+min_version = "2026.12.16"
 
 
 [settings]
@@ -27,8 +27,8 @@ LICENSE_HOLDER = "The Project Contributors"
 "github:bazelbuild/bazelisk" = { version = "1.31.0", bin = "bazel" }
 buildifier = "10.2.0"
 "aqua:bazelbuild/buildtools/buildozer" = "10.2.0"
-java = "temurin-25.0.5+8.0.LTS"                                                     # for the IDE and jshell; Bazel uses its own remotejdk_25
-hk = "2.16.0"                                                                       # the version in the amends URL of .config/hk.pkl
+java = "temurin-25"                                                                 # for the IDE and jshell; Bazel uses its own remotejdk_25
+hk = "2.18.0"
 pkl = "0.33.1"                                                                      # pkl_format: hk evaluates .config/hk.pkl itself
 google-java-format = "2.0.0"
 ktlint = "2.0.0"
@@ -39,8 +39,8 @@ ktlint = "2.0.0"
 taplo = "0.10.0"
 typos = "1.53.0"
 shellcheck = "0.12.0"
-# node: matches MODULE.bazel's node.toolchain(node_version = "24.22.1")
-node = "24.22.1"
+# node: the major of MODULE.bazel's node.toolchain; mise.lock holds the exact version
+node = "24"
 prettier = "3.10.2"
 # the page scripts' linter (hk ox_lint): its JSDoc, unicorn, import and Vitest rules are built in
 oxlint = "1.92.0"
@@ -50,7 +50,7 @@ pnpm = "12.28.0"
 shfmt = "3.15.0"
 bats = "1.14.0"
 usage = "7.6.0"
-jactionlint = "2.7.1"
+arbitre = "3.1.0"
 jq = "1.8.2"
 "github:suzuki-shunsuke/pinact" = "5.0.2"
 ruff = "0.17.6"
@@ -73,7 +73,41 @@ nushell = "0.116.1"
 "forgejo:wvhulle/nu-lint" = "1.9.2"
 
 [hooks]
-postinstall = "hk install --mise"
+# A CI runner needs no git hooks: hk's pre-push check would refuse the unsigned commits of an upgrade job.
+postinstall = "[ -n \"${CI:-}\" ] || hk install --mise"
+
+# Upgrade pull requests: .github/workflows/mise-upgrade.yml runs these groups with jdx/mise-action/upgrade.
+# Every group waits 3 days after a release (minimum_release_age).
+[upgrade_prs]
+commit_message = "chore(deps): {{ summary }}"
+automerge = false
+
+# Every tool but node and java. The pins are exact: bump moves them, majors included.
+[upgrade_prs.groups.tools]
+tools = ["*"]
+exclude_tools = ["node", "java"]
+bump = true
+minimum_release_age = "3d"
+
+# node and java are written as a major. Without bump only mise.lock moves, inside that major.
+# A new major is a change by hand, with MODULE.bazel (node.toolchain) and .bazelrc (remotejdk).
+[upgrade_prs.groups.runtimes]
+tools = ["node", "java"]
+minimum_release_age = "3d"
+
+# the age of viewer/pnpm-workspace.yaml (minimumReleaseAge 4320 minutes); the two change together
+[upgrade_prs.groups.npm]
+dir = "viewer"
+npm = ["*"]
+bump = true
+breaking = "separate"
+minimum_release_age = "3d"
+
+# GitHub Actions pins, with arbitre
+[upgrade_prs.groups.actions]
+github-actions = ["*"]
+bump = true
+minimum_release_age = "3d"
 
 # viewer/node_modules for the linters, installed when a mise command finds it stale
 [deps.pnpm]

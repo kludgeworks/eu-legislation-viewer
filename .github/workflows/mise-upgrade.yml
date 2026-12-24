@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+# Opens and updates mise's upgrade pull requests as kludgebot, one per group of [upgrade_prs] in mise.toml.
+name: mise upgrade
+
+on:
+  schedule:
+    - cron: '47 4 * * *'
+  workflow_dispatch:
+    inputs:
+      groups:
+        description: The groups to run, comma-separated. Empty runs every group.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# One run at a time; a run that starts waits for the run before it.
+concurrency:
+  group: mise-upgrade
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    # The App's key is a secret of this environment, which only main may use. schedule runs on main.
+    environment: kludgebot
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # only mise.toml, for its min_version; the action checks out the repository itself
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: mise.toml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - id: mise-version
+        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
+      - uses: jdx/mise-action/upgrade@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          # The client ID of github.com/apps/kludgebot
+          app_client_id: ${{ vars.KLUDGEBOT_CLIENT_ID }}
+          app_private_key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
+          # The actions group rewrites .github/workflows; the token then gets workflows: write.
+          update_workflows: true
+          groups: ${{ inputs.groups }}
+          version: ${{ steps.mise-version.outputs.version }}
