@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonKept;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextRemoved;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextReplaced;
 import org.slf4j.Logger;
@@ -13,24 +11,18 @@ import org.springframework.stereotype.Component;
 /**
  * Deletes the comparisons of texts that the content module no longer has.
  *
- * <ul>
- *   <li>When a text is replaced, or removed because its version was withdrawn, the comparisons from
- *       it and to it are deleted. Its identity is never used again, so they would never be read.
- *   <li>A comparison can be kept after that, if it was worked out while the text was replaced. So
- *       when a comparison is kept, its texts are checked, and it is deleted if one is gone.
- *       Whichever comes last, the deletion or the check, deletes it.
- * </ul>
+ * <p>When a text is replaced, or removed because its version was withdrawn, the comparisons from it
+ * and to it are deleted. Its identity is never used again, so they would never be read. {@link
+ * KeptComparisonCheck} deletes a comparison that is kept after that.
  */
 @Component
 class ComparisonCleanup {
   private static final Logger LOG = LoggerFactory.getLogger(ComparisonCleanup.class);
 
   private final ComparisonStore comparisons;
-  private final Content content;
 
-  ComparisonCleanup(ComparisonStore comparisons, Content content) {
+  ComparisonCleanup(ComparisonStore comparisons) {
     this.comparisons = comparisons;
-    this.content = content;
   }
 
   @ApplicationModuleListener
@@ -51,18 +43,5 @@ class ComparisonCleanup {
         count,
         removed.text(),
         removed.celex());
-  }
-
-  @ApplicationModuleListener
-  void on(ComparisonKept kept) {
-    if (content.contains(kept.from()) && content.contains(kept.to())) {
-      return;
-    }
-    if (comparisons.remove(kept.from(), kept.to())) {
-      LOG.info(
-          "Removed the comparison of text {} with {}, kept after one of them was replaced",
-          kept.from(),
-          kept.to());
-    }
   }
 }
