@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+
+- name: a sentence of 26 words
+  rule: ../../styles/Kludgeworks/SentenceLength.yml
+  input: The act applies from 29 February 2016 to each provider that sells goods in the market of the Union and keeps all the records for five full years.
+  want: |
+    1:1:Kludgeworks.SentenceLength:Sentence has more than 25 words; split it (STE 6.3).
+
+- name: a sentence of 25 words with a date as one word
+  about: The date 29 February 2016 counts as one word, so the sentence has 25 words and not 27.
+  rule: ../../styles/Kludgeworks/SentenceLength.yml
+  input: The act applies from 29 February 2016 to each provider that sells goods in the market of the Union and keeps all the records for five years.
+  want: ''

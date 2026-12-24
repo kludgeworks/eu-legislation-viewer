@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+
+- name: a passive voice in a rule name
+  rule: ../../styles/Kludgeworks/RuleNamePassive.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Deletions
+
+      Rule: a-provision-is-deleted · A title
+  want: |
+    3:21:Kludgeworks.RuleNamePassive:'is-deleted' may be passive voice (STE 3.6). Use the active voice unless the actor is unknown.
+
+- name: the exception is-not-known in a rule name
+  rule: ../../styles/Kludgeworks/RuleNamePassive.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Dates
+
+      Rule: the-day-is-not-known · A title
+  want: ''

@@ -1,16 +1,9 @@
 # SPDX-License-Identifier: MIT
 load("//tools/bzl/rules:vale.bzl", "vale_rule_test")
 
-# Proves six rules of the style Kludgeworks with their cases
+# Proves each rule of the style Kludgeworks with its cases
 vale_rule_test(
     name = "kludgeworks_test",
     cases = glob(["*.test.yml"]),
-    rules = ["//tools/vale:styles/Kludgeworks/%s.yml" % rule for rule in [
-        "Contractions",
-        "Modals",
-        "NounCluster",
-        "ParagraphLength",
-        "Passive",
-        "PhrasalVerbParticle",
-    ]],
+    rules = ["//tools/vale:rules_Kludgeworks"],
 )
