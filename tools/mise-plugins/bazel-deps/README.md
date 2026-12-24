@@ -68,3 +68,17 @@ only if the real files still have their bytes. So apply never writes the real pr
 - When Bazel fails (case 2: a `.bazelversion` that does not exist), mise exits with 1 and the four
   files keep their bytes and their modes. No copy and no output base stay in the temporary
   directory.
+
+## Release dates
+
+With `--minimum-release-age`, mise gives a cutoff, and the plan offers only a version that was
+published before it. `lib/dates.lua` reads the date from a `Last-Modified` header, with no token:
+
+- **Maven:** of `GROUP/ARTIFACT/VERSION/ARTIFACT-VERSION.pom`, in the first repository of
+  `tools/build/maven_install.json` that has the file.
+- **Bazel Central Registry:** of `https://bcr.bazel.build/modules/NAME/VERSION/source.json`, 30 to
+  90 seconds after the commit that added the version. A later change of the file gives a later
+  date than the first publication, so the offer comes later.
+
+The plan does not offer a version without a date, and writes one line on stderr. When mise gives
+no cutoff, the plan asks for no date.
