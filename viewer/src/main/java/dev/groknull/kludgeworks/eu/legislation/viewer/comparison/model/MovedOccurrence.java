@@ -17,16 +17,16 @@ import org.springframework.core.annotation.Order;
 
 /**
  * An occurrence that moved pairs with the occurrence that it was. The facts are the occurrences
- * that can be one occurrence, moved, in one of three ways. The answer is the pairs that they make.
+ * that can be one occurrence, moved, in one of four ways. The answer is the pairs that they make.
  *
  * <p>Two occurrences are alike if half or more of all their words are in the two: a likeness of
  * {@link Likeness#MINIMUM} or more. For example, point 6.8.3.6 of 2015/1998, from 7 June 2017 to 15
  * March 2021, has a likeness of 0.55 and pairs. Point 6.8.3.7 has 0.40 and does not.
  *
- * <p>The three ways exclude each other, so the order of the classes changes no result. {@link
+ * <p>The four ways exclude each other, so the order of the classes changes no result. {@link
  * Pairing} decides which way it asks first.
  */
-@Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR, name = "moved-occurrence")
+@Kludgement(group = RuleGroup.HOW_TWO_TEXTS_PAIR)
 interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
 
   /**
@@ -65,6 +65,26 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
     @ValueObject
     record IntoOrOutOf(List<ReadOccurrence> earlier, List<ReadOccurrence> later) implements Moved {
       public IntoOrOutOf {
+        earlier = List.copyOf(earlier);
+        later = List.copyOf(later);
+      }
+    }
+
+    /**
+     * An earlier occurrence that pairs with none and stands right after an occurrence that pairs.
+     * None of the occurrences in the two lists pairs yet.
+     *
+     * @param kind the attribute {@code kind} of the earlier occurrence. Empty if it has none.
+     * @param num what its num says, as the comparison reads it. Empty if it has no num.
+     * @param earlier the occurrences directly in it, in order, as the comparison reads them
+     * @param later the occurrences directly in the later occurrence of the pair, in order, as the
+     *     comparison reads them
+     */
+    @ValueObject
+    record MergedIntoTheOneBefore(
+        String kind, String num, List<ReadOccurrence> earlier, List<ReadOccurrence> later)
+        implements Moved {
+      public MergedIntoTheOneBefore {
         earlier = List.copyOf(earlier);
         later = List.copyOf(later);
       }
@@ -147,6 +167,7 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
    * same num, or if neither has a num and they are alike in what they say. For example, 12.4.2.1
    * stood after 12.4.2 in 2015/1998 until 2021, and is in 12.4.2 since.
    */
+  @Kludgement(name = "moved-occurrence")
   @Order(10)
   final class MovedIntoOrOutOf implements MovedOccurrence {
     @Override
@@ -157,27 +178,30 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
     @Override
     public List<Pair> answer(Moved moved) {
       var into = (Moved.IntoOrOutOf) moved;
-      var earlier = into.earlier();
-      var later = into.later();
-      var found =
-          Likeness.best(
-              earlier.size(),
-              later.size(),
-              (i, j) -> {
-                var was = earlier.get(i);
-                var is = later.get(j);
-                if (was.num().isEmpty() && is.num().isEmpty()) {
-                  return Likeness.of(was.words(), is.words());
-                }
-                return was.num().equals(is.num()) ? 1.0 : 0.0;
-              });
-      var pairs = new ArrayList<Pair>();
-      for (var j = 0; j < found.length; j++) {
-        if (found[j] >= 0) {
-          pairs.add(new Pair(earlier.get(found[j]).occurrence(), later.get(j).occurrence()));
-        }
-      }
-      return pairs;
+      return inOrder(into.earlier(), into.later());
+    }
+  }
+
+  /**
+   * A level without a number can merge into the level before it. Then the occurrences in it pair
+   * with those in that level by number, or by alike words if they have no numbers. For example,
+   * Attachment 5-A of 2015/1998 of 16 February 2020 has a level without a number right after the
+   * level HOLD BAGGAGE, and the text of 15 March 2021 has its indents in that level.
+   */
+  @Kludgement(name = "level-merged-into-the-one-before")
+  @Order(20)
+  final class LevelMergedIntoTheOneBefore implements MovedOccurrence {
+    @Override
+    public boolean supports(Moved moved) {
+      return moved instanceof Moved.MergedIntoTheOneBefore;
+    }
+
+    @Override
+    public List<Pair> answer(Moved moved) {
+      var merged = (Moved.MergedIntoTheOneBefore) moved;
+      return "level".equals(merged.kind()) && merged.num().isEmpty()
+          ? inOrder(merged.earlier(), merged.later())
+          : List.of();
     }
   }
 
@@ -188,7 +212,8 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
    * directly in the annex, and the one of 16 May 2016 has it four occurrences down. An occurrence
    * without a num pairs this way only if each occurrence around it pairs.
    */
-  @Order(20)
+  @Kludgement(name = "moved-occurrence")
+  @Order(30)
   final class MovedByNumber implements MovedOccurrence {
     @Override
     public boolean supports(Moved moved) {
@@ -219,7 +244,8 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
    * the same position in them. For example, point 2.5.10 (e) of Annex II of 692/2008 of 31 July
    * 2008 is point (v) on 19 June 2011.
    */
-  @Order(30)
+  @Kludgement(name = "moved-occurrence")
+  @Order(40)
   final class MovedByWords implements MovedOccurrence {
     @Override
     public List<Pair> answer(Moved moved) {
@@ -247,6 +273,32 @@ interface MovedOccurrence extends Rule<MovedOccurrence.Moved, List<Pair>> {
           && same.wasAt().position() >= 0
           && same.wasAt().position() == same.isAt().position();
     }
+  }
+
+  /**
+   * Returns the pairs of {@code earlier} and {@code later}, in order: two occurrences pair if they
+   * have the same num, or if neither has a num and they are alike in what they say.
+   */
+  private static List<Pair> inOrder(List<ReadOccurrence> earlier, List<ReadOccurrence> later) {
+    var found =
+        Likeness.best(
+            earlier.size(),
+            later.size(),
+            (i, j) -> {
+              var was = earlier.get(i);
+              var is = later.get(j);
+              if (was.num().isEmpty() && is.num().isEmpty()) {
+                return Likeness.of(was.words(), is.words());
+              }
+              return was.num().equals(is.num()) ? 1.0 : 0.0;
+            });
+    var pairs = new ArrayList<Pair>();
+    for (var j = 0; j < found.length; j++) {
+      if (found[j] >= 0) {
+        pairs.add(new Pair(earlier.get(found[j]).occurrence(), later.get(j).occurrence()));
+      }
+    }
+    return pairs;
   }
 
   /**

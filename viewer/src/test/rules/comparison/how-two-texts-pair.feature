@@ -84,9 +84,9 @@ Feature: How the occurrences of two texts pair
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
       Then point 12.4.2.1 of the later text pairs with point 12.4.2.1 of the earlier text
 
-    Example: An occurrence without a number that moved out of the occurrence before it
-      Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
-      Then appendix 5-A indent 1 of the later text pairs with appendix 5-A indent 1 of the earlier text
+    Example: An article that moved out of the section that held it
+      Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
+      Then article 111 of the later text pairs with article 111 of the earlier text
 
     Example: A point that moved does not pair with a point of a different number
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -141,6 +141,22 @@ Feature: How the occurrences of two texts pair
     Example: A point that moved to a different place, with less than half of its words the same
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       Then point 6.8.3.7 of the later text has no pair in the earlier text
+
+  Rule: level-merged-into-the-one-before · A level merged into the level before it
+    A level without a number can merge into the level before it. Then the occurrences in it
+    pair with those in that level by number, or by alike words if they have no numbers.
+
+    Example: An occurrence without a number that moved out of the occurrence before it
+      Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
+      Then appendix 5-A indent 1 of the later text pairs with appendix 5-A indent 1 of the earlier text
+
+    Example: A point of a level that merged into the level before it pairs by its number
+      Given the texts of 2015/1998 as adopted and of 1 October 2026
+      Then the occurrence "anx/level_ATTACHMENT-11-A/pnt_e" pairs with "anx/level_ATTACHMENT-11-A/level_1/pnt_e"
+
+    Example: A point with a number does not merge into the point before it
+      Given the texts of 2015/1998 as adopted and of 1 October 2026
+      Then point 12.7.1.3 point (a) of the later text has no pair in the earlier text
 
   Rule: blocks-pair-with-what-they-were · Blocks pair with what they were
     In a changed occurrence, the blocks that say the same pair first. Then the blocks that are
