@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+load("@rules_python//python:defs.bzl", "py_test")
+
+# The readers of the semgrep output and the inventory of the cases. They start no process.
+py_test(
+    name = "functions_test",
+    size = "small",
+    srcs = [
+        "//tools/bzl/rules:semgrep_cases.py",
+        "//tools/bzl/rules:semgrep_cases_test.py",
+    ],
+    main = "//tools/bzl/rules:semgrep_cases_test.py",
+    tags = ["block-network"],
+)
