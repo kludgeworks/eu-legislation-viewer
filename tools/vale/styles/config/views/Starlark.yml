@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 # The comments of a BUILD file or of Starlark, for Vale. Each block of "#" lines is one comment, so
 # a metric counts the full block. A docstring and a doc = """…""" are docstrings; a string that is
-# not prose, as a script, starts with no capital letter, and Vale does not read it or the code.
+# not prose, as a script, starts with no capital letter, on one line or on more: Vale does not read
+# it or the code.
 engine: textfsm
 template: |
   Value List Comment (.*)
@@ -9,14 +10,23 @@ template: |
 
   Start
     ^\s*#${Comment}
-    ^\s*(doc\s*=\s*)?"""${Doc}""" -> Record
-    ^\s*(doc\s*=\s*)?"""$$ -> DocString
+    ^\s*(doc\s*=\s*)?"""\s*[^A-Z\s].*""" -> Record
+    ^\s*(doc\s*=\s*)?"""\s*${Doc}""" -> Record
+    ^\s*(doc\s*=\s*)?"""$$ -> DocStart
     ^\s*(doc\s*=\s*)?"""[^A-Z] -> Code
     ^\s*(doc\s*=\s*)?"""${Doc} -> DocString
     ^.*""".*""" -> Record
     ^.*""" -> Code
     ^(?:[^#"']|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*?\s#${Comment} -> Record
     ^.* -> Record
+
+  DocStart
+    ^\s*$$
+    ^\s*""" -> Record Start
+    ^\s*[^A-Z\s].*""" -> Record Start
+    ^\s*[^A-Z\s] -> Code
+    ^\s*${Doc}""" -> Record Start
+    ^\s*${Doc} -> DocString
 
   DocString
     ^\s*${Doc}""" -> Record Start
