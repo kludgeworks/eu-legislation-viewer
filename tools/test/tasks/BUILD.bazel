@@ -144,6 +144,18 @@ bats_test(
     ],
 )
 
+bats_test(
+    name = "bazel_deps",
+    size = "small",
+    srcs = ["bazel_deps.bats"],
+    data = [
+        "test_helper.bash",
+        "//tools/mise-plugins/bazel-deps:plugin",
+        "@luajit//:bin/luajit",
+    ],
+    env = {"LUAJIT": "$(rootpath @luajit//:bin/luajit)"},
+)
+
 # The nutest suite of the lint:idea functions, on copies of its declared files.
 sh_test(
     name = "lint_idea_nu",

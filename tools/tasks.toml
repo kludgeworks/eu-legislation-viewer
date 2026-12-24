@@ -40,6 +40,10 @@ run = "bazel run //viewer:db_diagram"
 description = "Pin the Maven dependencies after changing them in MODULE.bazel"
 run = "REPIN=1 bazel run @maven//:pin && REPIN=1 bazel run @pmd_maven//:pin"
 
+["deps:plugin"]
+description = "Link the mise plugin that upgrades the Bazel and Maven pins (tools/mise-plugins/bazel-deps)"
+run = "mise plugins link --force bazel-deps tools/mise-plugins/bazel-deps"
+
 ["deps:vale-grammars"]
 description = "Install the grammars with which Vale finds code comments and the prose of the API documentation in Kotlin"
 run = "vale sync"

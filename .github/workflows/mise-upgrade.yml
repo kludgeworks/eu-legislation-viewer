@@ -23,22 +23,29 @@ concurrency:
 jobs:
   upgrade:
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
-    # The App's key is a secret of this environment, which only main may use. schedule runs on main.
+    # The installation token of the App lasts one hour.
+    timeout-minutes: 60
+    # The App's key is also a secret of the organization.
     environment: kludgebot
     permissions:
       contents: read
       pull-requests: read
     steps:
-      # only mise.toml, for its min_version; the action checks out the repository itself
+      # The plugin link and the caches are outside the workspace, so the upgrade action's checkout keeps them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: mise.toml
-          sparse-checkout-cone-mode: false
           persist-credentials: false
-
       - id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: ${{ steps.mise-version.outputs.version }}
+          install: false
+      - name: Link the bazel-deps plugin
+        run: mise plugins link --force bazel-deps "$GITHUB_WORKSPACE/tools/mise-plugins/bazel-deps"
+      - uses: ./.github/actions/bazel
+        with:
+          cache-save: "false"
       - uses: jdx/mise-action/upgrade@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           # The client ID of github.com/apps/kludgebot

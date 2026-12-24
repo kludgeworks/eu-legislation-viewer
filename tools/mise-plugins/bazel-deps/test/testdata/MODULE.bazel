@@ -1,0 +1,38 @@
+bazel_dep(name = "rules_java", version = "9.9.0")
+bazel_dep(name = "rules_jvm_external", version = "7.2")
+
+# LuaJIT: only for the tests of the mise plugin
+bazel_dep(name = "luajit", version = "2.1.1794214635", dev_dependency = True)
+
+maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
+maven.install(
+    artifacts = [
+        # XSLT and its tests
+        "net.sf.saxon:Saxon-HE:13.1",
+        "io.xspec:xspec:4.1.2",
+        # "com.example:in-a-comment:1.0.0" is not a pin
+        "tech.picnic.error-prone-support:error-prone-contrib:0.30.0",
+        "tech.picnic.error-prone-support:refaster-runner:0.30.0",
+        "org.springframework:spring-core",
+        "org.springframework.boot:spring-boot-loader-tools:4.2.1",  # not in the BOM: keep it at Boot's version
+        "com.github.luben:zstd-jni:1.5.7-4",
+        "io.soabase.record-builder:record-builder-core:53",
+    ],
+    lock_file = "//tools/build:maven_install.json",
+)
+
+maven.artifact(
+    artifact = "jakarta.servlet-api",
+    group = "jakarta.servlet",
+    neverlink = True,
+)
+
+# PMD tooling isolated to its required Saxon 12 engine
+maven.install(
+    name = "pmd_maven",
+    artifacts = [
+        "net.sourceforge.pmd:pmd-dist:7.30.0",
+        "net.sf.saxon:Saxon-HE:12.10",
+    ],
+    lock_file = "//tools/build:pmd_maven_install.json",
+)

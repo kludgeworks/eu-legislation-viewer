@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+[sh_test(
+    name = f[5:-4],
+    size = "small",
+    srcs = ["test/run.sh"],
+    args = [
+        "$(rootpath @luajit//:bin/luajit)",
+        "$(rootpath " + f + ")",
+    ],
+    data = [
+        f,
+        "@luajit//:bin/luajit",
+    ] + glob(
+        [
+            "lib/**",
+            "bin/**",
+            "test/testdata/**",
+        ],
+        allow_empty = True,
+    ),
+) for f in glob(["test/*_test.lua"])]
+
+filegroup(
+    name = "plugin",
+    srcs = glob([
+        "hooks/**",
+        "lib/**",
+        "bin/**",
+    ]) + [
+        "metadata.lua",
+        "test/hooks.lua",
+    ],
+    visibility = ["//tools/test/tasks:__pkg__"],
+)

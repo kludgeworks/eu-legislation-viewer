@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# The lua51 base of selene does not know the methods of io.stderr and io.stdin.
+---
+base: lua51
+globals:
+  PLUGIN:
+    property: full-write
+  RUNTIME:
+    property: full-write
+  io.stderr:
+    any: true
+  io.stdin:
+    any: true
