@@ -11,23 +11,33 @@ load("@contrib_rules_jvm//java:defs.bzl", _java_junit5_test = "java_junit5_test"
 load("@rules_java//java:defs.bzl", _java_binary = "java_binary", _java_library = "java_library")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 
-# SpotBugs exits with 0 also when it finds something, so a report that is not empty fails. Its
-# standard error lists the classes that it does not know, so that shows only when it stops.
+# SpotBugs exits with 0 also when it finds something, or when a part of its analysis fails. Its
+# standard error lists its errors, which fail the lint, and then the classes that it does not know.
 _RUN = """
 report=$1
 shift
-status=0
-"$@" >"$report" 2>"$report.err" || status=$?
-if [ "$status" -ne 0 ] || [ -s "$report" ]; then
-  cat "$report" >&2
-  [ "$status" -eq 0 ] || cat "$report.err" >&2
+"$@" >"$report" 2>"$report.err" || {
+  cat "$report" "$report.err" >&2
   exit 1
+}
+status=0
+if [ -s "$report" ]; then
+  cat "$report" >&2
+  status=1
 fi
+if grep -q '^The following errors occurred during analysis' "$report.err"; then
+  sed '/^The following classes needed for analysis were missing/,$d' "$report.err" >&2
+  status=1
+fi
+exit $status
 """
 
-# Measured on the viewer's test classes: PMD takes 2.6 GB, SpotBugs 1.2 GB.
-def _resources(_os, _inputs):
-    return {"cpu": 2, "memory": 2000}
+# The memory is the peak that each took on the viewer's test classes, in MB.
+def _pmd_resources(_os, _inputs):
+    return {"cpu": 2, "memory": 2600}
+
+def _spotbugs_resources(_os, _inputs):
+    return {"cpu": 2, "memory": 1200}
 
 def _java_lint_impl(ctx):
     infos = [target[JavaInfo] for target in ctx.attr.targets]
@@ -37,7 +47,7 @@ def _java_lint_impl(ctx):
         for info in infos + [dep[JavaInfo] for dep in ctx.attr.deps]
     ])
 
-    def run(linter, executable, args, inputs):
+    def run(linter, executable, args, inputs, resources):
         report = ctx.actions.declare_file("%s.%s.txt" % (ctx.label.name, linter.lower()))
         ctx.actions.run_shell(
             command = _RUN,
@@ -47,7 +57,7 @@ def _java_lint_impl(ctx):
             outputs = [report],
             mnemonic = linter,
             progress_message = linter + " on %{label}",
-            resource_set = _resources,
+            resource_set = resources,
         )
         return report
 
@@ -68,8 +78,8 @@ def _java_lint_impl(ctx):
     spotbugs.add_all(jars)
 
     return [DefaultInfo(files = depset([
-        run("PMD", ctx.attr._pmd[DefaultInfo].files_to_run, [pmd, sources], depset(ctx.files.srcs + [ctx.file._pmd_rules], transitive = [classpath])),
-        run("SpotBugs", ctx.attr._spotbugs[DefaultInfo].files_to_run, [spotbugs], jars + [ctx.file._spotbugs_exclude] + ctx.files._spotbugs_plugins),
+        run("PMD", ctx.attr._pmd[DefaultInfo].files_to_run, [pmd, sources], depset(ctx.files.srcs + [ctx.file._pmd_rules], transitive = [classpath]), _pmd_resources),
+        run("SpotBugs", ctx.attr._spotbugs[DefaultInfo].files_to_run, [spotbugs], jars + [ctx.file._spotbugs_exclude] + ctx.files._spotbugs_plugins, _spotbugs_resources),
     ]))]
 
 java_lint = rule(

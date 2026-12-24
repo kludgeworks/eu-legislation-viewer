@@ -86,7 +86,7 @@ fi
 ["gen:api-snippets"]
 description = "Rewrite the API documentation's examples (api/snippets) from the modules' documenting tests, after a deliberate change"
 run = '''
-bazel test --test_tag_filters=api-snippets --nocache_test_results //viewer/... || true
+bazel test --test_tag_filters=api-snippets --build_tests_only --nocache_test_results //viewer/... || true
 set -e
 golden=viewer/src/main/resources/api/snippets
 for outputs in $(find -L bazel-testlogs/viewer -path '*/test.outputs/api/snippets' -type d); do

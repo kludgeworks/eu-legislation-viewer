@@ -16,8 +16,11 @@ test --default_test_resources=memory=20,100,300,2500
 # No runfiles trees from a build: hundreds of trees of links that only `bazel run` needs, and it
 # makes the tree of its own target. A sandboxed test gets its links in the sandbox
 build --nobuild_runfile_links
-# CI (the workflows' Bazel action turns it on): stop at the first test that fails, not after
-# every other test has run
+# A finding of PMD or SpotBugs fails a build action: the tests run all the same, and report beside it
+test --keep_going
+# CI (the workflows' Bazel action turns it on): stop at the first action or test that fails, not
+# after every other test has run
+test:ci --nokeep_going
 test:ci --notest_keep_going
 
 # NullAway on every Java target: the @NullMarked packages are checked against their JSpecify
