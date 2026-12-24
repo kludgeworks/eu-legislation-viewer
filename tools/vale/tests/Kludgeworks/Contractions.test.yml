@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+
+- name: the form ll
+  rule: ../../styles/Kludgeworks/Contractions.yml
+  input: We’ll read the act.
+  want: |
+    1:1:Kludgeworks.Contractions:'We’ll' is a contraction (STE 4.2). Write the full words.
+
+- name: the form re
+  rule: ../../styles/Kludgeworks/Contractions.yml
+  input: They''re in the act.
+  want: |
+    1:1:Kludgeworks.Contractions:'They''re' is a contraction (STE 4.2). Write the full words.
+
+- name: the form ve
+  rule: ../../styles/Kludgeworks/Contractions.yml
+  input: We’ve read the act.
+  want: |
+    1:1:Kludgeworks.Contractions:'We’ve' is a contraction (STE 4.2). Write the full words.
+
+- name: the form nt
+  rule: ../../styles/Kludgeworks/Contractions.yml
+  input: It doesn’t apply.
+  want: |
+    1:4:Kludgeworks.Contractions:'doesn’t' is a contraction (STE 4.2). Write the full words.
+
+- name: the form s after a pronoun
+  rule: ../../styles/Kludgeworks/Contractions.yml
+  input: It''s in force.
+  want: |
+    1:1:Kludgeworks.Contractions:'It''s' is a contraction (STE 4.2). Write the full words.
+
+- name: the form d after a pronoun
+  rule: ../../styles/Kludgeworks/Contractions.yml
+  input: They’d read it.
+  want: |
+    1:1:Kludgeworks.Contractions:'They’d' is a contraction (STE 4.2). Write the full words.
+
+- name: a possessive is not a contraction
+  rule: ../../styles/Kludgeworks/Contractions.yml
+  input: The act’s text applies. Write ''It is'' in full.
+  want: ''

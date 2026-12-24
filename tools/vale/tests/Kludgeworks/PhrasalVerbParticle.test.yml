@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+
+- name: a particle after a verb
+  rule: ../../styles/Kludgeworks/PhrasalVerbParticle.yml
+  input: Find out the date.
+  want: |
+    1:1:Kludgeworks.PhrasalVerbParticle:'Find out' can be a phrasal verb (STE 9.3). Write one verb.
+
+- name: out of and up to are not particles
+  rule: ../../styles/Kludgeworks/PhrasalVerbParticle.yml
+  input: Two out of three texts apply up to 2024.
+  want: ''

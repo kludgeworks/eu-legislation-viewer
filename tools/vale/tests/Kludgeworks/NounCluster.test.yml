@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+
+- name: four nouns in a line
+  rule: ../../styles/Kludgeworks/NounCluster.yml
+  input: Read the provision text change list.
+  want: |
+    1:10:Kludgeworks.NounCluster:'provision' is a cluster of more than three nouns (STE 2.1). Divide it with a preposition or a hyphen.
+
+- name: three nouns in a line
+  rule: ../../styles/Kludgeworks/NounCluster.yml
+  input: Read the provision text change.
+  want: ''
