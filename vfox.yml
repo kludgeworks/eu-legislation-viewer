@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Lua 5.1 and the globals that mise gives a vfox plugin. The lua51 base of selene lacks the methods of
-# io.stderr and io.stdin.
+# The lua51 base of selene does not know the methods of io.stderr and io.stdin.
 ---
 base: lua51
 globals:

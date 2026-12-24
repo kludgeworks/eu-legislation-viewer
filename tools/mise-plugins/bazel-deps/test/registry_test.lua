@@ -12,13 +12,11 @@ local function read(file)
   return assert(io.open("tools/mise-plugins/bazel-deps/test/testdata/" .. file, "rb")):read("*a")
 end
 
--- Checks that f fails with a message that holds text.
 local function fails(name, f, text)
   local ok, message = pcall(f)
   check(name, not ok and tostring(message):find(text, 1, true) ~= nil, true)
 end
 
--- A fetch that answers each URL from a map (nil = 404) and records the URLs in order.
 local function fake_fetch(answers)
   local asked = {}
   return function(url)
@@ -27,7 +25,6 @@ local function fake_fetch(answers)
   end, asked
 end
 
--- The result of f and the text that f writes to stderr.
 local function stderr_of(f)
   local real, lines = io.stderr, {}
   io.stderr = {
@@ -40,7 +37,6 @@ local function stderr_of(f)
   return result, table.concat(lines)
 end
 
--- fetcher: the fake http answers with the status at the end of the URL.
 local fetch = registry.fetcher({
   get = function(request)
     local status = tonumber(request.url:match("(%d+)$"))
@@ -53,7 +49,6 @@ fails("fetcher 500", function()
   fetch("https://x.example/500")
 end, "GET https://x.example/500 returned 500")
 
--- repositories: the order of the file, not the number that the hash keeps under the same key.
 local repositories = registry.repositories(read("maven_install.json"))
 local expected = {
   "https://repo1.maven.org/maven2/",
@@ -63,7 +58,6 @@ local expected = {
 check("repositories", table.concat(repositories, " "), table.concat(expected, " "))
 check("repositories none", #registry.repositories("{}"), 0)
 
--- maven_versions: a 404 goes to the next repository, and the first that answers wins.
 local PATH = "androidx/compose/runtime/runtime-desktop/maven-metadata.xml"
 local NAME = "androidx.compose.runtime:runtime-desktop"
 local fetch_two, asked = fake_fetch({
@@ -87,13 +81,11 @@ check(
   NAME .. ": no repository of tools/build/maven_install.json has it: no update is offered\n"
 )
 
--- module_versions
 local modules =
   registry.module_versions({ versions = { "1.0.0", "1.1.0", "1.2.0" }, yanked_versions = { ["1.1.0"] = "broken" } })
 check("modules", table.concat(modules, " "), "1.0.0 1.2.0")
 check("modules no yanked", table.concat(registry.module_versions({ versions = { "2.0" } }), " "), "2.0")
 
--- bundled_error_prone
 local REVISION = string.rep("ab", 20)
 local RULES = "https://raw.githubusercontent.com/bazelbuild/rules_java/8.9.0/java/repositories.bzl"
 local BAZEL = "https://raw.githubusercontent.com/bazelbuild/bazel/" .. REVISION .. "/MODULE.bazel"
@@ -118,7 +110,6 @@ fails("bundled no pin", function()
   )
 end, "in Bazel")
 
--- contrib_error_prone
 local POM = "https://repo.maven.apache.org/maven2/tech/picnic/error-prone-support/"
   .. "error-prone-support/0.27.0/error-prone-support-0.27.0.pom"
 check(

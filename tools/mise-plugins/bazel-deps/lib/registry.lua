@@ -1,10 +1,8 @@
 -- SPDX-License-Identifier: MIT
--- Finds the versions that exist.
 local M = {}
 
 local LOCK = "tools/build/maven_install.json"
 
--- A function that gets the body of a URL: nil for 404, an error for each other status but 200.
 function M.fetcher(http)
   return function(url)
     local response = http.get({ url = url })
@@ -16,8 +14,7 @@ function M.fetcher(http)
   end
 end
 
--- The repository URLs of the Maven lock, in the order of the file (the order of maven.install).
--- A Lua table has no key order, so the keys are read from the text.
+-- A Lua table has no key order, so the repositories are read from the text.
 function M.repositories(lock_text)
   local body = lock_text:match('"repositories"%s*:%s*(%b{})') or ""
   local found = {}
@@ -27,7 +24,6 @@ function M.repositories(lock_text)
   return found
 end
 
--- The versions of GROUP:ARTIFACT from the first repository that has its maven-metadata.xml.
 function M.maven_versions(name, repositories, fetch)
   local group, artifact = name:match("^([^:]+):([^:]+)$")
   local path = group:gsub("%.", "/") .. "/" .. artifact .. "/maven-metadata.xml"
@@ -46,7 +42,6 @@ function M.maven_versions(name, repositories, fetch)
   return {}
 end
 
--- The versions of a module of the Bazel Central Registry, less the yanked versions.
 function M.module_versions(metadata)
   local yanked = metadata.yanked_versions or {}
   local found = {}
@@ -70,8 +65,7 @@ local function first(fetch, url, pattern, source)
   return match
 end
 
--- The Error Prone version in the java_tools of a rules_java release. rules_java names the Bazel
--- commit that built its java_tools, and the MODULE.bazel of that commit pins error_prone_core.
+-- rules_java names the Bazel commit of its java_tools, and that commit's MODULE.bazel pins Error Prone.
 function M.bundled_error_prone(rules_java, fetch)
   local raw = "https://raw.githubusercontent.com/bazelbuild/"
   local revision = first(
@@ -88,14 +82,12 @@ function M.bundled_error_prone(rules_java, fetch)
   )
 end
 
--- The Error Prone version on which a release of error-prone-contrib is built.
 function M.contrib_error_prone(version, fetch)
   local url = "https://repo.maven.apache.org/maven2/tech/picnic/error-prone-support/"
     .. ("error-prone-support/%s/error-prone-support-%s.pom"):format(version, version)
   return first(fetch, url, "<version%.error%-prone%-orig>([0-9.]+)</", "the pom of " .. version)
 end
 
--- The Kotlin version that a release of the Spring Boot BOM manages.
 function M.boot_kotlin(version, fetch)
   local url = "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-dependencies/"
     .. ("%s/spring-boot-dependencies-%s.pom"):format(version, version)

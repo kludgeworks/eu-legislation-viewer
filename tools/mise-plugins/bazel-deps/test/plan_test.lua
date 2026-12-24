@@ -39,7 +39,6 @@ local DATES = {
   [MAVEN .. "net/sf/saxon/Saxon-HE/14.0/Saxon-HE-14.0.pom"] = YOUNG,
 }
 
--- The rows as "NAME FROM>TO BREAKING PUBLISHED" lines, the URLs asked for a date and the notes.
 local function run(cutoff, module)
   local asked, notes = {}, {}
   local rows = plan.plan({ cutoff = cutoff }, {
@@ -75,7 +74,7 @@ local function count(text, line)
   return select(2, text:gsub("\n" .. line:gsub("%p", "%%%0") .. "\n", ""))
 end
 
--- Boot 4.2.1 manages Kotlin 2.4.21 (the fixture POM); the lock has the Kotlin of Boot 4.2.0.
+-- The fixture POM of Boot 4.2.1 manages Kotlin 2.4.21.
 local NO_CUTOFF = [[rules_java 9.9.0>9.11.0 false nil
 rules_kotlin 2.4.10>2.4.21 false nil
 org.springframework.boot:spring-boot-dependencies 4.2.0>4.2.1 false nil
@@ -122,7 +121,6 @@ check(
 )
 check("rules_shell not asked", asked:find("rules_shell", 1, true), nil)
 
--- nullaway two times at one version: one row, as for one pin.
 check("one row for a pin named two times", run(nil, MODULE .. '\n  "com.uber.nullaway:nullaway:0.14.4",'), NO_CUTOFF)
 
 print("plan_test: ok")

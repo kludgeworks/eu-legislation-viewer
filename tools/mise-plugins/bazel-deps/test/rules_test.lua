@@ -8,7 +8,6 @@ local function check(name, actual, expected)
   end
 end
 
--- One entry for "lib"; a key of extra replaces a key of the entry, and false removes it.
 local function load(list, extra)
   local e = { artifact = "lib", versions = list, reason = "why" }
   for k, v in pairs(extra or {}) do
@@ -46,8 +45,7 @@ for _, c in ipairs({
   check("stale " .. c[1] .. " at " .. c[2], rules.stale(load({ c[1] })[1], c[2]), c[3])
 end
 
--- The change as "to breaking" (nil for none), and the notes joined by new lines.
--- contrib (the pin that refaster-runner follows) is at 0.25.0 and can go to 0.26.0, 0.28.0 or 0.32.0.
+-- contrib is at 0.25.0 and can go to 0.26.0, 0.28.0 or 0.32.0.
 local function choose(name, current, candidates, skips, kotlin, offered)
   local context = {
     offered = function()
@@ -72,7 +70,6 @@ local function choose(name, current, candidates, skips, kotlin, offered)
   return change and (change.to .. " " .. tostring(change.breaking)), table.concat(notes, "\n")
 end
 
--- 6.1.1 is banned also: the note names the newest banned release.
 local skips = load({ "6.1.0", "6.1.1" }, { artifact = "io.x:lib", reason = "broken" })
 local to, notes = choose("io.x:lib", "6.0.1", { "6.1.1", "6.0.3", "6.1.0" }, skips)
 check("skip offers 6.0.3", to .. " | " .. notes, "6.0.3 false | io.x:lib@6.1.1: broken")
@@ -102,7 +99,6 @@ check(
   choose("tech.picnic.error-prone-support:refaster-runner", "0.26.0", { "0.32.0" }),
   nil
 )
--- contrib moves only to a version that refaster-runner may take also; else both stay.
 local runner = "tech.picnic.error-prone-support:refaster-runner"
 local cases = {
   ["runner too new"] = { {}, { "0.32.0" } },

@@ -1,13 +1,10 @@
 -- SPDX-License-Identifier: MIT
--- Reads version strings. Versions stay strings: only the comparison uses numbers.
 local M = {}
 
--- A release has one to three numeric parts and nothing more.
 function M.is_release(v)
   return v:match("^%d+$") ~= nil or v:match("^%d+%.%d+$") ~= nil or v:match("^%d+%.%d+%.%d+$") ~= nil
 end
 
--- The three numeric parts of a release, with 0 for each part that is not there.
 function M.numbers(v)
   local parts = {}
   for part in v:gmatch("[^.]+") do
@@ -19,7 +16,6 @@ function M.numbers(v)
   return parts
 end
 
--- "date" for 20240101.1, "year" for 2024.1, else "release".
 function M.scheme(v)
   local first = v:match("^[^.]*")
   local century = first:sub(1, 2)

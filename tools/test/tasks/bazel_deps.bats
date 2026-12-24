@@ -1,6 +1,5 @@
 #!/usr/bin/env bats
 # SPDX-License-Identifier: MIT
-# The hooks of tools/mise-plugins/bazel-deps, run by LuaJIT as mise runs them, on fixtures: no network.
 
 load test_helper
 bats_require_minimum_version 1.5.0
@@ -29,7 +28,6 @@ maven.install(artifacts = [
 	echo '<versioning><versions><version>13.1</version><version>13.2</version></versions>' \
 		>"$http/repo1.maven.org/maven2/net/sf/saxon/Saxon-HE/maven-metadata.xml"
 	stub mise 'echo "{\"skips\": [{\"artifact\": \"rules_java\", \"versions\": [\"9.8.0\"], \"reason\": \"x\"}]}"'
-	# Each pin writes the name of its target into its lock file.
 	stub bazel 'case "$*" in
 	*@maven//:pin*) echo maven >tools/build/maven_install.json ;;
 	*@pmd_maven//:pin*) echo pmd >tools/build/pmd_maven_install.json ;;

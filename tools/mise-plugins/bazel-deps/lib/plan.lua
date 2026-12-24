@@ -1,6 +1,5 @@
 -- SPDX-License-Identifier: MIT
--- For each pin of MODULE.bazel, the version that the rules offer from the versions that are old
--- enough. mise discards stdout, so the notes go to effects.warn.
+-- mise discards stdout, so the notes go to warn.
 local dates = require("dates")
 local pins = require("pins")
 local registry = require("registry")
@@ -46,8 +45,6 @@ local function existing(pin, repositories, e)
   return body and registry.module_versions(e.decode(body)) or {}
 end
 
--- The versions without the plain releases above the pin that are younger than the cutoff or have
--- no date, and the date of each release that stays.
 local function old_enough(pin, list, cutoff, repositories, e)
   local kept, dated = {}, {}
   for _, v in ipairs(list) do
@@ -73,7 +70,6 @@ local function old_enough(pin, list, cutoff, repositories, e)
   return kept, dated
 end
 
--- Tests give fakes of the effects.
 function M.plan(ctx, effects)
   local e = setmetatable(effects or {}, { __index = DEFAULTS })
   local cutoff = dates.cutoff(ctx)
@@ -92,7 +88,6 @@ function M.plan(ctx, effects)
   function context.contrib_error_prone(v)
     return registry.contrib_error_prone(v, e.fetch)
   end
-  -- The Kotlin of the Spring Boot BOM that the plan selects, else of the lock (kotlin-stdlib).
   function context.boot_kotlin()
     local boot = context.chosen(BOOT)
     return boot and registry.boot_kotlin(boot.to, e.fetch)
@@ -107,7 +102,6 @@ function M.plan(ctx, effects)
     end
     return lists[i][1], lists[i][2]
   end
-  -- The candidates of the first pin with name, or nil when MODULE.bazel does not pin it.
   function context.offered(name)
     for i, pin in ipairs(read) do
       if pin.name == name then
@@ -115,7 +109,7 @@ function M.plan(ctx, effects)
       end
     end
   end
-  -- The change of pin i (false for none), decided one time: another pin can ask for it first.
+  -- Decided one time, because another pin can ask for it first.
   local function decide(i)
     local pin = read[i]
     if decided[i] == nil then
@@ -144,7 +138,6 @@ function M.plan(ctx, effects)
       end
     end
   end
-  -- A pin that MODULE.bazel names two times gives one row.
   local changes, seen = {}, {}
   for i in ipairs(read) do
     local row = decide(i)

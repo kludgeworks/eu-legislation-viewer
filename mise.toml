@@ -39,7 +39,6 @@ ktlint = "2.0.0"
 taplo = "0.10.0"
 typos = "1.53.0"
 shellcheck = "0.12.0"
-# the Lua of tools/mise-plugins: formatter and linter
 stylua = "2.7.0"
 "aqua:Kampfkarren/selene/light" = "0.33.0"
 # node: the major of MODULE.bazel's node.toolchain; mise.lock holds the exact version
@@ -112,7 +111,7 @@ github-actions = ["*"]
 bump = true
 minimum_release_age = "3d"
 
-# Maven pins and Bazel modules: tools/mise-plugins/bazel-deps (link it first: mise run deps:plugin)
+# Link the plugin first: mise run deps:plugin
 [deps.bazel.upgrade]
 files = [
   "MODULE.bazel",
@@ -122,7 +121,7 @@ files = [
 ]
 plugin = "bazel-deps"
 
-# The plugin reads the release dates (lib/dates.lua). Keep maven above bazel: the first matching group wins
+# Keep maven above bazel: the first group that matches wins.
 [upgrade_prs.groups.maven]
 bazel = ["*:*"]
 minimum_release_age = "3d"

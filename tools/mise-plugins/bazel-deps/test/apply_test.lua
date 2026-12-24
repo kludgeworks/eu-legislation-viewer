@@ -10,7 +10,6 @@ end
 
 local module = 'bazel_dep(name = "rules_java", version = "9.9.0")\n"com.uber.nullaway:nullaway:0.14.4",\n'
 
--- Fakes of the effects. files is the fake working directory.
 local function fakes(fail)
   local f = { files = { ["MODULE.bazel"] = module }, runs = {} }
   f.effects = {
@@ -68,7 +67,6 @@ end
 check("no root fails", apply.apply({ changes = { change } }, f.effects), false)
 check("no root runs nothing", #f.runs, 0)
 
--- The default run starts repin.bash.
 local commands = {}
 package.loaded.cmd = {
   exec = function(command)

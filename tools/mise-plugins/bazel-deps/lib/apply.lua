@@ -1,6 +1,5 @@
 -- SPDX-License-Identifier: MIT
--- Writes the selected pins into mise's copy of MODULE.bazel, then bin/repin.bash pins the locks
--- again from a disposable copy of the project. The hook never writes the real project.
+-- The hook writes only mise's copy of MODULE.bazel, never the real project.
 local pins = require("pins")
 
 local M = {}
@@ -27,13 +26,12 @@ local DEFAULTS = {
   root = function()
     return os.getenv("MISE_DEPS_ROOT")
   end,
-  -- The shell finds the working directory again when the inherited PWD is not true.
+  -- pwd -P, because the inherited PWD can be wrong.
   cwd = function()
     return (require("cmd").exec("pwd -P"):gsub("%s+$", ""))
   end,
 }
 
--- Tests give fakes of the effects.
 function M.apply(ctx, effects)
   local e = setmetatable(effects or {}, { __index = DEFAULTS })
   local ok, message = pcall(function()

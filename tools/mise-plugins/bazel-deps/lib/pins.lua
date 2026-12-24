@@ -1,15 +1,11 @@
 -- SPDX-License-Identifier: MIT
--- Reads and rewrites the version pins of MODULE.bazel. A pin is a bazel_dep line or a full Maven
--- coordinate at the start of a line.
 local M = {}
 
--- Each pattern captures the name, the start of the version, the version and the position after it.
 local PATTERNS = {
   { kind = "module", pattern = '^bazel_dep%(name = "([%w_.%-]+)", version = "()([^"%s:]+)()"' },
   { kind = "maven", pattern = '^[ \t]*"([%w_.%-]+:[%w_.%-]+):()([^"%s:]+)()"' },
 }
 
--- The pins in file order. first and after are the byte positions of the version.
 local function scan(text)
   local found = {}
   local line = 1
@@ -35,8 +31,7 @@ function M.read(text)
   return pins
 end
 
--- The plan name of each pin, in the order of the pins. A name that is pinned at more than one version
--- gets @VERSION, because mise allows one change for each file and name.
+-- mise allows one change for each file and name, so a name pinned at two versions gets @VERSION.
 function M.names(pins)
   local first, several = {}, {}
   for _, pin in ipairs(pins) do
@@ -50,7 +45,6 @@ function M.names(pins)
   return names
 end
 
--- The text with each change made: { name (plan name), from, to }. Only the version strings change.
 function M.rewrite(text, changes)
   local pins = scan(text)
   local names = M.names(pins)

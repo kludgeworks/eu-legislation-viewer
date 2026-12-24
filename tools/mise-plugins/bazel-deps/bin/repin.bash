@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Pins Maven and updates MODULE.bazel.lock for the files in WORK, in a disposable copy of ROOT.
-# Usage: repin.bash ROOT WORK. It reads ROOT and never writes below it. It writes only the three
-# pinned files of WORK. The trap removes the copy and the output base, on success and on failure.
+# repin.bash ROOT WORK: pins the lock files of WORK in a disposable copy of ROOT, and never writes ROOT.
 set -euo pipefail
 root=$1 work=$2
 pinned=(MODULE.bazel.lock tools/build/maven_install.json tools/build/pmd_maven_install.json)
@@ -22,7 +20,7 @@ trap cleanup EXIT
 copy=$(mktemp -d "${TMPDIR:-/tmp}/repin-tree.XXXXXX")
 base=$(mktemp -d "${TMPDIR:-/tmp}/repin-base.XXXXXX")
 
-# The tracked files and the untracked files that git does not ignore, which exist.
+# ls-files also lists deleted tracked files: copy only the files that exist.
 git -C "$root" ls-files -c -o --exclude-standard -z |
 	(cd "$root" && while IFS= read -r -d '' f; do if [[ -e $f || -L $f ]]; then printf '%s\0' "$f"; fi; done) |
 	(cd "$root" && tar -c --null -T - -f -) | tar -x -f - -C "$copy"

@@ -1,7 +1,5 @@
 -- SPDX-License-Identifier: MIT
--- Runs a hook as mise does, with stubs of the vfox modules: http serves the files below HTTP_DIR
--- (no file is a 404), and json decodes through jq. Usage: luajit hooks.lua PLUGIN plan|apply.
--- plan writes one change a line ("NAME FROM TO BREAKING"); apply reads those lines.
+-- Runs a hook as mise does, with stubs of the vfox modules: luajit hooks.lua PLUGIN plan|apply.
 local plugin, hook = arg[1], arg[2]
 package.path = plugin .. "/lib/?.lua;" .. package.path
 

@@ -12,7 +12,6 @@ local file = assert(io.open("tools/mise-plugins/bazel-deps/test/testdata/MODULE.
 local text = file:read("*a")
 file:close()
 
--- One line for each pin: kind, plan name and version.
 local function listed(source)
   local read = pins.read(source)
   local names = pins.names(read)
@@ -47,7 +46,6 @@ check(
 check("read name without the version", pins.read(text)[4].name, "net.sf.saxon:Saxon-HE")
 check("one version pinned two times", listed('"a:b:1"\n  "a:b:1"\n'), "maven a:b 1\nmaven a:b 1")
 
--- The text with one literal string replaced, which must be there one time.
 local function replaced(source, old, new)
   local first, last = source:find(old, 1, true)
   assert(first and not source:find(old, last + 1, true), old)

@@ -25,15 +25,13 @@ jobs:
     runs-on: ubuntu-26.04
     # The installation token of the App lasts one hour.
     timeout-minutes: 60
-    # The App's key is a secret of this environment. It is also a secret of the organization.
+    # The App's key is also a secret of the organization.
     environment: kludgebot
     permissions:
       contents: read
       pull-requests: read
     steps:
-      # The maven and bazel groups run the plugin tools/mise-plugins/bazel-deps: mise needs it linked before
-      # it plans, and the plugin's apply hook runs Bazel. The upgrade action makes its own checkout after
-      # these steps; the link (an absolute path) and the caches are outside the workspace and stay.
+      # The plugin link and the caches are outside the workspace, so the upgrade action's checkout keeps them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

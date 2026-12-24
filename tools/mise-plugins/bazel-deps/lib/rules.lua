@@ -1,5 +1,4 @@
 -- SPDX-License-Identifier: MIT
--- Decides which version the plan may offer for a pin. The plan removes young versions first.
 local versions = require("versions")
 
 local M = {}
@@ -7,10 +6,9 @@ local M = {}
 local CONTRIB = "tech.picnic.error-prone-support:error-prone-contrib"
 local RUNNER = "tech.picnic.error-prone-support:refaster-runner"
 local SAXON = "net.sf.saxon:Saxon-HE"
--- The Kotlin compiler of rules_kotlin and the Compose compiler plugin must be the Kotlin of Spring Boot.
+-- These must use the Kotlin of Spring Boot.
 local KOTLIN = { rules_kotlin = true, ["org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable"] = true }
 
--- ">", "=" or "<" when release a is above, equal to or below release b.
 local function compare(a, b)
   return versions.newer(a, b) and ">" or (versions.newer(b, a) and "<" or "=")
 end
@@ -21,7 +19,6 @@ local function need(ok, label, message)
   return ok or error(label .. ": " .. message, 0)
 end
 
--- The comparators of one item of versions. In a range, each comparator has an operator.
 local function parse(label, text)
   local terms, plain = {}, false
   for part in (text .. ","):gmatch("([^,]*),") do
@@ -34,7 +31,6 @@ local function parse(label, text)
   return terms
 end
 
--- The entries of .config/dependency-skips.pkl, each with terms: a list of comparator lists.
 function M.load_skips(entries)
   for _, entry in ipairs(entries) do
     entry.terms = {}
@@ -45,7 +41,6 @@ function M.load_skips(entries)
   return entries
 end
 
--- The entry that bans name at version, or nil. All the comparators of an item must match.
 function M.skip_for(skips, name, version)
   for _, entry in ipairs(skips) do
     for _, terms in ipairs(entry.artifact == name and entry.terms or {}) do
@@ -75,8 +70,7 @@ function M.stale(entry, current)
   return true
 end
 
--- The reason to hold a contrib version: Error Prone in rules_java's JavaBuilder is older than the
--- one that contrib is built on, and it fails to load.
+-- An older Error Prone in rules_java's JavaBuilder cannot load a contrib built on a newer one.
 local function hold(name, v, context)
   local bundled = name == CONTRIB and context.bundled_error_prone(context.rules_java)
   local built_on = bundled and context.contrib_error_prone(v)
@@ -85,7 +79,6 @@ local function hold(name, v, context)
     and ("built on Error Prone " .. built_on .. ", rules_java has " .. bundled)
 end
 
--- The reason to hold a contrib version that refaster-runner may not take: the two move together.
 local function runner_refuses(name, v, context)
   local entry = name == CONTRIB and M.skip_for(context.skips, RUNNER, v)
   local offered = name == CONTRIB and context.offered(RUNNER)
@@ -100,7 +93,6 @@ local function runner_refuses(name, v, context)
   return offered and ("refaster-runner " .. v .. " is not offered") or nil
 end
 
--- The one change to offer for a pin ({ to, breaking }, or nil), and the notes for stderr.
 function M.choose(pin, candidates, context)
   local name, current, notes = pin.name, pin.version, {}
   local function note(version, reason)
@@ -112,7 +104,7 @@ function M.choose(pin, candidates, context)
   end
   local major = versions.numbers(current)[1]
   if name == RUNNER then
-    -- refaster-runner and error-prone-contrib are one release: the runner gets the version of contrib.
+    -- The runner and contrib have one version.
     local follow = context.chosen(CONTRIB)
     return follow and versions.newer(follow.to, current) and { to = follow.to, breaking = follow.breaking } or nil,
       notes
@@ -136,7 +128,7 @@ function M.choose(pin, candidates, context)
       elseif versions.numbers(v)[1] == major then
         same[#same + 1] = v
       elseif not (name == SAXON and major == 12) then
-        -- PMD uses its own Saxon 12 engine (MODULE.bazel).
+        -- The Saxon 12 pin is the engine of PMD and stays on major 12.
         higher[#higher + 1] = v
       end
     end
