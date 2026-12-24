@@ -109,6 +109,16 @@ github-actions = ["*"]
 bump = true
 minimum_release_age = "3d"
 
+# Maven pins and Bazel modules: tools/mise-plugins/bazel-deps (link it first: mise run deps:plugin)
+[deps.bazel.upgrade]
+files = [
+  "MODULE.bazel",
+  "MODULE.bazel.lock",
+  "tools/build/maven_install.json",
+  "tools/build/pmd_maven_install.json",
+]
+plugin = "bazel-deps"
+
 # viewer/node_modules for the linters, installed when a mise command finds it stale
 [deps.pnpm]
 auto = true
