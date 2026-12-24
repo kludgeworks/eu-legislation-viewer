@@ -2,14 +2,14 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.TheTagsOfAText;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -19,6 +19,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SampleTexts {
   private static final TheTagsOfAText TAGGING = RuleBooks.content(TheTagsOfAText.class);
+
+  /**
+   * The tags that {@link #of} has read, by the CELEX number of the version. Empty if the converter
+   * has no sample. {@link TextTags} do not change.
+   */
+  private static final Map<String, Optional<TextTags>> TAGS = new ConcurrentHashMap<>();
 
   private SampleTexts() {}
 
@@ -32,15 +38,18 @@ public final class SampleTexts {
       if (version.date().equals(except)) {
         continue;
       }
-      var file = "/" + version.celex() + ".xml";
-      LegalTexts.samples()
-          .filter(sample -> sample.endsWith(file))
-          .findFirst()
-          .ifPresent(sample -> {
-            var text = Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
-            texts.put(version, TextTags.of(Outlines.of(text), TAGGING.of(text)));
-          });
+      TAGS.computeIfAbsent(version.celex(), SampleTexts::tags)
+          .ifPresent(tags -> texts.put(version, tags));
     }
     return texts;
+  }
+
+  private static Optional<TextTags> tags(String celex) {
+    var file = "/" + celex + ".xml";
+    if (LegalTexts.samples().noneMatch(sample -> sample.endsWith(file))) {
+      return Optional.empty();
+    }
+    var text = LegalTexts.stored(celex);
+    return Optional.of(TextTags.of(Outlines.of(text), TAGGING.of(text)));
   }
 }
