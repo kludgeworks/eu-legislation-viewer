@@ -82,3 +82,28 @@ published before it. `lib/dates.lua` reads the date from a `Last-Modified` heade
 
 The plan does not offer a version without a date, and writes one line on stderr. When mise gives
 no cutoff, the plan asks for no date.
+
+## In CI
+
+The workflow `.github/workflows/mise-upgrade.yml` runs the plugin for two groups of
+`[upgrade_prs]` in `mise.toml`:
+
+1. `maven` takes the Maven pins (`bazel = ["*:*"]`).
+2. `bazel` takes the Bazel modules (`bazel = ["*"]`).
+
+A package goes to the first group whose glob matches it. `*` also matches a Maven coordinate, so
+`maven` must stand above `bazel`.
+
+The job has four steps before the step of `jdx/mise-action/upgrade`:
+
+1. `actions/checkout` gets the plugin.
+2. `jdx/mise-action` installs mise, with the same version as the upgrade action.
+3. `mise plugins link --force bazel-deps` links the plugin with an absolute path. mise must know
+   the plugin before it plans.
+4. `./.github/actions/bazel` installs Bazel and restores its caches, because the apply hook runs
+   Bazel.
+
+The upgrade action makes its own checkout after these steps. The link and the caches are outside
+the workspace, so they stay. The apply hook runs Bazel in the job that holds the token of the App.
+
+After a change of the workflow, start the first run by hand, with `groups` set to `maven,bazel`.

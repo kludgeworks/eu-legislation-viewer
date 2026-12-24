@@ -119,6 +119,17 @@ files = [
 ]
 plugin = "bazel-deps"
 
+# The plugin reads the release dates (lib/dates.lua). Keep maven above bazel: the first matching group wins
+[upgrade_prs.groups.maven]
+bazel = ["*:*"]
+minimum_release_age = "3d"
+breaking = "separate"
+
+[upgrade_prs.groups.bazel]
+bazel = ["*"]
+minimum_release_age = "3d"
+breaking = "separate"
+
 # viewer/node_modules for the linters, installed when a mise command finds it stale
 [deps.pnpm]
 auto = true
