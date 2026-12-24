@@ -21,9 +21,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
@@ -104,7 +104,7 @@ public class MadeBySteps {
   public void differenceAtOccurrence(String kind, String eId) {
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var found =
-        differ.differences(comparing.earlier(), comparing.later()).differences().stream()
+        Comparing.differences(differ, comparing.earlier(), comparing.later()).differences().stream()
             .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
             .orElseThrow(() -> new AssertionError("No " + kind + " difference at " + eId));
@@ -316,8 +316,7 @@ public class MadeBySteps {
         .filter(this::isBuilt)
         .filter(before -> isBuilt(version))
         .map(before ->
-            differ
-                .differences(Comparing.text(before), Comparing.text(version))
+            Comparing.differences(differ, Comparing.text(before), Comparing.text(version))
                 .differences()
                 .stream()
                 .map(DifferenceId::of)
@@ -340,7 +339,8 @@ public class MadeBySteps {
    */
   @Then("{act} deleted each of these levels, by its tag on the level around it")
   public void deletedByTheLevelAround(ActIdentifier act, List<String> levels) {
-    var differences = differ.differences(comparing.earlier(), comparing.later()).differences();
+    var differences =
+        Comparing.differences(differ, comparing.earlier(), comparing.later()).differences();
     var amended =
         history.amended(
             comparing.act(),
@@ -612,12 +612,12 @@ public class MadeBySteps {
    * The tables of each step between the two texts: one step for each pair of consecutive texts that
    * the converter has, as the viewer compares them. Two consecutive versions have no steps.
    */
-  private List<WhoMadeAChange.StepTables> tableSteps() {
+  private List<StepTables> tableSteps() {
     var timeline = versions.in(comparing.act(), Language.ENG).orElseThrow();
     if (timeline.predecessor(comparing.to()).equals(Optional.of(comparing.from()))) {
       return List.of();
     }
-    var steps = new ArrayList<WhoMadeAChange.StepTables>();
+    var steps = new ArrayList<StepTables>();
     var previous = comparing.from();
     for (var version : timeline.versions()) {
       if (!version.date().isAfter(comparing.from().date())
@@ -626,8 +626,7 @@ public class MadeBySteps {
         continue;
       }
       var byEId =
-          differ
-              .differences(Comparing.text(previous), Comparing.text(version))
+          Comparing.differences(differ, Comparing.text(previous), Comparing.text(version))
               .differences()
               .stream()
               .filter(each -> !each.tables().isEmpty())
@@ -637,7 +636,7 @@ public class MadeBySteps {
                       each ->
                           new OccurrenceTables(
                               each.eId(), each.kind(), each.tags().later(), each.tables())));
-      steps.add(new WhoMadeAChange.StepTables(previous, version, byEId));
+      steps.add(new StepTables(previous, version, byEId));
       previous = version;
     }
     return List.copyOf(steps);

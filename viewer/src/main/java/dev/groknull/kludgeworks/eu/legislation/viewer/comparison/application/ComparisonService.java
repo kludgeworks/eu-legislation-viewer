@@ -10,8 +10,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeAChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.DifferVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
@@ -125,12 +125,12 @@ class ComparisonService implements Comparisons {
   }
 
   @Override
-  public List<WhoMadeAChange.StepTables> tableSteps(
+  public List<StepTables> tableSteps(
       Timeline timeline, Map<Version, Text> texts, Version from, Version to) {
     if (timeline.predecessor(to).equals(Optional.of(from))) {
       return List.of();
     }
-    var steps = new ArrayList<WhoMadeAChange.StepTables>();
+    var steps = new ArrayList<StepTables>();
     var previous = from;
     for (var version : timeline.versions()) {
       if (!version.date().isAfter(from.date()) || version.date().isAfter(to.date())) {
@@ -148,7 +148,7 @@ class ComparisonService implements Comparisons {
       tables.ifPresent(list -> {
         var byEId =
             list.stream().collect(Collectors.toMap(Difference.OccurrenceTables::eId, each -> each));
-        steps.add(new WhoMadeAChange.StepTables(stepFrom, version, byEId));
+        steps.add(new StepTables(stepFrom, version, byEId));
       });
       previous = version;
     }
@@ -209,7 +209,9 @@ class ComparisonService implements Comparisons {
     var start = System.nanoTime();
     var earlier = content.read(from);
     var later = content.read(to);
-    if (earlier.isEmpty() || later.isEmpty()) {
+    var earlierTags = content.tags(from);
+    var laterTags = content.tags(to);
+    if (earlier.isEmpty() || later.isEmpty() || earlierTags.isEmpty() || laterTags.isEmpty()) {
       LOG.info("Can't compare {} with {}: not stored", from, to);
       return Optional.empty();
     }
@@ -217,7 +219,12 @@ class ComparisonService implements Comparisons {
     var comparison =
         Observation.createNotStarted("comparison.diff", observations)
             .observe(() -> {
-              var compared = differ.differences(earlier.orElseThrow(), later.orElseThrow());
+              var compared =
+                  differ.differences(
+                      earlier.orElseThrow(),
+                      earlierTags.orElseThrow(),
+                      later.orElseThrow(),
+                      laterTags.orElseThrow());
               return new Comparison(
                   from, to, compared.differences(), compared.closing(), compared.withoutPreamble());
             });

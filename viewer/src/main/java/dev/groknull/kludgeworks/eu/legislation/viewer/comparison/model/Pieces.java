@@ -11,7 +11,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.jmolecules.ddd.annotation.Service;
+import org.springframework.stereotype.Service;
 
 /**
  * The pieces of one element against the pieces of the same element in the other text. The pieces

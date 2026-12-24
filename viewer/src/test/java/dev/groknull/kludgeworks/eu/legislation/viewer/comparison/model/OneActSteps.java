@@ -23,8 +23,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -182,7 +182,8 @@ public class OneActSteps {
 
   @When("the reader asks for the differences at {place}")
   public void differencesAt(Place place) {
-    var differences = differ.differences(comparing.earlier(), comparing.later()).differences();
+    var differences =
+        Comparing.differences(differ, comparing.earlier(), comparing.later()).differences();
     changes =
         theChanges
             .at(differences, List.of(eId(place)), null, Optional::empty)
@@ -271,7 +272,7 @@ public class OneActSteps {
     var amended =
         HISTORY.amended(
             act, from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
-    return differ.differences(earlier, later).differences().stream()
+    return Comparing.differences(differ, earlier, later).differences().stream()
         .map(difference ->
             new Attributed(
                 difference,

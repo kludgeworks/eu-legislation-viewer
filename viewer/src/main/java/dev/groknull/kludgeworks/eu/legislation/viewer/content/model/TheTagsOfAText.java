@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.content;
+package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
 
-import org.jmolecules.ddd.annotation.Service;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
+import org.springframework.stereotype.Service;
 
 /** Reads the tags of a text ({@link TagsOfAnOccurrenceRule}). */
 @Service

@@ -7,7 +7,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The versions before and after the changes of an amending act ({@link TheChangesOfAnAct#texts}).
+ * The versions before and after the changes of an amending act ({@code TheChangesOfAnAct.texts}).
  */
 public record AmendmentTexts(@Nullable Version earlier, Version later) {
 

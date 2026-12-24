@@ -21,9 +21,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatTheEd
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
 import java.util.Optional;
-import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
+import org.springframework.stereotype.Service;
 
 /**
  * Asks the rules about what kind of difference an occurrence is, and how its edits show. It gives

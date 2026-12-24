@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  * <p>It is the act that the texts include last, up to the later text, among the acts that the tags
  * of the provision name. The tags are those of the provision, or those of the occurrence that an
  * act put in its form as a whole ({@link Difference.Tag}). A corrigendum is left out. If no such
- * act is included, the provision is as in the original act. {@link WhenItApplies#lastChange} finds
+ * act is included, the provision is as in the original act. {@code WhenItApplies.lastChange} finds
  * it.
  */
 @ValueObject

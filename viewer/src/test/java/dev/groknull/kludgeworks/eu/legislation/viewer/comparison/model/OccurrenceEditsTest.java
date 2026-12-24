@@ -79,7 +79,7 @@ class OccurrenceEditsTest {
         withFootnotes(
             List.of(occurrence("art_1", cites("The screening authorities", "note_1"))),
             footnote("note_1", "OJ L, 2024/1356, 22.5.2024."));
-    var shown = DIFFER.differences(from, to).differences().getFirst().shown();
+    var shown = Comparing.differences(DIFFER, from, to).differences().getFirst().shown();
     assertThat(only(only(shown, "footnotes"), "footnote").attribute("diff")).isEqualTo("ins");
     assertThat(only(only(shown, "p"), "footnoteRef").attribute("diff")).isEqualTo("ins");
   }
@@ -91,14 +91,14 @@ class OccurrenceEditsTest {
             List.of(occurrence("art_1", cites("Silesia", "note_1"))),
             footnote("note_1", "only in Poland"));
     var to = withFootnotes(List.of(occurrence("art_1", block("p", "Silesia and Pomerania"))));
-    var deleted = DIFFER.differences(from, to).differences().getFirst().shown();
+    var deleted = Comparing.differences(DIFFER, from, to).differences().getFirst().shown();
     assertThat(only(only(deleted, "footnotes"), "footnote").attribute("diff")).isEqualTo("del");
 
     var changed =
         withFootnotes(
             List.of(occurrence("art_1", cites("Silesia", "note_1"))),
             footnote("note_1", "Only in Poland."));
-    var kept = DIFFER.differences(from, changed).differences().getFirst().shown();
+    var kept = Comparing.differences(DIFFER, from, changed).differences().getFirst().shown();
     assertThat(only(only(kept, "footnotes"), "footnote").attribute("diff")).isNull();
     assertThat(only(only(kept, "p"), "footnoteRef").attribute("diff")).isNull();
   }

@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Comparing;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Fold;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Lead;
@@ -192,7 +193,8 @@ class DifferencesViewTest {
   void givesEachOfTwoDifferencesAtOneEIdTheAddressOfItsOwnFragment() {
     // From 15 November 2015 to 1 January 2026, the later text keeps point 6.1.3, which 2019/103
     // deleted, and has the point 6.1.3 that 2022/1174 inserted.
-    var compared = DIFFER.differences(sample("32015R1998"), sample("02015R1998-20260101"));
+    var compared =
+        Comparing.differences(DIFFER, sample("32015R1998"), sample("02015R1998-20260101"));
     var page =
         CompareAddress.ofFragment(
             "/eli/reg_impl/2015/1998/eng/compare/differences",
@@ -241,7 +243,7 @@ class DifferencesViewTest {
   }
 
   private static Comparison comparison(String from, String to) {
-    var compared = DIFFER.differences(text(from), text(to));
+    var compared = Comparing.differences(DIFFER, text(from), text(to));
     return new Comparison(
         new TextId(1),
         new TextId(1),

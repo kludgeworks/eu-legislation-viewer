@@ -69,7 +69,7 @@ public record Tagging(
   }
 
   /**
-   * Returns the tags of the occurrence {@code eId}, as {@link TheTagsOfAText#of} gave them: its own
+   * Returns the tags of the occurrence {@code eId}, as {@code TheTagsOfAText.of} gave them: its own
    * tags, each act and modification one time, in order, else the tags from an occurrence that holds
    * it. Empty if it has none.
    */
@@ -79,7 +79,7 @@ public record Tagging(
 
   /**
    * Returns the tags of the occurrence {@code eId} with the tags in its tables not counted, as
-   * {@link TheTagsOfAText#of} gave them. For example, a comparison that compares the tables of an
+   * {@code TheTagsOfAText.of} gave them. For example, a comparison that compares the tables of an
    * occurrence by their rows takes the tags in the tables as tags of the rows, not of the
    * occurrence.
    */

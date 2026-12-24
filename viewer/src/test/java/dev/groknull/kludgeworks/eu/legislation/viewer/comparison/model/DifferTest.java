@@ -35,16 +35,16 @@ class DifferTest {
 
   @Test
   void findsNothingBetweenATextAndItself() {
-    assertThat(DIFFER.differences(MARCH, MARCH).differences()).isEmpty();
+    assertThat(Comparing.differences(DIFFER, MARCH, MARCH).differences()).isEmpty();
   }
 
   @Test
   void leavesOutAPreambleOnlyOneTextHasAndSaysWhichHasNone() {
     var withPreamble = withPreamble(JANUARY);
 
-    var dropped = DIFFER.differences(withPreamble, JANUARY);
-    var added = DIFFER.differences(JANUARY, withPreamble);
-    var both = DIFFER.differences(withPreamble, withPreamble);
+    var dropped = Comparing.differences(DIFFER, withPreamble, JANUARY);
+    var added = Comparing.differences(DIFFER, JANUARY, withPreamble);
+    var both = Comparing.differences(DIFFER, withPreamble, withPreamble);
 
     assertThat(dropped.differences()).isEmpty();
     assertThat(dropped.withoutPreamble()).isEqualTo(Side.LATER);
@@ -55,7 +55,7 @@ class DifferTest {
 
   @Test
   void marksTheWordsAnActInsertedInEachPointItChanged() {
-    var differences = DIFFER.differences(MARCH, OCTOBER).differences();
+    var differences = Comparing.differences(DIFFER, MARCH, OCTOBER).differences();
     assertThat(differences)
         .extracting(Difference::eId, Difference::kind)
         .containsExactly(

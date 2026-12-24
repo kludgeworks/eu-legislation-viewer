@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * From when a change that an act made to a difference applies, as the sidenote of the difference
  * dates it. ELI calls this the date of applicability. The date comes from the dates of the act that
- * made the change, never from the date of a version. {@link WhenItApplies} finds it.
+ * made the change, never from the date of a version. {@code WhenItApplies} finds it.
  */
 @ValueObject
 public sealed interface Applicability {

@@ -8,7 +8,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * stored. One read of the store gives both, so that they are always of the same text.
  *
  * @param outline the outline of the text
- * @param tags the tags of the text ({@link TheTagsOfAText#of})
+ * @param tags the tags of the text ({@code TheTagsOfAText.of})
  */
 @ValueObject
 public record Outlined(Outline outline, Tagging tags) {}

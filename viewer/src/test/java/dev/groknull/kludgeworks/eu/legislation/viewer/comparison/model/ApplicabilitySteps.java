@@ -12,7 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;

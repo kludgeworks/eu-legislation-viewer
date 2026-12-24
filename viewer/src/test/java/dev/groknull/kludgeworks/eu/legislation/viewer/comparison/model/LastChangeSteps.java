@@ -9,7 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -42,7 +42,8 @@ public class LastChangeSteps {
     var text = Comparing.text(comparing.to());
     var eId = Comparing.eId(place, Comparing.occurrences(text));
     var neighbour =
-        Objects.requireNonNull(neighbours.of(text, Set.of(eId)).get(eId), place.words());
+        Objects.requireNonNull(
+            Comparing.neighbours(neighbours, text, Set.of(eId)).get(eId), place.words());
     last =
         whenItApplies.lastChange(
             comparing.act(),

@@ -23,12 +23,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhenItApplies;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -226,23 +227,23 @@ public class ComparedTextService implements ComparedTexts {
 
   @Override
   public Optional<List<Unchanged>> unchanged(Ends ends, Collection<String> eIds) {
-    return later(ends).map(text -> unchanged(ends, text, List.copyOf(eIds)));
+    return later(ends).map(later -> unchanged(ends, later, List.copyOf(eIds)));
   }
 
   @Override
   public Optional<Fold> unchanged(Ends ends, String first, String last) {
     return later(ends)
-        .map(text -> {
+        .map(later -> {
           var eIds = new ArrayList<String>();
-          for (var occurrence : text.occurrences(first, last)) {
+          for (var occurrence : later.text().occurrences(first, last)) {
             eIds.add(Objects.requireNonNull(occurrence.attribute("eId")));
           }
-          return new Fold(unchanged(ends, text, eIds), eIds.size());
+          return new Fold(unchanged(ends, later, eIds), eIds.size());
         });
   }
 
-  private List<Unchanged> unchanged(Ends ends, Element text, List<String> eIds) {
-    var found = neighbours.of(text, Set.copyOf(eIds));
+  private List<Unchanged> unchanged(Ends ends, Later later, List<String> eIds) {
+    var found = neighbours.of(later.text(), later.tags(), Set.copyOf(eIds));
     var unchanged = new ArrayList<Unchanged>();
     for (var eId : eIds) {
       var neighbour = found.get(eId);
@@ -258,11 +259,16 @@ public class ComparedTextService implements ComparedTexts {
     return unchanged;
   }
 
-  /** Returns the later text of the comparison, if it is built. */
-  private Optional<Element> later(Ends ends) {
-    return ends.preparation().texts().get(ends.to()) instanceof Text.Ready later
-        ? content.read(later.text())
-        : Optional.empty();
+  /** The later text of a comparison and its tags, from the store. */
+  private record Later(Element text, Tagging tags) {}
+
+  /** Returns the later text of the comparison and its tags, if it is built and stored. */
+  private Optional<Later> later(Ends ends) {
+    if (!(ends.preparation().texts().get(ends.to()) instanceof Text.Ready ready)) {
+      return Optional.empty();
+    }
+    var id = ready.text();
+    return content.read(id).flatMap(text -> content.tags(id).map(tags -> new Later(text, tags)));
   }
 
   /** Returns the tags of the stored text {@code text}, from its outline and its tags. */

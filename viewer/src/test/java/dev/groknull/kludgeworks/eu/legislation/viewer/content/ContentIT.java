@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline.Entry;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.OutlinesVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.TheTagsOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.sql.Timestamp;
 import java.time.Instant;

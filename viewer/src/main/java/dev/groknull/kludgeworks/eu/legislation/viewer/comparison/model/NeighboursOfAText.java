@@ -4,12 +4,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.jmolecules.ddd.annotation.Service;
+import org.springframework.stereotype.Service;
 
 /**
  * Finds the neighbours of the differences of a comparison, as the Synopsis shows them. A neighbour
@@ -21,17 +21,14 @@ import org.jmolecules.ddd.annotation.Service;
 @Service
 public final class NeighboursOfAText {
   private final TagsOfAnOccurrence tags;
-  private final TheTagsOfAText tagging;
 
   /**
    * Makes the finder of neighbours.
    *
    * @param tags the rules of the tags of an occurrence
-   * @param tagging the reader of the tags of a text
    */
-  NeighboursOfAText(TagsOfAnOccurrence tags, TheTagsOfAText tagging) {
+  NeighboursOfAText(TagsOfAnOccurrence tags) {
     this.tags = tags;
-    this.tagging = tagging;
   }
 
   /**
@@ -70,14 +67,18 @@ public final class NeighboursOfAText {
   /**
    * Returns the occurrences {@code eIds} of {@code later}, by eId. An occurrence that {@code later}
    * does not have is not in the result.
+   *
+   * @param later the later text
+   * @param tags the tags of the later text
+   * @param eIds the eIds of the occurrences to find
    */
-  public Map<String, Neighbour> of(Element later, Set<String> eIds) {
-    var occurrences = Occurrences.of(later, tagging.of(later));
+  public Map<String, Neighbour> of(Element later, Tagging tags, Set<String> eIds) {
+    var occurrences = Occurrences.of(later, tags);
     var found = new HashMap<String, Neighbour>();
     for (var eId : eIds) {
       var occurrence = occurrences.get(eId);
       if (occurrence != null) {
-        found.put(eId, new Neighbour(occurrence.element(), tags.of(occurrence, occurrences)));
+        found.put(eId, new Neighbour(occurrence.element(), this.tags.of(occurrence, occurrences)));
       }
     }
     return found;

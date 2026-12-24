@@ -10,7 +10,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * Who made a difference, or the change of a cell or a row of a table, as the sidenote and the API
- * say it ({@link WhoMadeIt}). It is one of four answers: the acts in their steps, the acts of which
+ * say it ({@code WhoMadeIt}). It is one of four answers: the acts in their steps, the acts of which
  * one made it, the text where it first appears, or nothing.
  */
 public sealed interface MadeBy {

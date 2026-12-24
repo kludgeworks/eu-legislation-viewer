@@ -2,22 +2,17 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
-import java.time.LocalDate;
-import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * Who made a difference: the acts that made it, in their steps, or the acts of which one made it
  * where it is not known which. The sidenote of the difference says it in words.
  *
- * <p>{@link WhoMadeIt#of} finds the acts and puts them in steps: it asks the rules of {@link
+ * <p>{@code WhoMadeIt.of} finds the acts and puts them in steps: it asks the rules of {@code
  * WhoMadeAChange}. The acts come from two sources: the tags on the occurrence in the later text,
  * and Cellar's amendments of the occurrence.
  *
@@ -27,7 +22,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *     Empty where the act is known, or where nothing names an act.
  * @param steps the acts in their steps, oldest first. Empty where no act is known, or where the
  *     attribution names its acts without their steps.
- * @param corrected whether the difference is a correction ({@link
+ * @param corrected whether the difference is a correction ({@code
  *     WhoMadeAChange.CorrigendumCorrects})
  */
 @ValueObject
@@ -99,28 +94,6 @@ public record Attribution(
    */
   public static Attribution oneOf(List<ActIdentifier> candidates) {
     return new Attribution(List.of(), candidates, List.of(), false);
-  }
-
-  /** Returns the date of the first version that includes each of {@code acts}, if one does. */
-  static List<LocalDate> datesOf(
-      Collection<ActIdentifier> acts, Function<ActIdentifier, Optional<Version>> firstIncluded) {
-    return acts.stream().map(firstIncluded).flatMap(Optional::stream).map(Version::date).toList();
-  }
-
-  /**
-   * Returns, for an act, the first version after {@code from}, up to {@code to}, that includes it.
-   */
-  static Function<ActIdentifier, Optional<Version>> firstIncluded(
-      Inclusions included, Version from, Version to) {
-    var texts = textsBetween(included, from, to);
-    return each -> texts.stream().filter(v -> included.includes(v, each)).findFirst();
-  }
-
-  /** Returns the versions after {@code from}, up to {@code to}, in order. */
-  static List<Version> textsBetween(Inclusions included, Version from, Version to) {
-    return included.timeline().versions().stream()
-        .filter(v -> v.date().isAfter(from.date()) && !v.date().isAfter(to.date()))
-        .toList();
   }
 
   /** Returns whether no act is named: neither an act that made it, nor acts of which one did. */

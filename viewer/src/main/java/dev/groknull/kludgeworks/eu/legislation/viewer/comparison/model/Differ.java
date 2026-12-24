@@ -5,12 +5,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.TheTagsOfAText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.jmolecules.ddd.annotation.Service;
 import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Service;
 
 /**
  * Finds how one text differs from another, as the Differences view shows it. It works in four
@@ -54,7 +54,6 @@ public final class Differ {
   private final TagsOfAnOccurrence tags;
   private final PairsOfTwoTexts pairs;
   private final Wording wording;
-  private final TheTagsOfAText tagging;
 
   /**
    * Makes the comparer of texts.
@@ -64,21 +63,18 @@ public final class Differ {
    * @param tags the rules of the tags of an occurrence
    * @param pairs the rules that pair the occurrences of two texts
    * @param wording the reader of blocks
-   * @param tagging the reader of the tags of a text
    */
   Differ(
       EditsOfAnOccurrence rules,
       Edits edits,
       TagsOfAnOccurrence tags,
       PairsOfTwoTexts pairs,
-      Wording wording,
-      TheTagsOfAText tagging) {
+      Wording wording) {
     this.rules = rules;
     this.edits = edits;
     this.tags = tags;
     this.pairs = pairs;
     this.wording = wording;
-    this.tagging = tagging;
   }
 
   /**
@@ -104,20 +100,22 @@ public final class Differ {
    * Returns the differences of {@code to} from {@code from}, in the order of {@code to}. Each
    * deleted occurrence is where it stood, before the occurrences inserted in its place. If only one
    * text has a preamble, the preamble is not compared: the rule preamble-of-one-text.
+   *
+   * @param from the earlier text
+   * @param fromTags the tags of the earlier text
+   * @param to the later text
+   * @param toTags the tags of the later text
    */
-  public Compared differences(Element from, Element to) {
+  public Compared differences(Element from, Tagging fromTags, Element to, Tagging toTags) {
     @Nullable Side withoutPreamble =
         rules.withoutPreamble(preamble(from), preamble(to)).orElse(null);
-    var before = occurrences(withoutPreamble == Side.LATER ? withoutPreamble(from) : from);
-    var after = occurrences(withoutPreamble == Side.EARLIER ? withoutPreamble(to) : to);
+    var before =
+        Occurrences.of(withoutPreamble == Side.LATER ? withoutPreamble(from) : from, fromTags);
+    var after = Occurrences.of(withoutPreamble == Side.EARLIER ? withoutPreamble(to) : to, toTags);
     var comparer =
         new Comparer(rules, edits, tags, wording, before, after, pairs.pairing(before, after));
     var show = Ordering.of(rules, wording, comparer.occurrences(null, null));
     return new Compared(show.placed(), show.closing(), withoutPreamble);
-  }
-
-  private Occurrences occurrences(Element text) {
-    return Occurrences.of(text, tagging.of(text));
   }
 
   /**

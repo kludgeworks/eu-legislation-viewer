@@ -210,15 +210,27 @@ alias(
 )
 
 # A change to the rules of a comparison changes DifferVersion. Then the viewer compares the kept
-# texts again (model.Tags applies who-deleted-an-occurrence of WhoMadeAChange).
+# texts again (the rules of a page are not in the kept comparison, so they are not here).
 genrule(
     name = "differ_version",
-    srcs = glob([
-        JAVA + "comparison/*.java",
-        JAVA + "comparison/application/*.java",
-        JAVA + "comparison/model/*.java",
-        JAVA + "content/*.java",
-    ]),
+    srcs = glob(
+        [
+            JAVA + "comparison/*.java",
+            JAVA + "comparison/application/*.java",
+            JAVA + "comparison/model/*.java",
+            JAVA + "content/*.java",
+            JAVA + "content/model/*.java",
+        ],
+        exclude = [
+            # Differ.differences does not reach these files, so they are not in the digest.
+            JAVA + "content/model/Decoder.java",
+            JAVA + "content/model/Encoder.java",
+            JAVA + "content/model/LegalText.java",
+            JAVA + "content/model/Outlines.java",
+            JAVA + "content/model/PublicTexts.java",
+            JAVA + "content/model/RunningText.java",
+        ],
+    ),
     outs = [JAVA + "comparison/model/DifferVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
@@ -597,7 +609,7 @@ java_junit5_test(
     )
     for module, runner, size in [
         ("catalogue", "catalogue/Catalogue", "medium"),
-        ("comparison", "comparison/model/Comparison", "medium"),
+        ("comparison", "comparison/model/Comparison", "large"),
         ("content", "content/Content", "small"),
         ("ingest", "ingest/infra/Ingest", "small"),
     ]

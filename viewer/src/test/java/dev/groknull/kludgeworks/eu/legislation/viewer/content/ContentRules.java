@@ -23,7 +23,8 @@ import org.junit.platform.suite.api.Suite;
 @SelectPackages("rules.content")
 @ConfigurationParameter(
     key = GLUE_PROPERTY_NAME,
-    value = "dev.groknull.kludgeworks.eu.legislation.viewer.content")
+    value =
+        "dev.groknull.kludgeworks.eu.legislation.viewer.content,dev.groknull.kludgeworks.eu.legislation.viewer.content.model")
 @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "not @known-bug")
 @ConfigurationParameter(
     key = PLUGIN_PROPERTY_NAME,

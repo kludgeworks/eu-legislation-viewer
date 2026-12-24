@@ -12,7 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedAc
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -182,7 +182,7 @@ class ComparisonServiceTest {
 
     @Override
     public Optional<Tagging> tags(TextId text) {
-      throw new UnsupportedOperationException();
+      return Optional.of(Tagging.none());
     }
 
     @Override

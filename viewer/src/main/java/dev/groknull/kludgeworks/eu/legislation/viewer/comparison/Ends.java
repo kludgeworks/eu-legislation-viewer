@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The two ends of a comparison, from its canonical address: the versions that start on its two
- * days, From not after To. {@link TheChangesOfAnAct#ends} is the one place that finds them.
+ * days, From not after To. {@code TheChangesOfAnAct.ends} is the one place that finds them.
  *
  * <p>A comparison can be limited to the changes of one act. That act is between the two versions,
  * and the comparison is then of the two texts of its changes ({@link AmendmentTexts}).
