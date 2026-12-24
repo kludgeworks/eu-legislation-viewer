@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+
+- name: a perfect tense in a rule name
+  about: The view gives Vale the name of the rule, so the rule reports it at its place.
+  rule: ../../styles/Kludgeworks/RuleNamePerfect.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Repeals
+
+      Rule: an-act-has-been-repealed · A title
+  want: |
+    3:16:Kludgeworks.RuleNamePerfect:'has-been' is a perfect tense (STE 3.4). Use the simple past or the simple present.
+
+- name: the same words in a step
+  about: The view gives a step to Vale as a step, not as the name of a rule.
+  rule: ../../styles/Kludgeworks/RuleNamePerfect.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Repeals
+
+      Rule: an-act-is-repealed · A title
+
+        Example: one act
+          Given an-act-has-been-repealed
+  want: ''
