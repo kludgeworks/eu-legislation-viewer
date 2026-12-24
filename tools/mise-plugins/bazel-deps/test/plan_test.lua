@@ -72,11 +72,15 @@ local function run(cutoff, module, dates, skips)
     lines[#lines + 1] = ("%s %s>%s %s %s"):format(r.name, r.from, r.to, tostring(r.breaking), tostring(r.published_at))
       .. (r.path == "MODULE.bazel" and "" or " in " .. r.path)
   end
-  return table.concat(lines, "\n"), " " .. table.concat(asked, " ") .. " ", "\n" .. table.concat(notes, "\n") .. "\n"
+  return table.concat(lines, "\n"), " " .. table.concat(asked, " ") .. " ", table.concat(notes, "\n")
 end
 
 local function count(text, line)
-  return select(2, text:gsub("\n" .. line:gsub("%p", "%%%0") .. "\n", ""))
+  local n = 0
+  for each in text:gmatch("[^\n]+") do
+    n = n + (each == line and 1 or 0)
+  end
+  return n
 end
 
 -- The fixture POM of Boot 4.2.1 manages Kotlin 2.4.21.
@@ -139,7 +143,7 @@ for _, line in ipairs({
   "org.springframework.boot:spring-boot-dependencies 4.2.0>4.2.1 false 2026-11-16T23:15:08Z",
   COMPOSE .. " 2.4.10>2.4.21 false 2026-11-16T23:15:08Z",
 }) do
-  check("both eligible: " .. line, count("\n" .. rows .. "\n", line), 1)
+  check("both eligible: " .. line, count(rows, line), 1)
 end
 local function held(label, companion, compose_date, skip)
   local found, _, said = run(CUTOFF, KOTLIN_MODULE, { [BOOT_POM] = OLD, [COMPOSE_POM] = compose_date }, skip)
