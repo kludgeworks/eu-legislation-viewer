@@ -4535,124 +4535,124 @@
             <num>
                <t v="ATTACHMENT 5-A"/>
             </num>
-            <occurrence eId="anx/level_ATTACHMENT-5-A/level_1"
-                        kind="level"
-                        depth="3"
-                        rank="4">
-               <tag amendingAct="32019R0103"
-                    modification="replaced"
-                    location="AR:1 .AND. AX:0;PT:19"
-                    tagId="O004001M018000"/>
-               <heading>
-                  <t v="HOLD BAGGAGE"/>
-               </heading>
-            </occurrence>
-            <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1"
-                        kind="level"
-                        depth="4"
-                        rank="5">
-               <tag amendingAct="32019R0103"
-                    modification="replaced"
-                    location="AR:1 .AND. AX:0;PT:19"
-                    tagId="O004001M018000"/>
-               <heading>
-                  <emphasis kind="i">
-                     <t v="THIRD COUNTRIES, AS WELL AS OTHER COUNTRIES AND TERRITORIES TO WHICH, IN ACCORDANCE WITH ARTICLE 355 OF THE TREATY ON THE FUNCTIONING OF THE EUROPEAN UNION, TITLE VI OF PART THREE OF THAT TREATY DOES NOT APPLY, THAT ARE RECOGNISED AS APPLYING SECURITY STANDARDS EQUIVALENT TO THE COMMON BASIC STANDARDS ON CIVIL AVIATION SECURITY"/>
-                  </emphasis>
-               </heading>
-               <p>
-                  <t v="As regards hold baggage, the following third countries, as well as other countries and territories to which, in accordance with Article 355 of the Treaty on the Functioning of the European Union, Title VI of Part Three of that Treaty does not apply, have been recognised as applying security standards equivalent to the common basic standards on civil aviation security:"/>
-               </p>
-               <list kind="none">
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_1" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="Canada"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_2" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="Faroe Islands, in regard to Vagar airport"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_3" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="Greenland, in regard to Kangerlussuaq airport"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_4" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="Guernsey"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_5" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="Isle of Man"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_6" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="Jersey"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_7" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="Montenegro"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_8" kind="indent">
-                     <tag amendingAct="32020R0111"
-                          modification="inserted"
-                          location="AR:1 .AND. AX:0;PT:3"
-                          tagId="O006001M003000"/>
-                     <p>
-                        <emphasis kind="b">
-                           <t v="Republic of Serbia, in regard to Belgrade Nikola Tesla Airport"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_9" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="Republic of Singapore, in regard to Singapore Changi Airport"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_10" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="State of Israel, in regard to Ben Gurion International Airport"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-                  <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_11" kind="indent">
-                     <p>
-                        <emphasis kind="b">
-                           <t v="United States of America"/>
-                        </emphasis>
-                     </p>
-                  </occurrence>
-               </list>
-               <p>
-                  <t v="The Commission shall notify without delay the appropriate authorities of the Member States if it has information indicating that security standards applied by the third country or other country or territory concerned with a significant impact on overall levels of aviation security in the Union are no longer equivalent to the common basic standards of the Union."/>
-               </p>
-               <p>
-                  <t v="The appropriate authorities of the Member States shall be notified without delay when the Commission has information about actions, including compensatory measures, confirming that the equivalency of relevant security standards applied by the third country or other country or territory concerned is re-established."/>
-               </p>
-            </occurrence>
+         </occurrence>
+         <occurrence eId="anx/level_ATTACHMENT-5-A/level_1"
+                     kind="level"
+                     depth="3"
+                     rank="4">
+            <tag amendingAct="32019R0103"
+                 modification="replaced"
+                 location="AR:1 .AND. AX:0;PT:19"
+                 tagId="O004001M018000"/>
+            <heading>
+               <t v="HOLD BAGGAGE"/>
+            </heading>
+         </occurrence>
+         <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1"
+                     kind="level"
+                     depth="4"
+                     rank="5">
+            <tag amendingAct="32019R0103"
+                 modification="replaced"
+                 location="AR:1 .AND. AX:0;PT:19"
+                 tagId="O004001M018000"/>
+            <heading>
+               <emphasis kind="i">
+                  <t v="THIRD COUNTRIES, AS WELL AS OTHER COUNTRIES AND TERRITORIES TO WHICH, IN ACCORDANCE WITH ARTICLE 355 OF THE TREATY ON THE FUNCTIONING OF THE EUROPEAN UNION, TITLE VI OF PART THREE OF THAT TREATY DOES NOT APPLY, THAT ARE RECOGNISED AS APPLYING SECURITY STANDARDS EQUIVALENT TO THE COMMON BASIC STANDARDS ON CIVIL AVIATION SECURITY"/>
+               </emphasis>
+            </heading>
+            <p>
+               <t v="As regards hold baggage, the following third countries, as well as other countries and territories to which, in accordance with Article 355 of the Treaty on the Functioning of the European Union, Title VI of Part Three of that Treaty does not apply, have been recognised as applying security standards equivalent to the common basic standards on civil aviation security:"/>
+            </p>
+            <list kind="none">
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_1" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Canada"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_2" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Faroe Islands, in regard to Vagar airport"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_3" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Greenland, in regard to Kangerlussuaq airport"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_4" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Guernsey"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_5" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Isle of Man"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_6" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Jersey"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_7" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Montenegro"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_8" kind="indent">
+                  <tag amendingAct="32020R0111"
+                       modification="inserted"
+                       location="AR:1 .AND. AX:0;PT:3"
+                       tagId="O006001M003000"/>
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Republic of Serbia, in regard to Belgrade Nikola Tesla Airport"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_9" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="Republic of Singapore, in regard to Singapore Changi Airport"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_10" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="State of Israel, in regard to Ben Gurion International Airport"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+               <occurrence eId="anx/level_ATTACHMENT-5-A/level_1/level_1/idt_11" kind="indent">
+                  <p>
+                     <emphasis kind="b">
+                        <t v="United States of America"/>
+                     </emphasis>
+                  </p>
+               </occurrence>
+            </list>
+            <p>
+               <t v="The Commission shall notify without delay the appropriate authorities of the Member States if it has information indicating that security standards applied by the third country or other country or territory concerned with a significant impact on overall levels of aviation security in the Union are no longer equivalent to the common basic standards of the Union."/>
+            </p>
+            <p>
+               <t v="The appropriate authorities of the Member States shall be notified without delay when the Commission has information about actions, including compensatory measures, confirming that the equivalency of relevant security standards applied by the third country or other country or territory concerned is re-established."/>
+            </p>
          </occurrence>
          <occurrence eId="anx/level_ATTACHMENT-5-B" kind="level" depth="2" rank="3">
             <num>
