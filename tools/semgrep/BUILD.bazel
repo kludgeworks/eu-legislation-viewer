@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
 
+load("@rules_python//python:defs.bzl", "py_test")
+
 package(default_visibility = ["//visibility:public"])
 
 exports_files(["rules.yaml"])
@@ -42,4 +44,26 @@ filegroup(
 alias(
     name = "ca_bundle",
     actual = "@semgrep_ca_bundle//:certifi/cacert.pem",
+)
+
+# Proves that the engine starts from the files that Bazel gives, and on Linux only through the loader of musl.
+py_test(
+    name = "engine_test",
+    size = "small",
+    srcs = [
+        "engine_test.py",
+        "//tools/bzl/rules:semgrep_engine.py",
+    ],
+    data = [
+        ":ca_bundle",
+        ":core",
+        ":core_files",
+    ],
+    env = {
+        "SEMGREP_CA_BUNDLE": "$(rootpath :ca_bundle)",
+        "SEMGREP_CORE": "$(rootpath :core)",
+        "SEMGREP_CORE_FILES": "$(rootpaths :core_files)",
+    },
+    main = "engine_test.py",
+    tags = ["block-network"],
 )
