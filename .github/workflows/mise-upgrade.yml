@@ -23,8 +23,9 @@ concurrency:
 jobs:
   upgrade:
     runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    # The App's key is a secret of this environment, which only main may use. schedule runs on main.
+    # The installation token of the App lasts one hour.
+    timeout-minutes: 60
+    # The App's key is a secret of this environment. It is also a secret of the organization.
     environment: kludgebot
     permissions:
       contents: read

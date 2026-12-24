@@ -56,13 +56,13 @@ f.effects.root = function() return nil end
 check("no root fails", apply.apply({ changes = { change } }, f.effects), false)
 check("no root runs nothing", #f.runs, 0)
 
--- The default run starts repin.bash without the tokens of the GitHub App.
+-- The default run starts repin.bash.
 local commands = {}
 package.loaded.cmd = { exec = function(command) commands[#commands + 1] = command return "/tmp/work\n" end }
 f = fakes(false)
 f.effects.run, f.effects.cwd = nil, nil
 check("default run succeeds", apply.apply({ changes = { change } }, f.effects), true)
 check("default run command", commands[2],
-  "env -u GITHUB_TOKEN -u GH_TOKEN bash '/plugins/bazel-deps/bin/repin.bash' '/project' '/tmp/work' >&2")
+  "bash '/plugins/bazel-deps/bin/repin.bash' '/project' '/tmp/work' >&2")
 
 print("apply_test: ok")
