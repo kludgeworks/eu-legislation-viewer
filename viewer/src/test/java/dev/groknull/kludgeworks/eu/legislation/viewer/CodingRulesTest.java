@@ -201,7 +201,8 @@ class CodingRulesTest {
                   .anyMatch(held -> HELD.stream().anyMatch(held::isAnnotatedWith)));
 
   /**
-   * A record with a field of type StringBuilder, an array or a collection class (not an interface).
+   * A record with a field of type StringBuilder, an array, a collection class (not an interface),
+   * or a class of the application whose state can change.
    */
   private static final DescribedPredicate<JavaClass> HOLD_MUTABLE_STATE =
       DescribedPredicate.describe(
@@ -262,11 +263,29 @@ class CodingRulesTest {
   }
 
   private static boolean isMutable(JavaField field) {
-    var raw = field.getRawType();
+    return isMutableType(field.getRawType()) || changes(field.getRawType());
+  }
+
+  private static boolean isMutableType(JavaClass raw) {
     return raw.isArray()
         || raw.isEquivalentTo(StringBuilder.class)
         || (!raw.isInterface()
             && (raw.isAssignableTo(Collection.class) || raw.isAssignableTo(Map.class)));
+  }
+
+  /**
+   * A class of the application, not a record, an enum or an interface, with a field that is not
+   * final or whose type is mutable: for example a builder, or a class that counts or collects.
+   */
+  private static boolean changes(JavaClass type) {
+    return type.getPackageName().startsWith(ViewerApplication.class.getPackageName())
+        && !type.isRecord()
+        && !type.isEnum()
+        && !type.isInterface()
+        && instanceFields(type)
+            .anyMatch(field ->
+                !field.getModifiers().contains(JavaModifier.FINAL)
+                    || isMutableType(field.getRawType()));
   }
 
   /** The classes of the jar of the test classes, its runfiles path from the BUILD file. */

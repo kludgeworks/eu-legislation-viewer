@@ -548,7 +548,9 @@ final class Tables {
     GroupedEvents {
       changes = Map.copyOf(changes);
       inserts = Map.copyOf(inserts);
-      deletes = Map.copyOf(deletes);
+      var copy = new HashMap<>(deletes);
+      copy.replaceAll((at, deleted) -> List.copyOf(deleted));
+      deletes = Map.copyOf(copy);
     }
   }
 

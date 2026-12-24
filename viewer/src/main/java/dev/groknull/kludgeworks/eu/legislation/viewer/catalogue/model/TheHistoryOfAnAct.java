@@ -363,7 +363,9 @@ public final class TheHistoryOfAnAct {
         List<ActIdentifier> amendingActs,
         @Nullable ProvisionHistory provision) {
       Facts {
-        daysOfChange = Collections.unmodifiableSortedMap(new TreeMap<>(daysOfChange));
+        var copy = new TreeMap<>(daysOfChange);
+        copy.replaceAll((day, acts) -> List.copyOf(acts));
+        daysOfChange = Collections.unmodifiableSortedMap(copy);
         amendingActs = List.copyOf(amendingActs);
       }
     }
