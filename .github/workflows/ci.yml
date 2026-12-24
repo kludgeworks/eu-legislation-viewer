@@ -43,6 +43,7 @@ jobs:
       - uses: ./.github/actions/bazel
         id: bazel
         with:
+          disk-cache: tests
           cache-save: ${{ github.event_name != 'pull_request' }}
 
       - env:
@@ -61,25 +62,17 @@ jobs:
       - name: Build and test, without Docker
         run: bazel test //... --test_tag_filters=-requires-docker
 
-      # The entries this run did not use, so that the cache does not grow with every save
-      - name: Prune the disk cache
-        if: github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
-        run: |
-          du -sh ~/.cache/bazel-disk
-          find ~/.cache/bazel-disk -type f ! -newer "$RUNNER_TEMP/bazel-disk-marker" -delete
-          du -sh ~/.cache/bazel-disk
       - name: Save the disk cache
         if: github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: ./.github/actions/save-disk-cache
         with:
-          path: ~/.cache/bazel-disk
           key: ${{ steps.bazel.outputs.disk-cache-key }}
 
   # Main's disk caches from before this commit's. A job of its own, without a checkout: the jobs
   # that run a pull request's code never hold actions: write.
   old-disk-caches:
     name: Delete the older disk caches
-    needs: fast-checks
+    needs: [fast-checks, integration]
     if: github.event_name == 'push'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -89,12 +82,18 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          KEY: ${{ needs.fast-checks.outputs.disk-cache-key }}
+          TESTS: ${{ needs.fast-checks.outputs.disk-cache-key }}
+          DOCKER: ${{ needs.integration.outputs.disk-cache-key }}
         run: |
           caches=$(gh cache list --ref refs/heads/main --key bazel-disk- --limit 100 --json id,key,createdAt)
-          # none if this commit's cache is not there
-          old=$(jq -r --arg key "$KEY" '(map(select(.key == $key)) | first) as $new
-            | .[] | select($new and .createdAt < $new.createdAt) | .id' <<<"$caches")
+          # For each of the two, none if this commit's cache is not there. Those with the key from
+          # before there were two (bazel-disk-Linux-...) go once both are there.
+          old=$(jq -r --arg tests "$TESTS" --arg docker "$DOCKER" '
+            def created($key): map(select(.key == $key)) | first | .createdAt;
+            created($tests) as $t | created($docker) as $d | .[] | select(
+              if .key | startswith("bazel-disk-tests-") then $t and .createdAt < $t
+              elif .key | startswith("bazel-disk-docker-") then $d and .createdAt < $d
+              else $t and $d end) | .id' <<<"$caches")
           for id in $old; do
             # GitHub may have evicted it since the list
             gh cache delete "$id" || echo "::warning::Could not delete cache $id"
@@ -106,6 +105,8 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+    outputs:
+      disk-cache-key: ${{ steps.bazel.outputs.disk-cache-key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,13 +119,20 @@ jobs:
           version: ${{ env.MISE_VERSION }}
 
       - uses: ./.github/actions/bazel
+        id: bazel
         with:
-          # fast-checks saves the caches: one job saves them, so the two don't race
+          disk-cache: docker
+          # fast-checks saves these caches: one job saves them, so the two don't race
           cache-save: false
 
       - name: Test, with Docker
-        run: bazel test //... --test_tag_filters=requires-docker
+        run: bazel test //... --test_tag_filters=requires-docker --build_tests_only
       - run: bazel build //viewer:jar
+      - name: Save the disk cache
+        if: github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
+        uses: ./.github/actions/save-disk-cache
+        with:
+          key: ${{ steps.bazel.outputs.disk-cache-key }}
 
   # It compares the pull request with its base and fails only on an advisory that the pull request
   # introduces. The CI of main and the daily scan check the whole tree.

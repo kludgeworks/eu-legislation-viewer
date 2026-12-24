@@ -55,7 +55,7 @@ jobs:
         run: |
           echo "Nothing to release: nothing changed since the latest release." >> "$GITHUB_STEP_SUMMARY"
 
-      # main's disk cache, which CI saves: a release only reads it
+      # main's disk caches, which CI saves: a release only reads them
       - if: steps.prepare.outputs.tag != ''
         uses: ./.github/actions/bazel
         with:

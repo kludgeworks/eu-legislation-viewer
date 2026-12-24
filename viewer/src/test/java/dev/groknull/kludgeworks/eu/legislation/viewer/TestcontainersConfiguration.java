@@ -22,10 +22,17 @@ import org.testcontainers.utility.DockerImageName;
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
+  // The digest makes a new image an input of the tests: Bazel does not reuse their old results.
+  // For the digest of a tag, run: docker buildx imagetools inspect postgres:18.6
   /** Postgres: the image production runs. */
-  public static final DockerImageName POSTGRES = DockerImageName.parse("postgres:18.6");
+  public static final DockerImageName POSTGRES =
+      DockerImageName.parse(
+              "postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42")
+          .asCompatibleSubstituteFor("postgres");
 
-  public static final DockerImageName VALKEY = DockerImageName.parse("valkey/valkey:9.1.2");
+  public static final DockerImageName VALKEY =
+      DockerImageName.parse(
+          "valkey/valkey:9.1.2@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd");
 
   /** Valkey's port. */
   public static final int VALKEY_PORT = 6379;
