@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-amends "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Config.pkl"
+amends "hk:/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Builtins.pkl"
+import "hk:/Builtins.pkl"
 
 local verbatimCellarResponses =
   List(

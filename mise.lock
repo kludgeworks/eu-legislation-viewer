@@ -614,7 +614,7 @@ repository_ids = { repository = "922514152" }
 [[tools.java]]
 version = "temurin-25.0.5+8.0.LTS"
 backend = "core:java"
-specifiers = ["temurin-25.0.5+8.0.LTS"]
+specifiers = ["temurin-25"]
 
 [tools.java."platforms.linux-arm64"]
 checksum = "sha256:bb5b2ded252f21c6090cf780b0a408ad0d83bbb557e702955643557f13231880"
@@ -926,7 +926,7 @@ url_api = "https://api.github.com/repos/yannh/kubeconform/releases/assets/438612
 [[tools.node]]
 version = "24.22.1"
 backend = "core:node"
-specifiers = ["24.22.1"]
+specifiers = ["24"]
 
 [tools.node."platforms.linux-arm64"]
 checksum = "sha256:33c37be234ba8bee041961047b19160f4d7d0f164e8e246f78bdd10feff148b3"
