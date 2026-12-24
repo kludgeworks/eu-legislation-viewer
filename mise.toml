@@ -73,7 +73,8 @@ nushell = "0.116.1"
 "forgejo:wvhulle/nu-lint" = "1.9.2"
 
 [hooks]
-postinstall = "hk install --mise"
+# A CI runner needs no git hooks: hk's pre-push check would refuse the unsigned commits of an upgrade job.
+postinstall = "[ -n \"${CI:-}\" ] || hk install --mise"
 
 # Upgrade pull requests: .github/workflows/mise-upgrade.yml runs these groups with jdx/mise-action/upgrade.
 # Every group waits 3 days after a release (minimum_release_age).

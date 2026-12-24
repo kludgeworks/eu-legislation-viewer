@@ -37,8 +37,7 @@ use_repo(npm, "npm")
 # graph through rules_jvm_external and contrib_rules_jvm.
 bazel_dep(name = "bazel_lib", version = "3.9.0")
 
-# py_test: the tests of the dependency updater (tools/build), on a pinned Python: the updater reads
-# its config with tomllib (3.11+), which the system Python of a Mac does not have
+# rules_python: no target uses it now. It stays until the bazel pull request removes it.
 bazel_dep(name = "rules_python", version = "2.5.2")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
