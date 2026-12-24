@@ -73,7 +73,7 @@ public final class Timeline {
   }
 
   /** Returns the versions by the day on which they start. */
-  NavigableMap<LocalDate, List<Version>> byDate() {
+  public NavigableMap<LocalDate, List<Version>> byDate() {
     return byDate;
   }
 
@@ -196,7 +196,7 @@ public final class Timeline {
    *
    * @throws IllegalStateException if it does
    */
-  void requireOneVersionADay() {
+  public void requireOneVersionADay() {
     if (versions.size() != byDate.size()) {
       throw new IllegalStateException(
           "Timeline has multiple versions on one day in different languages; use in(language)");

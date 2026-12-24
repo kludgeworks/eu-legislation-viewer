@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Today;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;

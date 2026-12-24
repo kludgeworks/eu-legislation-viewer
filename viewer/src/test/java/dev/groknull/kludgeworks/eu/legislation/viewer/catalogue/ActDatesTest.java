@@ -4,6 +4,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDatesTheOriginalTextShows;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.EnumSet;

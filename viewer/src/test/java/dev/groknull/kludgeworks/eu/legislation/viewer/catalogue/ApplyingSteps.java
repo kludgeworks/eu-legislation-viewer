@@ -3,9 +3,14 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenAnActApplies.EnactedDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.ADateCheckedAgainstTheText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.ADayTheActCanApplyFrom;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhenAnActApplies.EnactedDate;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WholeActAppliesFrom;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import java.time.LocalDate;

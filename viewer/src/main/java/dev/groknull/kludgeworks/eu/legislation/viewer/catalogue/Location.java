@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 public record Location(String code) {
 
   /** The eId names for each code, in the order tried. */
-  static final Map<String, List<String>> NAMES =
+  public static final Map<String, List<String>> NAMES =
       Map.ofEntries(
           Map.entry("AR", List.of("art")),
           Map.entry("PA", List.of("par")),
@@ -52,7 +52,7 @@ public record Location(String code) {
           Map.entry("APP", List.of("level_ATTACHMENT", "app")));
 
   /** Codes finer than our occurrences. The location is in the occurrence that contains them. */
-  static final Set<String> FINER =
+  public static final Set<String> FINER =
       Set.of("TXT", "TEXT", "FR", "L", "TAB", "TABL", "COL", "FOOTNOTE", "FIGURE");
 
   /** Matches an authority code as Cellar writes it, for example {@code {AR|http://…/fd_370/AR}}. */
@@ -87,7 +87,7 @@ public record Location(String code) {
    * Returns its codes and numbers. Codes that Cellar runs together are split. For example, {@code
    * AR 11.5} becomes {@code AR 11 PA 5}.
    */
-  List<String> tokens() {
+  public List<String> tokens() {
     var tokens = new ArrayList<String>();
     for (var word : code.replace("\"", "").split("\\s+", -1)) {
       var articleParagraph = ARTICLE_PARAGRAPH.matcher(word);
@@ -104,12 +104,12 @@ public record Location(String code) {
   }
 
   /** Returns whether {@code token}, the token after a code, is the number of the code. */
-  static boolean isNumber(@Nullable String token) {
+  public static boolean isNumber(@Nullable String token) {
     return token != null && !NAMES.containsKey(token) && !FINER.contains(token);
   }
 
   /** Returns a number without its brackets. For example, {@code (c)} and {@code C)} become c. */
-  static String number(String value) {
+  public static String number(String value) {
     return value.replaceAll("[()]", "");
   }
 

@@ -85,7 +85,7 @@ public record Divergence(
      * place. An occurrence that is a place itself gets its divergence note whole, also if it holds
      * another place.
      */
-    Occurrence with(Occurrence other) {
+    public Occurrence with(Occurrence other) {
       var all = new ArrayList<>(places);
       all.addAll(other.places);
       return new Occurrence(eId, holds && other.holds, all);
