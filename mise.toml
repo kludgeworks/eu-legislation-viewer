@@ -75,6 +75,39 @@ nushell = "0.116.1"
 [hooks]
 postinstall = "hk install --mise"
 
+# Upgrade pull requests: .github/workflows/mise-upgrade.yml runs these groups with jdx/mise-action/upgrade.
+# Every group waits 3 days after a release (minimum_release_age).
+[upgrade_prs]
+commit_message = "chore(deps): {{ summary }}"
+automerge = false
+
+# Every tool but node and java. The pins are exact: bump moves them, majors included.
+[upgrade_prs.groups.tools]
+tools = ["*"]
+exclude_tools = ["node", "java"]
+bump = true
+minimum_release_age = "3d"
+
+# node and java are written as a major. Without bump only mise.lock moves, inside that major.
+# A new major is a change by hand, with MODULE.bazel (node.toolchain) and .bazelrc (remotejdk).
+[upgrade_prs.groups.runtimes]
+tools = ["node", "java"]
+minimum_release_age = "3d"
+
+# the age of viewer/pnpm-workspace.yaml (minimumReleaseAge 4320 minutes); the two change together
+[upgrade_prs.groups.npm]
+dir = "viewer"
+npm = ["*"]
+bump = true
+breaking = "separate"
+minimum_release_age = "3d"
+
+# GitHub Actions pins, with arbitre
+[upgrade_prs.groups.actions]
+github-actions = ["*"]
+bump = true
+minimum_release_age = "3d"
+
 # viewer/node_modules for the linters, installed when a mise command finds it stale
 [deps.pnpm]
 auto = true
