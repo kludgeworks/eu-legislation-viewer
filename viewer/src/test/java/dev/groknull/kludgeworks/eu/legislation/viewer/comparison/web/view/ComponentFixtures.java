@@ -20,6 +20,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Comparing;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ControlsComponents;
@@ -312,7 +313,7 @@ final class ComponentFixtures {
   }
 
   private static Comparison comparison(String from, String to) {
-    var compared = DIFFER.differences(text(from), text(to));
+    var compared = Comparing.differences(DIFFER, text(from), text(to));
     return new Comparison(
         new TextId(1),
         new TextId(1),

@@ -14,7 +14,9 @@ class ContentKnownBugs {
   @Test
   void eachKnownBugStillFails() {
     var result =
-        KnownBugs.run("rules.content", "dev.groknull.kludgeworks.eu.legislation.viewer.content");
+        KnownBugs.run(
+            "rules.content",
+            "dev.groknull.kludgeworks.eu.legislation.viewer.content,dev.groknull.kludgeworks.eu.legislation.viewer.content.model");
 
     result.failing().forEach(System.out::println);
     assertThat(result.problems()).as("the known bugs").isEmpty();

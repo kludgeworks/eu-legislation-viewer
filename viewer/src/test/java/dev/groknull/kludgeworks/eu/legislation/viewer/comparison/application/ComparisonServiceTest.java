@@ -182,7 +182,7 @@ class ComparisonServiceTest {
 
     @Override
     public Optional<Tagging> tags(TextId text) {
-      throw new UnsupportedOperationException();
+      return Optional.of(Tagging.none());
     }
 
     @Override

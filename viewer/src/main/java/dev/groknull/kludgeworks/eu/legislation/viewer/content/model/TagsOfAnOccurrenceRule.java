@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.content;
+package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging.TagsOf;
 import java.util.HashSet;
 import java.util.LinkedHashMap;

@@ -55,7 +55,7 @@ class TablesTest {
 
     var from = legalText(occurrence("anx_I", beforeTable));
     var to = legalText(occurrence("anx_I", afterTable));
-    var difference = DIFFER.differences(from, to).differences().getFirst();
+    var difference = Comparing.differences(DIFFER, from, to).differences().getFirst();
 
     assertThat(difference.proseEdited()).isFalse();
     assertThat(difference.tables()).hasSize(1);
@@ -99,8 +99,8 @@ class TablesTest {
         table(headerRow(headerCell("Code", 1, 1), headerCell("Ethephon", 1, 1)), row("010", "0,5"));
 
     var diff =
-        DIFFER
-            .differences(
+        Comparing.differences(
+                DIFFER,
                 legalText(occurrence("anx_I", beforeTable)),
                 legalText(occurrence("anx_I", afterTable)))
             .differences()
@@ -116,7 +116,7 @@ class TablesTest {
     var from = legalText(occurrence("anx_I", block("p", "Old note."), table(row("A", "1"))));
     var to = legalText(occurrence("anx_I", block("p", "New note."), table(row("A", "2"))));
 
-    var diff = DIFFER.differences(from, to).differences().getFirst();
+    var diff = Comparing.differences(DIFFER, from, to).differences().getFirst();
     assertThat(diff.proseEdited()).isTrue();
     assertThat(diff.tables()).hasSize(1);
   }
@@ -132,9 +132,10 @@ class TablesTest {
 
     for (var after : List.of(captionOnly, withACell)) {
       var difference =
-          DIFFER
-              .differences(
-                  legalText(occurrence("anx_I", before)), legalText(occurrence("anx_I", after)))
+          Comparing.differences(
+                  DIFFER,
+                  legalText(occurrence("anx_I", before)),
+                  legalText(occurrence("anx_I", after)))
               .differences()
               .getFirst();
 
@@ -151,9 +152,10 @@ class TablesTest {
     var after = table(row("Limits"), row("A", "2"));
 
     var difference =
-        DIFFER
-            .differences(
-                legalText(occurrence("anx_I", before)), legalText(occurrence("anx_I", after)))
+        Comparing.differences(
+                DIFFER,
+                legalText(occurrence("anx_I", before)),
+                legalText(occurrence("anx_I", after)))
             .differences()
             .getFirst();
 
@@ -168,8 +170,8 @@ class TablesTest {
   void aSpanWiderThanTheTableDoesNotStopTheComparison() {
     var header = headerRow(headerCell("Code", 1, 1), headerCell("Limit", Integer.MAX_VALUE, 1));
     var difference =
-        DIFFER
-            .differences(
+        Comparing.differences(
+                DIFFER,
                 legalText(occurrence("anx_I", table(header, row("010", "1")))),
                 legalText(occurrence("anx_I", table(header, row("010", "2")))))
             .differences()
@@ -186,8 +188,8 @@ class TablesTest {
     var after = new Element("tr", Map.of(), List.of(wide("x", 4), wide("y", 4), cell("2")), "");
 
     var difference =
-        DIFFER
-            .differences(
+        Comparing.differences(
+                DIFFER,
                 legalText(occurrence("anx_I", table(header, before))),
                 legalText(occurrence("anx_I", table(header, after))))
             .differences()
@@ -207,7 +209,7 @@ class TablesTest {
     var after = occurrence("anx_I", table(tag, row("A", "2")), table(row("B", "2")));
 
     var difference =
-        DIFFER.differences(legalText(before), legalText(after)).differences().getFirst();
+        Comparing.differences(DIFFER, legalText(before), legalText(after)).differences().getFirst();
 
     assertThat(difference.tags().later()).isEmpty();
     assertThat(difference.tables())

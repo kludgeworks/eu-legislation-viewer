@@ -218,6 +218,7 @@ genrule(
         JAVA + "comparison/application/*.java",
         JAVA + "comparison/model/*.java",
         JAVA + "content/*.java",
+        JAVA + "content/model/*.java",
     ]),
     outs = [JAVA + "comparison/model/DifferVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
