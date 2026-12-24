@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+
+- name: four nouns in a statement
+  about: Four nouns in the description of a rule are reported.
+  rule: ../../styles/Rules/NounCluster.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Clusters
+
+      Rule: a-cluster · A title
+
+        The court case file number shows the act.
+  want: |
+    5:9:Rules.NounCluster:'court' is a cluster of more than three nouns (STE 2.1). Divide it with a preposition or a hyphen.
+
+- name: the same four nouns in a step
+  about: The same four nouns in a step are not reported, because a step names places of the law.
+  rule: ../../styles/Rules/NounCluster.yml
+  view: Gherkin
+  format: feature
+  input: |
+    Feature: Clusters
+
+      Rule: a-cluster · A title
+
+        The act shows a number.
+
+        Example: one act
+          Given the court case file number
+  want: ''
