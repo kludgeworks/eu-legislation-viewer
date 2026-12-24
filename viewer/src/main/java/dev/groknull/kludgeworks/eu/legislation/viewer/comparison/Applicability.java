@@ -30,6 +30,7 @@ public sealed interface Applicability {
    * @param amendedBy the later acts that amended those provisions: they amended the date
    * @param setBy the later acts that set the day that those provisions left to them
    */
+  @ValueObject
   record Applies(
       ActIdentifier act,
       Applying applying,
@@ -54,6 +55,7 @@ public sealed interface Applicability {
    * @param firstIn the day of the first text between the two days of the comparison that has the
    *     corrigendum. Null where none has it.
    */
+  @ValueObject
   record Corrects(
       ActIdentifier act,
       ActIdentifier corrected,

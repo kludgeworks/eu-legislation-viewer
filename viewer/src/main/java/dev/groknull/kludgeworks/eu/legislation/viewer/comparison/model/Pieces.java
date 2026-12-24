@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.stereotype.Service;
 
 /**
@@ -57,12 +58,15 @@ final class Pieces {
   }
 
   /** A piece in both texts: {@code was} in the earlier text, {@code is} in the later. */
+  @ValueObject
   record Changed(int at, Element was, Element is) implements Differing {}
 
   /** The piece {@code is} of only the later text. */
+  @ValueObject
   record Inserted(int at, Element is) implements Differing {}
 
   /** The piece {@code was} of only the earlier text. */
+  @ValueObject
   record Deleted(int at, Element was) implements Differing {}
 
   /**
@@ -80,12 +84,13 @@ final class Pieces {
       var later = to.subList(target.getPosition(), target.getPosition() + target.size());
       var sourceOf =
           blocks.answer(new BlocksPairWithWhatTheyWere.Facts(read(earlier), read(later)));
-      var laterOf = new ArrayList<>(Collections.nCopies(earlier.size(), -1));
+      var positions = new ArrayList<>(Collections.nCopies(earlier.size(), -1));
       for (var i = 0; i < sourceOf.length; i++) {
         if (sourceOf[i] >= 0) {
-          laterOf.set(sourceOf[i], i);
+          positions.set(sourceOf[i], i);
         }
       }
+      var laterOf = List.copyOf(positions);
       var paired = new boolean[earlier.size()];
       for (var i = 0; i < later.size(); i++) {
         var at = target.getPosition() + i;

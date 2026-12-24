@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import java.util.List;
 import java.util.Objects;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,6 +22,7 @@ import org.jspecify.annotations.Nullable;
  *     clause that sets it. Null if it does not. Its day is {@link TheStateOnADay.Days#provisional}.
  * @param repealedBy the acts that repealed the act on its own. Empty for one change.
  */
+@ValueObject
 record StateFacts(
     TheStateOnADay.Days days,
     @Nullable Applying applying,

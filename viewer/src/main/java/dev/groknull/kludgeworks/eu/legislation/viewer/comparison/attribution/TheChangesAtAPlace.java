@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -32,6 +33,7 @@ interface TheChangesAtAPlace extends Rule<TheChangesAtAPlace.Facts, Optional<AtA
    * @param attributed the differences, each with who made it. Null if the viewer does not know who
    *     made them, or if the rule does not read them ({@link #readsWhoMadeEach})
    */
+  @ValueObject
   record Facts(
       List<Difference> differences,
       List<String> eIds,
@@ -40,6 +42,7 @@ interface TheChangesAtAPlace extends Rule<TheChangesAtAPlace.Facts, Optional<AtA
     public Facts {
       differences = List.copyOf(differences);
       eIds = List.copyOf(eIds);
+      attributed = attributed == null ? null : List.copyOf(attributed);
     }
   }
 

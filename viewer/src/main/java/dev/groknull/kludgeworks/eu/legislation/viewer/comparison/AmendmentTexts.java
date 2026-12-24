@@ -4,11 +4,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The versions before and after the changes of an amending act ({@code TheChangesOfAnAct.texts}).
  */
+@ValueObject
 public record AmendmentTexts(@Nullable Version earlier, Version later) {
 
   /** Returns the versions with built texts from the first text through the last possible text. */

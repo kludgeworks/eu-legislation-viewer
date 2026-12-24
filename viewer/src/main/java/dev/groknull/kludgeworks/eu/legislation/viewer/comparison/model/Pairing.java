@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -180,7 +181,13 @@ final class Pairing {
    *     among their siblings: up to the next sibling that pairs
    * @param laterAfter the same for the later one
    */
-  private record Among(Pair pair, List<Occurrence> earlierAfter, List<Occurrence> laterAfter) {}
+  @ValueObject
+  private record Among(Pair pair, List<Occurrence> earlierAfter, List<Occurrence> laterAfter) {
+    Among {
+      earlierAfter = List.copyOf(earlierAfter);
+      laterAfter = List.copyOf(laterAfter);
+    }
+  }
 
   /** The pairs that one stage found so far, and this pairing before the stage. */
   private final class Found {

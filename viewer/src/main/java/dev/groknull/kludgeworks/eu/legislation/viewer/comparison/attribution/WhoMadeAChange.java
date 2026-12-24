@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -61,6 +62,7 @@ public final class WhoMadeAChange {
      * @param betweenTheTexts whether the act is between the two texts
      * @param namedForAPart whether the act is named for a part that applies between the two texts
      */
+    @ValueObject
     record Facts(boolean betweenTheTexts, boolean namedForAPart) {}
 
     @Override
@@ -87,6 +89,7 @@ public final class WhoMadeAChange {
      * @param tags the tags of the occurrence
      * @param between the acts between the two texts
      */
+    @ValueObject
     record Facts(List<Tag> tags, Collection<ActIdentifier> between) {
       Facts {
         tags = List.copyOf(tags);
@@ -150,6 +153,7 @@ public final class WhoMadeAChange {
      * @param differing the identities of the differences between the text of the version before
      *     {@code read} and its own text. Null if the two texts are not both built.
      */
+    @ValueObject
     record Facts(
         Timeline timeline,
         Version from,
@@ -171,6 +175,7 @@ public final class WhoMadeAChange {
      * @param first the version whose text first has each change, by the identity of its difference
      * @param next the version whose pair the rule must read next. Null if the answer is complete.
      */
+    @ValueObject
     record Found(Map<DifferenceId, Version> first, @Nullable Version next) {
       Found {
         first = Map.copyOf(first);
@@ -234,6 +239,7 @@ public final class WhoMadeAChange {
      * @param amended Cellar's amendments that count, by occurrence
      * @param difference the difference of the occurrence
      */
+    @ValueObject
     record Facts(Amended amended, Difference difference) {}
 
     @Override
@@ -275,6 +281,7 @@ public final class WhoMadeAChange {
      * @param included the acts that each text includes
      * @param forPart the acts that are named for a part, in order
      */
+    @ValueObject
     record Facts(
         List<Version> textsBetween,
         Map<ActIdentifier, Version> textOf,
@@ -348,6 +355,7 @@ public final class WhoMadeAChange {
      *     on the later day
      * @param textsBetween the versions after the earlier text, up to the later text, in order
      */
+    @ValueObject
     record Facts(
         boolean betweenTheTexts, Set<LocalDate> datesBetweenTheTexts, List<Version> textsBetween) {
       Facts {
@@ -402,6 +410,7 @@ public final class WhoMadeAChange {
   public sealed interface NamedBy {
 
     /** A tag of the occurrence in the later text. */
+    @ValueObject
     record Tagged() implements NamedBy {}
 
     /**
@@ -416,6 +425,7 @@ public final class WhoMadeAChange {
      * @param deletedTheKeptProvision whether the later text tags the act as the act that deleted
      *     the kept provision with that number
      */
+    @ValueObject
     record Cellar(
         Amendment.Role role,
         boolean laterKeepsADeletionWithItsNumber,
@@ -461,6 +471,7 @@ public final class WhoMadeAChange {
      * @param firstIncludedOf the same date for each act of {@code atAndAround}, if a text has it
      * @param kind the kind of the difference of the occurrence
      */
+    @ValueObject
     record Facts(
         NamedBy namedBy,
         @Nullable LocalDate firstIncluded,
@@ -533,6 +544,7 @@ public final class WhoMadeAChange {
      * @param cells who made each cell and row of its tables
      * @param included the acts that each text includes
      */
+    @ValueObject
     record Facts(
         Difference difference, List<Attributed.CellAttribution> cells, Inclusions included) {
       Facts {
@@ -636,6 +648,7 @@ public final class WhoMadeAChange {
      * @param cell who made the cell
      * @param row who made the row
      */
+    @ValueObject
     record Facts(List<Tag> ownTags, Attribution cell, Attribution row) {
       Facts {
         ownTags = List.copyOf(ownTags);
@@ -673,6 +686,7 @@ public final class WhoMadeAChange {
    * @param cell the cell. Null for a row, or if the step inserted or deleted the whole table.
    * @param occurrence the occurrence that holds the table
    */
+  @ValueObject
   public record CellInAStep(
       Version from,
       Version to,
@@ -686,6 +700,7 @@ public final class WhoMadeAChange {
    * Who made a cell, a row, or the cells and the rows of a difference, and the first text with the
    * change.
    */
+  @ValueObject
   public record CellAttributionResult(Attribution attribution, @Nullable Version appeared) {}
 
   /**
@@ -702,6 +717,7 @@ public final class WhoMadeAChange {
    *     first. Empty if the two texts of the comparison have no text between them.
    * @param inTheComparison the cell or the row in the comparison of the two texts
    */
+  @ValueObject
   record CellTrace(
       String eId,
       int tableIndex,

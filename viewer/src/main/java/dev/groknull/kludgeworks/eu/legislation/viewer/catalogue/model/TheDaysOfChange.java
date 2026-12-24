@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -24,6 +25,7 @@ public interface TheDaysOfChange extends Rule<TheDaysOfChange.Facts, List<LocalD
    * @param applying when the amending act applies, as its dates tell. Null if Cellar has no dates
    *     of it.
    */
+  @ValueObject
   record Facts(@Nullable Applying applying) {}
 
   /** An act that applies from one day changes the act on that day. */

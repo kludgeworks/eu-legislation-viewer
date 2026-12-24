@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /** The state of an act, or of one change, on a day, with the facts that give it. */
@@ -13,6 +14,7 @@ public sealed interface LegalState {
   State state();
 
   /** The day is after the end of validity of the act. */
+  @ValueObject
   record NoLongerInForce(LocalDate endOfValidity, List<ActIdentifier> repealedBy)
       implements LegalState {
     public NoLongerInForce {
@@ -32,6 +34,7 @@ public sealed interface LegalState {
    * @param entryIntoForce its entry into force, or null if Cellar does not give it
    * @param provisionallyFrom the day from which it applies provisionally, or null if it does not
    */
+  @ValueObject
   record NotInForce(@Nullable LocalDate entryIntoForce, @Nullable LocalDate provisionallyFrom)
       implements LegalState {
     @Override
@@ -41,6 +44,7 @@ public sealed interface LegalState {
   }
 
   /** The act is in force, and does not apply yet. */
+  @ValueObject
   record NotApplying(Applying applying) implements LegalState {
     @Override
     public State state() {
@@ -56,6 +60,7 @@ public sealed interface LegalState {
    * @param inFull the date from which the whole act applies, with the clause that sets it. It has a
    *     day.
    */
+  @ValueObject
   record InPart(Applying applying, ActDate inFull) implements LegalState {
     public InPart {
       Objects.requireNonNull(inFull.date(), "an act that applies in part has the day it ends");
@@ -73,6 +78,7 @@ public sealed interface LegalState {
   }
 
   /** The act, or the change, applies. */
+  @ValueObject
   record Applies(Applying applying) implements LegalState {
     @Override
     public State state() {
@@ -87,6 +93,7 @@ public sealed interface LegalState {
    *     a day.
    * @param entryIntoForce its entry into force, or null if Cellar does not give it
    */
+  @ValueObject
   record AppliesProvisionally(ActDate from, @Nullable LocalDate entryIntoForce)
       implements LegalState {
     public AppliesProvisionally {
@@ -111,6 +118,7 @@ public sealed interface LegalState {
    * @param applying when the act applies, as far as the data tells, or null if Cellar has no dates
    *     of the act
    */
+  @ValueObject
   record NotKnown(Why why, @Nullable Applying applying) implements LegalState {
     @Override
     public State state() {

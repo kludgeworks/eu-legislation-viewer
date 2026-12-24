@@ -123,6 +123,7 @@ public record Preparation(
    * @param took how long its attempt took, once built. It is null if its start is not known.
    * @param failure why it failed, once failed
    */
+  @ValueObject
   public record Entry(
       Instant at,
       String celex,

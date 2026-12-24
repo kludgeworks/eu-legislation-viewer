@@ -12,16 +12,23 @@ import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
+import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.io.IOException;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.jar.JarFile;
+import java.util.stream.Stream;
+import org.jmolecules.architecture.onion.simplified.DomainRing;
 import org.jmolecules.ddd.annotation.Repository;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +45,8 @@ import org.junit.jupiter.api.Test;
  *   <li>A test class that starts a Spring context or a container has a name that ends in {@code
  *       IT}: the BUILD file gives it the size and the tags of an integration test by that name.
  *   <li>A class with test methods ends in {@code Test} or {@code IT}. Other names run in no suite.
+ *   <li>A record of the domain ring is a value object, unless it is an event, an entity, holds an
+ *       entity or a service, or holds mutable state.
  * </ul>
  */
 @AutoBazelRepository
@@ -128,6 +137,136 @@ class CodingRulesTest {
         .haveSimpleNameEndingWith("IT")
         .because("the BUILD file runs a test class by its name, and no other class")
         .check(testClasses());
+  }
+
+  /**
+   * A record in a package with {@code @DomainRing} has {@code @ValueObject}, and its constructor
+   * copies each of its collections. These records do not: a domain event, an entity or an
+   * aggregate, a record with a field that holds an entity, an aggregate or a service, and a record
+   * with a field of mutable state.
+   */
+  @Test
+  void domainRecordsAreValueObjects() {
+    classes()
+        .that()
+        .areAssignableTo(Record.class)
+        .and(ARE_IN_THE_DOMAIN_RING)
+        .and(DescribedPredicate.not(ARE_DOMAIN_EVENTS))
+        .and(DescribedPredicate.not(ARE_ENTITIES))
+        .and(DescribedPredicate.not(HOLD_AN_ENTITY_OR_A_SERVICE))
+        .and(DescribedPredicate.not(HOLD_MUTABLE_STATE))
+        .should()
+        .beAnnotatedWith(ValueObject.class)
+        .andShould(COPY_THEIR_COLLECTIONS)
+        .because("an immutable record of the domain is a value object")
+        .check(classes);
+  }
+
+  // Names, not classes: the tests do not compile against jMolecules events
+  private static final String EVENT = "org.jmolecules.event.annotation.DomainEvent";
+
+  private static final List<String> ENTITY =
+      List.of(
+          "org.jmolecules.ddd.annotation.Entity", "org.jmolecules.ddd.annotation.AggregateRoot");
+
+  private static final List<String> HELD =
+      List.of(
+          "org.jmolecules.ddd.annotation.Entity",
+          "org.jmolecules.ddd.annotation.AggregateRoot",
+          "org.jmolecules.ddd.annotation.Service",
+          "org.springframework.stereotype.Service");
+
+  /** A class of a package whose package-info has {@code @DomainRing}. */
+  private static final DescribedPredicate<JavaClass> ARE_IN_THE_DOMAIN_RING =
+      DescribedPredicate.describe(
+          "are in a package with @DomainRing",
+          type -> type.getPackage().isAnnotatedWith(DomainRing.class));
+
+  private static final DescribedPredicate<JavaClass> ARE_DOMAIN_EVENTS =
+      DescribedPredicate.describe("are domain events", type -> type.isAnnotatedWith(EVENT));
+
+  private static final DescribedPredicate<JavaClass> ARE_ENTITIES =
+      DescribedPredicate.describe(
+          "are entities or aggregates", type -> ENTITY.stream().anyMatch(type::isAnnotatedWith));
+
+  /**
+   * A record with a field whose declared type, or a type argument of it, is an entity or a service.
+   */
+  private static final DescribedPredicate<JavaClass> HOLD_AN_ENTITY_OR_A_SERVICE =
+      DescribedPredicate.describe(
+          "hold an entity, an aggregate or a service",
+          type ->
+              instanceFields(type)
+                  .flatMap(field -> field.getType().getAllInvolvedRawTypes().stream())
+                  .anyMatch(held -> HELD.stream().anyMatch(held::isAnnotatedWith)));
+
+  /**
+   * A record with a field of type StringBuilder, an array or a collection class (not an interface).
+   */
+  private static final DescribedPredicate<JavaClass> HOLD_MUTABLE_STATE =
+      DescribedPredicate.describe(
+          "hold mutable state", type -> instanceFields(type).anyMatch(CodingRulesTest::isMutable));
+
+  /**
+   * The canonical constructor of a record calls a method whose name starts with {@code copy} or
+   * {@code unmodifiable} (List.copyOf, Collections.unmodifiableMap …) one time for each field whose
+   * type is a Collection or a Map interface.
+   */
+  private static final ArchCondition<JavaClass> COPY_THEIR_COLLECTIONS =
+      new ArchCondition<>("copy each collection in their constructor") {
+        @Override
+        public void check(JavaClass type, ConditionEvents events) {
+          var collections =
+              instanceFields(type)
+                  .filter(field -> field.getRawType().isInterface())
+                  .filter(field ->
+                      field.getRawType().isAssignableTo(Collection.class)
+                          || field.getRawType().isAssignableTo(Map.class))
+                  .count();
+          if (collections == 0) {
+            return;
+          }
+          var fields =
+              instanceFields(type).map(field -> field.getRawType().getName()).sorted().toList();
+          var copies =
+              type.getConstructors().stream()
+                  .filter(constructor ->
+                      constructor.getRawParameterTypes().stream()
+                          .map(JavaClass::getName)
+                          .sorted()
+                          .toList()
+                          .equals(fields))
+                  .flatMap(constructor -> constructor.getMethodCallsFromSelf().stream())
+                  .filter(call ->
+                      call.getName().startsWith("copy")
+                          || call.getName().startsWith("unmodifiable"))
+                  .count();
+          if (copies < collections) {
+            events.add(
+                SimpleConditionEvent.violated(
+                    type,
+                    type.getName()
+                        + " copies "
+                        + copies
+                        + " of its "
+                        + collections
+                        + " collections in its constructor"));
+          }
+        }
+      };
+
+  /** The fields of a record's components: a static field is not state of the record. */
+  private static Stream<JavaField> instanceFields(JavaClass type) {
+    return type.getFields().stream()
+        .filter(field -> !field.getModifiers().contains(JavaModifier.STATIC));
+  }
+
+  private static boolean isMutable(JavaField field) {
+    var raw = field.getRawType();
+    return raw.isArray()
+        || raw.isEquivalentTo(StringBuilder.class)
+        || (!raw.isInterface()
+            && (raw.isAssignableTo(Collection.class) || raw.isAssignableTo(Map.class)));
   }
 
   /** The classes of the jar of the test classes, its runfiles path from the BUILD file. */

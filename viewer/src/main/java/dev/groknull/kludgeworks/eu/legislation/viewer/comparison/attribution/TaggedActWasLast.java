@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -34,6 +35,7 @@ interface TaggedActWasLast extends Rule<TaggedActWasLast.Facts, Optional<Version
    * @param textsBetween the versions after the earlier text, up to the later text, in order
    * @param included the acts that each text includes
    */
+  @ValueObject
   record Facts(
       ActIdentifier act,
       Set<ActIdentifier> together,

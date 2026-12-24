@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -386,6 +387,7 @@ final class Edits {
    * @param inserted how many words in it are inserted
    * @param deleted how many words in it are deleted
    */
+  @ValueObject
   record Edited(Element element, int inserted, int deleted) {}
 
   /** Returns whether the rules read {@code tokens}, one side of a change, as empty. */

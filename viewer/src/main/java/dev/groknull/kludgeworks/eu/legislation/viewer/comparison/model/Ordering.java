@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -20,6 +21,7 @@ import org.jspecify.annotations.Nullable;
  * @param placed the differences, in the order of the later text
  * @param closing what the later text has after the last difference
  */
+@ValueObject
 record Ordering(List<Difference> placed, List<Context> closing) {
   private static final Set<String> TITLES = Set.of("num", "heading", "subheading");
 

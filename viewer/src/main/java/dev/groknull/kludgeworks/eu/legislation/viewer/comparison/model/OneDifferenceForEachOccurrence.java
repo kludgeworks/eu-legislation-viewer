@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -39,6 +40,7 @@ interface OneDifferenceForEachOccurrence extends Rule<OneDifferenceForEachOccurr
    * @param insertion the words and pairs of the children of an occurrence of only the later text
    * @param opening the first paragraph of a provision of both texts, if any
    */
+  @ValueObject
   record Facts(
       boolean inTheEarlierText,
       boolean inTheLaterText,

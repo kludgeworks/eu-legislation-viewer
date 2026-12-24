@@ -16,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -45,6 +46,7 @@ public final class WhenAChangeApplies {
      * @param amending the act that made the change
      * @param applying when the act applies, as its dates tell
      */
+    @ValueObject
     record Facts(ActIdentifier amending, Applying applying) {}
 
     @Override
@@ -89,6 +91,7 @@ public final class WhenAChangeApplies {
      * @param firstIn the day of the first text between the two days that has the corrigendum. Null
      *     if none has it.
      */
+    @ValueObject
     record Facts(
         ActIdentifier corrigendum,
         ActIdentifier corrected,

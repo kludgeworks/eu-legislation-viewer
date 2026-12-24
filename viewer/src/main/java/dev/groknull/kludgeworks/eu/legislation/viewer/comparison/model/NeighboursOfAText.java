@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.stereotype.Service;
 
 /**
@@ -37,6 +38,7 @@ public final class NeighboursOfAText {
    * @param occurrence the occurrence, as the later text has it, with the occurrences in it
    * @param tags the tags on its own content, or the tags of the nearest enclosing occurrence
    */
+  @ValueObject
   public record Neighbour(Element occurrence, List<Tag> tags) {
     public Neighbour {
       tags = List.copyOf(tags);

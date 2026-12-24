@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,6 +31,7 @@ public final class TheFormexOfADifferentDocument
    * @param starts the date on which the consolidated text starts. Null if the Formex is not a
    *     consolidated text.
    */
+  @ValueObject
   public record Facts(String filedUnder, boolean consolidated, @Nullable LocalDate starts) {}
 
   @Override

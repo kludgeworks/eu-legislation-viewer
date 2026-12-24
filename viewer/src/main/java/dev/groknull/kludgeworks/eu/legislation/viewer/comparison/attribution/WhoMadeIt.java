@@ -59,6 +59,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
@@ -146,6 +147,7 @@ public class WhoMadeIt {
    *     the order of the tags
    * @param between the acts between the two texts
    */
+  @ValueObject
   record Found(
       WhoMadeADifference.Named named,
       Map<ActIdentifier, Modification> byTags,
@@ -934,6 +936,7 @@ public class WhoMadeIt {
    * One step from a text to the next text where a cell or a row changed, with the tags of the cell
    * or the row in the later text of the step.
    */
+  @ValueObject
   private record CellStep(Version from, Version to, Kind kind, List<Difference.Tag> tags) {
     CellStep {
       tags = List.copyOf(tags);

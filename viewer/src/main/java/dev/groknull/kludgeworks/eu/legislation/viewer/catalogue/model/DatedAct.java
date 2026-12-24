@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhenAnActA
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * What the dates of one act tell: an act itself, or an act that amends it. {@link
@@ -20,6 +21,7 @@ import java.util.Set;
  * @param appliesFrom from which day the whole act applies
  * @param canApplyFrom the days that a provision of the act can apply from
  */
+@ValueObject
 public record DatedAct(
     ActIdentifier id,
     List<ActDate> dates,

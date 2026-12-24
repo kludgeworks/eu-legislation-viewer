@@ -26,6 +26,7 @@ public sealed interface LastChange {
    * @param modification what the act did, as its tag says
    * @param applicability from when the change applies, or null where the act's dates say nothing
    */
+  @ValueObject
   record ByAct(ActIdentifier act, Modification modification, @Nullable Applicability applicability)
       implements LastChange {}
 
@@ -34,5 +35,6 @@ public sealed interface LastChange {
    *
    * @param applicability from when the original act applies, or null where its dates say nothing
    */
+  @ValueObject
   record Original(@Nullable Applicability applicability) implements LastChange {}
 }

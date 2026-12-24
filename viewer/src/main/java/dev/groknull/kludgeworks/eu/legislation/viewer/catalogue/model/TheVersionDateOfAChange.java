@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -46,6 +47,7 @@ public interface TheVersionDateOfAChange
    * @param around the first version that tags an occurrence around the place, or null if none does
    * @param included whether a version includes the amending act
    */
+  @ValueObject
   record Facts(
       boolean notBuilt,
       @Nullable LocalDate placeDate,

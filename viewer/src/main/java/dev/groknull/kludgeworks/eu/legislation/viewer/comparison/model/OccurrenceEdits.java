@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,4 +18,9 @@ import org.jspecify.annotations.Nullable;
  *     deleted footnotes where they stood. Null if the footnotes say the same.
  * @param tables differing tables of the occurrence's own blocks, in order
  */
-record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Table> tables) {}
+@ValueObject
+record OccurrenceEdits(Pieces.Shown blocks, @Nullable Element footnotes, List<Table> tables) {
+  OccurrenceEdits {
+    tables = List.copyOf(tables);
+  }
+}

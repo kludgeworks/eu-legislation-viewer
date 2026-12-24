@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -26,9 +27,11 @@ interface TokenOfAnElement extends Rule<Element, TokenOfAnElement.Token> {
      *
      * @param text the token
      */
+    @ValueObject
     record Piece(String text) implements Token {}
 
     /** The element is not words. The walk keeps it as it is and does not read what is in it. */
+    @ValueObject
     record NotWords() implements Token {}
   }
 

@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoDays;
 import java.time.Instant;
 import java.time.LocalDate;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * What a reader gets who asks to compare the law of an act on two days, in a language. {@link
@@ -27,6 +28,7 @@ public sealed interface ComparedLaw {
    * @param afterFirst the day on which a comparison from the first version can end
    * @param today today, for the tense of the words
    */
+  @ValueObject
   record BeforeTheAct(ActOverTime overTime, TwoDays days, LocalDate afterFirst, LocalDate today)
       implements ComparedLaw {}
 
@@ -38,6 +40,7 @@ public sealed interface ComparedLaw {
    * @param now this instant, which tells how long the preparation takes
    * @param today today, for the labels of the versions
    */
+  @ValueObject
   record Preparing(
       ActOverTime overTime, TwoDays days, Preparation preparation, Instant now, LocalDate today)
       implements ComparedLaw {}
@@ -52,6 +55,7 @@ public sealed interface ComparedLaw {
    * @param compared what the comparison covers
    * @param today today, for the tense of the words and the links
    */
+  @ValueObject
   record Prepared(
       ActOverTime overTime,
       TwoDays days,

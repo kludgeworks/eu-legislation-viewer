@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,7 @@ import org.springframework.stereotype.Service;
 @Service
 final class Tables {
 
+  @ValueObject
   record Diffed(Edited edited, Table table) {}
 
   private final Edits edits;
@@ -538,10 +540,17 @@ final class Tables {
     return 0;
   }
 
+  @ValueObject
   record GroupedEvents(
       Map<Integer, Pieces.Changed> changes,
       Map<Integer, Pieces.Inserted> inserts,
-      Map<Integer, List<Pieces.Deleted>> deletes) {}
+      Map<Integer, List<Pieces.Deleted>> deletes) {
+    GroupedEvents {
+      changes = Map.copyOf(changes);
+      inserts = Map.copyOf(inserts);
+      deletes = Map.copyOf(deletes);
+    }
+  }
 
   static GroupedEvents groupByAt(List<Pieces.Differing> differing) {
     var changes = new HashMap<Integer, Pieces.Changed>();
@@ -554,6 +563,7 @@ final class Tables {
         case Pieces.Deleted d -> deletes.computeIfAbsent(d.at(), _ -> new ArrayList<>()).add(d);
       }
     }
+    deletes.replaceAll((at, each) -> List.copyOf(each));
     return new GroupedEvents(changes, inserts, deletes);
   }
 
@@ -706,6 +716,7 @@ final class Tables {
      * The columns {@code start} to {@code end}, without {@code end}, that a cell fills down to the
      * row {@code lastRow}, with the words of a header cell.
      */
+    @ValueObject
     private record Columns(long start, long end, int lastRow, String text) {
       boolean has(long column) {
         return start <= column && column < end;

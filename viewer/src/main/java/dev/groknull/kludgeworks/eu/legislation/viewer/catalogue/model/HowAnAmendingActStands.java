@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -24,6 +25,7 @@ public interface HowAnAmendingActStands extends Rule<HowAnAmendingActStands.Fact
    * @param notApplying how many changes do not apply yet
    * @param notKnown how many changes have a state that is not known
    */
+  @ValueObject
   record Facts(List<State> states, int applies, int notApplying, int notKnown) {
     public Facts {
       states = List.copyOf(states);

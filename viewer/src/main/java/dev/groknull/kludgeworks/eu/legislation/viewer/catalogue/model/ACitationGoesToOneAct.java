@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * A citation names acts of the type and subtype that the reader typed, if any. The acts have the
@@ -31,6 +32,7 @@ public final class ACitationGoesToOneAct
    * @param citation the citation that the reader typed
    * @param candidates the acts whose year and number are the two numbers of the citation
    */
+  @ValueObject
   public record Facts(Citation citation, List<Citation.Candidate> candidates) {
     public Facts {
       candidates = List.copyOf(candidates);

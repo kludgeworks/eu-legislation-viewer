@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -99,6 +100,7 @@ public interface ComparedTexts {
    * @param taggedBy the act of the comparison, if the place has no difference of its own and the
    *     differences are those that the text tags with the act in the place. Else null.
    */
+  @ValueObject
   record AtAPlace(List<Difference> differences, @Nullable ActIdentifier taggedBy) {
     public AtAPlace {
       differences = List.copyOf(differences);
@@ -112,6 +114,7 @@ public interface ComparedTexts {
    * @param occurrence the occurrence of the later text
    * @param lastChange what last made it as it is
    */
+  @ValueObject
   record Unchanged(String eId, Element occurrence, LastChange lastChange) {}
 
   /**
@@ -120,6 +123,7 @@ public interface ComparedTexts {
    * @param occurrences the occurrences that the text has, in the order of the text
    * @param asked how many occurrences the fold names
    */
+  @ValueObject
   record Fold(List<Unchanged> occurrences, int asked) {
     public Fold {
       occurrences = List.copyOf(occurrences);

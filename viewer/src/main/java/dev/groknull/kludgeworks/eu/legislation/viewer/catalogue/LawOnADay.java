@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.time.LocalDate;
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,6 +22,7 @@ import org.jspecify.annotations.Nullable;
  * @param provisional the provisional application of the act itself on the day, or null if it does
  *     not apply provisionally on the day
  */
+@ValueObject
 public record LawOnADay(
     LocalDate day,
     @Nullable Version version,

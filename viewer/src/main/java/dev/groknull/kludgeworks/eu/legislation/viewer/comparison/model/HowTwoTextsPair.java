@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.Order;
 
@@ -40,6 +41,7 @@ final class HowTwoTextsPair {
    * @param was the occurrence of the earlier text
    * @param is the occurrence of the later text
    */
+  @ValueObject
   record Pair(Occurrence was, Occurrence is) {}
 
   /**
@@ -61,6 +63,7 @@ final class HowTwoTextsPair {
    * @param laterWords how often each word occurs in what each later occurrence says, without its
    *     num and its headings
    */
+  @ValueObject
   record Siblings(
       List<Occurrence> earlier,
       List<Occurrence> later,
@@ -68,6 +71,11 @@ final class HowTwoTextsPair {
       @Nullable String laterIn,
       Supplier<List<Map<String, Integer>>> earlierWords,
       Supplier<List<Map<String, Integer>>> laterWords) {
+
+    Siblings {
+      earlier = List.copyOf(earlier);
+      later = List.copyOf(later);
+    }
 
     /** Returns the eId of each earlier occurrence, without the eId of the occurrence it is in. */
     private List<String> earlierIds() {
@@ -132,6 +140,7 @@ final class HowTwoTextsPair {
      * @param before the occurrences of the earlier text
      * @param after the occurrences of the later text
      */
+    @ValueObject
     record Facts(Occurrences before, Occurrences after) {}
 
     @Override
@@ -165,7 +174,12 @@ final class HowTwoTextsPair {
      * @param siblings the occurrences to pair
      * @param sofar the pairs that the rules before it made
      */
-    record Facts(Siblings siblings, List<Pair> sofar) {}
+    @ValueObject
+    record Facts(Siblings siblings, List<Pair> sofar) {
+      public Facts {
+        sofar = List.copyOf(sofar);
+      }
+    }
   }
 
   /**
@@ -268,7 +282,12 @@ final class HowTwoTextsPair {
    * @param name the name of its element
    * @param words how often each word occurs in what it says
    */
-  record ReadBlock(String name, Map<String, Integer> words) {}
+  @ValueObject
+  record ReadBlock(String name, Map<String, Integer> words) {
+    ReadBlock {
+      words = Map.copyOf(words);
+    }
+  }
 
   /**
    * Blocks pair with what they were. The blocks are those between two blocks that say the same in
@@ -296,7 +315,13 @@ final class HowTwoTextsPair {
      * @param from the blocks of the earlier text, as the comparison reads them
      * @param to the blocks of the later text, as the comparison reads them
      */
-    record Facts(List<ReadBlock> from, List<ReadBlock> to) {}
+    @ValueObject
+    record Facts(List<ReadBlock> from, List<ReadBlock> to) {
+      Facts {
+        from = List.copyOf(from);
+        to = List.copyOf(to);
+      }
+    }
 
     @Override
     public int[] answer(BlocksPairWithWhatTheyWere.Facts facts) {
@@ -371,6 +396,7 @@ final class HowTwoTextsPair {
    * @param act the amending act. Null if the tag names none.
    * @param tagId the id of the tag, as the consolidation has it. Null if it has none.
    */
+  @ValueObject
   private record Renumbering(@Nullable String act, @Nullable String tagId) {}
 
   /** Returns the tags of a renumbering on {@code occurrence} and in its num. */
