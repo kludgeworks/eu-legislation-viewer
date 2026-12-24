@@ -246,26 +246,28 @@ class DifferenceController {
       return null;
     }
     var found = compared.at(ends, eIds).orElseThrow(Requests::notFound);
-    var taggedBy = found.taggedBy();
-    var lead =
-        taggedBy == null
-            ? null
-            : Message.of("place.tagged")
-                .with(
-                    "act",
-                    histories
-                        .cited(ends.act(), ends.language(), List.of(taggedBy))
-                        .plain(taggedBy));
     var shown =
         found.differences().stream()
             .map(each ->
                 DifferencesView.Shown.alone(each, who.modificationWithoutAnAct(each.kind())))
             .toList();
     var images = fragments.images(pair);
-    var rendered =
-        sides
-            ? DifferenceViews.sides(frame.words(), shown, page, images)
-            : DifferenceViews.place(frame.words(), shown, page, lead, images);
+    String rendered;
+    if (sides) {
+      rendered = DifferenceViews.sides(frame.words(), shown, page, images);
+    } else {
+      var taggedBy = found.taggedBy();
+      var lead =
+          taggedBy == null
+              ? null
+              : Message.of("place.tagged")
+                  .with(
+                      "act",
+                      histories
+                          .cited(ends.act(), ends.language(), List.of(taggedBy))
+                          .plain(taggedBy));
+      rendered = DifferenceViews.place(frame.words(), shown, page, lead, images);
+    }
     LOG.info(
         "Place of {} from {} to {} in {}{} at {} occurrences: {} differences, in {} ms",
         ends.act().id(),
