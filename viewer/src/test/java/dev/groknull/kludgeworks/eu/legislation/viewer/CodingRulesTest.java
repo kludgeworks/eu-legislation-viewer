@@ -15,11 +15,15 @@ import com.tngtech.archunit.core.domain.JavaCodeUnit;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.Location;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,7 +32,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.jar.JarFile;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jmolecules.architecture.onion.simplified.DomainRing;
@@ -418,14 +421,17 @@ class CodingRulesTest {
                     || isMutableType(field.getRawType()));
   }
 
-  /** The classes of the jar of the test classes, its runfiles path from the BUILD file. */
+  /** The test classes, from their jars. The BUILD file gives the runfiles paths of the jars. */
   private static JavaClasses testClasses() throws IOException {
-    var path = Objects.requireNonNull(System.getProperty("viewer.test-classes"));
     var runfiles =
         Runfiles.preload().withSourceRepository(AutoBazelRepository_CodingRulesTest.NAME);
-    try (var jar = new JarFile(Objects.requireNonNull(runfiles.rlocation(path)))) {
-      return new ClassFileImporter().importJar(jar);
-    }
+    var jars =
+        Arrays.stream(System.getProperty("viewer.test-classes").split(" "))
+            .filter(path -> path.endsWith(".jar"))
+            .map(jar -> Path.of(runfiles.rlocation(jar)).toUri())
+            .map(jar -> Location.of(URI.create("jar:" + jar + "!/")))
+            .toList();
+    return new ClassFileImporter().importLocations(jars);
   }
 
   /**
