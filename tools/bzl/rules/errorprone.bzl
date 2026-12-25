@@ -64,10 +64,13 @@ def _errorprone_impl(target, ctx):
         args.add_all(processors, before_each = "--processor")
         args.add_all(javacopts, before_each = "--javacopt")
         args.add_all(srcs, before_each = "--src")
-        ctx.actions.run(
-            executable = ctx.executable._action,
-            arguments = [args],
+        ctx.actions.run_shell(
+            # A finding or a compile error is data, with the level error. A run that failed without
+            # one is a crash of javac.
+            command = '"$@" || exit 1; if grep -q \'"executionSuccessful" *: *false\' "{0}" && ! grep -q \'"level" *: *"error"\' "{0}"; then cat "{0}" >&2; exit 1; fi'.format(diagnostics.path),
+            arguments = [ctx.executable._action.path, args],
             inputs = depset(srcs, transitive = [compilation.compilation_classpath, processorpath]),
+            tools = [ctx.attr._action[DefaultInfo].files_to_run],
             outputs = [diagnostics] + ([patch] if patch else []),
             mnemonic = "ErrorProneFix" if patch else "ErrorProne",
             progress_message = "Error Prone's fixes for %{label}" if patch else "Error Prone on %{label}",

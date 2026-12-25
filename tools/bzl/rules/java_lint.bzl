@@ -5,6 +5,10 @@
 in the output group _validation, and the tests still run. It reads the Java sources of the
 repository, not generated sources, and omits a target with the tag no-lint. The macros of
 contrib_rules_jvm make tests for PMD and SpotBugs, so on their targets it runs only Refaster.
+
+It follows the attributes in _ATTRS from the targets of the command. It does not follow the tools of
+a genrule or the data of a test, so a build of such a target alone does not check their Java code. A
+build of //... checks each library.
 """
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
@@ -43,7 +47,8 @@ def _spotbugs(ctx, name, java):
     args.add_joined("-pluginList", ctx.files._spotbugs_plugins, join_with = ":")
     args.add_all(_own_jars(java))
     ctx.actions.run_shell(
-        command = '"$@" > "{0}" 2> "{0}.err" || {{ cat "{0}.err" >&2; exit 1; }}; [ ! -s "{0}" ] || {{ cat "{0}" >&2; exit 1; }}'.format(report.path),
+        # SpotBugs also ends with 0 when it cannot read the filter or a class. Only its log says so.
+        command = '"$@" > "{0}" 2> "{0}.err" && [ ! -s "{0}" ] && ! grep -q "errors occurred during analysis" "{0}.err" || {{ cat "{0}.err" "{0}" >&2; exit 1; }}'.format(report.path),
         arguments = [ctx.executable._spotbugs.path, args],
         inputs = _own_jars(java) + [ctx.file._spotbugs_exclude] + ctx.files._spotbugs_plugins,
         tools = [ctx.attr._spotbugs[DefaultInfo].files_to_run],
@@ -78,7 +83,9 @@ def _refaster(ctx, name, srcs, java):
     )
     args.add_all(srcs, before_each = "--src")
     ctx.actions.run_shell(
-        command = '"$@" && if grep -q \'"level" *: *"error"\' "{0}"; then cat "{0}" >&2; exit 1; fi'.format(report.path),
+        # The report says true only when javac ends without an error, thus a crash, a finding and an
+        # empty report all fail.
+        command = '"$@" || exit 1; grep -q \'"executionSuccessful" *: *true\' "{0}" || {{ echo "Refaster has a finding or did not run:"; cat "{0}"; exit 1; }} >&2'.format(report.path),
         arguments = [ctx.executable._error_prone.path, args],
         inputs = depset(srcs, transitive = [classpath, plugins]),
         tools = [ctx.attr._error_prone[DefaultInfo].files_to_run],
@@ -107,13 +114,15 @@ _LINTED_BY_TESTS = ["java_library", "java_test_suite", "java_junit5_test", "java
 
 _KINDS = ["java_library", "java_binary", "java_test", "kt_jvm_library"]
 
-_ATTRS = ["deps", "runtime_deps", "exports"]
+# The attribute app is of the rule spring_boot_jar, and target is of pmd_test.
+_ATTRS = ["deps", "runtime_deps", "exports", "app", "target"]
 
 def _java_lint_aspect_impl(target, ctx):
     below = [
         dep[OutputGroupInfo]._validation
         for name in _ATTRS
-        for dep in getattr(ctx.rule.attr, name, [])
+        for deps in [getattr(ctx.rule.attr, name, [])]
+        for dep in (deps if type(deps) == "list" else [deps])
         if OutputGroupInfo in dep and "_validation" in dep[OutputGroupInfo]
     ]
     reports = []
