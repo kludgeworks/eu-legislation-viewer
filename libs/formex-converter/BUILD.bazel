@@ -144,6 +144,12 @@ java_test_suite(
     name = "unit",
     size = "medium",
     srcs = glob([TEST + "*Test.java"]),
+    # Only a class with @Execution(CONCURRENT) runs in parallel.
+    jvm_flags = [
+        "-Djunit.jupiter.execution.parallel.enabled=true",
+        "-Djunit.jupiter.execution.parallel.config.strategy=fixed",
+        "-Djunit.jupiter.execution.parallel.config.fixed.parallelism=4",
+    ],
     runner = "junit5",
     test_suffixes = ["Test.java"],
     runtime_deps = TEST_RUNTIME_DEPS,
