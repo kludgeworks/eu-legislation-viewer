@@ -128,10 +128,10 @@ maven.install(
         # module), outlines in the process (Caffeine, the content module)
         "org.springframework:spring-context-support",
         "com.github.ben-manes.caffeine:caffeine",
-        # observability: OpenTelemetry (traces, metrics, logs over OTLP), a span per module entry and the
-        # modules' actuator (Modulith's insight starter), JDBC spans (datasource-micrometer)
+        # observability: OpenTelemetry (traces, metrics, logs over OTLP), a span per module entry
+        # (Modulith's observability), JDBC spans (datasource-micrometer)
         "org.springframework.boot:spring-boot-starter-opentelemetry",
-        "org.springframework.modulith:spring-modulith-starter-insight",
+        "org.springframework.modulith:spring-modulith-observability-core",
         "net.ttddyy.observation:datasource-micrometer-spring-boot:2.3.1",  # not in the BOMs
         # the app as Spring Boot's executable jar, by the Repackager its Maven and Gradle plugins use
         "org.springframework.boot:spring-boot-loader-tools:4.2.1",  # not in the BOM: keep it at Boot's version

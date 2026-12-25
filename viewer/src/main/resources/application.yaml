@@ -97,8 +97,7 @@ management:
   endpoints:
     web:
       exposure:
-        # the modules and their dependencies (Spring Modulith's insight) beside health
-        include: health,info,modulith
+        include: health,info
   tracing:
     sampling:
       # every request traced: little traffic, and a first read spans request, job and root swap
