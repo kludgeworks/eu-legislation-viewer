@@ -7,29 +7,31 @@ load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("//tools/bzl/rules:jooq_sources.bzl", "jooq_sources")
 
 def xspec_test(name, specs, data = [], **kwargs):
-    """One cached JUnit 5 test per .xspec file (run by XSpecTests), plus a test_suite named `name`.
+    """Run .xspec files with XSpecTests: one JUnit 5 test in one JVM, with the files in parallel.
+
+    One JVM compiles XSpec's own compiler one time. It lives for seconds, so the flags keep it from
+    optimizing its code and from starting a parallel garbage collector.
 
     Args:
-      name: the test_suite. Each test is `name`_ and the spec's file name.
+      name: the test.
       specs: the .xspec files.
       data: what the specs read: the stylesheets, fixtures.
-      **kwargs: passed to each java_junit5_test.
+      **kwargs: passed to java_junit5_test.
     """
-    tests = []
-    for spec in specs:
-        test_name = name + "_" + spec.rsplit("/", 1)[-1].replace(".xspec", "").replace("-", "_")
-        java_junit5_test(
-            name = test_name,
-            test_class = "dev.groknull.kludgeworks.build.XSpecTests",
-            jvm_flags = ["-Dxspec.files=$(rootpath %s)" % spec],
-            data = [spec] + data,
-            runtime_deps = JUNIT5_DEPS + [
-                "//tools/build:xspec_runner",
-            ],
-            **kwargs
-        )
-        tests.append(":" + test_name)
-    native.test_suite(name = name, tests = tests)
+    java_junit5_test(
+        name = name,
+        test_class = "dev.groknull.kludgeworks.build.XSpecTests",
+        jvm_flags = [
+            "-XX:TieredStopAtLevel=1",
+            "-XX:+UseSerialGC",
+            "-Dxspec.files='%s'" % " ".join(["$(rootpath %s)" % s for s in specs]),
+        ],
+        data = specs + data,
+        runtime_deps = JUNIT5_DEPS + [
+            "//tools/build:xspec_runner",
+        ],
+        **kwargs
+    )
 
 def xslt_quality_test(name, srcs, **kwargs):
     """Check stylesheets with xslt-quality: one JUnit 5 test with a dynamic test per stylesheet.

@@ -24,7 +24,7 @@ import org.junit.jupiter.api.TestFactory;
  * Runs the XSpec suites in {@code xspec.files} (set by xspec_test, separated by spaces): a
  * container per suite and per scenario, a test per expectation. A suite runs as XSpec runs it:
  * compiled into a stylesheet by XSpec's compiler, then called at x:main, which writes the report
- * read here.
+ * read here. The suites run in parallel; each has its own stylesheet and report.
  */
 public class XSpecTests {
   private static final String XSPEC = "http://www.jenitennison.com/xslt/xspec";
@@ -44,10 +44,13 @@ public class XSpecTests {
                     Objects.requireNonNull(XSpecTests.class.getResource(COMPILER), COMPILER)
                         .toExternalForm()));
     return Arrays.stream(System.getProperty("xspec.files").trim().split("\\s+"))
+        .parallel()
         .map(Path::of)
         .map(suite ->
             DynamicContainer.dynamicContainer(
-                suite.getFileName().toString(), suite.toUri(), scenarios(compiler, suite)));
+                suite.getFileName().toString(), suite.toUri(), scenarios(compiler, suite)))
+        .toList()
+        .stream();
   }
 
   /**
