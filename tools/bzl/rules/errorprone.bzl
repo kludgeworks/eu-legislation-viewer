@@ -5,7 +5,7 @@ bazel build --config=errorprone //...  (the findings: <name>.errorprone.sarif)
 bazel build --config=errorprone --output_groups=+errorprone_patch \
   --aspects_parameters=fix=MissingBraces //libs/...  (the fixes: <name>.errorprone.patch)
 
-For each Java target that the strict package configuration covers, an action runs javac with
+For each target with Java code that the strict package configuration covers, an action runs javac with
 Error Prone as a javac plugin, over the target's sources, with its classpath, its processors (the
 --plugin and exported plugins among them) and its javacopts. The classpath holds the header jars
 of the deps, so the target's own compile need not succeed. The findings action has the options of
@@ -16,6 +16,7 @@ same output group.
 """
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
+load("@rules_java//java/common:java_plugin_info.bzl", "JavaPluginInfo")
 load("//tools/bzl/rules:errorprone_checks.bzl", "REFASTER_NAME_PATTERN")
 
 _JAVA_TOOLCHAIN = "@bazel_tools//tools/jdk:toolchain_type"
@@ -29,27 +30,51 @@ def _strict(toolchain, label):
     return False
 
 def _errorprone_impl(target, ctx):
-    if JavaInfo not in target or ctx.rule.kind not in ("java_library", "java_binary", "java_test"):
+    if JavaInfo not in target or ctx.rule.kind not in ("java_library", "java_binary", "java_test", "kt_jvm_library"):
         return []
     toolchain = ctx.toolchains[_JAVA_TOOLCHAIN].java
 
     # Also the generated sources, for example OutlinesVersion.java, because the build checks them.
     srcs = [f for f in getattr(ctx.rule.files, "srcs", []) if f.extension == "java"]
     info = target[JavaInfo]
-    if not srcs or not info.compilation_info or not _strict(toolchain, target.label):
+    if not srcs or not _strict(toolchain, target.label):
         return []
     compilation = info.compilation_info
-    processing = info.annotation_processing
+
+    # The header jar of the target has the classes of its source jars, for example the jOOQ tables,
+    # and its Kotlin classes.
+    classpath = depset(transitive = [
+        info.compile_jars,
+        compilation.compilation_classpath if compilation else info.transitive_compile_time_jars,
+    ])
+    if compilation:
+        options = compilation.javac_options.to_list()
+        processing = info.annotation_processing
+        processors = processing.processor_classnames if processing else []
+        plugins = processing.processor_classpath if processing else depset()
+    else:
+        # kt_jvm_library does not say how it compiles its Java code: these are the options of the
+        # build. The header jar has the generated classes, so no processor runs.
+        options = depset(order = "preorder", transitive = [
+            config.javac_opts
+            for config in toolchain._package_configuration
+            if config.matches(config.package_specs, target.label)
+        ] + [ctx.fragments.java.default_javac_flags_depset, toolchain._javacopts]).to_list()
+        processors = []
+        plugins = depset(transitive = [
+            plugin[JavaPluginInfo].plugins.processor_jars
+            for plugin in ctx.rule.attr.plugins
+            if JavaPluginInfo in plugin
+        ])
     error_prone = toolchain._javabuilder.tool.executable
 
     # The javacopts in the order of the Javac action: toolchain, --javacopt, package configuration.
     # The strict configuration stops Refaster, and the last option wins.
-    javacopts = [t for opt in reversed(compilation.javac_options.to_list()) for t in ctx.tokenize(opt)] + [
+    javacopts = [t for opt in reversed(options) for t in ctx.tokenize(opt)] + [
         "-Xep:Refaster:ERROR",
         "-XepOpt:Refaster:NamePattern=" + REFASTER_NAME_PATTERN,
     ]
-    processorpath = depset([error_prone], transitive = [processing.processor_classpath] if processing else [])
-    processors = processing.processor_classnames if processing else []
+    processorpath = depset([error_prone], transitive = [plugins])
 
     def run(diagnostics, patch = None):
         args = ctx.actions.args()
@@ -59,7 +84,7 @@ def _errorprone_impl(target, ctx):
         if patch:
             args.add("--patch", patch)
             args.add("--patch-checks", ctx.attr.fix)
-        args.add_all(compilation.compilation_classpath, before_each = "--cp")
+        args.add_all(classpath, before_each = "--cp")
         args.add_all(processorpath, before_each = "--pp")
         args.add_all(processors, before_each = "--processor")
         args.add_all(javacopts, before_each = "--javacopt")
@@ -69,7 +94,7 @@ def _errorprone_impl(target, ctx):
             # one is a crash of javac.
             command = '"$@" || exit 1; if grep -q \'"executionSuccessful" *: *false\' "{0}" && ! grep -q \'"level" *: *"error"\' "{0}"; then cat "{0}" >&2; exit 1; fi'.format(diagnostics.path),
             arguments = [ctx.executable._action.path, args],
-            inputs = depset(srcs, transitive = [compilation.compilation_classpath, processorpath]),
+            inputs = depset(srcs, transitive = [classpath, processorpath]),
             tools = [ctx.attr._action[DefaultInfo].files_to_run],
             outputs = [diagnostics] + ([patch] if patch else []),
             mnemonic = "ErrorProneFix" if patch else "ErrorProne",
@@ -102,5 +127,6 @@ errorprone = aspect(
             cfg = "exec",
         ),
     },
+    fragments = ["java"],
     toolchains = [_JAVA_TOOLCHAIN],
 )

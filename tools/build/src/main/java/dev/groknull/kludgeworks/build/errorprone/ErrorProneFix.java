@@ -34,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 public record ErrorProneFix(Path root, List<String> paths) {
   private static final String REFASTER = "Refaster";
   private static final String REFASTER_FINDING = "Refaster Rule";
-  private static final String JAVA_RULES = "java_(library|binary|test) rule";
+  private static final String JAVA_RULES = "(java_(library|binary|test)|kt_jvm_library) rule";
   private static final Pattern COMMA = Pattern.compile(",");
   private static final Pattern OUTPUT = Pattern.compile(".*\\.errorprone(-fix)?\\.(sarif|patch)");
   private static final int PASSES = 5;
