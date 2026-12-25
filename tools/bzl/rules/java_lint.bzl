@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""PMD, SpotBugs and Refaster on each Java library of ours, as an aspect.
+"""PMD, SpotBugs and Refaster on our Java libraries, binaries and tests, and on the Java code of our
+Kotlin libraries, as an aspect.
 
 .bazelrc switches it on for each build and test. A finding fails the build, because the reports are
 in the output group _validation, and the tests still run. It reads the Java sources of the
@@ -8,7 +9,7 @@ contrib_rules_jvm make tests for PMD and SpotBugs, so on their targets it runs o
 
 It follows the attributes in _ATTRS from the targets of the command. It does not follow the tools of
 a genrule or the data of a test, so a build of such a target alone does not check their Java code. A
-build of //... checks each library.
+build of //... checks each target.
 """
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
