@@ -235,7 +235,7 @@ class CompareParityTest {
 
   @Test
   void theApiGivesTheAmendingActsBetweenTheTextsAndTheOneActThatMadeEveryDifference() {
-    var versions = Asking.all(AVSEC).timeline().versions();
+    var versions = Asking.versions(AVSEC);
     var overTime = HISTORIES.overTime(AVSEC, Language.ENG);
     var named = 0;
     for (var i = 1; i < versions.size(); i++) {
@@ -296,7 +296,7 @@ class CompareParityTest {
 
   @Test
   void theApiGivesPerCellTableAttributionsMatchingTheAttributedDifference() {
-    var versions = Asking.all(AVSEC).timeline().versions();
+    var versions = Asking.versions(AVSEC);
     var from = versions.getFirst();
     var to = versions.get(1);
     var act = Asking.between(LISTED, from, to).getFirst();
@@ -377,7 +377,7 @@ class CompareParityTest {
    * has a change that does not apply on the day after the later version starts.
    */
   private static List<Made> made() {
-    var versions = Asking.all(AVSEC).timeline().versions();
+    var versions = Asking.versions(AVSEC);
     var made = new ArrayList<Made>();
     for (var i = 1; i < versions.size(); i++) {
       var from = versions.get(i - 1);

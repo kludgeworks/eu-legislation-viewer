@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
@@ -48,21 +47,9 @@ class AmendmentTextsTest {
 
   /** Returns the first text of the selected act, in 2015/1998 with only the versions above. */
   private static ActOverTime.AmendmentStart start() {
-    var act = RecordedActs.act(new ActIdentifier("32015R1998"));
     var history =
-        new Act(
-            act.id(),
-            act.eli(),
-            act.type(),
-            act.titles(),
-            act.dateOfDocument(),
-            act.inForce(),
-            act.endOfValidity(),
-            act.repealedBy(),
-            new Timeline(VERSIONS),
-            act.dates(),
-            act.amendments(),
-            act.publications());
+        RecordedActs.withTimeline(
+            RecordedActs.act(new ActIdentifier("32015R1998")), new Timeline(VERSIONS));
     return Objects.requireNonNull(
         CatalogueApis.histories()
             .versions(

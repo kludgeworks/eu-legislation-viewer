@@ -33,7 +33,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests how the application's code writes absence. Each rule is a test of its own:
+ * Tests how the application's code writes absence, how its tests are named, what a record of the
+ * domain ring is, and which modules a test uses. Each rule is a test of its own:
  *
  * <ul>
  *   <li>A lookup that can find nothing returns an {@link Optional}.
