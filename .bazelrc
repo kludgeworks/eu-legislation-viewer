@@ -40,10 +40,15 @@ build --javacopt=-XepOpt:NullAway:HandleTestAssertionLibraries=true
 build --javacopt=-XepOpt:NullAway:ExcludedFieldAnnotations=org.junit.jupiter.params.Parameter
 build --javacopt=-XepOpt:NullAway:CustomInitializerAnnotations=org.junit.jupiter.params.BeforeParameterizedClassInvocation
 
+# PMD, SpotBugs and Refaster on our libraries, beside the tests of each build.
+build --aspects=//tools/bzl/rules:java_lint.bzl%java_lint_aspect
+
 # bazel build --config=errorprone //... runs Error Prone apart from the compile and builds no jars.
 # It writes <target>.errorprone.sarif for each Java target of the strict configuration.
 build:errorprone --aspects=//tools/bzl/rules:errorprone.bzl%errorprone
 build:errorprone --output_groups=errorprone_diagnostics
+# Its findings are outputs, thus java_lint does not run here and does not stop the build.
+build:errorprone --norun_validations
 
 # Remote execution (--config=remote): every action runs on the Linux amd64 workers of a Remote
 # Execution API service, for local builds only; CI does not use it. Set the service and your client
