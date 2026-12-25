@@ -54,7 +54,7 @@
       </eventRef>
     </x:expect>
     <x:expect label="lists each act the source lists, an act an amending act amended after it, labelled as the version's text tags them"
-              test="deep-equal($x:result/*:lifecycle/*:eventRef ! string(@label), ('M1', 'M2', '', 'M3', 'M4', 'C1'))"/>
+              test="$x:result/*:lifecycle/*:eventRef ! string(@label)" select="('M1', 'M2', '', 'M3', 'M4', 'C1')"/>
     <x:expect label="gives an amending act its publication and its long title"
               test="$x:result/*:lifecycle/*:eventRef[1]/*:publication/(@series, @number, @page, @date) ! string() = ('L', '334', '5', '2015-12-22')
                     and $x:result/*:lifecycle/*:eventRef[1]/*:longTitle/*:p[1]/*:docNumber/*:t/@v = '(EU) 2015/2426'
@@ -176,7 +176,7 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="rank a chapter, then its article, an annex, then its levels each under the one before it the source nests less deep"
-              test="deep-equal($x:result//*:occurrence[@rank] ! (@kind || ' ' || @rank), ('division 1', 'article 2', 'annex 1', 'level 2', 'level 3', 'level 4'))"/>
+              test="$x:result//*:occurrence[@rank] ! (@kind || ' ' || @rank)" select="('division 1', 'article 2', 'annex 1', 'level 2', 'level 3', 'level 4')"/>
     <x:expect label="a paragraph's or a point's number isn't a title"
               test="empty($x:result//*:occurrence[@kind = ('paragraph', 'point')]/@rank)"/>
   </x:scenario>

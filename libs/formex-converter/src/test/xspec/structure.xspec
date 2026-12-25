@@ -181,7 +181,7 @@
         <ROW><CELL COL="1">a</CELL><CELL COL="2">b</CELL></ROW>
       </CORPUS></TBL>
     </x:context>
-    <x:expect label="keeps the line in its caption, its number before its text" test="deep-equal($x:result/*:caption/*:p[2]/*:t/string(@v), ('A —', ' ', 'Individual systems'))"/>
+    <x:expect label="keeps the line in its caption, its number before its text" test="$x:result/*:caption/*:p[2]/*:t/string(@v)" select="('A —', ' ', 'Individual systems')"/>
     <x:expect label="makes it no point, which another table's A would share an eId with" test="empty($x:result/*:caption//*:occurrence)"/>
   </x:scenario>
 
@@ -199,7 +199,7 @@
       <TBL COLS="2"><CORPUS><BLK><TI.BLK><NP><NO.P>III.</NO.P><TXT>Dark air-cured</TXT></NP>Dark air-cured</TI.BLK><ROW><CELL>Belgium</CELL><CELL>26</CELL></ROW></BLK></CORPUS></TBL>
     </x:context>
     <x:expect label="keeps the two texts apart, not run together"
-              test="deep-equal($x:result/*:rowGroup/*:heading/*:t/@v ! string(), ('Dark air-cured', 'Dark air-cured'))"/>
+              test="$x:result/*:rowGroup/*:heading/*:t/@v ! string()" select="('Dark air-cured', 'Dark air-cured')"/>
   </x:scenario>
 
   <x:scenario label="A group of rows with a plain title and a subtitle (budget)">

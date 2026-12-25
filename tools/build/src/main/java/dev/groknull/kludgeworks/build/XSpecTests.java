@@ -89,20 +89,26 @@ public class XSpecTests {
   }
 
   /**
-   * One expectation: passes when XSpec found it successful, else fails with expected and actual.
+   * One expectation: passes when XSpec found it successful, else fails with expected and actual. A
+   * test that gives true or false has its expression as the expected value and the scenario's
+   * result as the actual one. A test that gives other values (x:expect with test and select) has
+   * its own result.
    */
   private DynamicTest expectation(XdmNode test) {
     var successful = string("string(@successful)", test).equals("true");
     var detail =
         string(
-            "'expected: ' || serialize(x:expect ! (string(@select), node()))"
-                + " || ' | actual: ' || serialize(../x:result ! (string(@select), node()))",
+            "'expected: ' || (if (*:expect-test-wrap and not(x:result))"
+                + " then *:expect-test-wrap/x:expect/@test"
+                + " else serialize(x:expect ! (string(@select), node())))"
+                + " || ' | actual: '"
+                + " || serialize((x:result, ../x:result)[1] ! (string(@select), node()))",
             test);
     return DynamicTest.dynamicTest(
         string("string(x:label)", test),
         () -> {
           if (!successful) {
-            fail(detail);
+            fail(detail.replaceAll("\\s*\n\\s*", " "));
           }
         });
   }
