@@ -24,10 +24,7 @@ _JAVA_TOOLCHAIN = "@bazel_tools//tools/jdk:toolchain_type"
 # rules_java has no public API for the scope of a package configuration, or for the JavaBuilder jar
 # that holds the Error Prone of the build.
 def _strict(toolchain, label):
-    for config in toolchain._package_configuration:
-        if config.matches(config.package_specs, label):
-            return True
-    return False
+    return [config for config in toolchain._package_configuration if config.matches(config.package_specs, label)]
 
 def _errorprone_impl(target, ctx):
     if JavaInfo not in target or ctx.rule.kind not in ("java_library", "java_binary", "java_test", "kt_jvm_library"):
@@ -37,7 +34,8 @@ def _errorprone_impl(target, ctx):
     # Also the generated sources, for example OutlinesVersion.java, because the build checks them.
     srcs = [f for f in getattr(ctx.rule.files, "srcs", []) if f.extension == "java"]
     info = target[JavaInfo]
-    if not srcs or not _strict(toolchain, target.label):
+    strict = _strict(toolchain, target.label)
+    if not srcs or not strict:
         return []
     compilation = info.compilation_info
 
@@ -55,11 +53,10 @@ def _errorprone_impl(target, ctx):
     else:
         # kt_jvm_library does not say how it compiles its Java code: these are the options of the
         # build. The header jar has the generated classes, so no processor runs.
-        options = depset(order = "preorder", transitive = [
-            config.javac_opts
-            for config in toolchain._package_configuration
-            if config.matches(config.package_specs, target.label)
-        ] + [ctx.fragments.java.default_javac_flags_depset, toolchain._javacopts]).to_list()
+        options = depset(order = "preorder", transitive = [config.javac_opts for config in strict] + [
+            ctx.fragments.java.default_javac_flags_depset,
+            toolchain._javacopts,
+        ]).to_list()
         processors = []
         plugins = depset(transitive = [
             plugin[JavaPluginInfo].plugins.processor_jars
