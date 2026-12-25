@@ -3,7 +3,7 @@
 
 A test class runs by the end of its name, and CodingRulesTest checks the names. The classes of a
 module with the same end run in one JVM, for example :viewer-catalogue-unit. The runs of the base
-package are in BUILD.bazel, because they need the jar of the application.
+package are in BUILD.bazel, because modulith_app makes runs only for modules.
 """
 
 # Bazel keeps four cores for each of these tests. Tests that run together make each other slow.
@@ -58,7 +58,7 @@ TEST_RUNS = {
         "classes": "ApiDocumentationIT",
         "tags": DOCKER + ["api-snippets"],
     },
-    # A @WebMvcTest starts a Spring context without a container.
+    # These tests start a Spring context without Docker (Testcontainers).
     "web": TEST_RUN | {"classes": "ControllerIT"},
     "integration": TEST_RUN | {
         "application": True,
@@ -67,9 +67,9 @@ TEST_RUNS = {
         "size": "large",
         "tags": DOCKER,
     },
-    # The business rules, without the examples tagged @known-bug. The run known-bugs fails when one
-    # of those examples passes.
+    # The examples tagged @known-bug. The run fails when one of them passes.
     "known-bugs": THREADS | {"classes": "KnownBugs"},
+    # The business rules, without the examples tagged @known-bug.
     "rules": THREADS | {
         "classes": "Rules",
         "size": "large",
