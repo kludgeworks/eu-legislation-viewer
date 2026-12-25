@@ -4,10 +4,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.ApiSnippets;
-import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ApiSnippets;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
 import java.time.Duration;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;

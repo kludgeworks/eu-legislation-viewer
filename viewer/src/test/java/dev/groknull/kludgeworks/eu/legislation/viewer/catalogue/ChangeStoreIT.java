@@ -3,9 +3,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ChangeStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.WaitingRefresh;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;

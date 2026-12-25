@@ -87,10 +87,18 @@ public final class CatalogueApis {
     };
   }
 
-  /** Returns the name of {@code method}, with its interface for the name that both have. */
+  /**
+   * Returns the name of {@code method}. The name says more when the API has two methods of that
+   * name: for {@code of} its interface, and for {@code overTime} that it takes an identifier.
+   */
   private static String name(Method method) {
     var name = method.getName();
-    return name.equals("of") ? method.getDeclaringClass().getSimpleName() + ".of" : name;
+    return switch (name) {
+      case "of" -> method.getDeclaringClass().getSimpleName() + ".of";
+      case "overTime" ->
+          method.getParameterTypes()[0] == Act.class ? name : name + " by identifier";
+      default -> name;
+    };
   }
 
   /** The answers to the methods for a comparison, by their names ({@link #name}). */

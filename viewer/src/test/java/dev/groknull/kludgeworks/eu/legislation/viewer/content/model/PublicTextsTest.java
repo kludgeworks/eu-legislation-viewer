@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
-import dev.groknull.kludgeworks.eu.legislation.viewer.ApiSchemas;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText.Block;
@@ -18,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText.Run;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText.Run.Op;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText.Table;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText.Text;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ApiSchemas;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

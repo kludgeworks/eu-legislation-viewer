@@ -14,9 +14,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * The words of the content module's rules, as plain values: the parameter types of the steps
  * ({@code {place}}, {@code {act}}, {@code {day}}), and the rows of the tables that the features
- * give. A tag names an act by its CELEX number, and an occurrence has an eId, so an act and a place
- * are text here. The catalogue has types for them, but the content module does not use the
- * catalogue.
+ * give. A tag names an act by its CELEX number, and the steps find a place by its words, so an act
+ * and a place are text here. The catalogue has types for them, but the content module does not use
+ * the catalogue.
  */
 public class ContentTypes {
   private static final DateTimeFormatter DAY =
@@ -28,30 +28,13 @@ public class ContentTypes {
   private static final Pattern CITED =
       Pattern.compile("(Directive |Decision )?(\\d{1,4})/(\\d{1,4})");
 
-  /** The eId of each place that the features name, in the text of its example. */
-  private static final Map<String, String> PLACES =
-      Map.ofEntries(
-          Map.entry("point 1.2.2.3", "anx/pnt_1.2.2.3"),
-          Map.entry("point 1.2.2.3 point (a)", "anx/pnt_1.2.2.3/pnt_a"),
-          Map.entry("point 6.0.6", "anx/pnt_6.0.6"),
-          Map.entry("point 6.0.6 point (a)", "anx/pnt_6.0.6/pnt_a"),
-          Map.entry("point 6.1.3", "anx/pnt_6.1.3"),
-          Map.entry("point 6.3.2.6 point (e)", "anx/pnt_6.3.2.6/pnt_e"),
-          Map.entry("point 6.8.3.1", "anx/pnt_6.8.3.1"),
-          Map.entry("point 8.1.2.3 point (c)", "anx/pnt_8.1.2.3/pnt_c"),
-          Map.entry("article 18 point (e)", "art_18/pnt_e"),
-          Map.entry("article 67 paragraph 1", "art_67/par_1"),
-          Map.entry("annex I appendix 6 point 1", "anx/anx_I/app_6/pnt_1"),
-          Map.entry("annex III point 3.8", "anx/anx_III/pnt_3/pnt_3.8"),
-          Map.entry("annex III point 3.8 indent 5", "anx/anx_III/pnt_3/pnt_3.8/qstr_1/idt_5"));
-
   /**
    * A place, as the pages name it. For example, "point 8.1.2.3 point (c)". It does not start with
-   * "the", so that "the neighbour point 1.2.2.3 point (a)" is not a place. The value is its eId.
+   * "the", so that "the neighbour point 1.2.2.3 point (a)" is not a place.
    */
   @ParameterType("(?!the ).+")
   public String place(String words) {
-    return Objects.requireNonNull(PLACES.get(words), () -> "No eId is given for " + words);
+    return words;
   }
 
   /** A day, as the pages write it. For example, "1 October 2026". */
@@ -77,17 +60,14 @@ public class ContentTypes {
 
   /**
    * A tag as a table gives it: its act, its modification, and the place that it was taken from, if
-   * the occurrence has no tag of its own. The place is its eId.
+   * the occurrence has no tag of its own. The place is found in the text of the scenario.
    */
   public record TagRow(String act, Modification modification, @Nullable String takenFrom) {}
 
   @DataTableType
   public TagRow tag(Map<String, String> row) {
     var from = row.get("taken from");
-    return new TagRow(
-        act(cell(row, "act")),
-        Modification.of(cell(row, "modification")),
-        from == null ? null : place(from));
+    return new TagRow(act(cell(row, "act")), Modification.of(cell(row, "modification")), from);
   }
 
   private static String cell(Map<String, String> row, String column) {

@@ -11,7 +11,10 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.StringJoiner;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,6 +24,16 @@ import org.jspecify.annotations.Nullable;
  * number ({@link ContentTypes}).
  */
 public class TagsSteps {
+  /** The start of the segment of an eId, by the word for the subdivision. */
+  private static final Map<String, String> SEGMENTS =
+      Map.of(
+          "article", "art_",
+          "paragraph", "par_",
+          "point", "pnt_",
+          "indent", "idt_",
+          "annex", "anx_",
+          "appendix", "app_");
+
   private final TheTagsOfAText tagsOfAText;
   private @Nullable Tagging tagging;
   private List<String> eIds = List.of();
@@ -45,8 +58,8 @@ public class TagsSteps {
   }
 
   @When("the reader asks for the tags of {place}")
-  public void tagsOf(String eId) {
-    inTheText(eId);
+  public void tagsOf(String place) {
+    var eId = eId(place);
     var found = withoutTables ? tagging().tagsOutsideTables(eId) : tagging().tagsOf(eId);
     tags =
         found.tags().stream()
@@ -60,9 +73,9 @@ public class TagsSteps {
   }
 
   @When("the reader asks for the tags of the deleted {place}")
-  public void tagsOfTheDeleted(String eId) {
+  public void tagsOfTheDeleted(String place) {
     tags =
-        tagging().deletedOccurrences().getOrDefault(inTheText(eId), List.of()).stream()
+        tagging().deletedOccurrences().getOrDefault(eId(place), List.of()).stream()
             .map(tag -> new Found(tag.act(), tag.modification(), null))
             .toList();
   }
@@ -72,7 +85,13 @@ public class TagsSteps {
     assertThat(tags)
         .containsExactlyElementsOf(
             expected.stream()
-                .map(row -> new Found(row.act(), row.modification(), row.takenFrom()))
+                .map(row ->
+                    new Found(
+                        row.act(),
+                        row.modification(),
+                        row.takenFrom() == null
+                            ? null
+                            : eId(Objects.requireNonNull(row.takenFrom()))))
                 .toList());
   }
 
@@ -86,10 +105,22 @@ public class TagsSteps {
     assertThat(tags).isEmpty();
   }
 
-  /** Checks that the text has the occurrence {@code eId}, and returns the eId. */
-  private String inTheText(String eId) {
-    assertThat(eIds).contains(eId);
-    return eId;
+  /**
+   * Returns the eId of the one occurrence of the text that {@code place} names. The eId has a
+   * segment for each subdivision of the place, in the same order, and ends with the last one. Other
+   * segments can come before each of them.
+   */
+  private String eId(String place) {
+    var words = place.split(" ", -1);
+    var segments = new StringJoiner("/(?:.*/)?", "(?:.*/)?", "");
+    for (var i = 0; i < words.length; i += 2) {
+      var start = Objects.requireNonNull(SEGMENTS.get(words[i]), words[i]);
+      segments.add(Pattern.quote(start + words[i + 1].replaceAll("[()]", "")));
+    }
+    var named = Pattern.compile(segments.toString()).asMatchPredicate();
+    var found = eIds.stream().filter(named).distinct().toList();
+    assertThat(found).as(place).hasSize(1);
+    return found.getFirst();
   }
 
   private Tagging tagging() {
