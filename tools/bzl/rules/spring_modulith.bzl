@@ -22,6 +22,8 @@ load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 
 def _exposed_types_impl(ctx):
+    if len(ctx.attr.runtime_deps) != 1:
+        fail("%s: runtime_deps must have exactly one label, the library of the module" % ctx.label)
     internals = ctx.attr.runtime_deps[0]
     jar = internals[JavaInfo].java_outputs[0]
     api = ctx.actions.declare_file(ctx.label.name + "-api.jar")
@@ -148,7 +150,7 @@ def modulith_app(
         modulith.app makes in MODULE.bazel gives this and base_package.
       deps: the libraries. The application and each module can use all of them.
       generated_srcs: generated sources, as src/main/java/... . Each belongs to the module in whose
-        folder it is.
+        folder it is. A source in the folder of no module fails the build.
       plugins: the plugins of javac. A library with Kotlin does not read them from --plugin.
       runtime_deps: what the application has at run time only.
       test_deps: the libraries of the tests, in addition to deps.
@@ -158,7 +160,14 @@ def modulith_app(
         that their module uses. A class is in the first run that fits.
       visibility: the visibility of the application.
     """
+    for module in modules:
+        if module in ("shared", "all", "own"):
+            fail("The module %s has the name of a target that modulith_app makes for all modules." % module)
+    for run, attributes in test_runs.items():
+        if "classes" not in attributes:
+            fail("The test run %s has no classes: give the end of the names of its test classes." % run)
     folder = base_package.replace(".", "/")
+    taken = []
     exposed = {module: "%s-%s" % (name, module) for module in modules}
     all_test_deps = deps + test_deps
     shared = name + "-shared-test-classes"
@@ -181,10 +190,11 @@ def modulith_app(
     for module, uses in modules.items():
         target = exposed[module]
         module_deps = deps + [exposed[used] for used in uses]
-        generated = "src/main/java/%s/%s/" % (folder, module)
+        generated = [src for src in generated_srcs if src.startswith("src/main/java/%s/%s/" % (folder, module))]
+        taken += generated
         _library(
             name = target + "-internals",
-            srcs = _sources("main", "%s/%s/**/*" % (folder, module)) + [src for src in generated_srcs if src.startswith(generated)],
+            srcs = _sources("main", "%s/%s/**/*" % (folder, module)) + generated,
             plugins = plugins,
             deps = module_deps,
         )
@@ -206,6 +216,9 @@ def modulith_app(
             deps = all_test_deps + [name + "-own-classes", shared] + all_used + [used + "-test-classes" for used in all_used],
         )
         _runs(target, test_srcs, test_runs, application = [name])
+    for src in generated_srcs:
+        if src not in taken:
+            fail("%s is in no module: generated_srcs takes only sources in the folder of a module." % src)
     _library(
         name = name,
         srcs = _sources("main", folder + "/*"),
