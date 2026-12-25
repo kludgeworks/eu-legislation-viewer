@@ -80,12 +80,20 @@ xslt_quality_test(
     ]),
 )
 
+# Of the fixtures, the specs get only the folders that they read, so that another fixture does not run
+# them again.
 xspec_test(
     name = "xspec",
-    data = [
-        ":fixtures",
-        ":version",
-    ] + XSLT + glob(["src/test/xspec/packages/**"]),
+    data = [":version"] + XSLT + glob(["src/test/xspec/packages/**"]) + glob([
+        "src/test/resources/fixtures/formex/%s/*.xml" % folder
+        for folder in [
+            "01.02/01994D0604-20040601",
+            "05.01/32009D1023",
+            "05.55/32015R1998",
+            "06.02.1/02015R1998-20260322",
+            "06.02.3/32026R0449",
+        ]
+    ]),
     specs = glob(["src/test/xspec/*.xspec"]),
 )
 
@@ -136,6 +144,12 @@ java_test_suite(
     name = "unit",
     size = "medium",
     srcs = glob([TEST + "*Test.java"]),
+    # Only a class with @Execution(CONCURRENT) runs in parallel.
+    jvm_flags = [
+        "-Djunit.jupiter.execution.parallel.enabled=true",
+        "-Djunit.jupiter.execution.parallel.config.strategy=fixed",
+        "-Djunit.jupiter.execution.parallel.config.fixed.parallelism=4",
+    ],
     runner = "junit5",
     test_suffixes = ["Test.java"],
     runtime_deps = TEST_RUNTIME_DEPS,

@@ -143,6 +143,13 @@
     </x:expect>
   </x:scenario>
 
+  <x:scenario label="A tag of Formex 01.02 to 04.00, which writes the year with two digits (01975R2759-20051202, Article 5(1))">
+    <x:context mode="block" xmlns="">
+      <ARTICLE IDENTIFIER="005"><TI.ART>Article 5</TI.ART><?CLG.MDFO ACTION="INSERTED" ACTIVE.DOC="378R1423" ACTIVE.LOC="TO" ID="O1" IDREF="C1" LEVEL="STRUCTURE"?><PARAG IDENTIFIER="005.001"><NO.PARAG>1.</NO.PARAG><ALINEA>The buying-in price for pig carcases of standard quality may not be more than 92 % or less than 78 % of the basic price.</ALINEA></PARAG><?CLG.MDFC ID="C1" IDREF="O1"?></ARTICLE>
+    </x:context>
+    <x:expect label="names an act of 1978, not of 2078" test="$x:result//*:tag/@amendingAct ! string()" select="'31978R1423'"/>
+  </x:scenario>
+
   <x:scenario label="A deleted figure alone">
     <x:context mode="block" xmlns="">
       <CONTENTS><?CLG.MDFO ID="O1" IDREF="C1" ACTION="DELETED" ACTIVE.DOC="32009D0317" ACTIVE.LOC="LI:0;PT:1"?><INCL.ELEMENT TYPE="TIFF" FILEREF="image2.tif"/><?CLG.MDFC ID="C1" IDREF="O1"?></CONTENTS>

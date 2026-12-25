@@ -22,9 +22,11 @@ import org.junit.jupiter.api.TestFactory;
 
 /**
  * Runs the XSpec suites in {@code xspec.files} (set by xspec_test, separated by spaces): a
- * container per suite and per scenario, a test per expectation. A suite runs as XSpec runs it:
- * compiled into a stylesheet by XSpec's compiler, then called at x:main, which writes the report
- * read here.
+ * container per suite and per scenario, a test per expectation. Bazel reports only the name and the
+ * message of a test. Thus the name of each test holds the file of its suite, and the message of a
+ * failed expectation holds the file and the scenario. A suite runs as XSpec runs it: compiled into
+ * a stylesheet by XSpec's compiler, then called at x:main, which writes the report read here. The
+ * suites run in parallel; each has its own stylesheet and report.
  */
 public class XSpecTests {
   private static final String XSPEC = "http://www.jenitennison.com/xslt/xspec";
@@ -33,9 +35,13 @@ public class XSpecTests {
   private final Processor saxon = new Processor(false);
   private final XPathCompiler xpath = saxon.newXPathCompiler();
 
+  XSpecTests() {
+    // The suites share the compiler in parallel, so nothing may change it later
+    xpath.declareNamespace("x", XSPEC);
+  }
+
   @TestFactory
   Stream<DynamicContainer> suites() throws SaxonApiException {
-    xpath.declareNamespace("x", XSPEC);
     var compiler =
         saxon
             .newXsltCompiler()
@@ -44,32 +50,44 @@ public class XSpecTests {
                     Objects.requireNonNull(XSpecTests.class.getResource(COMPILER), COMPILER)
                         .toExternalForm()));
     return Arrays.stream(System.getProperty("xspec.files").trim().split("\\s+"))
+        .parallel()
         .map(Path::of)
         .map(suite ->
             DynamicContainer.dynamicContainer(
-                suite.getFileName().toString(), suite.toUri(), scenarios(compiler, suite)));
+                suite.getFileName().toString(), suite.toUri(), scenarios(compiler, suite)))
+        .toList()
+        .stream();
   }
 
   /**
-   * The suite's scenarios with expectations; a suite that doesn't compile or run is one failure.
+   * The suite's scenarios with expectations. A suite that doesn't compile or run is one failure,
+   * and so is a suite with no expectation.
    */
   private Stream<DynamicNode> scenarios(XsltExecutable compiler, Path suite) {
+    var file = suite.getFileName().toString();
     XdmNode report;
     try {
       report = run(compiler, suite);
     } catch (SaxonApiException e) {
       return Stream.of(
           DynamicTest.dynamicTest(
-              "compile and run",
+              file + ": compile and run",
               () -> {
                 throw e;
               }));
     }
-    return nodes("//x:scenario[x:test]", report)
-        .map(scenario ->
-            DynamicContainer.dynamicContainer(
-                string("string-join(ancestor-or-self::x:scenario/x:label, ' › ')", scenario),
-                nodes("x:test", scenario).map(this::expectation)));
+    var scenarios = nodes("//x:scenario[x:test]", report).toList();
+    if (scenarios.isEmpty()) {
+      return Stream.of(
+          DynamicTest.dynamicTest(
+              file + ": has expectations", () -> fail(file + ": The suite has no x:expect")));
+    }
+    return scenarios.stream()
+        .map(scenario -> {
+          var label = string("string-join(ancestor-or-self::x:scenario/x:label, ' › ')", scenario);
+          return DynamicContainer.dynamicContainer(
+              label, nodes("x:test", scenario).map(test -> expectation(file, label, test)));
+        });
   }
 
   /** Compiles the suite and calls its x:main: the report. */
@@ -86,20 +104,28 @@ public class XSpecTests {
   }
 
   /**
-   * One expectation: passes when XSpec found it successful, else fails with expected and actual.
+   * One expectation: passes when XSpec found it successful, else fails with expected and actual. A
+   * test that gives true or false has its expression as the expected value and the scenario's
+   * result as the actual one. A test that gives other values (x:expect with test and select) has
+   * its own result. A line break in a value shows as ⏎.
    */
-  private DynamicTest expectation(XdmNode test) {
+  private DynamicTest expectation(String file, String scenario, XdmNode test) {
     var successful = string("string(@successful)", test).equals("true");
     var detail =
         string(
-            "'expected: ' || serialize(x:expect ! (string(@select), node()))"
-                + " || ' | actual: ' || serialize(../x:result ! (string(@select), node()))",
+            "'expected: ' || (if (*:expect-test-wrap and not(x:result))"
+                + " then *:expect-test-wrap/x:expect/@test"
+                + " else serialize(x:expect ! (string(@select), node())))"
+                + " || ' | actual: '"
+                + " || serialize((x:result, ../x:result)[1] ! (string(@select), node()))",
             test);
     return DynamicTest.dynamicTest(
-        string("string(x:label)", test),
+        file + ": " + string("string(x:label)", test),
         () -> {
           if (!successful) {
-            fail(detail);
+            // XSpec's report puts each value of a list on a line of its own
+            fail(
+                file + ": " + scenario + ": " + detail.replace("',\n'", "', '").replace('\n', '⏎'));
           }
         });
   }
