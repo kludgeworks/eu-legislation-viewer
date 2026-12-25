@@ -106,6 +106,15 @@ class ModulithApiTest {
     assertThat(exposed()).contains("META-INF/shop.kotlin_module");
   }
 
+  @Test
+  void aClassAtTheRootOfTheJarIsLeftOut() throws IOException {
+    source("module-info.java", "module shop {}");
+    source("shop/Order.java", "package shop; public class Order {}");
+
+    assertThat(copy()).isEmpty();
+    assertThat(exposed()).containsExactly("shop/Order.class");
+  }
+
   private final List<String> sources = new ArrayList<>();
 
   private void source(String name, String text) throws IOException {
