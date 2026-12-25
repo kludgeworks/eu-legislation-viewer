@@ -23,9 +23,10 @@ import org.junit.jupiter.api.TestFactory;
 /**
  * Runs the XSpec suites in {@code xspec.files} (set by xspec_test, separated by spaces): a
  * container per suite and per scenario, a test per expectation. Bazel reports only the name and the
- * message of a test, so they name the suite, and the message the scenario. A suite runs as XSpec
- * runs it: compiled into a stylesheet by XSpec's compiler, then called at x:main, which writes the
- * report read here. The suites run in parallel; each has its own stylesheet and report.
+ * message of a test. Thus the name of each test holds the file of its suite, and the message of a
+ * failed expectation holds the file and the scenario. A suite runs as XSpec runs it: compiled into
+ * a stylesheet by XSpec's compiler, then called at x:main, which writes the report read here. The
+ * suites run in parallel; each has its own stylesheet and report.
  */
 public class XSpecTests {
   private static final String XSPEC = "http://www.jenitennison.com/xslt/xspec";
@@ -34,9 +35,13 @@ public class XSpecTests {
   private final Processor saxon = new Processor(false);
   private final XPathCompiler xpath = saxon.newXPathCompiler();
 
+  XSpecTests() {
+    // The suites share the compiler in parallel, so nothing may change it later
+    xpath.declareNamespace("x", XSPEC);
+  }
+
   @TestFactory
   Stream<DynamicContainer> suites() throws SaxonApiException {
-    xpath.declareNamespace("x", XSPEC);
     var compiler =
         saxon
             .newXsltCompiler()
@@ -55,8 +60,8 @@ public class XSpecTests {
   }
 
   /**
-   * The suite's scenarios with expectations; a suite that doesn't compile or run, or that has no
-   * expectation, is one failure.
+   * The suite's scenarios with expectations. A suite that doesn't compile or run is one failure,
+   * and so is a suite with no expectation.
    */
   private Stream<DynamicNode> scenarios(XsltExecutable compiler, Path suite) {
     var file = suite.getFileName().toString();
@@ -71,7 +76,13 @@ public class XSpecTests {
                 throw e;
               }));
     }
-    return nodes("//x:scenario[x:test]", report)
+    var scenarios = nodes("//x:scenario[x:test]", report).toList();
+    if (scenarios.isEmpty()) {
+      return Stream.of(
+          DynamicTest.dynamicTest(
+              file + ": has expectations", () -> fail(file + ": The suite has no x:expect")));
+    }
+    return scenarios.stream()
         .map(scenario -> {
           var label = string("string-join(ancestor-or-self::x:scenario/x:label, ' › ')", scenario);
           return DynamicContainer.dynamicContainer(
@@ -89,10 +100,7 @@ public class XSpecTests {
         .compile(compiled.getXdmNode().asSource())
         .load30()
         .callTemplate(new QName(XSPEC, "main"), report);
-    return (XdmNode)
-        xpath.evaluateSingle(
-            "if (//x:test) then . else error((), 'The suite has no x:expect')",
-            report.getXdmNode());
+    return report.getXdmNode();
   }
 
   /**

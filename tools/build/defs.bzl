@@ -9,8 +9,8 @@ load("//tools/bzl/rules:jooq_sources.bzl", "jooq_sources")
 def xspec_test(name, specs, data = [], **kwargs):
     """Run .xspec files with XSpecTests: one JUnit 5 test in one JVM, with the files in parallel.
 
-    One JVM compiles XSpec's own compiler one time. It lives for seconds, so the flags keep it from
-    optimizing its code and from starting a parallel garbage collector.
+    One JVM compiles XSpec's own compiler one time. It lives for seconds, so the flags disable
+    the slower, second compiler of the JVM (C2) and the parallel garbage collector.
 
     Args:
       name: the test.
