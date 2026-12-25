@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * The steps of the rules about the changes of one act, and about the differences that one of
  * several acts made. The differences are those that the Differ finds between the converter's sample
  * texts of the comparison ({@link Comparing}), each with who made it ({@link WhoMadeIt#of}). The
- * steps reach the domain only.
+ * steps ask the domain services of the comparison, and the catalogue through {@link CatalogueApis}.
  */
 public class OneActSteps {
   private static final Laws LAWS = CatalogueApis.laws();
@@ -102,7 +102,11 @@ public class OneActSteps {
         });
   }
 
-  /** Returns the versions of {@code act} up to {@code last}, with the first text of an act. */
+  /**
+   * Returns the versions of {@code act} up to {@code last}, with the first text that includes
+   * {@code selected}. Empty if no text up to {@code last} includes it, so {@code start()} is never
+   * null.
+   */
   private static Optional<VersionsCompared> firstText(
       Act act, ActIdentifier selected, Version last, Map<Version, TextTags> tags) {
     return CatalogueApis.histories()

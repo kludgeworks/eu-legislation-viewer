@@ -43,8 +43,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The steps of the rules about which acts made a difference, and in which steps. The difference is
  * the one that the Differ finds between the converter's sample texts of the comparison ({@link
- * Comparing}), with Cellar's recorded amendments of its occurrence. The steps reach the domain
- * only: {@link Attribution}, {@link WhoMadeIt}, {@link Differ} and the catalogue's acts.
+ * Comparing}), with Cellar's recorded amendments of its occurrence. The steps ask the domain
+ * services of the comparison, and the catalogue through {@link CatalogueApis}.
  */
 public class MadeBySteps {
   private final Comparing comparing;
