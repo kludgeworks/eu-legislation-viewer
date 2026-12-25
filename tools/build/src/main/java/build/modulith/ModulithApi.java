@@ -30,9 +30,9 @@ import org.jspecify.annotations.NullMarked;
 /**
  * Copies the types that a Spring Modulith module exposes from its header jar into the jar that
  * other modules compile against. It fails when a public signature shows an internal type. It counts
- * Kotlin's {@code internal} as public, and does not read the annotations of a type or a member. A
- * {@code @NamedInterface} on a nested type or on a {@code @PackageInfo} type of Kotlin has no
- * effect, and neither has {@code OPEN} on such a type.
+ * Kotlin's {@code internal} as public. It does not check the types that the annotations of a type
+ * or a member name. A {@code @NamedInterface} on a nested type or on a {@code @PackageInfo} type of
+ * Kotlin has no effect, and neither has {@code OPEN} on such a type.
  *
  * <p>Arguments: the header jar, the jar to write, the label of the module, its base package.
  */
@@ -42,11 +42,12 @@ public final class ModulithApi {
   private static final String NAMED = "Lorg/springframework/modulith/NamedInterface;";
   private static final Pattern TYPE = Pattern.compile("L([\\w/$]+)");
 
-  private final Map<String, ClassModel> types = new TreeMap<>();
+  private final Map<String, ClassModel> types;
   private final String base;
 
-  private ModulithApi(String basePackage) {
+  private ModulithApi(String basePackage, Map<String, ClassModel> types) {
     base = basePackage.replace('.', '/');
+    this.types = Map.copyOf(types);
   }
 
   public static void main(String[] args) throws IOException {
@@ -62,12 +63,12 @@ public final class ModulithApi {
   }
 
   /**
-   * Returns the internal types that the module shows. It writes the jar only when there is none.
+   * Returns a line for each exposed type that shows an internal type. It writes the jar only when
+   * there is none.
    */
   static Set<String> copy(Path headers, Path out, String label, String basePackage)
       throws IOException {
     var entries = new TreeMap<String, byte[]>();
-    var api = new ModulithApi(basePackage);
     try (var jar = new JarFile(headers.toFile())) {
       for (var entry : jar.stream().toList()) {
         // META-INF/*.kotlin_module tells the Kotlin compiler where the top-level functions are.
@@ -78,21 +79,32 @@ public final class ModulithApi {
         }
       }
     }
+    var types = new TreeMap<String, ClassModel>();
     entries.forEach((name, bytes) -> {
-      // META-INF/TRANSITIVE has the supertypes from other jars, which a header compile needs.
-      if (!name.startsWith("META-INF/")) {
-        api.types.put(name.replace(".class", ""), ClassFile.of().parse(bytes));
+      if (isType(name)) {
+        types.put(name.replace(".class", ""), ClassFile.of().parse(bytes));
       }
     });
+    var api = new ModulithApi(basePackage, types);
     var problems = api.internalTypesInSignatures();
     if (problems.isEmpty()) {
+      // META-INF/TRANSITIVE has the supertypes from other jars, which a header compile needs.
       entries
           .keySet()
-          .removeIf(
-              name -> !name.startsWith("META-INF/") && !api.isExposed(name.replace(".class", "")));
+          .removeIf(name ->
+              !name.startsWith("META-INF/")
+                  && !(isType(name) && api.isExposed(name.replace(".class", ""))));
       write(out, label, entries);
     }
     return problems;
+  }
+
+  /**
+   * Tells if an entry is a type of the module. META-INF/TRANSITIVE has classes of other jars: they
+   * are not types of this module. A class at the root, such as module-info, is in no package.
+   */
+  private static boolean isType(String name) {
+    return !name.startsWith("META-INF/") && name.contains("/");
   }
 
   private Set<String> internalTypesInSignatures() {

@@ -97,6 +97,15 @@ class ModulithApiTest {
   }
 
   @Test
+  void aClassAtTheRootIsNotATypeOfTheModule() throws IOException {
+    source("shop/Order.java", "package shop; public class Order {}");
+    source("Root.java", "public class Root {}");
+
+    assertThat(copy()).isEmpty();
+    assertThat(exposed()).containsExactly("shop/Order.class");
+  }
+
+  @Test
   void theNamesOfKotlinsTopLevelFunctionsAreKept() throws IOException {
     source("shop/Order.java", "package shop; public class Order {}");
     Files.createDirectories(folder.resolve("classes/META-INF"));
