@@ -4,8 +4,7 @@ Kotlin libraries, as an aspect.
 
 .bazelrc switches it on for each build and test. A finding fails the build, because the reports are
 in the output group _validation, and the tests still run. It reads the Java sources of the
-repository, not generated sources, and omits a target with the tag no-lint. The macros of
-contrib_rules_jvm make tests for PMD and SpotBugs, so on their targets it runs only Refaster.
+repository, not generated sources, and omits a target with the tag no-lint.
 
 It follows the attributes in _ATTRS from the targets of the command. It does not follow the tools of
 a genrule or the data of a test, so a build of such a target alone does not check their Java code. A
@@ -110,13 +109,10 @@ _TOOLS = {
     ]),
 }
 
-# The macros of contrib_rules_jvm make tests that run PMD and SpotBugs on their targets.
-_LINTED_BY_TESTS = ["java_library", "java_test_suite", "java_junit5_test", "java_test", "java_binary"]
-
 _KINDS = ["java_library", "java_binary", "java_test", "kt_jvm_library"]
 
-# The attribute app is of the rule spring_boot_jar, target of pmd_test, and associates of Kotlin.
-_ATTRS = ["deps", "runtime_deps", "exports", "app", "target", "associates"]
+# The attribute app is of the rule spring_boot_jar, and associates is of Kotlin.
+_ATTRS = ["deps", "runtime_deps", "exports", "app", "associates"]
 
 def _java_lint_aspect_impl(target, ctx):
     below = [
@@ -131,9 +127,7 @@ def _java_lint_aspect_impl(target, ctx):
     if srcs and ctx.rule.kind in _KINDS and not target.label.repo_name and "no-lint" not in ctx.rule.attr.tags:
         name = target.label.name
         java = target[JavaInfo]
-        reports.append(_refaster(ctx, name, srcs, java))
-        if ctx.rule.attr.generator_function not in _LINTED_BY_TESTS:
-            reports += [_pmd(ctx, name, srcs, java), _spotbugs(ctx, name, java)]
+        reports = [_refaster(ctx, name, srcs, java), _pmd(ctx, name, srcs, java), _spotbugs(ctx, name, java)]
     return [OutputGroupInfo(_validation = depset(reports, transitive = below))]
 
 java_lint_aspect = aspect(

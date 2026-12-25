@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite", "pmd_binary", "pmd_ruleset", "spotbugs_binary", "spotbugs_config")
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_junit5_test", "java_library", "java_test_suite", "pmd_binary", "spotbugs_binary")
 load("@rules_java//java:defs.bzl", "java_import", "java_package_configuration", "java_plugin")
 load("@rules_java//toolchains:default_java_toolchain.bzl", "DEFAULT_TOOLCHAIN_CONFIGURATION", "default_java_toolchain")
 load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain")
@@ -31,14 +31,6 @@ pmd_binary(
         "@pmd_maven//:net_sourceforge_pmd_pmd_dist",
         "@pmd_maven//:org_slf4j_slf4j_simple",
     ],
-)
-
-pmd_ruleset(
-    name = "pmd_ruleset",
-    format = "text",
-    pmd_binary = ":pmd_cli",
-    rulesets = [":pmd.xml"],
-    shallow = False,
 )
 
 # CPD (Copy-Paste Detector) test: the viewer's sources, through the app's dependencies,
@@ -73,18 +65,6 @@ spotbugs_binary(
         "@maven//:com_github_spotbugs_spotbugs",
         "@maven//:org_slf4j_slf4j_jdk14",
     ],
-)
-
-spotbugs_config(
-    name = "spotbugs_config",
-    effort = "default",
-    exclude_filter = "spotbugs-exclude.xml",
-    fail_on_warning = True,
-    plugin_list = [
-        "@maven//:com_h3xstream_findsecbugs_findsecbugs_plugin",
-        "@maven//:com_mebigfatguy_sb_contrib_sb_contrib",
-    ],
-    spotbugs_binary = ":spotbugs_cli",
 )
 
 # NullAway, an Error Prone check, for every Java target (see .bazelrc). It checks only the

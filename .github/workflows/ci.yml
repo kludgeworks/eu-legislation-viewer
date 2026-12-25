@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The checks, and every test that needs no Docker: the unit tests and the linters' tests
-  # (SpotBugs, PMD). It runs beside integration, from the start.
+  # The checks, and every test that needs no Docker. The build runs the linters SpotBugs and PMD.
+  # It runs beside integration, from the start.
   fast-checks:
     runs-on: ubuntu-26.04
     timeout-minutes: 60
