@@ -17,3 +17,11 @@ tool_version_test(
     tool = "@multitool//tools/vale",
     version_args = ["--version"],
 )
+
+# The tasks run jq from mise, and their tests run the jq of Bazel. This test keeps their versions equal.
+tool_version_test(
+    name = "jq_version_test",
+    mise_key = "jq",
+    tool = "@multitool//tools/jq",
+    version_args = ["--version"],
+)

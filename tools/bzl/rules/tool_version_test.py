@@ -14,8 +14,8 @@ sys.path.insert(0, str(HERE))
 
 
 def has_version(output, version):
-    """Return True if one word of `output`, with a `v` at its start removed, is equal to `version`."""
-    return any(word.removeprefix("v") == version for word in output.split())
+    """Return True if one word of `output`, with a `v` or `jq-` at its start removed, is equal to `version`."""
+    return any(word.removeprefix("jq-").removeprefix("v") == version for word in output.split())
 
 
 def mise_version(text, key):
@@ -25,9 +25,10 @@ def mise_version(text, key):
 
 
 class Comparison(unittest.TestCase):
-    def test_the_same_version_with_or_without_v(self):
+    def test_the_same_version_with_or_without_a_prefix(self):
         self.assertTrue(has_version("semgrep-core version: 1.188.0", "1.188.0"))
         self.assertTrue(has_version("vale version v1.188.0\n", "1.188.0"))
+        self.assertTrue(has_version("jq-1.188.0\n", "1.188.0"))
 
     def test_a_different_version(self):
         for word in ("1.188.00", "1.188.0-rc1", "11.188.0"):

@@ -6,15 +6,24 @@
 
 project=$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)
 
+# jq from Bazel, not the machine's, so that a new jq runs the tests again.
+: "${JQ:?is not set: give the bats_test env = JQ_ENV (tools/test/tasks/BUILD.bazel)}"
+PATH="$project/$(dirname "$JQ"):$PATH"
+
 make_repo() {
 	repo="$BATS_TEST_TMPDIR/repo"
 	mkdir -p "$repo"
-	git init --quiet "$repo"
-	git -C "$repo" checkout --quiet -b main
-	git -C "$repo" config user.email tests@example.invalid
-	git -C "$repo" config user.name "Task tests"
-	git -C "$repo" config tag.gpgSign false
-	git -C "$repo" config commit.gpgSign false
+	git init --quiet --template= --initial-branch=main "$repo"
+	# One write, not one git process for each value
+	cat >>"$repo/.git/config" <<'CONFIG'
+[user]
+	email = tests@example.invalid
+	name = Task tests
+[tag]
+	gpgSign = false
+[commit]
+	gpgSign = false
+CONFIG
 }
 
 write() {
@@ -41,18 +50,14 @@ make_origin() {
 	git -C "$repo" fetch --quiet origin
 }
 
-# A command on PATH that records its arguments, one per line, in $BATS_TEST_TMPDIR/<name>.args,
-# then runs the rest of its arguments here as its body.
+# Puts a command on PATH that records its arguments and runs a body: $1 is its name, the rest is the
+# body. stub.bash says where the files are; a test can also write the body file itself.
 stub() {
 	local name=$1
 	shift
 	mkdir -p "$BATS_TEST_TMPDIR/bin"
-	cat >"$BATS_TEST_TMPDIR/bin/$name" <<EOF
-#!/usr/bin/env bash
-printf '%s\n' "\$@" >"$BATS_TEST_TMPDIR/$name.args"
-$*
-EOF
-	chmod +x "$BATS_TEST_TMPDIR/bin/$name"
+	printf '%s\n' "$*" >"$BATS_TEST_TMPDIR/bin/$name.body"
+	ln -sf "$project/tools/test/tasks/stub.bash" "$BATS_TEST_TMPDIR/bin/$name"
 	PATH="$BATS_TEST_TMPDIR/bin:$PATH"
 }
 
