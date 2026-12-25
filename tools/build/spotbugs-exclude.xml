@@ -185,6 +185,12 @@
     <Bug code="SECCI,CLI" />
   </Match>
 
+  <!-- SuiteRunner halts the JVM when a test calls System.exit: only halt changes the exit code then. -->
+  <Match>
+    <Class name="build.tests.SuiteRunner" />
+    <Bug code="MDM" />
+  </Match>
+
   <!--
     Build tools (tools/build):
     These run at build time inside Bazel with arguments from the build system, not untrusted HTTP requests.
