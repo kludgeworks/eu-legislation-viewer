@@ -5,7 +5,7 @@ load("@rules_java//toolchains:default_java_toolchain.bzl", "DEFAULT_TOOLCHAIN_CO
 load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("//tools/bzl/rules:cpd_test.bzl", "cpd_test")
-load("//tools/bzl/rules:errorprone_checks.bzl", "ERROR_PRONE_CHECKS", "REFASTER_NAME_PATTERN")
+load("//tools/bzl/rules:errorprone_checks.bzl", "ERROR_PRONE_CHECKS")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -231,9 +231,8 @@ java_package_configuration(
         "-Xep:ReturnFromVoid:ERROR",
         "-Xep:UnescapedEntity:ERROR",
     ] + ["-Xep:%s:ERROR" % check for check in PICNIC_CHECKS] + ["-Xep:%s:ERROR" % check for check in ERROR_PRONE_CHECKS] + ["-Xep:%s:OFF" % check for check in PICNIC_OFF] + [
-        "-Xep:Refaster:ERROR",
-        # tools/bzl/rules/errorprone_checks.bzl gives the reason for each rule that the pattern omits.
-        "-XepOpt:Refaster:NamePattern=" + REFASTER_NAME_PATTERN,
+        # Refaster takes most of the time of a compile, so the aspect java_lint runs it.
+        "-Xep:Refaster:OFF",
     ],
     packages = [":ours"],
 )
