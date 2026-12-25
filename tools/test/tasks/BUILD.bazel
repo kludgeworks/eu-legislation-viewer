@@ -8,14 +8,17 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 # macOS: git, awk, find, grep, sed, perl, shasum, install, base64 (Bazel gives jq). Here, not
 # beside the scripts: mise takes any executable file below tools/tasks for a task.
 
-# What test_helper.bash uses
+JQ = "@multitool//tools/jq"
+
+# test_helper.bash puts this jq on PATH.
+JQ_ENV = {"JQ": "$(rootpath %s)" % JQ}
+
+# test_helper.bash, and the files that it uses
 HELPERS = [
     "stub.bash",
     "test_helper.bash",
-    "@multitool//tools/jq",
+    JQ,
 ]
-
-JQ = {"JQ": "$(rootpath @multitool//tools/jq)"}
 
 # The test of each script, and the files that the script reads
 [
@@ -25,7 +28,7 @@ JQ = {"JQ": "$(rootpath @multitool//tools/jq)"}
         srcs = [name + ".bats"],
         args = ["--print-output-on-failure"],
         data = HELPERS + ["//tools/lib:ui.bash"] + files,
-        env = JQ,
+        env = JQ_ENV,
     )
     for name, files in {
         "github_apply_rulesets": ["//tools/tasks:github/apply-rulesets.bash"],
@@ -62,7 +65,7 @@ bats_test(
         "//tools/mise-plugins/bazel-deps:plugin",
         "@luajit//:bin/luajit",
     ],
-    env = JQ | {"LUAJIT": "$(rootpath @luajit//:bin/luajit)"},
+    env = JQ_ENV | {"LUAJIT": "$(rootpath @luajit//:bin/luajit)"},
 )
 
 # The nutest suite of the lint:idea functions, on copies of its declared files.

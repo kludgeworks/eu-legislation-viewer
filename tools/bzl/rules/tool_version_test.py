@@ -25,7 +25,7 @@ def mise_version(text, key):
 
 
 class Comparison(unittest.TestCase):
-    def test_the_same_version_with_or_without_v(self):
+    def test_the_same_version_with_or_without_a_prefix(self):
         self.assertTrue(has_version("semgrep-core version: 1.188.0", "1.188.0"))
         self.assertTrue(has_version("vale version v1.188.0\n", "1.188.0"))
         self.assertTrue(has_version("jq-1.188.0\n", "1.188.0"))

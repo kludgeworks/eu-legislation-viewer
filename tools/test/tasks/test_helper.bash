@@ -7,6 +7,7 @@
 project=$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)
 
 # jq from Bazel, not the machine's, so that a new jq runs the tests again.
+: "${JQ:?is not set: give the bats_test env = JQ_ENV (tools/test/tasks/BUILD.bazel)}"
 PATH="$project/$(dirname "$JQ"):$PATH"
 
 make_repo() {
@@ -49,8 +50,8 @@ make_origin() {
 	git -C "$repo" fetch --quiet origin
 }
 
-# A command on PATH that records its arguments, one per line, in $BATS_TEST_TMPDIR/<name>.args,
-# then runs the rest of its arguments here as its body (bin/<name>.body, which a test can also write).
+# Puts a command on PATH that records its arguments and runs a body: $1 is its name, the rest is the
+# body. stub.bash says where the files are; a test can also write the body file itself.
 stub() {
 	local name=$1
 	shift
