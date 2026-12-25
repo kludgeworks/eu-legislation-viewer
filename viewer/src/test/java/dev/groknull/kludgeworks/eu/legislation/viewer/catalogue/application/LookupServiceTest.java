@@ -88,7 +88,7 @@ class LookupServiceTest {
     var again =
         await()
             .atMost(Duration.ofSeconds(10))
-            .until(() -> lookups.lookUp(OneActCellar.CELEX), each -> each != failed);
+            .until(() -> lookups.lookUp(OneActCellar.CELEX), each -> !each.equals(failed));
 
     assertThat(failed).isCompletedExceptionally();
     assertThat(again)

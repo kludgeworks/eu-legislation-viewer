@@ -16,7 +16,7 @@ internal fun ActSection(examples: ApiExamples) {
     ApiAspect("Members")
     ActMembers()
     ApiAspect("Links")
-    ActLinks()
+    ActLinksList()
     ApiExampleCard(examples.of("act/act"))
 }
 
@@ -47,7 +47,7 @@ private fun ActMembers() {
 }
 
 @Composable
-private fun ActLinks() {
+private fun ActLinksList() {
     ApiMembers {
         ApiMember("version-history") {
             Prose("The list of its [versions](#version).")
