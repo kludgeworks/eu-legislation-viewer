@@ -9,7 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionsCompared;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenChangesApply;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
@@ -27,18 +26,20 @@ import java.util.Set;
 
 /**
  * Gives a test the answers of the catalogue that the comparison asks for: the acts between two
- * versions and when each change applies, from the domain services of the catalogue's rule book.
+ * versions and when each change applies. The answers come from {@link CatalogueApis}.
  */
 public final class Asking {
   private Asking() {}
 
-  /** Returns the comparison of the first and the last version of {@code act} in English. */
-  public static VersionsCompared all(Act act) {
+  /** Returns the versions of {@code act} in English, the oldest first. */
+  public static List<Version> versions(Act act) {
     var timeline = act.timeline();
     return CatalogueApis.histories()
         .versions(
             act, Language.ENG, timeline.first().date(), timeline.latest().date(), null, Map.of())
-        .orElseThrow();
+        .orElseThrow(() -> new AssertionError("No two versions to compare in " + act.id()))
+        .timeline()
+        .versions();
   }
 
   /** Returns the acts between {@code from} and {@code to}, and between the two of each step. */

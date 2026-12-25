@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -39,13 +40,12 @@ class EndsTest {
   /** Compares the second and third versions, limited to an act that the third includes first. */
   private static Ends.TwoTexts texts(Text fourth) {
     var act = RecordedActs.act(new ActIdentifier("32015R1998"));
-    var history = Asking.all(act);
-    var all = history.timeline().versions();
+    var all = Asking.versions(act);
     var texts = new LinkedHashMap<Version, Text>();
     for (var i = 0; i < all.size(); i++) {
       texts.put(all.get(i), i == 3 ? fourth : new Text.Ready(new TextId(i)));
     }
-    var only = Asking.between(history.included(), all.get(1), all.get(2)).getFirst();
+    var only = Asking.between(Inclusions.listed(act.timeline()), all.get(1), all.get(2)).getFirst();
     var started = Instant.parse("2026-12-15T08:00:00Z");
     var compared =
         CatalogueApis.histories()
