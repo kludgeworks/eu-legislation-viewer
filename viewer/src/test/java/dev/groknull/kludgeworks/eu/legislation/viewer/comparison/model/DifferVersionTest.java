@@ -5,9 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -15,18 +14,18 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests that {@link DifferVersion} changes with each rule of a comparison: the BUILD file makes it
- * from the four packages here, so {@link Differ} may use no other package of the viewer. The test
- * does not see a constant of another package, because the compiler copies its value. The list of
- * packages is also in the BUILD file, and nothing compares the two.
+ * Tests that {@link DifferVersion} changes with each rule of a comparison: {@link Differ} may use
+ * only the packages of the viewer that the BUILD file makes the version from. The test does not see
+ * a constant of another package, because the compiler copies its value.
  */
 class DifferVersionTest {
-  private static final String VIEWER = "dev.groknull.kludgeworks.eu.legislation.viewer";
+  private static final String LEGISLATION = "dev.groknull.kludgeworks.eu.legislation.";
+  private static final String VIEWER = LEGISLATION + "viewer";
 
+  /** The packages of the digest, from the BUILD file. */
   private static final List<String> IN_THE_DIGEST =
-      Stream.of(Comparison.class, Content.class)
-          .map(Class::getPackageName)
-          .flatMap(module -> Stream.of(module, module + ".model"))
+      Arrays.stream(System.getProperty("viewer.comparison-packages").split(","))
+          .map(folder -> LEGISLATION + folder.replace('/', '.'))
           .toList();
 
   @Test

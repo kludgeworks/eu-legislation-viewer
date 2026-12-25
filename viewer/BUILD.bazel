@@ -16,6 +16,17 @@ load(":tests.bzl", "DOCKER", "TEST_RUN", "TEST_RUNS")
 
 JAVA = "src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/"
 
+# DifferVersion is a digest of these packages. DifferVersionTest gets the same list.
+COMPARISON_PACKAGES = [
+    "rules",
+    "viewer/comparison",
+    # The form of a kept comparison
+    "viewer/comparison/infra",
+    "viewer/comparison/model",
+    "viewer/content",
+    "viewer/content/model",
+]
+
 npm_link_all_packages(name = "node_modules")
 
 # Bazel reads the modules, and which module uses which, from the code. Each module is a target, for
@@ -39,7 +50,11 @@ modulith_app(
         ":test-libraries",
         "@rules_java//java/runfiles",
     ],
-    test_runs = TEST_RUNS,
+    test_runs = TEST_RUNS | {"unit": TEST_RUNS["unit"] | {
+        "jvm_flags": TEST_RUNS["unit"]["jvm_flags"] + [
+            "-Dviewer.comparison-packages=" + ",".join(COMPARISON_PACKAGES),
+        ],
+    }},
     # The copy-paste check (//tools/build:cpd) reads its sources.
     visibility = ["//tools/build:__pkg__"],
     runtime_deps = [":starters"],
@@ -169,20 +184,9 @@ alias(
     actual = ":viewer-app",
 )
 
-# DifferVersionTest has the same list, without the rules and the infra packages.
-COMPARISON_PACKAGES = [
-    "rules",
-    "viewer/comparison",
-    # The form of a kept comparison
-    "viewer/comparison/infra",
-    "viewer/comparison/model",
-    "viewer/content",
-    "viewer/content/model",
-]
-
-# The viewer keeps each comparison with DifferVersion, the digest of the code that made it. When that
-# code changes, the version changes, and the viewer makes a kept comparison again when a reader next
-# asks for it.
+# The viewer keeps each comparison with DifferVersion, the digest of the code that made it, and makes
+# it again when the version is different. The digest has java-diff-utils also, because Differ finds
+# the changes with it.
 genrule(
     name = "differ_version",
     srcs = glob([
