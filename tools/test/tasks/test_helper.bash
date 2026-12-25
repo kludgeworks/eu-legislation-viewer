@@ -6,6 +6,9 @@
 
 project=$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)
 
+# jq from Bazel, not the machine's, so that a new jq runs the tests again.
+PATH="$project/$(dirname "$JQ"):$PATH"
+
 make_repo() {
 	repo="$BATS_TEST_TMPDIR/repo"
 	mkdir -p "$repo"
