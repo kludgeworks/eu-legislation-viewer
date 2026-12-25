@@ -89,9 +89,9 @@ public class TagsSteps {
                     new Found(
                         row.act(),
                         row.modification(),
-                        row.takenFrom() == null
+                        row.takenFromPlace() == null
                             ? null
-                            : eId(Objects.requireNonNull(row.takenFrom()))))
+                            : eId(Objects.requireNonNull(row.takenFromPlace()))))
                 .toList());
   }
 
@@ -107,14 +107,22 @@ public class TagsSteps {
 
   /**
    * Returns the eId of the one occurrence of the text that {@code place} names. The eId has a
-   * segment for each subdivision of the place, in the same order, and ends with the last one. Other
-   * segments can come before each of them.
+   * segment for each subdivision of the place, in the same order, and other segments can come
+   * before each of them.
+   *
+   * @param place each subdivision with its number, for example "point 8.1.2.3 point (c)"
    */
   private String eId(String place) {
     var words = place.split(" ", -1);
+    if (words.length % 2 != 0) {
+      throw new AssertionError("Not each subdivision has a number in " + place);
+    }
     var segments = new StringJoiner("/(?:.*/)?", "(?:.*/)?", "");
     for (var i = 0; i < words.length; i += 2) {
-      var start = Objects.requireNonNull(SEGMENTS.get(words[i]), words[i]);
+      var start = SEGMENTS.get(words[i]);
+      if (start == null) {
+        throw new AssertionError("Not a subdivision: " + words[i] + " in " + place);
+      }
       segments.add(Pattern.quote(start + words[i + 1].replaceAll("[()]", "")));
     }
     var named = Pattern.compile(segments.toString()).asMatchPredicate();

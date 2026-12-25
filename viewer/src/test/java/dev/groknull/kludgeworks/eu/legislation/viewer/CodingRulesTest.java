@@ -60,7 +60,7 @@ import org.junit.jupiter.api.Test;
  *       application. A folder of the tests that is no module of the application, such as {@code
  *       testing}, is for all tests and uses no module. ArchUnit reads only compiled Java here, so
  *       these rules do not see Kotlin tests, constants that the compiler copies, and class names in
- *       strings. They also refuse a package that a module offers with a named interface.
+ *       strings.
  * </ul>
  */
 @AutoBazelRepository
@@ -196,7 +196,7 @@ class CodingRulesTest {
                   var other = moduleOf(dependency.getTargetClass());
                   if (other != null
                       && !allowed.contains(other)
-                      && (modules.contains(other) || !modules.contains(own))) {
+                      && !isSharedFolder(own, other, modules)) {
                     events.add(
                         SimpleConditionEvent.violated(dependency, dependency.getDescription()));
                   }
@@ -229,6 +229,14 @@ class CodingRulesTest {
             })
         .because("the root package tests the whole application, so it uses every module")
         .check(tests);
+  }
+
+  /**
+   * Returns whether {@code other} is a folder for all tests that a test of {@code own} may use. A
+   * folder that is not one of {@code modules} is for all tests, but does not use another one.
+   */
+  private static boolean isSharedFolder(String own, String other, Set<String> modules) {
+    return modules.contains(own) && !modules.contains(other);
   }
 
   /**

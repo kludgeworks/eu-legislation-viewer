@@ -66,7 +66,7 @@ public class ContentTypes {
    * A tag as a table gives it: its act, its modification, and the place that it was taken from, if
    * the occurrence has no tag of its own. The place is found in the text of the scenario.
    */
-  public record TagRow(String act, Modification modification, @Nullable String takenFrom) {}
+  public record TagRow(String act, Modification modification, @Nullable String takenFromPlace) {}
 
   @DataTableType
   public TagRow tag(Map<String, String> row) {
