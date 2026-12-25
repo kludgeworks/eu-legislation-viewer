@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.descendants;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * diff.
  */
 class FigureEditsTest {
-  private static final Edits EDITS = RuleBooks.comparison(Edits.class);
+  private static final Edits EDITS = ComparisonServices.get(Edits.class);
 
   @Test
   void replacedFigureInOccurrenceEmitsOldInDelAndNewInIns() {

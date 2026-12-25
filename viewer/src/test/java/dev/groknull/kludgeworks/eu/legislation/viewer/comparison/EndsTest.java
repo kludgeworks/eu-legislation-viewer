@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
@@ -52,7 +51,7 @@ class EndsTest {
             .versions(
                 act, Language.ENG, all.get(1).date(), all.get(2).date(), only.celex(), Map.of())
             .orElseThrow();
-    return RuleBooks.comparison(TheChangesOfAnAct.class)
+    return ComparisonServices.get(TheChangesOfAnAct.class)
         .ends(
             act,
             Language.ENG,

@@ -3,10 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Test;
  * languages.
  */
 class MastheadViewTest {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
+  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
 
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final Version VERSION =

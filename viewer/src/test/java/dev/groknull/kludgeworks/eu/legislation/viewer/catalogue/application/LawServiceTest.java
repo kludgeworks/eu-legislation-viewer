@@ -3,8 +3,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
@@ -30,9 +30,9 @@ class LawServiceTest {
   private final LawService service =
       new LawService(
           texts,
-          RuleBooks.catalogue(DatesOfAnAct.class),
-          RuleBooks.catalogue(TheLawOfAnAct.class),
-          RuleBooks.catalogue(TheVersions.class));
+          CatalogueServices.get(DatesOfAnAct.class),
+          CatalogueServices.get(TheLawOfAnAct.class),
+          CatalogueServices.get(TheVersions.class));
 
   @Test
   void answersEmptyWhenNoVersionApplies() {
@@ -58,7 +58,7 @@ class LawServiceTest {
   void asksTheDomainServicesForAComparison() {
     var act = OneActCellar.ACT;
     var day = LocalDate.of(2022, 2, 14);
-    var law = RuleBooks.catalogue(TheLawOfAnAct.class).of(act, Language.ENG, Map.of());
+    var law = CatalogueServices.get(TheLawOfAnAct.class).of(act, Language.ENG, Map.of());
     var version = act.timeline().versions().getLast();
     var changes = Set.of(new ChangeOfAnAct(act.id(), Set.of()));
 

@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
@@ -22,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /** No sample text shows the first case, in which other acts change the text in between. */
 class AmendmentTextsTest {
-  private static final TheChangesOfAnAct CHANGES = RuleBooks.comparison(TheChangesOfAnAct.class);
+  private static final TheChangesOfAnAct CHANGES = ComparisonServices.get(TheChangesOfAnAct.class);
 
   private static final ActIdentifier SELECTED = new ActIdentifier("32021R0255");
   private static final Version EARLIER = version("2020-07-02");

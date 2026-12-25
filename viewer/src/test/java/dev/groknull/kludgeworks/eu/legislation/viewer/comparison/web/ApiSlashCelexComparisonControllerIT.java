@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration;
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
@@ -22,6 +21,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
@@ -71,7 +71,7 @@ import tools.jackson.databind.json.JsonMapper;
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = "server.address=127.0.0.1")
 class ApiSlashCelexComparisonControllerIT {
-  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+  private static final WhoMadeIt WHO = ComparisonServices.get(WhoMadeIt.class);
 
   private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
   private static final TextId EARLIER = new TextId(1);
@@ -101,22 +101,22 @@ class ApiSlashCelexComparisonControllerIT {
   static class Application {
     @Bean
     WhenItApplies whenItApplies() {
-      return RuleBooks.comparison(WhenItApplies.class);
+      return ComparisonServices.get(WhenItApplies.class);
     }
 
     @Bean
     TheChangesOfAnAct theChangesOfAnAct() {
-      return RuleBooks.comparison(TheChangesOfAnAct.class);
+      return ComparisonServices.get(TheChangesOfAnAct.class);
     }
 
     @Bean
     NeighboursOfAText neighboursOfAText() {
-      return RuleBooks.comparison(NeighboursOfAText.class);
+      return ComparisonServices.get(NeighboursOfAText.class);
     }
 
     @Bean
     WhoMadeIt whoMadeIt() {
-      return RuleBooks.comparison(WhoMadeIt.class);
+      return ComparisonServices.get(WhoMadeIt.class);
     }
   }
 

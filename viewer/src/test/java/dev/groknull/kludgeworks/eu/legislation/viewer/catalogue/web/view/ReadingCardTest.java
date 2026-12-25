@@ -3,9 +3,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -27,8 +27,8 @@ import org.junit.jupiter.api.Test;
  * 2015/1998. Today is 5 November 2026. The versions are Cellar's, recorded.
  */
 class ReadingCardTest {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
+  private static final TheLawOfAnAct LAW = CatalogueServices.get(TheLawOfAnAct.class);
 
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final LocalDate TODAY = LocalDate.of(2026, 11, 5);

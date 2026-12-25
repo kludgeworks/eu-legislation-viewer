@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
@@ -34,8 +34,8 @@ import org.junit.jupiter.api.Test;
  * </ul>
  */
 class DifferSamplesTest {
-  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
-  private static final Wording WORDING = RuleBooks.comparison(Wording.class);
+  private static final Differ DIFFER = ComparisonServices.get(Differ.class);
+  private static final Wording WORDING = ComparisonServices.get(Wording.class);
 
   /** The pairs compared, earlier then later, by their paths below {@code expected/formex}. */
   private static final List<List<String>> PAIRS =
@@ -96,7 +96,7 @@ class DifferSamplesTest {
       var to = text(pair.get(1));
       var before = Comparing.occurrences(from);
       var after = Comparing.occurrences(to);
-      var pairs = RuleBooks.comparison(PairsOfTwoTexts.class).pairing(before, after);
+      var pairs = ComparisonServices.get(PairsOfTwoTexts.class).pairing(before, after);
       var was = new HashMap<String, Occurrence>();
       for (var occurrence : after.byEId().values()) {
         Optional.ofNullable(pairs.was(occurrence))
@@ -244,7 +244,7 @@ class DifferSamplesTest {
     var name = element.name();
     if (name.equals(without)
         || name.equals("footnotes")
-        || RuleBooks.comparison(WordsOfAText.class).keptDeletion(element)) {
+        || ComparisonServices.get(WordsOfAText.class).keptDeletion(element)) {
       return;
     }
     var eId = Occurrences.eId(element);

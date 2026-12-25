@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -17,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * the day yet. The acts are 2016/679, 2018/1862 and 2020/466, as Cellar has them.
  */
 class DeferredApplicationTest {
-  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final TheLawOfAnAct LAW = CatalogueServices.get(TheLawOfAnAct.class);
   private static final LocalDate GDPR_IN_FULL = LocalDate.of(2018, 5, 25);
   private static final LocalDate SIS_IN_FULL = LocalDate.of(2023, 3, 7);
 

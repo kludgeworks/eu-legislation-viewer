@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -26,9 +26,9 @@ import org.jspecify.annotations.Nullable;
  * reader sees. Today is 1 June 2026 for each of them.
  */
 final class ReadFixtures {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
-  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
+  private static final TheLawOfAnAct LAW = CatalogueServices.get(TheLawOfAnAct.class);
+  private static final DatesOfAnAct DATES = CatalogueServices.get(DatesOfAnAct.class);
 
   private static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
@@ -104,7 +104,7 @@ final class ReadFixtures {
    * today}, and the next, as a controller asks {@link TheVersions} for them.
    */
   static InTheLanguage inTheLanguage(Act act, Language language, LocalDate today) {
-    var versions = RuleBooks.catalogue(TheVersions.class);
+    var versions = CatalogueServices.get(TheVersions.class);
     var timeline = versions.in(act, language);
     return new InTheLanguage(
         timeline.orElse(null),

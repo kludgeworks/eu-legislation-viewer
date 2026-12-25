@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Places;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
 import java.io.IOException;
@@ -105,7 +104,7 @@ public final class PlaceWords {
    */
   public static String eId(Place place, Collection<String> eIds) {
     var found =
-        RuleBooks.catalogue(PlacesOfAText.class)
+        CatalogueServices.get(PlacesOfAText.class)
             .in(location(place), TextOccurrences.of(List.copyOf(eIds)))
             .orElseThrow(() -> new AssertionError("The text has no " + place.words()));
     assertThat(found.eIds()).as(place.words()).hasSize(1);

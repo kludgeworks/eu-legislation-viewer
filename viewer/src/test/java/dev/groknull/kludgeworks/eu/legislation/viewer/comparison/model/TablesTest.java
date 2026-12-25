@@ -9,7 +9,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -22,8 +22,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 class TablesTest {
-  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
-  private static final Wording WORDING = RuleBooks.comparison(Wording.class);
+  private static final Differ DIFFER = ComparisonServices.get(Differ.class);
+  private static final Wording WORDING = ComparisonServices.get(Wording.class);
 
   @Test
   void stampsLaterTextCoordinatesAndResolvesMultiRowColspanHeaders() {
@@ -225,7 +225,7 @@ class TablesTest {
     var before = annexTable(text("05.51", "02013R0612-20150301"));
     var after = annexTable(text("05.56", "02013R0612-20180215"));
 
-    var diffed = RuleBooks.comparison(Tables.class).diff(1, 1, before, after);
+    var diffed = ComparisonServices.get(Tables.class).diff(1, 1, before, after);
 
     var row = diffed.table().rows().stream().filter(each -> each.index().later() == 25).findFirst();
     assertThat(row).hasValueSatisfying(r -> assertThat(r.cells()).hasSize(1));

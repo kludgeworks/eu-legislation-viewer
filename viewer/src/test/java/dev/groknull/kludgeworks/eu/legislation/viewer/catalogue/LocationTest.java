@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
 import java.util.List;
@@ -16,7 +15,7 @@ import org.junit.jupiter.api.Test;
  * from the texts of their consolidations.
  */
 class LocationTest {
-  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
+  private static final PlacesOfAText PLACES = CatalogueServices.get(PlacesOfAText.class);
 
   static final List<String> EMIR =
       List.of(

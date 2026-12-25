@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
@@ -15,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
@@ -123,31 +123,31 @@ final class FragmentFixtures {
     /** From when a change applies, from the rule books of the comparison. */
     @Bean
     WhenItApplies whenItApplies() {
-      return RuleBooks.comparison(WhenItApplies.class);
+      return ComparisonServices.get(WhenItApplies.class);
     }
 
     /** Who made a difference, from the rule books of the comparison. */
     @Bean
     WhoMadeIt whoMadeIt() {
-      return RuleBooks.comparison(WhoMadeIt.class);
+      return ComparisonServices.get(WhoMadeIt.class);
     }
 
     /** The changes of one act, from the rule books of the comparison. */
     @Bean
     TheChangesOfAnAct theChangesOfAnAct() {
-      return RuleBooks.comparison(TheChangesOfAnAct.class);
+      return ComparisonServices.get(TheChangesOfAnAct.class);
     }
 
     /** The neighbours of the differences, from the rule books of the comparison. */
     @Bean
     NeighboursOfAText neighboursOfAText() {
-      return RuleBooks.comparison(NeighboursOfAText.class);
+      return ComparisonServices.get(NeighboursOfAText.class);
     }
 
     /** The reader of blocks, from the rule books of the comparison. */
     @Bean
     Wording wording() {
-      return RuleBooks.comparison(Wording.class);
+      return ComparisonServices.get(Wording.class);
     }
 
     @Bean
@@ -212,7 +212,7 @@ final class FragmentFixtures {
             new Amended(Map.of(), 0),
             List.of(
                 Asking.attributed(
-                    RuleBooks.comparison(WhoMadeIt.class),
+                    ComparisonServices.get(WhoMadeIt.class),
                     OneActCellar.ACT,
                     versions.included(),
                     from,

@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -14,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests how an act cites the acts that amend it. */
 class ActTest {
-  private final Citations citations = RuleBooks.catalogue(Citations.class);
+  private final Citations citations = CatalogueServices.get(Citations.class);
   private static final ActIdentifier SECURITY = new ActIdentifier("32008R0300");
   private static final ActIdentifier SUPPLEMENT = new ActIdentifier("32009R0272");
   private static final ActIdentifier DIRECTIVE = new ActIdentifier("32010L0018");

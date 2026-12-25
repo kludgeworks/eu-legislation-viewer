@@ -66,8 +66,8 @@ A rule point is one question about one subject. Its rules are classes. A service
    `@ComponentScan` of its base package, no default filters, and two include filters: assignable to
    `Rule`, and Spring `@Service`. It excludes `application`, because the application services have
    the same annotation. A rule class has no Spring stereotype.
-9. **Tests.** Cucumber steps get the service by injection, a unit test from `RuleBooks`. Only a test
-   names the rule book of a different module. The readers of Cellar are not in a
+9. **Tests.** Cucumber steps get the service by injection, a unit test from the helper of its module,
+   for example `CatalogueServices`. A test names only the rule book of its own module. The readers of Cellar are not in a
    rule book: their tests add them by name. No test has a rule point or Spring as its subject.
 10. **No change by form.** A change of form changes no result. A branch that no example reaches is
     a coverage gap. An example on a real act closes it, else delete the branch.

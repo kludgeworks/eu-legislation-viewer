@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -12,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 /** Tests the original text of an act where a consolidation starts on or before its first day. */
 class TheOriginalTextOfAnActTest {
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
 
   @Test
   void aConsolidationOnTheSameDayReplacesTheOriginalTextOnlyInItsLanguages() {

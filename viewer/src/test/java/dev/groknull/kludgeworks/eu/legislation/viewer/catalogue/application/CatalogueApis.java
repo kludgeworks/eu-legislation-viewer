@@ -8,8 +8,8 @@ import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.doAnswer;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
@@ -98,32 +98,32 @@ public final class CatalogueApis {
       Map.of(
           "amended",
           a ->
-              RuleBooks.catalogue(TheHistory.class)
+              CatalogueServices.get(TheHistory.class)
                   .amended(a.at(0), a.at(1), a.at(2), a.at(3), a.at(4), a.at(5)),
           "cited",
-          a -> RuleBooks.catalogue(Citations.class).of(a.at(0), a.at(1), a.at(2)),
+          a -> CatalogueServices.get(Citations.class).of(a.at(0), a.at(1), a.at(2)),
           "versions",
           a ->
-              RuleBooks.catalogue(TheHistory.class)
+              CatalogueServices.get(TheHistory.class)
                   .versionsCompared(a.at(0), a.at(1), a.at(2), a.at(3), a.at(4), a.at(5)),
           "actsBetween",
-          a -> RuleBooks.catalogue(TheVersions.class).between(a.at(0), a.at(1)),
+          a -> CatalogueServices.get(TheVersions.class).between(a.at(0), a.at(1)),
           "overTime",
-          a -> RuleBooks.catalogue(TheHistory.class).of(a.<Act>at(0), a.at(1)),
+          a -> CatalogueServices.get(TheHistory.class).of(a.<Act>at(0), a.at(1)),
           "compared",
           a ->
-              RuleBooks.catalogue(TheHistory.class)
+              CatalogueServices.get(TheHistory.class)
                   .comparedDays(a.at(0), a.at(1), a.at(2), a.at(3), a.at(4), a.at(5)),
           "Laws.of",
-          a -> RuleBooks.catalogue(TheLawOfAnAct.class).of(a.at(0), a.at(1), a.at(2)),
+          a -> CatalogueServices.get(TheLawOfAnAct.class).of(a.at(0), a.at(1), a.at(2)),
           "onADay",
-          a -> RuleBooks.catalogue(TheLawOfAnAct.class).on(a.at(0), a.at(1)),
+          a -> CatalogueServices.get(TheLawOfAnAct.class).on(a.at(0), a.at(1)),
           "notApplyingYet",
           a ->
-              RuleBooks.catalogue(TheLawOfAnAct.class)
+              CatalogueServices.get(TheLawOfAnAct.class)
                   .notApplyingYet(a.at(0), a.at(1), a.at(2), a.at(3)),
           "applying",
-          a -> RuleBooks.catalogue(DatesOfAnAct.class).applying(a.<Act>at(0).dates(), a.at(1)));
+          a -> CatalogueServices.get(DatesOfAnAct.class).applying(a.<Act>at(0).dates(), a.at(1)));
 
   /** The arguments of a call, each of the type of its parameter. */
   private record Arguments(Object[] values) {

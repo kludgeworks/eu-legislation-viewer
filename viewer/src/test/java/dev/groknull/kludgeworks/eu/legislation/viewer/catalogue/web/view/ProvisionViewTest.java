@@ -4,9 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
  * of the Annex.
  */
 class ProvisionViewTest {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
 
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   static final LocalDate TODAY = LocalDate.of(2026, 11, 17);
@@ -63,7 +63,7 @@ class ProvisionViewTest {
       String celex, LocalDate day, ProvisionId provision, TextTags text) {
     var act = RecordedActs.act(new ActIdentifier(celex));
     var reading =
-        RuleBooks.catalogue(TheVersions.class)
+        CatalogueServices.get(TheVersions.class)
             .applicableOn(act.timeline(), day, Language.ENG)
             .orElseThrow();
     return ProvisionView.of(

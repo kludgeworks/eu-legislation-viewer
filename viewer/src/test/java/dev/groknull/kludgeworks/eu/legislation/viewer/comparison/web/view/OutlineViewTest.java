@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Comparing;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
  * in.
  */
 class OutlineViewTest {
-  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
-  private static final Wording WORDING = RuleBooks.comparison(Wording.class);
+  private static final Differ DIFFER = ComparisonServices.get(Differ.class);
+  private static final Wording WORDING = ComparisonServices.get(Wording.class);
 
   static final OutlineView MARCH_TO_OCTOBER = outline("02015R1998-20260322", "02015R1998-20261001");
 
