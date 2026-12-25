@@ -3,22 +3,18 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionsCompared;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Prospective;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.AmendmentTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
@@ -32,6 +28,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
@@ -45,13 +42,9 @@ import org.jspecify.annotations.Nullable;
  * steps reach the domain only.
  */
 public class OneActSteps {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
-  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
+  private static final Laws LAWS = CatalogueApis.laws();
 
   private final Comparing comparing;
-  private final TheVersions versions;
-  private final Citations citations;
   private final WhoMadeIt who;
   private final TheChangesOfAnAct theChanges;
   private final Differ differ;
@@ -83,50 +76,46 @@ public class OneActSteps {
     assertThat(pair.later().date()).isEqualTo(later);
   }
 
-  private Inclusions included(Act act) {
-    var timeline = versions.in(act, Language.ENG).orElseThrow();
+  private Optional<AmendmentTexts> historyOf(ActIdentifier selected) {
+    var act = Objects.requireNonNull(history);
+    var timeline = act.timeline();
     var tags =
         timeline.versions().stream()
             .filter(version -> samples && Comparing.hasText(version))
             .collect(
                 Collectors.toMap(
                     Function.identity(), version -> Comparing.tags(Comparing.text(version))));
-    return versions.inclusions(timeline, tags);
+    return firstText(act, selected, timeline.latest(), tags)
+        .map(found -> {
+          var start = Objects.requireNonNull(found.start());
+          return theChanges.texts(
+              start,
+              found.timeline().versions().stream()
+                  .filter(version ->
+                      samples
+                          && !version.date().isBefore(start.first().date())
+                          && Comparing.hasText(version))
+                  .toList(),
+              (from, to) ->
+                  attributed(act, found.included(), from, to).stream()
+                      .anyMatch(each -> each.made().attribution().acts().contains(selected)));
+        });
   }
 
-  private Optional<AmendmentTexts> historyOf(ActIdentifier selected) {
-    var act = Objects.requireNonNull(history);
-    var included = included(act);
-    var versions = included.timeline().versions();
-    return HISTORY
-        .firstTextOf(selected, included, versions)
-        .map(start ->
-            theChanges.texts(
-                start,
-                versions.stream()
-                    .filter(version ->
-                        samples
-                            && !version.date().isBefore(start.first().date())
-                            && Comparing.hasText(version))
-                    .toList(),
-                (from, to) ->
-                    attributed(act, included, from, to).stream()
-                        .anyMatch(each -> each.made().attribution().acts().contains(selected))));
+  /** Returns the versions of {@code act} up to {@code last}, with the first text of an act. */
+  private static Optional<VersionsCompared> firstText(
+      Act act, ActIdentifier selected, Version last, Map<Version, TextTags> tags) {
+    return CatalogueApis.histories()
+        .versions(
+            act, Language.ENG, act.timeline().first().date(), last.date(), selected.celex(), tags);
   }
 
   private List<Attributed> unnamed = List.of();
   private List<Difference> changes = List.of();
 
   public OneActSteps(
-      Comparing comparing,
-      TheVersions versions,
-      Citations citations,
-      WhoMadeIt who,
-      TheChangesOfAnAct theChanges,
-      Differ differ) {
+      Comparing comparing, WhoMadeIt who, TheChangesOfAnAct theChanges, Differ differ) {
     this.comparing = comparing;
-    this.versions = versions;
-    this.citations = citations;
     this.who = who;
     this.theChanges = theChanges;
     this.differ = differ;
@@ -165,18 +154,14 @@ public class OneActSteps {
     var found = inclusion(act);
     var attributed = attributed(Objects.requireNonNull(found.earlier()), found.later());
     var later = Comparing.occurrences(Comparing.text(found.later()));
-    var at =
-        PLACES
-            .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(later.byEId().keySet())))
-            .orElseThrow(() -> new AssertionError("The text has no " + place.words()));
-    assertThat(at.eIds()).as(place.words()).hasSize(1);
+    var at = List.of(PlaceWords.eId(place, later.byEId().keySet()));
     var differences = attributed.stream().map(Attributed::difference).toList();
-    assertThat(theChanges.at(differences, at.eIds(), null, Optional::empty))
+    assertThat(theChanges.at(differences, at, null, Optional::empty))
         .as("%s has no difference of its own", place.words())
         .hasValueSatisfying(none -> assertThat(none.differences()).isEmpty());
     changes =
         theChanges
-            .at(differences, at.eIds(), act, () -> Optional.of(attributed))
+            .at(differences, at, act, () -> Optional.of(attributed))
             .orElseThrow()
             .differences();
   }
@@ -207,40 +192,31 @@ public class OneActSteps {
   @Then("the comparison says that the change of {act} at {place} does not apply yet")
   public void notApplyingYet(ActIdentifier act, Place place) {
     var eId = eId(place);
-    var law = LAW.of(comparing.act(), Language.ENG, SampleTexts.of(comparing.act(), null));
+    var law = LAWS.of(comparing.act(), Language.ENG, SampleTexts.of(comparing.act(), null));
     assertThat(
-            prospective(null)
-                .flatMap(found ->
-                    LAW.notApplyingYet(law, comparing.to(), found.day(), List.of(eId)).at(eId)))
+            dayOfTheLaw(null)
+                .flatMap(
+                    day -> LAWS.notApplyingYet(law, comparing.to(), day, List.of(eId)).at(eId)))
         .as("the change at %s", place.words())
         .hasValue(act);
   }
 
   @Then("the comparison of only the changes of {act} does not say that a change does not apply yet")
   public void noneNotApplyingYet(ActIdentifier act) {
-    assertThat(prospective(act).map(Prospective::byOccurrence)).isEmpty();
+    assertThat(dayOfTheLaw(act)).isEmpty();
   }
 
   /**
-   * Returns the changes that do not apply yet that the comparison finds in its later text, on the
-   * day that the domain gives for the comparison. Empty if it gives no day.
+   * Returns the day on which the comparison finds the changes that do not apply yet. Empty if it
+   * gives no day, and so finds no such change.
    */
-  private Optional<Prospective> prospective(@Nullable ActIdentifier only) {
-    var later = comparing.to();
-    var law = LAW.of(comparing.act(), Language.ENG, SampleTexts.of(comparing.act(), null));
-    return Optional.ofNullable(theChanges.dayOfTheLaw(only, later.date()))
-        .map(day -> LAW.changesThatDoNotApplyYet(law, later, day));
+  private Optional<LocalDate> dayOfTheLaw(@Nullable ActIdentifier only) {
+    return Optional.ofNullable(theChanges.dayOfTheLaw(only, comparing.to().date()));
   }
 
   /** Returns the eId of the occurrence that {@code place} names in the later text. */
   private String eId(Place place) {
-    var later = Comparing.occurrences(comparing.later());
-    var found =
-        PLACES
-            .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(later.byEId().keySet())))
-            .orElseThrow(() -> new AssertionError("The later text has no " + place.words()));
-    assertThat(found.eIds()).as(place.words()).hasSize(1);
-    return found.eIds().getFirst();
+    return Comparing.eId(place, Comparing.occurrences(comparing.later()));
   }
 
   @Then("its changes are {int} difference(s) in Attachment {word}")
@@ -253,16 +229,10 @@ public class OneActSteps {
 
   /** Returns the texts of the changes of {@code act} in the comparison. */
   private AmendmentTexts inclusion(ActIdentifier act) {
-    var timeline = versions.in(comparing.act(), Language.ENG).orElseThrow();
-    return HISTORY
-        .firstTextOf(
-            act,
-            Inclusions.listed(timeline),
-            timeline.versions().stream()
-                .filter(version -> !version.date().isAfter(comparing.to().date()))
-                .toList())
+    return firstText(comparing.act(), act, comparing.to(), Map.of())
+        .map(found -> Objects.requireNonNull(found.start()))
         .map(start -> theChanges.texts(start, List.of(), (from, to) -> false))
-        .orElseThrow(() -> new AssertionError("No text includes " + citations.cited(act)));
+        .orElseThrow(() -> new AssertionError("No text includes " + act.celex()));
   }
 
   /** Returns each difference between the texts of {@code from} and {@code to}, with who made it. */
@@ -275,8 +245,8 @@ public class OneActSteps {
     var earlier = Comparing.text(from);
     var later = Comparing.text(to);
     var amended =
-        HISTORY.amended(
-            act, from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
+        CatalogueApis.histories()
+            .amended(act, from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
     return Comparing.keptDifferences(differ, earlier, later).differences().stream()
         .map(difference ->
             new Attributed(
