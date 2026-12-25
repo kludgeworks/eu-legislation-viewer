@@ -9,12 +9,17 @@ project=$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)
 make_repo() {
 	repo="$BATS_TEST_TMPDIR/repo"
 	mkdir -p "$repo"
-	git init --quiet "$repo"
-	git -C "$repo" checkout --quiet -b main
-	git -C "$repo" config user.email tests@example.invalid
-	git -C "$repo" config user.name "Task tests"
-	git -C "$repo" config tag.gpgSign false
-	git -C "$repo" config commit.gpgSign false
+	git init --quiet --template= --initial-branch=main "$repo"
+	# One write, not one git process for each value
+	cat >>"$repo/.git/config" <<'CONFIG'
+[user]
+	email = tests@example.invalid
+	name = Task tests
+[tag]
+	gpgSign = false
+[commit]
+	gpgSign = false
+CONFIG
 }
 
 write() {
@@ -42,17 +47,13 @@ make_origin() {
 }
 
 # A command on PATH that records its arguments, one per line, in $BATS_TEST_TMPDIR/<name>.args,
-# then runs the rest of its arguments here as its body.
+# then runs the rest of its arguments here as its body (bin/<name>.body, which a test can also write).
 stub() {
 	local name=$1
 	shift
 	mkdir -p "$BATS_TEST_TMPDIR/bin"
-	cat >"$BATS_TEST_TMPDIR/bin/$name" <<EOF
-#!/usr/bin/env bash
-printf '%s\n' "\$@" >"$BATS_TEST_TMPDIR/$name.args"
-$*
-EOF
-	chmod +x "$BATS_TEST_TMPDIR/bin/$name"
+	printf '%s\n' "$*" >"$BATS_TEST_TMPDIR/bin/$name.body"
+	ln -sf "$project/tools/test/tasks/stub.bash" "$BATS_TEST_TMPDIR/bin/$name"
 	PATH="$BATS_TEST_TMPDIR/bin:$PATH"
 }
 

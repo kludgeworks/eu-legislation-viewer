@@ -10,6 +10,7 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 # What test_helper.bash uses
 HELPERS = [
+    "stub.bash",
     "test_helper.bash",
 ]
 

@@ -17,9 +17,8 @@ setup() {
 # and nothing for a ruleset that it takes. It keeps each call, and the file a call sent, in
 # $BATS_TEST_TMPDIR. $refused is the name of a file that GitHub does not take.
 github() {
-	mkdir -p "$BATS_TEST_TMPDIR/bin"
-	cat >"$BATS_TEST_TMPDIR/bin/gh" <<GH
-#!/usr/bin/env bash
+	stub gh
+	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH
 printf '%s\n' "\$*" >>"$BATS_TEST_TMPDIR/gh.calls"
 case "\$*" in
 "api --paginate repos/kludgeworks/viewer/rulesets?includes_parents=false"*)
@@ -30,8 +29,6 @@ case "\$*" in
 *) echo "unexpected: gh \$*" >&2; exit 1 ;;
 esac
 GH
-	chmod +x "$BATS_TEST_TMPDIR/bin/gh"
-	PATH="$BATS_TEST_TMPDIR/bin:$PATH"
 }
 
 @test "creates each ruleset that GitHub does not have" {

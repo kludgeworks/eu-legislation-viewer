@@ -25,9 +25,8 @@ setup() {
 # is $run_state ("completed success" when it is not set). It keeps each call.
 github() {
 	printf '100\n' >"$BATS_TEST_TMPDIR/runs"
-	mkdir -p "$BATS_TEST_TMPDIR/bin"
-	cat >"$BATS_TEST_TMPDIR/bin/gh" <<GH
-#!/usr/bin/env bash
+	stub gh
+	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH
 printf '%s\n' "\$*" >>"$BATS_TEST_TMPDIR/gh.calls"
 case "\$1 \$2" in
 "run list") [[ "\$*" = *databaseId,status* ]] && { cat "$BATS_TEST_TMPDIR/running" 2>/dev/null; exit 0; }
@@ -44,8 +43,6 @@ case "\$1 \$2" in
 *) echo "unexpected: gh \$*" >&2; exit 1 ;;
 esac
 GH
-	chmod +x "$BATS_TEST_TMPDIR/bin/gh"
-	PATH="$BATS_TEST_TMPDIR/bin:$PATH"
 }
 
 @test "starts the Release workflow on main and follows its run" {
@@ -104,7 +101,7 @@ GH
 }
 
 stub_dispatch_without_run() {
-	sed -i.bak 's/^"workflow run").*/"workflow run") ;;/' "$BATS_TEST_TMPDIR/bin/gh"
+	sed -i.bak 's/^"workflow run").*/"workflow run") ;;/' "$BATS_TEST_TMPDIR/bin/gh.body"
 }
 
 @test "shows what the workflow would release from origin's main in a dry run, starting nothing" {

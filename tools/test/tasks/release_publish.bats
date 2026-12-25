@@ -25,9 +25,8 @@ setup() {
 # tested tree), and the tag object's sha. It keeps what each call was sent in $BATS_TEST_TMPDIR.
 # $commit_fails makes the commit fail, as when main moved.
 github() {
-	mkdir -p "$BATS_TEST_TMPDIR/bin"
-	cat >"$BATS_TEST_TMPDIR/bin/gh" <<GH
-#!/usr/bin/env bash
+	stub gh
+	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH
 printf '%s\n' "\$*" >>"$BATS_TEST_TMPDIR/gh.calls"
 case "\$*" in
 "api graphql --input -"*)
@@ -42,8 +41,6 @@ case "\$*" in
 *) echo "unexpected: gh \$*" >&2; exit 1 ;;
 esac
 GH
-	chmod +x "$BATS_TEST_TMPDIR/bin/gh"
-	PATH="$BATS_TEST_TMPDIR/bin:$PATH"
 }
 
 decoded() {
