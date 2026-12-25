@@ -26,7 +26,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * claims the scan at a time, that only the latest claim moves the watermark, and that two instances
  * do not take the same due change.
  *
- * <p>This test class runs on its own, because the scan has one row that the tests change.
+ * <p>The scan has one row, which the tests change. {@code @BeforeEach} sets it again.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Import({TestcontainersConfiguration.class, OneActCellar.class})

@@ -19,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -36,11 +37,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  *   <li>The original text starts one day earlier, as when a revision of a rule moves its start. The
  *       read stores the new start.
  * </ol>
- *
- * <p>This test class runs on its own, so that no other test sees the act change.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Import({TestcontainersConfiguration.class, OneActCellar.class, FormexFixturesConfiguration.class})
+// TextsIT has the same context and runs in the same JVM. It needs a store without these changes.
+@DirtiesContext
 class RefreshIT {
   private static final String MARCH_2026 = "02015R1998-20260322";
 

@@ -23,7 +23,7 @@ import org.jooq.meta.jaxb.Target;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A module's tables as jOOQ classes (the macro {@code jooq_tables}): its migrations run by Flyway
+ * A module's tables as jOOQ classes (the rule {@code jooq_sources}): its migrations run by Flyway
  * on Postgres itself ({@link Postgres}), and the schema they make read by jOOQ's generator.
  * Postgres, not an imitation of it, so that what is generated is what the app runs on. Its pending
  * migrations ({@code NEXT_001__description.sql}) run too, after the released ones ({@link

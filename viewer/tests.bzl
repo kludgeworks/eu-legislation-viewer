@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MIT
+"""How the tests of the viewer run, for modulith_app.
+
+A test class runs by the end of its name, and CodingRulesTest checks the names. The classes of a
+module with the same end run in one JVM, for example :viewer-catalogue-unit. The runs of the base
+package are in BUILD.bazel, because they need the jar of the application.
+"""
+
+# Bazel keeps four cores for each of these tests. Tests that run together make each other slow.
+DOCKER = [
+    "cpu:4",
+    "requires-docker",
+]
+
+# What each run can read. The JDK will stop Mockito when it attaches itself, so it starts as an agent.
+TEST_RUN = {
+    "data": [
+        ":formex-extracts",
+        "//libs/formex-converter:expected",
+        "//libs/formex-converter:fixtures",
+        "//libs/formex-converter:legal-text.xsd",
+        "@maven//:org_mockito_mockito_core",
+    ],
+    # Many of these JVMs run on one machine, and without a limit each takes up to a quarter of its memory.
+    # A Spring context holds its containers until it closes, so only the last one stays open.
+    "jvm_flags": [
+        "-Xmx1536m",
+        "-Dspring.test.context.cache.maxSize=1",
+        "-javaagent:$(rootpath @maven//:org_mockito_mockito_core)",
+        "-Dlegal-text.xsd=$(rootpath //libs/formex-converter:legal-text.xsd)",
+    ],
+    "size": "medium",
+}
+
+# These runs use four threads. The runs with Spring contexts of their own do not.
+THREADS = TEST_RUN | {
+    "jvm_flags": TEST_RUN["jvm_flags"] + [
+        "-D%s.execution.parallel.%s" % (engine, option)
+        for engine in [
+            "cucumber",
+            "junit.jupiter",
+        ]
+        for option in [
+            "enabled=true",
+            "mode.classes.default=concurrent",
+            "config.strategy=fixed",
+            "config.fixed.parallelism=4",
+        ]
+    ],
+    "tags": ["cpu:4"],
+}
+
+# A test class is in the first run whose `classes` fits. Thus "integration", with IT, comes after the
+# runs with ControllerIT and ApiDocumentationIT.
+TEST_RUNS = {
+    "api-docs": TEST_RUN | {
+        "application": True,
+        "classes": "ApiDocumentationIT",
+        "tags": DOCKER + ["api-snippets"],
+    },
+    # A @WebMvcTest starts a Spring context without a container.
+    "web": TEST_RUN | {"classes": "ControllerIT"},
+    "integration": TEST_RUN | {
+        "application": True,
+        "classes": "IT",
+        # Each class starts its containers, one after the other.
+        "size": "large",
+        "tags": DOCKER,
+    },
+    # The business rules, without the examples tagged @known-bug. The run known-bugs fails when one
+    # of those examples passes.
+    "known-bugs": THREADS | {"classes": "KnownBugs"},
+    "rules": THREADS | {
+        "classes": "Rules",
+        "size": "large",
+    },
+    "unit": THREADS | {"classes": "Test"},
+}
