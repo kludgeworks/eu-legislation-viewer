@@ -111,7 +111,7 @@ maven.install(
         "org.springframework.boot:spring-boot-starter-validation",
         "jakarta.validation:jakarta.validation-api",
         # the store: Postgres, its schema by Flyway, queried with jOOQ (its classes generated from the
-        # migrations: jooq_tables), and Spring Modulith's event publication registry in it
+        # migrations: jooq_sources), and Spring Modulith's event publication registry in it
         "org.springframework.boot:spring-boot-starter-jooq",
         "org.jooq:jooq",
         "org.jooq:jooq-codegen",
@@ -241,6 +241,15 @@ maven.artifact(
     group = "jakarta.servlet",
     neverlink = True,
 )
+
+# The modules of the viewer and what each of them uses, from its code (//viewer:BUILD.bazel).
+modulith = use_extension("//tools/bzl/rules:modulith_modules.bzl", "modulith")
+modulith.app(
+    name = "viewer_modules",
+    base_package = "dev.groknull.kludgeworks.eu.legislation.viewer",
+    build_file = "//viewer:BUILD.bazel",
+)
+use_repo(modulith, "viewer_modules")
 
 # PMD tooling isolated to its required Saxon 12 engine
 maven.install(

@@ -69,3 +69,27 @@ jooq_sources = rule(
         ),
     },
 )
+
+def jooq_tables(name, java, migrations):
+    """The tables of each module that has infra/<name>.xml, as jOOQ classes in its package infra.<name>.
+
+    Args:
+      name: the name of the configuration of jOOQ, and of the package.
+      java: the folder of the modules, src/main/java/<base package>/.
+      migrations: the folder that has a folder of migrations for each module.
+
+    Returns:
+      The generated sources. Each is in the folder of its module.
+    """
+    tables = []
+    for config in native.glob(["%s*/infra/%s.xml" % (java, name)]):
+        target = config.removesuffix(".xml")
+        module = config.removeprefix(java).partition("/")[0]
+        jooq_sources(
+            name = target,
+            config = config,
+            migrations = native.glob(["%s/%s/*.sql" % (migrations, module)]),
+            package = target.removeprefix("src/main/java/").replace("/", "."),
+        )
+        tables.append(target)
+    return tables
