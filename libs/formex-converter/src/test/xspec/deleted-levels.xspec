@@ -27,9 +27,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the second point 3 and its point 3.2 are at a different place than the first: they move under their chapter, point 3.2 under its point 3"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3.2', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_6/pnt_3/pnt_3.2'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3.2', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_6/pnt_3/pnt_3.2')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3.2', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_6/pnt_3/pnt_3.2'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3.2', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_6/pnt_3/pnt_3.2')"/>
   </x:scenario>
 
   <x:scenario label="A live point 3 in one chapter and a deleted point 3 in a different chapter">
@@ -49,9 +49,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the live point 3 and its point 3.2 are at a different place than the deleted ones: they move under their chapter, point 3.2 under its point 3"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3.2', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_6/pnt_3/pnt_3.2'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3.2', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_6/pnt_3/pnt_3.2')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3.2'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3.2')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3 in ANNEX I and a live point 3 in ANNEX II">
@@ -65,9 +65,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx_I/pnt_5', 'anx_I/pnt_3', 'anx_II/pnt_6', 'anx_II/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx_I/pnt_5', 'anx_I/pnt_3', 'anx_II/pnt_6', 'anx_II/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx_I/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx_I/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3 and a live point 3, each under an unlabelled level, in two fragments of one annex">
@@ -81,9 +81,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the live point 3 is at a different place than the deleted one; its parent has no label, so it moves under its parent"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/level_1', 'anx/pnt_3', 'anx/level_2', 'anx/level_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/level_1', 'anx/pnt_3', 'anx/level_2', 'anx/level_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A live point 9 in a chapter and, after it, a deleted point 9 that hangs off the annex">
@@ -100,9 +100,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the deleted point 9 has no parent level and keeps the eId; the live point 9 moves under its chapter"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_6', 'anx/pnt_6/pnt_9', 'anx/pnt_9'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_6', 'anx/pnt_6/pnt_9', 'anx/pnt_9')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_9'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_9')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3 and a live point 3, each under an unlabelled level of one chapter, after a point 3 in a different chapter">
@@ -121,9 +121,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the live point 3 is at a different place than the deleted one; under chapter 6 it would keep its own eId, which is no move, so it moves under its unlabelled level"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/level_1', 'anx/pnt_6/pnt_3', 'anx/pnt_6/level_2', 'anx/pnt_6/level_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/level_1', 'anx/pnt_6/pnt_3', 'anx/pnt_6/level_2', 'anx/pnt_6/level_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_6/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_6/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3, then a deleted point 3 in point 6, then a live point 3, all under point 5">
@@ -142,9 +142,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the deleted point 3 in point 6 is at a different place than the first deleted point 3: it moves under point 6; the live point 3 at the place of the first keeps the eId"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3', 'anx/pnt_6/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3', 'anx/pnt_6/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3, then a live point 3 in point 6, then a live point 3, all under point 5">
@@ -163,9 +163,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the live point 3 in point 6 is at a different place than the deleted point 3: it moves under point 6"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_5/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_5/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Two deleted points 3 under point 5 and a live point 3 under point 6">
@@ -184,9 +184,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the two deleted points 3 are at one place and keep the eId; the live point 3 under point 6 moves under point 6"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3', 'anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3', 'anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A point 1 in the enacting terms and a point 1 in a point of an annex">
@@ -203,9 +203,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('pnt_1', 'anx/pnt_5', 'anx/pnt_1'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('pnt_1', 'anx/pnt_5', 'anx/pnt_1')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ())"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="()"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3 in point 6 of nested Annex I, then a point 3 in point 5 and a point 3 in point 6 of nested Annex II">
@@ -229,9 +229,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_6', 'anx/anx_I/pnt_3', 'anx/anx_II/pnt_5', 'anx/anx_II/pnt_3', 'anx/anx_II/pnt_6', 'anx/anx_II/pnt_6/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_I/pnt_6', 'anx/anx_I/pnt_3', 'anx/anx_II/pnt_5', 'anx/anx_II/pnt_3', 'anx/anx_II/pnt_6', 'anx/anx_II/pnt_6/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_I/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3 in point 6 of nested Annex I, then a point 3 in point 5 of nested Annex II">
@@ -253,9 +253,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_6', 'anx/anx_I/pnt_3', 'anx/anx_II/pnt_5', 'anx/anx_II/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_I/pnt_6', 'anx/anx_I/pnt_3', 'anx/anx_II/pnt_5', 'anx/anx_II/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_I/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3, then a deleted point 3 in point 6, then a live point 3, all under point 5 of a nested annex">
@@ -276,9 +276,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="in the nested annex, the deleted point 3 in point 6 is at a different place than the first deleted point 3: it moves under point 6"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_5', 'anx/anx_I/pnt_3', 'anx/anx_I/pnt_6', 'anx/anx_I/pnt_6/pnt_3', 'anx/anx_I/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_I/pnt_5', 'anx/anx_I/pnt_3', 'anx/anx_I/pnt_6', 'anx/anx_I/pnt_6/pnt_3', 'anx/anx_I/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_I/pnt_3', 'anx/anx_I/pnt_6/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_I/pnt_3', 'anx/anx_I/pnt_6/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3 in point 6 of a nested annex titled ANNEX, then a point 3 in point 5 of the next nested annex titled ANNEX">
@@ -300,9 +300,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_1/pnt_6', 'anx/anx_1/pnt_3', 'anx/anx_2/pnt_5', 'anx/anx_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_1/pnt_6', 'anx/anx_1/pnt_3', 'anx/anx_2/pnt_5', 'anx/anx_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3 in point 6 of a nested annex titled ANNEX, then a point 3 in point 5 of the next nested annex titled ANNEX, both in the CONTENTS of their annex">
@@ -324,9 +324,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_1/pnt_6', 'anx/anx_1/pnt_3', 'anx/anx_2/pnt_5', 'anx/anx_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_1/pnt_6', 'anx/anx_1/pnt_3', 'anx/anx_2/pnt_5', 'anx/anx_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/anx_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/anx_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 3 in point 6 and a live point 3 in point 5, in two fragments of one annex titled ANNEX">
@@ -346,9 +346,9 @@
       </CONS.ACT>
     </x:context>
     <x:expect label="the fragments are one annex: the live point 3 is at a different place than the deleted one, and moves under point 5"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_6', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_5/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_6', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_5/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Under point 6, a deleted point 3, then a point 3, then a second point 3">
@@ -364,9 +364,9 @@
               <GR.SEQ LEVEL="2"><NO.GR.SEQ>3</NO.GR.SEQ><P>live 3 (repeated label)</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_6', 'anx/pnt_3', 'anx/pnt_3', 'anx/pnt_6/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_6', 'anx/pnt_3', 'anx/pnt_3', 'anx/pnt_6/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Two points 6, each with a deleted point 3 and then a point 3">
@@ -384,9 +384,9 @@
               <GR.SEQ LEVEL="2"><NO.GR.SEQ>3</NO.GR.SEQ><P>live 3 (inserted again)</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_6', 'anx/pnt_3', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_6/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_6', 'anx/pnt_3', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_6/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3', 'anx/pnt_6/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3', 'anx/pnt_6/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 6 with a point 3, then a point 3, then a point 6 with a point 3">
@@ -403,9 +403,9 @@
               <GR.SEQ LEVEL="2"><NO.GR.SEQ>3</NO.GR.SEQ><P>new 3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_6', 'anx/pnt_6/pnt_3', 'anx/pnt_3', 'anx/pnt_6', 'anx/pnt_6/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_6', 'anx/pnt_6/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_6', 'anx/pnt_6/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted point 2 in point 1 of Article 1, and a point 2 in point 5 of Article 2">
@@ -421,9 +421,9 @@
               <GR.SEQ LEVEL="2"><NO.GR.SEQ>2.</NO.GR.SEQ><P>live 5.2</P></GR.SEQ></GR.SEQ></ALINEA></ARTICLE></ENACTING.TERMS></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('art_1/pnt_1', 'art_1/pnt_2', 'art_2/pnt_5', 'art_2/pnt_2'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('art_1/pnt_1', 'art_1/pnt_2', 'art_2/pnt_5', 'art_2/pnt_2')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('art_1/pnt_2'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('art_1/pnt_2')"/>
   </x:scenario>
 
   <x:scenario label="In the contents of a related document, a deleted point 3 in point 1 of one annex, and a point 3 in point 6 of the next annex">
@@ -445,9 +445,9 @@
                     <GR.SEQ LEVEL="2"><NO.GR.SEQ>3</NO.GR.SEQ><P>live 6.3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONTENTS></CONS.DOC.GEN></CONS.DOC.GEN></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('att_1/anx_1/pnt_1', 'att_1/anx_1/pnt_3', 'att_1/anx_2/pnt_6', 'att_1/anx_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('att_1/anx_1/pnt_1', 'att_1/anx_1/pnt_3', 'att_1/anx_2/pnt_6', 'att_1/anx_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('att_1/anx_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('att_1/anx_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="In the contents of a related document, a deleted point 3 in point 6 of one annex, and a point 3 and a point 6 with a point 3 in the next annex">
@@ -470,9 +470,9 @@
                     <GR.SEQ LEVEL="2"><NO.GR.SEQ>3</NO.GR.SEQ><P>live 6.3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONTENTS></CONS.DOC.GEN></CONS.DOC.GEN></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('att_1/anx_1/pnt_6', 'att_1/anx_1/pnt_3', 'att_1/anx_2/pnt_3', 'att_1/anx_2/pnt_6', 'att_1/anx_2/pnt_6/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('att_1/anx_1/pnt_6', 'att_1/anx_1/pnt_3', 'att_1/anx_2/pnt_3', 'att_1/anx_2/pnt_6', 'att_1/anx_2/pnt_6/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('att_1/anx_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('att_1/anx_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="In a treaty's document of protocols, a deleted point 3 in point 1 of one annex of a protocol, and a point 3 in point 6 of the next annex">
@@ -498,9 +498,9 @@
                     <GR.SEQ LEVEL="2"><NO.GR.SEQ>3</NO.GR.SEQ><P>live 6.3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONTENTS></CONS.DOC.GEN></CONS.DOC.GEN></CONS.OTH.DOC></CONS.OTH>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('pro/anx_1/pnt_1', 'pro/anx_1/pnt_3', 'pro/anx_2/pnt_6', 'pro/anx_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('pro/anx_1/pnt_1', 'pro/anx_1/pnt_3', 'pro/anx_2/pnt_6', 'pro/anx_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('pro/anx_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('pro/anx_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="In an annex, a deleted point 3 in point 1, then a related document with a point 3 in point 6">
@@ -518,9 +518,9 @@
                   <GR.SEQ LEVEL="2"><NO.GR.SEQ>3</NO.GR.SEQ><P>live 6.3 in the attachment</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.DOC.GEN></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_1', 'anx/pnt_3', 'anx/att_1/pnt_6', 'anx/att_1/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_1', 'anx/pnt_3', 'anx/att_1/pnt_6', 'anx/att_1/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Under point 5, a deleted point 3, then a point 3, then a second point 3, all with LEVEL 1">
@@ -536,9 +536,9 @@
               <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3', 'anx/pnt_5/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_3', 'anx/pnt_5/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Two fragments of one annex: a deleted point 3 in point 5, then a point 5 with a point 3, then a point 3">
@@ -557,9 +557,9 @@
             <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_5/pnt_3', 'anx/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_5/pnt_3', 'anx/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Point 8 with a point 3, then point 7 with two points 5: the first with a deleted point 3 in its second unlabelled level, the second with a point 3 in each of its two unlabelled levels">
@@ -583,9 +583,9 @@
                   <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_8', 'anx/pnt_3', 'anx/pnt_7', 'anx/pnt_5', 'anx/pnt_5/level_1', 'anx/pnt_5/level_2', 'anx/pnt_5/pnt_3', 'anx/pnt_7/pnt_5', 'anx/pnt_7/pnt_5/level_1', 'anx/pnt_7/pnt_5/pnt_3', 'anx/pnt_7/pnt_5/level_2', 'anx/pnt_7/pnt_5/level_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_8', 'anx/pnt_3', 'anx/pnt_7', 'anx/pnt_5', 'anx/pnt_5/level_1', 'anx/pnt_5/level_2', 'anx/pnt_5/pnt_3', 'anx/pnt_7/pnt_5', 'anx/pnt_7/pnt_5/level_1', 'anx/pnt_7/pnt_5/pnt_3', 'anx/pnt_7/pnt_5/level_2', 'anx/pnt_7/pnt_5/level_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Under point 5, a deleted point (a), then a point a.">
@@ -600,9 +600,9 @@
               <GR.SEQ LEVEL="1"><NO.GR.SEQ>a.</NO.GR.SEQ><P>a.</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_5/pnt_a', 'anx/pnt_a'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_5/pnt_a', 'anx/pnt_a')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5/pnt_a'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5/pnt_a')"/>
   </x:scenario>
 
   <x:scenario label="In Article 1, Rule 112 with a deleted point 2, then Rule 114 with a point 2 (01995R2868 of 23 March 2016)">
@@ -617,9 +617,9 @@
               <GR.SEQ LEVEL="1"><NO.GR.SEQ>2</NO.GR.SEQ><P>2</P></GR.SEQ></GR.SEQ></ALINEA></ARTICLE></ENACTING.TERMS></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('art_1/level_Rule-112', 'art_1/pnt_2', 'art_1/level_Rule-114', 'art_1/pnt_2'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('art_1/level_Rule-112', 'art_1/pnt_2', 'art_1/level_Rule-114', 'art_1/pnt_2')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('art_1/pnt_2'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('art_1/pnt_2')"/>
   </x:scenario>
 
   <x:scenario label="In a treaty's document of annexes, a deleted point 3 in point 5 of one annex, and a point 3 in point 6 of the next annex">
@@ -643,9 +643,9 @@
                     <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONTENTS></CONS.DOC.GEN></CONS.DOC.GEN></CONS.OTH.DOC></CONS.OTH>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx_1/pnt_5', 'anx_1/pnt_3', 'anx_2/pnt_6', 'anx_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx_1/pnt_5', 'anx_1/pnt_3', 'anx_2/pnt_6', 'anx_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="In the contents of a related document, a deleted point 3 in point 5 of one annex, and a point 3 in point 6 of the next annex">
@@ -667,9 +667,9 @@
                     <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONTENTS></CONS.DOC.GEN></CONS.DOC.GEN></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('att_1/anx_1/pnt_5', 'att_1/anx_1/pnt_3', 'att_1/anx_2/pnt_6', 'att_1/anx_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('att_1/anx_1/pnt_5', 'att_1/anx_1/pnt_3', 'att_1/anx_2/pnt_6', 'att_1/anx_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('att_1/anx_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('att_1/anx_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="In an annex, an annotation with a deleted point 3 in point 5, then point 6 with a point 3">
@@ -686,9 +686,9 @@
               <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/ann_1/pnt_5', 'anx/ann_1/pnt_3', 'anx/pnt_6', 'anx/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/ann_1/pnt_5', 'anx/ann_1/pnt_3', 'anx/pnt_6', 'anx/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/ann_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/ann_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Two cells of one row: a deleted point 3 in point 5, and a point 3 in point 6">
@@ -708,9 +708,9 @@
                     <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></CELL></ROW></CORPUS></TBL></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/tab_1/tr_1/td_1/pnt_5', 'anx/tab_1/tr_1/td_1/pnt_3', 'anx/tab_1/tr_1/td_2/pnt_6', 'anx/tab_1/tr_1/td_2/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/tab_1/tr_1/td_1/pnt_5', 'anx/tab_1/tr_1/td_1/pnt_3', 'anx/tab_1/tr_1/td_2/pnt_6', 'anx/tab_1/tr_1/td_2/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/tab_1/tr_1/td_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/tab_1/tr_1/td_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Point 5 with a quotation that holds a deleted point (a), then an unlabelled level with a point (a)">
@@ -727,9 +727,9 @@
                 <GR.SEQ LEVEL="1"><NO.GR.SEQ>(a)</NO.GR.SEQ><P>(a)</P></GR.SEQ></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_5/qstr_1/pnt_a', 'anx/pnt_5/level_1', 'anx/pnt_5/pnt_a'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_5/qstr_1/pnt_a', 'anx/pnt_5/level_1', 'anx/pnt_5/pnt_a')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5/qstr_1/pnt_a'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5/qstr_1/pnt_a')"/>
   </x:scenario>
 
   <x:scenario label="Point 5 with a letter that holds a deleted point (a), then an unlabelled level with a point (a)">
@@ -747,9 +747,9 @@
                 <GR.SEQ LEVEL="1"><NO.GR.SEQ>(a)</NO.GR.SEQ><P>(a)</P></GR.SEQ></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_5/let_1/pnt_a', 'anx/pnt_5/level_1', 'anx/pnt_5/pnt_a'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_5/let_1/pnt_a', 'anx/pnt_5/level_1', 'anx/pnt_5/pnt_a')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5/let_1/pnt_a'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5/let_1/pnt_a')"/>
   </x:scenario>
 
   <x:scenario label="Point 5 with the caption of a figure that holds a deleted point (a), then an unlabelled level with a point (a)">
@@ -766,9 +766,9 @@
                 <GR.SEQ LEVEL="1"><NO.GR.SEQ>(a)</NO.GR.SEQ><P>(a)</P></GR.SEQ></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_5/fgr_1/pnt_a', 'anx/pnt_5/level_1', 'anx/pnt_5/pnt_a'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_5/fgr_1/pnt_a', 'anx/pnt_5/level_1', 'anx/pnt_5/pnt_a')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5/fgr_1/pnt_a'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5/fgr_1/pnt_a')"/>
   </x:scenario>
 
   <x:scenario label="Two fragments of one annex, the first in the text and the second in its CONTENTS: a deleted point 3 in point 5, then a point 5 with point 6 with a point 3, and a point 3">
@@ -789,9 +789,9 @@
                 <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONTENTS></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_6', 'anx/pnt_3', 'anx/pnt_5/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_6', 'anx/pnt_3', 'anx/pnt_5/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Two fragments of one annex written as CONS.DOC.GEN of TYPE ANNEX: a deleted point 3 in point 5, then a point 5 with point 6 with a point 3, and a point 3">
@@ -813,9 +813,9 @@
                 <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.DOC.GEN></CONS.DOC.GEN></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_6', 'anx/pnt_3', 'anx/pnt_5/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_5', 'anx/pnt_6', 'anx/pnt_3', 'anx/pnt_5/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="A deleted Annex VI with a point 3 in point 5, then Annex VII with a point 3 in point 8, then a new Annex VI with a point 3 in point 5">
@@ -837,9 +837,9 @@
               <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx_VI/pnt_5', 'anx_VI/pnt_3', 'anx_VII/pnt_8', 'anx_VII/pnt_3', 'anx_VI/pnt_5', 'anx_VI/pnt_5/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx_VI/pnt_5', 'anx_VI/pnt_3', 'anx_VII/pnt_8', 'anx_VII/pnt_3', 'anx_VI/pnt_5', 'anx_VI/pnt_5/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx_VI/pnt_5', 'anx_VI/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx_VI/pnt_5', 'anx_VI/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Under point 5, a point 3, then a deleted point 3">
@@ -854,9 +854,9 @@
               <?CLG.MDFO ID="O16" IDREF="C16" ACTION="DELETED" ACTIVE.DOC="32009R0606" ACTIVE.LOC="AR:15"?><GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ><?CLG.MDFC ID="C16" IDREF="O16"?></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_5/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_3', 'anx/pnt_5/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="In a quotation, point 5 with a deleted point 3, then point 6 with a point 3, then a point 3">
@@ -875,9 +875,9 @@
                   <GR.SEQ LEVEL="1"><NO.GR.SEQ>3</NO.GR.SEQ><P>3</P></GR.SEQ></GR.SEQ></QUOT.S></P></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_1', 'anx/pnt_1/qstr_1/pnt_5', 'anx/pnt_1/qstr_1/pnt_3', 'anx/pnt_1/qstr_1/pnt_6', 'anx/pnt_1/qstr_1/pnt_3', 'anx/pnt_1/qstr_1/pnt_5/pnt_3'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_1', 'anx/pnt_1/qstr_1/pnt_5', 'anx/pnt_1/qstr_1/pnt_3', 'anx/pnt_1/qstr_1/pnt_6', 'anx/pnt_1/qstr_1/pnt_3', 'anx/pnt_1/qstr_1/pnt_5/pnt_3')"/>
     <x:expect label="the deleted levels"
-              test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_1/qstr_1/pnt_3'))"/>
+              test="$x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_1/qstr_1/pnt_3')"/>
   </x:scenario>
 
   <x:scenario label="Under point 5, a deleted point numbered PART 2, then point 6 with a level titled PART 2, then a level titled PART 2">
@@ -894,7 +894,7 @@
               <GR.SEQ LEVEL="1"><TITLE><TI><P>PART 2</P></TI></TITLE><P>text</P></GR.SEQ></GR.SEQ></CONTENTS></CONS.ANNEX></CONS.DOC></CONS.ACT>
     </x:context>
     <x:expect label="the levels keep the eIds of the first pass"
-              test="deep-equal($x:result//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_5', 'anx/pnt_PART-2', 'anx/pnt_6', 'anx/level_PART-2', 'anx/pnt_5/level_PART-2'))"/>
+              test="$x:result//*:occurrence[@kind = 'level']/@eId ! string(.)" select="('anx/pnt_5', 'anx/pnt_PART-2', 'anx/pnt_6', 'anx/level_PART-2', 'anx/pnt_5/level_PART-2')"/>
     <x:expect label="the deleted levels"
               test="deep-equal($x:result//*:deleted//*:occurrence[@kind = 'level']/@eId ! string(.), ('anx/pnt_PART-2'))"/>
   </x:scenario>
