@@ -65,8 +65,8 @@ public record ErrorProneFix(Path root, List<String> paths) {
         --check NAME      Apply the fixes of this Error Prone check. Without --check and
                           --refaster: each check in ERROR_PRONE_CHECKS of
                           tools/bzl/rules/errorprone_checks.bzl
-        --refaster        Apply Picnic's Refaster rules that the NamePattern of the strict
-                          package configuration selects
+        --refaster        Apply Picnic's Refaster rules that REFASTER_NAME_PATTERN of
+                          tools/bzl/rules/errorprone_checks.bzl selects
         --list            Only list the open findings: change no file
         --format FORMAT   text (default): file:line, check and message, then the counts by check
                           (by rule collection for Refaster); sarif: SARIF 2.1.0
