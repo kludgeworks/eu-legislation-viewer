@@ -20,6 +20,7 @@ local vendored =
     "LICENSES/**",
     "tools/vale/styles/ste/**",
     "tools/build/github/ruleset.schema.json",
+    "tools/build/kubernetes/**/*.json",
   )
 local generated =
   List(
@@ -131,9 +132,7 @@ local linters = new Mapping<String, Step> {
           super.argv.filter((a) -> a != "{{files}}" && a != "-ignore-missing-schemas")
             + List(
               "-schema-location",
-              "default",
-              "-schema-location",
-              "{% raw %}https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json{% endraw %}",
+              "{% raw %}tools/build/kubernetes/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json{% endraw %}",
               "{{files}}",
             )
       }

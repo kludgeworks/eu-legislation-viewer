@@ -1,0 +1,14 @@
+The JSON schemas that kubeconform checks deploy/k8s against, one for each kind that it uses. The hk
+step kubeconform reads them here: from the network, a failed download failed the check.
+Read on 2026-12-26, without the descriptions.
+
+Kinds of Kubernetes: https://github.com/yannh/kubernetes-json-schema at
+d1c4696e4196b30341bd6831f1eaead0585ce936, folder master-standalone-strict.
+Kinds of an operator: https://github.com/datreeio/CRDs-catalog at
+c86448cbf1a840ca62d119259864863897c8748a.
+
+For a new kind, save its schema as <group>/<kind>_<version>.json, in lower case. For a kind without
+a group, such as Service, the group is the version (v1/service_v1.json):
+
+curl -sfL <url> | jq -c 'walk(if type == "object" and (.description | type) == "string"
+  then del(.description) else . end)' > <group>/<kind>_<version>.json

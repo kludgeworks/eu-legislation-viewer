@@ -106,6 +106,17 @@ precedence = "override"
 SPDX-FileCopyrightText = "GitHub"
 SPDX-License-Identifier = "MIT"
 
+# The JSON schemas of Kubernetes and of two operators, without the descriptions (see their SOURCE)
+[[annotations]]
+path = "tools/build/kubernetes/**/*.json"
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "The Kubernetes Authors",
+  "Gareth Rushgrove and Yann Hamon",
+  "The CRDs-catalog contributors",
+]
+SPDX-License-Identifier = "Apache-2.0 AND MIT"
+
 # Our patch to xslt-quality (github.com/mricaud/xslt-quality), which carries its context lines
 [[annotations]]
 path = "tools/build/xslt-quality.patch"
