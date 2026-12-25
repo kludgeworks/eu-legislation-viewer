@@ -169,7 +169,7 @@ alias(
     actual = ":viewer-app",
 )
 
-# DifferVersionTest has the same list, without the rules and the infra packages.
+# DifferVersionTest reads this list from :differ-version-packages.
 COMPARISON_PACKAGES = [
     "rules",
     "viewer/comparison",
@@ -180,9 +180,8 @@ COMPARISON_PACKAGES = [
     "viewer/content/model",
 ]
 
-# The viewer keeps each comparison with DifferVersion, the digest of the code that made it. When that
-# code changes, the version changes, and the viewer makes a kept comparison again when a reader next
-# asks for it.
+# DifferVersion is the digest of the code and the diff library that make a kept comparison. When it
+# changes, the viewer makes the comparison again on the next request.
 genrule(
     name = "differ_version",
     srcs = glob([
@@ -198,6 +197,20 @@ genrule(
     outs = [JAVA + "comparison/model/DifferVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
+)
+
+genrule(
+    name = "differ-version-packages-file",
+    testonly = True,
+    outs = ["differ-version.packages"],
+    cmd = "printf '%%s\\n' %s > $@" % " ".join(COMPARISON_PACKAGES),
+)
+
+java_library(
+    name = "differ-version-packages",
+    testonly = True,
+    resource_strip_prefix = "viewer",
+    resources = [":differ-version-packages-file"],
 )
 
 # A change to the outline rules changes OutlinesVersion. Then the viewer outlines the kept texts
@@ -327,6 +340,7 @@ java_library(
         "@maven//:org_testcontainers_testcontainers_postgresql",
     ],
     runtime_deps = [
+        ":differ-version-packages",
         ":rules",
         ":test-resources",
     ],
