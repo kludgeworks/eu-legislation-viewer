@@ -10,7 +10,7 @@ so the use of another module does not compile. Bazel reads the code again after 
 """
 
 def _code(mctx, file):
-    """The lines of a source file without its comments and its package line."""
+    """The lines of a source file, without its package line and the lines that start as a comment."""
     lines = [line.strip() for line in mctx.read(file, watch = "yes").split("\n")]
     lines = [line.partition("*/")[2].strip() if line.startswith(("*", "/*")) else line for line in lines]
     return [line for line in lines if not line.startswith(("//", "package "))]

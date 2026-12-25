@@ -22,6 +22,8 @@ load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 
 def _exposed_types_impl(ctx):
+    if len(ctx.attr.runtime_deps) != 1:
+        fail("%s: runtime_deps must have one label, the library of the module." % ctx.label)
     internals = ctx.attr.runtime_deps[0]
     jar = internals[JavaInfo].java_outputs[0]
     api = ctx.actions.declare_file(ctx.label.name + "-api.jar")
@@ -178,6 +180,9 @@ def modulith_app(
         plugins = plugins,
         deps = all_test_deps,
     )
+    for src in generated_srcs:
+        if src.partition("src/main/java/%s/" % folder)[2].partition("/")[0] not in modules:
+            fail("generated_srcs: %s is not in the folder of a module, so no library has it." % src)
     for module, uses in modules.items():
         target = exposed[module]
         module_deps = deps + [exposed[used] for used in uses]
