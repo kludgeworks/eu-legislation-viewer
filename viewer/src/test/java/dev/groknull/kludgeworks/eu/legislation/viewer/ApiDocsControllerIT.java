@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
+package dev.groknull.kludgeworks.eu.legislation.viewer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiDocsTesting;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ControllerTesting;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ComparisonApiDocsTesting;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
@@ -17,9 +19,10 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /**
  * Tests the page that documents the API, which puts together the sections that the modules give:
- * the catalogue's and the comparison's resources and problem types.
+ * the catalogue's and the comparison's resources and problem types. {@link ApiDocsTesting} has the
+ * controller, so the slice looks for no other.
  */
-@WebMvcTest(ApiDocsController.class)
+@WebMvcTest(ApiDocsTesting.class)
 @Import({ControllerTesting.class, ApiDocsTesting.class, ComparisonApiDocsTesting.class})
 class ApiDocsControllerIT {
   @Autowired MockMvcTester mvc;
