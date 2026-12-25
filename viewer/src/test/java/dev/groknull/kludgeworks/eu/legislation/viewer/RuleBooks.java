@@ -6,6 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.Com
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.ContentRuleBook;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.application.IngestRuleBook;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.Import;
 
 /**
  * Gives a plain test or a fixture the domain services of a module, from the rule books of that
@@ -27,9 +28,7 @@ public final class RuleBooks {
     return Comparison.CONTEXT.getBean(service);
   }
 
-  /**
-   * Returns the bean of type {@code service} from the rule books of the content and the catalogue.
-   */
+  /** Returns the bean of type {@code service} from the rule book of the content. */
   public static <S> S content(Class<S> service) {
     return Content.CONTEXT.getBean(service);
   }
@@ -39,6 +38,10 @@ public final class RuleBooks {
     return Ingest.CONTEXT.getBean(service);
   }
 
+  /** The rule books of the rules of the comparison: its own, the catalogue's and the content's. */
+  @Import({ComparisonRuleBook.class, CatalogueRuleBook.class, ContentRuleBook.class})
+  public static final class OfTheComparison {}
+
   private static final class Catalogue {
     static final AnnotationConfigApplicationContext CONTEXT =
         new AnnotationConfigApplicationContext(CatalogueRuleBook.class);
@@ -46,13 +49,12 @@ public final class RuleBooks {
 
   private static final class Comparison {
     static final AnnotationConfigApplicationContext CONTEXT =
-        new AnnotationConfigApplicationContext(
-            ComparisonRuleBook.class, CatalogueRuleBook.class, ContentRuleBook.class);
+        new AnnotationConfigApplicationContext(OfTheComparison.class);
   }
 
   private static final class Content {
     static final AnnotationConfigApplicationContext CONTEXT =
-        new AnnotationConfigApplicationContext(ContentRuleBook.class, CatalogueRuleBook.class);
+        new AnnotationConfigApplicationContext(ContentRuleBook.class);
   }
 
   private static final class Ingest {

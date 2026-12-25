@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Places;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -92,6 +97,20 @@ public final class PlaceWords {
       i += length;
     }
     return new Location(String.join(" ", codes));
+  }
+
+  /**
+   * Returns the eId of the one occurrence that {@code place} names in a text with the occurrences
+   * {@code eIds}, by the rules of places.
+   */
+  public static String eId(Place place, Collection<String> eIds) {
+    var found =
+        RuleBooks.catalogue(PlacesOfAText.class)
+            .in(location(place), TextOccurrences.of(List.copyOf(eIds)))
+            .orElseThrow(() -> new AssertionError("The text has no " + place.words()));
+    assertThat(found.eIds()).as(place.words()).hasSize(1);
+    assertThat(found.within()).as(place.words()).isFalse();
+    return found.eIds().getFirst();
   }
 
   private static Map<String, String> words() {

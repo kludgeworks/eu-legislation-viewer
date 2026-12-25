@@ -51,6 +51,11 @@ public final class CatalogueApis {
         .when(histories)
         .versions(any(), any(), any(), any(), nullable(String.class), anyMap());
     doAnswer(CatalogueApis::delegate).when(histories).actsBetween(any(), anyCollection());
+    doAnswer(CatalogueApis::delegate).when(histories).overTime(any(Act.class), any());
+    doAnswer(CatalogueApis::delegate)
+        .when(histories)
+        .compared(any(), any(), any(), nullable(String.class), any(), anyMap());
+    doAnswer(CatalogueApis::delegate).when(laws).of(any(), any(), anyMap());
     doAnswer(CatalogueApis::delegate).when(laws).onADay(any(), any());
     doAnswer(CatalogueApis::delegate)
         .when(laws)
@@ -73,7 +78,7 @@ public final class CatalogueApis {
       case "hashCode" -> System.identityHashCode(proxy);
       case "equals" -> System.identityHashCode(proxy) == System.identityHashCode(a[0]);
       default -> {
-        var answer = ANSWERS.get(method.getName());
+        var answer = ANSWERS.get(name(method));
         if (answer == null) {
           throw new UnsupportedOperationException(method.getName());
         }
@@ -82,7 +87,13 @@ public final class CatalogueApis {
     };
   }
 
-  /** The answers to the methods for a comparison, by their names, which no other method has. */
+  /** Returns the name of {@code method}, with its interface for the name that both have. */
+  private static String name(Method method) {
+    var name = method.getName();
+    return name.equals("of") ? method.getDeclaringClass().getSimpleName() + ".of" : name;
+  }
+
+  /** The answers to the methods for a comparison, by their names ({@link #name}). */
   private static final Map<String, Function<Arguments, Object>> ANSWERS =
       Map.of(
           "amended",
@@ -97,6 +108,14 @@ public final class CatalogueApis {
                   .versionsCompared(a.at(0), a.at(1), a.at(2), a.at(3), a.at(4), a.at(5)),
           "actsBetween",
           a -> RuleBooks.catalogue(TheVersions.class).between(a.at(0), a.at(1)),
+          "overTime",
+          a -> RuleBooks.catalogue(TheHistory.class).of(a.<Act>at(0), a.at(1)),
+          "compared",
+          a ->
+              RuleBooks.catalogue(TheHistory.class)
+                  .comparedDays(a.at(0), a.at(1), a.at(2), a.at(3), a.at(4), a.at(5)),
+          "Laws.of",
+          a -> RuleBooks.catalogue(TheLawOfAnAct.class).of(a.at(0), a.at(1), a.at(2)),
           "onADay",
           a -> RuleBooks.catalogue(TheLawOfAnAct.class).on(a.at(0), a.at(1)),
           "notApplyingYet",

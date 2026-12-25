@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.TheTagsOfAText;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,8 +15,6 @@ import org.jspecify.annotations.Nullable;
  * a version whose text the viewer has not built yet.
  */
 public final class SampleTexts {
-  private static final TheTagsOfAText TAGGING = RuleBooks.content(TheTagsOfAText.class);
-
   /**
    * The tags that {@link #of} has read, by the CELEX number of the version. Empty if the converter
    * has no sample. {@link TextTags} do not change.
@@ -50,6 +45,6 @@ public final class SampleTexts {
       return Optional.empty();
     }
     var text = LegalTexts.stored(celex);
-    return Optional.of(TextTags.of(Outlines.of(text), TAGGING.of(text)));
+    return Optional.of(TextTags.of(LegalTexts.outline(text), LegalTexts.tagging(text)));
   }
 }
