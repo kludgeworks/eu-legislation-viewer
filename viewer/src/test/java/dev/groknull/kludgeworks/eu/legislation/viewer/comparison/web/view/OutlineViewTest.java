@@ -12,10 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView.Branch;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.OutlineView.Row;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.util.ArrayList;
@@ -108,14 +105,16 @@ class OutlineViewTest {
         .hasSize(14)
         .allSatisfy(difference -> assertThat(difference.where().section()).isEqualTo("anx"));
     assertThat(
-            OutlineView.of(Outlines.of(later), differences, said(differences)).entries().stream()
+            OutlineView.of(LegalTexts.outline(later), differences, said(differences))
+                .entries()
+                .stream()
                 .mapToInt(Branch::count)
                 .sum())
         .isEqualTo(218);
   }
 
   private static Element text(String sample) {
-    return Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
+    return LegalTexts.stored(LegalTexts.sample(sample));
   }
 
   private static String text(Message message) {
@@ -140,10 +139,10 @@ class OutlineViewTest {
   }
 
   private static OutlineView outline(String from, String to) {
-    var later = Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + to + ".xml")));
-    var earlier = Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + from + ".xml")));
+    var later = LegalTexts.stored(LegalTexts.sample("06.02.1/" + to + ".xml"));
+    var earlier = LegalTexts.stored(LegalTexts.sample("06.02.1/" + from + ".xml"));
     var differences = Comparing.differences(DIFFER, earlier, later).differences();
-    return OutlineView.of(Outlines.of(later), differences, said(differences));
+    return OutlineView.of(LegalTexts.outline(later), differences, said(differences));
   }
 
   /** Returns what the nums of each of {@code differences} say, as the comparison reads them. */

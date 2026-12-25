@@ -6,8 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.ContentTypes;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
@@ -26,7 +24,6 @@ import org.jspecify.annotations.Nullable;
  * number ({@link ContentTypes}).
  */
 public class TagsSteps {
-  private final PlacesOfAText places;
   private final TheTagsOfAText tagsOfAText;
   private @Nullable Tagging tagging;
   private List<String> eIds = List.of();
@@ -39,8 +36,7 @@ public class TagsSteps {
    */
   private record Found(String act, Modification modification, @Nullable String takenFrom) {}
 
-  public TagsSteps(PlacesOfAText places, TheTagsOfAText tagsOfAText) {
-    this.places = places;
+  public TagsSteps(TheTagsOfAText tagsOfAText) {
     this.tagsOfAText = tagsOfAText;
   }
 
@@ -101,13 +97,7 @@ public class TagsSteps {
 
   /** Returns the eId of the one occurrence of the text that is {@code place}. */
   private String eId(Place place) {
-    var found =
-        places
-            .in(PlaceWords.location(place), TextOccurrences.of(eIds))
-            .orElseThrow(() -> new AssertionError("The text has no " + place.words()));
-    assertThat(found.eIds()).as(place.words()).hasSize(1);
-    assertThat(found.within()).as(place.words()).isFalse();
-    return found.eIds().getFirst();
+    return PlaceWords.eId(place, eIds);
   }
 
   private Tagging tagging() {

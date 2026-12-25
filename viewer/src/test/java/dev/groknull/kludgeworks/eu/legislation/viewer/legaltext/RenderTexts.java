@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -15,10 +13,10 @@ import java.util.List;
  * files that {@code convert_texts} writes. Each text becomes a page of its own at {@code
  * {out}/{CELEX}/{language}/index.html}.
  *
- * <p>Each text is stored and read back with {@link Encoder} and {@link Decoder}. The Kotlin legal
- * text ({@code legalHtml} of {@code legaltext/LegalTextApi.kt}) writes it with no image bound. This
- * tool writes the page frame. The stylesheets are at {@code /css/*.css}. {@code text:survey}
- * compares these pages with EUR-Lex. No database or Cellar is necessary.
+ * <p>Each text is stored and read back ({@link LegalTexts#stored}). The Kotlin legal text ({@code
+ * legalHtml} of {@code legaltext/LegalTextApi.kt}) writes it with no image bound. This tool writes
+ * the page frame. The stylesheets are at {@code /css/*.css}. {@code text:survey} compares these
+ * pages with EUR-Lex. No database or Cellar is necessary.
  *
  * <pre>
  * bazel run …:render_texts -- {folder} {out} {language}
@@ -37,7 +35,7 @@ public final class RenderTexts {
     try (var files = Files.list(Path.of(args[0]))) {
       for (var file : files.filter(f -> f.toString().endsWith(".xml")).sorted().toList()) {
         var celex = file.getFileName().toString().replaceFirst("\\.xml$", "");
-        var text = Decoder.element(Encoder.encode(LegalTexts.parse(file)));
+        var text = LegalTexts.stored(LegalTexts.parse(file));
         var body = LegalTextApi.legalHtml(List.of(text), LegalImages.none(), false);
         var page = Files.createDirectories(out.resolve(celex).resolve(args[2]));
         Files.writeString(page.resolve("index.html"), page(celex, body), StandardCharsets.UTF_8);

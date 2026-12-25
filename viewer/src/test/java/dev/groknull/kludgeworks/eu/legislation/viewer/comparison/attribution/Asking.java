@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActsBetween;
@@ -10,16 +9,18 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionsCompared;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenChangesApply;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
 import java.util.Set;
@@ -31,13 +32,22 @@ import java.util.Set;
 public final class Asking {
   private Asking() {}
 
+  /** Returns the comparison of the first and the last version of {@code act} in English. */
+  public static VersionsCompared all(Act act) {
+    var timeline = act.timeline();
+    return CatalogueApis.histories()
+        .versions(
+            act, Language.ENG, timeline.first().date(), timeline.latest().date(), null, Map.of())
+        .orElseThrow();
+  }
+
   /** Returns the acts between {@code from} and {@code to}, and between the two of each step. */
   public static ActsBetween between(
       Inclusions included, Version from, Version to, List<StepTables> tableSteps) {
     var pairs = new LinkedHashSet<TwoVersions>();
     pairs.add(new TwoVersions(from, to));
     tableSteps.forEach(step -> pairs.add(new TwoVersions(step.from(), step.to())));
-    return RuleBooks.catalogue(TheVersions.class).between(included, pairs);
+    return CatalogueApis.histories().actsBetween(included, pairs);
   }
 
   /** Returns the acts between {@code from} and {@code to}, in the order of the texts. */
@@ -47,7 +57,7 @@ public final class Asking {
 
   /** Returns when each change of {@code asks} applies, by the dates of {@code act}. */
   public static WhenChangesApply applying(Act act, Set<ChangeOfAnAct> asks) {
-    return RuleBooks.catalogue(DatesOfAnAct.class).applying(act.dates(), asks);
+    return CatalogueApis.laws().applying(act, asks);
   }
 
   /** Returns who made {@code difference}, as {@link #attributed} with no table steps. */

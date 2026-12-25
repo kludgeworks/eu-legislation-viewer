@@ -4,8 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import java.io.File;
 import java.util.ArrayList;
@@ -65,7 +63,7 @@ class LegalTextTest {
   @ParameterizedTest
   @MethodSource("samples")
   void rendersRunningTextAsItReads(String sample) {
-    var text = Decoder.element(Encoder.encode(LegalTexts.sample(sample)));
+    var text = LegalTexts.stored(LegalTexts.sample(sample));
     assertThat(Jsoup.parse(render(text)).body().children())
         .first()
         .satisfies(article -> {
@@ -88,14 +86,10 @@ class LegalTextTest {
   void aKeptDeletionOfProvisionsHasTheirEIdsAndAKeptDeletionOfWordsHasNone() {
     var regulation =
         Jsoup.parse(
-            render(
-                Decoder.element(
-                    Encoder.encode(LegalTexts.sample("06.02.1/02018R2019-20250623.xml")))));
+            render(LegalTexts.stored(LegalTexts.sample("06.02.1/02018R2019-20250623.xml"))));
     var visas =
         Jsoup.parse(
-            render(
-                Decoder.element(
-                    Encoder.encode(LegalTexts.sample("06.02.1/02008R0767-20251012.xml")))));
+            render(LegalTexts.stored(LegalTexts.sample("06.02.1/02008R0767-20251012.xml"))));
 
     assertThat(regulation.select("div.deleted[data-deleted]").eachAttr("data-deleted"))
         .contains("art_2", "anx_II");

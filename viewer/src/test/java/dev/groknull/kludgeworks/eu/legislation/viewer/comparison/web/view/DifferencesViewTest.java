@@ -16,8 +16,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Differ
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Shown;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
@@ -219,7 +217,7 @@ class DifferencesViewTest {
   }
 
   private static Element text(String celex) {
-    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
+    return LegalTexts.stored(LegalTexts.sample("06.02.1/" + celex + ".xml"));
   }
 
   private static String fold(List<Sibling> siblings) {
@@ -259,7 +257,7 @@ class DifferencesViewTest {
             .filter(each -> each.endsWith("/" + celex + ".xml"))
             .findFirst()
             .orElseThrow();
-    return Decoder.element(Encoder.encode(LegalTexts.sample(path)));
+    return LegalTexts.stored(LegalTexts.sample(path));
   }
 
   @Test
