@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.TestcontainersConfiguration;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionRequested.Reason;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.IngestProgress.Progress;
@@ -46,9 +44,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>{@code viewer.ingest.max-attempts} is 1, so a job is tried once. A job that cannot be built
  * fails at once.
  *
- * <p>A text whose version the catalogue does not hold is deleted again once it is built, as the
- * text of a withdrawn version. So a test that reads a built text has the catalogue hold its act
- * first, from {@link OneActCellar}.
+ * <p>The catalogue deletes a text again if it does not hold the version, as here. So a test reads a
+ * built text when ingest tells of it, in the transaction that stores the text.
  */
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.NONE,
@@ -56,15 +53,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Import({
   TestcontainersConfiguration.class,
   FormexFixturesConfiguration.class,
-  OneActCellar.class,
   IngestIT.Events.class
 })
 class IngestIT {
   private static final String CONSOLIDATION = "02015R1998-20260322";
 
   @Autowired Ingest ingest;
-  @Autowired Acts acts;
-  @Autowired Content content;
   @Autowired JdbcClient jdbc;
   @Autowired Events events;
   @Autowired ApplicationEventPublisher publisher;
@@ -74,19 +68,16 @@ class IngestIT {
 
   @Test
   void buildsATextAndSaysSo() {
-    assertThat(acts.find(OneActCellar.CELEX)).isPresent();
     request(CONSOLIDATION, Language.ENG, Reason.NEEDED);
 
     var progress = finished(CONSOLIDATION, Language.ENG);
     assertThat(progress.progress()).isEqualTo(Progress.BUILT);
     assertThat(progress.attempts()).isEqualTo(1);
-    var text = content.texts(List.of(CONSOLIDATION), Language.ENG).get(CONSOLIDATION);
-    assertThat(text).isNotNull();
-    assertThat(content.read(text)).isPresent();
     assertThat(events.built)
         .filteredOn(built -> built.celex().equals(CONSOLIDATION))
         .singleElement()
         .satisfies(built -> assertThat(built.language()).isEqualTo(Language.ENG));
+    assertThat(events.read).contains(CONSOLIDATION);
   }
 
   @Test
@@ -268,12 +259,25 @@ class IngestIT {
   /** The module's events, as a listener in another module would have them. */
   @TestConfiguration(proxyBeanMethods = false)
   static class Events {
+    /** The versions whose text the content module gave when ingest told that it was built. */
+    final List<String> read = new CopyOnWriteArrayList<>();
+
     final List<TextConverted> built = new CopyOnWriteArrayList<>();
     final List<ConversionFailed> failed = new CopyOnWriteArrayList<>();
     final List<ConversionStarted> started = new CopyOnWriteArrayList<>();
 
+    private final Content content;
+
+    Events(Content content) {
+      this.content = content;
+    }
+
     @EventListener
     void on(TextConverted event) {
+      var text = content.texts(List.of(event.celex()), event.language()).get(event.celex());
+      if (text != null && content.read(text).isPresent()) {
+        read.add(event.celex());
+      }
       built.add(event);
     }
 
