@@ -111,7 +111,7 @@ class FormexConverterFixturesTest {
     factory.setResourceResolver(catalog);
     var validator = factory.newSchema().newValidator();
     validator.setResourceResolver(catalog);
-    validator.validate(new StreamSource(new StringReader(fixture.xml())));
+    validator.validate(new StreamSource(new StringReader(fixture.xml()), fixture.toString()));
   }
 
   /** The output is what libs/formex-converter/src/test/resources/expected holds for the fixture. */
@@ -126,7 +126,7 @@ class FormexConverterFixturesTest {
     if (actual.equals(wanted)) {
       return; // the comparison of the XML is slow
     }
-    XmlAssert.assertThat(actual).and(wanted).ignoreWhitespace().areIdentical();
+    XmlAssert.assertThat(actual).and(wanted).as("%s", fixture).ignoreWhitespace().areIdentical();
   }
 
   /** Unique live eIds, resolved footnote references, consistent tags (legal-text.sch). */

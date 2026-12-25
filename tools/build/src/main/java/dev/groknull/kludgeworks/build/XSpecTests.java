@@ -22,9 +22,10 @@ import org.junit.jupiter.api.TestFactory;
 
 /**
  * Runs the XSpec suites in {@code xspec.files} (set by xspec_test, separated by spaces): a
- * container per suite and per scenario, a test per expectation. A suite runs as XSpec runs it:
- * compiled into a stylesheet by XSpec's compiler, then called at x:main, which writes the report
- * read here. The suites run in parallel; each has its own stylesheet and report.
+ * container per suite and per scenario, a test per expectation. Bazel reports only the name and the
+ * message of a test, so they name the suite, and the message the scenario. A suite runs as XSpec
+ * runs it: compiled into a stylesheet by XSpec's compiler, then called at x:main, which writes the
+ * report read here. The suites run in parallel; each has its own stylesheet and report.
  */
 public class XSpecTests {
   private static final String XSPEC = "http://www.jenitennison.com/xslt/xspec";
@@ -54,25 +55,28 @@ public class XSpecTests {
   }
 
   /**
-   * The suite's scenarios with expectations; a suite that doesn't compile or run is one failure.
+   * The suite's scenarios with expectations; a suite that doesn't compile or run, or that has no
+   * expectation, is one failure.
    */
   private Stream<DynamicNode> scenarios(XsltExecutable compiler, Path suite) {
+    var file = suite.getFileName().toString();
     XdmNode report;
     try {
       report = run(compiler, suite);
     } catch (SaxonApiException e) {
       return Stream.of(
           DynamicTest.dynamicTest(
-              "compile and run",
+              file + ": compile and run",
               () -> {
                 throw e;
               }));
     }
     return nodes("//x:scenario[x:test]", report)
-        .map(scenario ->
-            DynamicContainer.dynamicContainer(
-                string("string-join(ancestor-or-self::x:scenario/x:label, ' › ')", scenario),
-                nodes("x:test", scenario).map(this::expectation)));
+        .map(scenario -> {
+          var label = string("string-join(ancestor-or-self::x:scenario/x:label, ' › ')", scenario);
+          return DynamicContainer.dynamicContainer(
+              label, nodes("x:test", scenario).map(test -> expectation(file, label, test)));
+        });
   }
 
   /** Compiles the suite and calls its x:main: the report. */
@@ -85,16 +89,19 @@ public class XSpecTests {
         .compile(compiled.getXdmNode().asSource())
         .load30()
         .callTemplate(new QName(XSPEC, "main"), report);
-    return report.getXdmNode();
+    return (XdmNode)
+        xpath.evaluateSingle(
+            "if (//x:test) then . else error((), 'The suite has no x:expect')",
+            report.getXdmNode());
   }
 
   /**
    * One expectation: passes when XSpec found it successful, else fails with expected and actual. A
    * test that gives true or false has its expression as the expected value and the scenario's
    * result as the actual one. A test that gives other values (x:expect with test and select) has
-   * its own result.
+   * its own result. A line break in a value shows as ⏎.
    */
-  private DynamicTest expectation(XdmNode test) {
+  private DynamicTest expectation(String file, String scenario, XdmNode test) {
     var successful = string("string(@successful)", test).equals("true");
     var detail =
         string(
@@ -105,10 +112,12 @@ public class XSpecTests {
                 + " || serialize((x:result, ../x:result)[1] ! (string(@select), node()))",
             test);
     return DynamicTest.dynamicTest(
-        string("string(x:label)", test),
+        file + ": " + string("string(x:label)", test),
         () -> {
           if (!successful) {
-            fail(detail.replaceAll("\\s*\n\\s*", " "));
+            // XSpec's report puts each value of a list on a line of its own
+            fail(
+                file + ": " + scenario + ": " + detail.replace("',\n'", "', '").replace('\n', '⏎'));
           }
         });
   }
