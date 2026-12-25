@@ -23,7 +23,8 @@ public class ContentTypes {
       DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK);
 
   /**
-   * An act, as the rules cite it: the year is first from 2015, and in a directive or a decision.
+   * An act, as the rules cite it. The year is first in a directive, in a decision and in a
+   * regulation from 2015, and the number is first in an older regulation.
    */
   private static final Pattern CITED =
       Pattern.compile("(Directive |Decision )?(\\d{1,4})/(\\d{1,4})");
@@ -60,7 +61,10 @@ public class ContentTypes {
     return LocalDate.parse(day, DAY);
   }
 
-  /** An act, as the rules cite it: "2015/1998" or "Directive 2013/36". The value is its CELEX. */
+  /**
+   * The CELEX number of an act, as the rules cite it: "2015/1998" or "Directive 2013/36". The class
+   * {@code catalogue.Cited} has the full rule, but the content module does not use the catalogue.
+   */
   @ParameterType("\\d{1,4}/\\d{1,4}|Directive \\d{4}/\\d+|Decision \\d{4}/\\d+")
   public String act(String cited) {
     var matcher = CITED.matcher(cited);

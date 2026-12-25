@@ -19,8 +19,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /**
  * Tests the page that documents the API, which puts together the sections that the modules give:
- * the catalogue's and the comparison's resources and problem types. {@link ApiDocsTesting} has the
- * controller, so the slice looks for no other.
+ * the catalogue's and the comparison's resources and problem types. The controller is
+ * package-private, so the slice names {@link ApiDocsTesting}, which imports it.
  */
 @WebMvcTest(ApiDocsTesting.class)
 @Import({ControllerTesting.class, ApiDocsTesting.class, ComparisonApiDocsTesting.class})
