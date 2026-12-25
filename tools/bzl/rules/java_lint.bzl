@@ -114,8 +114,8 @@ _LINTED_BY_TESTS = ["java_library", "java_test_suite", "java_junit5_test", "java
 
 _KINDS = ["java_library", "java_binary", "java_test", "kt_jvm_library"]
 
-# The attribute app is of the rule spring_boot_jar, and target is of pmd_test.
-_ATTRS = ["deps", "runtime_deps", "exports", "app", "target"]
+# The attribute app is of the rule spring_boot_jar, target of pmd_test, and associates of Kotlin.
+_ATTRS = ["deps", "runtime_deps", "exports", "app", "target", "associates"]
 
 def _java_lint_aspect_impl(target, ctx):
     below = [
