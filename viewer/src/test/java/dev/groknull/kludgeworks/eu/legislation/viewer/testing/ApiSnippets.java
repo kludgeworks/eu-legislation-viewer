@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer;
+package dev.groknull.kludgeworks.eu.legislation.viewer.testing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
@@ -19,7 +19,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -59,7 +58,6 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>An answer that names its JSON Schema ({@code describedby}) must also be valid against it, with
  * no member that the schema does not name ({@link ApiSchemas}).
  */
-@NullMarked
 public final class ApiSnippets implements BeforeEachCallback, AfterEachCallback {
   /** The address of the examples: the viewer's public one. */
   private static final String HOST = "eu-law.groknull.dev";
