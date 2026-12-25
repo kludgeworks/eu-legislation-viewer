@@ -565,6 +565,61 @@ java_binary(
     runtime_deps = [":errorprone"],
 )
 
+# The macro modulith_app gets the exposed types of a Spring Modulith module with this tool.
+java_binary(
+    name = "modulith_api",
+    main_class = "build.modulith.ModulithApi",
+    runtime_deps = [":modulith_api_lib"],
+)
+
+java_library(
+    name = "modulith_api_lib",
+    srcs = ["src/main/java/build/modulith/ModulithApi.java"],
+    deps = [
+        "@maven//:com_google_guava_guava",
+        "@maven//:org_jspecify_jspecify",
+    ],
+)
+
+# The tests of a modulith_app run with this: many test classes in one JVM.
+java_library(
+    name = "suite_runner",
+    testonly = True,
+    srcs = ["src/main/java/build/tests/SuiteRunner.java"],
+    deps = [
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_platform_junit_platform_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+)
+
+[
+    java_junit5_test(
+        name = test.rpartition("/")[2],
+        size = "small",
+        srcs = glob(["src/test/java/build/%s/*.java" % test.partition("/")[0]]),
+        test_class = "build." + test.replace("/", "."),
+        visibility = ["//visibility:private"],
+        runtime_deps = [
+            "@maven//:org_junit_jupiter_junit_jupiter_engine",
+            "@maven//:org_junit_platform_junit_platform_launcher",
+            "@maven//:org_junit_platform_junit_platform_reporting",
+        ],
+        deps = [
+            tool,
+            "@maven//:org_assertj_assertj_core",
+            "@maven//:org_jspecify_jspecify",
+            "@maven//:org_junit_jupiter_junit_jupiter_api",
+            "@maven//:org_springframework_modulith_spring_modulith_api",
+        ],
+    )
+    for test, tool in {
+        "modulith/ModulithApiTest": ":modulith_api_lib",
+        "tests/SuiteRunnerTest": ":suite_runner",
+    }.items()
+]
+
 # PMD's classpath is not the classpath of the other tests, so this test is apart.
 java_junit5_test(
     name = "PmdCliTest",
