@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
@@ -25,8 +24,8 @@ import org.junit.jupiter.api.Test;
  * 767/2008 as Cellar has it.
  */
 class TheHistoryOfAnActTest {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
+  private static final PlacesOfAText PLACES = CatalogueServices.get(PlacesOfAText.class);
   private static final ActIdentifier BASE = new ActIdentifier("32018R1862");
 
   /** Enters into force and applies in part on one day. Applies in full from a later day. */
@@ -124,7 +123,7 @@ class TheHistoryOfAnActTest {
             List.of(),
             Map.of());
 
-    assertThat(RuleBooks.catalogue(TheVersions.class).versions(act, Language.GLE)).isEmpty();
+    assertThat(CatalogueServices.get(TheVersions.class).versions(act, Language.GLE)).isEmpty();
     assertThat(HISTORY.corrigendaOf(act, BASE, Language.GLE)).containsExactly(CORRIGENDUM);
   }
 

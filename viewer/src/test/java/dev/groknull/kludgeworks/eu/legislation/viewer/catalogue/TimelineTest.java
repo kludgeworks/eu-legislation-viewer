@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -17,7 +16,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class TimelineTest {
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
   static final ActIdentifier ACT = new ActIdentifier("32015R1998");
   static final Version ORIGINAL =
       Version.original(LocalDate.of(2015, 11, 15), ACT, EnumSet.allOf(Language.class), Map.of());

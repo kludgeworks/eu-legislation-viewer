@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.AmendingComponents;
@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class AmendingFixtures {
   private static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
 
   private AmendingFixtures() {}
 

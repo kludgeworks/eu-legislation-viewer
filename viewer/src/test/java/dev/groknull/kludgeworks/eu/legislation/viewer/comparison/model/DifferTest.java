@@ -9,8 +9,8 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
  * viewer/src/test/rules/comparison.
  */
 class DifferTest {
-  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+  private static final Differ DIFFER = ComparisonServices.get(Differ.class);
 
   @Test
   void findsNothingBetweenATextAndItself() {

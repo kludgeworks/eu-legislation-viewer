@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -33,9 +32,9 @@ import org.junit.jupiter.api.Test;
  * of the samples has their cases.
  */
 class DivergencesTest {
-  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
-  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final TheLawOfAnAct LAW = CatalogueServices.get(TheLawOfAnAct.class);
+  private static final PlacesOfAText PLACES = CatalogueServices.get(PlacesOfAText.class);
+  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
   private static final Act ACT_1998 = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final ActIdentifier BASE = new ActIdentifier("32015R1998");
   private static final ActIdentifier AMENDING = new ActIdentifier("32017R0815");

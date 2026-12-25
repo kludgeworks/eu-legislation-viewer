@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -20,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * version of 11 June 2019.
  */
 class InclusionsTest {
-  static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
   static final ActIdentifier VIS = new ActIdentifier("32008R0767");
   static final ActIdentifier EES = new ActIdentifier("32017R2226");
   static final ActIdentifier CORRIGENDUM = new ActIdentifier("32008R0767R(05)");

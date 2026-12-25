@@ -6,7 +6,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.descendants;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ class RunsTest {
 
   @Test
   void keepsTheTextsStructureAroundItsEdits() {
-    var edited = RuleBooks.comparison(Edits.class).compared(p(MARCH), p(OCTOBER)).element();
+    var edited = ComparisonServices.get(Edits.class).compared(p(MARCH), p(OCTOBER)).element();
 
     assertThat(edited.name()).isEqualTo("p");
     assertThat(edited.children()).extracting(Element::name).contains("t", "diff:ins");

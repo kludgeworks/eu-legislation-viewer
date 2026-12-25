@@ -12,7 +12,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +23,8 @@ import org.junit.jupiter.api.Test;
  * in it that the same act deleted, and an occurrence in it that an act renumbered.
  */
 class ComparedOccurrenceTest {
-  private static final EditsOfAnOccurrence RULES = RuleBooks.comparison(EditsOfAnOccurrence.class);
+  private static final EditsOfAnOccurrence RULES =
+      ComparisonServices.get(EditsOfAnOccurrence.class);
 
   @Test
   void showsAChangedOccurrenceWholeWithTheOccurrencesInItThatTheSameActsChangedOrDeleted() {

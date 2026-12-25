@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDatesTheOriginalTextShows;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -21,7 +20,7 @@ import org.junit.jupiter.api.Test;
  * that real acts have.
  */
 class ActDatesTest {
-  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
+  private static final DatesOfAnAct DATES = CatalogueServices.get(DatesOfAnAct.class);
   private static final ActIdentifier SECURITY = new ActIdentifier("32008R0300");
   private static final ActIdentifier SUPPLEMENT = new ActIdentifier("32009R0272");
   private static final ActIdentifier DIRECTIVE = new ActIdentifier("32010L0018");

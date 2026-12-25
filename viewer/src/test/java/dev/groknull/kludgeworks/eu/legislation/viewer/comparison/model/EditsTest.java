@@ -8,7 +8,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * with a row inserted before it.
  */
 class EditsTest {
-  private static final Edits EDITS = RuleBooks.comparison(Edits.class);
+  private static final Edits EDITS = ComparisonServices.get(Edits.class);
 
   @Test
   void comparesATableRowByRowAndCellByCell() {

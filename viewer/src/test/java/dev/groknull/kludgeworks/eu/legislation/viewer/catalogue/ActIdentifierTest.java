@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +11,7 @@ import org.junit.jupiter.api.Test;
  * are composed".
  */
 class ActIdentifierTest {
-  private final Citations citations = RuleBooks.catalogue(Citations.class);
+  private final Citations citations = CatalogueServices.get(Citations.class);
 
   @Test
   void takesAnyActsCelexNumber() {

@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
@@ -15,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
@@ -35,9 +35,9 @@ import org.junit.jupiter.api.Test;
  * WhoMadeIt#amendmentsOf} keeps.
  */
 class WhoMadeAChangeTest {
-  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+  private static final WhoMadeIt WHO = ComparisonServices.get(WhoMadeIt.class);
   private static final WhoMadeAChange.ActChangesOnlyWhatTheLawHas WHILE_THE_LAW_HAS_IT =
-      RuleBooks.comparison(WhoMadeAChange.ActChangesOnlyWhatTheLawHas.class);
+      ComparisonServices.get(WhoMadeAChange.ActChangesOnlyWhatTheLawHas.class);
   private static final LocalDate FIRST_INCLUDED = LocalDate.of(2019, 2, 1);
 
   @Test

@@ -3,10 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
@@ -111,7 +111,7 @@ class DifferencesWrittenTest {
   private static SidenoteView sidenote(List<ActIdentifier> acts) {
     return new SidenoteView(
         null,
-        RuleBooks.comparison(WhoMadeIt.class).withCorrection(Attribution.madeBy(acts)),
+        ComparisonServices.get(WhoMadeIt.class).withCorrection(Attribution.madeBy(acts)),
         List.of(),
         null,
         null);

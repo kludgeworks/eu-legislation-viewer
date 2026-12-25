@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * Cellar ({@link RecordedActs}). Today is 17 November 2026 for each of them.
  */
 final class CompareFixtures {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
 
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 17);
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));

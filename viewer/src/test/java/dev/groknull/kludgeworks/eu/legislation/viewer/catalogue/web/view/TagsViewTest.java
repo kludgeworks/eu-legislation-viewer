@@ -3,9 +3,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
@@ -23,8 +23,8 @@ import org.junit.jupiter.api.Test;
 
 /** Tests what the tags of 2015/1998 in Read say. The versions and dates are Cellar's, recorded. */
 class TagsViewTest {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
+  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
 
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
 

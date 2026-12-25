@@ -11,8 +11,8 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.withSettings;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
@@ -50,7 +50,7 @@ public final class CatalogueApis {
   /** Makes the two mocks ask the domain services in the methods for a comparison. */
   public static void answer(Histories histories, Laws laws) {
     doAnswer(a ->
-            RuleBooks.catalogue(TheHistory.class)
+            CatalogueServices.get(TheHistory.class)
                 .amended(
                     a.getArgument(0),
                     a.getArgument(1),
@@ -61,12 +61,12 @@ public final class CatalogueApis {
         .when(histories)
         .amended(any(), any(), any(), any(), any(), any());
     doAnswer(a ->
-            RuleBooks.catalogue(Citations.class)
+            CatalogueServices.get(Citations.class)
                 .of(a.getArgument(0), a.getArgument(1), a.getArgument(2)))
         .when(histories)
         .cited(any(), any(), anyCollection());
     doAnswer(a ->
-            RuleBooks.catalogue(TheHistory.class)
+            CatalogueServices.get(TheHistory.class)
                 .versionsCompared(
                     a.getArgument(0),
                     a.getArgument(1),
@@ -76,15 +76,16 @@ public final class CatalogueApis {
                     a.getArgument(5)))
         .when(histories)
         .versions(any(), any(), any(), any(), nullable(String.class), anyMap());
-    doAnswer(
-            a -> RuleBooks.catalogue(TheVersions.class).between(a.getArgument(0), a.getArgument(1)))
+    doAnswer(a ->
+            CatalogueServices.get(TheVersions.class).between(a.getArgument(0), a.getArgument(1)))
         .when(histories)
         .actsBetween(any(), anyCollection());
-    doAnswer(a -> RuleBooks.catalogue(TheHistory.class).of(a.<Act>getArgument(0), a.getArgument(1)))
+    doAnswer(a ->
+            CatalogueServices.get(TheHistory.class).of(a.<Act>getArgument(0), a.getArgument(1)))
         .when(histories)
         .overTime(any(Act.class), any());
     doAnswer(a ->
-            RuleBooks.catalogue(TheHistory.class)
+            CatalogueServices.get(TheHistory.class)
                 .comparedDays(
                     a.getArgument(0),
                     a.getArgument(1),
@@ -95,21 +96,21 @@ public final class CatalogueApis {
         .when(histories)
         .compared(any(), any(), any(), nullable(String.class), any(), anyMap());
     doAnswer(a ->
-            RuleBooks.catalogue(TheLawOfAnAct.class)
+            CatalogueServices.get(TheLawOfAnAct.class)
                 .of(a.getArgument(0), a.getArgument(1), a.getArgument(2)))
         .when(laws)
         .of(any(), any(), anyMap());
-    doAnswer(a -> RuleBooks.catalogue(TheLawOfAnAct.class).on(a.getArgument(0), a.getArgument(1)))
+    doAnswer(a -> CatalogueServices.get(TheLawOfAnAct.class).on(a.getArgument(0), a.getArgument(1)))
         .when(laws)
         .onADay(any(), any());
     doAnswer(a ->
-            RuleBooks.catalogue(TheLawOfAnAct.class)
+            CatalogueServices.get(TheLawOfAnAct.class)
                 .notApplyingYet(
                     a.getArgument(0), a.getArgument(1), a.getArgument(2), a.getArgument(3)))
         .when(laws)
         .notApplyingYet(any(), any(), any(), anyCollection());
     doAnswer(a ->
-            RuleBooks.catalogue(DatesOfAnAct.class)
+            CatalogueServices.get(DatesOfAnAct.class)
                 .applying(a.<Act>getArgument(0).dates(), a.getArgument(1)))
         .when(laws)
         .applying(any(), anySet());

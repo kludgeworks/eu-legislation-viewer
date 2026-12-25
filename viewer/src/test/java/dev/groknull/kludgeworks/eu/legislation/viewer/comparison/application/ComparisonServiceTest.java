@@ -3,13 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text.Ready;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.OccurrenceTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
@@ -36,8 +36,8 @@ import net.sf.saxon.s9api.XdmNode;
 import org.junit.jupiter.api.Test;
 
 class ComparisonServiceTest {
-  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
-  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+  private static final WhoMadeIt WHO = ComparisonServices.get(WhoMadeIt.class);
+  private static final Differ DIFFER = ComparisonServices.get(Differ.class);
   private static final TextId FROM = new TextId(1);
   private static final TextId TO = new TextId(2);
 

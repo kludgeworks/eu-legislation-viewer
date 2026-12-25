@@ -4,9 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
@@ -30,10 +30,10 @@ import org.junit.jupiter.api.Test;
  * call for each. The acts are 2015/1998 and 2018/1862, as Cellar has them.
  */
 class BulkAnswersTest {
-  private static final DatesOfAnAct DATES = RuleBooks.catalogue(DatesOfAnAct.class);
-  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final DatesOfAnAct DATES = CatalogueServices.get(DatesOfAnAct.class);
+  private static final TheLawOfAnAct LAW = CatalogueServices.get(TheLawOfAnAct.class);
+  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
   private static final ActIdentifier NOT_ASKED = new ActIdentifier("32010R0185");
   private static final ActIdentifier REGULATION_2022_1190 = new ActIdentifier("32022R1190");
 

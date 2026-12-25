@@ -8,7 +8,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.only;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import org.junit.jupiter.api.Test;
 
@@ -21,8 +21,8 @@ import org.junit.jupiter.api.Test;
  * token of its own rule.
  */
 class WordingTest {
-  private static final Wording WORDING = RuleBooks.comparison(Wording.class);
-  private static final Edits EDITS = RuleBooks.comparison(Edits.class);
+  private static final Wording WORDING = ComparisonServices.get(Wording.class);
+  private static final Edits EDITS = ComparisonServices.get(Edits.class);
 
   @Test
   void readsAFormBlankInsideAFieldThatOnlyOneTextPrintsAsNoChange() {
