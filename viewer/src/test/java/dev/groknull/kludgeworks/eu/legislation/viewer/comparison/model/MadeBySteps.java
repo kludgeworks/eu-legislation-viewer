@@ -9,9 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -51,9 +49,6 @@ import org.jspecify.annotations.Nullable;
 public class MadeBySteps {
   private final Comparing comparing;
   private final OneActSteps oneActSteps;
-  private final Citations citations;
-  private final TheHistory history;
-  private final TheVersions versions;
   private final WhoMadeIt who;
   private final WhenItApplies whenItApplies;
   private final Differ differ;
@@ -71,17 +66,11 @@ public class MadeBySteps {
   public MadeBySteps(
       Comparing comparing,
       OneActSteps oneActSteps,
-      Citations citations,
-      TheHistory history,
-      TheVersions versions,
       WhoMadeIt who,
       WhenItApplies whenItApplies,
       Differ differ) {
     this.comparing = comparing;
     this.oneActSteps = oneActSteps;
-    this.citations = citations;
-    this.history = history;
-    this.versions = versions;
     this.who = who;
     this.whenItApplies = whenItApplies;
     this.differ = differ;
@@ -113,13 +102,14 @@ public class MadeBySteps {
             .orElseThrow(() -> new AssertionError("No " + kind + " difference at " + eId));
     difference = found;
     var amended =
-        history.amended(
-            comparing.act(),
-            comparing.from(),
-            comparing.to(),
-            Comparing.tags(comparing.earlier()),
-            Comparing.tags(comparing.later()),
-            Language.ENG);
+        CatalogueApis.histories()
+            .amended(
+                comparing.act(),
+                comparing.from(),
+                comparing.to(),
+                Comparing.tags(comparing.earlier()),
+                Comparing.tags(comparing.later()),
+                Language.ENG);
     amendments =
         who.amendmentsOf(
             amended,
@@ -221,11 +211,7 @@ public class MadeBySteps {
     var id = DifferenceId.of(Objects.requireNonNull(difference, "no difference given"));
     appeared =
         who.firstTexts(
-                versions.in(comparing.act(), Language.ENG).orElseThrow(),
-                comparing.from(),
-                comparing.to(),
-                Set.of(id),
-                this::differing)
+                comparing.timeline(), comparing.from(), comparing.to(), Set.of(id), this::differing)
             .get(id);
   }
 
@@ -241,11 +227,12 @@ public class MadeBySteps {
   public void firstAppearsIn(LocalDate day, List<ActIdentifier> acts) {
     var version = Objects.requireNonNull(appeared, "the change appears in no text");
     assertThat(version.date()).isEqualTo(day);
+    var citations = CatalogueApis.histories().cited(comparing.act(), Language.ENG, acts);
     assertThat(
             Inclusions.listed(comparing.act().timeline()).of(version).stream()
-                .map(citations::cited)
+                .map(citations::plain)
                 .toList())
-        .containsExactlyElementsOf(acts.stream().map(citations::cited).toList());
+        .containsExactlyElementsOf(acts.stream().map(citations::plain).toList());
   }
 
   @When("the reader asks what the sidenote says")
@@ -264,7 +251,7 @@ public class MadeBySteps {
     var unnamed = oneActSteps.unnamedDifferences();
     var firsts =
         who.firstTexts(
-            versions.in(comparing.act(), Language.ENG).orElseThrow(),
+            comparing.timeline(),
             comparing.from(),
             comparing.to(),
             unnamed.stream()
@@ -315,9 +302,8 @@ public class MadeBySteps {
    * converter has its sample text, and if the scenario does not limit the built texts to others.
    */
   private Optional<Set<DifferenceId>> differing(Version version) {
-    return versions
-        .in(comparing.act(), Language.ENG)
-        .orElseThrow()
+    return comparing
+        .timeline()
         .predecessor(version)
         .filter(this::isBuilt)
         .filter(before -> isBuilt(version))
@@ -348,13 +334,14 @@ public class MadeBySteps {
     var differences =
         Comparing.keptDifferences(differ, comparing.earlier(), comparing.later()).differences();
     var amended =
-        history.amended(
-            comparing.act(),
-            comparing.from(),
-            comparing.to(),
-            Comparing.tags(comparing.earlier()),
-            Comparing.tags(comparing.later()),
-            Language.ENG);
+        CatalogueApis.histories()
+            .amended(
+                comparing.act(),
+                comparing.from(),
+                comparing.to(),
+                Comparing.tags(comparing.earlier()),
+                Comparing.tags(comparing.later()),
+                Language.ENG);
     var included = Inclusions.listed(comparing.act().timeline());
     for (var level : levels) {
       var eId = levelOfAnAttachment(level);
@@ -419,7 +406,7 @@ public class MadeBySteps {
         attribution.steps().stream()
             .filter(each -> each.acts().contains(act))
             .findFirst()
-            .orElseThrow(() -> new AssertionError(citations.cited(act) + " is not named"));
+            .orElseThrow(() -> new AssertionError(act.celex() + " is not named"));
     assertThat(step.forPart()).contains(act);
     var applicability =
         Asking.of(
@@ -621,7 +608,7 @@ public class MadeBySteps {
    * the converter has, as the viewer compares them. Two consecutive versions have no steps.
    */
   private List<StepTables> tableSteps() {
-    var timeline = versions.in(comparing.act(), Language.ENG).orElseThrow();
+    var timeline = comparing.timeline();
     if (timeline.predecessor(comparing.to()).equals(Optional.of(comparing.from()))) {
       return List.of();
     }
