@@ -28,6 +28,7 @@ local generated =
     "libs/formex-converter/src/test/resources/expected/**/*.xml",
     ".mise/locks/**",
     "bin/mise",
+    "deploy/k8s/schemas/**",
   )
 local migrations = List("viewer/src/main/resources/db/migration/**")
 local xml = List("**/*.xml", "**/*.xsl", "**/*.xsd", "**/*.xspec", "**/*.sch")
@@ -124,6 +125,8 @@ local linters = new Mapping<String, Step> {
     batch = true
     exclude = List("viewer/src/main/resources/db/migration/**/V*.sql")
   }
+  // the schemas are in the repository, so the check downloads nothing. To fetch them again after a
+  // new kind: mise run gen:k8s-schemas
   ["kubeconform"] = (Builtins.kubeconform) {
     check {
       command {
@@ -131,9 +134,9 @@ local linters = new Mapping<String, Step> {
           super.argv.filter((a) -> a != "{{files}}" && a != "-ignore-missing-schemas")
             + List(
               "-schema-location",
-              "default",
+              "{% raw %}deploy/k8s/schemas/kubernetes/{{.ResourceKind}}{{.KindSuffix}}.json{% endraw %}",
               "-schema-location",
-              "{% raw %}https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json{% endraw %}",
+              "{% raw %}deploy/k8s/schemas/crds/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json{% endraw %}",
               "{{files}}",
             )
       }
