@@ -104,4 +104,11 @@
     <!-- EU legal hierarchical numbering (e.g. point 8.1.2.3) matches IP address regex -->
     <exclude name="AvoidUsingHardCodedIP" />
   </rule>
+
+  <!-- The classes of ArchUnit have no interface to use in their place. The default value stays in the list. -->
+  <rule ref="category/java/bestpractices.xml/LooseCoupling">
+    <properties>
+      <property name="allowedTypes" value="java.util.Properties,com.tngtech.archunit.core.domain.JavaClasses" />
+    </properties>
+  </rule>
 </ruleset>

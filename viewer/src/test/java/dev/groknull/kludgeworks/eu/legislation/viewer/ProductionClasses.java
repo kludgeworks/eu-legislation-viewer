@@ -11,16 +11,16 @@ import com.tngtech.archunit.core.importer.Location;
  *
  * <p>ArchUnit's {@code DoNotIncludeTests} does the same for the output folders of Maven and Gradle.
  * This class does it for Bazel, which puts the classes of a test in a jar built from {@code
- * src/test/java}, and the classes that the tests share in the jar of {@code //viewer:test-support}.
- * If the test classes were included, the fixtures of whole-application tests in the main package
- * would make that package depend on the modules that depend on it.
+ * src/test/java}. The name of the jar of a test library ends in {@code -test-classes.jar}. If the
+ * test classes were included, the fixtures of whole-application tests in the main package would
+ * make that package depend on the modules that depend on it.
  */
 public final class ProductionClasses implements ImportOption {
 
   @Override
   public boolean includes(Location location) {
     var path = inRunfiles(location.asURI().toString());
-    return !path.contains("/src/test/") && !path.contains("/libtest-support");
+    return !path.contains("/src/test/") && !path.contains("-test-classes.jar");
   }
 
   // The runfiles folder of a test has the test's own path in its name, src/test included. Where the

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: MIT -->
 <FindBugsFilter>
+  <!-- Kotlin: SpotBugs reads the bytecode as Java -->
+  <Match>
+    <Source name="~.*\.kt" />
+  </Match>
+
   <!-- Generated code: jOOQ classes -->
   <Match>
     <Package name="~.*\.infra\.jooq(\..*)?" />
@@ -148,11 +153,21 @@
   </Match>
 
   <!--
-    CE (Class Envy): CompareView.Card builds card view data from Act models.
+    CE (Class Envy): CompareView.Card builds card view data from Act models, and JooqChangeStore
+    writes a WaitingRefresh into its row.
   -->
   <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.CompareView$Card" />
+    <Or>
+      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.CompareView$Card" />
+      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.JooqChangeStore" />
+    </Or>
     <Bug code="CE" />
+  </Match>
+
+  <!-- ENMI (an enum that is null): a rule of CellarDates has no answer for an unknown code. -->
+  <Match>
+    <Class name="~.*\.catalogue\.infra\.CellarDates\$.*" />
+    <Bug code="ENMI" />
   </Match>
 
   <!--

@@ -2,9 +2,7 @@
 """Build macros for the amendment viewer."""
 
 load("@contrib_rules_jvm//java:defs.bzl", "JUNIT5_DEPS", "java_junit5_test")
-load("@rules_java//java:java_library.bzl", "java_library")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
-load("//tools/bzl/rules:jooq_sources.bzl", "jooq_sources")
 
 def xspec_test(name, specs, data = [], **kwargs):
     """Run .xspec files with XSpecTests: one JUnit 5 test in one JVM, with the files in parallel.
@@ -165,61 +163,3 @@ def sparql_terms_test(
         ],
         **kwargs
     )
-
-def _clean_kwargs(kwargs):
-    return {k: v for k, v in kwargs.items() if v != None}
-
-def _jooq_tables_impl(name, visibility, migrations, package, config, deps, **kwargs):
-    sources = name + "_sources"
-    jooq_sources(
-        name = sources,
-        config = config,
-        migrations = migrations,
-        package = package,
-    )
-    java_library(
-        name = name,
-        srcs = [":" + sources],
-        # jOOQ's code, not ours: no Error Prone, doclint or lint warnings
-        javacopts = ["-XepDisableAllChecks", "-Xdoclint:none", "-Xlint:none"],
-        # the onion ring that JooqCodegen puts each generated package in
-        deps = (deps or []) + [
-            "@maven//:org_jmolecules_jmolecules_onion_architecture",
-            "@maven//:org_jooq_jooq",
-        ],
-        visibility = visibility,
-        **_clean_kwargs(kwargs)
-    )
-
-jooq_tables = macro(
-    implementation = _jooq_tables_impl,
-    inherit_attrs = "common",
-    doc = """A module's tables as jOOQ classes, generated from its Flyway migrations: a java_library.
-
-    The migrations run on ephemeral Postgres (theseus-rs/postgresql-binaries via the postgresql
-    toolchain), and jOOQ's generator reads the schema they make (JooqCodegen). The generated code
-    is jOOQ's, thus our checks omit it. Each of its packages is in the infrastructure ring of the
-    sliced onion, thus the architecture rules check how our code uses it.
-    """,
-    attrs = {
-        "config": attr.label(
-            allow_single_file = [".xml"],
-            configurable = False,
-            doc = "Optional module-specific jOOQ XML configuration (forced types and overrides).",
-        ),
-        "deps": attr.label_list(
-            doc = "Targets that the generated classes refer to: forced types and their converters.",
-        ),
-        "migrations": attr.label_list(
-            allow_files = [".sql"],
-            configurable = False,
-            mandatory = True,
-            doc = "Ordered migration targets or SQL files; distinct directories run in order, pending ones (NEXT_001__description.sql) included.",
-        ),
-        "package": attr.string(
-            configurable = False,
-            mandatory = True,
-            doc = "The Java package the classes are generated into: the module's infra.jooq.",
-        ),
-    },
-)

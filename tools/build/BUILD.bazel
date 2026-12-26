@@ -190,6 +190,8 @@ default_java_toolchain(
 # Use the same Kotlin runtime jar as the Maven dependencies.
 define_kt_toolchain(
     name = "kotlin_toolchain",
+    # A test does not see the internals of another module through the test classes of that module.
+    experimental_strict_kotlin_deps = "error",
     jvm_runtime = ["@maven//:org_jetbrains_kotlin_kotlin_stdlib"],
     jvm_target = "25",
 )
@@ -410,7 +412,7 @@ java_library(
     ],
 )
 
-# The macro jooq_tables runs jOOQ's code generator on a module's migrations with this tool.
+# The rule jooq_sources runs jOOQ's code generator on a module's migrations with this tool.
 java_library(
     name = "jooq_codegen_lib",
     srcs = [

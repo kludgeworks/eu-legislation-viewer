@@ -122,7 +122,7 @@ class WordBundlesTest {
   }
 
   private static boolean isApplicationJar(String entryName) {
-    // the jars of the package //viewer: viewer-base.jar, viewer-views.jar …
+    // the jars of the package //viewer: viewer-….jar
     return entryName.startsWith("BOOT-INF/lib/viewer-");
   }
 

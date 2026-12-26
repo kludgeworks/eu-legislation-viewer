@@ -53,8 +53,8 @@ import org.junit.jupiter.api.Test;
  *   <li>No method or constructor takes an {@link Optional}. A parameter that can be absent is
  *       {@code @Nullable}, or the method has an overload without it.
  *   <li>A test class that starts a Spring context or a container has a name that ends in {@code
- *       IT}: the BUILD file gives it the size and the tags of an integration test by that name.
- *   <li>A class with test methods ends in {@code Test} or {@code IT}. Other names run in no suite.
+ *       IT}: {@code TEST_RUNS} in viewer/tests.bzl gives it its size and tags by that name.
+ *   <li>A class with test methods ends in {@code Test} or {@code IT}. Other names are in no run.
  *   <li>A record of the domain ring is a value object, unless it is an event, an entity, holds an
  *       entity or a service, or holds mutable state.
  *   <li>A test uses another module only through its root package, or through a class of the other
