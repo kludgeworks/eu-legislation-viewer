@@ -412,12 +412,7 @@ java_junit5_test(
     size = "small",
     srcs = glob(["src/test/rules/*.java"]),
     # The sources give the Javadoc of the rule records, which class files do not have.
-    # Each rule is in a folder with one of these names.
-    data = [":features"] + glob([
-        "src/main/java/**/attribution/*.java",
-        "src/main/java/**/infra/*.java",
-        "src/main/java/**/model/*.java",
-    ]),
+    data = [":features"] + glob(["src/main/java/**/*.java"]),
     test_class = "rules.RulesCheckTest",
     runtime_deps = [
         ":viewer",
