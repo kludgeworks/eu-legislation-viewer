@@ -103,7 +103,8 @@ Feature: What counts as a difference, and how its edits show
 
     Example: A point that has only a change of its spaces
       Given the texts of Decision 2022/2319 of 16 December 2024 and of 26 March 2025
-      Then annex I point 1 is not different
+      Then annex I point 1 says "DOB: 30 March 1977" in the earlier text and "DOB:30 March 1977" in the later text
+      And annex I point 1 is not different
 
     Example: A space that only the later text has is not an edit
       Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011

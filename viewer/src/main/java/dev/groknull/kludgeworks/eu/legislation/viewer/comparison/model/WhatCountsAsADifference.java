@@ -284,9 +284,8 @@ final class WhatCountsAsADifference {
     /**
      * Returns {@code text} with each apostrophe and single quotation mark as ', and each double
      * quotation mark as ". These are the forms that the rule reads as one. For example,
-     * "institution's" and "institution’s" match, as do "“group”" and "\"group\"". The plain text
-     * has the length of {@code text}, so {@link Wording#words} can break the text at the places
-     * where it breaks the plain text.
+     * "institution's" and "institution’s" match. The plain text has the length of {@code text}, so
+     * {@link Wording#words} can break the text at the places where it breaks the plain text.
      */
     static String plain(String text) {
       var out = new StringBuilder(text.length());
