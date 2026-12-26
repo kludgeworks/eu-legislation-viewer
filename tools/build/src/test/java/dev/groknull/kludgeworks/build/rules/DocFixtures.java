@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.build.rules;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+
+/**
+ * Rule records with snippets, and their features, for {@link RuleDocsTest}. The test writes them to
+ * a folder: {@code src/} has the source of the records, {@code rules/} has the module folder {@code
+ * fixture/} with the features. Each record except {@code TheFirstRule} has one fault.
+ */
+final class DocFixtures {
+  static final String RULES = "fixture.Rules$";
+
+  private static final String SOURCE =
+      """
+      package fixture;
+
+      final class Rules {
+        /**
+         * The first rule is correct.
+         *
+         * {@snippet lang="properties" file="fixture/ages.feature" region="the-first-rule"}
+         */
+        record TheFirstRule(int age) {}
+
+        /**
+         * The file is the feature of a different rule.
+         *
+         * {@snippet lang="properties" file="fixture/ages.feature" region="a-weight"}
+         */
+        record AWeight(int weight) {}
+
+        /**
+         * The file has no region of this name.
+         *
+         * {@snippet lang="properties" file="fixture/ages.feature" region="the-second-rule"}
+         */
+        record TheSecondRule(int age) {}
+
+        /**
+         * The region is the name of a different rule.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-weight"}
+         */
+        record ASize(int size) {}
+
+        /**
+         * The region mark is below a different rule.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-height"}
+         */
+        record AHeight(int height) {}
+      }
+      """;
+
+  private static final String AGES =
+      """
+      Feature: Ages
+
+        Rule: the-first-rule · The first rule
+          # @start region="the-first-rule"
+          An age is a number.
+          # @end
+
+          Example: One
+            Then it is told
+
+        Rule: the-second-rule · The second rule
+          An age is not a size.
+
+          Example: Two
+            Then it is told
+      """;
+
+  private static final String SIZES =
+      """
+      Feature: Sizes
+
+        Rule: a-size · A size
+          # @start region="a-height"
+          A height is a size.
+          # @end
+
+          Example: One
+            Then it is told
+
+        Rule: a-weight · A weight
+          # @start region="a-weight"
+          A weight is not a size.
+          # @end
+
+          Example: Two
+            Then it is told
+
+        Rule: a-height · A height
+          A height is a length.
+
+          Example: Three
+            Then it is told
+      """;
+
+  private DocFixtures() {}
+
+  /** Writes the source and the features into {@code root}. */
+  static void write(Path root) throws IOException {
+    var files =
+        Map.of(
+            "src/fixture/Rules.java", SOURCE,
+            "rules/fixture/ages.feature", AGES,
+            "rules/fixture/sizes.feature", SIZES);
+    for (var each : files.entrySet()) {
+      var path = root.resolve(each.getKey());
+      Files.createDirectories(path.getParent());
+      Files.writeString(path, each.getValue());
+    }
+  }
+}

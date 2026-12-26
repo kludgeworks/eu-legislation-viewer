@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: MIT
+package dev.groknull.kludgeworks.build.rules;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class RuleDocsTest {
+  @TempDir Path root;
+
+  @Test
+  void readsTheJavadocOfANestedRecordByItsBinaryName() throws IOException {
+    DocFixtures.write(root);
+
+    assertThat(
+            RuleDocs.read(root.resolve("src"), List.of(applied("the-first-rule", "TheFirstRule"))))
+        .containsEntry(
+            DocFixtures.RULES + "TheFirstRule",
+            "The first rule is correct. {@snippet lang=\"properties\""
+                + " file=\"fixture/ages.feature\" region=\"the-first-rule\"}");
+  }
+
+  @Test
+  void findsNothingInACorrectSnippet() throws IOException {
+    assertThat(snippets("the-first-rule", "TheFirstRule")).isEmpty();
+  }
+
+  @Test
+  void findsASnippetFileThatIsNotTheFeatureOfTheRule() throws IOException {
+    assertThat(snippets("a-weight", "AWeight"))
+        .containsExactly(
+            "Rules.AWeight: the snippet file fixture/ages.feature is not fixture/sizes.feature,"
+                + " the feature of a-weight");
+  }
+
+  @Test
+  void findsARegionThatTheFileDoesNotHave() throws IOException {
+    assertThat(snippets("the-second-rule", "TheSecondRule"))
+        .containsExactly(
+            "Rules.TheSecondRule: the region the-second-rule is not in fixture/ages.feature");
+  }
+
+  @Test
+  void findsARegionThatIsNotTheRuleName() throws IOException {
+    assertThat(snippets("a-size", "ASize"))
+        .containsExactly("Rules.ASize: the snippet region a-weight is not the rule name a-size");
+  }
+
+  @Test
+  void findsARegionMarkBelowADifferentRule() throws IOException {
+    assertThat(snippets("a-height", "AHeight"))
+        .containsExactly(
+            "Rules.AHeight: the region mark a-height in fixture/sizes.feature is not below the"
+                + " Rule line of a-height and above its first Example");
+  }
+
+  private List<String> snippets(String name, String record) throws IOException {
+    DocFixtures.write(root);
+    var applied = List.of(applied(name, record));
+    var features = root.resolve("rules");
+    return RuleDocs.snippets(
+        features,
+        RulesWiki.features(features),
+        applied,
+        RuleDocs.read(root.resolve("src"), applied));
+  }
+
+  private static RulesApplied.Applied applied(String name, String record) {
+    return new RulesApplied.Applied("", name, DocFixtures.RULES + record);
+  }
+}
