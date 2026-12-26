@@ -3,19 +3,49 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts.AtAPlace;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Rules of the feature "The changes of one act" that are alone at their question. {@link
- * TheChangesOfAnAct} asks them. The rules of the changes at a place are {@link TheChangesAtAPlace}.
+ * The feature "The changes of one act". The answer is the changes at the place of a change: the
+ * answer of {@link TheChangesAtAPlace.DifferencesAtAPlace}, else of {@link
+ * TheChangesAtAPlace.ChapterTheAnnexKeepsFlat}. This file also has the rules of the feature that
+ * are alone at their question. {@link TheChangesOfAnAct} asks them.
+ *
+ * @param differences the differences of the comparison, in order
+ * @param eIds the eIds of the occurrences of the place
+ * @param only the act that the comparison is limited to, or null
+ * @param attributed the differences, each with who made it. Only chapter-the-annex-keeps-flat reads
+ *     them. Empty if the viewer does not know who made them.
  */
-final class TheChangesOfOneAct {
+record TheChangesOfOneAct(
+    List<Difference> differences,
+    List<String> eIds,
+    @Nullable ActIdentifier only,
+    Supplier<Optional<List<Attributed>>> attributed)
+    implements Rule<Optional<AtAPlace>> {
 
-  private TheChangesOfOneAct() {}
+  TheChangesOfOneAct {
+    differences = List.copyOf(differences);
+    eIds = List.copyOf(eIds);
+  }
+
+  @Override
+  public Optional<AtAPlace> answer() {
+    return new TheChangesAtAPlace.DifferencesAtAPlace(differences, eIds, only)
+        .answer()
+        .or(() ->
+            new TheChangesAtAPlace.ChapterTheAnnexKeepsFlat(
+                    eIds, only, attributed.get().orElse(null))
+                .answer());
+  }
 
   /**
    * The later text of an amending act is the last text with a difference that the act made since

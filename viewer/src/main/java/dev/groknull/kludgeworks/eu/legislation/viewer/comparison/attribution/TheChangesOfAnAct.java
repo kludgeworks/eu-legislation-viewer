@@ -111,12 +111,13 @@ public class TheChangesOfAnAct {
   }
 
   /**
-   * Returns the changes at the occurrences {@code eIds} of a comparison.
+   * Returns the changes at the occurrences {@code eIds} of a comparison ({@link
+   * TheChangesOfOneAct}).
    *
    * @param differences the differences of the comparison, in order
    * @param eIds the eIds of the occurrences of the place
    * @param only the act that the comparison is limited to, or null
-   * @param attributed the differences, each with who made it. This service gets them only if {@link
+   * @param attributed the differences, each with who made it. The rules get them only if {@link
    *     DifferencesAtAPlace} gives no answer: {@link ChapterTheAnnexKeepsFlat} reads them.
    * @return the changes at the place. Empty if the rules need who made each difference and the
    *     viewer does not know it.
@@ -126,9 +127,7 @@ public class TheChangesOfAnAct {
       List<String> eIds,
       @Nullable ActIdentifier only,
       Supplier<Optional<List<Attributed>>> attributed) {
-    return new DifferencesAtAPlace(differences, eIds, only)
-        .answer()
-        .or(() -> new ChapterTheAnnexKeepsFlat(eIds, only, attributed.get().orElse(null)).answer());
+    return new TheChangesOfOneAct(differences, eIds, only, attributed).answer();
   }
 
   /**

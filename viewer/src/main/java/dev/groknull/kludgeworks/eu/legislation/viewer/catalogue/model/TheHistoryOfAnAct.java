@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -28,19 +29,57 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "The history of an act": its rules that are alone at their question, in the order of
- * the feature. The rules of the history of one provision are in {@link TheHistoryOfAProvision}. A
- * rule reads facts and gives one new fact: the act as Cellar has it, the texts that are built, or a
- * fact that an earlier rule gave. It does not call another rule: {@link TheHistory} asks the rules
- * in order.
+ * The feature "The history of an act". The answer is the history of one provision of a text: the
+ * answer of the first rule of {@link TheHistoryOfAProvision} that applies, in the order title,
+ * deleted provision, provision. This file also has the rules of the feature that are alone at their
+ * question, in the order of the feature. A rule reads facts and gives one new fact: the act as
+ * Cellar has it, the texts that are built, or a fact that an earlier rule gave. {@link TheHistory}
+ * asks the rules in order.
+ *
+ * @param act the act itself. It is not in its own history.
+ * @param language the language of the text
+ * @param provision the provision of the text
+ * @param text the tags of the text
+ * @param amendments Cellar's amendments of the act. Only the rule of the title reads them.
+ * @param places the place of each change in the text ({@link PlacesOfAText#places})
+ * @param included the acts that the text includes
+ * @param order the order of the amending acts, the oldest first
  */
-public final class TheHistoryOfAnAct {
+public record TheHistoryOfAnAct(
+    ActIdentifier act,
+    Language language,
+    ProvisionId provision,
+    TextTags text,
+    List<Amendment> amendments,
+    Supplier<List<PlacedChange>> places,
+    Set<ActIdentifier> included,
+    Comparator<ActIdentifier> order)
+    implements Rule<ProvisionHistory> {
 
-  private TheHistoryOfAnAct() {}
+  public TheHistoryOfAnAct {
+    amendments = List.copyOf(amendments);
+    included = Set.copyOf(included);
+  }
+
+  @Override
+  public ProvisionHistory answer() {
+    return new TheHistoryOfAProvision.TheHistoryOfTheTitle(
+            act, language, provision, text, amendments, included, order)
+        .answer()
+        .or(() ->
+            new TheHistoryOfAProvision.TheHistoryOfADeletedProvision(
+                    act, language, provision, text, places, included, order)
+                .answer())
+        .orElseGet(() ->
+            new TheHistoryOfAProvision.TheHistoryOfAProvisionRule(
+                    act, language, provision, text, places, included, order)
+                .answer());
+  }
 
   /**
    * The amending acts of an act: the acts that its versions in the language integrate, and the acts
@@ -78,7 +117,9 @@ public final class TheHistoryOfAnAct {
       amendments.forEach(each -> named.add(each.act()));
       return named.stream()
           .filter(each ->
-              !each.equals(act) && !each.corrigendum() && inLanguage(amendments, each, language))
+              !each.equals(act)
+                  && !each.corrigendum()
+                  && TheHistoryOfAProvision.inLanguage(amendments, each, language))
           .toList();
     }
   }
@@ -106,18 +147,19 @@ public final class TheHistoryOfAnAct {
               Comparator.nullsLast(Comparator.naturalOrder()))
           .thenComparing(ActIdentifier::celex);
     }
+
+    /** Returns the day on which the Official Journal published {@code amending}. */
+    static Optional<LocalDate> published(
+        Map<ActIdentifier, Publication> publications, ActIdentifier amending) {
+      return Optional.ofNullable(publications.get(amending))
+          .map(Publication::journal)
+          .map(Publication.Journal::published);
+    }
   }
 
   /** Returns the day on which the Official Journal published {@code amending}. */
   public static Optional<LocalDate> published(Act act, ActIdentifier amending) {
-    return published(act.publications(), amending);
-  }
-
-  private static Optional<LocalDate> published(
-      Map<ActIdentifier, Publication> publications, ActIdentifier amending) {
-    return Optional.ofNullable(publications.get(amending))
-        .map(Publication::journal)
-        .map(Publication.Journal::published);
+    return TheOrderOfTheAmendingActs.published(act.publications(), amending);
   }
 
   /**
@@ -214,7 +256,7 @@ public final class TheHistoryOfAnAct {
       amendments.forEach(each -> named.add(each.act()));
       return named.stream()
           .filter(each -> each.corrected().equals(Optional.of(corrected)))
-          .filter(each -> inLanguage(amendments, each, language))
+          .filter(each -> TheHistoryOfAProvision.inLanguage(amendments, each, language))
           .filter(each ->
               Optional.ofNullable(publications.get(each))
                   .map(publication -> publication.title(language).isPresent())
@@ -410,17 +452,5 @@ public final class TheHistoryOfAnAct {
       }
     }
     return byOccurrence;
-  }
-
-  /**
-   * Returns whether {@code amending} can change the text in {@code language}.
-   *
-   * @param amendments Cellar's amendments of the act, with the languages of each
-   */
-  static boolean inLanguage(List<Amendment> amendments, ActIdentifier amending, Language language) {
-    var own = amendments.stream().filter(each -> each.act().equals(amending)).toList();
-    return own.isEmpty()
-        || own.stream()
-            .anyMatch(each -> each.languages().isEmpty() || each.languages().contains(language));
   }
 }

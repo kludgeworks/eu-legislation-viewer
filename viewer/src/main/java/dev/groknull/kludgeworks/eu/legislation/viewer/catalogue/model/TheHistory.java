@@ -25,9 +25,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionsCompared;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAProvision.TheHistoryOfADeletedProvision;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAProvision.TheHistoryOfAProvisionRule;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAProvision.TheHistoryOfTheTitle;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheAmendingActsBetweenTwoDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheAmendingActsOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheChangesOfAnAmendingAct;
@@ -51,7 +48,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -579,7 +575,7 @@ public class TheHistory {
 
   /**
    * Returns the acts that changed {@code provision} in the text of {@code reading} ({@link
-   * TheHistoryOfAProvision}).
+   * TheHistoryOfAnAct}).
    *
    * @param texts the tags of the built texts, including those of {@code reading}
    */
@@ -603,19 +599,16 @@ public class TheHistory {
       ProvisionId provision,
       TextTags text,
       Set<ActIdentifier> included) {
-    var id = act.id();
-    var order = order(act);
-    Supplier<List<PlacedChange>> placed = () -> places.places(act, text);
-    return new TheHistoryOfTheTitle(
-            id, language, provision, text, act.amendments(), included, order)
-        .answer()
-        .or(() ->
-            new TheHistoryOfADeletedProvision(
-                    id, language, provision, text, placed, included, order)
-                .answer())
-        .orElseGet(() ->
-            new TheHistoryOfAProvisionRule(id, language, provision, text, placed, included, order)
-                .answer());
+    return new TheHistoryOfAnAct(
+            act.id(),
+            language,
+            provision,
+            text,
+            act.amendments(),
+            () -> places.places(act, text),
+            included,
+            order(act))
+        .answer();
   }
 
   /**

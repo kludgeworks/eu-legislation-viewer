@@ -3,14 +3,50 @@ package dev.groknull.kludgeworks.build.rules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.cucumber.gherkin.GherkinParser;
+import io.cucumber.messages.types.GherkinDocument;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class RuleCallsTest {
+  /** Two features: each test that reads a rule of a feature reads these. */
+  private static final List<GherkinDocument> FEATURES =
+      Stream.concat(
+              feature(
+                  "who-made-a-change.feature",
+                  """
+                  Feature: Who made a change
+                    Rule: tags-else-cellar · The tags, else Cellar, name the acts
+                      Example: One
+                        Then it is told
+                    Rule: no-act-named · If no data names the act
+                      Example: Two
+                        Then it is told
+                    Rule: acts-changed-together · Acts that changed an occurrence together
+                      Example: Three
+                        Then it is told
+                  """)
+                  .stream(),
+              feature(
+                  "what-counts-as-a-difference.feature",
+                  """
+                  Feature: What counts as a difference
+                    Rule: spaces-are-no-change · Spaces are no change
+                      Example: Four
+                        Then it is told
+                    Rule: form-of-apostrophes-and-quotes · The form of apostrophes is no change
+                      Example: Five
+                        Then it is told
+                  """)
+                  .stream())
+          .toList();
+
   /** Held, so that the handler on it is not lost. */
   private static final Logger LOGGER = Logger.getLogger(RuleCalls.class.getName());
 
@@ -213,6 +249,45 @@ class RuleCallsTest {
                 + " (RecordFixtures.Private.Helped.<init>), indirect:"
                 + " RecordFixtures.Private.Caller.answer -> RecordFixtures.Private.Caller.helper ->"
                 + " RecordFixtures.Private.Helped.<init>");
+  }
+
+  @Test
+  void findsAFeatureRuleThatMakesARuleOfADifferentFeature() {
+    assertThat(RuleCalls.check(recordScan("OtherFeature"), FEATURES))
+        .contains(
+            "/who-made-a-change"
+                + " (RecordFixtures.OtherFeature.WhoMadeAChange.answer) reaches"
+                + " /spaces-are-no-change"
+                + " (RecordFixtures.OtherFeature.SpacesAreNoChange.<init>), direct:"
+                + " RecordFixtures.OtherFeature.WhoMadeAChange.answer ->"
+                + " RecordFixtures.OtherFeature.SpacesAreNoChange.<init>")
+        .noneMatch(each -> each.contains("acts-changed-together"));
+  }
+
+  @Test
+  void findsARuleThatIsNotTheFeatureRuleAndMakesARule() {
+    assertThat(RuleCalls.check(recordScan("NotTheFeature"), FEATURES))
+        .contains(
+            "/no-act-named (RecordFixtures.NotTheFeature.NoActNamed.answer)"
+                + " reaches /tags-else-cellar"
+                + " (RecordFixtures.NotTheFeature.TagsElseCellar.<init>), direct:"
+                + " RecordFixtures.NotTheFeature.NoActNamed.answer ->"
+                + " RecordFixtures.NotTheFeature.TagsElseCellar.<init>");
+  }
+
+  @Test
+  void findsAFeatureRuleThatNoMethodOutsideARuleMakes() {
+    assertThat(RuleCalls.check(recordScan("NoMaker"), FEATURES))
+        .containsExactly(
+            "RecordFixtures.NoMaker.WhatCountsAsADifference is a rule, but no method outside"
+                + " a rule makes it: a service makes it with new and asks answer()");
+  }
+
+  private static List<GherkinDocument> feature(String file, String text) {
+    var parser = GherkinParser.builder().includeSource(false).includePickles(false).build();
+    try (var envelopes = parser.parse(file, text.getBytes(StandardCharsets.UTF_8))) {
+      return envelopes.flatMap(each -> each.getGherkinDocument().stream()).toList();
+    }
   }
 
   private static RuleCalls.Scan recordScan(String fixture) {

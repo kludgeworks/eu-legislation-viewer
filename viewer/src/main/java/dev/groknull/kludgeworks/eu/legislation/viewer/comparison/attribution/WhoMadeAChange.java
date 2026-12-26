@@ -36,14 +36,45 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Rules of the feature "Who made a change" that are alone at their question, and the types that its
- * rules read. A rule reads facts and gives one new fact: the tags of an occurrence, Cellar's
- * amendments of it, the acts that each text includes, or a fact that an earlier rule gave. It does
- * not call another rule. {@link WhoMadeIt} asks the rules that tell who made a difference.
+ * The feature "Who made a change". The answer is the acts that the sidenote of a difference names:
+ * the answer of {@link WhoMadeADifference.TagsElseCellar}, else of {@link
+ * WhoMadeADifference.NoActNamed}. This file also has the rules of the feature that are alone at
+ * their question, and the types that its rules read. A rule reads facts and gives one new fact: the
+ * tags of an occurrence, Cellar's amendments of it, the acts that each text includes, or a fact
+ * that an earlier rule gave. {@link WhoMadeIt} asks the rules that tell who made a difference.
+ *
+ * @param byTags the acts that the tags name, each with its modification, in order
+ * @param byCellar the acts that Cellar's amendments name, each with its modification, in order
+ * @param textOf the first text that has each act, for each act that a text between the two texts
+ *     has
+ * @param between the acts between the two texts, in the order of the texts
+ * @param firstIncluding for each act between the two texts, the first text after the earlier text,
+ *     up to the later text, that includes it. Only no-act-named reads it.
+ * @param included the acts that each text includes
  */
-public final class WhoMadeAChange {
+public record WhoMadeAChange(
+    Map<ActIdentifier, Modification> byTags,
+    Map<ActIdentifier, Modification> byCellar,
+    Map<ActIdentifier, Version> textOf,
+    List<ActIdentifier> between,
+    Supplier<Map<ActIdentifier, Version>> firstIncluding,
+    Inclusions included)
+    implements Rule<WhoMadeADifference.Named> {
 
-  private WhoMadeAChange() {}
+  public WhoMadeAChange {
+    byTags = Collections.unmodifiableMap(new LinkedHashMap<>(byTags));
+    byCellar = Collections.unmodifiableMap(new LinkedHashMap<>(byCellar));
+    textOf = Map.copyOf(textOf);
+    between = List.copyOf(between);
+  }
+
+  @Override
+  public WhoMadeADifference.Named answer() {
+    return new WhoMadeADifference.TagsElseCellar(byTags, byCellar, textOf)
+        .answer()
+        .orElseGet(() ->
+            new WhoMadeADifference.NoActNamed(between, firstIncluding.get(), included).answer());
+  }
 
   /**
    * A sidenote can name only the acts between the two texts: the acts that the texts after the

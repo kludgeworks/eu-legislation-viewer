@@ -41,7 +41,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Who
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.OnlyActsBetweenTheTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.TheActsBeforeTheFirstText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeADifference.NoActNamed;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeADifference.TagsElseCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhoDeletedAnOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
@@ -468,12 +467,14 @@ public class WhoMadeIt {
       }
     }
     var named =
-        new TagsElseCellar(byTags, byCellar, firstText)
-            .answer()
-            .orElseGet(() ->
-                new NoActNamed(
-                        List.copyOf(between), firstIncluding(between, included, from, to), included)
-                    .answer());
+        new WhoMadeAChange(
+                byTags,
+                byCellar,
+                firstText,
+                List.copyOf(between),
+                () -> firstIncluding(between, included, from, to),
+                included)
+            .answer();
     return new Found(named, byTags, parts, between);
   }
 

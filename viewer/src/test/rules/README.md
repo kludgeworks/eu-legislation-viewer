@@ -73,6 +73,11 @@ A rule point is one question about one subject. Its rules are classes. A service
 10. **No change by form.** A change of form changes no result. A branch that no example reaches is
     a coverage gap. An example on a real act closes it, else delete the branch.
 
+A metarule is a record with the name of its feature, for example `TheStateOnADay` for
+`the-state-on-a-day.feature`. It makes the rules of its feature that a service asks together, in
+their order, and gives one answer. Only the metarule of a feature can make the rules of that
+feature. A metarule adds no statement: the feature has no `Rule:` with its name.
+
 `RulesCheckTest` proves two things: a mark is only on a rule class or a rule point, and each rule of
 a feature has a class. It does not prove that no caller of a point makes a decision about the law
 without a rule. A review of the code finds such a decision.

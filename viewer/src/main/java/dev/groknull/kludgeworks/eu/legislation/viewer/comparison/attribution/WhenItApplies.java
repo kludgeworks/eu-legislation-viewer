@@ -15,8 +15,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.C
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Neighbours.LastChangeOfANeighbour;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheDaysOfAChange.AStaleDayOfCellar;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheDaysOfAChange.TheDaysOfAPart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenAChangeApplies.CorrigendumCorrectsFromTheStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenAChangeApplies.TheClauseOfTheDate;
 import java.time.LocalDate;
@@ -93,9 +91,8 @@ public class WhenItApplies {
   }
 
   /**
-   * Returns the days that can give the date of the change of {@code amending}: the days of a part
-   * ({@link TheDaysOfAPart}), else the days of Cellar that are not stale ({@link
-   * AStaleDayOfCellar}).
+   * Returns the days that can give the date of the change of {@code amending} ({@link
+   * WhenAChangeApplies}).
    */
   private Set<LocalDate> days(
       Act act,
@@ -104,9 +101,9 @@ public class WhenItApplies {
       List<Amendment> amendments,
       Version from,
       Version to) {
-    return new TheDaysOfAPart(part, act.dates().datesOf(amending), from, to)
-        .answer()
-        .orElseGet(() -> new AStaleDayOfCellar(amending, amendments, from).answer());
+    return new WhenAChangeApplies(
+            amending, part, act.dates().datesOf(amending), amendments, from, to)
+        .answer();
   }
 
   /**

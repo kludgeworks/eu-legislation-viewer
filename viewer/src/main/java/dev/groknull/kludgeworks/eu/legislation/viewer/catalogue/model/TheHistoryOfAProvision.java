@@ -42,6 +42,19 @@ public final class TheHistoryOfAProvision {
   private TheHistoryOfAProvision() {}
 
   /**
+   * Returns whether {@code amending} can change the text in {@code language}. The rules of the
+   * history of an act and of the text and the law on a day read it.
+   *
+   * @param amendments Cellar's amendments of the act, with the languages of each
+   */
+  static boolean inLanguage(List<Amendment> amendments, ActIdentifier amending, Language language) {
+    var own = amendments.stream().filter(each -> each.act().equals(amending)).toList();
+    return own.isEmpty()
+        || own.stream()
+            .anyMatch(each -> each.languages().isEmpty() || each.languages().contains(language));
+  }
+
+  /**
    * The title of the act has a history: the changes that Cellar names at the title, and the acts
    * that the text tags in the title. Cellar names the title by the code {@code TIT} alone ({@link
    * Location#isTheTitle}). For example, 2019/2034 replaced the title of Directive 2013/36, from 25

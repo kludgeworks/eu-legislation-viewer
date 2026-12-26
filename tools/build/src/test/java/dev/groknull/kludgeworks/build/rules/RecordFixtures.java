@@ -164,4 +164,92 @@ final class RecordFixtures {
       }
     }
   }
+
+  /**
+   * The rule of the feature "Who made a change" makes a rule of its feature, and a rule of the
+   * feature "What counts as a difference". A service makes the rule of the feature.
+   */
+  static final class OtherFeature {
+    private OtherFeature() {}
+
+    record WhoMadeAChange(String text) implements Rule<String> {
+      @Override
+      public String answer() {
+        return new ActsChangedTogether(text).answer() + new SpacesAreNoChange(text).answer();
+      }
+    }
+
+    record ActsChangedTogether(String text) implements Rule<String> {
+      @Override
+      public String answer() {
+        return text;
+      }
+    }
+
+    record SpacesAreNoChange(String text) implements Rule<String> {
+      @Override
+      public String answer() {
+        return text.strip();
+      }
+    }
+
+    static final class Service {
+      private Service() {}
+
+      static String ask(String text) {
+        return new WhoMadeAChange(text).answer();
+      }
+    }
+  }
+
+  /**
+   * A rule of the feature "Who made a change" that is not the rule of the feature makes a rule of
+   * its own feature. A service makes the first rule.
+   */
+  static final class NotTheFeature {
+    private NotTheFeature() {}
+
+    record NoActNamed(String text) implements Rule<String> {
+      @Override
+      public String answer() {
+        return new TagsElseCellar(text).answer();
+      }
+    }
+
+    record TagsElseCellar(String text) implements Rule<String> {
+      @Override
+      public String answer() {
+        return text;
+      }
+    }
+
+    static final class Service {
+      private Service() {}
+
+      static String ask(String text) {
+        return new NoActNamed(text).answer();
+      }
+    }
+  }
+
+  /**
+   * The rule of the feature "What counts as a difference" makes its rule, but no method makes it.
+   */
+  static final class NoMaker {
+    private NoMaker() {}
+
+    record WhatCountsAsADifference(String text) implements Rule<String> {
+      @Override
+      public String answer() {
+        return new FormOfApostrophesAndQuotes(text).answer();
+      }
+    }
+
+    record FormOfApostrophesAndQuotes(String text) implements Rule<String> {
+      @Override
+      public String answer() {
+        return text;
+      }
+    }
+  }
 }

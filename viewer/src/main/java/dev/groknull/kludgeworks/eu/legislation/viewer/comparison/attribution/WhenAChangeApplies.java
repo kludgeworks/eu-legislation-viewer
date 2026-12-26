@@ -3,7 +3,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Applies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Corrects;
@@ -14,16 +16,45 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The rules of the feature "When a change applies" that are alone at their question. A rule reads
- * facts and gives one new fact. It does not call another rule: {@link WhenItApplies} asks the
- * rules. The date itself comes from the dates of the act: the catalogue's rule date-from-the-act.
+ * The feature "When a change applies". The answer is the days that can give the date of the change
+ * that an act made at an occurrence: the answer of {@link TheDaysOfAChange.TheDaysOfAPart}, else of
+ * {@link TheDaysOfAChange.AStaleDayOfCellar}. This file also has the rules of the feature that are
+ * alone at their question. A rule reads facts and gives one new fact: {@link WhenItApplies} asks
+ * the rules. The date itself comes from the dates of the act: the catalogue's rule
+ * date-from-the-act.
+ *
+ * @param amending the act that made the change
+ * @param forAPart whether the sidenote names the act for a part of it
+ * @param datesOfTheAct the dates of the act
+ * @param amendments Cellar's amendments of the occurrence
+ * @param from the version of the earlier text
+ * @param to the version of the later text
  */
-public final class WhenAChangeApplies {
+public record WhenAChangeApplies(
+    ActIdentifier amending,
+    boolean forAPart,
+    List<ActDate> datesOfTheAct,
+    List<Amendment> amendments,
+    Version from,
+    Version to)
+    implements Rule<Set<LocalDate>> {
 
-  private WhenAChangeApplies() {}
+  public WhenAChangeApplies {
+    datesOfTheAct = List.copyOf(datesOfTheAct);
+    amendments = List.copyOf(amendments);
+  }
+
+  @Override
+  public Set<LocalDate> answer() {
+    return new TheDaysOfAChange.TheDaysOfAPart(forAPart, datesOfTheAct, from, to)
+        .answer()
+        .orElseGet(
+            () -> new TheDaysOfAChange.AStaleDayOfCellar(amending, amendments, from).answer());
+  }
 
   /**
    * The sidenote names the clause of the act that sets the date. The acts that amended that clause

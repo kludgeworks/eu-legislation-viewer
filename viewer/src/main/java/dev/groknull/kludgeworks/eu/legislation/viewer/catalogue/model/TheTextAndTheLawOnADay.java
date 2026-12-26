@@ -409,7 +409,7 @@ public final class TheTextAndTheLawOnADay {
                   ? Optional.ofNullable(publications.get(each))
                       .flatMap(p -> p.title(language))
                       .isPresent()
-                  : TheHistoryOfAnAct.inLanguage(amendments, each, language))
+                  : TheHistoryOfAProvision.inLanguage(amendments, each, language))
           .toList();
     }
   }

@@ -109,8 +109,13 @@ public class PlacesOfAText {
    * the text has no occurrence that holds it, or if a code finds several occurrences.
    */
   public Optional<Found> around(Location location, TextOccurrences occurrences) {
-    var walk = Walk.of(location, occurrences);
-    return named(walk).or(() -> new APlaceTheTextDoesNotHave(walk, occurrences).answer());
+    return new Places(
+            Walk.of(location, occurrences),
+            Amendment.Role.OTHER,
+            Set.of(),
+            eId -> false,
+            occurrences)
+        .answer();
   }
 
   /**
