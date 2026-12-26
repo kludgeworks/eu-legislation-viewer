@@ -58,6 +58,22 @@ public class DifferenceSteps {
     assertThat(compared().differences()).extracting(Difference::eId).doesNotContain(eId);
   }
 
+  @Then("{place} says {string} in the earlier text and {string} in the later text")
+  public void says(Place place, String earlier, String later) {
+    assertThat(words(place, comparing.earlier())).as("the earlier text").contains(earlier);
+    assertThat(words(place, comparing.later())).as("the later text").contains(later);
+  }
+
+  /**
+   * Returns the words of the occurrence {@code place} of {@code text} as the steps compare them
+   * ({@link #said}). A space that is in the text stays.
+   */
+  private static String words(Place place, Element text) {
+    var occurrences = Comparing.occurrences(text);
+    var occurrence = Objects.requireNonNull(occurrences.get(Comparing.eId(place, occurrences)));
+    return said(String.join("", runs(occurrence.element()).stream().map(Run::text).toList()));
+  }
+
   @Then("the occurrences {string} and {string} are not differences")
   public void noDifferences(String first, String second) {
     assertThat(compared().differences()).extracting(Difference::eId).doesNotContain(first, second);
