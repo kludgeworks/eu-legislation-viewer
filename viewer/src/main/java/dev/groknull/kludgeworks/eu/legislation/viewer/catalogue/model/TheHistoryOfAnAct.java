@@ -75,11 +75,11 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The amending acts of an act: the acts that its versions in the language integrate, and the acts
-   * whose amendments Cellar annotates. If no version is in the language, all its versions count.
-   * For example, no version of 692/2008 is in Irish, and its versions integrate 519/2013, which
-   * Cellar annotates no amendment of. The act itself, the corrigenda, and an act that corrects only
-   * other languages are left out. The answer is in no order.
+   * The answer is in no order.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-amending-acts-of-an-act"
+   * }
    *
    * @param inTheLanguage the versions of the act in the language ({@link TheVersions#versions}).
    *     Empty if no version is in the language.
@@ -114,10 +114,12 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The amending acts are in the sequence of their publication in the Official Journal, as the
-   * consolidated text lists them. The oldest is first. Two acts of one day are in the sequence of
-   * their CELEX numbers. An act for which Cellar gives no day of publication is last. The facts are
-   * how each act was published; the answer is the order of the amending acts.
+   * An act for which Cellar gives no day of publication is last. The facts are how each act was
+   * published; the answer is the order of the amending acts.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-order-of-the-amending-acts"
+   * }
    *
    * @param publications how each act that Cellar names for the act was published ({@link
    *     Act#publications})
@@ -152,11 +154,11 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The changes of an amending act are Cellar's amendments of it that change the text in the
-   * language. They are in the order of the latest text that is built: a change has the position of
-   * its place in that text. A place that the text does not have has the position of the occurrence
-   * that holds it. A change with neither is after the others. While no text is built, the changes
-   * are in the order of the data.
+   * A change with neither is after the others.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-changes-of-an-amending-act"
+   * }
    *
    * @param amendments Cellar's amendments of the act, in the order of the data
    * @param latest the eIds of the latest text that is built, in their order. Empty if no text is
@@ -206,10 +208,11 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The corrigenda of an act that change its text in the language, in the order of their numbers. A
-   * corrigendum is published only in the languages that it corrects. A corrigendum counts only if
-   * the versions in the language integrate it, or if Cellar annotates amendments of it. If no
-   * version is in the language, all its versions count.
+   * The corrigenda of an act that change its text in the language, in the order of their numbers.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-corrigenda-of-an-act"
+   * }
    *
    * @param corrected the act that the corrigenda correct: the act itself or an amending act
    * @param inTheLanguage the versions of the act in the language. Empty if no version is in the
@@ -250,8 +253,11 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The first text of an amending act is the first text that includes it, and its earlier text is
-   * the text before it. Empty if no text includes the act.
+   * Empty if no text includes the act.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-first-text-of-an-amending-act"
+   * }
    *
    * @param versions the versions of the act in the language, in date order
    * @param including the versions that include the amending act
@@ -278,9 +284,11 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The occurrences of a change are those of the first text of its amending act: the place itself,
-   * or else the occurrences that the place is in. Only if that text does not have the place are
-   * they those of the text before it.
+   * Only if that text does not have the place are they those of the text before it.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-occurrences-of-a-change"
+   * }
    *
    * @param inTheFirstText the place of the change in the first text of its amending act ({@link
    *     PlacesOfAText#place}). Null if that text does not have it.
@@ -296,8 +304,9 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * For a change with no tag, the data does not say which act of the version made it: the amending
-   * act, or one of the other acts that its first version integrates. Corrigenda do not count.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-other-acts-of-its-version"
+   * }
    *
    * @param first the acts that the first text of the amending act includes
    */
@@ -315,18 +324,11 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The amending acts between two days are the acts that some versions include ({@link
-   * TheVersions#inclusions}). These versions start after the version of the earlier day, and the
-   * last of them is the version of the later day. An act that an earlier version includes is also
-   * between the two days if a later part of it starts to apply on the first day of one of these
-   * versions ({@link TheDaysOfChange}). The acts are in the order of the versions. Only amending
-   * acts count: a corrigendum is not one. For one provision, they are those of them that are in the
-   * history of the provision. The answer is empty if one of the days is before the first version of
-   * the act.
+   * The answer is empty if one of the days is before the first version of the act.
    *
-   * <p>For example, the text of 767/2008 of 29 December 2017 tags 2017/2226, and Cellar lists it
-   * only from the version of 11 June 2019. 2024/1619 is between the texts of 2013/36 of 17 January
-   * 2025 and of 11 January 2026: a part of it applies from 11 January 2026.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-amending-acts-between-two-days"
+   * }
    *
    * @param earlier the version of the earlier day. Null if the act has no text on that day.
    * @param later the version of the later day. Null if the act has no text on that day.
@@ -376,9 +378,9 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The parts of an amending act are its changes, grouped by the day from which they apply, in the
-   * order of the days. The changes for which the data gives no one day are one part, and it is
-   * last. For example, 2021/255 on 2015/1998.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-parts-of-an-amending-act"
+   * }
    *
    * @param days the day from which each change of the amending act applies. The day of a change is
    *     empty if the data gives no one day.

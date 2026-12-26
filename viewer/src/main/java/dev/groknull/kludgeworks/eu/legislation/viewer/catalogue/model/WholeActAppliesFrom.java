@@ -15,19 +15,17 @@ import java.util.Set;
  * From which day does a whole act apply. The first case that is true for the act gives the answer.
  *
  * <ul>
- *   <li>A directive that has no date of application applies from the day from which the Member
- *       States apply it. For example, 2019/878 enters into force on 27 June 2019, and the Member
- *       States apply it from 29 December 2020.
  *   <li>A directive does not apply from its entry into force: the Member States apply it through
- *       their own measures. For example, 2015/2366 enters into force on 12 January 2016, and the
- *       Member States apply it from 13 January 2018. Cellar has that day only as the deadline for
- *       transposition, and that deadline is not always the day from which they apply it.
- *   <li>The data does not tell the day if Cellar does not know it. For example, 2019/413 applies
- *       from a date that its Article 3 sets by an event.
+ *       their own measures. Cellar has that day only as the deadline for transposition, and that
+ *       deadline is not always the day from which they apply it.
+ *   <li>The data does not tell the day if Cellar does not know it.
  *   <li>The data does not tell the day for a directive that the Member States apply from more than
  *       one day, because Cellar does not tell which day is for the whole directive. For example,
  *       they apply one point of 2019/2034 from 26 March 2020, and the rest from 26 June 2021.
  * </ul>
+ *
+ * {@snippet
+ *  lang="properties" file="catalogue/when-an-act-applies.feature" region="whole-act-applies-from"}
  */
 public record WholeActAppliesFrom(List<ActDate> forTheWholeAct, boolean directive)
     implements Rule<WholeAct> {

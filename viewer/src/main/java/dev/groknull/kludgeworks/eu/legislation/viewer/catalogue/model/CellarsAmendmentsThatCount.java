@@ -16,6 +16,10 @@ import org.jspecify.annotations.Nullable;
  * empty if it does not count. An amendment that counts and that neither text has is at no
  * occurrence.
  *
+ * {@snippet
+ *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="cellars-amendments-that-count"
+ * }
+ *
  * @param madeBetweenTheTexts whether the act of the amendment is between the two texts ({@link
  *     TheHistory#madeBetween}): a version after the earlier text, up to and including the later
  *     text, includes it, or it is an amending act between the two days

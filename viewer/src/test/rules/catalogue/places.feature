@@ -8,6 +8,7 @@ Feature: Places
   A live provision is a provision that is not a kept deletion and is not in a kept deletion.
 
   Rule: a-place-is-the-occurrences-it-names · A place is the occurrences of the text that it names
+    # @start region="a-place-is-the-occurrences-it-names"
     A place is the occurrence of the text that it names. A part of an occurrence that the text does
     not number, such as a subparagraph or a sentence, is in the occurrence that holds it. A range of
     points is each occurrence from the first point to the last.
@@ -18,6 +19,7 @@ Feature: Places
 
     A place that finds no occurrence, or that finds more than one occurrence where it names one,
     finds none.
+    # @end
 
     Example: A point that the text has
       Given the act 2015/1998 as Cellar has it
@@ -75,6 +77,7 @@ Feature: Places
       Then in the text of 31 December 2021, the change of 2022/1174 at annex appendix 8-B unnumbered paragraph 2 indent 1 point (b) is no occurrence
 
   Rule: a-place-the-text-does-not-have · A place that the text does not have
+    # @start region="a-place-the-text-does-not-have"
     A place that the text does not have is in the occurrence that holds it. For example, a point
     4.1.3.4 is in point 4.1.3.
 
@@ -83,6 +86,7 @@ Feature: Places
     Article 18a is at Article 18.
 
     If the text has no such occurrence, the place is in no occurrence.
+    # @end
 
     Example: A point that an act inserts, in the text from before the act
       Given the act 2015/1998 as Cellar has it
@@ -101,6 +105,7 @@ Feature: Places
       Then in the text of 3 August 2021, no occurrence holds the change of 2022/1190 at chapter IXa
 
   Rule: a-page-names-a-place-as-eur-lex-does · A page names a place as EUR-Lex does
+    # @start region="a-page-names-a-place-as-eur-lex-does"
     A page names a place as EUR-Lex names the subdivision that an act modifies:
     - Each code of Cellar's place becomes its words in Cellar's table of subdivisions, from the
       outermost subdivision in.
@@ -108,6 +113,7 @@ Feature: Places
 
     The annotations of amending acts from 2013 to 2018 write an appendix as the word APP, not as a
     code. So EUR-Lex shows APP.
+    # @end
 
     Example: A point of a point of the one annex
       Given the act 2015/1998 as Cellar has it

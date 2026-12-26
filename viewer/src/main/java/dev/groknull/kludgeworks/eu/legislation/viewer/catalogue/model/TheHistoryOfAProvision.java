@@ -53,11 +53,12 @@ public final class TheHistoryOfAProvision {
   }
 
   /**
-   * The title of the act has a history: the changes that Cellar names at the title, and the acts
-   * that the text tags in the title. Cellar names the title by the code {@code TIT} alone ({@link
-   * Location#isTheTitle}). For example, 2019/2034 replaced the title of Directive 2013/36, from 25
-   * December 2019. The history names only acts that the text includes. The answer is empty for a
-   * provision that is not the title.
+   * Cellar names the title by the code {@code TIT} alone ({@link Location#isTheTitle}). The answer
+   * is empty for a provision that is not the title.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-history-of-the-title"
+   * }
    */
   record TheHistoryOfTheTitle(
       ActIdentifier act,
@@ -96,23 +97,15 @@ public final class TheHistoryOfAProvision {
   }
 
   /**
-   * The history of a deleted provision that the text keeps is its own history: the changes whose
-   * place is the deleted provision ({@link PlacesOfAText#places}). Where the text has no live
-   * provision at its number, each change at that number is a change of the deleted provision. For
-   * example, the text of 2015/1998 of 22 March 2026 has only the deleted point 6.8.1.7, which
-   * 2026/449 deleted, and its history also has the changes of 2021/255 and 2020/910 at that point.
-   * The history names only acts that the text includes. The newest act is first.
-   *
-   * <p>The text tags the deleted provision with the act that deleted it. Where Cellar has no change
-   * of that act at the deleted provision, the act deleted it, as its tag says. The day of the
-   * deletion is the day of the changes of that act at the provisions that hold the deleted
-   * provision. For example, 810/2009 deleted point (b) of Article 4(1) of 767/2008. Cellar names an
-   * amendment of 810/2009 at Article 4(1), from 5 April 2010, and no change at point (b). If the
-   * text does not have a place of such a change, the provision of the text that holds that place
-   * counts. For example, Cellar names a deletion of 2025/920 at the text of appendix 3-B of the
-   * annex of 2015/1998, from 21 May 2025.
+   * If the text does not have a place of such a change, the provision of the text that holds that
+   * place counts. For example, Cellar names a deletion of 2025/920 at the text of appendix 3-B of
+   * the annex of 2015/1998, from 21 May 2025.
    *
    * <p>The answer is empty for a provision that is not a deleted provision that the text keeps.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-history-of-a-deleted-provision"
+   * }
    */
   record TheHistoryOfADeletedProvision(
       ActIdentifier act,
@@ -175,8 +168,11 @@ public final class TheHistoryOfAProvision {
    * that the text does not number, or at an occurrence that holds it, and the acts that the text
    * tags it with. The place of a change is its place by the rules of places ({@link
    * PlacesOfAText#places}): a change whose place is a deleted provision that the text keeps is not
-   * a change of a live provision with the same number. The history names only acts that the text
-   * includes. Each act counts once. The newest act is first.
+   * a change of a live provision with the same number.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-history-of-a-provision"
+   * }
    */
   record TheHistoryOfAProvisionRule(
       ActIdentifier act,

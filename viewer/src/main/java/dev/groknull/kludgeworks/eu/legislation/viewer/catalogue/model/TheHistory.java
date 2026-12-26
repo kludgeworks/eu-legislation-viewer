@@ -276,7 +276,7 @@ public class TheHistory {
 
   /**
    * Returns Cellar's amendments of the provisions of {@code act} that count for two texts, placed
-   * at the occurrences of the texts. The point {@link CellarsAmendmentsThatCount} tells which
+   * at the occurrences of the texts. The rule {@link CellarsAmendmentsThatCount} tells which
    * amendments count, and at which occurrences each is. The place of each amendment in each text is
    * its place by the rules of places ({@link PlacesOfAText#place}). Where that place is a deleted
    * provision that a text keeps, and not the live provision with the same eId, the amendment is not

@@ -16,13 +16,12 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The original text of an act is its first version. It starts on the entry into force of the act.
- * If the whole act applies provisionally before it enters into force, it starts on the first day
- * from which the act applies provisionally: from that day, the act binds the parties. For example,
- * 22021A0430(01) from 1 January 2021. If no date of the act gives a day for its entry into force,
- * the earliest day that Cellar lists as its entry into force counts, else its date of document. For
- * example, 22026A00184 from 1 May 2026. The first case that is true gives the answer: the original
- * text as a version, or empty if the act has none.
+ * The original text of an act is its first version. The first case that is true gives the answer:
+ * the original text as a version, or empty if the act has none.
+ *
+ * {@snippet
+ *  lang="properties" file="catalogue/the-versions-of-an-act.feature" region="the-original-text-of-an-act"
+ * }
  *
  * @param entryIntoForce the entry into force that the dates of the act give, or null
  * @param listed the days that Cellar lists as the entry into force of the act, with no placeholder

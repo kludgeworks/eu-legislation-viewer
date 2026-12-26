@@ -27,6 +27,10 @@ import org.jspecify.annotations.Nullable;
  * has no version if no version includes the amending act, or empty if the texts that are built do
  * not tell it.
  *
+ * {@snippet
+ *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-version-date-of-a-change"
+ * }
+ *
  * @param versions the versions of the act in the language, in order
  * @param places the place of the change in the text of each version that is built and that has it
  *     ({@link PlacesOfAText#place}), by version

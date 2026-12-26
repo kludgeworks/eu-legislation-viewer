@@ -11,8 +11,10 @@ import java.util.regex.Pattern;
 /**
  * Gives the end of validity of an act: the earliest of Cellar's ends. The codes {@code
  * FIN/VAL/PART} ("Partial end of validity") and {@code REMPLPART} ("Partial replacement") of the
- * authority table {@code fd_330} in Cellar's comment mark an end for a part. An end for a part is
- * not the end of an act that Cellar says is in force.
+ * authority table {@code fd_330} in Cellar's comment mark an end for a part.
+ *
+ * {@snippet
+ *  lang="properties" file="catalogue/when-an-act-applies.feature" region="an-end-for-a-part"}
  */
 record AnEndForAPart(boolean inForce, List<AnEndForAPart.End> ends)
     implements Rule<Optional<LocalDate>> {

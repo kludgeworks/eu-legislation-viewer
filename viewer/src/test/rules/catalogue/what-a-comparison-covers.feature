@@ -5,7 +5,9 @@ Feature: What a comparison covers
   the language.
 
   Rule: a-comparison-is-of-two-versions · A comparison is of two versions
+    # @start region="a-comparison-is-of-two-versions"
     A comparison is between the first days of two versions, the earlier first.
+    # @end
 
     Example: The first days of two versions
       Given the act 2015/1998 as Cellar has it
@@ -20,8 +22,10 @@ Feature: What a comparison covers
       Then no comparison is at 7 June 2017 and 29 February 2016
 
   Rule: one-version-a-day-in-each-language · One version a day in each language
+    # @start region="one-version-a-day-in-each-language"
     The original text and a consolidation can start on the same day in different languages. The
     version of a day is the one in the reader's language.
+    # @end
 
     Example: The original text and a consolidation of the same day
       Given the act Directive 2013/36 as Cellar has it
@@ -29,6 +33,7 @@ Feature: What a comparison covers
       And in English, the version of 17 July 2013 is the consolidation
 
   Rule: the-acts-a-version-includes · The acts that a version includes
+    # @start region="the-acts-a-version-includes"
     A version includes these acts:
     - the acts that Cellar lists for it
     - the acts that its own text tags first: no earlier version includes them, by Cellar's list or
@@ -36,6 +41,7 @@ Feature: What a comparison covers
 
     The text tags an act at a provision, at a deleted provision that it keeps, at its title, or
     elsewhere in the text. If the viewer does not make a text, only Cellar's list counts for it.
+    # @end
 
     Example: An act that the text tags before Cellar lists it
       Given the act 767/2008 as Cellar has it
@@ -53,10 +59,12 @@ Feature: What a comparison covers
       Then the text of 20 February 2025 tags 2019/2072 only at deleted provisions that it keeps
 
   Rule: the-acts-between-two-versions · The acts between two versions
+    # @start region="the-acts-between-two-versions"
     The acts between two versions are the acts that the versions after From include
     (the-acts-a-version-includes). To is the last of these versions. The acts are in the order of
     the versions. They include corrigenda. The amending acts between two days do not include the
     corrigenda (the-amending-acts-between-two-days).
+    # @end
 
     Example: An act that a version between includes, and a corrigendum
       Given the act 767/2008 as Cellar has it
@@ -77,7 +85,9 @@ Feature: What a comparison covers
       Then the acts between the versions of 18 October 2013 and of 29 December 2017 do not include 2017/2226
 
   Rule: one-act-between-the-versions · The changes of one act
+    # @start region="one-act-between-the-versions"
     A comparison can show the changes of one act only if that act is between its two versions.
+    # @end
 
     Example: An act between the versions, and one that is not
       Given the act 2015/1998 as Cellar has it

@@ -13,10 +13,11 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * From when does a change of an act apply. The date of a change comes from the dates of the act
- * that made it, not from the date of the text that first has the change. The first case that is
- * true for the act gives the date. No case is true if Cellar has no dates of the act and the place
- * does not have one day: the answer is then empty.
+ * From when does a change of an act apply. No case is true if Cellar has no dates of the act and
+ * the place does not have one day: the answer is then empty.
+ *
+ * {@snippet
+ *  lang="properties" file="catalogue/when-an-act-applies.feature" region="date-from-the-act"}
  *
  * @param placeDays the days for the change at the place. They are empty for the act as a whole.
  */

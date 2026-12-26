@@ -6,9 +6,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.List;
 
 /**
- * How does an amending act stand on a day. An amending act stands as its changes stand on that day.
- * A change that applies provisionally is a change that applies. The first case that is true gives
- * the answer.
+ * How does an amending act stand on a day. The first case that is true gives the answer.
+ *
+ * {@snippet
+ *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="the-state-of-an-amending-act"
+ * }
  */
 public record TheStateOfAnAmendingAct(List<State> states) implements Rule<State> {
 

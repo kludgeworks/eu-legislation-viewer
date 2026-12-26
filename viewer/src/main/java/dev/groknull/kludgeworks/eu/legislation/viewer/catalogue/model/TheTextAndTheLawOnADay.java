@@ -68,10 +68,12 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * For a day, the reader gets the newest version that starts on or before it. This is also true
-   * after a later act repeals the act: the reader gets its last version. The reader gets no version
-   * before the first version of the act. The answer is the versions of the day: one version, or the
-   * original text and a consolidation that start on the same day in different languages.
+   * The answer is the versions of the day: one version, or the original text and a consolidation
+   * that start on the same day in different languages.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-text-of-a-day-is-a-version"
+   * }
    *
    * @param byDate the versions of the act, by the day on which they start
    */
@@ -91,10 +93,12 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * A place date counts only if the act can apply from it: it is one of the dates of the act. It
-   * does not count if it is only the entry into force of the act, and the whole act applies from
-   * another day. The answer is the date of the act that falls on the place date, if the place date
-   * counts. A date of application is taken before an entry into force on the same day.
+   * The answer is the date of the act that falls on the place date, if the place date counts. A
+   * date of application is taken before an entry into force on the same day.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="a-place-date-the-act-can-apply-from"
+   * }
    *
    * @param placeDate the day that Cellar gives for the place, or null if it gives none
    */
@@ -129,10 +133,11 @@ public final class TheTextAndTheLawOnADay {
   public record Agrees() implements AtAPlace {}
 
   /**
-   * A place date before the version date makes a pending amendment. The text and the law differ
-   * from the place date to the day before the version date. A place of an act that no version
-   * includes is pending from its place date. This is also true for a provision that the act adds,
-   * and that the version before the version date does not have.
+   * A place of an act that no version includes is pending from its place date.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="pending-amendment"
+   * }
    *
    * @param placeDate the place date, if it counts ({@link APlaceDateTheActCanApplyFrom}), else null
    * @param versionDate the version whose first day is the version date, or null if no version
@@ -160,8 +165,9 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * A place date after the version date makes a prospective amendment. The text and the law differ
-   * from the version date to the day before the place date.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="prospective-amendment"
+   * }
    *
    * @param placeDate the place date, if it counts ({@link APlaceDateTheActCanApplyFrom}), else null
    * @param versionDate the version whose first day is the version date, or null if no version
@@ -184,8 +190,9 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The text agrees with the law at a place if the place date counts and is the version date. The
-   * version date stands if the place date does not count.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-text-agrees-with-the-law"
+   * }
    *
    * @param placeDate the place date, if it counts ({@link APlaceDateTheActCanApplyFrom}), else null
    * @param versionDate the version whose first day is the version date, or null if no version
@@ -205,10 +212,9 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The places of an amending act with the same type of divergence, from the same day until the
-   * same day, are one divergence. Its places are in the order of the text of the first version that
-   * includes the act. For example, 2017/2226 differs at 14 places of 767/2008 from 29 December 2017
-   * until 12 October 2025: one divergence.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="places-with-the-same-answer-are-one-divergence"
+   * }
    *
    * @param places how the text differs from the law at each place where it differs, in the order of
    *     the data
@@ -236,11 +242,12 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The deferred application of an act starts on its entry into force, or on its first version if
-   * that day is later. It ends on the day before the whole act applies. For example, 2016/679 from
-   * 24 May 2016 to 24 May 2018. The answer is empty if the act has no version, if it applies in
-   * full from the first day of the period, or if Cellar does not give the day from which it applies
-   * in full.
+   * The answer is empty if the act has no version, if it applies in full from the first day of the
+   * period, or if Cellar does not give the day from which it applies in full.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="deferred-application-of-the-act"
+   * }
    *
    * @param firstVersion the first day of the first version of the act in the language, or null if
    *     it has none
@@ -269,8 +276,9 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * On a day of the deferred application of the act, the act has a deferred application. It is in
-   * part if the act applies in part on that day. For example, 2018/1862 on 1 August 2022.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-deferred-application-of-a-day"
+   * }
    *
    * @param deferred the deferred application of the act, or null if it has none
    */
@@ -292,9 +300,14 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The viewer compares an act as a whole if no provision of the act gives an answer. It compares
-   * the day from which the whole act applies with the first version that includes the act. If no
-   * version includes it, the act is a pending amendment from that day.
+   * If no version includes it, the act is a pending amendment from that day.
+   *
+   * <p>{@link TheLawOfAnAct} asks this rule and {@link UndatedPendingAmendment}. Each answer
+   * counts.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="an-act-compared-as-a-whole"
+   * }
    *
    * @param firstIncluding the first version that includes the act, or null if none does
    */
@@ -319,9 +332,9 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * An act is an undated pending amendment from its entry into force if the act is in force, no
-   * version includes it, and Cellar does not give the day from which it applies. The viewer can
-   * tell this only after it builds the text of every version.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="undated-pending-amendment"
+   * }
    *
    * @param firstIncluding the first version that includes the act, or null if none does
    */
@@ -352,14 +365,11 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The acts that made the text of a version in a language are the acts and corrigenda that the
-   * Publications Office lists for the version, and that change its text in that language. An act
-   * changes the text in a language unless each of its amendments is for other languages only. A
-   * corrigendum counts only if the Publications Office publishes it in that language. For example,
-   * the version of 2015/1998 of 12 April 2022 lists 2022/463, which changes only the German text:
-   * in English no act made that text.
+   * The answer is the acts, in the order of the Publications Office.
    *
-   * <p>The answer is the acts, in the order of the Publications Office.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-acts-that-made-a-text-in-the-language"
+   * }
    *
    * @param publications how the Publications Office published each act that the versions of the act
    *     integrate, by act
@@ -389,9 +399,9 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The text of a day is not the law for the act itself, while its application is deferred, and for
-   * each prospective and each pending amendment of the day, dated or undated. No other rule decides
-   * this.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="where-the-text-of-a-day-is-not-the-law"
+   * }
    *
    * @param deferred the deferred application of the act on the day, or null if it has none
    */
@@ -409,12 +419,11 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * An amending act can make the text and the law different in a language if a version includes it
-   * or Cellar lists an amendment of the act by it. The act itself is not such an act. An act whose
-   * amendments are each for other languages only is not such an act. For example, 2017/837 corrects
-   * only the Swedish and the Polish text of 2015/1998.
+   * The answer is the acts, first those that the versions include, in their order.
    *
-   * <p>The answer is the acts, first those that the versions include, in their order.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-acts-that-can-make-a-divergence"
+   * }
    */
   record TheActsThatCanMakeADivergence(
       ActIdentifier act, List<Amendment> amendments, List<Version> versions, Language language)

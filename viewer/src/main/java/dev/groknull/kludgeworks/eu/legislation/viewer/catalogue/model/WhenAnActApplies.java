@@ -74,10 +74,11 @@ public final class WhenAnActApplies {
   }
 
   /**
-   * When the check against the text corrects a date of an act, the amendments of the act that
-   * Cellar dates from the day of that date apply from the corrected day. If the dates of the act on
-   * that day get different corrected days, the amendments keep Cellar's day: nothing tells which
-   * day is theirs. The answer is the day from which the amendments apply.
+   * The answer is the day from which the amendments apply.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-corrected-date-moves-its-amendments"
+   * }
    *
    * @param checkedDays the days, after the check, of the act's dates that Cellar has on {@code
    *     cellarDay}
@@ -96,10 +97,9 @@ public final class WhenAnActApplies {
   }
 
   /**
-   * A later act that Cellar names for a date amended the date, if it is one of the acts that amend
-   * the act of the date. For example, 2020/910 replaces "31 December 2020" in Article 2 of
-   * 2019/103. Else it set a day that the clause left to it: Decision 2023/201 sets the day from
-   * which 2018/1862 applies. Cellar's comment is the same for the two.
+   * {@snippet
+   *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-later-act-amended-or-set-the-date"
+   * }
    *
    * @param named the later acts that Cellar's comment on the date names, in its order
    */

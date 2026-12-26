@@ -23,9 +23,9 @@ public final class TheDaysOfAnAct {
   private TheDaysOfAnAct() {}
 
   /**
-   * Only an act on its own has an end of validity, the acts that repealed it, and a day from which
-   * the whole act applies. One change that an amending act makes has none of them. For example, a
-   * change of 2015/187 applies after the end of validity of 185/2010.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="only-an-act-on-its-own-ends"
+   * }
    *
    * @param itself whether it is the act on its own, not one change
    * @param endOfValidity the end of validity of the act on its own, or null
@@ -66,8 +66,7 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * A date of the act that has no day, and that is not its entry into force, is one more day from
-   * which a part of the act can apply. Cellar does not give that day. For example, 2021/1134.
+   * {@snippet lang="properties" file="catalogue/the-state-on-a-day.feature" region="one-more-day"}
    */
   record OneMoreDay(List<ActDate> dates) implements Rule<Boolean> {
     OneMoreDay {
@@ -82,8 +81,9 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * The entry into force of an act is the earliest of its dates of entry into force that has a day.
-   * For example, 610/2013 enters into force on 19 July 2013.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="the-earliest-entry-into-force"
+   * }
    */
   record TheEarliestEntryIntoForce(List<ActDate> dates) implements Rule<Optional<LocalDate>> {
     TheEarliestEntryIntoForce {
@@ -101,8 +101,11 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * Which are the first and the last day from which it can apply. The first case that is true gives
-   * the answer.
+   * Which are the first and the last day from which it can apply.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="the-first-and-the-last-day"
+   * }
    *
    * @param applying when the act, or the change, applies, or null
    * @param inFull the date from which the whole act applies, for the act on its own, or null
@@ -153,10 +156,11 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * An act on its own applies provisionally from the first of its dates of provisional application
-   * for the whole act. A change applies provisionally from the day that Cellar gives for it, if a
-   * date of provisional application of the act, for the whole act or for a part, is on that day.
-   * For example, 22026A00184 from 1 May 2026. The answer is that date, or none.
+   * The answer is that date, or none.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="the-day-of-provisional-application"
+   * }
    *
    * @param applying when the act, or the change, applies, or null
    */
@@ -190,10 +194,10 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * The data does not tell if a change applies provisionally, if Cellar gives no one day for it and
-   * the act has a date of provisional application. The first of these dates is the first day from
-   * which the act applies provisionally. For example, 22014A0611(01) from 12 April 2014. The answer
-   * is that day, or none.
+   * The answer is that day, or none.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="provisional-in-part"}
    *
    * @param applying when the change applies, or null
    */

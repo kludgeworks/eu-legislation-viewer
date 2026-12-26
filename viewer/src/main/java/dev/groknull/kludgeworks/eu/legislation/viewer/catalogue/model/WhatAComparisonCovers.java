@@ -30,8 +30,12 @@ public final class WhatAComparisonCovers {
   private WhatAComparisonCovers() {}
 
   /**
-   * A comparison is between the first days of two versions, the earlier first. The answer is the
-   * two versions, or empty if a day is not the first day of a version, or if From is after To.
+   * The answer is the two versions, or empty if a day is not the first day of a version, or if From
+   * is after To.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="a-comparison-is-of-two-versions"
+   * }
    *
    * @param startsOnFrom the version that starts on {@code from}, or null if none does
    * @param startsOnTo the version that starts on {@code to}, or null if none does
@@ -51,9 +55,11 @@ public final class WhatAComparisonCovers {
   }
 
   /**
-   * In one language, at most one version starts on a day. The original text and a consolidation can
-   * start on the same day in different languages. The version of a day is the one in the reader's
-   * language. If none is in that language, it is the first of them.
+   * If none is in that language, it is the first of them.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="one-version-a-day-in-each-language"
+   * }
    *
    * @param ofTheDay the versions that start on one day. There is one at least.
    */
@@ -73,15 +79,12 @@ public final class WhatAComparisonCovers {
   }
 
   /**
-   * A version includes the acts that Cellar lists for it, and the acts that its own text tags
-   * first: no earlier version includes them, by Cellar's list or by the tags of an earlier text
-   * that the viewer builds. If the viewer does not build a text, only Cellar's list counts for it.
-   * The text tags an act at an occurrence, at a deleted occurrence that it keeps, at its title, or
-   * elsewhere in the text ({@link TextTags#named}). The answer is the acts that each version
-   * includes, by version: Cellar's list, in its order, then the acts that its text tags first.
+   * The answer is the acts that each version includes, by version: Cellar's list, in its order,
+   * then the acts that its text tags first.
    *
-   * <p>For example, the version of 767/2008 of 29 December 2017 tags 17 occurrences with 2017/2226,
-   * but Cellar lists 2017/2226 only from the version of 11 June 2019.
+   * {@snippet
+   *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="the-acts-a-version-includes"
+   * }
    */
   record TheActsAVersionIncludes(List<Version> versions, Map<Version, TextTags> texts)
       implements Rule<Map<Version, List<ActIdentifier>>> {
@@ -114,9 +117,9 @@ public final class WhatAComparisonCovers {
   }
 
   /**
-   * The acts between two versions are the acts that the versions after From include, up to and with
-   * To, in the order of the versions. Corrigenda are among them. The amending acts between two days
-   * ({@link TheHistoryOfAnAct.TheAmendingActsBetweenTwoDays}) do not include the corrigenda.
+   * {@snippet
+   *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="the-acts-between-two-versions"
+   * }
    *
    * @param included what each version includes
    */
@@ -140,8 +143,11 @@ public final class WhatAComparisonCovers {
   }
 
   /**
-   * A comparison can show the changes of one act only if that act is between its two versions. The
-   * answer is the act, or empty if it is not between the versions.
+   * The answer is the act, or empty if it is not between the versions.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="one-act-between-the-versions"
+   * }
    */
   record OneActBetweenTheVersions(SequencedSet<ActIdentifier> between, String celex)
       implements Rule<Optional<ActIdentifier>> {

@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
  * number that the CELEX number of a regulation, a directive or a decision gives, and the English
  * title of the act. The answer is the number as written.
  *
+ * {@snippet lang="properties" file="catalogue/search.feature" region="the-number-as-written"}
+ *
  * @param numbered the year, the type and the number of the act, from its CELEX number
  * @param title its English title, as the Official Journal gives it. Empty if there is none.
  */

@@ -12,11 +12,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * A provision applies only from a day that the act can apply from: one of its dates. Its entry into
- * force alone does not count if the whole act applies from another day, or from a day that Cellar
- * does not know. It counts if the act applies provisionally in part: the provisions that do not
- * apply provisionally apply from the entry into force. For example, 22005A0210(01) from 1 November
- * 2005. The answer is the days that a provision of the act can apply from.
+ * The answer is the days that a provision of the act can apply from.
+ *
+ * {@snippet
+ *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-day-the-act-can-apply-from"
+ * }
  */
 public record ADayTheActCanApplyFrom(List<ActDate> dates, WholeAct whole)
     implements Rule<Set<LocalDate>> {
