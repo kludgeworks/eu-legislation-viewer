@@ -16,6 +16,17 @@ load(":tests.bzl", "DOCKER", "TEST_RUN", "TEST_RUNS")
 
 JAVA = "src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/"
 
+# DifferVersion is a digest of these packages. DifferVersionTest gets the same list.
+COMPARISON_PACKAGES = [
+    "rules",
+    "viewer/comparison",
+    # The form of a kept comparison
+    "viewer/comparison/infra",
+    "viewer/comparison/model",
+    "viewer/content",
+    "viewer/content/model",
+]
+
 npm_link_all_packages(name = "node_modules")
 
 # Bazel reads the modules, and which module uses which, from the code. Each module is a target, for
@@ -39,7 +50,11 @@ modulith_app(
         ":test-libraries",
         "@rules_java//java/runfiles",
     ],
-    test_runs = TEST_RUNS,
+    test_runs = TEST_RUNS | {"unit": TEST_RUNS["unit"] | {
+        "jvm_flags": TEST_RUNS["unit"]["jvm_flags"] + [
+            "-Dviewer.comparison-packages=" + ",".join(COMPARISON_PACKAGES),
+        ],
+    }},
     # The copy-paste check (//tools/build:cpd) reads its sources.
     visibility = ["//tools/build:__pkg__"],
     runtime_deps = [":starters"],
@@ -169,51 +184,21 @@ alias(
     actual = ":viewer-app",
 )
 
-# A change to the rules of a comparison changes DifferVersion. Then the viewer compares the kept
-# texts again (the rules of a page are not in the kept comparison, so they are not here).
+# The viewer keeps each comparison with DifferVersion, the digest of the code that made it, and makes
+# it again when the version is different. The digest has java-diff-utils also, because Differ finds
+# the changes with it.
 genrule(
     name = "differ_version",
-    srcs = glob(
+    srcs = glob([
+        "src/main/java/dev/groknull/kludgeworks/eu/legislation/%s/*.java" % package
+        for package in COMPARISON_PACKAGES
+    ]) + glob(
         [
-            JAVA + "comparison/*.java",
-            JAVA + "comparison/model/*.java",
-            JAVA + "content/*.java",
-            JAVA + "content/model/*.java",
+            "src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/%s/*.kt" % package
+            for package in COMPARISON_PACKAGES
         ],
-        exclude = [
-            # Differ.differences does not reach these files, so they are not in the digest.
-            JAVA + "comparison/AmendmentTexts.java",
-            JAVA + "comparison/Applicability.java",
-            JAVA + "comparison/Attributed.java",
-            JAVA + "comparison/Attribution.java",
-            JAVA + "comparison/Attributions.java",
-            JAVA + "comparison/ComparedTexts.java",
-            JAVA + "comparison/ComparisonKept.java",
-            JAVA + "comparison/Comparisons.java",
-            JAVA + "comparison/DifferenceId.java",
-            JAVA + "comparison/Ends.java",
-            JAVA + "comparison/LastChange.java",
-            JAVA + "comparison/MadeBy.java",
-            JAVA + "comparison/StepTables.java",
-            JAVA + "comparison/Summary.java",
-            JAVA + "comparison/Versions.java",
-            JAVA + "comparison/model/NeighboursOfAText.java",
-            JAVA + "content/Content.java",
-            JAVA + "content/Outline.java",
-            JAVA + "content/Outlined.java",
-            JAVA + "content/PublicText.java",
-            JAVA + "content/TextRemoved.java",
-            JAVA + "content/TextReplaced.java",
-            JAVA + "content/TextStored.java",
-            JAVA + "content/VersionWithdrawn.java",
-            JAVA + "content/model/Decoder.java",
-            JAVA + "content/model/Encoder.java",
-            JAVA + "content/model/LegalText.java",
-            JAVA + "content/model/Outlines.java",
-            JAVA + "content/model/PublicTexts.java",
-            JAVA + "content/model/RunningText.java",
-        ],
-    ),
+        allow_empty = True,
+    ) + ["@maven//:io_github_java_diff_utils_java_diff_utils"],
     outs = [JAVA + "comparison/model/DifferVersion.java"],
     cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
